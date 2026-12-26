@@ -53,7 +53,7 @@ local target=M.copy(M.target)
 local normal=M.build(stamp,{target=target})
 target.bleeding=true
 assert(M.build(stamp,{target=target}).stats.str==normal.stats.str+38)
-for id,ppm in pairs({[1728]=1.9,[899]=1,[8708]=1.95,[12531]=2.95,[274271]=2,[278665]=4.2,[285102]=4.05}) do
+for id,ppm in pairs({[1728]=1.95,[899]=1,[276786]=2,[280573]=1.75,[8708]=1.95,[12531]=2.95,[274271]=2,[278665]=4.2,[285102]=4.05}) do
  assert(DeltaSimItems.items[id].procs[1].ppm==ppm and not info.rate[id],id)
 end
 assert(not info.rate[9386] and DeltaSimItems.items[9386].procs[1].ppm>0)

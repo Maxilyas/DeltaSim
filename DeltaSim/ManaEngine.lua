@@ -596,7 +596,8 @@ function E.NewFight(c)
    local amount=a.amount*(enc.family==4 and 3 or 1)
    return function() gain(amount) end
   elseif a.kind=="buff" then
-   local st=a.versusDemon and enc.mob==2 and {ap=120} or a.stats
+   -- Against a demon, sixty more for his blows alone, not for his shots (spell 1309318, A_MOD_MELEE_ATTACK_POWER_VERSUS).
+   local st=a.versusDemon and enc.mob==2 and {ap=120,rap=60} or a.stats
    if a.versusMob and a.versusMob.mob==enc.mob then
     st={}
     for word,n in pairs(a.stats) do st[word]=n*a.versusMob.times end

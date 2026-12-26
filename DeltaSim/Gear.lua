@@ -1,4 +1,4 @@
--- Generated from wowsims/forever 4226019690c510b59e35680e867ee602dab5374a (MIT), tools/gear.py
+-- Generated from wowsims/forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT), tools/gear.py
 -- Every piece of equipment of the reference, once. Each text holds the pieces of a group of classes, as assignments
 -- to the tables of Armory.lua: i the pieces, l their level, h mail (3) or plate (4), a their armor, w their sources.
 DeltaSimGear={
@@ -1462,6 +1462,7 @@ places={
 {3,28,"The Husk",0},
 {3,28,"Foulmane",0},
 {3,28,"Dreadwhisper",0},
+{3,28,"Scarlet Judge",0},
 {3,28,"Scarlet High Clerist",0},
 {3,28,"Scarlet Executioner",0},
 {3,28,"Foreman Jerris",0},
@@ -4755,77 +4756,77 @@ i[282778]={name="Mark of the Red Flight",kind=12,ilvl=46,q=3,phase=1,icon="inv_m
 i[284041]={name="Ironback Signet",kind=11,ilvl=53,q=2,phase=1,icon="inv_jewelry_ring_17",stats={sta=10,def=4}}l[284041]=48 w[284041]={p[1393]}
 i[284065]={name="Crown of Maldazzar",kind=1,ilvl=58,q=2,phase=1,stats={sta=17,shadow=24}}l[284065]=53 a[284065]=61 w[284065]={p[1401]}
 i[284067]={name="Rusted Family Memento",kind=2,ilvl=54,q=2,phase=1,icon="inv_jewelry_necklace_03",stats={spi=10,cr=7}}l[284067]=49 w[284067]={p[1403]}
-i[284079]={name="High Clerist's Seal",kind=11,ilvl=65,q=3,phase=1,icon="inv_jewelry_ring_17",stats={sta=11,heal=16,sp=5,spi=14}}l[284079]=60 w[284079]={p[1405]}
-i[284097]={name="Everstaring Abomination Eye",kind=2,ilvl=60,q=3,phase=1,icon="inv_misc_eye_01",stats={sta=13,spi=6,hr=10}}l[284097]=55 w[284097]={p[1408]}
-i[284100]={name="Horseman's Unyielding Shroud",kind=4,ilvl=62,q=3,phase=1,icon="inv_misc_cape_20",stats={sta=13,ap=27,rap=27},set=2130}l[284100]=57 a[284100]=44 w[284100]={p[1409]}
-i[284102]={name="Signet of the Soulless Rider",kind=11,ilvl=62,q=3,phase=1,icon="inv_jewelry_ring_17",stats={str=14,spi=9,hr=5},set=2130}l[284102]=57 w[284102]={p[1411]}
-i[284104]={name="Cultist's Cuffs",kind=6,ilvl=58,q=2,phase=1,icon="inv_bracer_07",stats={heal=12,sp=12,spi=8}}l[284104]=53 a[284104]=33 w[284104]={p[1412]}
-i[284161]={name="Treads of Rotting Flesh",kind=10,ilvl=59,q=2,phase=1,stats={sta=7,int=14,resNature=5}}l[284161]=54 a[284161]=52 w[284161]={p[1417]}
-i[284162]={name="Mossflayer Witchdoctor's Robe",kind=5,ilvl=61,q=2,phase=1,icon="inv_chest_cloth_01",stats={int=8,mp5=5,hp5=29}}l[284162]=56 a[284162]=79 w[284162]={p[1418]}
-i[284197]={name="Hide of Mongress",kind=4,ilvl=52,q=2,phase=1,icon="inv_misc_cape_03",stats={sta=8,def=5}}l[284197]=47 a[284197]=34 w[284197]={p[1419]}
-i[284218]={name="Slime-Coated Gloves",kind=7,ilvl=53,q=2,phase=1,icon="inv_gauntlets_17",stats={int=13,heal=6,sp=6,resNature=5}}l[284218]=48 a[284218]=43 w[284218]={p[1422]}
-i[284231]={name="Sayaad Charm",kind=12,ilvl=63,q=3,phase=1,icon="spell_shadow_charm",stats={resShadow=20},unique=true,effects=true,special=true}l[284231]=58 w[284231]={p[1425]}
-i[284253]={name="Eternally Frozen Band",kind=11,ilvl=62,q=3,phase=1,icon="inv_jewelry_ring_28",stats={frost=16,resFrost=15},unique=true}l[284253]=57 w[284253]={p[1426]}
-i[284262]={name="Howling Hide",kind=4,ilvl=57,q=2,phase=1,icon="inv_misc_cape_18",stats={str=12},effects=true,special=true}l[284262]=52 a[284262]=37 w[284262]={p[1429]}
-i[284266]={name="Wintersaber Hide Lined Gloves",kind=7,ilvl=59,q=2,phase=1,icon="inv_gauntlets_27",stats={sta=7},effects=true,special=true}l[284266]=54 a[284266]=48 w[284266]={p[1430]}
-i[284282]={name="Queen Guard's Royal Seal",kind=11,ilvl=50,q=3,phase=1,icon="inv_jewelry_ring_09",stats={str=11,agi=8,sta=6}}l[284282]=45 w[284282]={p[1433]}
-i[284383]={name="Faerie Dragon's Skin",kind=4,ilvl=32,q=3,phase=1,icon="inv_misc_cape_17",stats={sta=5,nature=8,spi=5}}l[284383]=27 a[284383]=24 w[284383]={p[1436]}
-i[284399]={name="Seared Grove Shoulderpads",kind=3,ilvl=30,q=3,phase=1,stats={sta=8,int=3,cr=7}}l[284399]=25 a[284399]=35 w[284399]={p[1438]}
-i[284401]={name="Sorrow's Shroud",kind=1,ilvl=29,q=3,phase=1,icon="inv_helmet_30",stats={sta=11,heal=21,sp=5,mp5=3}}l[284401]=24 a[284401]=38 w[284401]={p[1440]}
-i[284708]={name="Demonstrike Emblem",kind=2,ilvl=42,q=2,phase=1,icon="inv_jewelry_necklace_05",stats={agi=6,ap=8,rap=8},mobs={[2]={ap=12,rap=12}},effects=true,stated=true}l[284708]=37 w[284708]={p[1444]}
+i[284079]={name="High Clerist's Seal",kind=11,ilvl=65,q=3,phase=1,icon="inv_jewelry_ring_17",stats={sta=11,heal=16,sp=5,spi=14}}l[284079]=60 w[284079]={p[1406]}
+i[284097]={name="Everstaring Abomination Eye",kind=2,ilvl=60,q=3,phase=1,icon="inv_misc_eye_01",stats={sta=13,spi=6,hr=10}}l[284097]=55 w[284097]={p[1409]}
+i[284100]={name="Horseman's Unyielding Shroud",kind=4,ilvl=62,q=3,phase=1,icon="inv_misc_cape_20",stats={sta=13,ap=27,rap=27},set=2130}l[284100]=57 a[284100]=44 w[284100]={p[1410]}
+i[284102]={name="Signet of the Soulless Rider",kind=11,ilvl=62,q=3,phase=1,icon="inv_jewelry_ring_17",stats={str=14,spi=9,hr=5},set=2130}l[284102]=57 w[284102]={p[1412]}
+i[284104]={name="Cultist's Cuffs",kind=6,ilvl=58,q=2,phase=1,icon="inv_bracer_07",stats={heal=12,sp=12,spi=8}}l[284104]=53 a[284104]=33 w[284104]={p[1413]}
+i[284161]={name="Treads of Rotting Flesh",kind=10,ilvl=59,q=2,phase=1,stats={sta=7,int=14,resNature=5}}l[284161]=54 a[284161]=52 w[284161]={p[1418]}
+i[284162]={name="Mossflayer Witchdoctor's Robe",kind=5,ilvl=61,q=2,phase=1,icon="inv_chest_cloth_01",stats={int=8,mp5=5,hp5=29}}l[284162]=56 a[284162]=79 w[284162]={p[1419]}
+i[284197]={name="Hide of Mongress",kind=4,ilvl=52,q=2,phase=1,icon="inv_misc_cape_03",stats={sta=8,def=5}}l[284197]=47 a[284197]=34 w[284197]={p[1420]}
+i[284218]={name="Slime-Coated Gloves",kind=7,ilvl=53,q=2,phase=1,icon="inv_gauntlets_17",stats={int=13,heal=6,sp=6,resNature=5}}l[284218]=48 a[284218]=43 w[284218]={p[1423]}
+i[284231]={name="Sayaad Charm",kind=12,ilvl=63,q=3,phase=1,icon="spell_shadow_charm",stats={resShadow=20},unique=true,effects=true,special=true}l[284231]=58 w[284231]={p[1426]}
+i[284253]={name="Eternally Frozen Band",kind=11,ilvl=62,q=3,phase=1,icon="inv_jewelry_ring_28",stats={frost=16,resFrost=15},unique=true}l[284253]=57 w[284253]={p[1427]}
+i[284262]={name="Howling Hide",kind=4,ilvl=57,q=2,phase=1,icon="inv_misc_cape_18",stats={str=12},effects=true,special=true}l[284262]=52 a[284262]=37 w[284262]={p[1430]}
+i[284266]={name="Wintersaber Hide Lined Gloves",kind=7,ilvl=59,q=2,phase=1,icon="inv_gauntlets_27",stats={sta=7},effects=true,special=true}l[284266]=54 a[284266]=48 w[284266]={p[1431]}
+i[284282]={name="Queen Guard's Royal Seal",kind=11,ilvl=50,q=3,phase=1,icon="inv_jewelry_ring_09",stats={str=11,agi=8,sta=6}}l[284282]=45 w[284282]={p[1434]}
+i[284383]={name="Faerie Dragon's Skin",kind=4,ilvl=32,q=3,phase=1,icon="inv_misc_cape_17",stats={sta=5,nature=8,spi=5}}l[284383]=27 a[284383]=24 w[284383]={p[1437]}
+i[284399]={name="Seared Grove Shoulderpads",kind=3,ilvl=30,q=3,phase=1,stats={sta=8,int=3,cr=7}}l[284399]=25 a[284399]=35 w[284399]={p[1439]}
+i[284401]={name="Sorrow's Shroud",kind=1,ilvl=29,q=3,phase=1,icon="inv_helmet_30",stats={sta=11,heal=21,sp=5,mp5=3}}l[284401]=24 a[284401]=38 w[284401]={p[1441]}
+i[284708]={name="Demonstrike Emblem",kind=2,ilvl=42,q=2,phase=1,icon="inv_jewelry_necklace_05",stats={agi=6,ap=8,rap=8},mobs={[2]={ap=12,rap=12}},effects=true,stated=true}l[284708]=37 w[284708]={p[1445]}
 i[284715]={name="First Mate Band",kind=11,ilvl=22,q=3,phase=1,icon="inv_jewelry_ring_01",stats={str=4,sta=5},unique=true,set=2131}l[284715]=17 w[284715]={p[133]}
 i[284716]={name="Band of the Better Half",kind=11,ilvl=70,q=4,phase=1,icon="inv_jewelry_ring_54",stats={str=18,sta=10,er=12},unique=true,set=2131}l[284716]=60
-i[284847]={name="Hippogryph Down Leggings",kind=9,ilvl=50,q=2,phase=1,stats={int=16,heal=23,sp=7}}l[284847]=45 a[284847]=57 w[284847]={p[1446]}
-i[284866]={name="Windserpent Scaled Cloak",kind=4,ilvl=51,q=2,phase=1,icon="inv_misc_cape_17",stats={agi=10,hr=5}}l[284866]=46 a[284866]=33 w[284866]={p[1450]}
-i[285066]={name="Ooze Rummagers",kind=7,ilvl=59,q=3,phase=1,stats={sta=17,spi=17},effects=true,special=true}l[285066]=54 a[285066]=52 w[285066]={p[1454]}
-i[285088]={name="Ooze Dripping Robes",kind=5,ilvl=44,q=2,phase=1,stats={sta=9,int=12,resNature=7}}l[285088]=39 a[285088]=58 w[285088]={p[1455]}
-i[285095]={name="Twitching Eye",kind=2,ilvl=40,q=2,phase=1,icon="inv_misc_eye_01",stats={sta=6},mobs={[6]={ap=18,rap=18}},effects=true,stated=true}l[285095]=35 w[285095]={p[1456]}
-i[285190]={name="Wyvern Heart Band",kind=11,ilvl=34,q=3,phase=1,icon="inv_jewelry_ring_25",stats={agi=5,sta=5,ap=15,rap=15}}l[285190]=29 w[285190]={p[1462]}
-i[285329]={name="Raptor Hide Cloak",kind=4,ilvl=21,q=3,phase=1,stats={sta=4,spi=3},set=2132}l[285329]=16 a[285329]=19 w[285329]={p[1464]}
-i[285330]={name="Signet of the Zhevra",kind=11,ilvl=23,q=3,phase=1,icon="inv_jewelry_ring_03",stats={agi=6,spi=2},set=2132}l[285330]=18 w[285330]={p[1465]}
-i[285331]={name="Mark of the Pack Leader",kind=2,ilvl=25,q=3,phase=1,icon="inv_jewelry_necklace_04",stats={str=5,int=5},set=2132}l[285331]=20 w[285331]={p[1466]}
-i[285345]={name="Feather Padded Treads",kind=10,ilvl=21,q=3,phase=1,icon="inv_boots_05",stats={sta=6,heal=5,sp=5}}l[285345]=16 a[285345]=26 w[285345]={p[1470]}
+i[284847]={name="Hippogryph Down Leggings",kind=9,ilvl=50,q=2,phase=1,stats={int=16,heal=23,sp=7}}l[284847]=45 a[284847]=57 w[284847]={p[1447]}
+i[284866]={name="Windserpent Scaled Cloak",kind=4,ilvl=51,q=2,phase=1,icon="inv_misc_cape_17",stats={agi=10,hr=5}}l[284866]=46 a[284866]=33 w[284866]={p[1451]}
+i[285066]={name="Ooze Rummagers",kind=7,ilvl=59,q=3,phase=1,stats={sta=17,spi=17},effects=true,special=true}l[285066]=54 a[285066]=52 w[285066]={p[1455]}
+i[285088]={name="Ooze Dripping Robes",kind=5,ilvl=44,q=2,phase=1,stats={sta=9,int=12,resNature=7}}l[285088]=39 a[285088]=58 w[285088]={p[1456]}
+i[285095]={name="Twitching Eye",kind=2,ilvl=40,q=2,phase=1,icon="inv_misc_eye_01",stats={sta=6},mobs={[6]={ap=18,rap=18}},effects=true,stated=true}l[285095]=35 w[285095]={p[1457]}
+i[285190]={name="Wyvern Heart Band",kind=11,ilvl=34,q=3,phase=1,icon="inv_jewelry_ring_25",stats={agi=5,sta=5,ap=15,rap=15}}l[285190]=29 w[285190]={p[1463]}
+i[285329]={name="Raptor Hide Cloak",kind=4,ilvl=21,q=3,phase=1,stats={sta=4,spi=3},set=2132}l[285329]=16 a[285329]=19 w[285329]={p[1465]}
+i[285330]={name="Signet of the Zhevra",kind=11,ilvl=23,q=3,phase=1,icon="inv_jewelry_ring_03",stats={agi=6,spi=2},set=2132}l[285330]=18 w[285330]={p[1466]}
+i[285331]={name="Mark of the Pack Leader",kind=2,ilvl=25,q=3,phase=1,icon="inv_jewelry_necklace_04",stats={str=5,int=5},set=2132}l[285331]=20 w[285331]={p[1467]}
+i[285345]={name="Feather Padded Treads",kind=10,ilvl=21,q=3,phase=1,icon="inv_boots_05",stats={sta=6,heal=5,sp=5}}l[285345]=16 a[285345]=26 w[285345]={p[1471]}
 i[285353]={name="Eternal Explorer's Backpack",kind=4,ilvl=1,q=3,phase=1,stats={}}l[285353]=1
 i[286014]={name="Ravenlock's War Horn",kind=12,ilvl=65,q=4,phase=1,icon="inv_misc_horn_04",stats={},unique=true,effects=true,special=true}l[286014]=60
-i[286428]={name="Band of Bossman",kind=11,ilvl=45,q=3,phase=1,icon="inv_jewelry_ring_33",stats={sta=6,heal=22,sp=7,spi=5},unique=true}l[286428]=40 w[286428]={p[1476]}
-i[286429]={name="Big-Belly Belt",kind=8,ilvl=45,q=3,phase=1,icon="inv_belt_05",stats={str=8,heal=26,sp=9,spi=9}}l[286429]=40 a[286429]=37 w[286429]={p[1476]}
-i[286552]={name="Sandcaster's Mantle",kind=3,ilvl=48,q=3,phase=1,stats={sp=9,spi=14},mobs={[4]={sp=14}},effects=true,stated=true}l[286552]=43 a[286552]=52 w[286552]={p[1478]}
-i[286554]={name="Warleader's Signet",kind=11,ilvl=47,q=3,phase=1,icon="inv_jewelry_ring_16",stats={str=12,sta=6}}l[286554]=42 w[286554]={p[1479]}
-i[286556]={name="Winds of Tanaris",kind=12,ilvl=53,q=3,phase=1,icon="spell_sandstorm",stats={ap=16,rap=16,resNature=12},unique=true,effects=true,special=true}l[286556]=48 w[286556]={p[1480]}
-i[286568]={name="Blisterpaw Bones",kind=2,ilvl=45,q=2,phase=1,icon="inv_jewelry_necklace_04",stats={},mobs={[6]={ap=20,rap=20},[1]={ap=20,rap=20}},effects=true,stated=true}l[286568]=40 w[286568]={p[1481]}
-i[286569]={name="Firebird Leggings",kind=9,ilvl=48,q=2,phase=1,icon="inv_pants_cloth_14",stats={int=14,fire=17}}l[286569]=43 a[286569]=55 w[286569]={p[1482]}
-i[286572]={name="Ogre Casting Cloak",kind=4,ilvl=51,q=2,phase=1,icon="inv_misc_cape_12",stats={str=10,heal=5,sp=5}}l[286572]=46 a[286572]=33 w[286572]={p[1485]}
-i[286597]={name="Calm Air Band",kind=11,ilvl=60,q=2,phase=1,icon="inv_jewelry_ring_28",stats={heal=19,sp=6,spi=11},unique=true}l[286597]=55 w[286597]={p[1487]}
-i[286612]={name="Sand-Covered Silk Sash",kind=8,ilvl=59,q=2,phase=1,icon="inv_belt_15",stats={sta=16},effects=true,special=true}l[286612]=54 a[286612]=43 w[286612]={p[1489]}
-i[286614]={name="Gruff's Tough Tongue",kind=2,ilvl=59,q=3,phase=1,icon="inv_misc_food_meat_raw_08_color03",stats={int=7,nature=12,spi=13}}l[286614]=54 w[286614]={p[1491]}
-i[286639]={name="Ambassador's Bloodrobes",kind=5,ilvl=38,q=3,phase=1,stats={sta=12,pierce=4,spi=6}}l[286639]=33 a[286639]=55 w[286639]={p[1495]}
-i[286640]={name="High Priestess's Kilt",kind=9,ilvl=59,q=3,phase=1,icon="inv_pants_cloth_06",stats={sta=23,int=17,pierce=5}}l[286640]=54 a[286640]=73 w[286640]={p[1496]}
-i[286646]={name="Gill's Gills",kind=12,ilvl=40,q=3,phase=1,icon="inv_misc_food_111_icefinfillet",stats={ap=12,rap=12,resFrost=10},unique=true,effects=true,special=true}l[286646]=35 w[286646]={p[1498]}
-i[286651]={name="Flamestarter's Signet",kind=11,ilvl=40,q=3,phase=1,icon="inv_jewelry_ring_04",stats={int=10,fire=9},unique=true}l[286651]=35 w[286651]={p[1499]}
-i[286662]={name="Deep-Dweller's Grips",kind=7,ilvl=40,q=3,phase=1,stats={sta=4,spi=11,hr=10}}l[286662]=35 a[286662]=36 w[286662]={p[1500]}
-i[286978]={name="Rotmender's Garb",kind=5,ilvl=23,q=3,phase=1,stats={int=10,heal=11,sp=4},set=2133}l[286978]=18 a[286978]=41 w[286978]={p[1504]}
-i[286979]={name="Rotmender's Gloves",kind=7,ilvl=22,q=3,phase=1,stats={int=3,spi=8},set=2133}l[286979]=17 a[286979]=25 w[286979]={p[1504]}
-i[286980]={name="Rotmender's Sash",kind=8,ilvl=22,q=3,phase=1,stats={sta=6,int=6},set=2133}l[286980]=17 a[286980]=22 w[286980]={p[1504]}
+i[286428]={name="Band of Bossman",kind=11,ilvl=45,q=3,phase=1,icon="inv_jewelry_ring_33",stats={sta=6,heal=22,sp=7,spi=5},unique=true}l[286428]=40 w[286428]={p[1477]}
+i[286429]={name="Big-Belly Belt",kind=8,ilvl=45,q=3,phase=1,icon="inv_belt_05",stats={str=8,heal=26,sp=9,spi=9}}l[286429]=40 a[286429]=37 w[286429]={p[1477]}
+i[286552]={name="Sandcaster's Mantle",kind=3,ilvl=48,q=3,phase=1,stats={sp=9,spi=14},mobs={[4]={sp=14}},effects=true,stated=true}l[286552]=43 a[286552]=52 w[286552]={p[1479]}
+i[286554]={name="Warleader's Signet",kind=11,ilvl=47,q=3,phase=1,icon="inv_jewelry_ring_16",stats={str=12,sta=6}}l[286554]=42 w[286554]={p[1480]}
+i[286556]={name="Winds of Tanaris",kind=12,ilvl=53,q=3,phase=1,icon="spell_sandstorm",stats={ap=16,rap=16,resNature=12},unique=true,effects=true,special=true}l[286556]=48 w[286556]={p[1481]}
+i[286568]={name="Blisterpaw Bones",kind=2,ilvl=45,q=2,phase=1,icon="inv_jewelry_necklace_04",stats={},mobs={[6]={ap=20,rap=20},[1]={ap=20,rap=20}},effects=true,stated=true}l[286568]=40 w[286568]={p[1482]}
+i[286569]={name="Firebird Leggings",kind=9,ilvl=48,q=2,phase=1,icon="inv_pants_cloth_14",stats={int=14,fire=17}}l[286569]=43 a[286569]=55 w[286569]={p[1483]}
+i[286572]={name="Ogre Casting Cloak",kind=4,ilvl=51,q=2,phase=1,icon="inv_misc_cape_12",stats={str=10,heal=5,sp=5}}l[286572]=46 a[286572]=33 w[286572]={p[1486]}
+i[286597]={name="Calm Air Band",kind=11,ilvl=60,q=2,phase=1,icon="inv_jewelry_ring_28",stats={heal=19,sp=6,spi=11},unique=true}l[286597]=55 w[286597]={p[1488]}
+i[286612]={name="Sand-Covered Silk Sash",kind=8,ilvl=59,q=2,phase=1,icon="inv_belt_15",stats={sta=16},effects=true,special=true}l[286612]=54 a[286612]=43 w[286612]={p[1490]}
+i[286614]={name="Gruff's Tough Tongue",kind=2,ilvl=59,q=3,phase=1,icon="inv_misc_food_meat_raw_08_color03",stats={int=7,nature=12,spi=13}}l[286614]=54 w[286614]={p[1492]}
+i[286639]={name="Ambassador's Bloodrobes",kind=5,ilvl=38,q=3,phase=1,stats={sta=12,pierce=4,spi=6}}l[286639]=33 a[286639]=55 w[286639]={p[1496]}
+i[286640]={name="High Priestess's Kilt",kind=9,ilvl=59,q=3,phase=1,icon="inv_pants_cloth_06",stats={sta=23,int=17,pierce=5}}l[286640]=54 a[286640]=73 w[286640]={p[1497]}
+i[286646]={name="Gill's Gills",kind=12,ilvl=40,q=3,phase=1,icon="inv_misc_food_111_icefinfillet",stats={ap=12,rap=12,resFrost=10},unique=true,effects=true,special=true}l[286646]=35 w[286646]={p[1499]}
+i[286651]={name="Flamestarter's Signet",kind=11,ilvl=40,q=3,phase=1,icon="inv_jewelry_ring_04",stats={int=10,fire=9},unique=true}l[286651]=35 w[286651]={p[1500]}
+i[286662]={name="Deep-Dweller's Grips",kind=7,ilvl=40,q=3,phase=1,stats={sta=4,spi=11,hr=10}}l[286662]=35 a[286662]=36 w[286662]={p[1501]}
+i[286978]={name="Rotmender's Garb",kind=5,ilvl=23,q=3,phase=1,stats={int=10,heal=11,sp=4},set=2133}l[286978]=18 a[286978]=41 w[286978]={p[1505]}
+i[286979]={name="Rotmender's Gloves",kind=7,ilvl=22,q=3,phase=1,stats={int=3,spi=8},set=2133}l[286979]=17 a[286979]=25 w[286979]={p[1505]}
+i[286980]={name="Rotmender's Sash",kind=8,ilvl=22,q=3,phase=1,stats={sta=6,int=6},set=2133}l[286980]=17 a[286980]=22 w[286980]={p[1505]}
 i[286984]={name="Mark of the Marsh",kind=2,ilvl=33,q=3,phase=1,icon="inv_jewelry_necklace_09",stats={str=5,agi=8}}l[286984]=28
 i[286986]={name="Abandoned Leggings",kind=9,ilvl=31,q=3,phase=1,stats={sta=8,pierce=4,spi=6}}l[286986]=26 a[286986]=42
-i[286987]={name="Violet Sorcerer's Sandals",kind=10,ilvl=33,q=3,phase=1,stats={sta=7,int=11},set=2134}l[286987]=28 a[286987]=34 w[286987]={p[1509]}
-i[286988]={name="Violet Sorcerer's Leggings",kind=9,ilvl=34,q=3,phase=1,stats={int=13,heal=12,sp=12,spi=5},set=2134}l[286988]=29 a[286988]=44 w[286988]={p[1509]}
-i[286989]={name="Violet Sorcerer's Wraps",kind=7,ilvl=33,q=3,phase=1,icon="inv_gauntlets_15",stats={int=9,hr=10},set=2134}l[286989]=28 a[286989]=31 w[286989]={p[1509]}
-i[286994]={name="Tattered Kirin Tor Cloak",kind=4,ilvl=33,q=3,phase=1,stats={int=8,hr=5}}l[286994]=28 a[286994]=25 w[286994]={p[1509]}
-i[286995]={name="Guardian's Emblem",kind=2,ilvl=33,q=3,phase=1,icon="spell_arcane_arcaneresilience",stats={sta=8,heal=6,sp=6}}l[286995]=28 w[286995]={p[1509]}
+i[286987]={name="Violet Sorcerer's Sandals",kind=10,ilvl=33,q=3,phase=1,stats={sta=7,int=11},set=2134}l[286987]=28 a[286987]=34 w[286987]={p[1510]}
+i[286988]={name="Violet Sorcerer's Leggings",kind=9,ilvl=34,q=3,phase=1,stats={int=13,heal=12,sp=12,spi=5},set=2134}l[286988]=29 a[286988]=44 w[286988]={p[1510]}
+i[286989]={name="Violet Sorcerer's Wraps",kind=7,ilvl=33,q=3,phase=1,icon="inv_gauntlets_15",stats={int=9,hr=10},set=2134}l[286989]=28 a[286989]=31 w[286989]={p[1510]}
+i[286994]={name="Tattered Kirin Tor Cloak",kind=4,ilvl=33,q=3,phase=1,stats={int=8,hr=5}}l[286994]=28 a[286994]=25 w[286994]={p[1510]}
+i[286995]={name="Guardian's Emblem",kind=2,ilvl=33,q=3,phase=1,icon="spell_arcane_arcaneresilience",stats={sta=8,heal=6,sp=6}}l[286995]=28 w[286995]={p[1510]}
 i[286997]={name="Depth-Risen Leggings",kind=9,ilvl=40,q=3,phase=1,stats={heal=10,sp=10,pierce=2,spi=17}}l[286997]=35 a[286997]=51 w[286997]={p[1092]}
 i[286998]={name="Deep Flora Bindings",kind=6,ilvl=39,q=3,phase=1,stats={sta=4,heal=20,sp=7},effects=true,special=true}l[286998]=34 a[286998]=25 w[286998]={p[1092]}
-i[287007]={name="Stretched Footpads",kind=10,ilvl=44,q=3,phase=1,stats={sta=13,heal=14,sp=5,mp5=4}}l[287007]=39 a[287007]=44 w[287007]={p[1512]}
-i[287008]={name="Ogre Magi's Mantle",kind=3,ilvl=45,q=3,phase=1,stats={sta=13,int=6,hr=10}}l[287008]=40 a[287008]=49 w[287008]={p[1512]}
-i[287017]={name="Chaplain's Mitre",kind=1,ilvl=53,q=3,phase=1,icon="inv_helmet_12",stats={sta=22,heal=26,spi=10}}l[287017]=48 a[287017]=62 w[287017]={p[1514]}
-i[287018]={name="Compound Gloves",kind=7,ilvl=52,q=3,phase=1,stats={sta=15,heal=11,sp=11,hr=10}}l[287018]=47 a[287018]=47 w[287018]={p[1514]}
-i[287024]={name="Mark of Captivity",kind=2,ilvl=52,q=3,phase=1,icon="inv_jewelry_talisman_05",stats={sta=11,ap=15,rap=15,def=5}}l[287024]=47 w[287024]={p[1514]}
+i[287007]={name="Stretched Footpads",kind=10,ilvl=44,q=3,phase=1,stats={sta=13,heal=14,sp=5,mp5=4}}l[287007]=39 a[287007]=44 w[287007]={p[1513]}
+i[287008]={name="Ogre Magi's Mantle",kind=3,ilvl=45,q=3,phase=1,stats={sta=13,int=6,hr=10}}l[287008]=40 a[287008]=49 w[287008]={p[1513]}
+i[287017]={name="Chaplain's Mitre",kind=1,ilvl=53,q=3,phase=1,icon="inv_helmet_12",stats={sta=22,heal=26,spi=10}}l[287017]=48 a[287017]=62 w[287017]={p[1515]}
+i[287018]={name="Compound Gloves",kind=7,ilvl=52,q=3,phase=1,stats={sta=15,heal=11,sp=11,hr=10}}l[287018]=47 a[287018]=47 w[287018]={p[1515]}
+i[287024]={name="Mark of Captivity",kind=2,ilvl=52,q=3,phase=1,icon="inv_jewelry_talisman_05",stats={sta=11,ap=15,rap=15,def=5}}l[287024]=47 w[287024]={p[1515]}
 i[287028]={name="Tormented Cuffs",kind=6,ilvl=58,q=3,phase=1,stats={sta=13,heal=9,sp=9,hp5=14}}l[287028]=53 a[287028]=36
 i[287035]={name="Demon Worshipper's Necklace",kind=2,ilvl=59,q=3,phase=1,icon="inv_jewelry_necklace_07",stats={int=13,heal=11,sp=11},mobs={[2]={sp=11}},effects=true,stated=true}l[287035]=54
-i[287037]={name="Shaper's Robe",kind=5,ilvl=60,q=3,phase=1,stats={int=15,heal=18,sp=18,spi=15},mobs={[1]={sp=26}},effects=true,stated=true}l[287037]=55 a[287037]=85 w[287037]={p[1516]}
-i[287038]={name="Naturopathy Footpads",kind=10,ilvl=59,q=3,phase=1,stats={heal=22,sp=7,spi=17,hp5=18}}l[287038]=54 a[287038]=58 w[287038]={p[1516]}
-i[287043]={name="Predaceous Band",kind=11,ilvl=60,q=3,phase=1,icon="inv_jewelry_ring_14",stats={sta=14},mobs={[1]={ap=18,rap=18}},effects=true,special=true}l[287043]=55 w[287043]={p[1516]}
-i[287044]={name="Predator's Shroud",kind=4,ilvl=60,q=3,phase=1,stats={agi=9,sta=14,ap=11,rap=11}}l[287044]=55 a[287044]=43 w[287044]={p[1516]}
+i[287037]={name="Shaper's Robe",kind=5,ilvl=60,q=3,phase=1,stats={int=15,heal=18,sp=18,spi=15},mobs={[1]={sp=26}},effects=true,stated=true}l[287037]=55 a[287037]=85 w[287037]={p[1517]}
+i[287038]={name="Naturopathy Footpads",kind=10,ilvl=59,q=3,phase=1,stats={heal=22,sp=7,spi=17,hp5=18}}l[287038]=54 a[287038]=58 w[287038]={p[1517]}
+i[287043]={name="Predaceous Band",kind=11,ilvl=60,q=3,phase=1,icon="inv_jewelry_ring_14",stats={sta=14},mobs={[1]={ap=18,rap=18}},effects=true,special=true}l[287043]=55 w[287043]={p[1517]}
+i[287044]={name="Predator's Shroud",kind=4,ilvl=60,q=3,phase=1,stats={agi=9,sta=14,ap=11,rap=11}}l[287044]=55 a[287044]=43 w[287044]={p[1517]}
 i[287620]={name="Rugged Totemic Backpack",kind=4,ilvl=1,q=3,phase=1,icon="unknown_8392824",stats={}}l[287620]=1
 i[287621]={name="Gilded Blademaster's Chestpiece",kind=5,ilvl=1,q=3,phase=1,icon="unknown_8382584",stats={}}l[287621]=1
 i[287622]={name="Gilded Blademaster's Belt",kind=8,ilvl=1,q=3,phase=1,icon="unknown_8382581",stats={}}l[287622]=1
@@ -5829,35 +5830,35 @@ i[282094]={name="Blackheart's Vest",kind=5,ilvl=52,q=2,phase=1,stats={str=16,agi
 i[283545]={name="Moonchaser's Headdress",kind=1,ilvl=46,q=2,phase=1,icon="inv_helmet_17",stats={int=13,heal=15,sp=15}}l[283545]=41 a[283545]=101 w[283545]={p[1391]}
 i[284040]={name="Cliff Jumpers",kind=10,ilvl=44,q=2,phase=1,icon="inv_boots_05",stats={agi=12},effects=true,special=true}l[284040]=39 a[284040]=82 w[284040]={p[1392]}
 i[284061]={name="Berserker's Wraps",kind=5,ilvl=50,q=2,phase=1,icon="inv_chest_leather_04",stats={str=16,agi=5,sta=8}}l[284061]=45 a[284061]=132 w[284061]={p[1398]}
-i[284086]={name="Scarlet Executioner's Guise",kind=1,ilvl=62,q=3,phase=1,stats={str=24,spi=17,hr=15}}l[284086]=57 a[284086]=141 w[284086]={p[1406]}
-i[284105]={name="Wildhammer Soldier's Spaulders",kind=3,ilvl=57,q=2,phase=1,icon="inv_shoulder_08",stats={str=13,agi=11}}l[284105]=52 a[284105]=111 w[284105]={p[1413]}
-i[284199]={name="Death Howl's Guise",kind=1,ilvl=51,q=2,phase=1,icon="inv_helmet_17",stats={agi=16},mobs={[1]={ap=37,rap=37}},effects=true,stated=true}l[284199]=46 a[284199]=109 w[284199]={p[1420]}
-i[284215]={name="Ancient Lichen Vestments",kind=5,ilvl=58,q=3,phase=1,icon="inv_chest_leather_05",stats={int=16,heal=20,sp=20,spi=18}}l[284215]=53 a[284215]=165 w[284215]={p[1421]}
-i[284268]={name="Furbolg Shaman's Girdle",kind=8,ilvl=61,q=2,phase=1,stats={str=14,mp5=5}}l[284268]=56 a[284268]=88 w[284268]={p[1431]}
-i[284272]={name="Chimaera Hide Legs",kind=9,ilvl=50,q=2,phase=1,icon="inv_pants_06",stats={resFire=14,resNature=14}}l[284272]=45 a[284272]=116 w[284272]={p[1432]}
-i[284403]={name="Shapeshifting Sentinel's Strides",kind=10,ilvl=29,q=3,phase=1,icon="inv_boots_chain_08",stats={agi=8,ap=16,rap=16},faction=2}l[284403]=24 a[284403]=70 w[284403]={p[1441]}
-i[284843]={name="Sturdy Bearhide Legguards",kind=9,ilvl=45,q=2,phase=1,icon="inv_pants_12",stats={sta=15,er=5}}l[284843]=40 a[284843]=106 w[284843]={p[1445]}
-i[285047]={name="Yeti Hide Stompers",kind=10,ilvl=50,q=2,phase=1,stats={str=15,sta=4}}l[285047]=45 a[285047]=91 w[285047]={p[1452]}
+i[284086]={name="Scarlet Executioner's Guise",kind=1,ilvl=62,q=3,phase=1,stats={str=24,spi=17,hr=15}}l[284086]=57 a[284086]=141 w[284086]={p[1407]}
+i[284105]={name="Wildhammer Soldier's Spaulders",kind=3,ilvl=57,q=2,phase=1,icon="inv_shoulder_08",stats={str=13,agi=11}}l[284105]=52 a[284105]=111 w[284105]={p[1414]}
+i[284199]={name="Death Howl's Guise",kind=1,ilvl=51,q=2,phase=1,icon="inv_helmet_17",stats={agi=16},mobs={[1]={ap=37,rap=37}},effects=true,stated=true}l[284199]=46 a[284199]=109 w[284199]={p[1421]}
+i[284215]={name="Ancient Lichen Vestments",kind=5,ilvl=58,q=3,phase=1,icon="inv_chest_leather_05",stats={int=16,heal=20,sp=20,spi=18}}l[284215]=53 a[284215]=165 w[284215]={p[1422]}
+i[284268]={name="Furbolg Shaman's Girdle",kind=8,ilvl=61,q=2,phase=1,stats={str=14,mp5=5}}l[284268]=56 a[284268]=88 w[284268]={p[1432]}
+i[284272]={name="Chimaera Hide Legs",kind=9,ilvl=50,q=2,phase=1,icon="inv_pants_06",stats={resFire=14,resNature=14}}l[284272]=45 a[284272]=116 w[284272]={p[1433]}
+i[284403]={name="Shapeshifting Sentinel's Strides",kind=10,ilvl=29,q=3,phase=1,icon="inv_boots_chain_08",stats={agi=8,ap=16,rap=16},faction=2}l[284403]=24 a[284403]=70 w[284403]={p[1442]}
+i[284843]={name="Sturdy Bearhide Legguards",kind=9,ilvl=45,q=2,phase=1,icon="inv_pants_12",stats={sta=15,er=5}}l[284843]=40 a[284843]=106 w[284843]={p[1446]}
+i[285047]={name="Yeti Hide Stompers",kind=10,ilvl=50,q=2,phase=1,stats={str=15,sta=4}}l[285047]=45 a[285047]=91 w[285047]={p[1453]}
 i[285093]={name="Ripscaled Cuffs",kind=6,ilvl=41,q=2,phase=1,stats={agi=6,sta=6}}l[285093]=36 a[285093]=49
-i[285177]={name="Nature's Sting Legguards",kind=9,ilvl=37,q=3,phase=1,icon="inv_pants_leather_01",stats={sta=15,int=10,heal=8,sp=8}}l[285177]=32 a[285177]=101 w[285177]={p[1461]}
+i[285177]={name="Nature's Sting Legguards",kind=9,ilvl=37,q=3,phase=1,icon="inv_pants_leather_01",stats={sta=15,int=10,heal=8,sp=8}}l[285177]=32 a[285177]=101 w[285177]={p[1462]}
 i[285338]={name="Kodohide Legguards",kind=9,ilvl=29,q=3,phase=1,icon="inv_pants_12",stats={str=4,int=11,heal=10,sp=10}}l[285338]=24 a[285338]=88 w[285338]={p[421]}
-i[286570]={name="Silithid Flesh Bindings",kind=6,ilvl=52,q=2,phase=1,icon="inv_bracer_04",stats={str=8,sta=8}}l[286570]=47 a[286570]=60 w[286570]={p[1483]}
-i[286616]={name="Matriarch's Prowlers",kind=10,ilvl=52,q=2,phase=1,icon="inv_boots_04",stats={agi=11,feralSkill=1}}l[286616]=47 a[286616]=94 w[286616]={p[1492]}
-i[286619]={name="Big Basher's Belt",kind=8,ilvl=54,q=2,phase=1,icon="inv_belt_26",stats={str=9},skills={[10]=1},effects=true,stated=true}l[286619]=49 a[286619]=80 w[286619]={p[1494]}
+i[286570]={name="Silithid Flesh Bindings",kind=6,ilvl=52,q=2,phase=1,icon="inv_bracer_04",stats={str=8,sta=8}}l[286570]=47 a[286570]=60 w[286570]={p[1484]}
+i[286616]={name="Matriarch's Prowlers",kind=10,ilvl=52,q=2,phase=1,icon="inv_boots_04",stats={agi=11,feralSkill=1}}l[286616]=47 a[286616]=94 w[286616]={p[1493]}
+i[286619]={name="Big Basher's Belt",kind=8,ilvl=54,q=2,phase=1,icon="inv_belt_26",stats={str=9},skills={[10]=1},effects=true,stated=true}l[286619]=49 a[286619]=80 w[286619]={p[1495]}
 i[286985]={name="Thicket Bindings",kind=6,ilvl=31,q=3,phase=1,stats={sta=8,hr=5}}l[286985]=26 a[286985]=46
-i[286990]={name="Arcane Remnant Leggings",kind=9,ilvl=33,q=3,phase=1,stats={int=12,arcane=17}}l[286990]=28 a[286990]=95 w[286990]={p[1509]}
-i[286991]={name="Roused Nature Footwraps",kind=10,ilvl=32,q=3,phase=1,stats={sta=6,heal=13,sp=4,spi=9}}l[286991]=27 a[286991]=73 w[286991]={p[1509]}
+i[286990]={name="Arcane Remnant Leggings",kind=9,ilvl=33,q=3,phase=1,stats={int=12,arcane=17}}l[286990]=28 a[286990]=95 w[286990]={p[1510]}
+i[286991]={name="Roused Nature Footwraps",kind=10,ilvl=32,q=3,phase=1,stats={sta=6,heal=13,sp=4,spi=9}}l[286991]=27 a[286991]=73 w[286991]={p[1510]}
 i[286999]={name="Deathcrawler's Chest",kind=5,ilvl=40,q=3,phase=1,stats={str=7,agi=11,sta=12,def=5}}l[286999]=35 a[286999]=121 w[286999]={p[1092]}
 i[287000]={name="Skin-Flayed Footguards",kind=10,ilvl=39,q=3,phase=1,stats={agi=9,sta=6,ap=13,rap=13},mobs={[8]={ap=13,rap=13}},effects=true,stated=true}l[287000]=34 a[287000]=82 w[287000]={p[1092]}
 i[287001]={name="Waterlogged Shoulderpads",kind=3,ilvl=41,q=3,phase=1,stats={sta=12,int=8,hr=5}}l[287001]=36 a[287001]=93 w[287001]={p[1092]}
-i[287009]={name="Twilight Enforcer's Legs",kind=9,ilvl=44,q=3,phase=1,stats={sta=12,ap=33,rap=33,resShadow=10}}l[287009]=39 a[287009]=115 w[287009]={p[1512]}
-i[287010]={name="Outrider's Gloves",kind=7,ilvl=44,q=3,phase=1,stats={str=9,agi=13},effects=true,special=true}l[287010]=39 a[287010]=82 w[287010]={p[1513],p[199]}
-i[287019]={name="Defias Enforcer's Mask",kind=1,ilvl=53,q=3,phase=1,stats={sta=20,ap=30,rap=30,er=10},set=2136}l[287019]=48 a[287019]=124 w[287019]={p[1514]}
-i[287020]={name="Defias Enforcer's Chest",kind=5,ilvl=54,q=3,phase=1,stats={str=14,agi=22,sta=11},set=2136}l[287020]=49 a[287020]=156 w[287020]={p[1514]}
-i[287021]={name="Defias Enforcer's Prowlers",kind=10,ilvl=53,q=3,phase=1,stats={sta=16,ap=28,rap=28},set=2136}l[287021]=48 a[287021]=105 w[287021]={p[1514]}
+i[287009]={name="Twilight Enforcer's Legs",kind=9,ilvl=44,q=3,phase=1,stats={sta=12,ap=33,rap=33,resShadow=10}}l[287009]=39 a[287009]=115 w[287009]={p[1513]}
+i[287010]={name="Outrider's Gloves",kind=7,ilvl=44,q=3,phase=1,stats={str=9,agi=13},effects=true,special=true}l[287010]=39 a[287010]=82 w[287010]={p[1514],p[199]}
+i[287019]={name="Defias Enforcer's Mask",kind=1,ilvl=53,q=3,phase=1,stats={sta=20,ap=30,rap=30,er=10},set=2136}l[287019]=48 a[287019]=124 w[287019]={p[1515]}
+i[287020]={name="Defias Enforcer's Chest",kind=5,ilvl=54,q=3,phase=1,stats={str=14,agi=22,sta=11},set=2136}l[287020]=49 a[287020]=156 w[287020]={p[1515]}
+i[287021]={name="Defias Enforcer's Prowlers",kind=10,ilvl=53,q=3,phase=1,stats={sta=16,ap=28,rap=28},set=2136}l[287021]=48 a[287021]=105 w[287021]={p[1515]}
 i[287029]={name="Nature Guardian's Legguards",kind=9,ilvl=57,q=3,phase=1,stats={int=22,nature=24,mp5=7}}l[287029]=52 a[287029]=142
-i[287039]={name="Tattered Explorer's Cuffs",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_16",stats={str=8,sta=13,heal=15,sp=5}}l[287039]=55 a[287039]=74 w[287039]={p[1516]}
-i[287040]={name="Dinosaur Hide Belt",kind=8,ilvl=61,q=3,phase=1,stats={agi=12,sta=18,armorValue=100}}l[287040]=56 a[287040]=97 w[287040]={p[1516]}
+i[287039]={name="Tattered Explorer's Cuffs",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_16",stats={str=8,sta=13,heal=15,sp=5}}l[287039]=55 a[287039]=74 w[287039]={p[1517]}
+i[287040]={name="Dinosaur Hide Belt",kind=8,ilvl=61,q=3,phase=1,stats={agi=12,sta=18,armorValue=100}}l[287040]=56 a[287040]=97 w[287040]={p[1517]}
 ]==]},
 {"WARRIOR PALADIN HUNTER SHAMAN",[==[
 i[870]={name="Fiery War Axe",kind=13,ilvl=40,q=4,phase=1,icon="inv_axe_02",stats={str=15},wt="Axe",hand=4,speed=3.6,low=116,high=175,proc=5.1,effects=true,special=true}l[870]=35 w[870]={p[11]}
@@ -6816,28 +6817,28 @@ i[282027]={name="Scales of the Devourer",kind=5,ilvl=62,q=3,phase=1,icon="inv_ch
 i[282560]={name="Earth-Infused Rockguards",kind=3,ilvl=47,q=3,phase=1,icon="inv_shoulder_03",stats={sta=13,int=10,heal=8,sp=8}}l[282560]=42 h[282560]=3 a[282560]=213 w[282560]={p[1377]}
 i[284043]={name="Dissolved Link Legguards",kind=9,ilvl=51,q=2,phase=1,icon="inv_pants_03",stats={str=17,int=11}}l[284043]=46 h[284043]=3 a[284043]=243 w[284043]={p[1395]}
 i[284063]={name="Witherbark Hatecleaver",kind=13,ilvl=45,q=2,phase=1,icon="inv_axe_04",stats={str=13,heal=15,sp=15},wt="Axe",hand=4,speed=3.7,low=102,high=154}l[284063]=40 w[284063]={p[1399]}
-i[284158]={name="Mossflayer Warlord's Girdle",kind=8,ilvl=60,q=2,phase=1,icon="inv_belt_11",stats={str=14,agi=9,heal=6,sp=6}}l[284158]=55 h[284158]=3 a[284158]=181 w[284158]={p[1416]}
-i[284257]={name="Icesworn Decapitator",kind=13,ilvl=59,q=3,phase=1,icon="inv_axe_69",stats={str=17,sta=18,heal=13,sp=13,resFrost=10},wt="Axe",hand=4,speed=3.6,low=145,high=219}l[284257]=54 w[284257]={p[1427]}
-i[284285]={name="Feardred's Gauntlets",kind=7,ilvl=54,q=2,phase=1,icon="inv_gauntlets_29",stats={str=11,heal=13,sp=13}}l[284285]=49 h[284285]=3 a[284285]=183 w[284285]={p[1435]}
-i[284400]={name="Foreman's Helm",kind=1,ilvl=26,q=3,phase=1,stats={str=8,sta=9}}l[284400]=21 h[284400]=3 a[284400]=166 w[284400]={p[1439]}
-i[285101]={name="Rot-Fused Greaves",kind=10,ilvl=45,q=2,phase=1,stats={str=6,agi=5,sta=10}}l[285101]=40 h[285101]=3 a[285101]=171 w[285101]={p[1458]}
-i[285103]={name="Marsh Serpent's Scales",kind=8,ilvl=43,q=2,phase=1,icon="inv_belt_31",stats={agi=10,int=7}}l[285103]=38 h[285103]=3 a[285103]=136 w[285103]={p[1460]}
-i[285328]={name="Taurenbane's Family Cleaver",kind=13,ilvl=28,q=3,phase=1,icon="inv_axe_04",stats={sta=9},wt="Axe",hand=4,speed=3.4,low=62,high=94,mobs={[6]={ap=32,rap=32}},effects=true,stated=true}l[285328]=23 w[285328]={p[1463]}
-i[285339]={name="Centaur War Chain",kind=8,ilvl=19,q=3,phase=1,stats={str=3,sta=6}}l[285339]=14 h[285339]=3 a[285339]=102 w[285339]={p[1468]}
-i[286571]={name="Silithid Hauberk",kind=5,ilvl=52,q=2,phase=1,icon="inv_chest_chain_09",stats={agi=16,int=12}}l[286571]=47 h[286571]=3 a[286571]=283 w[286571]={p[1484]}
-i[286641]={name="Cannibal's Cleaver",kind=13,ilvl=50,q=3,phase=1,icon="inv_axe_04",stats={sta=19,ap=17,rap=17},wt="Axe",hand=4,speed=3.6,low=125,high=188,skills={[1]=1},mobs={[6]={ap=25,rap=25}},effects=true,stated=true}l[286641]=45 w[286641]={p[1497]}
-i[286658]={name="Umbral Scaled Belt",kind=8,ilvl=40,q=3,phase=1,stats={int=12,ap=14,rap=14},mobs={[4]={ap=17,rap=17}},effects=true,stated=true}l[286658]=35 h[286658]=3 a[286658]=143 w[286658]={p[1500]}
-i[286981]={name="Death Bindings",kind=6,ilvl=21,q=3,phase=1,icon="inv_bracer_06",stats={str=5,spi=2}}l[286981]=16 h[286981]=3 a[286981]=82 w[286981]={p[1505],p[1506],p[1507],p[1508]}
+i[284158]={name="Mossflayer Warlord's Girdle",kind=8,ilvl=60,q=2,phase=1,icon="inv_belt_11",stats={str=14,agi=9,heal=6,sp=6}}l[284158]=55 h[284158]=3 a[284158]=181 w[284158]={p[1417]}
+i[284257]={name="Icesworn Decapitator",kind=13,ilvl=59,q=3,phase=1,icon="inv_axe_69",stats={str=17,sta=18,heal=13,sp=13,resFrost=10},wt="Axe",hand=4,speed=3.6,low=145,high=219}l[284257]=54 w[284257]={p[1428]}
+i[284285]={name="Feardred's Gauntlets",kind=7,ilvl=54,q=2,phase=1,icon="inv_gauntlets_29",stats={str=11,heal=13,sp=13}}l[284285]=49 h[284285]=3 a[284285]=183 w[284285]={p[1436]}
+i[284400]={name="Foreman's Helm",kind=1,ilvl=26,q=3,phase=1,stats={str=8,sta=9}}l[284400]=21 h[284400]=3 a[284400]=166 w[284400]={p[1440]}
+i[285101]={name="Rot-Fused Greaves",kind=10,ilvl=45,q=2,phase=1,stats={str=6,agi=5,sta=10}}l[285101]=40 h[285101]=3 a[285101]=171 w[285101]={p[1459]}
+i[285103]={name="Marsh Serpent's Scales",kind=8,ilvl=43,q=2,phase=1,icon="inv_belt_31",stats={agi=10,int=7}}l[285103]=38 h[285103]=3 a[285103]=136 w[285103]={p[1461]}
+i[285328]={name="Taurenbane's Family Cleaver",kind=13,ilvl=28,q=3,phase=1,icon="inv_axe_04",stats={sta=9},wt="Axe",hand=4,speed=3.4,low=62,high=94,mobs={[6]={ap=32,rap=32}},effects=true,stated=true}l[285328]=23 w[285328]={p[1464]}
+i[285339]={name="Centaur War Chain",kind=8,ilvl=19,q=3,phase=1,stats={str=3,sta=6}}l[285339]=14 h[285339]=3 a[285339]=102 w[285339]={p[1469]}
+i[286571]={name="Silithid Hauberk",kind=5,ilvl=52,q=2,phase=1,icon="inv_chest_chain_09",stats={agi=16,int=12}}l[286571]=47 h[286571]=3 a[286571]=283 w[286571]={p[1485]}
+i[286641]={name="Cannibal's Cleaver",kind=13,ilvl=50,q=3,phase=1,icon="inv_axe_04",stats={sta=19,ap=17,rap=17},wt="Axe",hand=4,speed=3.6,low=125,high=188,skills={[1]=1},mobs={[6]={ap=25,rap=25}},effects=true,stated=true}l[286641]=45 w[286641]={p[1498]}
+i[286658]={name="Umbral Scaled Belt",kind=8,ilvl=40,q=3,phase=1,stats={int=12,ap=14,rap=14},mobs={[4]={ap=17,rap=17}},effects=true,stated=true}l[286658]=35 h[286658]=3 a[286658]=143 w[286658]={p[1501]}
+i[286981]={name="Death Bindings",kind=6,ilvl=21,q=3,phase=1,icon="inv_bracer_06",stats={str=5,spi=2}}l[286981]=16 h[286981]=3 a[286981]=82 w[286981]={p[1506],p[1507],p[1508],p[1509]}
 i[286983]={name="Ancient Cleaver",kind=13,ilvl=33,q=3,phase=1,stats={str=12,heal=14,sp=14},wt="Axe",hand=4,speed=3.6,low=80,high=120}l[286983]=28
-i[286992]={name="Construct's Grips",kind=7,ilvl=33,q=3,phase=1,stats={str=12,sta=4}}l[286992]=28 h[286992]=3 a[286992]=142 w[286992]={p[1510]}
-i[286993]={name="Suffused Bindings",kind=8,ilvl=32,q=3,phase=1,stats={sta=9,int=4,heal=6,sp=6}}l[286993]=27 h[286993]=3 a[286993]=126 w[286993]={p[1509]}
-i[287002]={name="Risen Sentry's Links",kind=9,ilvl=40,q=3,phase=1,stats={str=8,sta=15,def=8}}l[287002]=35 h[287002]=3 a[287002]=222 w[287002]={p[1511]}
+i[286992]={name="Construct's Grips",kind=7,ilvl=33,q=3,phase=1,stats={str=12,sta=4}}l[286992]=28 h[286992]=3 a[286992]=142 w[286992]={p[1511]}
+i[286993]={name="Suffused Bindings",kind=8,ilvl=32,q=3,phase=1,stats={sta=9,int=4,heal=6,sp=6}}l[286993]=27 h[286993]=3 a[286993]=126 w[286993]={p[1510]}
+i[287002]={name="Risen Sentry's Links",kind=9,ilvl=40,q=3,phase=1,stats={str=8,sta=15,def=8}}l[287002]=35 h[287002]=3 a[287002]=222 w[287002]={p[1512]}
 i[287003]={name="Corroded Handguards",kind=7,ilvl=39,q=3,phase=1,icon="inv_gauntlets_11",stats={sta=5,cr=14}}l[287003]=34 h[287003]=3 a[287003]=156 w[287003]={p[1092]}
 i[287011]={name="Guise of Battle",kind=1,ilvl=45,q=3,phase=1,stats={agi=17,sta=12,int=10}}l[287011]=40 h[287011]=3 a[287011]=222
-i[287022]={name="Spaulders of Containment",kind=3,ilvl=52,q=3,phase=1,icon="inv_shoulder_22",stats={str=10,sta=15,er=10}}l[287022]=47 h[287022]=3 a[287022]=233 w[287022]={p[1514]}
+i[287022]={name="Spaulders of Containment",kind=3,ilvl=52,q=3,phase=1,icon="inv_shoulder_22",stats={str=10,sta=15,er=10}}l[287022]=47 h[287022]=3 a[287022]=233 w[287022]={p[1515]}
 i[287030]={name="Blackmaw Bindings",kind=6,ilvl=59,q=3,phase=1,stats={agi=14,heal=10,sp=10,spi=6}}l[287030]=54 h[287030]=3 a[287030]=153
 i[287031]={name="Spearfisher's Waders",kind=9,ilvl=58,q=3,phase=1,icon="inv_pants_06",stats={agi=17,int=19,dodge=10}}l[287031]=53 h[287031]=3 a[287031]=301
-i[287041]={name="Time-Forgotten Bindings",kind=6,ilvl=60,q=3,phase=1,stats={sta=13,spi=5,hr=10}}l[287041]=55 h[287041]=3 a[287041]=155 w[287041]={p[1516]}
+i[287041]={name="Time-Forgotten Bindings",kind=6,ilvl=60,q=3,phase=1,stats={sta=13,spi=5,hr=10}}l[287041]=55 h[287041]=3 a[287041]=155 w[287041]={p[1517]}
 ]==]},
 {"WARRIOR PALADIN",[==[
 i[7918]={name="Heavy Mithril Shoulder",kind=3,ilvl=41,q=2,phase=1,icon="inv_shoulder_22",stats={sta=12}}l[7918]=40 h[7918]=4 a[7918]=225 w[7918]={p[68]}
@@ -7504,7 +7505,7 @@ i[278961]={name="Earthshaker Sabatons",kind=10,ilvl=65,q=4,phase=1,icon="inv_boo
 i[278968]={name="Mantle of Desire",kind=3,ilvl=70,q=4,phase=1,icon="inv_shoulder_31",stats={str=29,int=12,heal=14,sp=14,haste=10}}l[278968]=60 h[278968]=4 a[278968]=594 w[278968]={p[1257]}
 i[278974]={name="Dreadbound Sabatons",kind=10,ilvl=72,q=4,phase=1,icon="inv_boots_plate_01",stats={sta=15,heal=34,sp=34,def=7}}l[278974]=60 h[278974]=4 a[278974]=559
 i[278979]={name="Warden's Resolve",kind=5,ilvl=72,q=4,phase=1,icon="inv_chest_plate16",stats={str=20,sta=29,def=10,blockv=30}}l[278979]=60 h[278979]=4 a[278979]=814 w[278979]={p[1079]}
-i[278989]={name="Worldbreaker Belt",kind=8,ilvl=72,q=4,phase=1,icon="inv_belt_39",stats={str=27,sta=8,int=8,heal=13,sp=13,cr=7}}l[278989]=60 h[278989]=4 a[278989]=458
+i[278989]={name="Worldbreaker Belt",kind=8,ilvl=72,q=4,phase=1,icon="inv_belt_39",stats={str=27,sta=8,int=8,heal=13,sp=13,cr=7}}l[278989]=60 h[278989]=4 a[278989]=458 w[278989]={p[1259]}
 i[279263]={name="Depleted Thorium Sabatons",kind=10,ilvl=65,q=4,phase=1,icon="inv_boots_plate_02",stats={str=14,sta=21,sp=21}}l[279263]=60 h[279263]=4 a[279263]=507 w[279263]={p[68]}
 i[279264]={name="Heavy Thorium Gauntlets",kind=7,ilvl=65,q=4,phase=1,icon="inv_gauntlets_28",stats={str=21,sta=14,def=12}}l[279264]=60 h[279264]=4 a[279264]=461 w[279264]={p[68]}
 i[279265]={name="Azerothium Legplates",kind=9,ilvl=65,q=4,phase=1,icon="inv_pants_plate_15",stats={str=24,agi=18,sta=27}}l[279265]=60 h[279265]=4 a[279265]=646 w[279265]={p[68]}
@@ -7538,21 +7539,21 @@ i[282071]={name="Shin Slicers",kind=10,ilvl=56,q=2,phase=1,icon="inv_boots_plate
 i[282097]={name="Unbreakable Golem Grips",kind=7,ilvl=48,q=2,phase=1,icon="inv_gauntlets_29",stats={sta=10,armorValue=100}}l[282097]=43 h[282097]=4 a[282097]=289 w[282097]={p[1372]}
 i[282556]={name="Groundshaker's Bindings",kind=6,ilvl=47,q=2,phase=1,icon="inv_bracer_13",stats={str=10,sta=2}}l[282556]=42 h[282556]=4 a[282556]=199 w[282556]={p[1375]}
 i[284064]={name="Cliffbreaker's Pauldrons",kind=3,ilvl=52,q=3,phase=1,icon="inv_shoulder_24",stats={str=12,sta=12,heal=13,sp=13}}l[284064]=47 h[284064]=4 a[284064]=410 w[284064]={p[1400]}
-i[284091]={name="Scarlet Forgemaster's Bindings",kind=6,ilvl=64,q=3,phase=1,icon="inv_bracer_17",stats={agi=11,sta=11},mobs={[8]={ap=33,rap=33}},effects=true,stated=true}l[284091]=59 h[284091]=4 a[284091]=292 w[284091]={p[1407]}
-i[284154]={name="Unmovable Sabatons",kind=10,ilvl=58,q=2,phase=1,icon="inv_boots_plate_05",stats={sta=14,armorValue=106}}l[284154]=53 h[284154]=4 a[284154]=379 w[284154]={p[1414]}
-i[284261]={name="Magically Fortified Legguards",kind=9,ilvl=61,q=3,phase=1,icon="inv_pants_08",stats={sta=27,heal=16,sp=16,def=6}}l[284261]=56 h[284261]=4 a[284261]=557 w[284261]={p[1428]}
+i[284091]={name="Scarlet Forgemaster's Bindings",kind=6,ilvl=64,q=3,phase=1,icon="inv_bracer_17",stats={agi=11,sta=11},mobs={[8]={ap=33,rap=33}},effects=true,stated=true}l[284091]=59 h[284091]=4 a[284091]=292 w[284091]={p[1408]}
+i[284154]={name="Unmovable Sabatons",kind=10,ilvl=58,q=2,phase=1,icon="inv_boots_plate_05",stats={sta=14,armorValue=106}}l[284154]=53 h[284154]=4 a[284154]=379 w[284154]={p[1415]}
+i[284261]={name="Magically Fortified Legguards",kind=9,ilvl=61,q=3,phase=1,icon="inv_pants_08",stats={sta=27,heal=16,sp=16,def=6}}l[284261]=56 h[284261]=4 a[284261]=557 w[284261]={p[1429]}
 i[284270]={name="Ancient Giant's Gaze",kind=1,ilvl=56,q=3,phase=1,stats={str=21,sta=16,armorValue=108}}l[284270]=51 h[284270]=4 a[284270]=477
-i[284848]={name="Diamond Studded Belt",kind=8,ilvl=47,q=2,phase=1,icon="inv_belt_31",stats={str=5,sta=11,def=4}}l[284848]=42 h[284848]=4 a[284848]=255 w[284848]={p[1447]}
-i[285063]={name="Black Brood Battleguards",kind=10,ilvl=47,q=3,phase=1,icon="inv_boots_plate_06",stats={str=9,sta=13,def=6}}l[285063]=42 h[285063]=4 a[285063]=343 w[285063]={p[1453]}
-i[286590]={name="Silithid Queen's Husk",kind=5,ilvl=61,q=3,phase=1,stats={sta=23,ap=24,rap=24,cr=14},mobs={[6]={ap=29,rap=29}},effects=true,stated=true}l[286590]=56 h[286590]=4 a[286590]=637 w[286590]={p[1486]}
-i[286618]={name="Clutchmother's Guards",kind=7,ilvl=56,q=2,phase=1,icon="inv_gauntlets_29",stats={sta=13,hr=10}}l[286618]=51 h[286618]=4 a[286618]=334 w[286618]={p[1493]}
+i[284848]={name="Diamond Studded Belt",kind=8,ilvl=47,q=2,phase=1,icon="inv_belt_31",stats={str=5,sta=11,def=4}}l[284848]=42 h[284848]=4 a[284848]=255 w[284848]={p[1448]}
+i[285063]={name="Black Brood Battleguards",kind=10,ilvl=47,q=3,phase=1,icon="inv_boots_plate_06",stats={str=9,sta=13,def=6}}l[285063]=42 h[285063]=4 a[285063]=343 w[285063]={p[1454]}
+i[286590]={name="Silithid Queen's Husk",kind=5,ilvl=61,q=3,phase=1,stats={sta=23,ap=24,rap=24,cr=14},mobs={[6]={ap=29,rap=29}},effects=true,stated=true}l[286590]=56 h[286590]=4 a[286590]=637 w[286590]={p[1487]}
+i[286618]={name="Clutchmother's Guards",kind=7,ilvl=56,q=2,phase=1,icon="inv_gauntlets_29",stats={sta=13,hr=10}}l[286618]=51 h[286618]=4 a[286618]=334 w[286618]={p[1494]}
 i[287012]={name="Krol'dok Warplate Gauntlets",kind=7,ilvl=45,q=3,phase=1,stats={sta=9,parry=15},set=2135}l[287012]=40 h[287012]=4 a[287012]=300
 i[287013]={name="Krol'dok Warplate Legplates",kind=9,ilvl=46,q=3,phase=1,stats={str=8,sta=19,def=8},set=2135}l[287013]=41 h[287013]=4 a[287013]=429
-i[287014]={name="Krol'dok Warplate Pauldrons",kind=3,ilvl=46,q=3,phase=1,icon="inv_shoulder_22",stats={sta=14,hr=10,armorValue=50},set=2135}l[287014]=41 h[287014]=4 a[287014]=368 w[287014]={p[1512]}
-i[287023]={name="Iron-Wrought Cuffs",kind=6,ilvl=53,q=3,phase=1,stats={sta=8,spi=7,def=8}}l[287023]=48 h[287023]=4 a[287023]=244 w[287023]={p[1514]}
+i[287014]={name="Krol'dok Warplate Pauldrons",kind=3,ilvl=46,q=3,phase=1,icon="inv_shoulder_22",stats={sta=14,hr=10,armorValue=50},set=2135}l[287014]=41 h[287014]=4 a[287014]=368 w[287014]={p[1513]}
+i[287023]={name="Iron-Wrought Cuffs",kind=6,ilvl=53,q=3,phase=1,stats={sta=8,spi=7,def=8}}l[287023]=48 h[287023]=4 a[287023]=244 w[287023]={p[1515]}
 i[287032]={name="Den Champion's Binding",kind=8,ilvl=57,q=3,phase=1,stats={str=16,heal=14,sp=14,spi=8}}l[287032]=52 h[287032]=4 a[287032]=336
 i[287033]={name="Furbolg Berserker's Boots",kind=10,ilvl=58,q=3,phase=1,stats={str=18,spi=9,er=10}}l[287033]=53 h[287033]=4 a[287033]=417
-i[287042]={name="Pauldrons of the Stone Guardian",kind=3,ilvl=61,q=3,phase=1,stats={sta=12,spi=11,ap=24,rap=24,def=6}}l[287042]=56 h[287042]=4 a[287042]=478 w[287042]={p[1516]}
+i[287042]={name="Pauldrons of the Stone Guardian",kind=3,ilvl=61,q=3,phase=1,stats={sta=12,spi=11,ap=24,rap=24,def=6}}l[287042]=56 h[287042]=4 a[287042]=478 w[287042]={p[1517]}
 ]==]},
 {"DRUID",[==[
 i[8345]={name="Wolfshead Helm",kind=1,ilvl=45,q=3,phase=1,icon="inv_helmet_04",stats={spi=10},effects=true,special=true}l[8345]=40 a[8345]=109 w[8345]={p[106]}
@@ -8261,7 +8262,7 @@ i[280940]={name="Justice Legguards",kind=9,ilvl=72,q=4,phase=1,stats={sta=27,int
 i[280941]={name="Justice Chestguard",kind=5,ilvl=72,q=4,phase=1,stats={sta=29,int=20,heal=16,sp=16,def=8,block=11,resNature=10},set=2108}l[280941]=60 h[280941]=4 a[280941]=814 w[280941]={p[1256]}
 i[280942]={name="Justice Pauldrons",kind=3,ilvl=70,q=4,phase=1,stats={sta=22,int=15,heal=12,sp=12,def=6,blockv=12,resNature=8},set=2108}l[280942]=60 h[280942]=4 a[280942]=594 w[280942]={p[1254]}
 i[281628]={name="Blade of Bandarion",kind=13,ilvl=52,q=3,phase=1,icon="inv_sword_39",stats={str=5,sta=11},wt="Sword",hand=2,speed=2,low=48,high=90}
-i[286408]={name="Sword of Mourning",kind=13,ilvl=58,q=3,phase=1,icon="inv_sword_25",stats={str=22,heal=18,sp=18,cr=14},wt="Sword",hand=4,speed=3.4,low=135,high=203}w[286408]={p[1475]}
+i[286408]={name="Sword of Mourning",kind=13,ilvl=58,q=3,phase=1,icon="inv_sword_25",stats={str=22,heal=18,sp=18,cr=14},wt="Sword",hand=4,speed=3.4,low=135,high=203}w[286408]={p[1476]}
 ]==]},
 {"PRIEST",[==[
 i[14154]={name="Truefaith Vestments",kind=5,ilvl=62,q=4,phase=1,icon="inv_chest_cloth_31",stats={sta=14,heal=73,sp=25,spi=16},effects=true,special=true}l[14154]=57 a[14154]=96 w[14154]={p[192]}
@@ -8604,8 +8605,8 @@ i[281637]={name="Antique Bulwark",kind=13,ilvl=58,q=3,phase=1,stats={sta=13,def=
 i[281650]={name="Dragonscale Buckler",kind=13,ilvl=43,q=3,phase=1,icon="spell_shadow_grimward",stats={sta=9,def=3,blockv=23,resFire=7},wt="Shield",hand=3}l[281650]=38 a[281650]=1410 w[281650]={p[1340]}
 i[282555]={name="Shadowforge Shield",kind=13,ilvl=42,q=2,phase=1,icon="inv_shield_03",stats={sta=7,heal=8,sp=8,blockv=18},wt="Shield",hand=3}l[282555]=37 a[282555]=1148 w[282555]={p[1374]}
 i[284066]={name="Husk of the Husk",kind=13,ilvl=64,q=2,phase=1,icon="inv_shield_24",stats={heal=18,sp=6,spi=12,blockv=37},wt="Shield",hand=3}l[284066]=59 a[284066]=1946 w[284066]={p[1402]}
-i[285344]={name="Guard Captain's Barrier",kind=13,ilvl=29,q=3,phase=1,icon="inv_shield_04",stats={str=6,def=4,blockv=13},wt="Shield",hand=3,speed=2,faction=2}l[285344]=24 a[285344]=642 w[285344]={p[1469]}
-i[286609]={name="Krellack's Carapace",kind=13,ilvl=58,q=2,phase=1,icon="inv_shield_21",stats={spi=6,def=7,blockv=32},wt="Shield",hand=3}l[286609]=53 a[286609]=1776 w[286609]={p[1488]}
+i[285344]={name="Guard Captain's Barrier",kind=13,ilvl=29,q=3,phase=1,icon="inv_shield_04",stats={str=6,def=4,blockv=13},wt="Shield",hand=3,speed=2,faction=2}l[285344]=24 a[285344]=642 w[285344]={p[1470]}
+i[286609]={name="Krellack's Carapace",kind=13,ilvl=58,q=2,phase=1,icon="inv_shield_21",stats={spi=6,def=7,blockv=32},wt="Shield",hand=3}l[286609]=53 a[286609]=1776 w[286609]={p[1489]}
 i[286982]={name="Unearthed Barrier",kind=13,ilvl=32,q=3,phase=1,stats={sta=8,blockv=15},wt="Shield",hand=3,effects=true,special=true}l[286982]=27 a[286982]=699
 ]==]},
 {"WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID",[==[
@@ -8767,12 +8768,12 @@ i[281314]={name="Subdued Dragon's Fang",kind=13,ilvl=32,q=3,phase=1,stats={agi=7
 i[282010]={name="Tusk of Grunter",kind=13,ilvl=52,q=2,phase=1,icon="inv_misc_bone_06",stats={str=7,agi=4},wt="Dagger",hand=2,speed=1.7,low=37,high=69,unique=true}l[282010]=47 w[282010]={p[1354]}
 i[282703]={name="Needletooth's Needletooth",kind=13,ilvl=37,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.7,low=23,high=44,proc=1.4,effects=true,special=true}l[282703]=32 w[282703]={p[1385]}
 i[284046]={name="Witherheart's Stabber",kind=13,ilvl=47,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=7,spi=2},wt="Dagger",hand=2,speed=1.3,low=25,high=48}l[284046]=42 w[284046]={p[1396]}
-i[284283]={name="Horn of Antilos",kind=13,ilvl=52,q=2,phase=1,stats={sta=5,int=6,heal=44,sp=44},wt="Dagger",hand=2,speed=2.6,low=37,high=70}l[284283]=47 w[284283]={p[1434]}
-i[284386]={name="Whipfang's Skinsearer",kind=13,ilvl=24,q=3,phase=1,icon="inv_weapon_shortblade_24",stats={},wt="Dagger",hand=2,speed=1.7,low=18,high=35,proc=1.4,effects=true,special=true}l[284386]=19 w[284386]={p[1437]}
-i[285043]={name="Snarling Fang",kind=13,ilvl=47,q=2,phase=1,stats={sta=6,ap=9,rap=9},wt="Dagger",hand=2,speed=1.8,low=35,high=66}l[285043]=42 w[285043]={p[1451]}
-i[285102]={name="Darkmist Dirk",kind=13,ilvl=42,q=2,phase=1,stats={sta=5,ap=8,rap=8},wt="Dagger",hand=2,speed=1.6,low=27,high=50,proc=1.6,effects=true,special=true}l[285102]=37 w[285102]={p[1459]}
-i[286613]={name="King Mosh's Tooth",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={agi=11,ap=13,rap=13},wt="Dagger",hand=2,speed=1.6,low=45,high=85,mobs={[1]={ap=15,rap=15}},effects=true,stated=true}l[286613]=57 w[286613]={p[1490]}
-i[286649]={name="Tidebound Dagger",kind=13,ilvl=40,q=3,phase=1,icon="inv_weapon_shortblade_20",stats={int=7,frost=56,spi=6},wt="Dagger",hand=1,speed=1.7,low=21,high=40}l[286649]=35 w[286649]={p[1498]}
+i[284283]={name="Horn of Antilos",kind=13,ilvl=52,q=2,phase=1,stats={sta=5,int=6,heal=44,sp=44},wt="Dagger",hand=2,speed=2.6,low=37,high=70}l[284283]=47 w[284283]={p[1435]}
+i[284386]={name="Whipfang's Skinsearer",kind=13,ilvl=24,q=3,phase=1,icon="inv_weapon_shortblade_24",stats={},wt="Dagger",hand=2,speed=1.7,low=18,high=35,proc=1.4,effects=true,special=true}l[284386]=19 w[284386]={p[1438]}
+i[285043]={name="Snarling Fang",kind=13,ilvl=47,q=2,phase=1,stats={sta=6,ap=9,rap=9},wt="Dagger",hand=2,speed=1.8,low=35,high=66}l[285043]=42 w[285043]={p[1452]}
+i[285102]={name="Darkmist Dirk",kind=13,ilvl=42,q=2,phase=1,stats={sta=5,ap=8,rap=8},wt="Dagger",hand=2,speed=1.6,low=27,high=50,proc=1.6,effects=true,special=true}l[285102]=37 w[285102]={p[1460]}
+i[286613]={name="King Mosh's Tooth",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={agi=11,ap=13,rap=13},wt="Dagger",hand=2,speed=1.6,low=45,high=85,mobs={[1]={ap=15,rap=15}},effects=true,stated=true}l[286613]=57 w[286613]={p[1491]}
+i[286649]={name="Tidebound Dagger",kind=13,ilvl=40,q=3,phase=1,icon="inv_weapon_shortblade_20",stats={int=7,frost=56,spi=6},wt="Dagger",hand=1,speed=1.7,low=21,high=40}l[286649]=35 w[286649]={p[1499]}
 i[287034]={name="Grove Subjugator's Blade",kind=13,ilvl=60,q=3,phase=1,stats={sta=6,heal=68,sp=68,spi=-10,cr=14},wt="Dagger",hand=2,speed=1.8,low=33,high=62}l[287034]=55
 ]==]},
 {"WARRIOR",[==[
@@ -9080,10 +9081,10 @@ i[282029]={name="Reaver's Repeater",kind=14,ilvl=58,q=2,phase=1,icon="inv_weapon
 i[282561]={name="Siegebreaker's Blaster",kind=14,ilvl=42,q=3,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.6,low=40,high=76,proc=1.8,effects=true,special=true}l[282561]=37 w[282561]={p[1378]}
 i[282710]={name="Dun Garok Rifle",kind=14,ilvl=30,q=3,phase=1,icon="inv_weapon_rifle_03",stats={agi=3,spi=3},ranged=3,speed=2.6,low=27,high=50,faction=2}l[282710]=25 w[282710]={p[1389]}
 i[284050]={name="High Elf's Recurve",kind=14,ilvl=51,q=2,phase=1,icon="inv_weapon_bow_05",stats={agi=3},ranged=1,speed=2.5,low=41,high=77,proc=1.5,effects=true,special=true}l[284050]=46 w[284050]={p[1397]}
-i[284859]={name="Silithid Sinew Crossbow",kind=14,ilvl=49,q=2,phase=1,icon="inv_weapon_crossbow_04",stats={agi=3,sta=5},ranged=2,speed=2.7,low=49,high=74}l[284859]=44 w[284859]={p[1449]}
-i[285347]={name="Alliance Outrunner Bow",kind=14,ilvl=27,q=3,phase=1,icon="inv_weapon_bow_05",stats={agi=4,spi=3},ranged=1,speed=2.4,low=22,high=42,faction=2}l[285347]=22 w[285347]={p[1472]}
-i[287026]={name="Escape Plan",kind=14,ilvl=54,q=3,phase=1,stats={agi=11},ranged=3,speed=2.8,low=54,high=102,effects=true,special=true}l[287026]=49 w[287026]={p[1514]}
-i[290333]={name="Berdun's Trusty Rifle",kind=14,ilvl=48,q=2,phase=1,stats={str=6},ranged=3,speed=3,low=47,high=87}w[290333]={p[1520],p[1521]}
+i[284859]={name="Silithid Sinew Crossbow",kind=14,ilvl=49,q=2,phase=1,icon="inv_weapon_crossbow_04",stats={agi=3,sta=5},ranged=2,speed=2.7,low=49,high=74}l[284859]=44 w[284859]={p[1450]}
+i[285347]={name="Alliance Outrunner Bow",kind=14,ilvl=27,q=3,phase=1,icon="inv_weapon_bow_05",stats={agi=4,spi=3},ranged=1,speed=2.4,low=22,high=42,faction=2}l[285347]=22 w[285347]={p[1473]}
+i[287026]={name="Escape Plan",kind=14,ilvl=54,q=3,phase=1,stats={agi=11},ranged=3,speed=2.8,low=54,high=102,effects=true,special=true}l[287026]=49 w[287026]={p[1515]}
+i[290333]={name="Berdun's Trusty Rifle",kind=14,ilvl=48,q=2,phase=1,stats={str=6},ranged=3,speed=3,low=47,high=87}w[290333]={p[1521],p[1522]}
 ]==]},
 {"WARRIOR PALADIN HUNTER ROGUE MAGE WARLOCK",[==[
 i[754]={name="Shortsword of Vengeance",kind=13,ilvl=47,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=2,speed=2.4,low=53,high=99,proc=0.5,effects=true,special=true}l[754]=42
@@ -9094,7 +9095,7 @@ i[1265]={name="Scorpion Sting",kind=13,ilvl=39,q=3,phase=1,icon="inv_sword_12",s
 i[1482]={name="Shadowfang",kind=13,ilvl=24,q=3,phase=1,icon="inv_sword_13",stats={},wt="Sword",hand=1,speed=2.7,low=29,high=55,proc=1.4,effects=true,special=true}l[1482]=19 w[1482]={p[20]}
 i[1493]={name="Heavy Marauder Scimitar",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_24",stats={str=4,sta=3},wt="Sword",hand=1,speed=2.4,low=28,high=54}l[1493]=22 w[1493]={p[26]}
 i[1727]={name="Sword of Decay",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=1,speed=2.7,low=33,high=62,effects=true,special=true}l[1727]=23 w[1727]={p[5]}
-i[1728]={name="Teebu's Blazing Longsword",kind=13,ilvl=65,q=4,phase=1,icon="inv_sword_22",stats={},wt="Sword",hand=1,speed=2.9,low=96,high=178,proc=4.4,unique=true,effects=true,special=true}l[1728]=60
+i[1728]={name="Teebu's Blazing Longsword",kind=13,ilvl=65,q=4,phase=1,icon="inv_sword_22",stats={},wt="Sword",hand=1,speed=2.9,low=96,high=178,proc=4.5,unique=true,effects=true,special=true}l[1728]=60
 i[1937]={name="Buzz Saw",kind=13,ilvl=23,q=3,phase=1,icon="inv_sword_24",stats={agi=3,sta=3},wt="Sword",hand=2,speed=2.3,low=24,high=46}l[1937]=18 w[1937]={p[46]}
 i[1951]={name="Blackwater Cutlass",kind=13,ilvl=19,q=3,phase=1,icon="inv_sword_24",stats={agi=4},wt="Sword",hand=2,speed=1.9,low=17,high=32}l[1951]=14 w[1951]={p[47],p[48]}
 i[2011]={name="Twisted Sabre",kind=13,ilvl=26,q=3,phase=1,icon="inv_sword_24",stats={sta=2,spi=5},wt="Sword",hand=1,speed=1.8,low=21,high=39}l[2011]=21
@@ -9225,11 +9226,11 @@ i[280012]={name="Talon of Tor'Rel",kind=13,ilvl=63,q=3,phase=1,stats={sta=5,ap=1
 i[280022]={name="Scaleguard Scimitar",kind=13,ilvl=63,q=3,phase=1,stats={sta=8,ap=14,rap=14,blockv=12},wt="Sword",hand=2,speed=2.2,low=63,high=119}l[280022]=58 w[280022]={p[1299]}
 i[281587]={name="Greatflank Flayer",kind=13,ilvl=60,q=3,phase=1,stats={str=5,sta=11,def=3},wt="Sword",hand=2,speed=2.3,low=63,high=118,faction=2}l[281587]=1 w[281587]={p[1334]}
 i[284042]={name="Eluvi'tor",kind=13,ilvl=52,q=4,phase=1,icon="trade_archaeology_engravedscimitarpommel",stats={spi=8},wt="Sword",hand=1,speed=1.5,low=32,high=67,unique=true,effects=true,special=true}l[284042]=55 w[284042]={p[1394]}
-i[284101]={name="Blade of Senseless Slaughter",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_12",stats={str=11,agi=4,sta=5},wt="Sword",hand=1,speed=2.7,low=77,high=143,set=2130}l[284101]=57 w[284101]={p[1410]}
-i[284157]={name="Ranger Lord's Longsword",kind=13,ilvl=62,q=2,phase=1,icon="inv_sword_26",stats={agi=9,sta=5},wt="Sword",hand=2,speed=2.5,low=64,high=121}l[284157]=57 w[284157]={p[1415]}
-i[284667]={name="Flame Seared Sword",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=2,speed=2.6,low=32,high=60,proc=2.8,unrated=true,effects=true,special=true}l[284667]=23 w[284667]={p[1443]}
-i[285346]={name="Alliance Outrunner's Sword",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_20",stats={agi=5,ap=6,rap=6},wt="Sword",hand=2,speed=2.1,low=25,high=47,faction=2}l[285346]=22 w[285346]={p[1471]}
-i[286996]={name="City Guard's Tarnished Blade",kind=13,ilvl=34,q=3,phase=1,icon="inv_sword_23",stats={sta=6,heal=5,sp=5},wt="Sword",hand=2,speed=2.5,low=39,high=73}l[286996]=29 w[286996]={p[1509]}
+i[284101]={name="Blade of Senseless Slaughter",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_12",stats={str=11,agi=4,sta=5},wt="Sword",hand=1,speed=2.7,low=77,high=143,set=2130}l[284101]=57 w[284101]={p[1411]}
+i[284157]={name="Ranger Lord's Longsword",kind=13,ilvl=62,q=2,phase=1,icon="inv_sword_26",stats={agi=9,sta=5},wt="Sword",hand=2,speed=2.5,low=64,high=121}l[284157]=57 w[284157]={p[1416]}
+i[284667]={name="Flame Seared Sword",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=2,speed=2.6,low=32,high=60,proc=2.8,unrated=true,effects=true,special=true}l[284667]=23 w[284667]={p[1444]}
+i[285346]={name="Alliance Outrunner's Sword",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_20",stats={agi=5,ap=6,rap=6},wt="Sword",hand=2,speed=2.1,low=25,high=47,faction=2}l[285346]=22 w[285346]={p[1472]}
+i[286996]={name="City Guard's Tarnished Blade",kind=13,ilvl=34,q=3,phase=1,icon="inv_sword_23",stats={sta=6,heal=5,sp=5},wt="Sword",hand=2,speed=2.5,low=39,high=73}l[286996]=29 w[286996]={p[1510]}
 ]==]},
 {"WARRIOR PALADIN ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID",[==[
 i[1992]={name="Swampchill Fetish",kind=13,ilvl=38,q=3,phase=1,icon="inv_misc_bone_orcskull_01",stats={frost=11,shadow=11,resFrost=5,resShadow=5},wt="OffHand",hand=3}l[1992]=33 w[1992]={p[51]}
@@ -9372,8 +9373,8 @@ i[281291]={name="Mathystra Channeling Orb",kind=13,ilvl=21,q=3,phase=1,stats={st
 i[281292]={name="Onu's Patience",kind=13,ilvl=21,q=3,phase=1,stats={sta=3,spi=5},wt="OffHand",hand=3,faction=1}w[281292]={p[1327]}
 i[282088]={name="Heart of Smoldar",kind=13,ilvl=52,q=2,phase=1,icon="inv_misc_orb_05",stats={sta=8,heal=16,sp=5},wt="OffHand",hand=3,speed=2}l[282088]=47 w[282088]={p[1370]}
 i[282706]={name="Rotting Meat",kind=13,ilvl=44,q=3,phase=1,icon="inv_misc_food_18",stats={sta=12,sp=8,resNature=-5},wt="OffHand",hand=3}l[282706]=39 w[282706]={p[1388]}
-i[284228]={name="Vial of Vile Liquid",kind=13,ilvl=56,q=2,phase=1,icon="trade_archaeology_crackedcrystalvial",stats={sta=-10,int=13,cr=7},wt="OffHand",hand=3}l[284228]=51 w[284228]={p[1423]}
-i[285348]={name="Alliance Outrunner Healing Rod",kind=13,ilvl=26,q=3,phase=1,stats={heal=12,sp=4,hp5=8},wt="OffHand",hand=3,faction=2}l[285348]=21 w[285348]={p[1473]}
+i[284228]={name="Vial of Vile Liquid",kind=13,ilvl=56,q=2,phase=1,icon="trade_archaeology_crackedcrystalvial",stats={sta=-10,int=13,cr=7},wt="OffHand",hand=3}l[284228]=51 w[284228]={p[1424]}
+i[285348]={name="Alliance Outrunner Healing Rod",kind=13,ilvl=26,q=3,phase=1,stats={heal=12,sp=4,hp5=8},wt="OffHand",hand=3,faction=2}l[285348]=21 w[285348]={p[1474]}
 i[287016]={name="Shadow-Seer Orb",kind=13,ilvl=45,q=3,phase=1,stats={sta=9,shadow=13},wt="OffHand",hand=3}l[287016]=40
 ]==]},
 {"WARLOCK",[==[
@@ -10053,8 +10054,9 @@ i[279852]={name="Rock on Stick",kind=13,ilvl=47,q=3,phase=1,stats={str=4},wt="Ma
 i[281586]={name="Elderwild Construction Hammer",kind=13,ilvl=60,q=3,phase=1,stats={sta=8,int=10,heal=68,sp=68,spi=4},wt="Mace",hand=1,speed=2.4,low=44,high=82,faction=2}l[281586]=1 w[281586]={p[1334]}
 i[281665]={name="Twilight Forgehammer",kind=13,ilvl=46,q=3,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=2,speed=2.5,low=54,high=101,proc=2.5,effects=true,special=true}l[281665]=41 w[281665]={p[1342]}
 i[282550]={name="Combat Tuning Wrench",kind=13,ilvl=43,q=2,phase=1,icon="inv_misc_wrench_01",stats={str=5,agi=5},wt="Mace",hand=2,speed=2.3,low=40,high=75}l[282550]=38 w[282550]={p[1373]}
-i[286430]={name="Toofbreaker",kind=13,ilvl=45,q=3,phase=1,stats={str=7,sta=5},wt="Mace",hand=2,speed=1.9,low=40,high=75,proc=1.4,effects=true,special=true}l[286430]=40 w[286430]={p[1476]}
-i[286650]={name="Pyromancer's Baton",kind=13,ilvl=40,q=3,phase=1,icon="inv_torch_lit",stats={},wt="Mace",hand=2,speed=2.4,low=46,high=86,proc=2.9,effects=true,special=true}l[286650]=35 w[286650]={p[1499]}
+i[284072]={name="Scarlet Judge's Mace",kind=13,ilvl=62,q=3,phase=1,icon="inv_mace_08",stats={int=11},wt="Mace",hand=2,speed=2,low=57,high=106,mobs={[8]={sp=15}},effects=true,stated=true}l[284072]=57 w[284072]={p[1405]}
+i[286430]={name="Toofbreaker",kind=13,ilvl=45,q=3,phase=1,stats={str=7,sta=5},wt="Mace",hand=2,speed=1.9,low=40,high=75,proc=1.4,effects=true,special=true}l[286430]=40 w[286430]={p[1477]}
+i[286650]={name="Pyromancer's Baton",kind=13,ilvl=40,q=3,phase=1,icon="inv_torch_lit",stats={},wt="Mace",hand=2,speed=2.4,low=46,high=86,proc=2.9,effects=true,special=true}l[286650]=35 w[286650]={p[1500]}
 ]==]},
 {"WARRIOR HUNTER PRIEST SHAMAN MAGE WARLOCK DRUID",[==[
 i[791]={name="Gnarled Ash Staff",kind=13,ilvl=31,q=3,phase=1,icon="inv_staff_02",stats={sta=6,spi=15},wt="Staff",hand=4,speed=3.2,low=65,high=99}l[791]=26
@@ -10179,10 +10181,10 @@ i[281312]={name="Fallen Dragon's Scepter",kind=13,ilvl=32,q=3,phase=1,stats={int
 i[282007]={name="Emerald Watcher's Dreamstaff",kind=13,ilvl=49,q=3,phase=1,icon="inv_staff_17",stats={int=19,heal=56,sp=56,spi=19},wt="Staff",hand=4,speed=3,low=76,high=114}l[282007]=44 w[282007]={p[1351]}
 i[282014]={name="Twisted Shadow Staff",kind=13,ilvl=50,q=2,phase=1,icon="inv_staff_08",stats={sta=21,shadow=52},wt="Staff",hand=4,speed=2,low=46,high=69}l[282014]=45 w[282014]={p[1356]}
 i[282632]={name="Scalding Staff",kind=13,ilvl=51,q=2,phase=1,stats={str=14},wt="Staff",hand=4,speed=3.6,low=114,high=171,proc=1.2,unrated=true,effects=true,special=true}l[282632]=46 w[282632]={p[1381]}
-i[284850]={name="Naga Caster's Staff",kind=13,ilvl=48,q=2,phase=1,icon="inv_staff_18",stats={sta=15,int=10,heal=40,sp=40},wt="Staff",hand=4,speed=3.1,low=68,high=103}l[284850]=43 w[284850]={p[1448]}
-i[285350]={name="Alliance Outrunner Staff",kind=13,ilvl=26,q=3,phase=1,icon="inv_staff_11",stats={sta=9,heal=28,sp=28,spi=9},wt="Staff",hand=4,speed=2.5,low=32,high=49,faction=2}l[285350]=21 w[285350]={p[1474]}
-i[287025]={name="Enchantresses' Spire",kind=13,ilvl=54,q=3,phase=1,stats={sta=21,int=21,heal=62,sp=62},wt="Staff",hand=4,speed=2.4,low=66,high=100,effects=true,special=true}l[287025]=49 w[287025]={p[1515]}
-i[287046]={name="Pylon Poker",kind=13,ilvl=61,q=3,phase=1,icon="inv_staff_20",stats={str=25,spi=16,hr=10},wt="Staff",hand=4,speed=3.4,low=142,high=213}l[287046]=56 w[287046]={p[1516]}
+i[284850]={name="Naga Caster's Staff",kind=13,ilvl=48,q=2,phase=1,icon="inv_staff_18",stats={sta=15,int=10,heal=40,sp=40},wt="Staff",hand=4,speed=3.1,low=68,high=103}l[284850]=43 w[284850]={p[1449]}
+i[285350]={name="Alliance Outrunner Staff",kind=13,ilvl=26,q=3,phase=1,icon="inv_staff_11",stats={sta=9,heal=28,sp=28,spi=9},wt="Staff",hand=4,speed=2.5,low=32,high=49,faction=2}l[285350]=21 w[285350]={p[1475]}
+i[287025]={name="Enchantresses' Spire",kind=13,ilvl=54,q=3,phase=1,stats={sta=21,int=21,heal=62,sp=62},wt="Staff",hand=4,speed=2.4,low=66,high=100,effects=true,special=true}l[287025]=49 w[287025]={p[1516]}
+i[287046]={name="Pylon Poker",kind=13,ilvl=61,q=3,phase=1,icon="inv_staff_20",stats={str=25,spi=16,hr=10},wt="Staff",hand=4,speed=3.4,low=142,high=213}l[287046]=56 w[287046]={p[1517]}
 ]==]},
 {"WARRIOR PALADIN SHAMAN DRUID",[==[
 i[1264]={name="Headbasher",kind=13,ilvl=29,q=3,phase=1,icon="inv_mace_07",stats={str=9,sta=5,int=10},wt="Mace",hand=4,speed=2.3,low=43,high=66,faction=1}w[1264]={p[18]}
@@ -10278,8 +10280,8 @@ i[280206]={name="Abysswalker Greathammer",kind=13,ilvl=70,q=4,phase=1,stats={str
 i[281648]={name="Gul'gash's Greathammer",kind=13,ilvl=49,q=3,phase=1,icon="inv_hammer_16",stats={str=19,sp=21},wt="Mace",hand=4,speed=3.6,low=123,high=185}l[281648]=44 w[281648]={p[1339]}
 i[282070]={name="Gruklash's Basher",kind=13,ilvl=61,q=2,phase=1,icon="inv_hammer_21",stats={str=18,sta=13,spi=11},wt="Mace",hand=4,speed=3.6,low=136,high=205}l[282070]=56 w[282070]={p[1365]}
 i[282702]={name="Molok's Masher",kind=13,ilvl=41,q=2,phase=1,icon="inv_hammer_09",stats={sta=17},wt="Mace",hand=4,speed=3.7,low=89,high=134}l[282702]=36 w[282702]={p[1384]}
-i[284459]={name="Dendweller's Hammer",kind=13,ilvl=31,q=3,phase=1,icon="inv_hammer_09",stats={sta=12,armorValue=100},wt="Mace",hand=4,speed=3.3,low=67,high=102}l[284459]=26 w[284459]={p[1442]}
-i[287015]={name="Supreme Smasher",kind=13,ilvl=47,q=3,phase=1,stats={str=18,sta=6,er=15},wt="Mace",hand=4,speed=3.8,low=125,high=188}l[287015]=42 w[287015]={p[1512]}
+i[284459]={name="Dendweller's Hammer",kind=13,ilvl=31,q=3,phase=1,icon="inv_hammer_09",stats={sta=12,armorValue=100},wt="Mace",hand=4,speed=3.3,low=67,high=102}l[284459]=26 w[284459]={p[1443]}
+i[287015]={name="Supreme Smasher",kind=13,ilvl=47,q=3,phase=1,stats={str=18,sta=6,er=15},wt="Mace",hand=4,speed=3.8,low=125,high=188}l[287015]=42 w[287015]={p[1513]}
 i[288900]={name="Earthshaker",kind=13,ilvl=30,q=4,phase=1,icon="inv_hammer_04",stats={ap=11,rap=11},wt="Mace",hand=4,speed=3.5,low=87,high=132,effects=true,special=true}l[288900]=1
 ]==]},
 {"PRIEST MAGE WARLOCK",[==[
@@ -10445,8 +10447,8 @@ i[281308]={name="Jameson's Backup Sword",kind=13,ilvl=42,q=2,phase=1,stats={str=
 i[281313]={name="Trusty Sword",kind=13,ilvl=32,q=3,phase=1,stats={sta=12,spi=12},wt="Sword",hand=4,speed=3.3,low=70,high=106,faction=1}w[281313]={p[1331]}
 i[282003]={name="Lost Chieftain's Greatsword",kind=13,ilvl=41,q=2,phase=1,icon="inv_sword_23",stats={str=13,sta=9},wt="Sword",hand=4,speed=3.4,low=82,high=123}l[282003]=36 w[282003]={p[1348]}
 i[282085]={name="Dragonblood Greatsword",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_28",stats={str=14,sta=26},wt="Sword",hand=4,speed=3.5,low=148,high=223,mobs={[3]={ap=42,rap=42}},effects=true,stated=true}l[282085]=57 w[282085]={p[1369]}
-i[286540]={name="The Skyblade",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_20",stats={str=10,sta=8,heal=6,sp=6},wt="Sword",hand=4,speed=3.6,low=56,high=105}l[286540]=22 w[286540]={p[1477]}
-i[286977]={name="Sword of the Fallen",kind=13,ilvl=23,q=3,phase=1,icon="inv_sword_14",stats={str=6,int=9},wt="Sword",hand=4,speed=3.5,low=55,high=83}l[286977]=18 w[286977]={p[1501],p[1502],p[1503]}
+i[286540]={name="The Skyblade",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_20",stats={str=10,sta=8,heal=6,sp=6},wt="Sword",hand=4,speed=3.6,low=56,high=105}l[286540]=22 w[286540]={p[1478]}
+i[286977]={name="Sword of the Fallen",kind=13,ilvl=23,q=3,phase=1,icon="inv_sword_14",stats={str=6,int=9},wt="Sword",hand=4,speed=3.5,low=55,high=83}l[286977]=18 w[286977]={p[1502],p[1503],p[1504]}
 i[287005]={name="Sword of Dismemberment",kind=13,ilvl=42,q=3,phase=1,stats={},wt="Sword",hand=4,speed=3.7,low=110,high=166,proc=6.7,effects=true,special=true}l[287005]=37 w[287005]={p[1092]}
 i[287648]={name="Gilded Blademaster's Greatsword",kind=13,ilvl=1,q=3,phase=1,icon="unknown_8422168",stats={},wt="Sword",hand=4,speed=3.6,low=14,high=22}l[287648]=1
 ]==]},
@@ -10529,7 +10531,7 @@ i[280207]={name="Amalgamation Splitter",kind=13,ilvl=70,q=4,phase=1,icon="spell_
 i[282639]={name="Emogg's \"Crusher\"",kind=13,ilvl=21,q=3,phase=1,icon="inv_weapon_halberd_08",stats={str=4,sta=2},wt="Axe",hand=2,speed=2.6,low=25,high=48}l[282639]=16 w[282639]={p[1383]}
 i[282700]={name="Shadow Scalper",kind=13,ilvl=42,q=2,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=2,speed=2.6,low=43,high=82,proc=0.6,unrated=true,effects=true,special=true}l[282700]=37
 i[287006]={name="Resurged Axe",kind=13,ilvl=40,q=3,phase=1,stats={int=7,sp=4},wt="Axe",hand=2,speed=2.6,low=49,high=93,mobs={[6]={sp=7}},effects=true,stated=true}l[287006]=35 w[287006]={p[1092]}
-i[287045]={name="Ancient Mattock",kind=13,ilvl=61,q=3,phase=1,stats={sta=8,spi=8},wt="Axe",hand=2,speed=2.6,low=73,high=136,effects=true,special=true}l[287045]=56 w[287045]={p[1516]}
+i[287045]={name="Ancient Mattock",kind=13,ilvl=61,q=3,phase=1,stats={sta=8,spi=8},wt="Axe",hand=2,speed=2.6,low=73,high=136,effects=true,special=true}l[287045]=56 w[287045]={p[1517]}
 ]==]},
 {"WARRIOR PALADIN HUNTER DRUID",[==[
 i[1726]={name="Poison-tipped Bone Spear",kind=13,ilvl=36,q=3,phase=1,icon="inv_spear_02",stats={},wt="Polearm",hand=4,speed=2.3,low=57,high=87,proc=2.1,effects=true,special=true}l[1726]=31
@@ -10584,7 +10586,7 @@ i[278678]={name="Drazhuul, Harvester of Empires",kind=13,ilvl=70,q=4,phase=1,sta
 i[279910]={name="Beastslayer's Trident",kind=13,ilvl=62,q=3,phase=1,stats={agi=26,hr=16},wt="Polearm",hand=4,speed=3.3,low=140,high=210,faction=1,mobs={[1]={ap=33,rap=33}},effects=true,stated=true}l[279910]=1 w[279910]={p[1294]}
 i[280059]={name="Tuskblade Halberd",kind=13,ilvl=60,q=3,phase=1,stats={agi=14,sta=18,er=20},wt="Polearm",hand=4,speed=3.6,low=148,high=222}l[280059]=55 w[280059]={p[1307]}
 i[281588]={name="Nature's Cull",kind=13,ilvl=60,q=3,phase=1,stats={sta=26,ap=23,rap=23,armorValue=115},wt="Polearm",hand=4,speed=3.3,low=135,high=204,faction=2}l[281588]=1 w[281588]={p[1334]}
-i[285332]={name="Puncturing Spear",kind=13,ilvl=24,q=3,phase=1,icon="inv_spear_07",stats={},wt="Polearm",hand=4,speed=3.1,low=50,high=76,proc=3.7,effects=true,special=true}l[285332]=19 w[285332]={p[1467]}
+i[285332]={name="Puncturing Spear",kind=13,ilvl=24,q=3,phase=1,icon="inv_spear_07",stats={},wt="Polearm",hand=4,speed=3.1,low=50,high=76,proc=3.7,effects=true,special=true}l[285332]=19 w[285332]={p[1468]}
 i[286645]={name="Reforged Atal'ai Spear",kind=13,ilvl=50,q=3,phase=1,icon="inv_spear_08",stats={str=19,sta=14,cr=14},wt="Polearm",hand=4,speed=3.8,low=132,high=198}l[286645]=45
 ]==]},
 {"WARRIOR HUNTER ROGUE SHAMAN DRUID",[==[
@@ -10618,7 +10620,7 @@ i[278668]={name="The Tangleclaw",kind=13,ilvl=70,q=4,phase=1,icon="inv_misc_mons
 i[280068]={name="Bloody Claws of Attack",kind=13,ilvl=61,q=3,phase=1,stats={ap=8,rap=8,cr=7},wt="Fist",hand=2,speed=2.6,low=73,high=136,skills={[10]=1},effects=true,stated=true}l[280068]=56 w[280068]={p[1310]}
 i[280077]={name="Fist of Revelation",kind=13,ilvl=57,q=3,phase=1,stats={sta=6,heal=124,sp=41,spi=9,hr=6},wt="Fist",hand=2,speed=2.2,low=38,high=72}l[280077]=52 w[280077]={p[1313]}
 i[282023]={name="Clack's Claw",kind=13,ilvl=55,q=2,phase=1,icon="inv_weapon_shortblade_27",stats={str=8,spi=4},wt="Fist",hand=2,speed=2.5,low=57,high=107}l[282023]=50 w[282023]={p[1360]}
-i[284230]={name="Rage Paw",kind=13,ilvl=53,q=2,phase=1,icon="inv_gauntlets_07",stats={str=9},wt="Fist",hand=1,speed=2.6,low=57,high=107}l[284230]=48 w[284230]={p[1424]}
+i[284230]={name="Rage Paw",kind=13,ilvl=53,q=2,phase=1,icon="inv_gauntlets_07",stats={str=9},wt="Fist",hand=1,speed=2.6,low=57,high=107}l[284230]=48 w[284230]={p[1425]}
 ]==]},
 {"WARRIOR ROGUE",[==[
 i[13173]={name="Flightblade Throwing Axe",kind=14,ilvl=60,q=3,phase=1,icon="inv_throwingaxe_06",stats={str=9,spi=6},ranged=4,speed=2.2,low=54,high=102}l[13173]=55 w[13173]={p[401]}
@@ -10632,7 +10634,7 @@ i[274643]={name="Gutcutter Hatchet",kind=14,ilvl=48,q=3,phase=1,icon="inv_throwi
 i[278260]={name="Wraithfang Knives",kind=14,ilvl=70,q=4,phase=1,icon="inv_throwingknife_04",stats={sta=7,ap=10,rap=10,hr=11},ranged=4,speed=1.8,low=58,high=109,mobs={[8]={ap=9,rap=9}},effects=true,stated=true}l[278260]=60 w[278260]={p[1248]}
 i[278540]={name="Starlight Throwing Knives",kind=14,ilvl=70,q=4,phase=1,icon="inv_throwingknife_05",stats={str=10,def=4},ranged=4,speed=1.6,low=52,high=97,effects=true,special=true}l[278540]=60 w[278540]={p[1249]}
 i[284587]={name="Ankle Slicers",kind=14,ilvl=63,q=4,phase=1,icon="inv_throwingknife_07",stats={sta=9,ap=12,rap=12},ranged=4,speed=1.8,low=51,high=96,effects=true,special=true}l[284587]=58
-i[285100]={name="Serrated Raptor Teeth",kind=14,ilvl=40,q=2,phase=1,icon="inv_misc_bone_07",stats={agi=4},ranged=4,speed=1.7,low=23,high=44,mobs={[1]={ap=6,rap=6}},effects=true,stated=true}l[285100]=35 w[285100]={p[1457]}
+i[285100]={name="Serrated Raptor Teeth",kind=14,ilvl=40,q=2,phase=1,icon="inv_misc_bone_07",stats={agi=4},ranged=4,speed=1.7,low=23,high=44,mobs={[1]={ap=6,rap=6}},effects=true,stated=true}l[285100]=35 w[285100]={p[1458]}
 i[285277]={name="Satchel of Iron Bombs",kind=14,ilvl=46,q=2,phase=1,icon="inv_misc_bag_10_black",stats={sta=6},ranged=4,speed=2,low=1,high=32,unique=true,effects=true,special=true}l[285277]=41 w[285277]={p[277]}
 i[285278]={name="Satchel of Dark Iron Bombs",kind=14,ilvl=57,q=2,phase=1,icon="inv_misc_bag_07_black",stats={sta=8},ranged=4,speed=2,low=2,high=39,effects=true,special=true}l[285278]=52 w[285278]={p[277]}
 i[285281]={name="Arcanite Blacksmith Hammer",kind=14,ilvl=54,q=3,phase=1,icon="inv_hammer_20",stats={str=6,spi=4},ranged=4,speed=2.2,low=49,high=92,effects=true,special=true}l[285281]=49 w[285281]={p[325]}
@@ -10643,9 +10645,9 @@ i[287070]={name="Skypierce Javelin",kind=14,ilvl=45,q=3,phase=1,stats={str=3,cr=
 i[287071]={name="Goblin Switchblade",kind=14,ilvl=41,q=2,phase=1,icon="inv_weapon_shortblade_17",stats={agi=3},ranged=4,speed=1.5,low=21,high=41,mobs={[1]={ap=10,rap=10}},effects=true,stated=true}l[287071]=1 w[287071]={p[97]}
 i[287072]={name="Bladewhisper's Namesake",kind=14,ilvl=42,q=2,phase=1,stats={sta=4},ranged=4,speed=2.1,low=31,high=59,faction=1,mobs={[6]={ap=8,rap=8}},effects=true,stated=true}l[287072]=1 w[287072]={p[1201]}
 i[287073]={name="Orwin's Axe",kind=14,ilvl=43,q=2,phase=1,stats={str=4,sta=4},ranged=4,speed=2,low=31,high=59,faction=2}l[287073]=1 w[287073]={p[257]}
-i[287074]={name="Lard's Lunch Slicer",kind=14,ilvl=49,q=2,phase=1,stats={sta=5,hp5=2},ranged=4,speed=1.6,low=29,high=55,faction=2}l[287074]=1 w[287074]={p[1517]}
-i[287075]={name="Belgrom's Revenge",kind=14,ilvl=55,q=2,phase=1,stats={ap=14,rap=14},ranged=4,speed=1.6,low=33,high=62,faction=2}l[287075]=1 w[287075]={p[1518]}
-i[287076]={name="Noggle's Razorblade",kind=14,ilvl=58,q=2,phase=1,stats={str=2,agi=7},ranged=4,speed=1.9,low=41,high=77}l[287076]=1 w[287076]={p[1519]}
+i[287074]={name="Lard's Lunch Slicer",kind=14,ilvl=49,q=2,phase=1,stats={sta=5,hp5=2},ranged=4,speed=1.6,low=29,high=55,faction=2}l[287074]=1 w[287074]={p[1518]}
+i[287075]={name="Belgrom's Revenge",kind=14,ilvl=55,q=2,phase=1,stats={ap=14,rap=14},ranged=4,speed=1.6,low=33,high=62,faction=2}l[287075]=1 w[287075]={p[1519]}
+i[287076]={name="Noggle's Razorblade",kind=14,ilvl=58,q=2,phase=1,stats={str=2,agi=7},ranged=4,speed=1.9,low=41,high=77}l[287076]=1 w[287076]={p[1520]}
 i[287077]={name="Demonbane Knife",kind=14,ilvl=59,q=2,phase=1,icon="inv_weapon_shortblade_12",stats={spi=4,ap=6,rap=6},ranged=4,speed=1.8,low=40,high=74,faction=2,mobs={[2]={ap=16,rap=16}},effects=true,stated=true}l[287077]=1 w[287077]={p[1194]}
 ]==]},
 {"HUNTER SHAMAN",[==[
@@ -10675,97 +10677,97 @@ i[47]={name="Footpad's Shoes",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_05",sta
 i[51]={name="Neophyte's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_04",stats={},leveling=true}a[51]=2
 i[55]={name="Apprentice's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}a[55]=2
 i[59]={name="Acolyte's Shoes",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}a[59]=2
-i[79]={name="Dwarven Cloth Britches",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_09",stats={},faction=1,leveling=true}a[79]=9 w[79]={p[1523]}
-i[80]={name="Soft Fur-lined Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_09",stats={},faction=1,leveling=true}a[80]=7 w[80]={p[1524]}
+i[79]={name="Dwarven Cloth Britches",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_09",stats={},faction=1,leveling=true}a[79]=9 w[79]={p[1524]}
+i[80]={name="Soft Fur-lined Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_09",stats={},faction=1,leveling=true}a[80]=7 w[80]={p[1525]}
 i[121]={name="Thug Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}a[121]=2
 i[129]={name="Rugged Trapper's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[129]=2
-i[140]={name="Brawler's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_04",stats={},leveling=true}a[140]=2 w[140]={p[1529]}
-i[193]={name="Tattered Cloth Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_black_01",stats={},leveling=true}l[193]=1 a[193]=10 w[193]={p[1525],p[1527],p[1528]}
-i[194]={name="Tattered Cloth Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_12",stats={},leveling=true}l[194]=1 a[194]=9 w[194]={p[1525],p[1527],p[1528]}
-i[195]={name="Tattered Cloth Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[195]=1 a[195]=7 w[195]={p[1525],p[1527],p[1528]}
-i[200]={name="Thick Cloth Vest",kind=5,ilvl=22,q=1,phase=1,icon="inv_shirt_02",stats={},leveling=true}l[200]=17 a[200]=34 w[200]={p[1530],p[1531],p[1532],p[1533]}
-i[201]={name="Thick Cloth Pants",kind=9,ilvl=22,q=1,phase=1,icon="inv_pants_12",stats={},leveling=true}l[201]=17 a[201]=30 w[201]={p[1530],p[1531],p[1532],p[1533]}
-i[202]={name="Thick Cloth Shoes",kind=10,ilvl=22,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[202]=17 a[202]=24 w[202]={p[1530],p[1531],p[1532],p[1533]}
-i[203]={name="Thick Cloth Gloves",kind=7,ilvl=22,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[203]=17 a[203]=21 w[203]={p[1530],p[1531],p[1532],p[1533]}
-i[710]={name="Bracers of the People's Militia",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_11",stats={},faction=1,leveling=true}a[710]=11 w[710]={p[1542]}
-i[711]={name="Tattered Cloth Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_27",stats={},leveling=true}l[711]=1 a[711]=6 w[711]={p[1525],p[1527],p[1528]}
-i[719]={name="Rabbit Handler Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_06",stats={},faction=1,leveling=true}a[719]=6 w[719]={p[1543]}
-i[792]={name="Knitted Sandals",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true}l[792]=5 a[792]=13 w[792]={p[1550],p[1551],p[1552],p[1530]}
-i[793]={name="Knitted Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[793]=5 a[793]=11 w[793]={p[1550],p[1551],p[1552],p[1530]}
-i[794]={name="Knitted Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_11",stats={},leveling=true}l[794]=5 a[794]=16 w[794]={p[1550],p[1551],p[1552],p[1530]}
-i[795]={name="Knitted Tunic",kind=5,ilvl=10,q=1,phase=1,icon="inv_shirt_10",stats={},leveling=true}l[795]=5 a[795]=18 w[795]={p[1550],p[1551],p[1552],p[1530]}
-i[837]={name="Heavy Weave Armor",kind=5,ilvl=17,q=1,phase=1,icon="inv_shirt_06",stats={},leveling=true}l[837]=12 a[837]=29 w[837]={p[1561],p[1530],p[1532],p[1533]}
-i[838]={name="Heavy Weave Pants",kind=9,ilvl=17,q=1,phase=1,icon="inv_pants_14",stats={},leveling=true}l[838]=12 a[838]=25 w[838]={p[1561],p[1530],p[1532],p[1533]}
-i[839]={name="Heavy Weave Gloves",kind=7,ilvl=17,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[839]=12 a[839]=18 w[839]={p[1561],p[1530],p[1532],p[1533]}
-i[840]={name="Heavy Weave Shoes",kind=10,ilvl=17,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[840]=12 a[840]=20 w[840]={p[1561],p[1530],p[1532],p[1533]}
-i[860]={name="Cavalier's Boots",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_05",stats={},faction=1,leveling=true}a[860]=16 w[860]={p[1573]}
-i[892]={name="Gnoll Casting Gloves",kind=7,ilvl=22,q=2,phase=1,icon="inv_gauntlets_04",stats={heal=6,sp=6},leveling=true}l[892]=17 a[892]=22 w[892]={p[1577]}
-i[983]={name="Red Linen Sash",kind=8,ilvl=9,q=1,phase=1,icon="inv_misc_bandana_03",stats={},faction=1,leveling=true}a[983]=9 w[983]={p[1585]}
-i[1077]={name="Defias Mage Ring",kind=11,ilvl=26,q=2,phase=1,icon="inv_jewelry_ring_14",stats={int=4,spi=3},unique=true,leveling=true}l[1077]=21 w[1077]={p[1589]}
-i[1116]={name="Ring of Pure Silver",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_01",stats={sta=1,spi=6},faction=1,leveling=true}w[1116]={p[1590]}
-i[1171]={name="Well-stitched Robe",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_cloth_24",stats={},faction=1,leveling=true}a[1171]=18 w[1171]={p[1593]}
-i[1183]={name="Elastic Wristguards",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_10",stats={},faction=1,leveling=true}a[1183]=8 w[1183]={p[1596]}
-i[1189]={name="Overseer's Ring",kind=11,ilvl=20,q=2,phase=1,icon="inv_jewelry_ring_03",stats={str=3},unique=true,leveling=true}l[1189]=15 w[1189]={p[1597]}
-i[1190]={name="Overseer's Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_08",stats={sta=3},leveling=true}l[1190]=15 a[1190]=17 w[1190]={p[1597]}
-i[1270]={name="Finely Woven Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_15",stats={spi=2},faction=1,leveling=true}a[1270]=14 w[1270]={p[1620]}
-i[1297]={name="Robes of the Shadowcaster",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_cloth_17",stats={int=1,spi=11},leveling=true}l[1297]=26 a[1297]=44 w[1297]={p[1629]}
-i[1299]={name="Lesser Belt of the Spire",kind=8,ilvl=22,q=2,phase=1,icon="inv_belt_29",stats={sta=4,spi=3},leveling=true}l[1299]=17 a[1299]=20 w[1299]={p[1630]}
-i[1304]={name="Riding Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=3,int=3},faction=1,leveling=true}a[1304]=21 w[1304]={p[1632]}
-i[1319]={name="Ring of Iron Will",kind=11,ilvl=25,q=2,phase=1,icon="inv_belt_31",stats={sta=4,spi=2},faction=1,leveling=true}w[1319]={p[1636]}
-i[1351]={name="Fingerbone Bracers",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_16",stats={sta=2,int=5},leveling=true}l[1351]=23 a[1351]=18 w[1351]={p[1637]}
-i[1355]={name="Buckskin Cape",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_pelt_bear_02",stats={agi=3},leveling=true}l[1355]=12 a[1355]=15 w[1355]={p[1638]}
-i[1449]={name="Minor Channeling Ring",kind=11,ilvl=24,q=2,phase=1,icon="inv_jewelry_ring_13",stats={int=2,heal=5,sp=5},faction=1,leveling=true}w[1449]={p[1658]}
-i[1462]={name="Ring of the Shadow",kind=11,ilvl=25,q=2,phase=1,icon="inv_jewelry_ring_15",stats={resShadow=5},unique=true,leveling=true}l[1462]=20 w[1462]={p[1666]}
-i[1479]={name="Salma's Oven Mitts",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_06",stats={},faction=1,leveling=true}a[1479]=13 w[1479]={p[1670]}
-i[1560]={name="Bluegill Sandals",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_fabric_01",stats={int=2,spi=4},leveling=true}l[1560]=16 a[1560]=24 w[1560]={p[1676]}
-i[1561]={name="Harvester's Robe",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_cloth_13",stats={heal=2,sp=2,spi=2},faction=1,leveling=true}a[1561]=28 w[1561]={p[1677]}
-i[1832]={name="Lucky Trousers",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_06",stats={agi=2,sta=2,spi=3},faction=1,leveling=true}a[1832]=27 w[1832]={p[1649]}
-i[1930]={name="Stonemason Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=3},leveling=true}l[1930]=13 a[1930]=16 w[1930]={p[1686]}
-i[1993]={name="Ogremind Ring",kind=11,ilvl=36,q=2,phase=1,icon="inv_belt_35",stats={int=7,spi=3},leveling=true}l[1993]=31 w[1993]={p[1696],p[1697],p[1698],p[1699]}
-i[1996]={name="Voodoo Band",kind=11,ilvl=37,q=2,phase=1,icon="inv_jewelry_ring_15",stats={int=7,spi=3},leveling=true}l[1996]=32 w[1996]={p[1700]}
-i[1997]={name="Pressed Felt Robe",kind=5,ilvl=34,q=2,phase=1,icon="inv_chest_cloth_22",stats={int=3,spi=12},leveling=true}l[1997]=29 a[1997]=46 w[1997]={p[1701]}
-i[2032]={name="Gallan Cuffs",kind=6,ilvl=36,q=2,phase=1,icon="inv_bracer_10",stats={sta=3,int=7},faction=2,leveling=true}a[2032]=21 w[2032]={p[1711]}
-i[2043]={name="Ring of Forlorn Spirits",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_01",stats={sta=2,heal=8,sp=8},faction=1,leveling=true}w[2043]={p[1715]}
-i[2110]={name="Light Magesmith Robe",kind=5,ilvl=4,q=1,phase=1,icon="inv_chest_cloth_22",stats={},leveling=true}l[2110]=1 a[2110]=8 w[2110]={p[1735]}
-i[2114]={name="Snowy Robe",kind=5,ilvl=8,q=1,phase=1,icon="inv_chest_cloth_33",stats={},leveling=true}l[2114]=3 a[2114]=15 w[2114]={p[1737]}
-i[2117]={name="Thin Cloth Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2117]=1 a[2117]=7 w[2117]={p[1738],p[1739],p[1552],p[1740]}
-i[2119]={name="Thin Cloth Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2119]=1 a[2119]=6 w[2119]={p[1738],p[1739],p[1552],p[1740]}
-i[2120]={name="Thin Cloth Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[2120]=1 a[2120]=9 w[2120]={p[1738],p[1739],p[1552],p[1740]}
-i[2121]={name="Thin Cloth Armor",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_red_01",stats={},leveling=true}l[2121]=1 a[2121]=10 w[2121]={p[1738],p[1739],p[1552],p[1740]}
-i[2156]={name="Padded Boots",kind=10,ilvl=27,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2156]=22 a[2156]=27 w[2156]={p[1745],p[1531],p[1532],p[1746]}
-i[2158]={name="Padded Gloves",kind=7,ilvl=27,q=1,phase=1,icon="inv_gauntlets_23",stats={},leveling=true}l[2158]=22 a[2158]=24 w[2158]={p[1745],p[1531],p[1532],p[1746]}
-i[2159]={name="Padded Pants",kind=9,ilvl=27,q=1,phase=1,icon="inv_pants_07",stats={},leveling=true}l[2159]=22 a[2159]=34 w[2159]={p[1745],p[1531],p[1532],p[1746]}
-i[2160]={name="Padded Armor",kind=5,ilvl=27,q=1,phase=1,icon="inv_shirt_02",stats={},leveling=true}l[2160]=22 a[2160]=39 w[2160]={p[1745],p[1531],p[1532],p[1746]}
-i[2165]={name="Old Blanchy's Blanket",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_10",stats={},faction=1,leveling=true}a[2165]=9 w[2165]={p[1751]}
-i[2168]={name="Foreman's Boots",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_03",stats={sta=4,int=2},leveling=true}l[2168]=16 a[2168]=24 w[2168]={p[1752]}
-i[2232]={name="Dark Runner Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_05",stats={sta=5,spi=3},leveling=true}l[2232]=20 a[2232]=27 w[2232]={p[1762]}
-i[2234]={name="Nightwalker Armor",kind=5,ilvl=30,q=2,phase=1,icon="inv_shirt_16",stats={str=9,sta=4},leveling=true}l[2234]=25 a[2234]=43 w[2234]={p[1764]}
-i[2238]={name="Urchin's Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_08",stats={},faction=1,leveling=true}a[2238]=16 w[2238]={p[1766]}
-i[2240]={name="Rugged Cape",kind=4,ilvl=15,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=1,leveling=true}a[2240]=13 w[2240]={p[1767]}
-i[2241]={name="Desperado Cape",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=4},leveling=true}l[2241]=18 a[2241]=18 w[2241]={p[1768]}
-i[2283]={name="Rat Cloth Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_05",stats={sta=2,spi=2},leveling=true}l[2283]=10 a[2283]=16 w[2283]={p[1784]}
-i[2284]={name="Rat Cloth Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=3},leveling=true}l[2284]=12 a[2284]=15 w[2284]={p[1785]}
+i[140]={name="Brawler's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_04",stats={},leveling=true}a[140]=2 w[140]={p[1530]}
+i[193]={name="Tattered Cloth Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_black_01",stats={},leveling=true}l[193]=1 a[193]=10 w[193]={p[1526],p[1528],p[1529]}
+i[194]={name="Tattered Cloth Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_12",stats={},leveling=true}l[194]=1 a[194]=9 w[194]={p[1526],p[1528],p[1529]}
+i[195]={name="Tattered Cloth Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[195]=1 a[195]=7 w[195]={p[1526],p[1528],p[1529]}
+i[200]={name="Thick Cloth Vest",kind=5,ilvl=22,q=1,phase=1,icon="inv_shirt_02",stats={},leveling=true}l[200]=17 a[200]=34 w[200]={p[1531],p[1532],p[1533],p[1534]}
+i[201]={name="Thick Cloth Pants",kind=9,ilvl=22,q=1,phase=1,icon="inv_pants_12",stats={},leveling=true}l[201]=17 a[201]=30 w[201]={p[1531],p[1532],p[1533],p[1534]}
+i[202]={name="Thick Cloth Shoes",kind=10,ilvl=22,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[202]=17 a[202]=24 w[202]={p[1531],p[1532],p[1533],p[1534]}
+i[203]={name="Thick Cloth Gloves",kind=7,ilvl=22,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[203]=17 a[203]=21 w[203]={p[1531],p[1532],p[1533],p[1534]}
+i[710]={name="Bracers of the People's Militia",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_11",stats={},faction=1,leveling=true}a[710]=11 w[710]={p[1543]}
+i[711]={name="Tattered Cloth Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_27",stats={},leveling=true}l[711]=1 a[711]=6 w[711]={p[1526],p[1528],p[1529]}
+i[719]={name="Rabbit Handler Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_06",stats={},faction=1,leveling=true}a[719]=6 w[719]={p[1544]}
+i[792]={name="Knitted Sandals",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true}l[792]=5 a[792]=13 w[792]={p[1551],p[1552],p[1553],p[1531]}
+i[793]={name="Knitted Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[793]=5 a[793]=11 w[793]={p[1551],p[1552],p[1553],p[1531]}
+i[794]={name="Knitted Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_11",stats={},leveling=true}l[794]=5 a[794]=16 w[794]={p[1551],p[1552],p[1553],p[1531]}
+i[795]={name="Knitted Tunic",kind=5,ilvl=10,q=1,phase=1,icon="inv_shirt_10",stats={},leveling=true}l[795]=5 a[795]=18 w[795]={p[1551],p[1552],p[1553],p[1531]}
+i[837]={name="Heavy Weave Armor",kind=5,ilvl=17,q=1,phase=1,icon="inv_shirt_06",stats={},leveling=true}l[837]=12 a[837]=29 w[837]={p[1562],p[1531],p[1533],p[1534]}
+i[838]={name="Heavy Weave Pants",kind=9,ilvl=17,q=1,phase=1,icon="inv_pants_14",stats={},leveling=true}l[838]=12 a[838]=25 w[838]={p[1562],p[1531],p[1533],p[1534]}
+i[839]={name="Heavy Weave Gloves",kind=7,ilvl=17,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[839]=12 a[839]=18 w[839]={p[1562],p[1531],p[1533],p[1534]}
+i[840]={name="Heavy Weave Shoes",kind=10,ilvl=17,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[840]=12 a[840]=20 w[840]={p[1562],p[1531],p[1533],p[1534]}
+i[860]={name="Cavalier's Boots",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_05",stats={},faction=1,leveling=true}a[860]=16 w[860]={p[1574]}
+i[892]={name="Gnoll Casting Gloves",kind=7,ilvl=22,q=2,phase=1,icon="inv_gauntlets_04",stats={heal=6,sp=6},leveling=true}l[892]=17 a[892]=22 w[892]={p[1578]}
+i[983]={name="Red Linen Sash",kind=8,ilvl=9,q=1,phase=1,icon="inv_misc_bandana_03",stats={},faction=1,leveling=true}a[983]=9 w[983]={p[1586]}
+i[1077]={name="Defias Mage Ring",kind=11,ilvl=26,q=2,phase=1,icon="inv_jewelry_ring_14",stats={int=4,spi=3},unique=true,leveling=true}l[1077]=21 w[1077]={p[1590]}
+i[1116]={name="Ring of Pure Silver",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_01",stats={sta=1,spi=6},faction=1,leveling=true}w[1116]={p[1591]}
+i[1171]={name="Well-stitched Robe",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_cloth_24",stats={},faction=1,leveling=true}a[1171]=18 w[1171]={p[1594]}
+i[1183]={name="Elastic Wristguards",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_10",stats={},faction=1,leveling=true}a[1183]=8 w[1183]={p[1597]}
+i[1189]={name="Overseer's Ring",kind=11,ilvl=20,q=2,phase=1,icon="inv_jewelry_ring_03",stats={str=3},unique=true,leveling=true}l[1189]=15 w[1189]={p[1598]}
+i[1190]={name="Overseer's Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_08",stats={sta=3},leveling=true}l[1190]=15 a[1190]=17 w[1190]={p[1598]}
+i[1270]={name="Finely Woven Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_15",stats={spi=2},faction=1,leveling=true}a[1270]=14 w[1270]={p[1621]}
+i[1297]={name="Robes of the Shadowcaster",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_cloth_17",stats={int=1,spi=11},leveling=true}l[1297]=26 a[1297]=44 w[1297]={p[1630]}
+i[1299]={name="Lesser Belt of the Spire",kind=8,ilvl=22,q=2,phase=1,icon="inv_belt_29",stats={sta=4,spi=3},leveling=true}l[1299]=17 a[1299]=20 w[1299]={p[1631]}
+i[1304]={name="Riding Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=3,int=3},faction=1,leveling=true}a[1304]=21 w[1304]={p[1633]}
+i[1319]={name="Ring of Iron Will",kind=11,ilvl=25,q=2,phase=1,icon="inv_belt_31",stats={sta=4,spi=2},faction=1,leveling=true}w[1319]={p[1637]}
+i[1351]={name="Fingerbone Bracers",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_16",stats={sta=2,int=5},leveling=true}l[1351]=23 a[1351]=18 w[1351]={p[1638]}
+i[1355]={name="Buckskin Cape",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_pelt_bear_02",stats={agi=3},leveling=true}l[1355]=12 a[1355]=15 w[1355]={p[1639]}
+i[1449]={name="Minor Channeling Ring",kind=11,ilvl=24,q=2,phase=1,icon="inv_jewelry_ring_13",stats={int=2,heal=5,sp=5},faction=1,leveling=true}w[1449]={p[1659]}
+i[1462]={name="Ring of the Shadow",kind=11,ilvl=25,q=2,phase=1,icon="inv_jewelry_ring_15",stats={resShadow=5},unique=true,leveling=true}l[1462]=20 w[1462]={p[1667]}
+i[1479]={name="Salma's Oven Mitts",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_06",stats={},faction=1,leveling=true}a[1479]=13 w[1479]={p[1671]}
+i[1560]={name="Bluegill Sandals",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_fabric_01",stats={int=2,spi=4},leveling=true}l[1560]=16 a[1560]=24 w[1560]={p[1677]}
+i[1561]={name="Harvester's Robe",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_cloth_13",stats={heal=2,sp=2,spi=2},faction=1,leveling=true}a[1561]=28 w[1561]={p[1678]}
+i[1832]={name="Lucky Trousers",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_06",stats={agi=2,sta=2,spi=3},faction=1,leveling=true}a[1832]=27 w[1832]={p[1650]}
+i[1930]={name="Stonemason Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=3},leveling=true}l[1930]=13 a[1930]=16 w[1930]={p[1687]}
+i[1993]={name="Ogremind Ring",kind=11,ilvl=36,q=2,phase=1,icon="inv_belt_35",stats={int=7,spi=3},leveling=true}l[1993]=31 w[1993]={p[1697],p[1698],p[1699],p[1700]}
+i[1996]={name="Voodoo Band",kind=11,ilvl=37,q=2,phase=1,icon="inv_jewelry_ring_15",stats={int=7,spi=3},leveling=true}l[1996]=32 w[1996]={p[1701]}
+i[1997]={name="Pressed Felt Robe",kind=5,ilvl=34,q=2,phase=1,icon="inv_chest_cloth_22",stats={int=3,spi=12},leveling=true}l[1997]=29 a[1997]=46 w[1997]={p[1702]}
+i[2032]={name="Gallan Cuffs",kind=6,ilvl=36,q=2,phase=1,icon="inv_bracer_10",stats={sta=3,int=7},faction=2,leveling=true}a[2032]=21 w[2032]={p[1712]}
+i[2043]={name="Ring of Forlorn Spirits",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_01",stats={sta=2,heal=8,sp=8},faction=1,leveling=true}w[2043]={p[1716]}
+i[2110]={name="Light Magesmith Robe",kind=5,ilvl=4,q=1,phase=1,icon="inv_chest_cloth_22",stats={},leveling=true}l[2110]=1 a[2110]=8 w[2110]={p[1736]}
+i[2114]={name="Snowy Robe",kind=5,ilvl=8,q=1,phase=1,icon="inv_chest_cloth_33",stats={},leveling=true}l[2114]=3 a[2114]=15 w[2114]={p[1738]}
+i[2117]={name="Thin Cloth Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2117]=1 a[2117]=7 w[2117]={p[1739],p[1740],p[1553],p[1741]}
+i[2119]={name="Thin Cloth Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2119]=1 a[2119]=6 w[2119]={p[1739],p[1740],p[1553],p[1741]}
+i[2120]={name="Thin Cloth Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[2120]=1 a[2120]=9 w[2120]={p[1739],p[1740],p[1553],p[1741]}
+i[2121]={name="Thin Cloth Armor",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_red_01",stats={},leveling=true}l[2121]=1 a[2121]=10 w[2121]={p[1739],p[1740],p[1553],p[1741]}
+i[2156]={name="Padded Boots",kind=10,ilvl=27,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2156]=22 a[2156]=27 w[2156]={p[1746],p[1532],p[1533],p[1747]}
+i[2158]={name="Padded Gloves",kind=7,ilvl=27,q=1,phase=1,icon="inv_gauntlets_23",stats={},leveling=true}l[2158]=22 a[2158]=24 w[2158]={p[1746],p[1532],p[1533],p[1747]}
+i[2159]={name="Padded Pants",kind=9,ilvl=27,q=1,phase=1,icon="inv_pants_07",stats={},leveling=true}l[2159]=22 a[2159]=34 w[2159]={p[1746],p[1532],p[1533],p[1747]}
+i[2160]={name="Padded Armor",kind=5,ilvl=27,q=1,phase=1,icon="inv_shirt_02",stats={},leveling=true}l[2160]=22 a[2160]=39 w[2160]={p[1746],p[1532],p[1533],p[1747]}
+i[2165]={name="Old Blanchy's Blanket",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_10",stats={},faction=1,leveling=true}a[2165]=9 w[2165]={p[1752]}
+i[2168]={name="Foreman's Boots",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_03",stats={sta=4,int=2},leveling=true}l[2168]=16 a[2168]=24 w[2168]={p[1753]}
+i[2232]={name="Dark Runner Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_05",stats={sta=5,spi=3},leveling=true}l[2232]=20 a[2232]=27 w[2232]={p[1763]}
+i[2234]={name="Nightwalker Armor",kind=5,ilvl=30,q=2,phase=1,icon="inv_shirt_16",stats={str=9,sta=4},leveling=true}l[2234]=25 a[2234]=43 w[2234]={p[1765]}
+i[2238]={name="Urchin's Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_08",stats={},faction=1,leveling=true}a[2238]=16 w[2238]={p[1767]}
+i[2240]={name="Rugged Cape",kind=4,ilvl=15,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=1,leveling=true}a[2240]=13 w[2240]={p[1768]}
+i[2241]={name="Desperado Cape",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=4},leveling=true}l[2241]=18 a[2241]=18 w[2241]={p[1769]}
+i[2283]={name="Rat Cloth Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_05",stats={sta=2,spi=2},leveling=true}l[2283]=10 a[2283]=16 w[2283]={p[1785]}
+i[2284]={name="Rat Cloth Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=3},leveling=true}l[2284]=12 a[2284]=15 w[2284]={p[1786]}
 i[2308]={name="Fine Leather Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=2},leveling=true}l[2308]=10 a[2308]=14 w[2308]={p[106]}
 i[2310]={name="Embossed Leather Cloak",kind=4,ilvl=13,q=2,phase=1,icon="inv_helmet_48",stats={agi=1},leveling=true}l[2310]=8 a[2310]=12 w[2310]={p[106]}
 i[2316]={name="Dark Leather Cloak",kind=4,ilvl=22,q=2,phase=1,icon="inv_misc_cape_10",stats={str=2,agi=3},leveling=true}l[2316]=17 a[2316]=18 w[2316]={p[106]}
-i[2326]={name="Ivy-weave Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_12",stats={},faction=1,leveling=true}a[2326]=8 w[2326]={p[1786]}
-i[2364]={name="Woven Vest",kind=5,ilvl=10,q=1,phase=1,icon="inv_shirt_07",stats={},leveling=true}l[2364]=5 a[2364]=18 w[2364]={p[1788],p[1533],p[1789],p[1528]}
-i[2366]={name="Woven Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_06",stats={},leveling=true}l[2366]=5 a[2366]=16 w[2366]={p[1788],p[1533],p[1789],p[1528]}
-i[2367]={name="Woven Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2367]=5 a[2367]=13 w[2367]={p[1788],p[1533],p[1789],p[1528]}
-i[2369]={name="Woven Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_23",stats={},leveling=true}l[2369]=5 a[2369]=11 w[2369]={p[1788],p[1533],p[1789],p[1528]}
-i[2429]={name="Russet Vest",kind=5,ilvl=37,q=1,phase=1,icon="inv_shirt_14",stats={},leveling=true}l[2429]=32 a[2429]=46 w[2429]={p[1802],p[1745],p[1803],p[1531]}
-i[2431]={name="Russet Pants",kind=9,ilvl=37,q=1,phase=1,icon="inv_pants_10",stats={},leveling=true}l[2431]=32 a[2431]=41 w[2431]={p[1802],p[1745],p[1803],p[1531]}
-i[2432]={name="Russet Boots",kind=10,ilvl=37,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[2432]=32 a[2432]=32 w[2432]={p[1802],p[1745],p[1799],p[1803]}
-i[2434]={name="Russet Gloves",kind=7,ilvl=37,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2434]=32 a[2434]=29 w[2434]={p[1802],p[1745],p[1803],p[1531]}
-i[2435]={name="Embroidered Armor",kind=5,ilvl=50,q=1,phase=1,icon="inv_shirt_17",stats={},leveling=true}l[2435]=45 a[2435]=62 w[2435]={p[391],p[1745],p[1531],p[1532]}
-i[2437]={name="Embroidered Pants",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_08",stats={},leveling=true}l[2437]=45 a[2437]=54 w[2437]={p[391],p[1745],p[1531],p[1532]}
-i[2438]={name="Embroidered Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[2438]=45 a[2438]=43 w[2438]={p[391],p[1745],p[1799],p[1531]}
-i[2440]={name="Embroidered Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2440]=45 a[2440]=39 w[2440]={p[391],p[1745],p[1531],p[1532]}
-i[2566]={name="Sacrificial Robes",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_cloth_02",stats={sta=3,spi=8},leveling=true}l[2566]=22 a[2566]=41 w[2566]={p[1836]}
+i[2326]={name="Ivy-weave Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_12",stats={},faction=1,leveling=true}a[2326]=8 w[2326]={p[1787]}
+i[2364]={name="Woven Vest",kind=5,ilvl=10,q=1,phase=1,icon="inv_shirt_07",stats={},leveling=true}l[2364]=5 a[2364]=18 w[2364]={p[1789],p[1534],p[1790],p[1529]}
+i[2366]={name="Woven Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_06",stats={},leveling=true}l[2366]=5 a[2366]=16 w[2366]={p[1789],p[1534],p[1790],p[1529]}
+i[2367]={name="Woven Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2367]=5 a[2367]=13 w[2367]={p[1789],p[1534],p[1790],p[1529]}
+i[2369]={name="Woven Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_23",stats={},leveling=true}l[2369]=5 a[2369]=11 w[2369]={p[1789],p[1534],p[1790],p[1529]}
+i[2429]={name="Russet Vest",kind=5,ilvl=37,q=1,phase=1,icon="inv_shirt_14",stats={},leveling=true}l[2429]=32 a[2429]=46 w[2429]={p[1803],p[1746],p[1804],p[1532]}
+i[2431]={name="Russet Pants",kind=9,ilvl=37,q=1,phase=1,icon="inv_pants_10",stats={},leveling=true}l[2431]=32 a[2431]=41 w[2431]={p[1803],p[1746],p[1804],p[1532]}
+i[2432]={name="Russet Boots",kind=10,ilvl=37,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[2432]=32 a[2432]=32 w[2432]={p[1803],p[1746],p[1800],p[1804]}
+i[2434]={name="Russet Gloves",kind=7,ilvl=37,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2434]=32 a[2434]=29 w[2434]={p[1803],p[1746],p[1804],p[1532]}
+i[2435]={name="Embroidered Armor",kind=5,ilvl=50,q=1,phase=1,icon="inv_shirt_17",stats={},leveling=true}l[2435]=45 a[2435]=62 w[2435]={p[391],p[1746],p[1532],p[1533]}
+i[2437]={name="Embroidered Pants",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_08",stats={},leveling=true}l[2437]=45 a[2437]=54 w[2437]={p[391],p[1746],p[1532],p[1533]}
+i[2438]={name="Embroidered Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[2438]=45 a[2438]=43 w[2438]={p[391],p[1746],p[1800],p[1532]}
+i[2440]={name="Embroidered Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2440]=45 a[2440]=39 w[2440]={p[391],p[1746],p[1532],p[1533]}
+i[2566]={name="Sacrificial Robes",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_cloth_02",stats={sta=3,spi=8},leveling=true}l[2566]=22 a[2566]=41 w[2566]={p[1837]}
 i[2568]={name="Brown Linen Vest",kind=5,ilvl=8,q=1,phase=1,icon="inv_shirt_05",stats={},leveling=true}l[2568]=3 a[2568]=15 w[2568]={p[107]}
 i[2569]={name="Linen Boots",kind=10,ilvl=13,q=2,phase=1,icon="inv_boots_09",stats={sta=2},leveling=true}l[2569]=8 a[2569]=17 w[2569]={p[107]}
 i[2570]={name="Linen Cloak",kind=4,ilvl=6,q=1,phase=1,icon="inv_misc_cape_14",stats={},leveling=true}l[2570]=1 a[2570]=6 w[2570]={p[107]}
-i[2571]={name="Viny Wrappings",kind=10,ilvl=7,q=1,phase=1,icon="inv_boots_09",stats={},faction=1,leveling=true}a[2571]=9 w[2571]={p[1837]}
+i[2571]={name="Viny Wrappings",kind=10,ilvl=7,q=1,phase=1,icon="inv_boots_09",stats={},faction=1,leveling=true}a[2571]=9 w[2571]={p[1838]}
 i[2572]={name="Red Linen Robe",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_cloth_18",stats={int=1},leveling=true}l[2572]=5 a[2572]=19 w[2572]={p[107]}
 i[2578]={name="Barbaric Linen Vest",kind=5,ilvl=14,q=2,phase=1,icon="inv_chest_fur",stats={sta=2,heal=2,sp=2},leveling=true}l[2578]=9 a[2578]=26 w[2578]={p[107]}
 i[2580]={name="Reinforced Linen Cape",kind=4,ilvl=12,q=2,phase=1,icon="inv_misc_cape_07",stats={heal=1,sp=1},leveling=true}l[2580]=7 a[2580]=11 w[2580]={p[107]}
@@ -10774,126 +10776,126 @@ i[2583]={name="Woolen Boots",kind=10,ilvl=19,q=2,phase=1,icon="inv_boots_09",sta
 i[2584]={name="Woolen Cape",kind=4,ilvl=16,q=2,phase=1,icon="inv_misc_cape_10",stats={heal=1,sp=1,spi=1},leveling=true}l[2584]=11 a[2584]=15 w[2584]={p[107]}
 i[2585]={name="Gray Woolen Robe",kind=5,ilvl=21,q=2,phase=1,icon="inv_chest_cloth_13",stats={int=5,heal=4,sp=4},leveling=true}l[2585]=16 a[2585]=35 w[2585]={p[107]}
 i[2586]={name="Gamemaster's Robe",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_23",stats={},leveling=true}a[2586]=3
-i[2612]={name="Plain Robe",kind=5,ilvl=8,q=1,phase=1,icon="inv_chest_cloth_33",stats={},leveling=true}l[2612]=3 a[2612]=15 w[2612]={p[1838],p[1839],p[1532],p[1746]}
-i[2613]={name="Double-Stitched Robes",kind=5,ilvl=13,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}l[2613]=8 a[2613]=23 w[2613]={p[1838],p[1839],p[1532],p[1746]}
-i[2614]={name="Robe of Apprenticeship",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_cloth_38",stats={},leveling=true}l[2614]=12 a[2614]=29 w[2614]={p[1838],p[1839],p[1532],p[1746]}
-i[2615]={name="Chromatic Robe",kind=5,ilvl=29,q=1,phase=1,icon="inv_chest_cloth_38",stats={},leveling=true}l[2615]=24 a[2615]=40 w[2615]={p[1838],p[1839],p[1532],p[1746]}
-i[2616]={name="Shimmering Silk Robes",kind=5,ilvl=23,q=1,phase=1,icon="inv_chest_cloth_04",stats={},leveling=true}l[2616]=18 a[2616]=35 w[2616]={p[1838],p[1839],p[1532],p[1746]}
-i[2617]={name="Burning Robes",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_cloth_40",stats={},leveling=true}l[2617]=32 a[2617]=46 w[2617]={p[1838],p[1839],p[1532],p[1746]}
-i[2618]={name="Silver Dress Robes",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_cloth_32",stats={},leveling=true}l[2618]=45 a[2618]=62 w[2618]={p[1838],p[1839],p[1532],p[1746]}
-i[2620]={name="Augural Shroud",kind=1,ilvl=39,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=5,int=10,heal=11,sp=11},leveling=true}l[2620]=34 a[2620]=42 w[2620]={p[1840]}
-i[2621]={name="Cowl of Necromancy",kind=1,ilvl=36,q=2,phase=1,icon="inv_helmet_30",stats={sta=-5,int=15},leveling=true}l[2621]=31 a[2621]=39 w[2621]={p[1841]}
+i[2612]={name="Plain Robe",kind=5,ilvl=8,q=1,phase=1,icon="inv_chest_cloth_33",stats={},leveling=true}l[2612]=3 a[2612]=15 w[2612]={p[1839],p[1840],p[1533],p[1747]}
+i[2613]={name="Double-Stitched Robes",kind=5,ilvl=13,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}l[2613]=8 a[2613]=23 w[2613]={p[1839],p[1840],p[1533],p[1747]}
+i[2614]={name="Robe of Apprenticeship",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_cloth_38",stats={},leveling=true}l[2614]=12 a[2614]=29 w[2614]={p[1839],p[1840],p[1533],p[1747]}
+i[2615]={name="Chromatic Robe",kind=5,ilvl=29,q=1,phase=1,icon="inv_chest_cloth_38",stats={},leveling=true}l[2615]=24 a[2615]=40 w[2615]={p[1839],p[1840],p[1533],p[1747]}
+i[2616]={name="Shimmering Silk Robes",kind=5,ilvl=23,q=1,phase=1,icon="inv_chest_cloth_04",stats={},leveling=true}l[2616]=18 a[2616]=35 w[2616]={p[1839],p[1840],p[1533],p[1747]}
+i[2617]={name="Burning Robes",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_cloth_40",stats={},leveling=true}l[2617]=32 a[2617]=46 w[2617]={p[1839],p[1840],p[1533],p[1747]}
+i[2618]={name="Silver Dress Robes",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_cloth_32",stats={},leveling=true}l[2618]=45 a[2618]=62 w[2618]={p[1839],p[1840],p[1533],p[1747]}
+i[2620]={name="Augural Shroud",kind=1,ilvl=39,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=5,int=10,heal=11,sp=11},leveling=true}l[2620]=34 a[2620]=42 w[2620]={p[1841]}
+i[2621]={name="Cowl of Necromancy",kind=1,ilvl=36,q=2,phase=1,icon="inv_helmet_30",stats={sta=-5,int=15},leveling=true}l[2621]=31 a[2621]=39 w[2621]={p[1842]}
 i[2622]={name="Nimar's Tribal Headdress",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_04",stats={sta=6,int=7,spi=11},leveling=true}l[2622]=34 a[2622]=42 w[2622]={p[139]}
-i[2805]={name="Yeti Fur Cloak",kind=4,ilvl=34,q=2,phase=1,icon="inv_misc_cape_04",stats={str=3,agi=6},faction=1,leveling=true}a[2805]=23 w[2805]={p[1846]}
-i[2902]={name="Cloak of the Faith",kind=4,ilvl=30,q=2,phase=1,icon="inv_misc_cape_06",stats={sta=4,spi=4},faction=1,leveling=true}a[2902]=21 w[2902]={p[1675]}
-i[2905]={name="Goat Fur Cloak",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=1,leveling=true}a[2905]=9 w[2905]={p[1786]}
-i[2913]={name="Silk Mantle of Gamn",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_05",stats={int=6,spi=4},faction=1,leveling=true}a[2913]=31 w[2913]={p[1857]}
-i[2917]={name="Tranquil Ring",kind=11,ilvl=34,q=2,phase=1,icon="inv_jewelry_ring_07",stats={int=1,spi=7},faction=1,leveling=true}w[2917]={p[1858]}
-i[2953]={name="Watch Master's Cloak",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_05",stats={sta=7},faction=1,leveling=true}a[2953]=23 w[2953]={p[1625]}
-i[2954]={name="Night Watch Pantaloons",kind=9,ilvl=33,q=2,phase=1,icon="inv_pants_08",stats={sta=9,int=8},faction=1,leveling=true}a[2954]=39 w[2954]={p[1625]}
+i[2805]={name="Yeti Fur Cloak",kind=4,ilvl=34,q=2,phase=1,icon="inv_misc_cape_04",stats={str=3,agi=6},faction=1,leveling=true}a[2805]=23 w[2805]={p[1847]}
+i[2902]={name="Cloak of the Faith",kind=4,ilvl=30,q=2,phase=1,icon="inv_misc_cape_06",stats={sta=4,spi=4},faction=1,leveling=true}a[2902]=21 w[2902]={p[1676]}
+i[2905]={name="Goat Fur Cloak",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=1,leveling=true}a[2905]=9 w[2905]={p[1787]}
+i[2913]={name="Silk Mantle of Gamn",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_05",stats={int=6,spi=4},faction=1,leveling=true}a[2913]=31 w[2913]={p[1858]}
+i[2917]={name="Tranquil Ring",kind=11,ilvl=34,q=2,phase=1,icon="inv_jewelry_ring_07",stats={int=1,spi=7},faction=1,leveling=true}w[2917]={p[1859]}
+i[2953]={name="Watch Master's Cloak",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_05",stats={sta=7},faction=1,leveling=true}a[2953]=23 w[2953]={p[1626]}
+i[2954]={name="Night Watch Pantaloons",kind=9,ilvl=33,q=2,phase=1,icon="inv_pants_08",stats={sta=9,int=8},faction=1,leveling=true}a[2954]=39 w[2954]={p[1626]}
 i[2957]={name="Journeyman's Vest",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_cloth_06",stats={spi=2},leveling=true}l[2957]=6 a[2957]=21
 i[2958]={name="Journeyman's Pants",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_10",stats={spi=1},leveling=true}l[2958]=5 a[2958]=17
 i[2959]={name="Journeyman's Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2959]=4 a[2959]=11
 i[2960]={name="Journeyman's Gloves",kind=7,ilvl=9,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[2960]=4 a[2960]=10
 i[2969]={name="Spellbinder Vest",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_cloth_06",stats={int=5},leveling=true}l[2969]=12 a[2969]=30
-i[2970]={name="Spellbinder Pants",kind=9,ilvl=16,q=2,phase=1,icon="inv_pants_10",stats={sta=2,int=3},leveling=true}l[2970]=11 a[2970]=25 w[2970]={p[1874]}
+i[2970]={name="Spellbinder Pants",kind=9,ilvl=16,q=2,phase=1,icon="inv_pants_10",stats={sta=2,int=3},leveling=true}l[2970]=11 a[2970]=25 w[2970]={p[1875]}
 i[2971]={name="Spellbinder Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2971]=9 a[2971]=17
 i[2972]={name="Spellbinder Gloves",kind=7,ilvl=14,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[2972]=9 a[2972]=16
 i[2981]={name="Seer's Robe",kind=5,ilvl=21,q=2,phase=1,icon="inv_chest_cloth_08",stats={int=6,spi=3},leveling=true}l[2981]=16 a[2981]=35
 i[2982]={name="Seer's Pants",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_01",stats={sta=3,spi=5},leveling=true}l[2982]=15 a[2982]=29
 i[2983]={name="Seer's Boots",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_05",stats={sta=3,int=1},leveling=true}l[2983]=12 a[2983]=21
 i[2984]={name="Seer's Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_18",stats={spi=4},leveling=true}l[2984]=13 a[2984]=20
-i[3008]={name="Wendigo Fur Cloak",kind=4,ilvl=11,q=2,phase=1,icon="inv_misc_cape_04",stats={str=1},leveling=true}l[3008]=6 a[3008]=10 w[3008]={p[1883]}
-i[3018]={name="Hide of Lupos",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_pelt_wolf_02",stats={agi=4,sta=3},leveling=true}l[3018]=20 a[3018]=19 w[3018]={p[1884]}
-i[3019]={name="Noble's Robe",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_38",stats={str=1,sta=4,spi=4},leveling=true}l[3019]=15 a[3019]=34 w[3019]={p[1885]}
+i[3008]={name="Wendigo Fur Cloak",kind=4,ilvl=11,q=2,phase=1,icon="inv_misc_cape_04",stats={str=1},leveling=true}l[3008]=6 a[3008]=10 w[3008]={p[1884]}
+i[3018]={name="Hide of Lupos",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_pelt_wolf_02",stats={agi=4,sta=3},leveling=true}l[3018]=20 a[3018]=19 w[3018]={p[1885]}
+i[3019]={name="Noble's Robe",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_38",stats={str=1,sta=4,spi=4},leveling=true}l[3019]=15 a[3019]=34 w[3019]={p[1886]}
 i[3065]={name="Bright Boots",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_07",stats={sta=5,spi=2},leveling=true}l[3065]=18 a[3065]=25
 i[3066]={name="Bright Gloves",kind=7,ilvl=24,q=2,phase=1,icon="inv_gauntlets_23",stats={int=4,spi=4},leveling=true}l[3066]=19 a[3066]=24
 i[3067]={name="Bright Pants",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_02",stats={sta=6,spi=6},leveling=true}l[3067]=21 a[3067]=35 w[3067]={p[150]}
 i[3069]={name="Bright Robe",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_cloth_26",stats={int=4,spi=8},leveling=true}l[3069]=22 a[3069]=41
-i[3070]={name="Ensign Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=1,leveling=true}a[3070]=5 w[3070]={p[1522]}
-i[3072]={name="Smoldering Robe",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_cloth_18",stats={sta=6,spi=6},leveling=true}l[3072]=21 a[3072]=40 w[3072]={p[1896]}
-i[3073]={name="Smoldering Pants",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_06",stats={fire=13},leveling=true}l[3073]=21 a[3073]=35 w[3073]={p[1897]}
-i[3074]={name="Smoldering Gloves",kind=7,ilvl=24,q=2,phase=1,icon="inv_gauntlets_05",stats={sta=3,spi=5},leveling=true}l[3074]=19 a[3074]=24 w[3074]={p[1898]}
-i[3076]={name="Smoldering Boots",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_09",stats={spi=6},leveling=true}l[3076]=18 a[3076]=25 w[3076]={p[1899]}
-i[3153]={name="Oil-stained Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=1,leveling=true}a[3153]=8 w[3153]={p[1905]}
-i[3161]={name="Robe of the Keeper",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_cloth_21",stats={sta=4},faction=1,leveling=true}a[3161]=28 w[3161]={p[1907]}
-i[3216]={name="Warm Winter Robe",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_cloth_41",stats={},faction=1,leveling=true}a[3216]=18 w[3216]={p[1854]}
-i[3217]={name="Foreman Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_23",stats={sta=2,spi=2},faction=1,leveling=true}a[3217]=16 w[3217]={p[1914]}
-i[3224]={name="Silver-lined Bracers",kind=6,ilvl=12,q=2,phase=1,icon="inv_bracer_08",stats={sta=1},leveling=true}l[3224]=7 a[3224]=10 w[3224]={p[1694]}
-i[3229]={name="Tarantula Silk Sash",kind=8,ilvl=25,q=2,phase=1,icon="inv_belt_07",stats={int=5,spi=2},leveling=true}l[3229]=20 a[3229]=22 w[3229]={p[1915]}
-i[3235]={name="Ring of Scorn",kind=11,ilvl=20,q=2,phase=1,icon="inv_jewelry_ring_15",stats={sta=4,spi=-3},faction=2,leveling=true}w[3235]={p[1916]}
-i[3260]={name="Scarlet Initiate Robes",kind=5,ilvl=4,q=1,phase=1,icon="inv_chest_cloth_18",stats={},leveling=true}l[3260]=1 a[3260]=8 w[3260]={p[1917]}
-i[3261]={name="Webbed Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}l[3261]=1 a[3261]=5 w[3261]={p[1918]}
-i[3263]={name="Webbed Pants",kind=9,ilvl=3,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[3263]=1 a[3263]=6 w[3263]={p[1920]}
-i[3270]={name="Flax Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_05",stats={},faction=2,leveling=true}a[3270]=10 w[3270]={p[1922]}
-i[3274]={name="Flax Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_04",stats={},faction=2,leveling=true}a[3274]=7 w[3274]={p[1923]}
-i[3275]={name="Flax Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[3275]=6 w[3275]={p[1924]}
+i[3070]={name="Ensign Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=1,leveling=true}a[3070]=5 w[3070]={p[1523]}
+i[3072]={name="Smoldering Robe",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_cloth_18",stats={sta=6,spi=6},leveling=true}l[3072]=21 a[3072]=40 w[3072]={p[1897]}
+i[3073]={name="Smoldering Pants",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_06",stats={fire=13},leveling=true}l[3073]=21 a[3073]=35 w[3073]={p[1898]}
+i[3074]={name="Smoldering Gloves",kind=7,ilvl=24,q=2,phase=1,icon="inv_gauntlets_05",stats={sta=3,spi=5},leveling=true}l[3074]=19 a[3074]=24 w[3074]={p[1899]}
+i[3076]={name="Smoldering Boots",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_09",stats={spi=6},leveling=true}l[3076]=18 a[3076]=25 w[3076]={p[1900]}
+i[3153]={name="Oil-stained Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=1,leveling=true}a[3153]=8 w[3153]={p[1906]}
+i[3161]={name="Robe of the Keeper",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_cloth_21",stats={sta=4},faction=1,leveling=true}a[3161]=28 w[3161]={p[1908]}
+i[3216]={name="Warm Winter Robe",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_cloth_41",stats={},faction=1,leveling=true}a[3216]=18 w[3216]={p[1855]}
+i[3217]={name="Foreman Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_23",stats={sta=2,spi=2},faction=1,leveling=true}a[3217]=16 w[3217]={p[1915]}
+i[3224]={name="Silver-lined Bracers",kind=6,ilvl=12,q=2,phase=1,icon="inv_bracer_08",stats={sta=1},leveling=true}l[3224]=7 a[3224]=10 w[3224]={p[1695]}
+i[3229]={name="Tarantula Silk Sash",kind=8,ilvl=25,q=2,phase=1,icon="inv_belt_07",stats={int=5,spi=2},leveling=true}l[3229]=20 a[3229]=22 w[3229]={p[1916]}
+i[3235]={name="Ring of Scorn",kind=11,ilvl=20,q=2,phase=1,icon="inv_jewelry_ring_15",stats={sta=4,spi=-3},faction=2,leveling=true}w[3235]={p[1917]}
+i[3260]={name="Scarlet Initiate Robes",kind=5,ilvl=4,q=1,phase=1,icon="inv_chest_cloth_18",stats={},leveling=true}l[3260]=1 a[3260]=8 w[3260]={p[1918]}
+i[3261]={name="Webbed Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}l[3261]=1 a[3261]=5 w[3261]={p[1919]}
+i[3263]={name="Webbed Pants",kind=9,ilvl=3,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[3263]=1 a[3263]=6 w[3263]={p[1921]}
+i[3270]={name="Flax Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_05",stats={},faction=2,leveling=true}a[3270]=10 w[3270]={p[1923]}
+i[3274]={name="Flax Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_04",stats={},faction=2,leveling=true}a[3274]=7 w[3274]={p[1924]}
+i[3275]={name="Flax Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[3275]=6 w[3275]={p[1925]}
 i[3289]={name="Ancestral Boots",kind=10,ilvl=11,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[3289]=6 a[3289]=14
 i[3290]={name="Ancestral Gloves",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[3290]=7 a[3290]=13
-i[3291]={name="Ancestral Woollies",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_wolf",stats={spi=3},leveling=true}l[3291]=8 a[3291]=22 w[3291]={p[1927]}
-i[3292]={name="Ancestral Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_07",stats={sta=1,int=2},leveling=true}l[3292]=8 a[3292]=25 w[3292]={p[1928],p[1929],p[1930]}
+i[3291]={name="Ancestral Woollies",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_wolf",stats={spi=3},leveling=true}l[3291]=8 a[3291]=22 w[3291]={p[1928]}
+i[3292]={name="Ancestral Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_07",stats={sta=1,int=2},leveling=true}l[3292]=8 a[3292]=25 w[3292]={p[1929],p[1930],p[1931]}
 i[3307]={name="Barbaric Cloth Boots",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_05",stats={sta=1,int=2},leveling=true}l[3307]=10 a[3307]=19
 i[3308]={name="Barbaric Cloth Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_18",stats={str=1,sta=1,spi=2},leveling=true}l[3308]=10 a[3308]=17
 i[3309]={name="Barbaric Loincloth",kind=9,ilvl=16,q=2,phase=1,icon="inv_pants_wolf",stats={str=3,int=2},leveling=true}l[3309]=11 a[3309]=25
-i[3310]={name="Barbaric Cloth Vest",kind=5,ilvl=18,q=2,phase=1,icon="inv_shirt_07",stats={sta=4,int=2},leveling=true}l[3310]=13 a[3310]=32 w[3310]={p[1937]}
+i[3310]={name="Barbaric Cloth Vest",kind=5,ilvl=18,q=2,phase=1,icon="inv_shirt_07",stats={sta=4,int=2},leveling=true}l[3310]=13 a[3310]=32 w[3310]={p[1938]}
 i[3320]={name="Bonecaster Sash",kind=8,ilvl=9,q=1,phase=1,icon="inv_misc_bandana_01",stats={},leveling=true}l[3320]=4 a[3320]=9
-i[3322]={name="Wispy Cloak",kind=4,ilvl=10,q=2,phase=1,icon="inv_misc_cape_11",stats={spi=1},leveling=true}l[3322]=5 a[3322]=10 w[3322]={p[1945]}
-i[3323]={name="Ghostly Bracers",kind=6,ilvl=10,q=2,phase=1,icon="inv_bracer_07",stats={int=1},leveling=true}l[3323]=5 a[3323]=8 w[3323]={p[1909]}
-i[3324]={name="Ghostly Mantle",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_09",stats={heal=6,sp=2,spi=6},faction=2,leveling=true}a[3324]=30 w[3324]={p[1946]}
-i[3328]={name="Spider Web Robe",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_cloth_34",stats={},leveling=true}l[3328]=4 a[3328]=17 w[3328]={p[1949]}
-i[3331]={name="Melrache's Cape",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_18",stats={},leveling=true}l[3331]=7 a[3331]=11 w[3331]={p[1952]}
-i[3344]={name="Captain Sander's Sash",kind=8,ilvl=15,q=2,phase=1,icon="inv_misc_bandana_03",stats={sta=2,spi=2},leveling=true}a[3344]=16 w[3344]={p[1959]}
-i[3345]={name="Silk Wizard Hat",kind=1,ilvl=37,q=2,phase=1,icon="inv_helmet_15",stats={int=10,spi=9},leveling=true}l[3345]=32 a[3345]=40 w[3345]={p[1960]}
-i[3442]={name="Apprentice Sash",kind=8,ilvl=12,q=1,phase=1,icon="inv_misc_bandana_01",stats={},faction=2,leveling=true}a[3442]=12 w[3442]={p[1971]}
-i[3449]={name="Mystic Shawl",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_13",stats={heal=2,sp=2},faction=2,leveling=true}a[3449]=14 w[3449]={p[1848]}
-i[3453]={name="Quilted Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_11",stats={},faction=2,leveling=true}a[3453]=9 w[3453]={p[1978]}
-i[3454]={name="Reconnaissance Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_05",stats={},faction=2,leveling=true}a[3454]=17 w[3454]={p[1979]}
-i[3457]={name="Stamped Trousers",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_14",stats={int=3,spi=3},faction=2,leveling=true}a[3457]=28 w[3457]={p[1981]}
-i[3461]={name="High Robe of the Adjudicator",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_cloth_18",stats={int=2,heal=8,sp=8},faction=2,leveling=true}a[3461]=38 w[3461]={p[1982]}
-i[3511]={name="Cloak of the People's Militia",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_14",stats={agi=2},faction=1,leveling=true}a[3511]=14 w[3511]={p[1986]}
-i[3555]={name="Robe of Solomon",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_cloth_40",stats={sta=7,spi=3},faction=1,leveling=true}a[3555]=39 w[3555]={p[1622]}
-i[3558]={name="Fen Keeper Robe",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_cloth_14",stats={spi=9},faction=1,leveling=true}a[3558]=39 w[3558]={p[1621]}
-i[3560]={name="Mantle of Honor",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_05",stats={int=7,spi=7},faction=1,leveling=true}a[3560]=35 w[3560]={p[1989]}
-i[3561]={name="Resilient Poncho",kind=4,ilvl=26,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=5},faction=1,leveling=true}a[3561]=20 w[3561]={p[1833]}
-i[3563]={name="Seafarer's Pantaloons",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_02",stats={sta=5,spi=5},leveling=true}l[3563]=19 a[3563]=33 w[3563]={p[1990]}
-i[3565]={name="Beerstained Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3,sta=3},faction=1,leveling=true}a[3565]=21 w[3565]={p[1991]}
-i[3569]={name="Vicar's Robe",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_cloth_42",stats={sta=3,heal=4,sp=1,spi=7},leveling=true}l[3569]=21 a[3569]=40 w[3569]={p[1993]}
-i[3582]={name="Acidproof Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_01",stats={sta=3},faction=2,leveling=true}a[3582]=16 w[3582]={p[1976]}
-i[3587]={name="Embroidered Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_08",stats={},leveling=true}l[3587]=45 a[3587]=35 w[3587]={p[391],p[1745],p[1531],p[1532]}
-i[3588]={name="Embroidered Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_13",stats={},leveling=true}l[3588]=45 a[3588]=27 w[3588]={p[391],p[1745],p[1531],p[1532]}
-i[3589]={name="Heavy Weave Belt",kind=8,ilvl=17,q=1,phase=1,icon="inv_belt_25",stats={},leveling=true}l[3589]=12 a[3589]=16 w[3589]={p[1561],p[1530],p[1532],p[1533]}
-i[3590]={name="Heavy Weave Bracers",kind=6,ilvl=17,q=1,phase=1,icon="inv_bracer_06",stats={},leveling=true}l[3590]=12 a[3590]=13 w[3590]={p[1561],p[1530],p[1532],p[1533]}
-i[3591]={name="Padded Belt",kind=8,ilvl=27,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3591]=22 a[3591]=22 w[3591]={p[1745],p[1531],p[1532],p[1746]}
-i[3592]={name="Padded Bracers",kind=6,ilvl=27,q=1,phase=1,icon="inv_bracer_11",stats={},leveling=true}l[3592]=22 a[3592]=17 w[3592]={p[1745],p[1531],p[1532],p[1746]}
-i[3593]={name="Russet Belt",kind=8,ilvl=37,q=1,phase=1,icon="inv_belt_26",stats={},leveling=true}l[3593]=32 a[3593]=26 w[3593]={p[1802],p[1745],p[1803],p[1531]}
-i[3594]={name="Russet Bracers",kind=6,ilvl=37,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[3594]=32 a[3594]=20 w[3594]={p[1802],p[1745],p[1803],p[1531]}
-i[3595]={name="Tattered Cloth Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_24",stats={},leveling=true}l[3595]=1 a[3595]=6 w[3595]={p[1525],p[1527],p[1528]}
-i[3596]={name="Tattered Cloth Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[3596]=1 a[3596]=4 w[3596]={p[1525],p[1527],p[1528]}
-i[3597]={name="Thick Cloth Belt",kind=8,ilvl=22,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3597]=17 a[3597]=19 w[3597]={p[1530],p[1531],p[1532],p[1533]}
-i[3598]={name="Thick Cloth Bracers",kind=6,ilvl=22,q=1,phase=1,icon="inv_bracer_11",stats={},leveling=true}l[3598]=17 a[3598]=15 w[3598]={p[1530],p[1531],p[1532],p[1533]}
-i[3599]={name="Thin Cloth Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3599]=1 a[3599]=6 w[3599]={p[1738],p[1739],p[1552],p[1740]}
-i[3600]={name="Thin Cloth Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3600]=1 a[3600]=4 w[3600]={p[1738],p[1739],p[1552],p[1740]}
-i[3602]={name="Knitted Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3602]=5 a[3602]=10 w[3602]={p[1550],p[1551],p[1552],p[1530]}
-i[3603]={name="Knitted Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3603]=5 a[3603]=8 w[3603]={p[1550],p[1551],p[1552],p[1530]}
-i[3606]={name="Woven Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_24",stats={},leveling=true}l[3606]=5 a[3606]=10 w[3606]={p[1788],p[1533],p[1789],p[1528]}
-i[3607]={name="Woven Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_10",stats={},leveling=true}l[3607]=5 a[3607]=8 w[3607]={p[1788],p[1533],p[1789],p[1528]}
-i[3641]={name="Journeyman's Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3641]=3 a[3641]=7 w[3641]={p[1869],p[1650],p[1652],p[1870]}
+i[3322]={name="Wispy Cloak",kind=4,ilvl=10,q=2,phase=1,icon="inv_misc_cape_11",stats={spi=1},leveling=true}l[3322]=5 a[3322]=10 w[3322]={p[1946]}
+i[3323]={name="Ghostly Bracers",kind=6,ilvl=10,q=2,phase=1,icon="inv_bracer_07",stats={int=1},leveling=true}l[3323]=5 a[3323]=8 w[3323]={p[1910]}
+i[3324]={name="Ghostly Mantle",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_09",stats={heal=6,sp=2,spi=6},faction=2,leveling=true}a[3324]=30 w[3324]={p[1947]}
+i[3328]={name="Spider Web Robe",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_cloth_34",stats={},leveling=true}l[3328]=4 a[3328]=17 w[3328]={p[1950]}
+i[3331]={name="Melrache's Cape",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_18",stats={},leveling=true}l[3331]=7 a[3331]=11 w[3331]={p[1953]}
+i[3344]={name="Captain Sander's Sash",kind=8,ilvl=15,q=2,phase=1,icon="inv_misc_bandana_03",stats={sta=2,spi=2},leveling=true}a[3344]=16 w[3344]={p[1960]}
+i[3345]={name="Silk Wizard Hat",kind=1,ilvl=37,q=2,phase=1,icon="inv_helmet_15",stats={int=10,spi=9},leveling=true}l[3345]=32 a[3345]=40 w[3345]={p[1961]}
+i[3442]={name="Apprentice Sash",kind=8,ilvl=12,q=1,phase=1,icon="inv_misc_bandana_01",stats={},faction=2,leveling=true}a[3442]=12 w[3442]={p[1972]}
+i[3449]={name="Mystic Shawl",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_13",stats={heal=2,sp=2},faction=2,leveling=true}a[3449]=14 w[3449]={p[1849]}
+i[3453]={name="Quilted Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_11",stats={},faction=2,leveling=true}a[3453]=9 w[3453]={p[1979]}
+i[3454]={name="Reconnaissance Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_05",stats={},faction=2,leveling=true}a[3454]=17 w[3454]={p[1980]}
+i[3457]={name="Stamped Trousers",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_14",stats={int=3,spi=3},faction=2,leveling=true}a[3457]=28 w[3457]={p[1982]}
+i[3461]={name="High Robe of the Adjudicator",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_cloth_18",stats={int=2,heal=8,sp=8},faction=2,leveling=true}a[3461]=38 w[3461]={p[1983]}
+i[3511]={name="Cloak of the People's Militia",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_14",stats={agi=2},faction=1,leveling=true}a[3511]=14 w[3511]={p[1987]}
+i[3555]={name="Robe of Solomon",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_cloth_40",stats={sta=7,spi=3},faction=1,leveling=true}a[3555]=39 w[3555]={p[1623]}
+i[3558]={name="Fen Keeper Robe",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_cloth_14",stats={spi=9},faction=1,leveling=true}a[3558]=39 w[3558]={p[1622]}
+i[3560]={name="Mantle of Honor",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_05",stats={int=7,spi=7},faction=1,leveling=true}a[3560]=35 w[3560]={p[1990]}
+i[3561]={name="Resilient Poncho",kind=4,ilvl=26,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=5},faction=1,leveling=true}a[3561]=20 w[3561]={p[1834]}
+i[3563]={name="Seafarer's Pantaloons",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_02",stats={sta=5,spi=5},leveling=true}l[3563]=19 a[3563]=33 w[3563]={p[1991]}
+i[3565]={name="Beerstained Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3,sta=3},faction=1,leveling=true}a[3565]=21 w[3565]={p[1992]}
+i[3569]={name="Vicar's Robe",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_cloth_42",stats={sta=3,heal=4,sp=1,spi=7},leveling=true}l[3569]=21 a[3569]=40 w[3569]={p[1994]}
+i[3582]={name="Acidproof Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_01",stats={sta=3},faction=2,leveling=true}a[3582]=16 w[3582]={p[1977]}
+i[3587]={name="Embroidered Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_08",stats={},leveling=true}l[3587]=45 a[3587]=35 w[3587]={p[391],p[1746],p[1532],p[1533]}
+i[3588]={name="Embroidered Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_13",stats={},leveling=true}l[3588]=45 a[3588]=27 w[3588]={p[391],p[1746],p[1532],p[1533]}
+i[3589]={name="Heavy Weave Belt",kind=8,ilvl=17,q=1,phase=1,icon="inv_belt_25",stats={},leveling=true}l[3589]=12 a[3589]=16 w[3589]={p[1562],p[1531],p[1533],p[1534]}
+i[3590]={name="Heavy Weave Bracers",kind=6,ilvl=17,q=1,phase=1,icon="inv_bracer_06",stats={},leveling=true}l[3590]=12 a[3590]=13 w[3590]={p[1562],p[1531],p[1533],p[1534]}
+i[3591]={name="Padded Belt",kind=8,ilvl=27,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3591]=22 a[3591]=22 w[3591]={p[1746],p[1532],p[1533],p[1747]}
+i[3592]={name="Padded Bracers",kind=6,ilvl=27,q=1,phase=1,icon="inv_bracer_11",stats={},leveling=true}l[3592]=22 a[3592]=17 w[3592]={p[1746],p[1532],p[1533],p[1747]}
+i[3593]={name="Russet Belt",kind=8,ilvl=37,q=1,phase=1,icon="inv_belt_26",stats={},leveling=true}l[3593]=32 a[3593]=26 w[3593]={p[1803],p[1746],p[1804],p[1532]}
+i[3594]={name="Russet Bracers",kind=6,ilvl=37,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[3594]=32 a[3594]=20 w[3594]={p[1803],p[1746],p[1804],p[1532]}
+i[3595]={name="Tattered Cloth Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_24",stats={},leveling=true}l[3595]=1 a[3595]=6 w[3595]={p[1526],p[1528],p[1529]}
+i[3596]={name="Tattered Cloth Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[3596]=1 a[3596]=4 w[3596]={p[1526],p[1528],p[1529]}
+i[3597]={name="Thick Cloth Belt",kind=8,ilvl=22,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3597]=17 a[3597]=19 w[3597]={p[1531],p[1532],p[1533],p[1534]}
+i[3598]={name="Thick Cloth Bracers",kind=6,ilvl=22,q=1,phase=1,icon="inv_bracer_11",stats={},leveling=true}l[3598]=17 a[3598]=15 w[3598]={p[1531],p[1532],p[1533],p[1534]}
+i[3599]={name="Thin Cloth Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3599]=1 a[3599]=6 w[3599]={p[1739],p[1740],p[1553],p[1741]}
+i[3600]={name="Thin Cloth Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3600]=1 a[3600]=4 w[3600]={p[1739],p[1740],p[1553],p[1741]}
+i[3602]={name="Knitted Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[3602]=5 a[3602]=10 w[3602]={p[1551],p[1552],p[1553],p[1531]}
+i[3603]={name="Knitted Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3603]=5 a[3603]=8 w[3603]={p[1551],p[1552],p[1553],p[1531]}
+i[3606]={name="Woven Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_24",stats={},leveling=true}l[3606]=5 a[3606]=10 w[3606]={p[1789],p[1534],p[1790],p[1529]}
+i[3607]={name="Woven Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_10",stats={},leveling=true}l[3607]=5 a[3607]=8 w[3607]={p[1789],p[1534],p[1790],p[1529]}
+i[3641]={name="Journeyman's Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3641]=3 a[3641]=7 w[3641]={p[1870],p[1651],p[1653],p[1871]}
 i[3642]={name="Ancestral Bracers",kind=6,ilvl=9,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[3642]=4 a[3642]=7
-i[3643]={name="Spellbinder Bracers",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_06",stats={},leveling=true}l[3643]=9 a[3643]=11 w[3643]={p[1996]}
+i[3643]={name="Spellbinder Bracers",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_06",stats={},leveling=true}l[3643]=9 a[3643]=11 w[3643]={p[1997]}
 i[3644]={name="Barbaric Cloth Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[3644]=7 a[3644]=9
-i[3645]={name="Seer's Cuffs",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_07",stats={int=1,spi=2},leveling=true}l[3645]=12 a[3645]=13 w[3645]={p[1997]}
+i[3645]={name="Seer's Cuffs",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_07",stats={int=1,spi=2},leveling=true}l[3645]=12 a[3645]=13 w[3645]={p[1998]}
 i[3647]={name="Bright Bracers",kind=6,ilvl=23,q=2,phase=1,icon="inv_bracer_02",stats={int=4},leveling=true}l[3647]=18 a[3647]=16
 i[3719]={name="Hillman's Cloak",kind=4,ilvl=30,q=2,phase=1,icon="inv_misc_cape_07",stats={sta=4,heal=5,sp=5},leveling=true}l[3719]=25 a[3719]=21 w[3719]={p[106]}
-i[3732]={name="Hooded Cowl",kind=1,ilvl=30,q=1,phase=1,icon="inv_helmet_34",stats={},faction=2,leveling=true}a[3732]=33 w[3732]={p[2000]}
-i[3739]={name="Skull Ring",kind=11,ilvl=25,q=2,phase=1,icon="inv_belt_12",stats={sta=3,int=3},faction=2,leveling=true}w[3739]={p[2002]}
-i[3749]={name="High Apothecary Cloak",kind=4,ilvl=30,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=2,spi=5},faction=2,leveling=true}a[3749]=21 w[3749]={p[2003]}
-i[3752]={name="Grunt Vest",kind=5,ilvl=22,q=2,phase=1,icon="inv_shirt_07",stats={str=5,spi=4},faction=2,leveling=true}a[3752]=36 w[3752]={p[2001]}
-i[3759]={name="Insulated Sage Gloves",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_06",stats={sta=7,int=6},faction=1,leveling=true}a[3759]=28 w[3759]={p[2007]}
+i[3732]={name="Hooded Cowl",kind=1,ilvl=30,q=1,phase=1,icon="inv_helmet_34",stats={},faction=2,leveling=true}a[3732]=33 w[3732]={p[2001]}
+i[3739]={name="Skull Ring",kind=11,ilvl=25,q=2,phase=1,icon="inv_belt_12",stats={sta=3,int=3},faction=2,leveling=true}w[3739]={p[2003]}
+i[3749]={name="High Apothecary Cloak",kind=4,ilvl=30,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=2,spi=5},faction=2,leveling=true}a[3749]=21 w[3749]={p[2004]}
+i[3752]={name="Grunt Vest",kind=5,ilvl=22,q=2,phase=1,icon="inv_shirt_07",stats={str=5,spi=4},faction=2,leveling=true}a[3752]=36 w[3752]={p[2002]}
+i[3759]={name="Insulated Sage Gloves",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_06",stats={sta=7,int=6},faction=1,leveling=true}a[3759]=28 w[3759]={p[2008]}
 i[3760]={name="Band of the Undercity",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_03",stats={sta=3,spi=5},faction=2,leveling=true}w[3760]={p[82]}
-i[3833]={name="Adept's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[3833]=7 w[3833]={p[2008]}
-i[3834]={name="Sturdy Cloth Trousers",kind=9,ilvl=8,q=1,phase=1,icon="inv_pants_07",stats={},faction=2,leveling=true}a[3834]=13 w[3834]={p[1975]}
-i[3889]={name="Russet Hat",kind=1,ilvl=37,q=1,phase=1,icon="inv_helmet_33",stats={},leveling=true}l[3889]=32 a[3889]=38 w[3889]={p[1802],p[2010],p[1745],p[1803]}
-i[3892]={name="Embroidered Hat",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_33",stats={},leveling=true}l[3892]=45 a[3892]=50 w[3892]={p[391],p[2010],p[1745],p[1531]}
+i[3833]={name="Adept's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[3833]=7 w[3833]={p[2009]}
+i[3834]={name="Sturdy Cloth Trousers",kind=9,ilvl=8,q=1,phase=1,icon="inv_pants_07",stats={},faction=2,leveling=true}a[3834]=13 w[3834]={p[1976]}
+i[3889]={name="Russet Hat",kind=1,ilvl=37,q=1,phase=1,icon="inv_helmet_33",stats={},leveling=true}l[3889]=32 a[3889]=38 w[3889]={p[1803],p[2011],p[1746],p[1804]}
+i[3892]={name="Embroidered Hat",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_33",stats={},leveling=true}l[3892]=45 a[3892]=50 w[3892]={p[391],p[2011],p[1746],p[1532]}
 i[4035]={name="Silver-thread Robe",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_cloth_32",stats={int=11,spi=4},leveling=true}l[4035]=26 a[4035]=44
 i[4036]={name="Silver-thread Cuffs",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_07",stats={sta=2,int=5},leveling=true}l[4036]=22 a[4036]=18
 i[4037]={name="Silver-thread Pants",kind=9,ilvl=30,q=2,phase=1,icon="inv_pants_08",stats={sta=4,int=8,spi=4},leveling=true}l[4037]=25 a[4037]=38
@@ -10903,12 +10905,12 @@ i[4040]={name="Nightsky Gloves",kind=7,ilvl=34,q=2,phase=1,icon="inv_gauntlets_2
 i[4041]={name="Aurora Cowl",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_33",stats={sta=10,int=10},leveling=true}l[4041]=34 a[4041]=42
 i[4042]={name="Aurora Gloves",kind=7,ilvl=39,q=2,phase=1,icon="inv_gauntlets_27",stats={agi=8,int=8},leveling=true}l[4042]=34 a[4042]=32
 i[4043]={name="Aurora Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_07",stats={sta=2,int=8},leveling=true}l[4043]=33 a[4043]=22
-i[4121]={name="Gemmed Gloves",kind=7,ilvl=35,q=2,phase=1,icon="inv_gauntlets_06",stats={agi=5,int=6,spi=5},leveling=true}a[4121]=29 w[4121]={p[2016]}
-i[4133]={name="Darkspear Cuffs",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_10",stats={sta=3,int=7},faction=2,leveling=true}a[4133]=21 w[4133]={p[2020]}
-i[4135]={name="Bloodbone Band",kind=11,ilvl=35,q=2,phase=1,icon="inv_misc_bone_05",stats={sta=7,spi=2},faction=2,leveling=true}w[4135]={p[2021]}
-i[4139]={name="Junglewalker Sandals",kind=10,ilvl=37,q=2,phase=1,icon="inv_boots_fabric_01",stats={sta=8,int=5,spi=2},faction=1,leveling=true}a[4139]=34 w[4139]={p[2018]}
-i[4140]={name="Palm Frond Mantle",kind=3,ilvl=34,q=2,phase=1,icon="inv_shoulder_06",stats={int=7,spi=6},faction=1,leveling=true}a[4140]=34 w[4140]={p[2019]}
-i[4261]={name="Solliden's Trousers",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_02",stats={str=1},leveling=true}l[4261]=5 a[4261]=17 w[4261]={p[1956]}
+i[4121]={name="Gemmed Gloves",kind=7,ilvl=35,q=2,phase=1,icon="inv_gauntlets_06",stats={agi=5,int=6,spi=5},leveling=true}a[4121]=29 w[4121]={p[2017]}
+i[4133]={name="Darkspear Cuffs",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_10",stats={sta=3,int=7},faction=2,leveling=true}a[4133]=21 w[4133]={p[2021]}
+i[4135]={name="Bloodbone Band",kind=11,ilvl=35,q=2,phase=1,icon="inv_misc_bone_05",stats={sta=7,spi=2},faction=2,leveling=true}w[4135]={p[2022]}
+i[4139]={name="Junglewalker Sandals",kind=10,ilvl=37,q=2,phase=1,icon="inv_boots_fabric_01",stats={sta=8,int=5,spi=2},faction=1,leveling=true}a[4139]=34 w[4139]={p[2019]}
+i[4140]={name="Palm Frond Mantle",kind=3,ilvl=34,q=2,phase=1,icon="inv_shoulder_06",stats={int=7,spi=6},faction=1,leveling=true}a[4140]=34 w[4140]={p[2020]}
+i[4261]={name="Solliden's Trousers",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_02",stats={str=1},leveling=true}l[4261]=5 a[4261]=17 w[4261]={p[1957]}
 i[4307]={name="Heavy Linen Gloves",kind=7,ilvl=10,q=2,phase=1,icon="inv_gauntlets_05",stats={heal=1,sp=1},leveling=true}l[4307]=5 a[4307]=12 w[4307]={p[107]}
 i[4308]={name="Green Linen Bracers",kind=6,ilvl=12,q=2,phase=1,icon="inv_bracer_12",stats={spi=1},leveling=true}l[4308]=7 a[4308]=10 w[4308]={p[107]}
 i[4309]={name="Handstitched Linen Britches",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_07",stats={int=2,heal=2,sp=2},leveling=true}l[4309]=9 a[4309]=23 w[4309]={p[107]}
@@ -10938,34 +10940,34 @@ i[4385]={name="Green Tinted Goggles",kind=1,ilvl=30,q=2,phase=1,icon="inv_helmet
 i[4393]={name="Craftsman's Monocle",kind=1,ilvl=37,q=2,phase=1,icon="inv_helmet_44",stats={int=15},leveling=true}l[4393]=32 a[4393]=40 w[4393]={p[194]}
 i[4396]={name="Mechanical Dragonling",kind=12,ilvl=40,q=1,phase=1,icon="inv_misc_head_dragon_01",stats={},unique=true,leveling=true}l[4396]=30 w[4396]={p[194]}
 i[4397]={name="Gnomish Cloaking Device",kind=12,ilvl=40,q=1,phase=1,icon="inv_gizmo_01",stats={},unique=true,leveling=true}w[4397]={p[194]}
-i[4434]={name="Scarecrow Trousers",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_02",stats={int=5,spi=5},leveling=true}l[4434]=17 a[4434]=31 w[4434]={p[2026]}
-i[4436]={name="Jewel-encrusted Sash",kind=8,ilvl=23,q=2,phase=1,icon="inv_belt_04",stats={sta=2,int=5},leveling=true}l[4436]=18 a[4436]=21 w[4436]={p[2027]}
+i[4434]={name="Scarecrow Trousers",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_02",stats={int=5,spi=5},leveling=true}l[4434]=17 a[4434]=31 w[4434]={p[2027]}
+i[4436]={name="Jewel-encrusted Sash",kind=8,ilvl=23,q=2,phase=1,icon="inv_belt_04",stats={sta=2,int=5},leveling=true}l[4436]=18 a[4436]=21 w[4436]={p[2028]}
 i[4447]={name="Cloak of Night",kind=4,ilvl=28,q=2,phase=1,icon="inv_misc_cape_04",stats={agi=6},leveling=true}l[4447]=23 a[4447]=21 w[4447]={p[109]}
-i[4462]={name="Cloak of Rot",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_02",stats={sta=-6,int=8},leveling=true}l[4462]=28 a[4462]=23 w[4462]={p[2031]}
-i[4463]={name="Beaded Raptor Collar",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_11",stats={str=6,sta=6},leveling=true}l[4463]=28 a[4463]=25 w[4463]={p[2032]}
-i[4476]={name="Beastwalker Robe",kind=5,ilvl=36,q=2,phase=1,icon="inv_chest_cloth_39",stats={agi=3,sta=6,spi=6},leveling=true}l[4476]=31 a[4476]=48 w[4476]={p[2035]}
-i[4504]={name="Dwarven Guard Cloak",kind=4,ilvl=31,q=2,phase=1,icon="inv_misc_cape_05",stats={agi=1,sta=6},faction=1,leveling=true}a[4504]=22 w[4504]={p[2036]}
-i[4505]={name="Swampland Trousers",kind=9,ilvl=31,q=2,phase=1,icon="inv_pants_10",stats={sta=11,int=4},faction=1,leveling=true}a[4505]=38 w[4505]={p[2036]}
-i[4535]={name="Ironforge Memorial Ring",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_13",stats={sta=5,spi=4},faction=1,leveling=true}w[4535]={p[2038]}
+i[4462]={name="Cloak of Rot",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_02",stats={sta=-6,int=8},leveling=true}l[4462]=28 a[4462]=23 w[4462]={p[2032]}
+i[4463]={name="Beaded Raptor Collar",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_11",stats={str=6,sta=6},leveling=true}l[4463]=28 a[4463]=25 w[4463]={p[2033]}
+i[4476]={name="Beastwalker Robe",kind=5,ilvl=36,q=2,phase=1,icon="inv_chest_cloth_39",stats={agi=3,sta=6,spi=6},leveling=true}l[4476]=31 a[4476]=48 w[4476]={p[2036]}
+i[4504]={name="Dwarven Guard Cloak",kind=4,ilvl=31,q=2,phase=1,icon="inv_misc_cape_05",stats={agi=1,sta=6},faction=1,leveling=true}a[4504]=22 w[4504]={p[2037]}
+i[4505]={name="Swampland Trousers",kind=9,ilvl=31,q=2,phase=1,icon="inv_pants_10",stats={sta=11,int=4},faction=1,leveling=true}a[4505]=38 w[4505]={p[2037]}
+i[4535]={name="Ironforge Memorial Ring",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_13",stats={sta=5,spi=4},faction=1,leveling=true}w[4535]={p[2039]}
 i[4614]={name="Pendant of Myzrael",kind=2,ilvl=35,q=2,phase=1,icon="inv_jewelry_necklace_07",stats={sta=4,spi=6},unique=true,leveling=true}l[4614]=30
-i[4643]={name="Grimsteel Cape",kind=4,ilvl=35,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=2,sta=7},faction=2,leveling=true}a[4643]=23 w[4643]={p[2040]}
+i[4643]={name="Grimsteel Cape",kind=4,ilvl=35,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=2,sta=7},faction=2,leveling=true}a[4643]=23 w[4643]={p[2041]}
 i[4658]={name="Warrior's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_02",stats={},leveling=true}l[4658]=3 a[4658]=7
-i[4660]={name="Walking Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_06",stats={agi=3,int=4},leveling=true}l[4660]=15 a[4660]=23 w[4660]={p[1885]}
+i[4660]={name="Walking Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_06",stats={agi=3,int=4},leveling=true}l[4660]=15 a[4660]=23 w[4660]={p[1886]}
 i[4661]={name="Bright Mantle",kind=3,ilvl=26,q=2,phase=1,icon="inv_shoulder_09",stats={int=5,spi=4},leveling=true}l[4661]=21 a[4661]=30
-i[4662]={name="Journeyman's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_15",stats={},leveling=true}l[4662]=3 a[4662]=7 w[4662]={p[1869],p[1650],p[1651],p[1652]}
-i[4663]={name="Journeyman's Belt",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4663]=4 a[4663]=9 w[4663]={p[1868],p[1650],p[1652]}
-i[4665]={name="Burnt Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}l[4665]=3 a[4665]=7 w[4665]={p[1650],p[1870],p[1652]}
+i[4662]={name="Journeyman's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_15",stats={},leveling=true}l[4662]=3 a[4662]=7 w[4662]={p[1870],p[1651],p[1652],p[1653]}
+i[4663]={name="Journeyman's Belt",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4663]=4 a[4663]=9 w[4663]={p[1869],p[1651],p[1653]}
+i[4665]={name="Burnt Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}l[4665]=3 a[4665]=7 w[4665]={p[1651],p[1871],p[1653]}
 i[4668]={name="Battle Chain Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_19",stats={},leveling=true}l[4668]=4 a[4668]=8
 i[4671]={name="Ancestral Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[4671]=4 a[4671]=8
 i[4672]={name="Ancestral Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[4672]=5 a[4672]=10
 i[4674]={name="Tribal Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_helmet_48",stats={},leveling=true}l[4674]=4 a[4674]=8
-i[4677]={name="Veteran Cloak",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_07",stats={},leveling=true}l[4677]=7 a[4677]=11 w[4677]={p[1877],p[1868]}
-i[4680]={name="Brackwater Cloak",kind=4,ilvl=13,q=1,phase=1,icon="inv_misc_cape_17",stats={},leveling=true}l[4680]=8 a[4680]=12 w[4680]={p[2042],p[2043],p[2044],p[2045]}
-i[4683]={name="Spellbinder Cloak",kind=4,ilvl=13,q=1,phase=1,icon="inv_misc_cape_15",stats={},leveling=true}l[4683]=8 a[4683]=12 w[4683]={p[1769],p[2046],p[2047]}
-i[4684]={name="Spellbinder Belt",kind=8,ilvl=13,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4684]=8 a[4684]=13 w[4684]={p[1878],p[2048]}
-i[4686]={name="Barbaric Cloth Cloak",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_02",stats={},leveling=true}l[4686]=7 a[4686]=11 w[4686]={p[2049],p[2050],p[2051],p[2052]}
-i[4687]={name="Barbaric Cloth Belt",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[4687]=9 a[4687]=14 w[4687]={p[1940],p[2053],p[2054],p[1928]}
-i[4689]={name="Hunting Cloak",kind=4,ilvl=13,q=1,phase=1,icon="inv_misc_cape_12",stats={},leveling=true}l[4689]=8 a[4689]=12 w[4689]={p[1878]}
+i[4677]={name="Veteran Cloak",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_07",stats={},leveling=true}l[4677]=7 a[4677]=11 w[4677]={p[1878],p[1869]}
+i[4680]={name="Brackwater Cloak",kind=4,ilvl=13,q=1,phase=1,icon="inv_misc_cape_17",stats={},leveling=true}l[4680]=8 a[4680]=12 w[4680]={p[2043],p[2044],p[2045],p[2046]}
+i[4683]={name="Spellbinder Cloak",kind=4,ilvl=13,q=1,phase=1,icon="inv_misc_cape_15",stats={},leveling=true}l[4683]=8 a[4683]=12 w[4683]={p[1770],p[2047],p[2048]}
+i[4684]={name="Spellbinder Belt",kind=8,ilvl=13,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4684]=8 a[4684]=13 w[4684]={p[1879],p[2049]}
+i[4686]={name="Barbaric Cloth Cloak",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_02",stats={},leveling=true}l[4686]=7 a[4686]=11 w[4686]={p[2050],p[2051],p[2052],p[2053]}
+i[4687]={name="Barbaric Cloth Belt",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[4687]=9 a[4687]=14 w[4687]={p[1941],p[2054],p[2055],p[1929]}
+i[4689]={name="Hunting Cloak",kind=4,ilvl=13,q=1,phase=1,icon="inv_misc_cape_12",stats={},leveling=true}l[4689]=8 a[4689]=12 w[4689]={p[1879]}
 i[4692]={name="Ceremonial Cloak",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_07",stats={},leveling=true}l[4692]=7 a[4692]=11
 i[4695]={name="Burnished Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_06",stats={sta=3},leveling=true}l[4695]=13 a[4695]=16
 i[4698]={name="Seer's Mantle",kind=3,ilvl=21,q=1,phase=1,icon="inv_shoulder_09",stats={},leveling=true}l[4698]=16 a[4698]=25
@@ -10983,37 +10985,37 @@ i[4718]={name="Nightsky Mantle",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_05
 i[4719]={name="Nightsky Cloak",kind=4,ilvl=32,q=2,phase=1,icon="inv_chest_cloth_41",stats={sta=2,spi=6},leveling=true}l[4719]=27 a[4719]=22
 i[4720]={name="Nightsky Sash",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_03",stats={sta=3,int=8},leveling=true}l[4720]=28 a[4720]=25
 i[4722]={name="Insignia Cloak",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_15",stats={sta=2,spi=6},leveling=true}l[4722]=27 a[4722]=22
-i[4723]={name="Humbert's Pants",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_02",stats={sta=7,spi=7},leveling=true}l[4723]=24 a[4723]=37 w[4723]={p[2058]}
+i[4723]={name="Humbert's Pants",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_02",stats={sta=7,spi=7},leveling=true}l[4723]=24 a[4723]=37 w[4723]={p[2059]}
 i[4726]={name="Chief Brigadier Cloak",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=3,sta=7},leveling=true}l[4726]=31 a[4726]=24
 i[4729]={name="Aurora Mantle",kind=3,ilvl=39,q=2,phase=1,icon="inv_shoulder_02",stats={sta=8,spi=8},leveling=true}l[4729]=34 a[4729]=39
 i[4732]={name="Glyphed Cloak",kind=4,ilvl=37,q=2,phase=1,icon="inv_chest_cloth_14",stats={sta=2,int=7},leveling=true}l[4732]=32 a[4732]=24
-i[4744]={name="Arcane Runed Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_18",stats={sta=1,heal=9,sp=9},faction=1,leveling=true}a[4744]=23 w[4744]={p[2061]}
-i[4767]={name="Coppercloth Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3},leveling=true}l[4767]=10 a[4767]=17 w[4767]={p[2065]}
+i[4744]={name="Arcane Runed Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_18",stats={sta=1,heal=9,sp=9},faction=1,leveling=true}a[4744]=23 w[4744]={p[2062]}
+i[4767]={name="Coppercloth Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3},leveling=true}l[4767]=10 a[4767]=17 w[4767]={p[2066]}
 i[4771]={name="Harvest Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_10",stats={spi=2},leveling=true,effects=true}l[4771]=12 a[4771]=15 w[4771]={p[122]}
-i[4772]={name="Warm Cloak",kind=4,ilvl=13,q=2,phase=1,icon="inv_misc_cape_12",stats={spi=1},leveling=true}l[4772]=8 a[4772]=12 w[4772]={p[2066]}
-i[4781]={name="Whispering Vest",kind=5,ilvl=20,q=2,phase=1,icon="inv_shirt_10",stats={spi=6},leveling=true}l[4781]=15 a[4781]=34 w[4781]={p[1561],p[2070],p[2071],p[2072]}
-i[4782]={name="Solstice Robe",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_cloth_17",stats={sta=1,int=1,spi=5},leveling=true}l[4782]=13 a[4782]=32 w[4782]={p[1561],p[2070],p[2071],p[2072]}
-i[4785]={name="Brimstone Belt",kind=8,ilvl=26,q=2,phase=1,icon="inv_belt_02",stats={sta=4,int=6},leveling=true}l[4785]=21 a[4785]=22 w[4785]={p[2073]}
-i[4786]={name="Wise Man's Belt",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_02",stats={int=5},leveling=true}l[4786]=15 a[4786]=19 w[4786]={p[1561],p[2070],p[2071],p[2072]}
-i[4790]={name="Inferno Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_18",stats={resFire=5},leveling=true}l[4790]=20 a[4790]=19 w[4790]={p[2076],p[2077],p[2071]}
-i[4792]={name="Spirit Cloak",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_11",stats={spi=4},leveling=true}l[4792]=18 a[4792]=18 w[4792]={p[2076],p[2077],p[2071]}
-i[4793]={name="Sylvan Cloak",kind=4,ilvl=24,q=2,phase=1,icon="inv_misc_cape_01",stats={sta=2,spi=4},leveling=true}l[4793]=19 a[4793]=19 w[4793]={p[2076],p[2077],p[2071]}
-i[4797]={name="Fiery Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_08",stats={resFire=5},leveling=true}l[4797]=20 a[4797]=19 w[4797]={p[1748],p[1806],p[2080],p[2064]}
-i[4798]={name="Heavy Runed Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_02",stats={sta=3,spi=3},leveling=true}l[4798]=20 a[4798]=19 w[4798]={p[1748],p[1806],p[2080],p[2064]}
-i[4799]={name="Antiquated Cloak",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_02",stats={spi=4},leveling=true}l[4799]=18 a[4799]=18 w[4799]={p[1748],p[1806],p[2080],p[2064]}
-i[4827]={name="Wizard's Belt",kind=8,ilvl=28,q=2,phase=1,icon="inv_belt_29",stats={int=8},leveling=true}l[4827]=23 a[4827]=23 w[4827]={p[2081],p[2076],p[2084],p[2085]}
-i[4828]={name="Nightwind Belt",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_26",stats={sta=3,int=6},leveling=true}l[4828]=22 a[4828]=23 w[4828]={p[2081],p[2076],p[2084],p[2085]}
-i[4829]={name="Dreamer's Belt",kind=8,ilvl=29,q=2,phase=1,icon="inv_belt_04",stats={int=7,spi=2},leveling=true}l[4829]=24 a[4829]=24 w[4829]={p[2081],p[2076],p[2084],p[2085]}
-i[4854]={name="Demon Scarred Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_pelt_bear_ruin_03",stats={},unique=true,leveling=true}l[4854]=6 a[4854]=10 w[4854]={p[2089]}
-i[4915]={name="Soft Wool Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_05",stats={},faction=2,leveling=true}a[4915]=7 w[4915]={p[2097]}
-i[4916]={name="Soft Wool Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_14",stats={},faction=2,leveling=true}a[4916]=10 w[4916]={p[2098]}
-i[4919]={name="Soft Wool Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}a[4919]=6 w[4919]={p[2099]}
-i[4920]={name="Battleworn Cape",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[4920]=5 w[4920]={p[2099]}
-i[4933]={name="Seasoned Fighter's Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_08",stats={},faction=2,leveling=true}a[4933]=8 w[4933]={p[2106]}
-i[4936]={name="Dirt-trodden Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boots_08",stats={},faction=2,leveling=true}a[4936]=10 w[4936]={p[2103]}
-i[4944]={name="Handsewn Cloak",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[4944]=11 w[4944]={p[2110]}
-i[4958]={name="Sun-beaten Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_10",stats={},faction=2,leveling=true}a[4958]=7 w[4958]={p[2091]}
-i[4963]={name="Thunderhorn Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_03",stats={},faction=2,leveling=true}a[4963]=7 w[4963]={p[2114]}
+i[4772]={name="Warm Cloak",kind=4,ilvl=13,q=2,phase=1,icon="inv_misc_cape_12",stats={spi=1},leveling=true}l[4772]=8 a[4772]=12 w[4772]={p[2067]}
+i[4781]={name="Whispering Vest",kind=5,ilvl=20,q=2,phase=1,icon="inv_shirt_10",stats={spi=6},leveling=true}l[4781]=15 a[4781]=34 w[4781]={p[1562],p[2071],p[2072],p[2073]}
+i[4782]={name="Solstice Robe",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_cloth_17",stats={sta=1,int=1,spi=5},leveling=true}l[4782]=13 a[4782]=32 w[4782]={p[1562],p[2071],p[2072],p[2073]}
+i[4785]={name="Brimstone Belt",kind=8,ilvl=26,q=2,phase=1,icon="inv_belt_02",stats={sta=4,int=6},leveling=true}l[4785]=21 a[4785]=22 w[4785]={p[2074]}
+i[4786]={name="Wise Man's Belt",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_02",stats={int=5},leveling=true}l[4786]=15 a[4786]=19 w[4786]={p[1562],p[2071],p[2072],p[2073]}
+i[4790]={name="Inferno Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_18",stats={resFire=5},leveling=true}l[4790]=20 a[4790]=19 w[4790]={p[2077],p[2078],p[2072]}
+i[4792]={name="Spirit Cloak",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_11",stats={spi=4},leveling=true}l[4792]=18 a[4792]=18 w[4792]={p[2077],p[2078],p[2072]}
+i[4793]={name="Sylvan Cloak",kind=4,ilvl=24,q=2,phase=1,icon="inv_misc_cape_01",stats={sta=2,spi=4},leveling=true}l[4793]=19 a[4793]=19 w[4793]={p[2077],p[2078],p[2072]}
+i[4797]={name="Fiery Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_08",stats={resFire=5},leveling=true}l[4797]=20 a[4797]=19 w[4797]={p[1749],p[1807],p[2081],p[2065]}
+i[4798]={name="Heavy Runed Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_02",stats={sta=3,spi=3},leveling=true}l[4798]=20 a[4798]=19 w[4798]={p[1749],p[1807],p[2081],p[2065]}
+i[4799]={name="Antiquated Cloak",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_02",stats={spi=4},leveling=true}l[4799]=18 a[4799]=18 w[4799]={p[1749],p[1807],p[2081],p[2065]}
+i[4827]={name="Wizard's Belt",kind=8,ilvl=28,q=2,phase=1,icon="inv_belt_29",stats={int=8},leveling=true}l[4827]=23 a[4827]=23 w[4827]={p[2082],p[2077],p[2085],p[2086]}
+i[4828]={name="Nightwind Belt",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_26",stats={sta=3,int=6},leveling=true}l[4828]=22 a[4828]=23 w[4828]={p[2082],p[2077],p[2085],p[2086]}
+i[4829]={name="Dreamer's Belt",kind=8,ilvl=29,q=2,phase=1,icon="inv_belt_04",stats={int=7,spi=2},leveling=true}l[4829]=24 a[4829]=24 w[4829]={p[2082],p[2077],p[2085],p[2086]}
+i[4854]={name="Demon Scarred Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_pelt_bear_ruin_03",stats={},unique=true,leveling=true}l[4854]=6 a[4854]=10 w[4854]={p[2090]}
+i[4915]={name="Soft Wool Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_05",stats={},faction=2,leveling=true}a[4915]=7 w[4915]={p[2098]}
+i[4916]={name="Soft Wool Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_14",stats={},faction=2,leveling=true}a[4916]=10 w[4916]={p[2099]}
+i[4919]={name="Soft Wool Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}a[4919]=6 w[4919]={p[2100]}
+i[4920]={name="Battleworn Cape",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[4920]=5 w[4920]={p[2100]}
+i[4933]={name="Seasoned Fighter's Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_08",stats={},faction=2,leveling=true}a[4933]=8 w[4933]={p[2107]}
+i[4936]={name="Dirt-trodden Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boots_08",stats={},faction=2,leveling=true}a[4936]=10 w[4936]={p[2104]}
+i[4944]={name="Handsewn Cloak",kind=4,ilvl=12,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[4944]=11 w[4944]={p[2111]}
+i[4958]={name="Sun-beaten Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_10",stats={},faction=2,leveling=true}a[4958]=7 w[4958]={p[2092]}
+i[4963]={name="Thunderhorn Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_03",stats={},faction=2,leveling=true}a[4963]=7 w[4963]={p[2115]}
 i[4998]={name="Blood Ring",kind=11,ilvl=24,q=2,phase=1,icon="inv_jewelry_ring_04",stats={sta=5},leveling=true}l[4998]=19
 i[4999]={name="Azora's Will",kind=11,ilvl=27,q=2,phase=1,icon="inv_belt_29",stats={int=5},leveling=true}l[4999]=22
 i[5001]={name="Heart Ring",kind=11,ilvl=27,q=2,phase=1,icon="inv_jewelry_ring_04",stats={sta=5},leveling=true}l[5001]=22
@@ -11021,57 +11023,57 @@ i[5002]={name="Glowing Green Talisman",kind=2,ilvl=30,q=2,phase=1,icon="inv_jewe
 i[5003]={name="Crystal Starfire Medallion",kind=2,ilvl=31,q=2,phase=1,icon="inv_jewelry_necklace_02",stats={sta=4,int=4,spi=3},leveling=true}l[5003]=26
 i[5007]={name="Band of Thorns",kind=11,ilvl=31,q=2,phase=1,icon="inv_misc_root_01",stats={spi=6},leveling=true}l[5007]=26 w[5007]={p[229]}
 i[5009]={name="Mindbender Loop",kind=11,ilvl=36,q=2,phase=1,icon="inv_jewelry_ring_15",stats={int=7,spi=2},leveling=true}l[5009]=31
-i[5016]={name="Artisan's Trousers",kind=9,ilvl=35,q=2,phase=1,icon="inv_pants_10",stats={agi=9,spi=9},leveling=true}a[5016]=41 w[5016]={p[2121]}
-i[5109]={name="Stonesplinter Rags",kind=5,ilvl=17,q=1,phase=1,icon="inv_shirt_05",stats={},leveling=true}l[5109]=12 a[5109]=29 w[5109]={p[2128]}
-i[5110]={name="Dalaran Wizard's Robe",kind=5,ilvl=18,q=1,phase=1,icon="inv_chest_cloth_36",stats={},leveling=true}l[5110]=13 a[5110]=30 w[5110]={p[2129]}
-i[5111]={name="Rathorian's Cape",kind=4,ilvl=17,q=2,phase=1,icon="inv_helmet_48",stats={sta=3},leveling=true}l[5111]=12 a[5111]=15 w[5111]={p[1940]}
-i[5180]={name="Necklace of Harmony",kind=2,ilvl=36,q=2,phase=1,icon="inv_jewelry_amulet_04",stats={agi=4,int=4,spi=4},leveling=true}l[5180]=31 w[5180]={p[2130]}
-i[5181]={name="Vibrant Silk Cape",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_02",stats={int=1,spi=8},leveling=true}l[5181]=31 a[5181]=24 w[5181]={p[2130]}
-i[5274]={name="Rose Mantle",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_09",stats={int=5,heal=5,sp=5},faction=1,leveling=true}a[5274]=30 w[5274]={p[2138]}
-i[5310]={name="Sea Dog Britches",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_02",stats={str=4,spi=4},faction=2,leveling=true}a[5310]=29 w[5310]={p[2142]}
-i[5313]={name="Totemic Clan Ring",kind=11,ilvl=25,q=2,phase=1,icon="inv_misc_root_02",stats={int=3,spi=3},faction=2,leveling=true}w[5313]={p[2144]}
-i[5314]={name="Boar Hunter's Cape",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_10",stats={agi=3},faction=2,leveling=true}a[5314]=17 w[5314]={p[2145]}
-i[5315]={name="Timberland Armguards",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_11",stats={sta=2,spi=2},faction=1,leveling=true}a[5315]=14 w[5315]={p[2146]}
-i[5337]={name="Wayfaring Gloves",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_06",stats={spi=3},leveling=true}a[5337]=18 w[5337]={p[2149]}
-i[5343]={name="Barkeeper's Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_03",stats={sta=3},leveling=true}a[5343]=16 w[5343]={p[2156]}
-i[5351]={name="Bounty Hunter's Ring",kind=11,ilvl=20,q=2,phase=1,icon="inv_jewelry_ring_01",stats={agi=3,sta=1},faction=2,leveling=true}w[5351]={p[2158]}
-i[5387]={name="Enchanted Moonstalker Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=3},unique=true,faction=1,leveling=true}a[5387]=17 w[5387]={p[2160]}
-i[5405]={name="Draped Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=1,leveling=true}a[5405]=5 w[5405]={p[2164]}
-i[5420]={name="Banshee Armor",kind=5,ilvl=14,q=2,phase=1,icon="inv_shirt_07",stats={sta=3},faction=2,leveling=true}a[5420]=26 w[5420]={p[2165]}
-i[5458]={name="Dirtwood Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_04",stats={},faction=1,leveling=true}a[5458]=10 w[5458]={p[2166]}
+i[5016]={name="Artisan's Trousers",kind=9,ilvl=35,q=2,phase=1,icon="inv_pants_10",stats={agi=9,spi=9},leveling=true}a[5016]=41 w[5016]={p[2122]}
+i[5109]={name="Stonesplinter Rags",kind=5,ilvl=17,q=1,phase=1,icon="inv_shirt_05",stats={},leveling=true}l[5109]=12 a[5109]=29 w[5109]={p[2129]}
+i[5110]={name="Dalaran Wizard's Robe",kind=5,ilvl=18,q=1,phase=1,icon="inv_chest_cloth_36",stats={},leveling=true}l[5110]=13 a[5110]=30 w[5110]={p[2130]}
+i[5111]={name="Rathorian's Cape",kind=4,ilvl=17,q=2,phase=1,icon="inv_helmet_48",stats={sta=3},leveling=true}l[5111]=12 a[5111]=15 w[5111]={p[1941]}
+i[5180]={name="Necklace of Harmony",kind=2,ilvl=36,q=2,phase=1,icon="inv_jewelry_amulet_04",stats={agi=4,int=4,spi=4},leveling=true}l[5180]=31 w[5180]={p[2131]}
+i[5181]={name="Vibrant Silk Cape",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_02",stats={int=1,spi=8},leveling=true}l[5181]=31 a[5181]=24 w[5181]={p[2131]}
+i[5274]={name="Rose Mantle",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_09",stats={int=5,heal=5,sp=5},faction=1,leveling=true}a[5274]=30 w[5274]={p[2139]}
+i[5310]={name="Sea Dog Britches",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_02",stats={str=4,spi=4},faction=2,leveling=true}a[5310]=29 w[5310]={p[2143]}
+i[5313]={name="Totemic Clan Ring",kind=11,ilvl=25,q=2,phase=1,icon="inv_misc_root_02",stats={int=3,spi=3},faction=2,leveling=true}w[5313]={p[2145]}
+i[5314]={name="Boar Hunter's Cape",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_10",stats={agi=3},faction=2,leveling=true}a[5314]=17 w[5314]={p[2146]}
+i[5315]={name="Timberland Armguards",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_11",stats={sta=2,spi=2},faction=1,leveling=true}a[5315]=14 w[5315]={p[2147]}
+i[5337]={name="Wayfaring Gloves",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_06",stats={spi=3},leveling=true}a[5337]=18 w[5337]={p[2150]}
+i[5343]={name="Barkeeper's Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_03",stats={sta=3},leveling=true}a[5343]=16 w[5343]={p[2157]}
+i[5351]={name="Bounty Hunter's Ring",kind=11,ilvl=20,q=2,phase=1,icon="inv_jewelry_ring_01",stats={agi=3,sta=1},faction=2,leveling=true}w[5351]={p[2159]}
+i[5387]={name="Enchanted Moonstalker Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=3},unique=true,faction=1,leveling=true}a[5387]=17 w[5387]={p[2161]}
+i[5405]={name="Draped Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=1,leveling=true}a[5405]=5 w[5405]={p[2165]}
+i[5420]={name="Banshee Armor",kind=5,ilvl=14,q=2,phase=1,icon="inv_shirt_07",stats={sta=3},faction=2,leveling=true}a[5420]=26 w[5420]={p[2166]}
+i[5458]={name="Dirtwood Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_04",stats={},faction=1,leveling=true}a[5458]=10 w[5458]={p[2167]}
 i[5542]={name="Pearl-clasped Cloak",kind=4,ilvl=19,q=2,phase=1,icon="inv_misc_cape_11",stats={int=3,heal=2,sp=2},leveling=true}l[5542]=14 a[5542]=16 w[5542]={p[107]}
-i[5590]={name="Cord Bracers",kind=6,ilvl=11,q=1,phase=1,icon="inv_bracer_13",stats={},faction=1,leveling=true}a[5590]=9 w[5590]={p[2169]}
-i[5591]={name="Rain-spotted Cape",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_12",stats={},faction=1,leveling=true}a[5591]=10 w[5591]={p[2170]}
-i[5606]={name="Gardening Gloves",kind=7,ilvl=9,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[5606]=10 w[5606]={p[2174]}
-i[5610]={name="Gustweald Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=2},faction=1,leveling=true}a[5610]=14 w[5610]={p[2176]}
-i[5618]={name="Scout's Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=1,leveling=true}a[5618]=10 w[5618]={p[2169],p[199]}
-i[5622]={name="Clergy Ring",kind=11,ilvl=22,q=2,phase=1,icon="inv_belt_33",stats={sta=1,spi=3},faction=1,leveling=true}w[5622]={p[2179]}
-i[5624]={name="Circlet of the Order",kind=1,ilvl=38,q=2,phase=1,icon="inv_crown_01",stats={sta=7,int=3,spi=10},leveling=true}l[5624]=33 a[5624]=41 w[5624]={p[2182]}
+i[5590]={name="Cord Bracers",kind=6,ilvl=11,q=1,phase=1,icon="inv_bracer_13",stats={},faction=1,leveling=true}a[5590]=9 w[5590]={p[2170]}
+i[5591]={name="Rain-spotted Cape",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_12",stats={},faction=1,leveling=true}a[5591]=10 w[5591]={p[2171]}
+i[5606]={name="Gardening Gloves",kind=7,ilvl=9,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[5606]=10 w[5606]={p[2175]}
+i[5610]={name="Gustweald Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=2},faction=1,leveling=true}a[5610]=14 w[5610]={p[2177]}
+i[5618]={name="Scout's Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=1,leveling=true}a[5618]=10 w[5618]={p[2170],p[199]}
+i[5622]={name="Clergy Ring",kind=11,ilvl=22,q=2,phase=1,icon="inv_belt_33",stats={sta=1,spi=3},faction=1,leveling=true}w[5622]={p[2180]}
+i[5624]={name="Circlet of the Order",kind=1,ilvl=38,q=2,phase=1,icon="inv_crown_01",stats={sta=7,int=3,spi=10},leveling=true}l[5624]=33 a[5624]=41 w[5624]={p[2183]}
 i[5751]={name="Webwing Cloak",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_10",stats={agi=5},leveling=true}l[5751]=22 a[5751]=20 w[5751]={p[147]}
-i[5754]={name="Wolfpack Medallion",kind=2,ilvl=34,q=2,phase=1,icon="inv_jewelry_amulet_03",stats={agi=4,sta=6},leveling=true}l[5754]=29 w[5754]={p[2187]}
+i[5754]={name="Wolfpack Medallion",kind=2,ilvl=34,q=2,phase=1,icon="inv_jewelry_amulet_03",stats={agi=4,sta=6},leveling=true}l[5754]=29 w[5754]={p[2188]}
 i[5766]={name="Lesser Wizard's Robe",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_cloth_17",stats={int=8,heal=5,sp=5},leveling=true}l[5766]=22 a[5766]=41 w[5766]={p[107]}
-i[5767]={name="Violet Robes",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_cloth_38",stats={},leveling=true}l[5767]=4 a[5767]=17 w[5767]={p[2189]}
+i[5767]={name="Violet Robes",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_cloth_38",stats={},leveling=true}l[5767]=4 a[5767]=17 w[5767]={p[2190]}
 i[5770]={name="Robes of Arcana",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_cloth_29",stats={heal=8,sp=8,spi=7},leveling=true}l[5770]=25 a[5770]=43 w[5770]={p[107]}
-i[5812]={name="Robes of Antiquity",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_cloth_38",stats={int=2,spi=8},faction=1,leveling=true}a[5812]=39 w[5812]={p[2190]}
-i[5820]={name="Faerie Mantle",kind=3,ilvl=32,q=2,phase=1,icon="inv_shoulder_05",stats={int=6,spi=6},faction=1,leveling=true}a[5820]=33 w[5820]={p[2194]}
+i[5812]={name="Robes of Antiquity",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_cloth_38",stats={int=2,spi=8},faction=1,leveling=true}a[5812]=39 w[5812]={p[2191]}
+i[5820]={name="Faerie Mantle",kind=3,ilvl=32,q=2,phase=1,icon="inv_shoulder_05",stats={int=6,spi=6},faction=1,leveling=true}a[5820]=33 w[5820]={p[2195]}
 i[5965]={name="Guardian Cloak",kind=4,ilvl=37,q=2,phase=1,icon="inv_misc_cape_03",stats={int=5,heal=6,sp=6},leveling=true}l[5965]=32 a[5965]=24 w[5965]={p[106]}
-i[5967]={name="Girdle of Nobility",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_10",stats={sta=3,int=4},leveling=true}l[5967]=15 a[5967]=19 w[5967]={p[2011]}
-i[5969]={name="Regent's Cloak",kind=4,ilvl=24,q=2,phase=1,icon="inv_misc_cape_14",stats={spi=5},leveling=true}l[5969]=19 a[5969]=19 w[5969]={p[2197]}
+i[5967]={name="Girdle of Nobility",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_10",stats={sta=3,int=4},leveling=true}l[5967]=15 a[5967]=19 w[5967]={p[2012]}
+i[5969]={name="Regent's Cloak",kind=4,ilvl=24,q=2,phase=1,icon="inv_misc_cape_14",stats={spi=5},leveling=true}l[5969]=19 a[5969]=19 w[5969]={p[2198]}
 i[5971]={name="Feathered Cape",kind=4,ilvl=28,q=2,phase=1,icon="inv_misc_cape_04",stats={agi=2,sta=5},leveling=true}l[5971]=23 a[5971]=21 w[5971]={p[111]}
-i[6060]={name="Flax Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_10",stats={},faction=2,leveling=true}a[6060]=4 w[6060]={p[1754]}
-i[6062]={name="Heavy Cord Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},faction=2,leveling=true}a[6062]=8 w[6062]={p[2106]}
-i[6076]={name="Tapered Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_11",stats={},faction=1,leveling=true}a[6076]=9 w[6076]={p[1522]}
-i[6095]={name="Wandering Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={sta=4,int=4},faction=1,leveling=true}a[6095]=26 w[6095]={p[2201]}
+i[6060]={name="Flax Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_10",stats={},faction=2,leveling=true}a[6060]=4 w[6060]={p[1755]}
+i[6062]={name="Heavy Cord Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},faction=2,leveling=true}a[6062]=8 w[6062]={p[2107]}
+i[6076]={name="Tapered Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_11",stats={},faction=1,leveling=true}a[6076]=9 w[6076]={p[1523]}
+i[6095]={name="Wandering Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={sta=4,int=4},faction=1,leveling=true}a[6095]=26 w[6095]={p[2202]}
 i[6122]={name="Recruit's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[6122]=2
 i[6127]={name="Trapper's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[6127]=2
 i[6138]={name="Thug Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}a[6138]=2
-i[6148]={name="Web-covered Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[6148]=5 a[6148]=13 w[6148]={p[1882]}
-i[6173]={name="Snow Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_05",stats={},faction=1,leveling=true}a[6173]=7 w[6173]={p[1753]}
-i[6179]={name="Privateer's Cape",kind=4,ilvl=21,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=3,sta=3},leveling=true}l[6179]=16 a[6179]=17 w[6179]={p[1765]}
-i[6185]={name="Bear Shawl",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_pelt_bear_02",stats={},faction=1,leveling=true}a[6185]=5 w[6185]={p[1753]}
-i[6191]={name="Kimbra Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={int=4,spi=3},faction=1,leveling=true}a[6191]=26 w[6191]={p[1658]}
-i[6199]={name="Black Widow Band",kind=11,ilvl=26,q=2,phase=1,icon="inv_misc_monsterspidercarapace_01",stats={sta=-5,int=7},unique=true,leveling=true}l[6199]=21 w[6199]={p[2029]}
-i[6202]={name="Fingerless Gloves",kind=7,ilvl=13,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2},leveling=true}l[6202]=8 a[6202]=15 w[6202]={p[2203]}
+i[6148]={name="Web-covered Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[6148]=5 a[6148]=13 w[6148]={p[1883]}
+i[6173]={name="Snow Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_05",stats={},faction=1,leveling=true}a[6173]=7 w[6173]={p[1754]}
+i[6179]={name="Privateer's Cape",kind=4,ilvl=21,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=3,sta=3},leveling=true}l[6179]=16 a[6179]=17 w[6179]={p[1766]}
+i[6185]={name="Bear Shawl",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_pelt_bear_02",stats={},faction=1,leveling=true}a[6185]=5 w[6185]={p[1754]}
+i[6191]={name="Kimbra Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={int=4,spi=3},faction=1,leveling=true}a[6191]=26 w[6191]={p[1659]}
+i[6199]={name="Black Widow Band",kind=11,ilvl=26,q=2,phase=1,icon="inv_misc_monsterspidercarapace_01",stats={sta=-5,int=7},unique=true,leveling=true}l[6199]=21 w[6199]={p[2030]}
+i[6202]={name="Fingerless Gloves",kind=7,ilvl=13,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2},leveling=true}l[6202]=8 a[6202]=15 w[6202]={p[2204]}
 i[6238]={name="Brown Linen Robe",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_cloth_21",stats={spi=1},leveling=true}l[6238]=5 a[6238]=19 w[6238]={p[107]}
 i[6239]={name="Red Linen Vest",kind=5,ilvl=12,q=2,phase=1,icon="inv_chest_cloth_40",stats={int=2,heal=1,sp=1},leveling=true}l[6239]=7 a[6239]=23 w[6239]={p[107]}
 i[6240]={name="Blue Linen Vest",kind=5,ilvl=12,q=2,phase=1,icon="inv_chest_cloth_37",stats={heal=1,sp=1,spi=2},leveling=true}l[6240]=7 a[6240]=23 w[6240]={p[107]}
@@ -11080,8 +11082,8 @@ i[6242]={name="Blue Linen Robe",kind=5,ilvl=14,q=2,phase=1,icon="inv_chest_cloth
 i[6243]={name="Green Woolen Robe",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_cloth_22",stats={int=3,heal=3,sp=3},leveling=true}l[6243]=13 a[6243]=32 w[6243]={p[107]}
 i[6263]={name="Blue Overalls",kind=5,ilvl=20,q=2,phase=1,icon="inv_shirt_13",stats={str=4,sta=4},leveling=true}l[6263]=15 a[6263]=34 w[6263]={p[107]}
 i[6264]={name="Greater Adept's Robe",kind=5,ilvl=23,q=2,phase=1,icon="inv_chest_cloth_24",stats={int=2,heal=1,sp=1,spi=7},leveling=true}l[6264]=18 a[6264]=37 w[6264]={p[107]}
-i[6266]={name="Disciple's Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[45],points=3}l[6266]=8 a[6266]=25 w[6266]={p[2039],p[2205],p[1877]}
-i[6267]={name="Disciple's Pants",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[46],points=2}l[6267]=7 a[6267]=20 w[6267]={p[2206],p[1868],p[1652],p[1878]}
+i[6266]={name="Disciple's Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[45],points=3}l[6266]=8 a[6266]=25 w[6266]={p[2040],p[2206],p[1878]}
+i[6267]={name="Disciple's Pants",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[46],points=2}l[6267]=7 a[6267]=20 w[6267]={p[2207],p[1869],p[1653],p[1879]}
 i[6282]={name="Sacred Burial Trousers",kind=9,ilvl=32,q=2,phase=1,icon="inv_pants_01",stats={str=3,int=5,spi=9},faction=2,leveling=true}a[6282]=39 w[6282]={p[82]}
 i[6378]={name="Seer's Cape",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_05",stats={int=2,spi=2},leveling=true}l[6378]=12 a[6378]=15
 i[6381]={name="Bright Cloak",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=2,spi=3},leveling=true}l[6381]=18 a[6381]=18
@@ -11095,33 +11097,33 @@ i[6416]={name="Aurora Boots",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_05",sta
 i[6417]={name="Aurora Cloak",kind=4,ilvl=37,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=2,spi=7},leveling=true}l[6417]=32 a[6417]=24
 i[6418]={name="Aurora Sash",kind=8,ilvl=37,q=2,phase=1,icon="inv_belt_06",stats={sta=2,int=10},leveling=true}l[6418]=32 a[6418]=28
 i[6466]={name="Deviate Scale Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_monsterscales_03",stats={agi=2,sta=2},leveling=true}l[6466]=13 a[6466]=16 w[6466]={p[106]}
-i[6477]={name="Grassland Sash",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_02",stats={sta=3,int=3},faction=2,leveling=true}a[6477]=19 w[6477]={p[2145]}
+i[6477]={name="Grassland Sash",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_02",stats={sta=3,int=3},faction=2,leveling=true}a[6477]=19 w[6477]={p[2146]}
 i[6478]={name="Rat Stompers",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_05",stats={str=3,spi=4},leveling=true}a[6478]=25
-i[6482]={name="Firewalker Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={int=1,heal=2,sp=2,spi=5},faction=2,leveling=true}a[6482]=26 w[6482]={p[1761]}
-i[6503]={name="Harlequin Robes",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_cloth_01",stats={int=2,spi=6},faction=2,leveling=true}a[6503]=36 w[6503]={p[2214]}
+i[6482]={name="Firewalker Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={int=1,heal=2,sp=2,spi=5},faction=2,leveling=true}a[6482]=26 w[6482]={p[1762]}
+i[6503]={name="Harlequin Robes",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_cloth_01",stats={int=2,spi=6},faction=2,leveling=true}a[6503]=36 w[6503]={p[2215]}
 i[6508]={name="Infantry Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}l[6508]=4 a[6508]=8
-i[6511]={name="Journeyman's Robe",kind=5,ilvl=11,q=2,phase=1,icon="inv_shirt_08",stats={int=2},leveling=true}l[6511]=6 a[6511]=21 w[6511]={p[2215],p[1871],p[1869],p[1650]}
-i[6512]={name="Disciple's Robe",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_cloth_22",stats={},leveling=true,suffix=s[49],points=3}l[6512]=8 a[6512]=25 w[6512]={p[2039],p[1868],p[2207],p[1870]}
-i[6513]={name="Disciple's Sash",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_02",stats={},leveling=true}l[6513]=5 a[6513]=10 w[6513]={p[1868],p[1651],p[1652],p[1870]}
-i[6514]={name="Disciple's Cloak",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[6514]=5 a[6514]=9 w[6514]={p[2216],p[1652],p[1870]}
-i[6515]={name="Disciple's Gloves",kind=7,ilvl=11,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[6515]=6 a[6515]=12 w[6515]={p[1868],p[1871],p[1651],p[1878]}
-i[6520]={name="Pioneer Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_03",stats={},leveling=true}l[6520]=4 a[6520]=8 w[6520]={p[1868],p[1650],p[1652],p[2210]}
+i[6511]={name="Journeyman's Robe",kind=5,ilvl=11,q=2,phase=1,icon="inv_shirt_08",stats={int=2},leveling=true}l[6511]=6 a[6511]=21 w[6511]={p[2216],p[1872],p[1870],p[1651]}
+i[6512]={name="Disciple's Robe",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_cloth_22",stats={},leveling=true,suffix=s[49],points=3}l[6512]=8 a[6512]=25 w[6512]={p[2040],p[1869],p[2208],p[1871]}
+i[6513]={name="Disciple's Sash",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_02",stats={},leveling=true}l[6513]=5 a[6513]=10 w[6513]={p[1869],p[1652],p[1653],p[1871]}
+i[6514]={name="Disciple's Cloak",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[6514]=5 a[6514]=9 w[6514]={p[2217],p[1653],p[1871]}
+i[6515]={name="Disciple's Gloves",kind=7,ilvl=11,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[6515]=6 a[6515]=12 w[6515]={p[1869],p[1872],p[1652],p[1879]}
+i[6520]={name="Pioneer Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_misc_cape_03",stats={},leveling=true}l[6520]=4 a[6520]=8 w[6520]={p[1869],p[1651],p[1653],p[2211]}
 i[6527]={name="Ancestral Robe",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_cloth_13",stats={sta=1,int=2},leveling=true}l[6527]=8 a[6527]=25
-i[6528]={name="Spellbinder Robe",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_cloth_22",stats={int=2,spi=4},leveling=true}l[6528]=12 a[6528]=30 w[6528]={p[2219]}
-i[6531]={name="Barbaric Cloth Robe",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_cloth_14",stats={sta=4,int=2},leveling=true}l[6531]=13 a[6531]=32 w[6531]={p[2220]}
+i[6528]={name="Spellbinder Robe",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_cloth_22",stats={int=2,spi=4},leveling=true}l[6528]=12 a[6528]=30 w[6528]={p[2220]}
+i[6531]={name="Barbaric Cloth Robe",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_cloth_14",stats={sta=4,int=2},leveling=true}l[6531]=13 a[6531]=32 w[6531]={p[2221]}
 i[6536]={name="Willow Vest",kind=5,ilvl=19,q=2,phase=1,icon="inv_shirt_green_01",stats={},leveling=true,suffix=s[46],points=6}l[6536]=14 a[6536]=33
-i[6537]={name="Willow Boots",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[46],points=3}l[6537]=10 a[6537]=19 w[6537]={p[2039],p[2221],p[1878]}
-i[6538]={name="Willow Robe",kind=5,ilvl=19,q=2,phase=1,icon="inv_chest_cloth_15",stats={},leveling=true,suffix=s[49],points=6}l[6538]=14 a[6538]=33 w[6538]={p[1560]}
-i[6539]={name="Willow Belt",kind=8,ilvl=16,q=2,phase=1,icon="inv_belt_05",stats={},leveling=true,suffix=s[46],points=3}l[6539]=11 a[6539]=16 w[6539]={p[2039]}
+i[6537]={name="Willow Boots",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[46],points=3}l[6537]=10 a[6537]=19 w[6537]={p[2040],p[2222],p[1879]}
+i[6538]={name="Willow Robe",kind=5,ilvl=19,q=2,phase=1,icon="inv_chest_cloth_15",stats={},leveling=true,suffix=s[49],points=6}l[6538]=14 a[6538]=33 w[6538]={p[1561]}
+i[6539]={name="Willow Belt",kind=8,ilvl=16,q=2,phase=1,icon="inv_belt_05",stats={},leveling=true,suffix=s[46],points=3}l[6539]=11 a[6539]=16 w[6539]={p[2040]}
 i[6540]={name="Willow Pants",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_10",stats={},leveling=true,suffix=s[46],points=5}l[6540]=13 a[6540]=28
-i[6541]={name="Willow Gloves",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_23",stats={},leveling=true,suffix=s[46],points=3}l[6541]=11 a[6541]=18 w[6541]={p[2039],p[1908],p[2222]}
-i[6542]={name="Willow Cape",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_17",stats={},leveling=true,suffix=s[50],points=2}l[6542]=10 a[6542]=14 w[6542]={p[2039]}
-i[6543]={name="Willow Bracers",kind=6,ilvl=15,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=2}l[6543]=10 a[6543]=12 w[6543]={p[2039],p[2223],p[1878]}
-i[6549]={name="Soldier's Cloak",kind=4,ilvl=14,q=1,phase=1,icon="inv_misc_cape_17",stats={},leveling=true}l[6549]=9 a[6549]=12 w[6549]={p[2224]}
+i[6541]={name="Willow Gloves",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_23",stats={},leveling=true,suffix=s[46],points=3}l[6541]=11 a[6541]=18 w[6541]={p[2040],p[1909],p[2223]}
+i[6542]={name="Willow Cape",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_17",stats={},leveling=true,suffix=s[50],points=2}l[6542]=10 a[6542]=14 w[6542]={p[2040]}
+i[6543]={name="Willow Bracers",kind=6,ilvl=15,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=2}l[6543]=10 a[6543]=12 w[6543]={p[2040],p[2224],p[1879]}
+i[6549]={name="Soldier's Cloak",kind=4,ilvl=14,q=1,phase=1,icon="inv_misc_cape_17",stats={},leveling=true}l[6549]=9 a[6549]=12 w[6549]={p[2225]}
 i[6555]={name="Bard's Cloak",kind=4,ilvl=14,q=1,phase=1,icon="inv_misc_cape_18",stats={},leveling=true}l[6555]=9 a[6555]=12
 i[6561]={name="Seer's Padded Armor",kind=5,ilvl=21,q=2,phase=1,icon="inv_shirt_02",stats={sta=3,spi=6},leveling=true}l[6561]=16 a[6561]=35
 i[6562]={name="Shimmering Boots",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[46],points=5}l[6562]=16 a[6562]=24 w[6562]={p[471]}
-i[6563]={name="Shimmering Bracers",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=3}l[6563]=15 a[6563]=15 w[6563]={p[471],p[1779],p[1768]}
+i[6563]={name="Shimmering Bracers",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=3}l[6563]=15 a[6563]=15 w[6563]={p[471],p[1780],p[1769]}
 i[6564]={name="Shimmering Cloak",kind=4,ilvl=21,q=2,phase=1,icon="inv_misc_cape_15",stats={},leveling=true,suffix=s[50],points=4}l[6564]=16 a[6564]=17 w[6564]={p[471]}
 i[6565]={name="Shimmering Gloves",kind=7,ilvl=22,q=2,phase=1,icon="inv_gauntlets_16",stats={},leveling=true,suffix=s[46],points=5}l[6565]=17 a[6565]=22
 i[6566]={name="Shimmering Amice",kind=3,ilvl=24,q=1,phase=1,icon="inv_shoulder_13",stats={},leveling=true}l[6566]=19 a[6566]=27
@@ -11129,8 +11131,8 @@ i[6567]={name="Shimmering Armor",kind=5,ilvl=25,q=2,phase=1,icon="inv_shirt_08",
 i[6568]={name="Shimmering Trousers",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_01",stats={},leveling=true,suffix=s[46],points=8}l[6568]=19 a[6568]=33
 i[6569]={name="Shimmering Robe",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_cloth_42",stats={},leveling=true,suffix=s[49],points=9}l[6569]=20 a[6569]=39
 i[6570]={name="Shimmering Sash",kind=8,ilvl=22,q=2,phase=1,icon="inv_belt_25",stats={},leveling=true,suffix=s[46],points=5}l[6570]=17 a[6570]=20
-i[6575]={name="Defender Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_05",stats={},leveling=true,suffix=s[50],points=3}l[6575]=15 a[6575]=17 w[6575]={p[471],p[2228]}
-i[6585]={name="Scouting Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_02",stats={},leveling=true,suffix=s[50],points=3}l[6585]=15 a[6585]=17 w[6585]={p[471],p[2229]}
+i[6575]={name="Defender Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_05",stats={},leveling=true,suffix=s[50],points=3}l[6575]=15 a[6575]=17 w[6575]={p[471],p[2229]}
+i[6585]={name="Scouting Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_02",stats={},leveling=true,suffix=s[50],points=3}l[6585]=15 a[6585]=17 w[6585]={p[471],p[2230]}
 i[6593]={name="Battleforge Cloak",kind=4,ilvl=26,q=2,phase=1,icon="inv_misc_cape_18",stats={},leveling=true,suffix=s[12],points=5}l[6593]=21 a[6593]=20
 i[6604]={name="Dervish Cape",kind=4,ilvl=26,q=2,phase=1,icon="inv_misc_cape_07",stats={},leveling=true,suffix=s[12],points=5}l[6604]=21 a[6604]=20
 i[6608]={name="Bright Armor",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_leather_07",stats={int=8,spi=4},leveling=true}l[6608]=22 a[6608]=41
@@ -11143,31 +11145,31 @@ i[6614]={name="Sage's Cloak",kind=4,ilvl=28,q=2,phase=1,icon="inv_misc_cape_16",
 i[6615]={name="Sage's Gloves",kind=7,ilvl=29,q=2,phase=1,icon="inv_gauntlets_16",stats={},leveling=true,suffix=s[10],points=8}l[6615]=24 a[6615]=26
 i[6616]={name="Sage's Pants",kind=9,ilvl=32,q=2,phase=1,icon="inv_pants_01",stats={},leveling=true,suffix=s[10],points=12}l[6616]=27 a[6616]=39
 i[6617]={name="Sage's Mantle",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_02",stats={},leveling=true,suffix=s[10],points=8}l[6617]=25 a[6617]=32
-i[6628]={name="Raven's Claws",kind=7,ilvl=24,q=2,phase=1,icon="spell_nature_ravenform",stats={sta=5,int=4},leveling=true}l[6628]=19 a[6628]=24 w[6628]={p[2197]}
-i[6659]={name="Scarab Trousers",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_06",stats={sta=4,spi=4},faction=1,leveling=true}a[6659]=29 w[6659]={p[2231]}
-i[6664]={name="Voodoo Mantle",kind=3,ilvl=26,q=2,phase=1,icon="inv_shoulder_05",stats={sta=4,spi=5},faction=2,leveling=true}a[6664]=30 w[6664]={p[2232]}
-i[6667]={name="Engineer's Cloak",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=5,int=2},leveling=true}a[6667]=20 w[6667]={p[2234]}
-i[6669]={name="Sacred Band",kind=11,ilvl=25,q=2,phase=1,icon="inv_jewelry_ring_12",stats={heal=2,sp=2,spi=4},faction=2,leveling=true}w[6669]={p[2235]}
-i[6678]={name="Band of Elven Grace",kind=11,ilvl=28,q=2,phase=1,icon="inv_belt_32",stats={sta=3,spi=4},faction=1,leveling=true}w[6678]={p[2238]}
-i[6713]={name="Ripped Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_07",stats={},faction=2,leveling=true}a[6713]=9 w[6713]={p[2100]}
-i[6737]={name="Dryleaf Pants",kind=9,ilvl=35,q=2,phase=1,icon="inv_pants_06",stats={sta=9,spi=9},faction=2,leveling=true}a[6737]=41 w[6737]={p[2243]}
-i[6743]={name="Sustaining Ring",kind=11,ilvl=25,q=2,phase=1,icon="inv_jewelry_ring_08",stats={sta=4,hp5=4},faction=1,leveling=true}w[6743]={p[2246]}
-i[6744]={name="Gloves of Kapelan",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_03",stats={str=7,int=6},faction=2,leveling=true}a[6744]=28 w[6744]={p[2247]}
-i[6745]={name="Swiftrunner Cape",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_13",stats={agi=6,sta=2},faction=2,leveling=true}a[6745]=23 w[6745]={p[2247]}
-i[6748]={name="Monkey Ring",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_14",stats={agi=5,spi=5},leveling=true}w[6748]={p[2248]}
-i[6749]={name="Tiger Band",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_13",stats={str=5,spi=5},leveling=true}w[6749]={p[2248]}
-i[6750]={name="Snake Hoop",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_06",stats={int=5,heal=6,sp=6},leveling=true}w[6750]={p[2248]}
-i[6751]={name="Mourning Shawl",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=8,spi=-4},faction=1,leveling=true}a[6751]=22 w[6751]={p[2249]}
-i[6757]={name="Jaina's Signet Ring",kind=11,ilvl=38,q=2,phase=1,icon="inv_jewelry_ring_05",stats={str=3,sta=7},faction=1,leveling=true}w[6757]={p[2250]}
-i[6780]={name="Lilac Sash",kind=8,ilvl=36,q=2,phase=1,icon="inv_belt_24",stats={int=9,spi=3},faction=2,leveling=true}a[6780]=27 w[6780]={p[2251]}
+i[6628]={name="Raven's Claws",kind=7,ilvl=24,q=2,phase=1,icon="spell_nature_ravenform",stats={sta=5,int=4},leveling=true}l[6628]=19 a[6628]=24 w[6628]={p[2198]}
+i[6659]={name="Scarab Trousers",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_06",stats={sta=4,spi=4},faction=1,leveling=true}a[6659]=29 w[6659]={p[2232]}
+i[6664]={name="Voodoo Mantle",kind=3,ilvl=26,q=2,phase=1,icon="inv_shoulder_05",stats={sta=4,spi=5},faction=2,leveling=true}a[6664]=30 w[6664]={p[2233]}
+i[6667]={name="Engineer's Cloak",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=5,int=2},leveling=true}a[6667]=20 w[6667]={p[2235]}
+i[6669]={name="Sacred Band",kind=11,ilvl=25,q=2,phase=1,icon="inv_jewelry_ring_12",stats={heal=2,sp=2,spi=4},faction=2,leveling=true}w[6669]={p[2236]}
+i[6678]={name="Band of Elven Grace",kind=11,ilvl=28,q=2,phase=1,icon="inv_belt_32",stats={sta=3,spi=4},faction=1,leveling=true}w[6678]={p[2239]}
+i[6713]={name="Ripped Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_07",stats={},faction=2,leveling=true}a[6713]=9 w[6713]={p[2101]}
+i[6737]={name="Dryleaf Pants",kind=9,ilvl=35,q=2,phase=1,icon="inv_pants_06",stats={sta=9,spi=9},faction=2,leveling=true}a[6737]=41 w[6737]={p[2244]}
+i[6743]={name="Sustaining Ring",kind=11,ilvl=25,q=2,phase=1,icon="inv_jewelry_ring_08",stats={sta=4,hp5=4},faction=1,leveling=true}w[6743]={p[2247]}
+i[6744]={name="Gloves of Kapelan",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_03",stats={str=7,int=6},faction=2,leveling=true}a[6744]=28 w[6744]={p[2248]}
+i[6745]={name="Swiftrunner Cape",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_13",stats={agi=6,sta=2},faction=2,leveling=true}a[6745]=23 w[6745]={p[2248]}
+i[6748]={name="Monkey Ring",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_14",stats={agi=5,spi=5},leveling=true}w[6748]={p[2249]}
+i[6749]={name="Tiger Band",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_13",stats={str=5,spi=5},leveling=true}w[6749]={p[2249]}
+i[6750]={name="Snake Hoop",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_06",stats={int=5,heal=6,sp=6},leveling=true}w[6750]={p[2249]}
+i[6751]={name="Mourning Shawl",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=8,spi=-4},faction=1,leveling=true}a[6751]=22 w[6751]={p[2250]}
+i[6757]={name="Jaina's Signet Ring",kind=11,ilvl=38,q=2,phase=1,icon="inv_jewelry_ring_05",stats={str=3,sta=7},faction=1,leveling=true}w[6757]={p[2251]}
+i[6780]={name="Lilac Sash",kind=8,ilvl=36,q=2,phase=1,icon="inv_belt_24",stats={int=9,spi=3},faction=2,leveling=true}a[6780]=27 w[6780]={p[2252]}
 i[6786]={name="Simple Dress",kind=5,ilvl=10,q=1,phase=1,icon="inv_shirt_12",stats={},leveling=true}a[6786]=18 w[6786]={p[107]}
 i[6787]={name="White Woolen Dress",kind=5,ilvl=22,q=2,phase=1,icon="inv_shirt_12",stats={sta=5,spi=4},leveling=true}l[6787]=17 a[6787]=36 w[6787]={p[107]}
-i[6790]={name="Ring of Calm",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_02",stats={spi=7},faction=1,leveling=true}w[6790]={p[2252]}
+i[6790]={name="Ring of Calm",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_02",stats={spi=7},faction=1,leveling=true}w[6790]={p[2253]}
 i[6834]={name="Black Tuxedo",kind=5,ilvl=1,q=1,phase=1,icon="inv_shirt_black_01",stats={},leveling=true}a[6834]=3
 i[6835]={name="Black Tuxedo Pants",kind=9,ilvl=23,q=1,phase=1,icon="inv_pants_01",stats={},leveling=true}
 i[6836]={name="Dress Shoes",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}a[6836]=2 w[6836]={p[107]}
-i[6998]={name="Nimbus Boots",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_05",stats={agi=5,heal=10,sp=3},faction=1,leveling=true}a[6998]=28 w[6998]={p[2263]}
-i[7004]={name="Prelacy Cape",kind=4,ilvl=26,q=2,phase=1,icon="inv_misc_cape_18",stats={heal=7,sp=2,spi=3},faction=1,leveling=true}a[7004]=20 w[7004]={p[2264]}
+i[6998]={name="Nimbus Boots",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_05",stats={agi=5,heal=10,sp=3},faction=1,leveling=true}a[6998]=28 w[6998]={p[2264]}
+i[7004]={name="Prelacy Cape",kind=4,ilvl=26,q=2,phase=1,icon="inv_misc_cape_18",stats={heal=7,sp=2,spi=3},faction=1,leveling=true}a[7004]=20 w[7004]={p[2265]}
 i[7026]={name="Linen Belt",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_05",stats={},leveling=true}l[7026]=4 a[7026]=9 w[7026]={p[107]}
 i[7027]={name="Boots of Darkness",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_05",stats={sta=5,shadow=7},leveling=true}l[7027]=23 a[7027]=29 w[7027]={p[107]}
 i[7046]={name="Azure Silk Pants",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_08",stats={int=6,frost=10},leveling=true}l[7046]=23 a[7046]=36 w[7046]={p[107]}
@@ -11188,22 +11190,22 @@ i[7061]={name="Earthen Silk Belt",kind=8,ilvl=39,q=2,phase=1,icon="inv_belt_24",
 i[7062]={name="Crimson Silk Pantaloons",kind=9,ilvl=39,q=2,phase=1,icon="inv_pants_06",stats={int=13,heal=8,sp=8},leveling=true}l[7062]=34 a[7062]=45 w[7062]={p[107]}
 i[7065]={name="Green Silk Armor",kind=5,ilvl=33,q=2,phase=1,icon="inv_chest_cloth_06",stats={int=13,heal=9,sp=9},leveling=true}l[7065]=28 a[7065]=45 w[7065]={p[107]}
 i[7066]={name="Exotic Silk Dress",kind=5,ilvl=27,q=1,phase=1,icon="inv_shirt_12",stats={},leveling=true}l[7066]=22 a[7066]=39
-i[7095]={name="Bog Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[7095]=4 a[7095]=11 w[7095]={p[2266]}
-i[7106]={name="Zodiac Gloves",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_20",stats={int=4,spi=7},faction=1,leveling=true}a[7106]=28 w[7106]={p[2267]}
+i[7095]={name="Bog Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[7095]=4 a[7095]=11 w[7095]={p[2267]}
+i[7106]={name="Zodiac Gloves",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_20",stats={int=4,spi=7},faction=1,leveling=true}a[7106]=28 w[7106]={p[2268]}
 i[7110]={name="Silver-thread Armor",kind=5,ilvl=31,q=2,phase=1,icon="inv_shirt_black_01",stats={int=4,spi=11},leveling=true}l[7110]=26 a[7110]=44
 i[7111]={name="Nightsky Armor",kind=5,ilvl=37,q=2,phase=1,icon="inv_chest_cloth_05",stats={sta=8,int=8,spi=8},leveling=true}l[7111]=32 a[7111]=49
 i[7148]={name="Goblin Jumper Cables",kind=12,ilvl=33,q=1,phase=1,icon="inv_misc_enggizmos_10",stats={},unique=true,leveling=true}w[7148]={p[194]}
 i[7276]={name="Handstitched Leather Cloak",kind=4,ilvl=9,q=1,phase=1,icon="inv_helmet_48",stats={},leveling=true}l[7276]=4 a[7276]=8 w[7276]={p[106]}
 i[7283]={name="Black Whelp Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_monsterscales_03",stats={heal=3,sp=3},leveling=true}l[7283]=15 a[7283]=17 w[7283]={p[106]}
-i[7334]={name="Efflorescent Robe",kind=5,ilvl=28,q=2,phase=1,icon="inv_chest_cloth_10",stats={sta=9,int=2},faction=1,leveling=true}a[7334]=41 w[7334]={p[2238]}
-i[7337]={name="The Rock",kind=11,ilvl=60,q=1,phase=1,icon="inv_jewelry_ring_31",stats={},leveling=true}w[7337]={p[1531],p[2279],p[2280],p[2281]}
-i[7338]={name="Mood Ring",kind=11,ilvl=10,q=1,phase=1,icon="inv_jewelry_ring_12",stats={},leveling=true}w[7338]={p[2279],p[2280],p[2281]}
-i[7339]={name="Miniscule Diamond Ring",kind=11,ilvl=40,q=1,phase=1,icon="inv_jewelry_ring_07",stats={},leveling=true}w[7339]={p[1531],p[2279],p[2280],p[2281]}
-i[7340]={name="Flawless Diamond Solitaire",kind=11,ilvl=50,q=1,phase=1,icon="inv_jewelry_ring_10",stats={},leveling=true}w[7340]={p[1531],p[2279],p[2280],p[2281]}
-i[7341]={name="Cubic Zirconia Ring",kind=11,ilvl=20,q=1,phase=1,icon="inv_jewelry_ring_05",stats={},leveling=true}w[7341]={p[1531],p[2279],p[2280],p[2281]}
-i[7342]={name="Silver Piffeny Band",kind=11,ilvl=30,q=1,phase=1,icon="inv_belt_33",stats={},leveling=true}w[7342]={p[1531],p[2279],p[2280],p[2281]}
-i[7350]={name="Disciple's Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[7350]=5 a[7350]=8 w[7350]={p[2282],p[1869],p[1652],p[1870]}
-i[7351]={name="Disciple's Boots",kind=10,ilvl=11,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[7351]=6 a[7351]=14 w[7351]={p[1947],p[1651],p[1878],p[1872]}
+i[7334]={name="Efflorescent Robe",kind=5,ilvl=28,q=2,phase=1,icon="inv_chest_cloth_10",stats={sta=9,int=2},faction=1,leveling=true}a[7334]=41 w[7334]={p[2239]}
+i[7337]={name="The Rock",kind=11,ilvl=60,q=1,phase=1,icon="inv_jewelry_ring_31",stats={},leveling=true}w[7337]={p[1532],p[2280],p[2281],p[2282]}
+i[7338]={name="Mood Ring",kind=11,ilvl=10,q=1,phase=1,icon="inv_jewelry_ring_12",stats={},leveling=true}w[7338]={p[2280],p[2281],p[2282]}
+i[7339]={name="Miniscule Diamond Ring",kind=11,ilvl=40,q=1,phase=1,icon="inv_jewelry_ring_07",stats={},leveling=true}w[7339]={p[1532],p[2280],p[2281],p[2282]}
+i[7340]={name="Flawless Diamond Solitaire",kind=11,ilvl=50,q=1,phase=1,icon="inv_jewelry_ring_10",stats={},leveling=true}w[7340]={p[1532],p[2280],p[2281],p[2282]}
+i[7341]={name="Cubic Zirconia Ring",kind=11,ilvl=20,q=1,phase=1,icon="inv_jewelry_ring_05",stats={},leveling=true}w[7341]={p[1532],p[2280],p[2281],p[2282]}
+i[7342]={name="Silver Piffeny Band",kind=11,ilvl=30,q=1,phase=1,icon="inv_belt_33",stats={},leveling=true}w[7342]={p[1532],p[2280],p[2281],p[2282]}
+i[7350]={name="Disciple's Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[7350]=5 a[7350]=8 w[7350]={p[2283],p[1870],p[1653],p[1871]}
+i[7351]={name="Disciple's Boots",kind=10,ilvl=11,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[7351]=6 a[7351]=14 w[7351]={p[1948],p[1652],p[1879],p[1873]}
 i[7353]={name="Elder's Padded Armor",kind=5,ilvl=35,q=2,phase=1,icon="inv_shirt_16",stats={},leveling=true,suffix=s[10],points=14}l[7353]=30 a[7353]=46
 i[7354]={name="Elder's Boots",kind=10,ilvl=33,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[10],points=9}l[7354]=28 a[7354]=31
 i[7355]={name="Elder's Bracers",kind=6,ilvl=31,q=2,phase=1,icon="inv_bracer_13",stats={},leveling=true,suffix=s[10],points=6}l[7355]=26 a[7355]=19
@@ -11231,43 +11233,43 @@ i[7492]={name="Captain's Cloak",kind=4,ilvl=39,q=2,phase=1,icon="inv_misc_cape_0
 i[7506]={name="Gnomish Universal Remote",kind=12,ilvl=25,q=2,phase=1,icon="inv_misc_pocketwatch_01",stats={},unique=true,leveling=true,effects=true}w[7506]={p[194]}
 i[7711]={name="Robe of Doan",kind=5,ilvl=39,q=2,phase=1,icon="inv_chest_cloth_25",stats={sta=4,fire=16,spi=8},leveling=true}l[7711]=34 a[7711]=52 w[7711]={p[207]}
 i[7712]={name="Mantle of Doan",kind=3,ilvl=39,q=2,phase=1,icon="inv_shoulder_05",stats={int=6,heal=7,sp=7,spi=8},leveling=true}l[7712]=34 a[7712]=39 w[7712]={p[207]}
-i[7738]={name="Evergreen Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_18",stats={int=3,spi=2},faction=1,leveling=true}a[7738]=20 w[7738]={p[2294]}
-i[7739]={name="Timberland Cape",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_17",stats={spi=3},faction=1,leveling=true}a[7739]=16 w[7739]={p[2294]}
-i[7750]={name="Mantle of Woe",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_23",stats={int=8,heal=3,sp=3,armorValue=33},faction=2,leveling=true}a[7750]=35 w[7750]={p[2040]}
+i[7738]={name="Evergreen Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_18",stats={int=3,spi=2},faction=1,leveling=true}a[7738]=20 w[7738]={p[2295]}
+i[7739]={name="Timberland Cape",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_17",stats={spi=3},faction=1,leveling=true}a[7739]=16 w[7739]={p[2295]}
+i[7750]={name="Mantle of Woe",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_23",stats={int=8,heal=3,sp=3,armorValue=33},faction=2,leveling=true}a[7750]=35 w[7750]={p[2041]}
 i[7996]={name="Worn Fishing Hat",kind=1,ilvl=20,q=1,phase=1,icon="inv_helmet_31",stats={},leveling=true}l[7996]=15 a[7996]=26
 i[8350]={name="The 1 Ring",kind=11,ilvl=15,q=2,phase=1,icon="inv_jewelry_ring_03",stats={str=1,agi=1,sta=1,int=1,spi=1},leveling=true}l[8350]=10
-i[9362]={name="Brilliant Gold Ring",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_03",stats={sta=4,spi=4},unique=true,leveling=true}w[9362]={p[2296],p[2297],p[2298]}
-i[9519]={name="Durtfeet Stompers",kind=10,ilvl=36,q=2,phase=1,icon="inv_boots_06",stats={str=4,spi=9},leveling=true}a[9519]=33 w[9519]={p[2300]}
-i[9536]={name="Fairywing Mantle",kind=3,ilvl=32,q=2,phase=1,icon="inv_shoulder_02",stats={sta=1,int=6,heal=4,sp=4},leveling=true}a[9536]=33 w[9536]={p[2302]}
-i[9598]={name="Sleeping Robes",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_cloth_36",stats={sta=1},faction=1,leveling=true}a[9598]=19 w[9598]={p[2303]}
-i[9600]={name="Lace Pants",kind=9,ilvl=12,q=1,phase=1,icon="inv_pants_09",stats={},faction=1,leveling=true}a[9600]=19 w[9600]={p[2305]}
-i[9605]={name="Repairman's Cape",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_06",stats={int=3,heal=6,sp=2,spi=5},faction=1,leveling=true}a[9605]=22 w[9605]={p[2306]}
-i[9609]={name="Shilly Mitts",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_27",stats={heal=5,sp=5,spi=6,armorValue=40},faction=1,leveling=true}a[9609]=28 w[9609]={p[2308]}
-i[9622]={name="Reedknot Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_belt_33",stats={sta=3,heal=7,sp=7},leveling=true}w[9622]={p[2121]}
-i[9699]={name="Garrison Cloak",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=3,sta=6},faction=1,leveling=true}a[9699]=23 w[9699]={p[2309]}
-i[9742]={name="Simple Cord",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_02",stats={},leveling=true}l[9742]=7 a[9742]=12 w[9742]={p[1834],p[2224],p[1651],p[1652]}
-i[9743]={name="Simple Shoes",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[9743]=7 a[9743]=15 w[9743]={p[1877],p[1651],p[1870],p[2210]}
-i[9744]={name="Simple Bands",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_10",stats={},leveling=true}l[9744]=7 a[9744]=9 w[9744]={p[1871]}
+i[9362]={name="Brilliant Gold Ring",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_03",stats={sta=4,spi=4},unique=true,leveling=true}w[9362]={p[2297],p[2298],p[2299]}
+i[9519]={name="Durtfeet Stompers",kind=10,ilvl=36,q=2,phase=1,icon="inv_boots_06",stats={str=4,spi=9},leveling=true}a[9519]=33 w[9519]={p[2301]}
+i[9536]={name="Fairywing Mantle",kind=3,ilvl=32,q=2,phase=1,icon="inv_shoulder_02",stats={sta=1,int=6,heal=4,sp=4},leveling=true}a[9536]=33 w[9536]={p[2303]}
+i[9598]={name="Sleeping Robes",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_cloth_36",stats={sta=1},faction=1,leveling=true}a[9598]=19 w[9598]={p[2304]}
+i[9600]={name="Lace Pants",kind=9,ilvl=12,q=1,phase=1,icon="inv_pants_09",stats={},faction=1,leveling=true}a[9600]=19 w[9600]={p[2306]}
+i[9605]={name="Repairman's Cape",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_06",stats={int=3,heal=6,sp=2,spi=5},faction=1,leveling=true}a[9605]=22 w[9605]={p[2307]}
+i[9609]={name="Shilly Mitts",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_27",stats={heal=5,sp=5,spi=6,armorValue=40},faction=1,leveling=true}a[9609]=28 w[9609]={p[2309]}
+i[9622]={name="Reedknot Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_belt_33",stats={sta=3,heal=7,sp=7},leveling=true}w[9622]={p[2122]}
+i[9699]={name="Garrison Cloak",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=3,sta=6},faction=1,leveling=true}a[9699]=23 w[9699]={p[2310]}
+i[9742]={name="Simple Cord",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_02",stats={},leveling=true}l[9742]=7 a[9742]=12 w[9742]={p[1835],p[2225],p[1652],p[1653]}
+i[9743]={name="Simple Shoes",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[9743]=7 a[9743]=15 w[9743]={p[1878],p[1652],p[1871],p[2211]}
+i[9744]={name="Simple Bands",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_10",stats={},leveling=true}l[9744]=7 a[9744]=9 w[9744]={p[1872]}
 i[9745]={name="Simple Cape",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_22",stats={},leveling=true}l[9745]=6 a[9745]=10
-i[9746]={name="Simple Gloves",kind=7,ilvl=13,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[9746]=8 a[9746]=15 w[9746]={p[1877],p[1652],p[1878],p[2210]}
-i[9747]={name="Simple Britches",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[46],points=3}l[9747]=9 a[9747]=23 w[9747]={p[2039],p[2207],p[2224]}
-i[9748]={name="Simple Robe",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_cloth_18",stats={},leveling=true,suffix=s[49],points=4}l[9748]=10 a[9748]=28 w[9748]={p[2039]}
-i[9749]={name="Simple Blouse",kind=5,ilvl=15,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[46],points=4}l[9749]=10 a[9749]=28 w[9749]={p[2039],p[1878]}
-i[9754]={name="Nomad Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_17",stats={},leveling=true}l[9754]=6 a[9754]=10 w[9754]={p[1909],p[1868],p[1651],p[1878]}
-i[9761]={name="Cadet Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_01",stats={},leveling=true}l[9761]=6 a[9761]=10 w[9761]={p[2310],p[1868],p[1652],p[1878]}
+i[9746]={name="Simple Gloves",kind=7,ilvl=13,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[9746]=8 a[9746]=15 w[9746]={p[1878],p[1653],p[1879],p[2211]}
+i[9747]={name="Simple Britches",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[46],points=3}l[9747]=9 a[9747]=23 w[9747]={p[2040],p[2208],p[2225]}
+i[9748]={name="Simple Robe",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_cloth_18",stats={},leveling=true,suffix=s[49],points=4}l[9748]=10 a[9748]=28 w[9748]={p[2040]}
+i[9749]={name="Simple Blouse",kind=5,ilvl=15,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[46],points=4}l[9749]=10 a[9749]=28 w[9749]={p[2040],p[1879]}
+i[9754]={name="Nomad Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_17",stats={},leveling=true}l[9754]=6 a[9754]=10 w[9754]={p[1910],p[1869],p[1652],p[1879]}
+i[9761]={name="Cadet Cloak",kind=4,ilvl=11,q=1,phase=1,icon="inv_misc_cape_01",stats={},leveling=true}l[9761]=6 a[9761]=10 w[9761]={p[2311],p[1869],p[1653],p[1879]}
 i[9766]={name="Greenweave Sash",kind=8,ilvl=22,q=2,phase=1,icon="inv_belt_05",stats={},leveling=true,suffix=s[46],points=5}l[9766]=17 a[9766]=20 w[9766]={p[471]}
-i[9767]={name="Greenweave Sandals",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[46],points=6}l[9767]=18 a[9767]=25 w[9767]={p[2312],p[471],p[2313],p[158]}
-i[9768]={name="Greenweave Bracers",kind=6,ilvl=21,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=4}l[9768]=16 a[9768]=15 w[9768]={p[471],p[2314],p[2315]}
+i[9767]={name="Greenweave Sandals",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[46],points=6}l[9767]=18 a[9767]=25 w[9767]={p[2313],p[471],p[2314],p[158]}
+i[9768]={name="Greenweave Bracers",kind=6,ilvl=21,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=4}l[9768]=16 a[9768]=15 w[9768]={p[471],p[2315],p[2316]}
 i[9770]={name="Greenweave Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_17",stats={},leveling=true,suffix=s[50],points=3}l[9770]=15 a[9770]=17 w[9770]={p[471]}
-i[9771]={name="Greenweave Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_18",stats={},leveling=true,suffix=s[46],points=6}l[9771]=20 a[9771]=24 w[9771]={p[2312],p[471]}
+i[9771]={name="Greenweave Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_18",stats={},leveling=true,suffix=s[46],points=6}l[9771]=20 a[9771]=24 w[9771]={p[2313],p[471]}
 i[9772]={name="Greenweave Leggings",kind=9,ilvl=27,q=2,phase=1,icon="inv_pants_10",stats={},leveling=true,suffix=s[10],points=10}l[9772]=22 a[9772]=36
 i[9773]={name="Greenweave Robe",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_cloth_15",stats={},leveling=true,suffix=s[10],points=10}l[9773]=22 a[9773]=41
 i[9774]={name="Greenweave Vest",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_cloth_15",stats={},leveling=true,suffix=s[10],points=10}l[9774]=22 a[9774]=41
-i[9779]={name="Bandit Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_19",stats={},leveling=true,suffix=s[50],points=3}l[9779]=13 a[9779]=16 w[9779]={p[2316]}
-i[9786]={name="Raider's Cloak",kind=4,ilvl=16,q=2,phase=1,icon="inv_misc_cape_18",stats={},leveling=true,suffix=s[50],points=2}l[9786]=11 a[9786]=15 w[9786]={p[2039]}
+i[9779]={name="Bandit Cloak",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_19",stats={},leveling=true,suffix=s[50],points=3}l[9779]=13 a[9779]=16 w[9779]={p[2317]}
+i[9786]={name="Raider's Cloak",kind=4,ilvl=16,q=2,phase=1,icon="inv_misc_cape_18",stats={},leveling=true,suffix=s[50],points=2}l[9786]=11 a[9786]=15 w[9786]={p[2040]}
 i[9791]={name="Ivycloth Tunic",kind=5,ilvl=29,q=2,phase=1,icon="inv_shirt_06",stats={},leveling=true,suffix=s[10],points=11}l[9791]=24 a[9791]=42
 i[9792]={name="Ivycloth Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[46],points=6}l[9792]=20 a[9792]=27
-i[9793]={name="Ivycloth Bracelets",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=5}l[9793]=20 a[9793]=17 w[9793]={p[2317]}
+i[9793]={name="Ivycloth Bracelets",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=5}l[9793]=20 a[9793]=17 w[9793]={p[2318]}
 i[9794]={name="Ivycloth Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_15",stats={},leveling=true,suffix=s[50],points=5}l[9794]=20 a[9794]=19
 i[9795]={name="Ivycloth Gloves",kind=7,ilvl=26,q=2,phase=1,icon="inv_gauntlets_27",stats={},leveling=true,suffix=s[10],points=7}l[9795]=21 a[9795]=25
 i[9796]={name="Ivycloth Mantle",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_13",stats={},leveling=true,suffix=s[10],points=7}l[9796]=22 a[9796]=30
@@ -11306,7 +11308,7 @@ i[9898]={name="Jazeraint Cloak",kind=4,ilvl=38,q=2,phase=1,icon="inv_misc_cape_0
 i[10035]={name="Tuxedo Pants",kind=9,ilvl=35,q=1,phase=1,icon="inv_pants_01",stats={},leveling=true}l[10035]=30 a[10035]=39 w[10035]={p[107]}
 i[10036]={name="Tuxedo Jacket",kind=5,ilvl=35,q=1,phase=1,icon="inv_shirt_black_01",stats={},leveling=true}l[10036]=30 a[10036]=44 w[10036]={p[107]}
 i[10040]={name="White Wedding Dress",kind=5,ilvl=35,q=1,phase=1,icon="inv_chest_cloth_04",stats={},leveling=true}l[10040]=30 a[10040]=44 w[10040]={p[107]}
-i[10043]={name="Pious Legwraps",kind=9,ilvl=31,q=2,phase=1,icon="inv_pants_11",stats={sta=8,spi=7},faction=1,leveling=true}a[10043]=38 w[10043]={p[2180]}
+i[10043]={name="Pious Legwraps",kind=9,ilvl=31,q=2,phase=1,icon="inv_pants_11",stats={sta=8,spi=7},faction=1,leveling=true}a[10043]=38 w[10043]={p[2181]}
 i[10045]={name="Simple Linen Pants",kind=9,ilvl=7,q=1,phase=1,icon="inv_pants_11",stats={},leveling=true}l[10045]=2 a[10045]=12 w[10045]={p[107]}
 i[10046]={name="Simple Linen Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[10046]=4 a[10046]=11 w[10046]={p[107]}
 i[10047]={name="Simple Kilt",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_11",stats={sta=3,heal=2,sp=2},leveling=true}l[10047]=10 a[10047]=24 w[10047]={p[107]}
@@ -11315,43 +11317,43 @@ i[10053]={name="Simple Black Dress",kind=5,ilvl=47,q=1,phase=1,icon="inv_chest_c
 i[10287]={name="Greenweave Mantle",kind=3,ilvl=26,q=2,phase=1,icon="inv_shoulder_13",stats={},leveling=true,suffix=s[10],points=7}l[10287]=21 a[10287]=30
 i[10288]={name="Sage's Circlet",kind=1,ilvl=31,q=2,phase=1,icon="inv_misc_bandana_01",stats={},leveling=true,suffix=s[10],points=12}l[10288]=26 a[10288]=36
 i[10289]={name="Durable Hat",kind=1,ilvl=32,q=2,phase=1,icon="inv_helmet_15",stats={},leveling=true,suffix=s[10],points=12}l[10289]=27 a[10289]=36
-i[10298]={name="Gnomeregan Band",kind=11,ilvl=30,q=2,phase=1,icon="inv_jewelry_ring_10",stats={},leveling=true,suffix=s[32],points=6}l[10298]=25 w[10298]={p[2318]}
-i[10299]={name="Gnomeregan Amulet",kind=2,ilvl=31,q=2,phase=1,icon="inv_jewelry_necklace_03",stats={},leveling=true,suffix=s[32],points=6}l[10299]=26 w[10299]={p[2318]}
-i[10359]={name="Everlast Boots",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_07",stats={heal=10,sp=3,spi=9},leveling=true}a[10359]=35 w[10359]={p[2301]}
+i[10298]={name="Gnomeregan Band",kind=11,ilvl=30,q=2,phase=1,icon="inv_jewelry_ring_10",stats={},leveling=true,suffix=s[32],points=6}l[10298]=25 w[10298]={p[2319]}
+i[10299]={name="Gnomeregan Amulet",kind=2,ilvl=31,q=2,phase=1,icon="inv_jewelry_necklace_03",stats={},leveling=true,suffix=s[32],points=6}l[10299]=26 w[10299]={p[2319]}
+i[10359]={name="Everlast Boots",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_07",stats={heal=10,sp=3,spi=9},leveling=true}a[10359]=35 w[10359]={p[2302]}
 i[10404]={name="Durable Belt",kind=8,ilvl=30,q=2,phase=1,icon="inv_belt_03",stats={},leveling=true,suffix=s[10],points=8}l[10404]=25 a[10404]=24
 i[10499]={name="Bright-Eye Goggles",kind=1,ilvl=35,q=2,phase=1,icon="inv_helmet_47",stats={sta=9,spi=9},leveling=true}a[10499]=38 w[10499]={p[194]}
-i[10549]={name="Rancher's Trousers",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_13",stats={heal=1,sp=1,spi=1},faction=1,leveling=true}a[10549]=20 w[10549]={p[1847]}
-i[10550]={name="Wooly Mittens",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_02",stats={},faction=1,leveling=true}a[10550]=13 w[10550]={p[2202]}
-i[10553]={name="Foreman Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_05",stats={str=3},leveling=true}l[10553]=8 a[10553]=25 w[10553]={p[2209]}
-i[10554]={name="Foreman Pants",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_07",stats={str=2,sta=2},leveling=true}l[10554]=8 a[10554]=22 w[10554]={p[2209]}
+i[10549]={name="Rancher's Trousers",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_13",stats={heal=1,sp=1,spi=1},faction=1,leveling=true}a[10549]=20 w[10549]={p[1848]}
+i[10550]={name="Wooly Mittens",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_02",stats={},faction=1,leveling=true}a[10550]=13 w[10550]={p[2203]}
+i[10553]={name="Foreman Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_05",stats={str=3},leveling=true}l[10553]=8 a[10553]=25 w[10553]={p[2210]}
+i[10554]={name="Foreman Pants",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_07",stats={str=2,sta=2},leveling=true}l[10554]=8 a[10554]=22 w[10554]={p[2210]}
 i[10576]={name="Mithril Mechanical Dragonling",kind=12,ilvl=50,q=1,phase=1,icon="inv_misc_head_dragon_01",stats={},unique=true,leveling=true}l[10576]=40 w[10576]={p[194]}
 i[10577]={name="Goblin Mortar",kind=12,ilvl=41,q=1,phase=1,icon="inv_musket_01",stats={},unique=true,leveling=true}w[10577]={p[194]}
 i[10587]={name="Goblin Bomb Dispenser",kind=12,ilvl=46,q=1,phase=1,icon="inv_gizmo_06",stats={},unique=true,leveling=true}w[10587]={p[277]}
-i[10637]={name="Brewer's Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_06",stats={str=2,int=2},faction=2,leveling=true}a[10637]=17 w[10637]={p[2321]}
-i[10638]={name="Long Draping Cape",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_18",stats={sta=2},faction=2,leveling=true}a[10638]=14 w[10638]={p[2321]}
+i[10637]={name="Brewer's Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_06",stats={str=2,int=2},faction=2,leveling=true}a[10637]=17 w[10637]={p[2322]}
+i[10638]={name="Long Draping Cape",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_18",stats={sta=2},faction=2,leveling=true}a[10638]=14 w[10638]={p[2322]}
 i[10645]={name="Gnomish Death Ray",kind=12,ilvl=48,q=1,phase=1,icon="inv_gizmo_08",stats={},unique=true,leveling=true}w[10645]={p[277]}
-i[10654]={name="Jutebraid Gloves",kind=7,ilvl=30,q=2,phase=1,icon="inv_gauntlets_21",stats={int=5,heal=6,sp=6},faction=2,leveling=true}a[10654]=27 w[10654]={p[2322]}
-i[10655]={name="Sedgeweed Britches",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_12",stats={},faction=1,leveling=true}a[10655]=9 w[10655]={p[2323]}
-i[10657]={name="Talbar Mantle",kind=3,ilvl=26,q=2,phase=1,icon="inv_shoulder_09",stats={sta=2,int=4,mp5=1},leveling=true}a[10657]=30 w[10657]={p[2324],p[2325]}
-i[10710]={name="Dragonclaw Ring",kind=11,ilvl=39,q=2,phase=1,icon="inv_jewelry_ring_04",stats={sta=7,hp5=5},leveling=true}w[10710]={p[2326]}
+i[10654]={name="Jutebraid Gloves",kind=7,ilvl=30,q=2,phase=1,icon="inv_gauntlets_21",stats={int=5,heal=6,sp=6},faction=2,leveling=true}a[10654]=27 w[10654]={p[2323]}
+i[10655]={name="Sedgeweed Britches",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_12",stats={},faction=1,leveling=true}a[10655]=9 w[10655]={p[2324]}
+i[10657]={name="Talbar Mantle",kind=3,ilvl=26,q=2,phase=1,icon="inv_shoulder_09",stats={sta=2,int=4,mp5=1},leveling=true}a[10657]=30 w[10657]={p[2325],p[2326]}
+i[10710]={name="Dragonclaw Ring",kind=11,ilvl=39,q=2,phase=1,icon="inv_jewelry_ring_04",stats={sta=7,hp5=5},leveling=true}w[10710]={p[2327]}
 i[10716]={name="Gnomish Shrink Ray",kind=12,ilvl=41,q=1,phase=1,icon="inv_gizmo_09",stats={},unique=true,leveling=true}w[10716]={p[194]}
 i[10720]={name="Gnomish Net-o-Matic Projector",kind=12,ilvl=42,q=1,phase=1,icon="inv_misc_net_01",stats={},unique=true,leveling=true}w[10720]={p[194]}
 i[10727]={name="Goblin Dragon Gun",kind=12,ilvl=48,q=1,phase=1,icon="spell_fire_flamebolt",stats={},unique=true,leveling=true}w[10727]={p[277]}
-i[10820]={name="Jackseed Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_09",stats={int=3},faction=2,leveling=true}a[10820]=16 w[10820]={p[2327]}
-i[10821]={name="Sower's Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_10",stats={spi=2},faction=2,leveling=true}a[10821]=14 w[10821]={p[2327]}
-i[10919]={name="Apothecary Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_06",stats={heal=4,sp=4},faction=2,leveling=true}a[10919]=21 w[10919]={p[2328],p[2329]}
-i[11187]={name="Stemleaf Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_12",stats={},faction=1,leveling=true}a[11187]=4 w[11187]={p[2162]}
-i[11189]={name="Woodland Robes",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_cloth_22",stats={},faction=1,leveling=true}a[11189]=10 w[11189]={p[2092]}
-i[11190]={name="Viny Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[11190]=6 w[11190]={p[2163]}
-i[11191]={name="Farmer's Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_03",stats={},faction=1,leveling=true}a[11191]=13 w[11191]={p[1595]}
-i[11192]={name="Outfitter Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[11192]=6 w[11192]={p[1756]}
-i[11475]={name="Wine-stained Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_18",stats={},faction=1,leveling=true}a[11475]=5 w[11475]={p[1842]}
+i[10820]={name="Jackseed Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_09",stats={int=3},faction=2,leveling=true}a[10820]=16 w[10820]={p[2328]}
+i[10821]={name="Sower's Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_10",stats={spi=2},faction=2,leveling=true}a[10821]=14 w[10821]={p[2328]}
+i[10919]={name="Apothecary Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_06",stats={heal=4,sp=4},faction=2,leveling=true}a[10919]=21 w[10919]={p[2329],p[2330]}
+i[11187]={name="Stemleaf Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_12",stats={},faction=1,leveling=true}a[11187]=4 w[11187]={p[2163]}
+i[11189]={name="Woodland Robes",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_cloth_22",stats={},faction=1,leveling=true}a[11189]=10 w[11189]={p[2093]}
+i[11190]={name="Viny Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[11190]=6 w[11190]={p[2164]}
+i[11191]={name="Farmer's Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_03",stats={},faction=1,leveling=true}a[11191]=13 w[11191]={p[1596]}
+i[11192]={name="Outfitter Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[11192]=6 w[11192]={p[1757]}
+i[11475]={name="Wine-stained Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_18",stats={},faction=1,leveling=true}a[11475]=5 w[11475]={p[1843]}
 i[11508]={name="Gamemaster's Slippers",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true}a[11508]=2
-i[11847]={name="Battered Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=2,leveling=true}a[11847]=5 w[11847]={p[1924]}
-i[11848]={name="Flax Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}a[11848]=6 w[11848]={p[2335]}
-i[11850]={name="Short Duskbat Cape",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[11850]=5 w[11850]={p[2335]}
-i[11884]={name="Moonlit Amice",kind=3,ilvl=33,q=2,phase=1,icon="inv_shoulder_02",stats={sta=7,heal=7,sp=7},faction=1,leveling=true}a[11884]=34 w[11884]={p[2309]}
-i[11936]={name="Relic Hunter Belt",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_23",stats={str=2,int=4,spi=2},faction=1,leveling=true}a[11936]=19 w[11936]={p[2184]}
+i[11847]={name="Battered Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_01",stats={},faction=2,leveling=true}a[11847]=5 w[11847]={p[1925]}
+i[11848]={name="Flax Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}a[11848]=6 w[11848]={p[2336]}
+i[11850]={name="Short Duskbat Cape",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},faction=2,leveling=true}a[11850]=5 w[11850]={p[2336]}
+i[11884]={name="Moonlit Amice",kind=3,ilvl=33,q=2,phase=1,icon="inv_shoulder_02",stats={sta=7,heal=7,sp=7},faction=1,leveling=true}a[11884]=34 w[11884]={p[2310]}
+i[11936]={name="Relic Hunter Belt",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_23",stats={str=2,int=4,spi=2},faction=1,leveling=true}a[11936]=19 w[11936]={p[2185]}
 i[11965]={name="Quartz Ring",kind=11,ilvl=20,q=2,phase=1,icon="inv_jewelry_ring_05",stats={},leveling=true,suffix=s[53],points=3}l[11965]=15
 i[11967]={name="Zircon Band",kind=11,ilvl=23,q=2,phase=1,icon="inv_jewelry_ring_07",stats={},leveling=true,suffix=s[53],points=4}l[11967]=18
 i[11968]={name="Amber Hoop",kind=11,ilvl=26,q=2,phase=1,icon="inv_jewelry_ring_14",stats={},leveling=true,suffix=s[32],points=5}l[11968]=21
@@ -11386,48 +11388,48 @@ i[12052]={name="Ring of the Moon",kind=11,ilvl=21,q=2,phase=1,icon="inv_jewelry_
 i[12053]={name="Volcanic Rock Ring",kind=11,ilvl=21,q=2,phase=1,icon="inv_jewelry_ring_01",stats={sta=1,int=3},leveling=true}l[12053]=16 w[12053]={p[159]}
 i[12054]={name="Demon Band",kind=11,ilvl=24,q=2,phase=1,icon="inv_jewelry_ring_04",stats={str=4,sta=2,spi=2},leveling=true}l[12054]=19
 i[12064]={name="Gamemaster Hood",kind=1,ilvl=1,q=1,phase=1,icon="inv_helmet_29",stats={},leveling=true}a[12064]=2
-i[12295]={name="Leggings of the People's Militia",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_06",stats={str=2,heal=2,sp=2},faction=1,leveling=true}a[12295]=24 w[12295]={p[1986]}
-i[12299]={name="Netted Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[12299]=9 w[12299]={p[1968]}
-i[12846]={name="Argent Dawn Commission",kind=12,ilvl=1,q=1,phase=1,icon="inv_jewelry_talisman_07",stats={},unique=true,leveling=true}w[12846]={p[2343],p[2344]}
-i[13895]={name="Formal Dangui",kind=5,ilvl=60,q=1,phase=1,icon="inv_chest_cloth_29",stats={},leveling=true}w[13895]={p[2345]}
-i[13896]={name="Dark Green Wedding Hanbok",kind=5,ilvl=30,q=1,phase=1,icon="inv_chest_cloth_23",stats={},leveling=true}w[13896]={p[2346],p[2345],p[2347]}
-i[13897]={name="White Traditional Hanbok",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_cloth_50",stats={},leveling=true}w[13897]={p[2346],p[2345],p[2347]}
-i[13898]={name="Royal Dangui",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_cloth_30",stats={},leveling=true}w[13898]={p[2346],p[2345],p[2347]}
-i[13899]={name="Red Traditional Hanbok",kind=5,ilvl=20,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}w[13899]={p[2345]}
-i[13900]={name="Green Wedding Hanbok",kind=5,ilvl=40,q=1,phase=1,icon="inv_chest_cloth_22",stats={},leveling=true}w[13900]={p[2345]}
+i[12295]={name="Leggings of the People's Militia",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_06",stats={str=2,heal=2,sp=2},faction=1,leveling=true}a[12295]=24 w[12295]={p[1987]}
+i[12299]={name="Netted Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[12299]=9 w[12299]={p[1969]}
+i[12846]={name="Argent Dawn Commission",kind=12,ilvl=1,q=1,phase=1,icon="inv_jewelry_talisman_07",stats={},unique=true,leveling=true}w[12846]={p[2344],p[2345]}
+i[13895]={name="Formal Dangui",kind=5,ilvl=60,q=1,phase=1,icon="inv_chest_cloth_29",stats={},leveling=true}w[13895]={p[2346]}
+i[13896]={name="Dark Green Wedding Hanbok",kind=5,ilvl=30,q=1,phase=1,icon="inv_chest_cloth_23",stats={},leveling=true}w[13896]={p[2347],p[2346],p[2348]}
+i[13897]={name="White Traditional Hanbok",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_cloth_50",stats={},leveling=true}w[13897]={p[2347],p[2346],p[2348]}
+i[13898]={name="Royal Dangui",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_cloth_30",stats={},leveling=true}w[13898]={p[2347],p[2346],p[2348]}
+i[13899]={name="Red Traditional Hanbok",kind=5,ilvl=20,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}w[13899]={p[2346]}
+i[13900]={name="Green Wedding Hanbok",kind=5,ilvl=40,q=1,phase=1,icon="inv_chest_cloth_22",stats={},leveling=true}w[13900]={p[2346]}
 i[14025]={name="Mystic's Belt",kind=8,ilvl=17,q=2,phase=1,icon="inv_belt_26",stats={agi=2,spi=2},leveling=true}l[14025]=12 a[14025]=17
-i[14086]={name="Beaded Sandals",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[14086]=5 a[14086]=13 w[14086]={p[1927]}
+i[14086]={name="Beaded Sandals",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[14086]=5 a[14086]=13 w[14086]={p[1928]}
 i[14087]={name="Beaded Cuffs",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[14087]=3 a[14087]=7
-i[14088]={name="Beaded Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[14088]=3 a[14088]=7 w[14088]={p[1927]}
+i[14088]={name="Beaded Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[14088]=3 a[14088]=7 w[14088]={p[1928]}
 i[14089]={name="Beaded Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[14089]=5 a[14089]=11
 i[14090]={name="Beaded Britches",kind=9,ilvl=11,q=2,phase=1,icon="inv_pants_02",stats={},leveling=true,suffix=s[46],points=2}l[14090]=6 a[14090]=18
 i[14091]={name="Beaded Robe",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_cloth_22",stats={},leveling=true,suffix=s[49],points=2}l[14091]=6 a[14091]=21
 i[14093]={name="Beaded Cord",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_02",stats={},leveling=true}l[14093]=4 a[14093]=9
-i[14094]={name="Beaded Wraps",kind=5,ilvl=11,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[46],points=2}l[14094]=6 a[14094]=21 w[14094]={p[1927]}
+i[14094]={name="Beaded Wraps",kind=5,ilvl=11,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[46],points=2}l[14094]=6 a[14094]=21 w[14094]={p[1928]}
 i[14095]={name="Native Bands",kind=6,ilvl=11,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[14095]=6 a[14095]=9
-i[14096]={name="Native Vest",kind=5,ilvl=16,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[46],points=4}l[14096]=11 a[14096]=29 w[14096]={p[1935]}
-i[14097]={name="Native Pants",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_02",stats={},leveling=true,suffix=s[46],points=3}l[14097]=9 a[14097]=23 w[14097]={p[2054],p[1929],p[1930]}
+i[14096]={name="Native Vest",kind=5,ilvl=16,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[46],points=4}l[14096]=11 a[14096]=29 w[14096]={p[1936]}
+i[14097]={name="Native Pants",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_02",stats={},leveling=true,suffix=s[46],points=3}l[14097]=9 a[14097]=23 w[14097]={p[2055],p[1930],p[1931]}
 i[14098]={name="Native Cloak",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[14098]=5 a[14098]=9
 i[14099]={name="Native Sash",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_24",stats={},leveling=true}l[14099]=7 a[14099]=12
 i[14102]={name="Native Handwraps",kind=7,ilvl=13,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[14102]=8 a[14102]=15
 i[14109]={name="Native Robe",kind=5,ilvl=16,q=2,phase=1,icon="inv_chest_cloth_21",stats={},leveling=true,suffix=s[49],points=4}l[14109]=11 a[14109]=29
-i[14110]={name="Native Sandals",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[14110]=8 a[14110]=16 w[14110]={p[1927]}
+i[14110]={name="Native Sandals",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[14110]=8 a[14110]=16 w[14110]={p[1928]}
 i[14113]={name="Aboriginal Sash",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_05",stats={},leveling=true,suffix=s[46],points=3}l[14113]=10 a[14113]=16
 i[14114]={name="Aboriginal Footwraps",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_wolf",stats={},leveling=true,suffix=s[46],points=3}l[14114]=11 a[14114]=20
-i[14115]={name="Aboriginal Bands",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[14115]=9 a[14115]=11 w[14115]={p[2054]}
+i[14115]={name="Aboriginal Bands",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[14115]=9 a[14115]=11 w[14115]={p[2055]}
 i[14116]={name="Aboriginal Cape",kind=4,ilvl=14,q=1,phase=1,icon="inv_misc_cape_18",stats={},leveling=true}l[14116]=9 a[14116]=12
-i[14117]={name="Aboriginal Gloves",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_18",stats={},leveling=true,suffix=s[46],points=3}l[14117]=11 a[14117]=18 w[14117]={p[1935]}
+i[14117]={name="Aboriginal Gloves",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_18",stats={},leveling=true,suffix=s[46],points=3}l[14117]=11 a[14117]=18 w[14117]={p[1936]}
 i[14119]={name="Aboriginal Loincloth",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_wolf",stats={},leveling=true,suffix=s[46],points=5}l[14119]=12 a[14119]=27
 i[14120]={name="Aboriginal Robe",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_16",stats={},leveling=true,suffix=s[49],points=6}l[14120]=15 a[14120]=34
 i[14121]={name="Aboriginal Vest",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_leather_01",stats={},leveling=true,suffix=s[46],points=6}l[14121]=15 a[14121]=34 w[14121]={p[471],p[157]}
 i[14122]={name="Ritual Bands",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_10",stats={},leveling=true,suffix=s[46],points=3}l[14122]=13 a[14122]=14
 i[14123]={name="Ritual Cape",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_14",stats={},leveling=true,suffix=s[50],points=3}l[14123]=12 a[14123]=15
-i[14124]={name="Ritual Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_18",stats={},leveling=true,suffix=s[46],points=5}l[14124]=15 a[14124]=21 w[14124]={p[2348]}
+i[14124]={name="Ritual Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_18",stats={},leveling=true,suffix=s[46],points=5}l[14124]=15 a[14124]=21 w[14124]={p[2349]}
 i[14125]={name="Ritual Leggings",kind=9,ilvl=21,q=2,phase=1,icon="inv_pants_09",stats={},leveling=true,suffix=s[46],points=7}l[14125]=16 a[14125]=30
 i[14126]={name="Ritual Amice",kind=3,ilvl=23,q=1,phase=1,icon="inv_shoulder_09",stats={},leveling=true}l[14126]=18 a[14126]=26
 i[14127]={name="Ritual Shroud",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_cloth_18",stats={},leveling=true,suffix=s[49],points=8}l[14127]=19 a[14127]=38
-i[14129]={name="Ritual Sandals",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[46],points=5}l[14129]=15 a[14129]=23 w[14129]={p[471],p[148],p[2349]}
-i[14131]={name="Ritual Belt",kind=8,ilvl=19,q=2,phase=1,icon="inv_belt_05",stats={},leveling=true,suffix=s[46],points=4}l[14131]=14 a[14131]=18 w[14131]={p[2349]}
+i[14129]={name="Ritual Sandals",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[46],points=5}l[14129]=15 a[14129]=23 w[14129]={p[471],p[148],p[2350]}
+i[14131]={name="Ritual Belt",kind=8,ilvl=19,q=2,phase=1,icon="inv_belt_05",stats={},leveling=true,suffix=s[46],points=4}l[14131]=14 a[14131]=18 w[14131]={p[2350]}
 i[14133]={name="Ritual Tunic",kind=5,ilvl=24,q=2,phase=1,icon="inv_shirt_05",stats={},leveling=true,suffix=s[46],points=8}l[14133]=19 a[14133]=38
 i[14157]={name="Pagan Mantle",kind=3,ilvl=24,q=1,phase=1,icon="inv_shoulder_06",stats={},leveling=true}l[14157]=19 a[14157]=27
 i[14158]={name="Pagan Vest",kind=5,ilvl=26,q=2,phase=1,icon="inv_shirt_07",stats={},leveling=true,suffix=s[10],points=9}l[14158]=21 a[14158]=40
@@ -11436,16 +11438,16 @@ i[14160]={name="Pagan Bands",kind=6,ilvl=19,q=2,phase=1,icon="inv_bracer_11",sta
 i[14161]={name="Pagan Cape",kind=4,ilvl=18,q=2,phase=1,icon="inv_misc_cape_10",stats={},leveling=true,suffix=s[50],points=3}l[14161]=13 a[14161]=16
 i[14162]={name="Pagan Mitts",kind=7,ilvl=23,q=2,phase=1,icon="inv_gauntlets_05",stats={},leveling=true,suffix=s[46],points=6}l[14162]=18 a[14162]=23
 i[14163]={name="Pagan Wraps",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_cloth_20",stats={},leveling=true,suffix=s[10],points=9}l[14163]=21 a[14163]=40
-i[14164]={name="Pagan Belt",kind=8,ilvl=21,q=2,phase=1,icon="inv_belt_24",stats={},leveling=true,suffix=s[46],points=5}l[14164]=16 a[14164]=20 w[14164]={p[2350],p[2351]}
+i[14164]={name="Pagan Belt",kind=8,ilvl=21,q=2,phase=1,icon="inv_belt_24",stats={},leveling=true,suffix=s[46],points=5}l[14164]=16 a[14164]=20 w[14164]={p[2351],p[2352]}
 i[14165]={name="Pagan Britches",kind=9,ilvl=25,q=2,phase=1,icon="inv_pants_02",stats={},leveling=true,suffix=s[46],points=9}l[14165]=20 a[14165]=34
 i[14166]={name="Buccaneer's Bracers",kind=6,ilvl=19,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[46],points=3}l[14166]=14 a[14166]=14
-i[14167]={name="Buccaneer's Cape",kind=4,ilvl=19,q=2,phase=1,icon="inv_misc_cape_18",stats={},leveling=true,suffix=s[50],points=3}l[14167]=14 a[14167]=16 w[14167]={p[1881]}
+i[14167]={name="Buccaneer's Cape",kind=4,ilvl=19,q=2,phase=1,icon="inv_misc_cape_18",stats={},leveling=true,suffix=s[50],points=3}l[14167]=14 a[14167]=16 w[14167]={p[1882]}
 i[14168]={name="Buccaneer's Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_16",stats={},leveling=true,suffix=s[46],points=5}l[14168]=15 a[14168]=21
-i[14169]={name="Aboriginal Shoulder Pads",kind=3,ilvl=21,q=1,phase=1,icon="inv_shoulder_06",stats={},leveling=true}l[14169]=16 a[14169]=25 w[14169]={p[2352]}
+i[14169]={name="Aboriginal Shoulder Pads",kind=3,ilvl=21,q=1,phase=1,icon="inv_shoulder_06",stats={},leveling=true}l[14169]=16 a[14169]=25 w[14169]={p[2353]}
 i[14170]={name="Buccaneer's Mantle",kind=3,ilvl=22,q=1,phase=1,icon="inv_shoulder_13",stats={},leveling=true}l[14170]=17 a[14170]=26
 i[14171]={name="Buccaneer's Pants",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[46],points=7}l[14171]=17 a[14171]=31
 i[14172]={name="Buccaneer's Robes",kind=5,ilvl=23,q=2,phase=1,icon="inv_chest_cloth_18",stats={},leveling=true,suffix=s[49],points=8}l[14172]=18 a[14172]=37
-i[14173]={name="Buccaneer's Cord",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_22",stats={},leveling=true,suffix=s[46],points=5}l[14173]=15 a[14173]=19 w[14173]={p[2353]}
+i[14173]={name="Buccaneer's Cord",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_22",stats={},leveling=true,suffix=s[46],points=5}l[14173]=15 a[14173]=19 w[14173]={p[2354]}
 i[14174]={name="Buccaneer's Boots",kind=10,ilvl=19,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[46],points=4}l[14174]=14 a[14174]=22
 i[14175]={name="Buccaneer's Vest",kind=5,ilvl=23,q=2,phase=1,icon="inv_shirt_08",stats={},leveling=true,suffix=s[46],points=8}l[14175]=18 a[14175]=37
 i[14176]={name="Watcher's Boots",kind=10,ilvl=26,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[10],points=7}l[14176]=21 a[14176]=27
@@ -11502,13 +11504,13 @@ i[14232]={name="Embersilk Mantle",kind=3,ilvl=39,q=2,phase=1,icon="inv_shoulder_
 i[14235]={name="Embersilk Cord",kind=8,ilvl=37,q=2,phase=1,icon="inv_belt_11",stats={},leveling=true,suffix=s[10],points=11}l[14235]=32 a[14235]=28
 i[14236]={name="Embersilk Boots",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_08",stats={},leveling=true,suffix=s[10],points=11}l[14236]=33 a[14236]=35
 i[14239]={name="Darkmist Cape",kind=4,ilvl=39,q=2,phase=1,icon="inv_misc_cape_04",stats={},leveling=true,suffix=s[12],points=9}l[14239]=34 a[14239]=26
-i[14364]={name="Mystic's Slippers",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_05",stats={sta=2,int=2},leveling=true}l[14364]=13 a[14364]=22 w[14364]={p[2351]}
+i[14364]={name="Mystic's Slippers",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_05",stats={sta=2,int=2},leveling=true}l[14364]=13 a[14364]=22 w[14364]={p[2352]}
 i[14365]={name="Mystic's Cape",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_16",stats={agi=1,spi=1},leveling=true}l[14365]=10 a[14365]=14
-i[14366]={name="Mystic's Bracelets",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_07",stats={sta=1,int=2},leveling=true}l[14366]=12 a[14366]=13 w[14366]={p[2354]}
+i[14366]={name="Mystic's Bracelets",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_07",stats={sta=1,int=2},leveling=true}l[14366]=12 a[14366]=13 w[14366]={p[2355]}
 i[14367]={name="Mystic's Gloves",kind=7,ilvl=19,q=2,phase=1,icon="inv_gauntlets_18",stats={spi=4},leveling=true}l[14367]=14 a[14367]=20
-i[14368]={name="Mystic's Shoulder Pads",kind=3,ilvl=22,q=1,phase=1,icon="inv_shoulder_09",stats={},leveling=true}l[14368]=17 a[14368]=26 w[14368]={p[2355]}
+i[14368]={name="Mystic's Shoulder Pads",kind=3,ilvl=22,q=1,phase=1,icon="inv_shoulder_09",stats={},leveling=true}l[14368]=17 a[14368]=26 w[14368]={p[2356]}
 i[14369]={name="Mystic's Wrap",kind=5,ilvl=23,q=2,phase=1,icon="inv_shirt_13",stats={agi=3,int=7},leveling=true}l[14369]=18 a[14369]=37
-i[14370]={name="Mystic's Woolies",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_02",stats={spi=6},leveling=true}l[14370]=14 a[14370]=29 w[14370]={p[2315],p[2351]}
+i[14370]={name="Mystic's Woolies",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_02",stats={spi=6},leveling=true}l[14370]=14 a[14370]=29 w[14370]={p[2316],p[2352]}
 i[14371]={name="Mystic's Robe",kind=5,ilvl=23,q=2,phase=1,icon="inv_chest_cloth_14",stats={agi=3,int=7},leveling=true}l[14371]=18 a[14371]=37 w[14371]={p[156]}
 i[14372]={name="Sanguine Armor",kind=5,ilvl=28,q=2,phase=1,icon="inv_shirt_09",stats={sta=7,int=6},leveling=true}l[14372]=23 a[14372]=41
 i[14373]={name="Sanguine Belt",kind=8,ilvl=25,q=2,phase=1,icon="inv_belt_03",stats={sta=3,int=5},leveling=true}l[14373]=20 a[14373]=22
@@ -11543,43 +11545,43 @@ i[14418]={name="Silksand Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_08",
 i[14419]={name="Silksand Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_02",stats={sta=6,spi=5},leveling=true}l[14419]=33 a[14419]=22
 i[14420]={name="Silksand Cape",kind=4,ilvl=38,q=2,phase=1,icon="inv_misc_cape_04",stats={sta=6,int=5},leveling=true}l[14420]=33 a[14420]=25
 i[14426]={name="Silksand Girdle",kind=8,ilvl=39,q=2,phase=1,icon="inv_belt_06",stats={sta=8,spi=8},leveling=true}l[14426]=34 a[14426]=29
-i[14563]={name="Prospector's Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_11",stats={str=1,sta=2},leveling=true}l[14563]=12 a[14563]=15 w[14563]={p[2356],p[2292],p[2357],p[2349]}
+i[14563]={name="Prospector's Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_11",stats={str=1,sta=2},leveling=true}l[14563]=12 a[14563]=15 w[14563]={p[2357],p[2293],p[2358],p[2350]}
 i[14571]={name="Bristlebark Cape",kind=4,ilvl=21,q=2,phase=1,icon="inv_misc_cape_09",stats={agi=4},leveling=true}l[14571]=16 a[14571]=17
 i[14582]={name="Dokebi Cape",kind=4,ilvl=28,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=5,int=2},leveling=true}l[14582]=23 a[14582]=21
 i[14593]={name="Hawkeye's Cloak",kind=4,ilvl=35,q=2,phase=1,icon="inv_misc_cape_03",stats={str=3,agi=7},leveling=true}l[14593]=30 a[14593]=23
 i[14602]={name="Warden's Cloak",kind=4,ilvl=39,q=2,phase=1,icon="inv_misc_cape_22",stats={str=4,sta=5,spi=4},leveling=true}l[14602]=34 a[14602]=26
-i[14724]={name="War Paint Cloak",kind=4,ilvl=16,q=2,phase=1,icon="inv_misc_cape_18",stats={str=1,agi=1,sta=1},leveling=true}l[14724]=11 a[14724]=15 w[14724]={p[2361]}
-i[14745]={name="Hulking Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_20",stats={str=1,sta=3},leveling=true}l[14745]=15 a[14745]=17 w[14745]={p[471],p[2362]}
+i[14724]={name="War Paint Cloak",kind=4,ilvl=16,q=2,phase=1,icon="inv_misc_cape_18",stats={str=1,agi=1,sta=1},leveling=true}l[14724]=11 a[14724]=15 w[14724]={p[2362]}
+i[14745]={name="Hulking Cloak",kind=4,ilvl=20,q=2,phase=1,icon="inv_misc_cape_20",stats={str=1,sta=3},leveling=true}l[14745]=15 a[14745]=17 w[14745]={p[471],p[2363]}
 i[14752]={name="Slayer's Cape",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_08",stats={str=4,sta=3},leveling=true}l[14752]=22 a[14752]=20
 i[14763]={name="Enduring Cape",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_02",stats={str=2,agi=2,sta=7},leveling=true}l[14763]=27 a[14763]=22
 i[14771]={name="Ravager's Cloak",kind=4,ilvl=39,q=2,phase=1,icon="inv_misc_cape_18",stats={str=2,sta=8,spi=2},leveling=true}l[14771]=34 a[14771]=26
 i[15007]={name="Primal Cape",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_03",stats={},leveling=true}l[15007]=3 a[15007]=7
 i[15015]={name="Lupine Cloak",kind=4,ilvl=13,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[15015]=8 a[15015]=12
-i[15104]={name="Wingborne Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_07",stats={heal=6,sp=6,spi=10},faction=1,leveling=true}a[15104]=35 w[15104]={p[2119]}
-i[15114]={name="Rigid Cape",kind=4,ilvl=19,q=2,phase=1,icon="inv_misc_cape_10",stats={},leveling=true,suffix=s[50],points=3}l[15114]=14 a[15114]=16 w[15114]={p[2351],p[2349]}
+i[15104]={name="Wingborne Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_07",stats={heal=6,sp=6,spi=10},faction=1,leveling=true}a[15104]=35 w[15104]={p[2120]}
+i[15114]={name="Rigid Cape",kind=4,ilvl=19,q=2,phase=1,icon="inv_misc_cape_10",stats={},leveling=true,suffix=s[50],points=3}l[15114]=14 a[15114]=16 w[15114]={p[2352],p[2350]}
 i[15124]={name="Robust Cloak",kind=4,ilvl=25,q=2,phase=1,icon="inv_misc_cape_03",stats={},leveling=true,suffix=s[50],points=5}l[15124]=20 a[15124]=19
 i[15135]={name="Cutthroat's Cape",kind=4,ilvl=30,q=2,phase=1,icon="inv_misc_cape_08",stats={},leveling=true,suffix=s[12],points=6}l[15135]=25 a[15135]=21
 i[15147]={name="Ghostwalker Cloak",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_06",stats={},leveling=true,suffix=s[12],points=7}l[15147]=28 a[15147]=23
 i[15153]={name="Nocturnal Cloak",kind=4,ilvl=37,q=2,phase=1,icon="inv_misc_cape_02",stats={},leveling=true,suffix=s[12],points=8}l[15153]=32 a[15153]=24
 i[15299]={name="Grizzly Cape",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_10",stats={},leveling=true}l[15299]=5 a[15299]=9
-i[15309]={name="Feral Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_18",stats={},leveling=true,suffix=s[50],points=2}l[15309]=10 a[15309]=14 w[15309]={p[2368],p[2369],p[2370]}
+i[15309]={name="Feral Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_18",stats={},leveling=true,suffix=s[50],points=2}l[15309]=10 a[15309]=14 w[15309]={p[2369],p[2370],p[2371]}
 i[15333]={name="Wrangler's Cloak",kind=4,ilvl=22,q=2,phase=1,icon="inv_misc_cape_01",stats={},leveling=true,suffix=s[50],points=4}l[15333]=17 a[15333]=18 w[15333]={p[159]}
 i[15340]={name="Pathfinder Cloak",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_01",stats={},leveling=true,suffix=s[12],points=5}l[15340]=22 a[15340]=20
 i[15354]={name="Headhunter's Cloak",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_03",stats={},leveling=true,suffix=s[12],points=7}l[15354]=27 a[15354]=22
 i[15364]={name="Trickster's Cloak",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_16",stats={},leveling=true,suffix=s[12],points=8}l[15364]=31 a[15364]=24
-i[15398]={name="Sandcomber Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_03",stats={},faction=1,leveling=true}a[15398]=17 w[15398]={p[2372]}
-i[15401]={name="Welldrip Gloves",kind=7,ilvl=14,q=2,phase=1,icon="inv_gauntlets_05",stats={int=2},faction=1,leveling=true}a[15401]=16 w[15401]={p[2373]}
-i[15449]={name="Ghastly Trousers",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_14",stats={sta=3,int=3},faction=2,leveling=true}a[15449]=28 w[15449]={p[2375]}
-i[15452]={name="Featherbead Bracers",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_08",stats={int=3},faction=2,leveling=true}a[15452]=14 w[15452]={p[2376]}
-i[15455]={name="Dustfall Robes",kind=5,ilvl=37,q=2,phase=1,icon="inv_chest_cloth_32",stats={sta=8,heal=13,sp=13},faction=1,leveling=true}a[15455]=49 w[15455]={p[2377]}
-i[15457]={name="Desert Shoulders",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_05",stats={int=5,spi=5},faction=2,leveling=true}a[15457]=31 w[15457]={p[2378]}
-i[15461]={name="Lightheel Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_08",stats={int=4,spi=4},faction=2,leveling=true}a[15461]=27 w[15461]={p[2379]}
-i[15467]={name="Inventor's League Ring",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_22",stats={sta=4,spi=4},faction=2,leveling=true}w[15467]={p[2381]}
-i[15468]={name="Windsong Drape",kind=4,ilvl=29,q=2,phase=1,icon="inv_misc_cape_05",stats={heal=5,sp=5,spi=4},faction=2,leveling=true}a[15468]=21 w[15468]={p[2382]}
-i[15475]={name="Charger's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_14",stats={},leveling=true}l[15475]=3 a[15475]=7 w[15475]={p[1927]}
+i[15398]={name="Sandcomber Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_03",stats={},faction=1,leveling=true}a[15398]=17 w[15398]={p[2373]}
+i[15401]={name="Welldrip Gloves",kind=7,ilvl=14,q=2,phase=1,icon="inv_gauntlets_05",stats={int=2},faction=1,leveling=true}a[15401]=16 w[15401]={p[2374]}
+i[15449]={name="Ghastly Trousers",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_14",stats={sta=3,int=3},faction=2,leveling=true}a[15449]=28 w[15449]={p[2376]}
+i[15452]={name="Featherbead Bracers",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_08",stats={int=3},faction=2,leveling=true}a[15452]=14 w[15452]={p[2377]}
+i[15455]={name="Dustfall Robes",kind=5,ilvl=37,q=2,phase=1,icon="inv_chest_cloth_32",stats={sta=8,heal=13,sp=13},faction=1,leveling=true}a[15455]=49 w[15455]={p[2378]}
+i[15457]={name="Desert Shoulders",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_05",stats={int=5,spi=5},faction=2,leveling=true}a[15457]=31 w[15457]={p[2379]}
+i[15461]={name="Lightheel Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_08",stats={int=4,spi=4},faction=2,leveling=true}a[15461]=27 w[15461]={p[2380]}
+i[15467]={name="Inventor's League Ring",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_22",stats={sta=4,spi=4},faction=2,leveling=true}w[15467]={p[2382]}
+i[15468]={name="Windsong Drape",kind=4,ilvl=29,q=2,phase=1,icon="inv_misc_cape_05",stats={heal=5,sp=5,spi=4},faction=2,leveling=true}a[15468]=21 w[15468]={p[2383]}
+i[15475]={name="Charger's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_misc_cape_14",stats={},leveling=true}l[15475]=3 a[15475]=7 w[15475]={p[1928]}
 i[15483]={name="War Torn Cape",kind=4,ilvl=10,q=1,phase=1,icon="inv_misc_cape_18",stats={},leveling=true}l[15483]=5 a[15483]=9
-i[15490]={name="Bloodspattered Cloak",kind=4,ilvl=14,q=1,phase=1,icon="inv_misc_cape_22",stats={},leveling=true}l[15490]=9 a[15490]=12 w[15490]={p[2386]}
-i[15501]={name="Outrunner's Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_13",stats={},leveling=true,suffix=s[50],points=3}l[15501]=12 a[15501]=15 w[15501]={p[1937],p[2349],p[2220]}
+i[15490]={name="Bloodspattered Cloak",kind=4,ilvl=14,q=1,phase=1,icon="inv_misc_cape_22",stats={},leveling=true}l[15490]=9 a[15490]=12 w[15490]={p[2387]}
+i[15501]={name="Outrunner's Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_13",stats={},leveling=true,suffix=s[50],points=3}l[15501]=12 a[15501]=15 w[15501]={p[1938],p[2350],p[2221]}
 i[15508]={name="Grunt's Cape",kind=4,ilvl=19,q=2,phase=1,icon="inv_misc_cape_14",stats={},leveling=true,suffix=s[50],points=3}l[15508]=14 a[15508]=16 w[15508]={p[199]}
 i[15519]={name="Spiked Chain Cloak",kind=4,ilvl=23,q=2,phase=1,icon="inv_misc_cape_20",stats={},leveling=true,suffix=s[50],points=4}l[15519]=18 a[15519]=18
 i[15526]={name="Sentry's Cape",kind=4,ilvl=24,q=2,phase=1,icon="inv_misc_cape_11",stats={},leveling=true,suffix=s[50],points=5}l[15526]=19 a[15526]=19
@@ -11588,26 +11590,26 @@ i[15547]={name="Thick Scale Cloak",kind=4,ilvl=29,q=2,phase=1,icon="inv_misc_cap
 i[15559]={name="Pillager's Cloak",kind=4,ilvl=31,q=2,phase=1,icon="inv_misc_cape_05",stats={},leveling=true,suffix=s[12],points=6}l[15559]=26 a[15559]=22
 i[15568]={name="Marauder's Cloak",kind=4,ilvl=33,q=2,phase=1,icon="inv_misc_cape_07",stats={},leveling=true,suffix=s[12],points=7}l[15568]=28 a[15568]=23
 i[15579]={name="Sparkleshell Cloak",kind=4,ilvl=35,q=2,phase=1,icon="inv_misc_cape_07",stats={},leveling=true,suffix=s[12],points=8}l[15579]=30 a[15579]=23
-i[15585]={name="Pardoc Grips",kind=7,ilvl=35,q=2,phase=1,icon="inv_gauntlets_15",stats={sta=5,spi=8},faction=2,leveling=true}a[15585]=29 w[15585]={p[2390]}
+i[15585]={name="Pardoc Grips",kind=7,ilvl=35,q=2,phase=1,icon="inv_gauntlets_15",stats={sta=5,spi=8},faction=2,leveling=true}a[15585]=29 w[15585]={p[2391]}
 i[15594]={name="Steadfast Cloak",kind=4,ilvl=37,q=2,phase=1,icon="inv_misc_cape_02",stats={},leveling=true,suffix=s[12],points=8}l[15594]=32 a[15594]=24
-i[15689]={name="Trader's Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_27",stats={sta=8},leveling=true}w[15689]={p[2391]}
-i[15697]={name="Kodo Rustler Boots",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_09",stats={sta=3,int=8,spi=5},leveling=true}a[15697]=35 w[15697]={p[2393]}
-i[15864]={name="Condor Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_07",stats={sta=6,heal=7,sp=7},leveling=true}a[15864]=23 w[15864]={p[2398]}
+i[15689]={name="Trader's Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_27",stats={sta=8},leveling=true}w[15689]={p[2392]}
+i[15697]={name="Kodo Rustler Boots",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_09",stats={sta=3,int=8,spi=5},leveling=true}a[15697]=35 w[15697]={p[2394]}
+i[15864]={name="Condor Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_07",stats={sta=6,heal=7,sp=7},leveling=true}a[15864]=23 w[15864]={p[2399]}
 i[16034]={name="PVP Plate Cloak Alliance",kind=4,ilvl=60,q=1,phase=1,icon="inv_misc_cape_21",stats={},leveling=true}
 i[16036]={name="PVP Cloth Robe Horde",kind=5,ilvl=60,q=1,phase=1,icon="inv_chest_cloth_08",stats={},leveling=true}
 i[16037]={name="PVP Cloth Legs Horde",kind=9,ilvl=60,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}
-i[16658]={name="Wildhunter Cloak",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=2,ap=10,rap=10},faction=2,leveling=true,effects=true}a[16658]=22 w[16658]={p[2412]}
-i[16661]={name="Soft Willow Cape",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_15",stats={int=5},faction=2,leveling=true}a[16661]=20 w[16661]={p[2413]}
-i[16740]={name="Shredder Operating Gloves",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_18",stats={agi=2,sta=5,int=6},faction=2,leveling=true}a[16740]=27 w[16740]={p[2414]}
-i[16791]={name="Silkstream Cuffs",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_13",stats={sta=4,int=5,spi=4},leveling=true}a[16791]=22 w[16791]={p[2416]}
-i[16981]={name="Owlbeard Bracers",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_10",stats={sta=1,int=2,heal=1,sp=1},faction=2,leveling=true}a[16981]=15 w[16981]={p[1633]}
-i[16985]={name="Windseeker Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_05",stats={spi=6},faction=2,leveling=true}a[16985]=27 w[16985]={p[2420]}
-i[16990]={name="Spritekin Cloak",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=4,sta=3},faction=2,leveling=true}a[16990]=20 w[16990]={p[2421]}
-i[17043]={name="Zealot's Robe",kind=5,ilvl=38,q=2,phase=1,icon="inv_chest_cloth_06",stats={int=7,heal=11,sp=11,spi=7},faction=2,leveling=true}a[17043]=50 w[17043]={p[2423]}
-i[17047]={name="Luminescent Amice",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_09",stats={sta=6,int=4,spi=2},faction=1,leveling=true}a[17047]=32 w[17047]={p[2192]}
-i[17692]={name="Horn Ring",kind=11,ilvl=23,q=2,phase=1,icon="inv_jewelry_ring_02",stats={sta=3,spi=2},faction=2,leveling=true}w[17692]={p[2424]}
-i[17694]={name="Band of the Fist",kind=11,ilvl=28,q=2,phase=1,icon="inv_jewelry_ring_02",stats={str=4,agi=4},faction=2,leveling=true}w[17694]={p[2425]}
-i[17695]={name="Chestnut Mantle",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_09",stats={sta=3,heal=5,sp=5},faction=2,leveling=true}a[17695]=31 w[17695]={p[2425]}
+i[16658]={name="Wildhunter Cloak",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=2,ap=10,rap=10},faction=2,leveling=true,effects=true}a[16658]=22 w[16658]={p[2413]}
+i[16661]={name="Soft Willow Cape",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_15",stats={int=5},faction=2,leveling=true}a[16661]=20 w[16661]={p[2414]}
+i[16740]={name="Shredder Operating Gloves",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_18",stats={agi=2,sta=5,int=6},faction=2,leveling=true}a[16740]=27 w[16740]={p[2415]}
+i[16791]={name="Silkstream Cuffs",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_13",stats={sta=4,int=5,spi=4},leveling=true}a[16791]=22 w[16791]={p[2417]}
+i[16981]={name="Owlbeard Bracers",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_10",stats={sta=1,int=2,heal=1,sp=1},faction=2,leveling=true}a[16981]=15 w[16981]={p[1634]}
+i[16985]={name="Windseeker Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_05",stats={spi=6},faction=2,leveling=true}a[16985]=27 w[16985]={p[2421]}
+i[16990]={name="Spritekin Cloak",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_02",stats={agi=4,sta=3},faction=2,leveling=true}a[16990]=20 w[16990]={p[2422]}
+i[17043]={name="Zealot's Robe",kind=5,ilvl=38,q=2,phase=1,icon="inv_chest_cloth_06",stats={int=7,heal=11,sp=11,spi=7},faction=2,leveling=true}a[17043]=50 w[17043]={p[2424]}
+i[17047]={name="Luminescent Amice",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_09",stats={sta=6,int=4,spi=2},faction=1,leveling=true}a[17047]=32 w[17047]={p[2193]}
+i[17692]={name="Horn Ring",kind=11,ilvl=23,q=2,phase=1,icon="inv_jewelry_ring_02",stats={sta=3,spi=2},faction=2,leveling=true}w[17692]={p[2425]}
+i[17694]={name="Band of the Fist",kind=11,ilvl=28,q=2,phase=1,icon="inv_jewelry_ring_02",stats={str=4,agi=4},faction=2,leveling=true}w[17694]={p[2426]}
+i[17695]={name="Chestnut Mantle",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_09",stats={sta=3,heal=5,sp=5},faction=2,leveling=true}a[17695]=31 w[17695]={p[2426]}
 i[18587]={name="Goblin Jumper Cables XL",kind=12,ilvl=53,q=1,phase=1,icon="inv_misc_enggizmos_11",stats={},unique=true,leveling=true}w[18587]={p[194]}
 i[20391]={name="Flimsy Male Gnome Mask",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}
 i[20392]={name="Flimsy Female Gnome Mask",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}
@@ -11625,30 +11627,30 @@ i[20571]={name="Flimsy Female Tauren Mask",kind=1,ilvl=1,q=1,phase=1,stats={},le
 i[20572]={name="Flimsy Male Tauren Mask",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}
 i[20573]={name="Flimsy Male Undead Mask",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}
 i[20574]={name="Flimsy Female Undead Mask",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}
-i[21040]={name="Narain's Robe",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}w[21040]={p[2433],p[2434]}
+i[21040]={name="Narain's Robe",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}w[21040]={p[2434],p[2435]}
 i[21154]={name="Festival Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_56",stats={},leveling=true}w[21154]={p[107]}
-i[21157]={name="Festive Green Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_57",stats={},leveling=true}w[21157]={p[2435]}
-i[21524]={name="Red Winter Hat",kind=1,ilvl=1,q=2,phase=1,icon="inv_helmet_67",stats={},leveling=true}w[21524]={p[2436]}
+i[21157]={name="Festive Green Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_57",stats={},leveling=true}w[21157]={p[2436]}
+i[21524]={name="Red Winter Hat",kind=1,ilvl=1,q=2,phase=1,icon="inv_helmet_67",stats={},leveling=true}w[21524]={p[2437]}
 i[21525]={name="Green Winter Hat",kind=1,ilvl=1,q=2,phase=1,icon="inv_helmet_68",stats={},leveling=true}w[21525]={p[451],p[456],p[600]}
-i[21538]={name="Festive Pink Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_58",stats={},leveling=true}w[21538]={p[2435]}
-i[21539]={name="Festive Purple Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_59",stats={},leveling=true}w[21539]={p[2435]}
-i[21541]={name="Festive Black Pant Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_53",stats={},leveling=true}w[21541]={p[2437]}
+i[21538]={name="Festive Pink Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_58",stats={},leveling=true}w[21538]={p[2436]}
+i[21539]={name="Festive Purple Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_59",stats={},leveling=true}w[21539]={p[2436]}
+i[21541]={name="Festive Black Pant Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_53",stats={},leveling=true}w[21541]={p[2438]}
 i[21542]={name="Festival Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_55",stats={},leveling=true}w[21542]={p[107]}
-i[21543]={name="Festive Teal Pant Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_54",stats={},leveling=true}w[21543]={p[2437]}
-i[21544]={name="Festive Blue Pant Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_52",stats={},leveling=true}w[21544]={p[2437]}
-i[22276]={name="Lovely Red Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}w[22276]={p[2438]}
-i[22277]={name="Red Dinner Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_shirt_red_01",stats={},leveling=true}w[22277]={p[2438]}
-i[22278]={name="Lovely Blue Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_23",stats={},leveling=true}w[22278]={p[2438]}
+i[21543]={name="Festive Teal Pant Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_54",stats={},leveling=true}w[21543]={p[2438]}
+i[21544]={name="Festive Blue Pant Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_52",stats={},leveling=true}w[21544]={p[2438]}
+i[22276]={name="Lovely Red Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_24",stats={},leveling=true}w[22276]={p[2439]}
+i[22277]={name="Red Dinner Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_shirt_red_01",stats={},leveling=true}w[22277]={p[2439]}
+i[22278]={name="Lovely Blue Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_23",stats={},leveling=true}w[22278]={p[2439]}
 i[22279]={name="Lovely Black Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_50",stats={},leveling=true}
-i[22280]={name="Lovely Purple Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_17",stats={},leveling=true}w[22280]={p[2438]}
-i[22281]={name="Blue Dinner Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_shirt_blue_01",stats={},leveling=true}w[22281]={p[2438]}
-i[22282]={name="Purple Dinner Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_shirt_purple_01",stats={},leveling=true}w[22282]={p[2438]}
-i[22742]={name="Bloodsail Shirt",kind=5,ilvl=1,q=2,phase=1,icon="inv_shirt_08",stats={},leveling=true}l[22742]=1 w[22742]={p[2439]}
-i[22743]={name="Bloodsail Sash",kind=8,ilvl=1,q=2,phase=1,icon="inv_misc_bandana_03",stats={},leveling=true}l[22743]=1 w[22743]={p[2439]}
-i[22744]={name="Bloodsail Boots",kind=10,ilvl=1,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true}l[22744]=1 w[22744]={p[2439]}
-i[22745]={name="Bloodsail Pants",kind=9,ilvl=1,q=2,phase=1,icon="inv_pants_cloth_02",stats={},leveling=true}l[22745]=1 w[22745]={p[2439]}
-i[23323]={name="Crown of the Fire Festival",kind=1,ilvl=1,q=1,phase=1,icon="inv_helmet_08",stats={},leveling=true}a[23323]=2 w[23323]={p[2440],p[2441]}
-i[23324]={name="Mantle of the Fire Festival",kind=3,ilvl=1,q=1,phase=1,icon="inv_shoulder_23",stats={},leveling=true}a[23324]=2 w[23324]={p[2442]}
+i[22280]={name="Lovely Purple Dress",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_cloth_17",stats={},leveling=true}w[22280]={p[2439]}
+i[22281]={name="Blue Dinner Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_shirt_blue_01",stats={},leveling=true}w[22281]={p[2439]}
+i[22282]={name="Purple Dinner Suit",kind=5,ilvl=1,q=1,phase=1,icon="inv_shirt_purple_01",stats={},leveling=true}w[22282]={p[2439]}
+i[22742]={name="Bloodsail Shirt",kind=5,ilvl=1,q=2,phase=1,icon="inv_shirt_08",stats={},leveling=true}l[22742]=1 w[22742]={p[2440]}
+i[22743]={name="Bloodsail Sash",kind=8,ilvl=1,q=2,phase=1,icon="inv_misc_bandana_03",stats={},leveling=true}l[22743]=1 w[22743]={p[2440]}
+i[22744]={name="Bloodsail Boots",kind=10,ilvl=1,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true}l[22744]=1 w[22744]={p[2440]}
+i[22745]={name="Bloodsail Pants",kind=9,ilvl=1,q=2,phase=1,icon="inv_pants_cloth_02",stats={},leveling=true}l[22745]=1 w[22745]={p[2440]}
+i[23323]={name="Crown of the Fire Festival",kind=1,ilvl=1,q=1,phase=1,icon="inv_helmet_08",stats={},leveling=true}a[23323]=2 w[23323]={p[2441],p[2442]}
+i[23324]={name="Mantle of the Fire Festival",kind=3,ilvl=1,q=1,phase=1,icon="inv_shoulder_23",stats={},leveling=true}a[23324]=2 w[23324]={p[2443]}
 i[23714]={name="Perpetual Purple Firework",kind=12,ilvl=20,q=1,phase=1,icon="inv_misc_missilesmall_purple",stats={},leveling=true}
 i[23716]={name="Carved Ogre Idol",kind=12,ilvl=1,q=1,phase=1,icon="inv_misc_idol_01",stats={},unique=true,leveling=true}
 i[34085]={name="Red Winter Clothes",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_christmas02",stats={},leveling=true}w[34085]={p[107]}
@@ -11669,7 +11671,7 @@ i[158329]={name="Hidden Gloves",kind=7,ilvl=1,q=2,phase=1,stats={},leveling=true
 i[168659]={name="Hidden Chestpiece",kind=5,ilvl=1,q=2,phase=1,stats={},leveling=true}l[168659]=1
 i[168664]={name="Hidden Boots",kind=10,ilvl=1,q=2,phase=1,icon="spell_lifegivingspeed",stats={},leveling=true}l[168664]=1
 i[168665]={name="Hidden Bracers",kind=6,ilvl=1,q=2,phase=1,icon="spell_lifegivingspeed",stats={},leveling=true}
-i[210250]={name="Engraved Gold Ring",kind=11,ilvl=20,q=1,phase=1,icon="inv_jewelry_ring_03",stats={},unique=true,leveling=true}l[210250]=1 w[210250]={p[1581],p[1582],p[1589]}
+i[210250]={name="Engraved Gold Ring",kind=11,ilvl=20,q=1,phase=1,icon="inv_jewelry_ring_03",stats={},unique=true,leveling=true}l[210250]=1 w[210250]={p[1582],p[1583],p[1590]}
 i[210251]={name="Engraved Silver Ring",kind=11,ilvl=20,q=1,phase=1,icon="inv_jewelry_ring_01",stats={},unique=true,leveling=true}l[210251]=1
 i[215365]={name="Invoker's Mantle",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_02",stats={int=5,heal=7,sp=7},leveling=true}l[215365]=25 a[215365]=32 w[215365]={p[107]}
 i[215366]={name="Invoker's Cord",kind=8,ilvl=30,q=2,phase=1,icon="inv_belt_03",stats={int=5,heal=7,sp=7},leveling=true}l[215366]=25 a[215366]=24 w[215366]={p[107]}
@@ -11680,59 +11682,59 @@ i[244228]={name="Sash of the Tipsy Sage",kind=8,ilvl=1,q=1,phase=1,stats={},leve
 i[244229]={name="Angler's Mantle",kind=3,ilvl=1,q=1,phase=1,stats={},leveling=true}l[244229]=1
 i[244230]={name="Strawhat of Frosted Currents",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}l[244230]=1
 i[244352]={name="Cloak of the Veiled Paws",kind=4,ilvl=1,q=1,phase=1,stats={},leveling=true}l[244352]=1
-i[251486]={name="Tabitha's Cuffs",kind=6,ilvl=24,q=2,phase=1,icon="inv_bracer_10",stats={sta=4,heal=3,sp=3},faction=2,leveling=true}a[251486]=17 w[251486]={p[2447]}
-i[251962]={name="Violet Sash",kind=8,ilvl=36,q=2,phase=1,icon="inv_belt_04",stats={int=9,heal=6,sp=6},faction=1,leveling=true}a[251962]=27 w[251962]={p[2449]}
+i[251486]={name="Tabitha's Cuffs",kind=6,ilvl=24,q=2,phase=1,icon="inv_bracer_10",stats={sta=4,heal=3,sp=3},faction=2,leveling=true}a[251486]=17 w[251486]={p[2448]}
+i[251962]={name="Violet Sash",kind=8,ilvl=36,q=2,phase=1,icon="inv_belt_04",stats={int=9,heal=6,sp=6},faction=1,leveling=true}a[251962]=27 w[251962]={p[2450]}
 i[253999]={name="Earthen Leggings",kind=9,ilvl=35,q=2,phase=1,stats={heal=15,sp=5,spi=11},leveling=true}l[253999]=30 a[253999]=41 w[253999]={p[107]}
 i[254013]={name="Earthen Silk Slippers",kind=10,ilvl=36,q=2,phase=1,stats={heal=17,sp=6,spi=7},leveling=true}l[254013]=31 a[254013]=33 w[254013]={p[107]}
 i[254015]={name="Earthen Silk Hood",kind=1,ilvl=37,q=2,phase=1,stats={heal=22,sp=8,spi=10},leveling=true}l[254015]=32 a[254015]=40 w[254015]={p[107]}
 i[254017]={name="Earthen Silk Gloves",kind=7,ilvl=39,q=2,phase=1,stats={heal=18,sp=6,spi=8},leveling=true}l[254017]=34 a[254017]=32 w[254017]={p[107]}
-i[257264]={name="Thendal Ranger's Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_glove_leather_skybornec60_b_02",stats={},leveling=true}a[257264]=6 w[257264]={p[2452]}
+i[257264]={name="Thendal Ranger's Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_glove_leather_skybornec60_b_02",stats={},leveling=true}a[257264]=6 w[257264]={p[2453]}
 i[257275]={name="Ranger-Apprentice Cape",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_05",stats={},leveling=true}a[257275]=5
-i[257277]={name="Windblown Short Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}a[257277]=5 w[257277]={p[2453]}
+i[257277]={name="Windblown Short Cloak",kind=4,ilvl=5,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}a[257277]=5 w[257277]={p[2454]}
 i[257278]={name="Plain Skirt",kind=9,ilvl=5,q=1,phase=1,icon="inv_collections_armor_brewfestskirt_c_01",stats={},leveling=true}a[257278]=9
-i[257281]={name="Fur-Lined Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boot_cloth_skybornec60_b_01",stats={},leveling=true}a[257281]=7 w[257281]={p[2455]}
+i[257281]={name="Fur-Lined Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boot_cloth_skybornec60_b_01",stats={},leveling=true}a[257281]=7 w[257281]={p[2456]}
 i[257329]={name="Smooth Waistband",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_cloth_skybornec60_b_01",stats={},leveling=true}a[257329]=9
 i[257330]={name="Homestitched Robe",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest-_cloth_skybornec60_b_01",stats={},leveling=true}a[257330]=18
 i[257335]={name="Windblown Kilt",kind=9,ilvl=10,q=1,phase=1,icon="inv_collections_armor_brewfestskirt_c_01",stats={},leveling=true}a[257335]=16
 i[257339]={name="Skysilk Wristguards",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_cloth_skybornec60_b_01",stats={},leveling=true}a[257339]=8
-i[257340]={name="Farmer's Field Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boot_cloth_skybornec60_b_01",stats={},leveling=true}a[257340]=13 w[257340]={p[2456]}
-i[257943]={name="Hunter's Simple Cloak",kind=4,ilvl=8,q=2,phase=1,icon="inv_cape_leather_skybornec60_b_01",stats={sta=1},leveling=true}a[257943]=8 w[257943]={p[2451]}
+i[257340]={name="Farmer's Field Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boot_cloth_skybornec60_b_01",stats={},leveling=true}a[257340]=13 w[257340]={p[2457]}
+i[257943]={name="Hunter's Simple Cloak",kind=4,ilvl=8,q=2,phase=1,icon="inv_cape_leather_skybornec60_b_01",stats={sta=1},leveling=true}a[257943]=8 w[257943]={p[2452]}
 i[260802]={name="EZ-Thro Bronze Mortar",kind=12,ilvl=39,q=1,phase=1,icon="inv_musket_01",stats={},unique=true,leveling=true}l[260802]=1 w[260802]={p[194]}
 i[260806]={name="Emergency Field Cloak",kind=12,ilvl=40,q=1,phase=1,icon="inv_misc_enggizmos_14",stats={},unique=true,leveling=true}l[260806]=1 w[260806]={p[277]}
 i[260810]={name="SAF-T Disposable Parachute",kind=4,ilvl=50,q=1,phase=1,icon="inv_misc_cape_11",stats={},leveling=true}l[260810]=1 a[260810]=31 w[260810]={p[194]}
-i[263007]={name="Skyseer's Vest",kind=5,ilvl=8,q=2,phase=1,stats={int=1},leveling=true}l[263007]=6 a[263007]=16 w[263007]={p[2460]}
-i[263015]={name="Skyseer's Pants",kind=9,ilvl=14,q=2,phase=1,icon="inv_pant_armor_skybornec60_d_01",stats={spi=3},leveling=true}l[263015]=9 a[263015]=23 w[263015]={p[2207]}
-i[263307]={name="Shadowgale Pants",kind=9,ilvl=11,q=2,phase=1,icon="inv_pant_cloth_skybornec60_b_01",stats={heal=2,sp=2},leveling=true}a[263307]=18 w[263307]={p[2462]}
-i[263310]={name="Sorrowsong Gloves",kind=7,ilvl=11,q=2,phase=1,icon="inv_glove_cloth_skybornec60_b_01",stats={int=1},leveling=true}a[263310]=13 w[263310]={p[2463]}
-i[263332]={name="Elder's Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_armor_skybornec60_a_02",stats={int=4},leveling=true}a[263332]=25 w[263332]={p[2466]}
-i[263336]={name="Windsong Bangles",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_cloth_skybornec60_b_01",stats={heal=1,sp=1},leveling=true}a[263336]=11 w[263336]={p[2467]}
-i[263339]={name="Windswept Slippers",kind=10,ilvl=13,q=2,phase=1,icon="inv_boots_05",stats={spi=2},leveling=true}a[263339]=17 w[263339]={p[2468]}
-i[263402]={name="Sash of Sorrow",kind=8,ilvl=11,q=2,phase=1,icon="inv_belt_06",stats={int=1},faction=1,leveling=true}a[263402]=12 w[263402]={p[2469]}
-i[263406]={name="Empyrean Shoes",kind=10,ilvl=15,q=2,phase=1,icon="inv_boot_cloth_skybornec60_b_01",stats={heal=2,sp=2,spi=2},leveling=true}a[263406]=19 w[263406]={p[2471],p[2472]}
-i[263409]={name="Gardening Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}a[263409]=9 w[263409]={p[2473]}
-i[263417]={name="Adventurer's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_cape_leather_skybornec60_b_01",stats={},faction=2,leveling=true}a[263417]=7 w[263417]={p[2474]}
-i[263422]={name="Patchwork Leggings",kind=9,ilvl=7,q=1,phase=1,icon="inv_pant_armor_skybornec60_d_01",stats={},leveling=true}a[263422]=12 w[263422]={p[2475]}
-i[263425]={name="Elegant Cuffs",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_cloth_skybornec60_b_01",stats={},leveling=true}a[263425]=8 w[263425]={p[2476]}
-i[264908]={name="Ancient Heirloom",kind=11,ilvl=1,q=1,phase=1,icon="inv_jewelry_ring_118",stats={},leveling=true}w[264908]={p[2481]}
-i[270000]={name="Apprentice Wizard's Gown",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_cloth_24",stats={int=2,heal=2,sp=2},faction=1,leveling=true}a[270000]=25 w[270000]={p[2200]}
-i[270007]={name="Worn Miner's Waistcord",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_22",stats={sta=2,int=3},faction=1,leveling=true}a[270007]=18 w[270007]={p[1714]}
-i[270011]={name="Embroidered Leggings",kind=9,ilvl=21,q=2,phase=1,icon="inv_pants_06",stats={sta=5,heal=4,sp=4},faction=2,leveling=true}a[270011]=30 w[270011]={p[2143]}
-i[270012]={name="Miner's Workgloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_16",stats={sta=5},faction=1,leveling=true}a[270012]=21 w[270012]={p[1679]}
-i[270022]={name="Archaeologist's Gown",kind=5,ilvl=20,q=2,phase=1,icon="inv_shirt_08",stats={heal=2,sp=2,spi=5},faction=1,leveling=true}a[270022]=34 w[270022]={p[2183]}
-i[270028]={name="Harpy Bangles",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_11",stats={sta=1,int=4},faction=2,leveling=true}a[270028]=18 w[270028]={p[2421]}
-i[270029]={name="Town Clerk's Mittens",kind=7,ilvl=28,q=2,phase=1,icon="inv_gauntlets_27",stats={int=7,heal=3,sp=3},faction=1,leveling=true}a[270029]=26 w[270029]={p[1712]}
-i[270030]={name="Tattered Mittens",kind=7,ilvl=28,q=2,phase=1,icon="inv_gauntlets_27",stats={sta=6,heal=9,sp=3},faction=2,leveling=true}a[270030]=26 w[270030]={p[2037]}
-i[270035]={name="Reclaimer's Robes",kind=5,ilvl=27,q=2,phase=1,icon="inv_shirt_06",stats={sta=5,int=8},faction=1,leveling=true}a[270035]=41 w[270035]={p[2236]}
-i[270046]={name="Ethereal Mantle",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_02",stats={int=5,spi=5},faction=2,leveling=true}a[270046]=32 w[270046]={p[2004]}
-i[270050]={name="Fury Ring",kind=11,ilvl=34,q=2,phase=1,icon="inv_jewelry_ring_13",stats={str=6,spi=2},faction=1,leveling=true}w[270050]={p[1858]}
-i[270051]={name="Ladimore Heirloom Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_08",stats={int=6,heal=5,sp=5},faction=1,leveling=true}w[270051]={p[1703]}
-i[270052]={name="Swamp Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_08",stats={agi=2,ap=14,rap=14},leveling=true}w[270052]={p[2121]}
-i[270053]={name="Ring of Ruin",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_08",stats={str=4,agi=6},faction=1,leveling=true}w[270053]={p[1715]}
-i[270056]={name="Stromgarde Librarian Leggings",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_07",stats={sta=6,int=9,heal=9,sp=9},faction=1,leveling=true}a[270056]=43 w[270056]={p[2060]}
+i[263007]={name="Skyseer's Vest",kind=5,ilvl=8,q=2,phase=1,stats={int=1},leveling=true}l[263007]=6 a[263007]=16 w[263007]={p[2461]}
+i[263015]={name="Skyseer's Pants",kind=9,ilvl=14,q=2,phase=1,icon="inv_pant_armor_skybornec60_d_01",stats={spi=3},leveling=true}l[263015]=9 a[263015]=23 w[263015]={p[2208]}
+i[263307]={name="Shadowgale Pants",kind=9,ilvl=11,q=2,phase=1,icon="inv_pant_cloth_skybornec60_b_01",stats={heal=2,sp=2},leveling=true}a[263307]=18 w[263307]={p[2463]}
+i[263310]={name="Sorrowsong Gloves",kind=7,ilvl=11,q=2,phase=1,icon="inv_glove_cloth_skybornec60_b_01",stats={int=1},leveling=true}a[263310]=13 w[263310]={p[2464]}
+i[263332]={name="Elder's Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_armor_skybornec60_a_02",stats={int=4},leveling=true}a[263332]=25 w[263332]={p[2467]}
+i[263336]={name="Windsong Bangles",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_cloth_skybornec60_b_01",stats={heal=1,sp=1},leveling=true}a[263336]=11 w[263336]={p[2468]}
+i[263339]={name="Windswept Slippers",kind=10,ilvl=13,q=2,phase=1,icon="inv_boots_05",stats={spi=2},leveling=true}a[263339]=17 w[263339]={p[2469]}
+i[263402]={name="Sash of Sorrow",kind=8,ilvl=11,q=2,phase=1,icon="inv_belt_06",stats={int=1},faction=1,leveling=true}a[263402]=12 w[263402]={p[2470]}
+i[263406]={name="Empyrean Shoes",kind=10,ilvl=15,q=2,phase=1,icon="inv_boot_cloth_skybornec60_b_01",stats={heal=2,sp=2,spi=2},leveling=true}a[263406]=19 w[263406]={p[2472],p[2473]}
+i[263409]={name="Gardening Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}a[263409]=9 w[263409]={p[2474]}
+i[263417]={name="Adventurer's Cloak",kind=4,ilvl=8,q=1,phase=1,icon="inv_cape_leather_skybornec60_b_01",stats={},faction=2,leveling=true}a[263417]=7 w[263417]={p[2475]}
+i[263422]={name="Patchwork Leggings",kind=9,ilvl=7,q=1,phase=1,icon="inv_pant_armor_skybornec60_d_01",stats={},leveling=true}a[263422]=12 w[263422]={p[2476]}
+i[263425]={name="Elegant Cuffs",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_cloth_skybornec60_b_01",stats={},leveling=true}a[263425]=8 w[263425]={p[2477]}
+i[264908]={name="Ancient Heirloom",kind=11,ilvl=1,q=1,phase=1,icon="inv_jewelry_ring_118",stats={},leveling=true}w[264908]={p[2482]}
+i[270000]={name="Apprentice Wizard's Gown",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_cloth_24",stats={int=2,heal=2,sp=2},faction=1,leveling=true}a[270000]=25 w[270000]={p[2201]}
+i[270007]={name="Worn Miner's Waistcord",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_22",stats={sta=2,int=3},faction=1,leveling=true}a[270007]=18 w[270007]={p[1715]}
+i[270011]={name="Embroidered Leggings",kind=9,ilvl=21,q=2,phase=1,icon="inv_pants_06",stats={sta=5,heal=4,sp=4},faction=2,leveling=true}a[270011]=30 w[270011]={p[2144]}
+i[270012]={name="Miner's Workgloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_16",stats={sta=5},faction=1,leveling=true}a[270012]=21 w[270012]={p[1680]}
+i[270022]={name="Archaeologist's Gown",kind=5,ilvl=20,q=2,phase=1,icon="inv_shirt_08",stats={heal=2,sp=2,spi=5},faction=1,leveling=true}a[270022]=34 w[270022]={p[2184]}
+i[270028]={name="Harpy Bangles",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_11",stats={sta=1,int=4},faction=2,leveling=true}a[270028]=18 w[270028]={p[2422]}
+i[270029]={name="Town Clerk's Mittens",kind=7,ilvl=28,q=2,phase=1,icon="inv_gauntlets_27",stats={int=7,heal=3,sp=3},faction=1,leveling=true}a[270029]=26 w[270029]={p[1713]}
+i[270030]={name="Tattered Mittens",kind=7,ilvl=28,q=2,phase=1,icon="inv_gauntlets_27",stats={sta=6,heal=9,sp=3},faction=2,leveling=true}a[270030]=26 w[270030]={p[2038]}
+i[270035]={name="Reclaimer's Robes",kind=5,ilvl=27,q=2,phase=1,icon="inv_shirt_06",stats={sta=5,int=8},faction=1,leveling=true}a[270035]=41 w[270035]={p[2237]}
+i[270046]={name="Ethereal Mantle",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_02",stats={int=5,spi=5},faction=2,leveling=true}a[270046]=32 w[270046]={p[2005]}
+i[270050]={name="Fury Ring",kind=11,ilvl=34,q=2,phase=1,icon="inv_jewelry_ring_13",stats={str=6,spi=2},faction=1,leveling=true}w[270050]={p[1859]}
+i[270051]={name="Ladimore Heirloom Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_08",stats={int=6,heal=5,sp=5},faction=1,leveling=true}w[270051]={p[1704]}
+i[270052]={name="Swamp Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_08",stats={agi=2,ap=14,rap=14},leveling=true}w[270052]={p[2122]}
+i[270053]={name="Ring of Ruin",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_08",stats={str=4,agi=6},faction=1,leveling=true}w[270053]={p[1716]}
+i[270056]={name="Stromgarde Librarian Leggings",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_07",stats={sta=6,int=9,heal=9,sp=9},faction=1,leveling=true}a[270056]=43 w[270056]={p[2061]}
 i[271659]={name="Thendal Apprentice's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[271659]=2
 i[271661]={name="Thendal Novice's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[271661]=2
 i[271665]={name="Thendal Survivalist's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[271665]=2
-i[271670]={name="Curl of Life",kind=11,ilvl=33,q=2,phase=1,icon="inv_jewelry_ring_12",stats={sta=5,heal=5,sp=5},unique=true,faction=1,leveling=true}w[271670]={p[2485]}
+i[271670]={name="Curl of Life",kind=11,ilvl=33,q=2,phase=1,icon="inv_jewelry_ring_12",stats={sta=5,heal=5,sp=5},unique=true,faction=1,leveling=true}w[271670]={p[2486]}
 i[271671]={name="Thendal Warrior's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[271671]=2
 i[271673]={name="Grove Scoundrel's Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}a[271673]=2
 i[271722]={name="Shen'dorei Magister's Belt",kind=8,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271722]=1
@@ -11751,7 +11753,7 @@ i[271736]={name="Shen'dorei Peacekeeper's Robe",kind=5,ilvl=1,q=1,phase=1,stats=
 i[271737]={name="Shen'dorei Peacekeeper's Gloves",kind=7,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271737]=1
 i[271738]={name="Shen'dorei Peacekeeper's Helm",kind=1,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271738]=1
 i[271739]={name="Shen'dorei Peacekeeper's Leggings",kind=9,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271739]=1
-i[271740]={name="Knife-Polishing Rag",kind=6,ilvl=33,q=2,phase=1,icon="inv_bracer_10",stats={heal=6,sp=6,spi=4},faction=2,leveling=true}a[271740]=20 w[271740]={p[2486]}
+i[271740]={name="Knife-Polishing Rag",kind=6,ilvl=33,q=2,phase=1,icon="inv_bracer_10",stats={heal=6,sp=6,spi=4},faction=2,leveling=true}a[271740]=20 w[271740]={p[2487]}
 i[271742]={name="Shen'dorei Peacekeeper's Vest",kind=5,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271742]=1
 i[271743]={name="Shen'dorei Peacekeeper's Pauldrons",kind=3,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271743]=1
 i[271746]={name="Shen'dorei Skyseer's Belt",kind=8,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271746]=1
@@ -11772,19 +11774,19 @@ i[271761]={name="Al'Aketh Zealot's Helm",kind=1,ilvl=1,q=1,phase=1,stats={},uniq
 i[271762]={name="Al'Aketh Zealot's Leggings",kind=9,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271762]=1
 i[271763]={name="Al'Aketh Zealot's Vest",kind=5,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271763]=1
 i[271764]={name="Al'Aketh Zealot's Pauldrons",kind=3,ilvl=1,q=1,phase=1,stats={},unique=true,leveling=true}l[271764]=1
-i[271769]={name="Daewyn's Girdle",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_16",stats={heal=7,sp=7,spi=6},faction=1,leveling=true}a[271769]=25 w[271769]={p[2487]}
-i[273654]={name="Crystal Thread Cloak",kind=4,ilvl=29,q=2,phase=1,icon="inv_misc_cape_07",stats={sta=4,armorValue=40},faction=2,leveling=true}a[273654]=21 w[273654]={p[2490]}
+i[271769]={name="Daewyn's Girdle",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_16",stats={heal=7,sp=7,spi=6},faction=1,leveling=true}a[271769]=25 w[271769]={p[2488]}
+i[273654]={name="Crystal Thread Cloak",kind=4,ilvl=29,q=2,phase=1,icon="inv_misc_cape_07",stats={sta=4,armorValue=40},faction=2,leveling=true}a[273654]=21 w[273654]={p[2491]}
 i[273816]={name="Apprentice's Blouse",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_armor_skybornec60_a_01",stats={},leveling=true}a[273816]=18
-i[273876]={name="Broken Cultist Gloves",kind=7,ilvl=13,q=2,phase=1,icon="inv_glove_leather_skybornec60_b_02",stats={spi=2},leveling=true}a[273876]=15 w[273876]={p[2458]}
-i[274078]={name="Boar Signet",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_26",stats={sta=5,block=5},leveling=true}w[274078]={p[2248]}
+i[273876]={name="Broken Cultist Gloves",kind=7,ilvl=13,q=2,phase=1,icon="inv_glove_leather_skybornec60_b_02",stats={spi=2},leveling=true}a[273876]=15 w[273876]={p[2459]}
+i[274078]={name="Boar Signet",kind=11,ilvl=32,q=2,phase=1,icon="inv_jewelry_ring_26",stats={sta=5,block=5},leveling=true}w[274078]={p[2249]}
 i[274294]={name="Library Walkers",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_05",stats={int=9,heal=13,sp=5},leveling=true}l[274294]=34 a[274294]=35 w[274294]={p[207]}
 i[274740]={name="Quilted Cloak",kind=4,ilvl=25,q=2,phase=1,stats={agi=3,sta=4},leveling=true}l[274740]=20 a[274740]=19 w[274740]={p[1124],p[1125]}
 i[274741]={name="Rumpled Kilt",kind=9,ilvl=25,q=2,phase=1,stats={sta=7,heal=5,sp=5},leveling=true}l[274741]=20 a[274741]=34 w[274741]={p[1124],p[1125]}
 i[274746]={name="Sea Giant's Toe Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_02",stats={heal=18,sp=6},leveling=true}l[274746]=30 w[274746]={p[1126],p[1127]}
 i[274747]={name="Soggy Boots",kind=10,ilvl=35,q=2,phase=1,stats={int=4,spi=8},leveling=true}l[274747]=30 a[274747]=32 w[274747]={p[1126],p[1127]}
-i[274915]={name="Sacristan Band",kind=11,ilvl=38,q=2,phase=1,icon="inv_jewelry_ring_01",stats={sta=7,heal=6,sp=2},faction=1,leveling=true}w[274915]={p[2495]}
-i[274961]={name="Brute Slayer Band",kind=11,ilvl=39,q=2,phase=1,icon="inv_jewelry_ring_05",stats={int=6,pierce=2},faction=1,leveling=true}w[274961]={p[2499]}
-i[276895]={name="Transformative Cocoon",kind=12,ilvl=30,q=2,phase=1,icon="inv_misc_web_02",stats={},unique=true,faction=2,leveling=true}l[276895]=1 w[276895]={p[2506]}
+i[274915]={name="Sacristan Band",kind=11,ilvl=38,q=2,phase=1,icon="inv_jewelry_ring_01",stats={sta=7,heal=6,sp=2},faction=1,leveling=true}w[274915]={p[2496]}
+i[274961]={name="Brute Slayer Band",kind=11,ilvl=39,q=2,phase=1,icon="inv_jewelry_ring_05",stats={int=6,pierce=2},faction=1,leveling=true}w[274961]={p[2500]}
+i[276895]={name="Transformative Cocoon",kind=12,ilvl=30,q=2,phase=1,icon="inv_misc_web_02",stats={},unique=true,faction=2,leveling=true}l[276895]=1 w[276895]={p[2507]}
 i[277010]={name="Cloudy Stormsewn Vest",kind=5,ilvl=12,q=2,phase=1,stats={int=2},leveling=true}l[277010]=7 a[277010]=23 w[277010]={p[107]}
 i[277011]={name="Cloudy Stormsewn Cuffs",kind=6,ilvl=10,q=2,phase=1,stats={int=1},leveling=true}l[277011]=5 a[277011]=8 w[277011]={p[107]}
 i[277012]={name="Cloudy Stormsewn Handwraps",kind=7,ilvl=11,q=2,phase=1,stats={spi=1},leveling=true}l[277012]=6 a[277012]=13 w[277012]={p[107]}
@@ -11801,28 +11803,28 @@ i[277046]={name="Cloudy Stormsewn Cowl",kind=1,ilvl=35,q=2,phase=1,stats={sta=9,
 i[277047]={name="Cloudy Stormsewn Epaulets",kind=3,ilvl=35,q=2,phase=1,stats={sta=7,spi=7},leveling=true}l[277047]=30 a[277047]=35 w[277047]={p[107]}
 i[277054]={name="Azure Stormsewn Cowl",kind=1,ilvl=35,q=2,phase=1,stats={sta=9,int=9},leveling=true}l[277054]=30 a[277054]=38 w[277054]={p[107]}
 i[277055]={name="Azure Stormsewn Epaulets",kind=3,ilvl=35,q=2,phase=1,stats={sta=7,spi=7},leveling=true}l[277055]=30 a[277055]=35 w[277055]={p[107]}
-i[277074]={name="Al'Aketh Vestments",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277074]=6 a[277074]=21 w[277074]={p[1928],p[2507],p[2508],p[2044]}
-i[277075]={name="Al'Aketh Cuffs",kind=6,ilvl=9,q=2,phase=1,stats={spi=1},leveling=true}l[277075]=4 a[277075]=8 w[277075]={p[2507],p[2508],p[2509]}
-i[277076]={name="Al'Aketh Handwraps",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277076]=5 a[277076]=12 w[277076]={p[2507],p[2508],p[2509]}
-i[277077]={name="Al'Aketh Cord",kind=8,ilvl=9,q=2,phase=1,stats={int=1},leveling=true}l[277077]=4 a[277077]=10 w[277077]={p[2507],p[2508],p[2509],p[1928]}
-i[277078]={name="Al'Aketh Leggings",kind=9,ilvl=11,q=2,phase=1,stats={spi=2},leveling=true}l[277078]=6 a[277078]=18 w[277078]={p[2507],p[2508],p[2509]}
-i[277079]={name="Al'Aketh Shoes",kind=10,ilvl=10,q=2,phase=1,stats={int=1},leveling=true}l[277079]=5 a[277079]=13 w[277079]={p[2508],p[2509],p[1928],p[2507]}
-i[277098]={name="Zephrali Vest",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277098]=9 a[277098]=25 w[277098]={p[2515]}
-i[277099]={name="Zephrali Cuffs",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277099]=9 a[277099]=11 w[277099]={p[2515]}
-i[277100]={name="Zephrali Handwraps",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277100]=9 a[277100]=16 w[277100]={p[2515]}
-i[277101]={name="Zephrali Cord",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277101]=9 a[277101]=14 w[277101]={p[2515]}
-i[277102]={name="Zephrali Leggings",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277102]=9 a[277102]=22 w[277102]={p[2515]}
-i[277103]={name="Zephrali Shoes",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277103]=9 a[277103]=17 w[277103]={p[2515]}
-i[277203]={name="Scholarly Pendant",kind=2,ilvl=23,q=2,phase=1,icon="inv_jewelry_necklace_11",stats={sta=3,spi=2},leveling=true}w[277203]={p[2517]}
-i[277204]={name="Erudite's Amulet",kind=2,ilvl=23,q=2,phase=1,icon="inv_jewelry_necklace_01",stats={agi=2,sta=3},leveling=true}w[277204]={p[2517]}
-i[277214]={name="Crusty Cuffs",kind=6,ilvl=35,q=2,phase=1,stats={sta=5,spi=5},leveling=true}a[277214]=20 w[277214]={p[2518]}
-i[277218]={name="Incinerator's Boots",kind=10,ilvl=28,q=2,phase=1,stats={sta=3,int=6},faction=1,leveling=true}a[277218]=29 w[277218]={p[2519]}
-i[277289]={name="Traveler's Shawl",kind=4,ilvl=23,q=2,phase=1,stats={sta=2,spi=3},faction=2,leveling=true}l[277289]=1 a[277289]=18 w[277289]={p[2521]}
-i[277514]={name="Aka'rai's Tattered Vestments",kind=5,ilvl=33,q=2,phase=1,stats={sta=9,spi=9},faction=2,leveling=true}l[277514]=1 a[277514]=45 w[277514]={p[2522]}
-i[278017]={name="Refunded Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_22",stats={sta=8},leveling=true}l[278017]=1 w[278017]={p[2524]}
-i[278018]={name="Renegotiated Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_23",stats={str=3,sta=6},leveling=true}l[278018]=1 w[278018]={p[2524]}
-i[278019]={name="Apology Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_02",stats={sta=6,heal=4,sp=4},leveling=true}l[278019]=1 w[278019]={p[2524]}
-i[278567]={name="Stromgarde Hood",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_33",stats={sta=8,hr=5,armorValue=110},faction=1,leveling=true}a[278567]=42 w[278567]={p[2525]}
+i[277074]={name="Al'Aketh Vestments",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277074]=6 a[277074]=21 w[277074]={p[1929],p[2508],p[2509],p[2045]}
+i[277075]={name="Al'Aketh Cuffs",kind=6,ilvl=9,q=2,phase=1,stats={spi=1},leveling=true}l[277075]=4 a[277075]=8 w[277075]={p[2508],p[2509],p[2510]}
+i[277076]={name="Al'Aketh Handwraps",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277076]=5 a[277076]=12 w[277076]={p[2508],p[2509],p[2510]}
+i[277077]={name="Al'Aketh Cord",kind=8,ilvl=9,q=2,phase=1,stats={int=1},leveling=true}l[277077]=4 a[277077]=10 w[277077]={p[2508],p[2509],p[2510],p[1929]}
+i[277078]={name="Al'Aketh Leggings",kind=9,ilvl=11,q=2,phase=1,stats={spi=2},leveling=true}l[277078]=6 a[277078]=18 w[277078]={p[2508],p[2509],p[2510]}
+i[277079]={name="Al'Aketh Shoes",kind=10,ilvl=10,q=2,phase=1,stats={int=1},leveling=true}l[277079]=5 a[277079]=13 w[277079]={p[2509],p[2510],p[1929],p[2508]}
+i[277098]={name="Zephrali Vest",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277098]=9 a[277098]=25 w[277098]={p[2516]}
+i[277099]={name="Zephrali Cuffs",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277099]=9 a[277099]=11 w[277099]={p[2516]}
+i[277100]={name="Zephrali Handwraps",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277100]=9 a[277100]=16 w[277100]={p[2516]}
+i[277101]={name="Zephrali Cord",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277101]=9 a[277101]=14 w[277101]={p[2516]}
+i[277102]={name="Zephrali Leggings",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277102]=9 a[277102]=22 w[277102]={p[2516]}
+i[277103]={name="Zephrali Shoes",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277103]=9 a[277103]=17 w[277103]={p[2516]}
+i[277203]={name="Scholarly Pendant",kind=2,ilvl=23,q=2,phase=1,icon="inv_jewelry_necklace_11",stats={sta=3,spi=2},leveling=true}w[277203]={p[2518]}
+i[277204]={name="Erudite's Amulet",kind=2,ilvl=23,q=2,phase=1,icon="inv_jewelry_necklace_01",stats={agi=2,sta=3},leveling=true}w[277204]={p[2518]}
+i[277214]={name="Crusty Cuffs",kind=6,ilvl=35,q=2,phase=1,stats={sta=5,spi=5},leveling=true}a[277214]=20 w[277214]={p[2519]}
+i[277218]={name="Incinerator's Boots",kind=10,ilvl=28,q=2,phase=1,stats={sta=3,int=6},faction=1,leveling=true}a[277218]=29 w[277218]={p[2520]}
+i[277289]={name="Traveler's Shawl",kind=4,ilvl=23,q=2,phase=1,stats={sta=2,spi=3},faction=2,leveling=true}l[277289]=1 a[277289]=18 w[277289]={p[2522]}
+i[277514]={name="Aka'rai's Tattered Vestments",kind=5,ilvl=33,q=2,phase=1,stats={sta=9,spi=9},faction=2,leveling=true}l[277514]=1 a[277514]=45 w[277514]={p[2523]}
+i[278017]={name="Refunded Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_22",stats={sta=8},leveling=true}l[278017]=1 w[278017]={p[2525]}
+i[278018]={name="Renegotiated Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_23",stats={str=3,sta=6},leveling=true}l[278018]=1 w[278018]={p[2525]}
+i[278019]={name="Apology Ring",kind=11,ilvl=35,q=2,phase=1,icon="inv_jewelry_ring_02",stats={sta=6,heal=4,sp=4},leveling=true}l[278019]=1 w[278019]={p[2525]}
+i[278567]={name="Stromgarde Hood",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_33",stats={sta=8,hr=5,armorValue=110},faction=1,leveling=true}a[278567]=42 w[278567]={p[2526]}
 i[279173]={name="Veteran Adventurer's Chestpiece",kind=5,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279173]=1
 i[279174]={name="Veteran Adventurer's Belt",kind=8,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279174]=1
 i[279175]={name="Veteran Adventurer's Legguards",kind=9,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279175]=1
@@ -11832,36 +11834,36 @@ i[279178]={name="Veteran Adventurer's Gloves",kind=7,ilvl=1,q=1,phase=1,stats={}
 i[279179]={name="Veteran Adventurer's Cloak",kind=4,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279179]=1
 i[279180]={name="Veteran Adventurer's Hood",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279180]=1
 i[279181]={name="Veteran Adventurer's Shoulderpads",kind=3,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279181]=1
-i[279391]={name="Taurajo Headband",kind=1,ilvl=23,q=1,phase=1,icon="inv_misc_bandana_01",stats={},faction=2,leveling=true}a[279391]=28 w[279391]={p[2527]}
-i[279835]={name="Vine Pruner's Cloak",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=6,heal=5,sp=5},faction=1,leveling=true,effects=true}l[279835]=1 a[279835]=24 w[279835]={p[2530]}
-i[279837]={name="Fallen Guard's Pendant",kind=2,ilvl=36,q=2,phase=1,icon="inv_jewelry_necklace_44",stats={str=3,resArcane=7},faction=1,leveling=true}l[279837]=1 w[279837]={p[2531]}
-i[279845]={name="Solid Gold Band",kind=11,ilvl=36,q=2,phase=1,icon="inv_jewelry_ring_03",stats={heal=11,sp=4,spi=5},faction=2,leveling=true}l[279845]=1 w[279845]={p[2532]}
-i[279848]={name="Construct Cloak",kind=4,ilvl=36,q=2,phase=1,stats={str=5,spi=5},faction=2,leveling=true}l[279848]=1 a[279848]=24 w[279848]={p[2533]}
-i[279865]={name="Grave Shroud",kind=4,ilvl=23,q=2,phase=1,stats={str=3,sta=3},leveling=true}l[279865]=1 a[279865]=18 w[279865]={p[2534],p[2535]}
-i[279867]={name="Slain Baron's Signet",kind=11,ilvl=23,q=2,phase=1,icon="inv_jewelry_ring_19",stats={sta=3,def=1},leveling=true}l[279867]=1 w[279867]={p[2534],p[2535]}
-i[279870]={name="Tarnished Locket",kind=2,ilvl=24,q=2,phase=1,icon="inv_jewelry_necklace_08",stats={str=-3,sta=6},faction=1,leveling=true}l[279870]=1 w[279870]={p[2537]}
-i[279877]={name="Blight Gloves",kind=7,ilvl=24,q=2,phase=1,stats={heal=5,sp=5,resNature=4},faction=2,leveling=true}l[279877]=1 a[279877]=24 w[279877]={p[2539]}
-i[279899]={name="Catacomb Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=2,ap=3,rap=3},leveling=true,effects=true}l[279899]=1 a[279899]=15 w[279899]={p[2542]}
-i[280096]={name="Tomb Robber's Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_18",stats={sta=1,int=2},leveling=true}a[280096]=19 w[280096]={p[2541]}
+i[279391]={name="Taurajo Headband",kind=1,ilvl=23,q=1,phase=1,icon="inv_misc_bandana_01",stats={},faction=2,leveling=true}a[279391]=28 w[279391]={p[2528]}
+i[279835]={name="Vine Pruner's Cloak",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=6,heal=5,sp=5},faction=1,leveling=true,effects=true}l[279835]=1 a[279835]=24 w[279835]={p[2531]}
+i[279837]={name="Fallen Guard's Pendant",kind=2,ilvl=36,q=2,phase=1,icon="inv_jewelry_necklace_44",stats={str=3,resArcane=7},faction=1,leveling=true}l[279837]=1 w[279837]={p[2532]}
+i[279845]={name="Solid Gold Band",kind=11,ilvl=36,q=2,phase=1,icon="inv_jewelry_ring_03",stats={heal=11,sp=4,spi=5},faction=2,leveling=true}l[279845]=1 w[279845]={p[2533]}
+i[279848]={name="Construct Cloak",kind=4,ilvl=36,q=2,phase=1,stats={str=5,spi=5},faction=2,leveling=true}l[279848]=1 a[279848]=24 w[279848]={p[2534]}
+i[279865]={name="Grave Shroud",kind=4,ilvl=23,q=2,phase=1,stats={str=3,sta=3},leveling=true}l[279865]=1 a[279865]=18 w[279865]={p[2535],p[2536]}
+i[279867]={name="Slain Baron's Signet",kind=11,ilvl=23,q=2,phase=1,icon="inv_jewelry_ring_19",stats={sta=3,def=1},leveling=true}l[279867]=1 w[279867]={p[2535],p[2536]}
+i[279870]={name="Tarnished Locket",kind=2,ilvl=24,q=2,phase=1,icon="inv_jewelry_necklace_08",stats={str=-3,sta=6},faction=1,leveling=true}l[279870]=1 w[279870]={p[2538]}
+i[279877]={name="Blight Gloves",kind=7,ilvl=24,q=2,phase=1,stats={heal=5,sp=5,resNature=4},faction=2,leveling=true}l[279877]=1 a[279877]=24 w[279877]={p[2540]}
+i[279899]={name="Catacomb Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=2,ap=3,rap=3},leveling=true,effects=true}l[279899]=1 a[279899]=15 w[279899]={p[2543]}
+i[280096]={name="Tomb Robber's Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_18",stats={sta=1,int=2},leveling=true}a[280096]=19 w[280096]={p[2542]}
 i[280306]={name="Whimsical Waistwrap",kind=8,ilvl=35,q=2,phase=1,stats={},leveling=true,suffix=s[10],points=10}l[280306]=30 a[280306]=26 w[280306]={p[277]}
-i[280363]={name="Nightclaw Mantle",kind=3,ilvl=20,q=2,phase=1,icon="inv_shoulder_06",stats={},leveling=true}l[280363]=15 w[280363]={p[2543],p[2544]}
+i[280363]={name="Nightclaw Mantle",kind=3,ilvl=20,q=2,phase=1,icon="inv_shoulder_06",stats={},leveling=true}l[280363]=15 w[280363]={p[2544],p[2545]}
 i[280623]={name="Veteran Adventurer's Rucksack",kind=4,ilvl=1,q=1,phase=1,stats={},leveling=true}l[280623]=1
-i[280766]={name="Satchel of Potions",kind=12,ilvl=33,q=2,phase=1,icon="inv_misc_bag_08",stats={},leveling=true}l[280766]=1 w[280766]={p[2545],p[2546]}
-i[281250]={name="Forest Oracle's Cloak",kind=4,ilvl=11,q=2,phase=1,stats={sta=1},faction=1,leveling=true}a[281250]=10 w[281250]={p[2547]}
-i[281252]={name="Harpy Claw Ring",kind=11,ilvl=26,q=2,phase=1,icon="inv_jewelry_ring_03",stats={spi=5},faction=2,leveling=true}w[281252]={p[2549]}
-i[281256]={name="Repurposed Hair Band",kind=6,ilvl=20,q=2,phase=1,stats={int=2,spi=2},faction=1,leveling=true}a[281256]=15 w[281256]={p[2551]}
+i[280766]={name="Satchel of Potions",kind=12,ilvl=33,q=2,phase=1,icon="inv_misc_bag_08",stats={},leveling=true}l[280766]=1 w[280766]={p[2546],p[2547]}
+i[281250]={name="Forest Oracle's Cloak",kind=4,ilvl=11,q=2,phase=1,stats={sta=1},faction=1,leveling=true}a[281250]=10 w[281250]={p[2548]}
+i[281252]={name="Harpy Claw Ring",kind=11,ilvl=26,q=2,phase=1,icon="inv_jewelry_ring_03",stats={spi=5},faction=2,leveling=true}w[281252]={p[2550]}
+i[281256]={name="Repurposed Hair Band",kind=6,ilvl=20,q=2,phase=1,stats={int=2,spi=2},faction=1,leveling=true}a[281256]=15 w[281256]={p[2552]}
 i[281258]={name="Essene's Hope",kind=2,ilvl=33,q=2,phase=1,icon="inv_jewelry_necklace_08",stats={spi=7},leveling=true}
-i[281265]={name="Roadwatcher's Confidence",kind=2,ilvl=20,q=2,phase=1,icon="inv_jewelry_necklace_01",stats={spi=3},faction=2,leveling=true}w[281265]={p[2553]}
-i[281268]={name="Depleted Ritual Band",kind=11,ilvl=9,q=1,phase=1,icon="inv_jewelry_ring_06",stats={},faction=2,leveling=true}w[281268]={p[2556]}
-i[281269]={name="Mogra's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={spi=1},faction=2,leveling=true}a[281269]=8 w[281269]={p[2557]}
-i[281283]={name="Patchwing Pants",kind=9,ilvl=11,q=2,phase=1,stats={int=2},faction=2,leveling=true}a[281283]=18 w[281283]={p[2559]}
-i[281289]={name="Swordfeather Cloak",kind=4,ilvl=13,q=2,phase=1,stats={str=1},faction=1,leveling=true}a[281289]=12 w[281289]={p[2560]}
-i[281290]={name="Replica Crescent Necklace",kind=2,ilvl=26,q=2,phase=1,icon="inv_jewelry_necklace_11",stats={agi=3,spi=3},faction=1,leveling=true}w[281290]={p[2561]}
-i[281304]={name="Prospector's Signet",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_03",stats={sta=4,int=4},faction=1,leveling=true}w[281304]={p[2565]}
-i[281305]={name="Excavation Cloak",kind=4,ilvl=31,q=2,phase=1,stats={str=4,sta=4},faction=1,leveling=true}a[281305]=22 w[281305]={p[2565]}
-i[281315]={name="Foulfur Gloves",kind=7,ilvl=16,q=2,phase=1,stats={int=3},faction=2,leveling=true}a[281315]=18 w[281315]={p[2568]}
+i[281265]={name="Roadwatcher's Confidence",kind=2,ilvl=20,q=2,phase=1,icon="inv_jewelry_necklace_01",stats={spi=3},faction=2,leveling=true}w[281265]={p[2554]}
+i[281268]={name="Depleted Ritual Band",kind=11,ilvl=9,q=1,phase=1,icon="inv_jewelry_ring_06",stats={},faction=2,leveling=true}w[281268]={p[2557]}
+i[281269]={name="Mogra's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={spi=1},faction=2,leveling=true}a[281269]=8 w[281269]={p[2558]}
+i[281283]={name="Patchwing Pants",kind=9,ilvl=11,q=2,phase=1,stats={int=2},faction=2,leveling=true}a[281283]=18 w[281283]={p[2560]}
+i[281289]={name="Swordfeather Cloak",kind=4,ilvl=13,q=2,phase=1,stats={str=1},faction=1,leveling=true}a[281289]=12 w[281289]={p[2561]}
+i[281290]={name="Replica Crescent Necklace",kind=2,ilvl=26,q=2,phase=1,icon="inv_jewelry_necklace_11",stats={agi=3,spi=3},faction=1,leveling=true}w[281290]={p[2562]}
+i[281304]={name="Prospector's Signet",kind=11,ilvl=31,q=2,phase=1,icon="inv_jewelry_ring_03",stats={sta=4,int=4},faction=1,leveling=true}w[281304]={p[2566]}
+i[281305]={name="Excavation Cloak",kind=4,ilvl=31,q=2,phase=1,stats={str=4,sta=4},faction=1,leveling=true}a[281305]=22 w[281305]={p[2566]}
+i[281315]={name="Foulfur Gloves",kind=7,ilvl=16,q=2,phase=1,stats={int=3},faction=2,leveling=true}a[281315]=18 w[281315]={p[2569]}
 i[281324]={name="Sailing Tunic",kind=5,ilvl=17,q=2,phase=1,stats={spi=5},leveling=true}a[281324]=30
-i[281673]={name="Loop of Sacrifice",kind=11,ilvl=28,q=2,phase=1,icon="inv_jewelry_ring_26",stats={str=3,int=5},leveling=true}w[281673]={p[2572]}
+i[281673]={name="Loop of Sacrifice",kind=11,ilvl=28,q=2,phase=1,icon="inv_jewelry_ring_26",stats={str=3,int=5},leveling=true}w[281673]={p[2573]}
 i[281675]={name="Lakeshire Firefighter's Headband",kind=1,ilvl=30,q=2,phase=1,stats={sta=6,int=8},leveling=true}a[281675]=35
 i[281685]={name="Restored Cloth Helm",kind=1,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281685]=1 a[281685]=2
 i[281686]={name="Restored Cloth Shoulders",kind=3,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281686]=1 a[281686]=2
@@ -11874,103 +11876,103 @@ i[281692]={name="Restored Cloth Shoes",kind=10,ilvl=1,q=2,phase=1,stats={},level
 i[281717]={name="Restored Cloak",kind=4,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281717]=1 a[281717]=1
 i[281718]={name="Restored Ring",kind=11,ilvl=1,q=2,phase=1,icon="inv_jewelry_ring_13",stats={},leveling=true}l[281718]=1
 i[281719]={name="Restored Necklace",kind=2,ilvl=1,q=2,phase=1,icon="inv_jewelry_necklace_01",stats={},leveling=true}l[281719]=1
-i[281926]={name="Bound Bracers",kind=6,ilvl=23,q=2,phase=1,icon="inv_bracer_12",stats={int=3,frost=4},leveling=true}l[281926]=18 a[281926]=16 w[281926]={p[2575]}
-i[281927]={name="Boulderheart Band",kind=11,ilvl=27,q=2,phase=1,icon="inv_jewelry_ring_03",stats={str=4,sta=2},leveling=true}l[281927]=22 w[281927]={p[2576]}
-i[282636]={name="Silkspun Gloves",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_16",stats={sp=2,spi=4},leveling=true}l[282636]=16 a[282636]=22 w[282636]={p[2581]}
-i[282653]={name="Dissolved Locket",kind=2,ilvl=32,q=2,phase=1,icon="inv_jewelry_necklace_01",stats={agi=6,spi=3},leveling=true}l[282653]=27 w[282653]={p[2583]}
-i[282655]={name="Bog Pickers",kind=7,ilvl=27,q=2,phase=1,stats={sta=5},leveling=true}l[282655]=22 a[282655]=25 w[282655]={p[2585]}
-i[282658]={name="Dragonmaw Battle Shroud",kind=4,ilvl=32,q=2,phase=1,stats={str=7,spi=1},leveling=true}l[282658]=27 a[282658]=22 w[282658]={p[2586]}
-i[282711]={name="Naga Maiden's Gown",kind=5,ilvl=35,q=2,phase=1,stats={sta=9,int=9},leveling=true}l[282711]=30 a[282711]=46 w[282711]={p[2587]}
-i[283253]={name="Denmother's Hide",kind=4,ilvl=37,q=2,phase=1,icon="inv_misc_cape_10",stats={str=5,spi=5},leveling=true}l[283253]=32 a[283253]=24 w[283253]={p[2592]}
-i[283471]={name="Fellicent's Bindings",kind=6,ilvl=14,q=2,phase=1,icon="inv_bracer_07",stats={sta=2},leveling=true}l[283471]=9 a[283471]=12 w[283471]={p[2597]}
-i[284167]={name="Blackmoss Robes",kind=5,ilvl=15,q=2,phase=1,stats={sta=3,int=3},leveling=true}l[284167]=10 a[284167]=28 w[284167]={p[2602]}
-i[284187]={name="Crazed Firecaller's Cloak",kind=4,ilvl=21,q=2,phase=1,icon="inv_misc_cape_18",stats={int=3,fire=4},leveling=true}l[284187]=16 a[284187]=17 w[284187]={p[2312]}
-i[284192]={name="Furbolg Loincloth",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_wolf",stats={sta=4,hp5=4},leveling=true}l[284192]=13 a[284192]=28 w[284192]={p[2606]}
-i[284323]={name="Geolord's Mitts",kind=7,ilvl=11,q=2,phase=1,icon="inv_gauntlets_16",stats={int=1},leveling=true}l[284323]=6 a[284323]=13 w[284323]={p[2612]}
-i[284697]={name="Arcane Charged Robes",kind=5,ilvl=34,q=2,phase=1,stats={int=9,arcane=12},leveling=true}l[284697]=29 a[284697]=46 w[284697]={p[2619]}
-i[284699]={name="Still Water Band",kind=11,ilvl=29,q=2,phase=1,icon="inv_jewelry_ring_10",stats={sta=4},leveling=true}l[284699]=24 w[284699]={p[2620]}
-i[285089]={name="Swamp Roamer's Band",kind=11,ilvl=39,q=2,phase=1,icon="inv_jewelry_ring_08",stats={sta=6},leveling=true}l[285089]=34 w[285089]={p[2628]}
-i[285228]={name="Mystmane's Pelt",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_04",stats={str=1,sta=1},leveling=true}l[285228]=10 a[285228]=14 w[285228]={p[2224]}
-i[285253]={name="Skyseer's Gloves",kind=7,ilvl=11,q=2,phase=1,stats={int=1},leveling=true}l[285253]=6 a[285253]=13 w[285253]={p[2633]}
-i[285264]={name="Skyseer's Slippers",kind=10,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[285264]=5 a[285264]=13 w[285264]={p[2634]}
-i[285272]={name="Skyseer's Belt",kind=8,ilvl=10,q=2,phase=1,stats={spi=1},leveling=true}l[285272]=5 a[285272]=11 w[285272]={p[2635]}
-i[286426]={name="Honorbound Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_14",stats={sta=1,sp=1,ap=1,rap=1},faction=2,leveling=true}a[286426]=14 w[286426]={p[2638]}
-i[286427]={name="Cloak of the Honored Guest",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_16",stats={sta=1,sp=1,ap=1,rap=1},faction=1,leveling=true}a[286427]=14 w[286427]={p[2639]}
-i[286535]={name="Sludge-Stained Band",kind=11,ilvl=21,q=2,phase=1,icon="inv_jewelry_ring_12",stats={heal=3,sp=3,spi=3},leveling=true}l[286535]=16 w[286535]={p[2642]}
-i[286737]={name="Avala's Binding",kind=11,ilvl=8,q=1,phase=1,icon="inv_jewelry_ring_07",stats={},faction=1,leveling=true}w[286737]={p[2650]}
-i[286744]={name="Thrice-Stitched Flesh",kind=4,ilvl=13,q=2,phase=1,stats={agi=1},faction=2,leveling=true}a[286744]=12 w[286744]={p[2652]}
-i[286745]={name="Furlfeather Ring",kind=11,ilvl=14,q=2,phase=1,icon="inv_jewelry_ring_12",stats={heal=2,sp=1},leveling=true}l[286745]=9 w[286745]={p[2367]}
-i[286746]={name="Shal'ma's Shawl",kind=4,ilvl=11,q=2,phase=1,stats={spi=1},leveling=true}l[286746]=6 a[286746]=10 w[286746]={p[2653]}
-i[286751]={name="Ghostfang's Steps",kind=10,ilvl=12,q=2,phase=1,stats={spi=2},leveling=true}l[286751]=7 a[286751]=16 w[286751]={p[2657]}
+i[281926]={name="Bound Bracers",kind=6,ilvl=23,q=2,phase=1,icon="inv_bracer_12",stats={int=3,frost=4},leveling=true}l[281926]=18 a[281926]=16 w[281926]={p[2576]}
+i[281927]={name="Boulderheart Band",kind=11,ilvl=27,q=2,phase=1,icon="inv_jewelry_ring_03",stats={str=4,sta=2},leveling=true}l[281927]=22 w[281927]={p[2577]}
+i[282636]={name="Silkspun Gloves",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_16",stats={sp=2,spi=4},leveling=true}l[282636]=16 a[282636]=22 w[282636]={p[2582]}
+i[282653]={name="Dissolved Locket",kind=2,ilvl=32,q=2,phase=1,icon="inv_jewelry_necklace_01",stats={agi=6,spi=3},leveling=true}l[282653]=27 w[282653]={p[2584]}
+i[282655]={name="Bog Pickers",kind=7,ilvl=27,q=2,phase=1,stats={sta=5},leveling=true}l[282655]=22 a[282655]=25 w[282655]={p[2586]}
+i[282658]={name="Dragonmaw Battle Shroud",kind=4,ilvl=32,q=2,phase=1,stats={str=7,spi=1},leveling=true}l[282658]=27 a[282658]=22 w[282658]={p[2587]}
+i[282711]={name="Naga Maiden's Gown",kind=5,ilvl=35,q=2,phase=1,stats={sta=9,int=9},leveling=true}l[282711]=30 a[282711]=46 w[282711]={p[2588]}
+i[283253]={name="Denmother's Hide",kind=4,ilvl=37,q=2,phase=1,icon="inv_misc_cape_10",stats={str=5,spi=5},leveling=true}l[283253]=32 a[283253]=24 w[283253]={p[2593]}
+i[283471]={name="Fellicent's Bindings",kind=6,ilvl=14,q=2,phase=1,icon="inv_bracer_07",stats={sta=2},leveling=true}l[283471]=9 a[283471]=12 w[283471]={p[2598]}
+i[284167]={name="Blackmoss Robes",kind=5,ilvl=15,q=2,phase=1,stats={sta=3,int=3},leveling=true}l[284167]=10 a[284167]=28 w[284167]={p[2603]}
+i[284187]={name="Crazed Firecaller's Cloak",kind=4,ilvl=21,q=2,phase=1,icon="inv_misc_cape_18",stats={int=3,fire=4},leveling=true}l[284187]=16 a[284187]=17 w[284187]={p[2313]}
+i[284192]={name="Furbolg Loincloth",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_wolf",stats={sta=4,hp5=4},leveling=true}l[284192]=13 a[284192]=28 w[284192]={p[2607]}
+i[284323]={name="Geolord's Mitts",kind=7,ilvl=11,q=2,phase=1,icon="inv_gauntlets_16",stats={int=1},leveling=true}l[284323]=6 a[284323]=13 w[284323]={p[2613]}
+i[284697]={name="Arcane Charged Robes",kind=5,ilvl=34,q=2,phase=1,stats={int=9,arcane=12},leveling=true}l[284697]=29 a[284697]=46 w[284697]={p[2620]}
+i[284699]={name="Still Water Band",kind=11,ilvl=29,q=2,phase=1,icon="inv_jewelry_ring_10",stats={sta=4},leveling=true}l[284699]=24 w[284699]={p[2621]}
+i[285089]={name="Swamp Roamer's Band",kind=11,ilvl=39,q=2,phase=1,icon="inv_jewelry_ring_08",stats={sta=6},leveling=true}l[285089]=34 w[285089]={p[2629]}
+i[285228]={name="Mystmane's Pelt",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_04",stats={str=1,sta=1},leveling=true}l[285228]=10 a[285228]=14 w[285228]={p[2225]}
+i[285253]={name="Skyseer's Gloves",kind=7,ilvl=11,q=2,phase=1,stats={int=1},leveling=true}l[285253]=6 a[285253]=13 w[285253]={p[2634]}
+i[285264]={name="Skyseer's Slippers",kind=10,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[285264]=5 a[285264]=13 w[285264]={p[2635]}
+i[285272]={name="Skyseer's Belt",kind=8,ilvl=10,q=2,phase=1,stats={spi=1},leveling=true}l[285272]=5 a[285272]=11 w[285272]={p[2636]}
+i[286426]={name="Honorbound Cloak",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_14",stats={sta=1,sp=1,ap=1,rap=1},faction=2,leveling=true}a[286426]=14 w[286426]={p[2639]}
+i[286427]={name="Cloak of the Honored Guest",kind=4,ilvl=15,q=2,phase=1,icon="inv_misc_cape_16",stats={sta=1,sp=1,ap=1,rap=1},faction=1,leveling=true}a[286427]=14 w[286427]={p[2640]}
+i[286535]={name="Sludge-Stained Band",kind=11,ilvl=21,q=2,phase=1,icon="inv_jewelry_ring_12",stats={heal=3,sp=3,spi=3},leveling=true}l[286535]=16 w[286535]={p[2643]}
+i[286737]={name="Avala's Binding",kind=11,ilvl=8,q=1,phase=1,icon="inv_jewelry_ring_07",stats={},faction=1,leveling=true}w[286737]={p[2651]}
+i[286744]={name="Thrice-Stitched Flesh",kind=4,ilvl=13,q=2,phase=1,stats={agi=1},faction=2,leveling=true}a[286744]=12 w[286744]={p[2653]}
+i[286745]={name="Furlfeather Ring",kind=11,ilvl=14,q=2,phase=1,icon="inv_jewelry_ring_12",stats={heal=2,sp=1},leveling=true}l[286745]=9 w[286745]={p[2368]}
+i[286746]={name="Shal'ma's Shawl",kind=4,ilvl=11,q=2,phase=1,stats={spi=1},leveling=true}l[286746]=6 a[286746]=10 w[286746]={p[2654]}
+i[286751]={name="Ghostfang's Steps",kind=10,ilvl=12,q=2,phase=1,stats={spi=2},leveling=true}l[286751]=7 a[286751]=16 w[286751]={p[2658]}
 ]==]},
 {"WARRIOR PALADIN HUNTER ROGUE SHAMAN DRUID",early=true,[==[
-i[60]={name="Layered Tunic",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_09",stats={},faction=1,leveling=true}a[60]=33 w[60]={p[1522]}
-i[61]={name="Dwarven Leather Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_wolf",stats={},faction=1,leveling=true}a[61]=29 w[61]={p[1523]}
-i[85]={name="Dirty Leather Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_07",stats={},leveling=true}l[85]=1 a[85]=33 w[85]={p[1525],p[1526],p[1527],p[1528]}
-i[209]={name="Dirty Leather Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_wolf",stats={},leveling=true}l[209]=1 a[209]=29 w[209]={p[1525],p[1526],p[1527],p[1528]}
-i[210]={name="Dirty Leather Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}l[210]=1 a[210]=23 w[210]={p[1525],p[1526],p[1527],p[1528]}
-i[236]={name="Cured Leather Armor",kind=5,ilvl=22,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[236]=17 a[236]=77 w[236]={p[1534],p[1535],p[1536],p[1537]}
-i[237]={name="Cured Leather Pants",kind=9,ilvl=22,q=1,phase=1,icon="inv_pants_06",stats={},leveling=true}l[237]=17 a[237]=67 w[237]={p[1534],p[1535],p[1536],p[1537]}
-i[238]={name="Cured Leather Boots",kind=10,ilvl=22,q=1,phase=1,icon="inv_boots_03",stats={},leveling=true}l[238]=17 a[238]=53 w[238]={p[1534],p[1535],p[1536],p[1537]}
-i[239]={name="Cured Leather Gloves",kind=7,ilvl=22,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[239]=17 a[239]=48 w[239]={p[1534],p[1535],p[1536],p[1537]}
-i[714]={name="Dirty Leather Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[714]=1 a[714]=21 w[714]={p[1525],p[1526],p[1527],p[1528]}
-i[763]={name="Ice-covered Bracers",kind=6,ilvl=12,q=2,phase=1,icon="inv_bracer_08",stats={agi=1},leveling=true}l[763]=7 a[763]=27 w[763]={p[1546]}
-i[796]={name="Rough Leather Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[796]=5 a[796]=36 w[796]={p[1550],p[1553],p[1552],p[1534]}
-i[797]={name="Rough Leather Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[797]=5 a[797]=33 w[797]={p[1550],p[1553],p[1552],p[1534]}
-i[798]={name="Rough Leather Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}l[798]=5 a[798]=46 w[798]={p[1550],p[1553],p[1552],p[1534]}
-i[799]={name="Rough Leather Vest",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_wolf",stats={},leveling=true}l[799]=5 a[799]=52 w[799]={p[1550],p[1553],p[1552],p[1534]}
-i[821]={name="Riverpaw Leather Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_07",stats={agi=1,sta=2},leveling=true}l[821]=8 a[821]=65 w[821]={p[1556]}
-i[843]={name="Tanned Leather Boots",kind=10,ilvl=17,q=1,phase=1,icon="inv_boots_wolf",stats={},leveling=true}l[843]=12 a[843]=48 w[843]={p[1553],p[1562],p[1534],p[1563]}
-i[844]={name="Tanned Leather Gloves",kind=7,ilvl=17,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[844]=12 a[844]=43 w[844]={p[1553],p[1562],p[1534],p[1563]}
-i[845]={name="Tanned Leather Pants",kind=9,ilvl=17,q=1,phase=1,icon="inv_pants_wolf",stats={},leveling=true}l[845]=12 a[845]=60 w[845]={p[1553],p[1562],p[1534],p[1563]}
-i[846]={name="Tanned Leather Jerkin",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_wolf",stats={},leveling=true}l[846]=12 a[846]=69 w[846]={p[1553],p[1562],p[1534],p[1563]}
-i[897]={name="Madwolf Bracers",kind=6,ilvl=29,q=2,phase=1,icon="inv_bracer_05",stats={agi=5,sta=2},leveling=true}l[897]=24 a[897]=40 w[897]={p[1578]}
-i[1173]={name="Weather-worn Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_03",stats={},faction=1,leveling=true}a[1173]=36 w[1173]={p[1595]}
-i[1211]={name="Gnoll War Harness",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_leather_04",stats={str=2,sta=2},leveling=true}l[1211]=10 a[1211]=70 w[1211]={p[1612]}
-i[1213]={name="Gnoll Kindred Bracers",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[1213]=9 a[1213]=28 w[1213]={p[1613]}
-i[1215]={name="Support Girdle",kind=8,ilvl=24,q=2,phase=1,icon="inv_belt_09",stats={str=5,sta=4},leveling=true}l[1215]=19 a[1215]=47 w[1215]={p[1616]}
-i[1280]={name="Cloaked Hood",kind=1,ilvl=38,q=2,phase=1,icon="inv_helmet_30",stats={agi=10,sta=10},leveling=true}l[1280]=33 a[1280]=86 w[1280]={p[1624]}
-i[1302]={name="Black Whelp Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_17",stats={str=2,agi=3},faction=1,leveling=true}a[1302]=46 w[1302]={p[1631]}
-i[1306]={name="Wolfmane Wristguards",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_04",stats={agi=2,sta=2},faction=2,leveling=true}a[1306]=34 w[1306]={p[1633]}
-i[1310]={name="Smith's Trousers",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_02",stats={str=4,agi=4},faction=1,leveling=true}a[1310]=68 w[1310]={p[1632]}
-i[1314]={name="Ghoul Fingers",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_13",stats={str=3,agi=3},leveling=true}l[1314]=16 a[1314]=49 w[1314]={p[1634]}
-i[1359]={name="Lion-stamped Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[1359]=28 w[1359]={p[1639]}
-i[1436]={name="Frontier Britches",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_05",stats={str=3,agi=3},faction=1,leveling=true}a[1436]=64 w[1436]={p[1649]}
-i[1835]={name="Dirty Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[1835]=1 a[1835]=19 w[1835]={p[1525],p[1526],p[1527],p[1528]}
-i[1836]={name="Dirty Leather Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[1836]=1 a[1836]=15 w[1836]={p[1525],p[1526],p[1527],p[1528]}
-i[1839]={name="Rough Leather Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_26",stats={},leveling=true}l[1839]=5 a[1839]=29 w[1839]={p[1550],p[1553],p[1552],p[1534]}
-i[1840]={name="Rough Leather Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[1840]=5 a[1840]=23 w[1840]={p[1550],p[1553],p[1552],p[1534]}
-i[1843]={name="Tanned Leather Belt",kind=8,ilvl=17,q=1,phase=1,icon="inv_belt_23",stats={},leveling=true}l[1843]=12 a[1843]=39 w[1843]={p[1553],p[1562],p[1534],p[1563]}
-i[1844]={name="Tanned Leather Bracers",kind=6,ilvl=17,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[1844]=12 a[1844]=30 w[1844]={p[1553],p[1562],p[1534],p[1563]}
-i[1849]={name="Cured Leather Belt",kind=8,ilvl=22,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[1849]=17 a[1849]=43 w[1849]={p[1534],p[1535],p[1536],p[1537]}
-i[1850]={name="Cured Leather Bracers",kind=6,ilvl=22,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[1850]=17 a[1850]=34 w[1850]={p[1534],p[1535],p[1536],p[1537]}
-i[1944]={name="Metalworking Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,sta=1},leveling=true}l[1944]=13 a[1944]=46 w[1944]={p[1689]}
-i[1945]={name="Woodworking Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_21",stats={int=3,spi=2},leveling=true}l[1945]=13 a[1945]=46 w[1945]={p[1690]}
-i[1965]={name="White Wolf Gloves",kind=7,ilvl=12,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2},leveling=true}l[1965]=7 a[1965]=39 w[1965]={p[1694]}
-i[2017]={name="Glowing Leather Bracers",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_03",stats={agi=2,sta=5},leveling=true}l[2017]=23 a[2017]=40 w[2017]={p[1707]}
-i[2033]={name="Ambassador's Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_08",stats={agi=3,sta=5,spi=4},faction=1,leveling=true}a[2033]=62 w[2033]={p[1712]}
-i[2036]={name="Dusty Mining Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3,agi=2},faction=1,leveling=true}a[2036]=46 w[2036]={p[1714]}
-i[2069]={name="Black Bear Hide Vest",kind=5,ilvl=14,q=2,phase=1,icon="inv_chest_wolf",stats={sta=3},leveling=true}l[2069]=9 a[2069]=68 w[2069]={p[1728]}
-i[2087]={name="Hard Crawler Carapace",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_wolf",stats={str=2,sta=1},leveling=true}l[2087]=8 a[2087]=65 w[2087]={p[1731]}
-i[2108]={name="Frostmane Leather Vest",kind=5,ilvl=4,q=1,phase=1,icon="inv_chest_wolf",stats={},leveling=true}l[2108]=1 a[2108]=29 w[2108]={p[1733]}
-i[2112]={name="Lumberjack Jerkin",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[2112]=4 a[2112]=49 w[2112]={p[1736]}
-i[2122]={name="Cracked Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_26",stats={},leveling=true}l[2122]=1 a[2122]=19 w[2122]={p[1738],p[1739],p[1552],p[1741]}
-i[2123]={name="Cracked Leather Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}l[2123]=1 a[2123]=23 w[2123]={p[1738],p[1739],p[1552],p[1741]}
-i[2124]={name="Cracked Leather Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[2124]=1 a[2124]=15 w[2124]={p[1738],p[1739],p[1552],p[1741]}
-i[2125]={name="Cracked Leather Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2125]=1 a[2125]=21 w[2125]={p[1738],p[1739],p[1552],p[1741]}
-i[2126]={name="Cracked Leather Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_10",stats={},leveling=true}l[2126]=1 a[2126]=29 w[2126]={p[1738],p[1739],p[1552],p[1741]}
-i[2127]={name="Cracked Leather Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_06",stats={},leveling=true}l[2127]=1 a[2127]=33 w[2127]={p[1738],p[1739],p[1552],p[1741]}
-i[2141]={name="Cuirboulli Vest",kind=5,ilvl=27,q=1,phase=1,icon="inv_chest_leather_09",stats={},leveling=true}l[2141]=22 a[2141]=84 w[2141]={p[1745],p[1535],p[1746],p[1747]}
-i[2142]={name="Cuirboulli Belt",kind=8,ilvl=27,q=1,phase=1,icon="inv_belt_24",stats={},leveling=true}l[2142]=22 a[2142]=47 w[2142]={p[1745],p[1535],p[1746],p[1747]}
-i[2143]={name="Cuirboulli Boots",kind=10,ilvl=27,q=1,phase=1,icon="inv_boots_07",stats={},leveling=true}l[2143]=22 a[2143]=58 w[2143]={p[1745],p[1535],p[1746],p[1747]}
-i[2144]={name="Cuirboulli Bracers",kind=6,ilvl=27,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[2144]=22 a[2144]=37 w[2144]={p[1745],p[1535],p[1746],p[1747]}
-i[2145]={name="Cuirboulli Gloves",kind=7,ilvl=27,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[2145]=22 a[2145]=53 w[2145]={p[1745],p[1535],p[1746],p[1747]}
-i[2146]={name="Cuirboulli Pants",kind=9,ilvl=27,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}l[2146]=22 a[2146]=74 w[2146]={p[1745],p[1535],p[1746],p[1747]}
-i[2167]={name="Foreman's Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_21",stats={str=5},leveling=true}l[2167]=15 a[2167]=48 w[2167]={p[1752]}
-i[2173]={name="Old Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_04",stats={},faction=2,leveling=true}a[2173]=19 w[2173]={p[1754]}
-i[2186]={name="Outfitter Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=1,leveling=true}a[2186]=19 w[2186]={p[1756]}
-i[2233]={name="Shadow Weaver Leggings",kind=9,ilvl=27,q=2,phase=1,icon="inv_pants_12",stats={agi=6,spi=6},leveling=true}l[2233]=22 a[2233]=78 w[2233]={p[1763]}
-i[2237]={name="Patched Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_02",stats={},faction=1,leveling=true}a[2237]=46 w[2237]={p[1593]}
+i[60]={name="Layered Tunic",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_09",stats={},faction=1,leveling=true}a[60]=33 w[60]={p[1523]}
+i[61]={name="Dwarven Leather Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_wolf",stats={},faction=1,leveling=true}a[61]=29 w[61]={p[1524]}
+i[85]={name="Dirty Leather Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_07",stats={},leveling=true}l[85]=1 a[85]=33 w[85]={p[1526],p[1527],p[1528],p[1529]}
+i[209]={name="Dirty Leather Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_wolf",stats={},leveling=true}l[209]=1 a[209]=29 w[209]={p[1526],p[1527],p[1528],p[1529]}
+i[210]={name="Dirty Leather Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}l[210]=1 a[210]=23 w[210]={p[1526],p[1527],p[1528],p[1529]}
+i[236]={name="Cured Leather Armor",kind=5,ilvl=22,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[236]=17 a[236]=77 w[236]={p[1535],p[1536],p[1537],p[1538]}
+i[237]={name="Cured Leather Pants",kind=9,ilvl=22,q=1,phase=1,icon="inv_pants_06",stats={},leveling=true}l[237]=17 a[237]=67 w[237]={p[1535],p[1536],p[1537],p[1538]}
+i[238]={name="Cured Leather Boots",kind=10,ilvl=22,q=1,phase=1,icon="inv_boots_03",stats={},leveling=true}l[238]=17 a[238]=53 w[238]={p[1535],p[1536],p[1537],p[1538]}
+i[239]={name="Cured Leather Gloves",kind=7,ilvl=22,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[239]=17 a[239]=48 w[239]={p[1535],p[1536],p[1537],p[1538]}
+i[714]={name="Dirty Leather Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[714]=1 a[714]=21 w[714]={p[1526],p[1527],p[1528],p[1529]}
+i[763]={name="Ice-covered Bracers",kind=6,ilvl=12,q=2,phase=1,icon="inv_bracer_08",stats={agi=1},leveling=true}l[763]=7 a[763]=27 w[763]={p[1547]}
+i[796]={name="Rough Leather Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[796]=5 a[796]=36 w[796]={p[1551],p[1554],p[1553],p[1535]}
+i[797]={name="Rough Leather Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[797]=5 a[797]=33 w[797]={p[1551],p[1554],p[1553],p[1535]}
+i[798]={name="Rough Leather Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}l[798]=5 a[798]=46 w[798]={p[1551],p[1554],p[1553],p[1535]}
+i[799]={name="Rough Leather Vest",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_wolf",stats={},leveling=true}l[799]=5 a[799]=52 w[799]={p[1551],p[1554],p[1553],p[1535]}
+i[821]={name="Riverpaw Leather Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_07",stats={agi=1,sta=2},leveling=true}l[821]=8 a[821]=65 w[821]={p[1557]}
+i[843]={name="Tanned Leather Boots",kind=10,ilvl=17,q=1,phase=1,icon="inv_boots_wolf",stats={},leveling=true}l[843]=12 a[843]=48 w[843]={p[1554],p[1563],p[1535],p[1564]}
+i[844]={name="Tanned Leather Gloves",kind=7,ilvl=17,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[844]=12 a[844]=43 w[844]={p[1554],p[1563],p[1535],p[1564]}
+i[845]={name="Tanned Leather Pants",kind=9,ilvl=17,q=1,phase=1,icon="inv_pants_wolf",stats={},leveling=true}l[845]=12 a[845]=60 w[845]={p[1554],p[1563],p[1535],p[1564]}
+i[846]={name="Tanned Leather Jerkin",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_wolf",stats={},leveling=true}l[846]=12 a[846]=69 w[846]={p[1554],p[1563],p[1535],p[1564]}
+i[897]={name="Madwolf Bracers",kind=6,ilvl=29,q=2,phase=1,icon="inv_bracer_05",stats={agi=5,sta=2},leveling=true}l[897]=24 a[897]=40 w[897]={p[1579]}
+i[1173]={name="Weather-worn Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_03",stats={},faction=1,leveling=true}a[1173]=36 w[1173]={p[1596]}
+i[1211]={name="Gnoll War Harness",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_leather_04",stats={str=2,sta=2},leveling=true}l[1211]=10 a[1211]=70 w[1211]={p[1613]}
+i[1213]={name="Gnoll Kindred Bracers",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[1213]=9 a[1213]=28 w[1213]={p[1614]}
+i[1215]={name="Support Girdle",kind=8,ilvl=24,q=2,phase=1,icon="inv_belt_09",stats={str=5,sta=4},leveling=true}l[1215]=19 a[1215]=47 w[1215]={p[1617]}
+i[1280]={name="Cloaked Hood",kind=1,ilvl=38,q=2,phase=1,icon="inv_helmet_30",stats={agi=10,sta=10},leveling=true}l[1280]=33 a[1280]=86 w[1280]={p[1625]}
+i[1302]={name="Black Whelp Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_17",stats={str=2,agi=3},faction=1,leveling=true}a[1302]=46 w[1302]={p[1632]}
+i[1306]={name="Wolfmane Wristguards",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_04",stats={agi=2,sta=2},faction=2,leveling=true}a[1306]=34 w[1306]={p[1634]}
+i[1310]={name="Smith's Trousers",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_02",stats={str=4,agi=4},faction=1,leveling=true}a[1310]=68 w[1310]={p[1633]}
+i[1314]={name="Ghoul Fingers",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_13",stats={str=3,agi=3},leveling=true}l[1314]=16 a[1314]=49 w[1314]={p[1635]}
+i[1359]={name="Lion-stamped Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[1359]=28 w[1359]={p[1640]}
+i[1436]={name="Frontier Britches",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_05",stats={str=3,agi=3},faction=1,leveling=true}a[1436]=64 w[1436]={p[1650]}
+i[1835]={name="Dirty Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[1835]=1 a[1835]=19 w[1835]={p[1526],p[1527],p[1528],p[1529]}
+i[1836]={name="Dirty Leather Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[1836]=1 a[1836]=15 w[1836]={p[1526],p[1527],p[1528],p[1529]}
+i[1839]={name="Rough Leather Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_26",stats={},leveling=true}l[1839]=5 a[1839]=29 w[1839]={p[1551],p[1554],p[1553],p[1535]}
+i[1840]={name="Rough Leather Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[1840]=5 a[1840]=23 w[1840]={p[1551],p[1554],p[1553],p[1535]}
+i[1843]={name="Tanned Leather Belt",kind=8,ilvl=17,q=1,phase=1,icon="inv_belt_23",stats={},leveling=true}l[1843]=12 a[1843]=39 w[1843]={p[1554],p[1563],p[1535],p[1564]}
+i[1844]={name="Tanned Leather Bracers",kind=6,ilvl=17,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[1844]=12 a[1844]=30 w[1844]={p[1554],p[1563],p[1535],p[1564]}
+i[1849]={name="Cured Leather Belt",kind=8,ilvl=22,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[1849]=17 a[1849]=43 w[1849]={p[1535],p[1536],p[1537],p[1538]}
+i[1850]={name="Cured Leather Bracers",kind=6,ilvl=22,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[1850]=17 a[1850]=34 w[1850]={p[1535],p[1536],p[1537],p[1538]}
+i[1944]={name="Metalworking Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,sta=1},leveling=true}l[1944]=13 a[1944]=46 w[1944]={p[1690]}
+i[1945]={name="Woodworking Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_21",stats={int=3,spi=2},leveling=true}l[1945]=13 a[1945]=46 w[1945]={p[1691]}
+i[1965]={name="White Wolf Gloves",kind=7,ilvl=12,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2},leveling=true}l[1965]=7 a[1965]=39 w[1965]={p[1695]}
+i[2017]={name="Glowing Leather Bracers",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_03",stats={agi=2,sta=5},leveling=true}l[2017]=23 a[2017]=40 w[2017]={p[1708]}
+i[2033]={name="Ambassador's Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_08",stats={agi=3,sta=5,spi=4},faction=1,leveling=true}a[2033]=62 w[2033]={p[1713]}
+i[2036]={name="Dusty Mining Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3,agi=2},faction=1,leveling=true}a[2036]=46 w[2036]={p[1715]}
+i[2069]={name="Black Bear Hide Vest",kind=5,ilvl=14,q=2,phase=1,icon="inv_chest_wolf",stats={sta=3},leveling=true}l[2069]=9 a[2069]=68 w[2069]={p[1729]}
+i[2087]={name="Hard Crawler Carapace",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_wolf",stats={str=2,sta=1},leveling=true}l[2087]=8 a[2087]=65 w[2087]={p[1732]}
+i[2108]={name="Frostmane Leather Vest",kind=5,ilvl=4,q=1,phase=1,icon="inv_chest_wolf",stats={},leveling=true}l[2108]=1 a[2108]=29 w[2108]={p[1734]}
+i[2112]={name="Lumberjack Jerkin",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[2112]=4 a[2112]=49 w[2112]={p[1737]}
+i[2122]={name="Cracked Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_26",stats={},leveling=true}l[2122]=1 a[2122]=19 w[2122]={p[1739],p[1740],p[1553],p[1742]}
+i[2123]={name="Cracked Leather Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_06",stats={},leveling=true}l[2123]=1 a[2123]=23 w[2123]={p[1739],p[1740],p[1553],p[1742]}
+i[2124]={name="Cracked Leather Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[2124]=1 a[2124]=15 w[2124]={p[1739],p[1740],p[1553],p[1742]}
+i[2125]={name="Cracked Leather Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2125]=1 a[2125]=21 w[2125]={p[1739],p[1740],p[1553],p[1742]}
+i[2126]={name="Cracked Leather Pants",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_10",stats={},leveling=true}l[2126]=1 a[2126]=29 w[2126]={p[1739],p[1740],p[1553],p[1742]}
+i[2127]={name="Cracked Leather Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_shirt_06",stats={},leveling=true}l[2127]=1 a[2127]=33 w[2127]={p[1739],p[1740],p[1553],p[1742]}
+i[2141]={name="Cuirboulli Vest",kind=5,ilvl=27,q=1,phase=1,icon="inv_chest_leather_09",stats={},leveling=true}l[2141]=22 a[2141]=84 w[2141]={p[1746],p[1536],p[1747],p[1748]}
+i[2142]={name="Cuirboulli Belt",kind=8,ilvl=27,q=1,phase=1,icon="inv_belt_24",stats={},leveling=true}l[2142]=22 a[2142]=47 w[2142]={p[1746],p[1536],p[1747],p[1748]}
+i[2143]={name="Cuirboulli Boots",kind=10,ilvl=27,q=1,phase=1,icon="inv_boots_07",stats={},leveling=true}l[2143]=22 a[2143]=58 w[2143]={p[1746],p[1536],p[1747],p[1748]}
+i[2144]={name="Cuirboulli Bracers",kind=6,ilvl=27,q=1,phase=1,icon="inv_bracer_04",stats={},leveling=true}l[2144]=22 a[2144]=37 w[2144]={p[1746],p[1536],p[1747],p[1748]}
+i[2145]={name="Cuirboulli Gloves",kind=7,ilvl=27,q=1,phase=1,icon="inv_gauntlets_21",stats={},leveling=true}l[2145]=22 a[2145]=53 w[2145]={p[1746],p[1536],p[1747],p[1748]}
+i[2146]={name="Cuirboulli Pants",kind=9,ilvl=27,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}l[2146]=22 a[2146]=74 w[2146]={p[1746],p[1536],p[1747],p[1748]}
+i[2167]={name="Foreman's Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_21",stats={str=5},leveling=true}l[2167]=15 a[2167]=48 w[2167]={p[1753]}
+i[2173]={name="Old Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_04",stats={},faction=2,leveling=true}a[2173]=19 w[2173]={p[1755]}
+i[2186]={name="Outfitter Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=1,leveling=true}a[2186]=19 w[2186]={p[1757]}
+i[2233]={name="Shadow Weaver Leggings",kind=9,ilvl=27,q=2,phase=1,icon="inv_pants_12",stats={agi=6,spi=6},leveling=true}l[2233]=22 a[2233]=78 w[2233]={p[1764]}
+i[2237]={name="Patched Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_02",stats={},faction=1,leveling=true}a[2237]=46 w[2237]={p[1594]}
 i[2300]={name="Embossed Leather Vest",kind=5,ilvl=12,q=2,phase=1,icon="inv_chest_leather_09",stats={sta=2},leveling=true}l[2300]=7 a[2300]=62 w[2300]={p[106]}
 i[2302]={name="Handstitched Leather Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boots_04",stats={},leveling=true}l[2302]=3 a[2302]=31 w[2302]={p[106]}
 i[2303]={name="Handstitched Leather Pants",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_wolf",stats={agi=1},leveling=true}l[2303]=5 a[2303]=48 w[2303]={p[106]}
@@ -11981,73 +11983,73 @@ i[2312]={name="Fine Leather Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntle
 i[2314]={name="Toughened Leather Armor",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_leather_10",stats={sta=2,spi=7},leveling=true}l[2314]=19 a[2314]=84 w[2314]={p[106]}
 i[2315]={name="Gray Leather Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_05",stats={agi=5},leveling=true}l[2315]=15 a[2315]=53 w[2315]={p[106]}
 i[2317]={name="Dark Leather Tunic",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_leather_03",stats={agi=6},leveling=true}l[2317]=15 a[2317]=78 w[2317]={p[106]}
-i[2327]={name="Sturdy Leather Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[2327]=5 a[2327]=23 w[2327]={p[1787]}
-i[2370]={name="Battered Leather Harness",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_leather_04",stats={},leveling=true}l[2370]=5 a[2370]=52 w[2370]={p[1790],p[1791],p[1536],p[1788]}
-i[2371]={name="Battered Leather Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2371]=5 a[2371]=29 w[2371]={p[1790],p[1791],p[1536],p[1788]}
-i[2372]={name="Battered Leather Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_wolf",stats={},leveling=true}l[2372]=5 a[2372]=46 w[2372]={p[1790],p[1791],p[1536],p[1788]}
-i[2373]={name="Battered Leather Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_wolf",stats={},leveling=true}l[2373]=5 a[2373]=36 w[2373]={p[1790],p[1791],p[1536],p[1788]}
-i[2374]={name="Battered Leather Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[2374]=5 a[2374]=23 w[2374]={p[1790],p[1791],p[1536],p[1788]}
-i[2375]={name="Battered Leather Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2375]=5 a[2375]=33 w[2375]={p[1790],p[1791],p[1536],p[1788]}
-i[2463]={name="Studded Doublet",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[2463]=32 a[2463]=100 w[2463]={p[1802],p[1745],p[1807],p[1803]}
-i[2464]={name="Studded Belt",kind=8,ilvl=37,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2464]=32 a[2464]=56 w[2464]={p[1802],p[1745],p[1807],p[1803]}
-i[2465]={name="Studded Pants",kind=9,ilvl=37,q=1,phase=1,icon="inv_pants_06",stats={},leveling=true}l[2465]=32 a[2465]=87 w[2465]={p[1802],p[1745],p[1807],p[1803]}
-i[2467]={name="Studded Boots",kind=10,ilvl=37,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[2467]=32 a[2467]=68 w[2467]={p[1802],p[1745],p[1807],p[1799]}
-i[2468]={name="Studded Bracers",kind=6,ilvl=37,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[2468]=32 a[2468]=44 w[2468]={p[1802],p[1745],p[1807],p[1803]}
-i[2469]={name="Studded Gloves",kind=7,ilvl=37,q=1,phase=1,icon="inv_gauntlets_25",stats={},leveling=true}l[2469]=32 a[2469]=62 w[2469]={p[1802],p[1745],p[1807],p[1803]}
-i[2470]={name="Reinforced Leather Vest",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_cloth_05",stats={},leveling=true}l[2470]=45 a[2470]=126 w[2470]={p[391],p[1745],p[1807],p[1746]}
-i[2471]={name="Reinforced Leather Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_16",stats={},leveling=true}l[2471]=45 a[2471]=71 w[2471]={p[391],p[1745],p[1807],p[1746]}
-i[2472]={name="Reinforced Leather Pants",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}l[2472]=45 a[2472]=110 w[2472]={p[391],p[1745],p[1807],p[1746]}
-i[2473]={name="Reinforced Leather Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[2473]=45 a[2473]=86 w[2473]={p[391],p[1745],p[1807],p[1799]}
-i[2474]={name="Reinforced Leather Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2474]=45 a[2474]=55 w[2474]={p[391],p[1745],p[1807],p[1746]}
-i[2475]={name="Reinforced Leather Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[2475]=45 a[2475]=79 w[2475]={p[391],p[1745],p[1807],p[1746]}
-i[2817]={name="Soft Leather Tunic",kind=5,ilvl=12,q=2,phase=1,icon="inv_shirt_10",stats={sta=2},faction=1,leveling=true}a[2817]=62 w[2817]={p[1847]}
-i[2818]={name="Stretched Leather Trousers",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_02",stats={str=2,agi=2},faction=2,leveling=true}a[2818]=61 w[2818]={p[1848]}
-i[2899]={name="Wendigo Collar",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_01",stats={str=3},leveling=true}l[2899]=10 a[2899]=39 w[2899]={p[1853]}
-i[2949]={name="Mariner Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_07",stats={agi=1,sta=6},faction=1,leveling=true}a[2949]=59 w[2949]={p[1867]}
-i[2961]={name="Burnt Leather Vest",kind=5,ilvl=11,q=2,phase=1,icon="inv_shirt_09",stats={spi=2},leveling=true}l[2961]=6 a[2961]=58 w[2961]={p[1868],p[1869],p[1652],p[1870]}
+i[2327]={name="Sturdy Leather Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[2327]=5 a[2327]=23 w[2327]={p[1788]}
+i[2370]={name="Battered Leather Harness",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_leather_04",stats={},leveling=true}l[2370]=5 a[2370]=52 w[2370]={p[1791],p[1792],p[1537],p[1789]}
+i[2371]={name="Battered Leather Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2371]=5 a[2371]=29 w[2371]={p[1791],p[1792],p[1537],p[1789]}
+i[2372]={name="Battered Leather Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_wolf",stats={},leveling=true}l[2372]=5 a[2372]=46 w[2372]={p[1791],p[1792],p[1537],p[1789]}
+i[2373]={name="Battered Leather Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_wolf",stats={},leveling=true}l[2373]=5 a[2373]=36 w[2373]={p[1791],p[1792],p[1537],p[1789]}
+i[2374]={name="Battered Leather Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[2374]=5 a[2374]=23 w[2374]={p[1791],p[1792],p[1537],p[1789]}
+i[2375]={name="Battered Leather Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2375]=5 a[2375]=33 w[2375]={p[1791],p[1792],p[1537],p[1789]}
+i[2463]={name="Studded Doublet",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[2463]=32 a[2463]=100 w[2463]={p[1803],p[1746],p[1808],p[1804]}
+i[2464]={name="Studded Belt",kind=8,ilvl=37,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2464]=32 a[2464]=56 w[2464]={p[1803],p[1746],p[1808],p[1804]}
+i[2465]={name="Studded Pants",kind=9,ilvl=37,q=1,phase=1,icon="inv_pants_06",stats={},leveling=true}l[2465]=32 a[2465]=87 w[2465]={p[1803],p[1746],p[1808],p[1804]}
+i[2467]={name="Studded Boots",kind=10,ilvl=37,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[2467]=32 a[2467]=68 w[2467]={p[1803],p[1746],p[1808],p[1800]}
+i[2468]={name="Studded Bracers",kind=6,ilvl=37,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[2468]=32 a[2468]=44 w[2468]={p[1803],p[1746],p[1808],p[1804]}
+i[2469]={name="Studded Gloves",kind=7,ilvl=37,q=1,phase=1,icon="inv_gauntlets_25",stats={},leveling=true}l[2469]=32 a[2469]=62 w[2469]={p[1803],p[1746],p[1808],p[1804]}
+i[2470]={name="Reinforced Leather Vest",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_cloth_05",stats={},leveling=true}l[2470]=45 a[2470]=126 w[2470]={p[391],p[1746],p[1808],p[1747]}
+i[2471]={name="Reinforced Leather Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_16",stats={},leveling=true}l[2471]=45 a[2471]=71 w[2471]={p[391],p[1746],p[1808],p[1747]}
+i[2472]={name="Reinforced Leather Pants",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}l[2472]=45 a[2472]=110 w[2472]={p[391],p[1746],p[1808],p[1747]}
+i[2473]={name="Reinforced Leather Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[2473]=45 a[2473]=86 w[2473]={p[391],p[1746],p[1808],p[1800]}
+i[2474]={name="Reinforced Leather Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2474]=45 a[2474]=55 w[2474]={p[391],p[1746],p[1808],p[1747]}
+i[2475]={name="Reinforced Leather Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[2475]=45 a[2475]=79 w[2475]={p[391],p[1746],p[1808],p[1747]}
+i[2817]={name="Soft Leather Tunic",kind=5,ilvl=12,q=2,phase=1,icon="inv_shirt_10",stats={sta=2},faction=1,leveling=true}a[2817]=62 w[2817]={p[1848]}
+i[2818]={name="Stretched Leather Trousers",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_02",stats={str=2,agi=2},faction=2,leveling=true}a[2818]=61 w[2818]={p[1849]}
+i[2899]={name="Wendigo Collar",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_01",stats={str=3},leveling=true}l[2899]=10 a[2899]=39 w[2899]={p[1854]}
+i[2949]={name="Mariner Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_07",stats={agi=1,sta=6},faction=1,leveling=true}a[2949]=59 w[2949]={p[1868]}
+i[2961]={name="Burnt Leather Vest",kind=5,ilvl=11,q=2,phase=1,icon="inv_shirt_09",stats={spi=2},leveling=true}l[2961]=6 a[2961]=58 w[2961]={p[1869],p[1870],p[1653],p[1871]}
 i[2962]={name="Burnt Leather Breeches",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_06",stats={agi=1},leveling=true}l[2962]=5 a[2962]=48
-i[2963]={name="Burnt Leather Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2963]=4 a[2963]=34 w[2963]={p[1868],p[1871],p[1650],p[1652]}
-i[2964]={name="Burnt Leather Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2964]=5 a[2964]=33 w[2964]={p[1868],p[1869],p[1652],p[1870]}
+i[2963]={name="Burnt Leather Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2963]=4 a[2963]=34 w[2963]={p[1869],p[1872],p[1651],p[1653]}
+i[2964]={name="Burnt Leather Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[2964]=5 a[2964]=33 w[2964]={p[1869],p[1870],p[1653],p[1871]}
 i[2973]={name="Hunting Tunic",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_wolf",stats={agi=2,sta=4},leveling=true}l[2973]=12 a[2973]=73
 i[2974]={name="Hunting Pants",kind=9,ilvl=16,q=2,phase=1,icon="inv_pants_wolf",stats={agi=3,spi=2},leveling=true}l[2974]=11 a[2974]=62
-i[2975]={name="Hunting Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_wolf",stats={},leveling=true}l[2975]=9 a[2975]=45 w[2975]={p[1872]}
-i[2976]={name="Hunting Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2,sta=1},leveling=true}l[2976]=10 a[2976]=43 w[2976]={p[1875]}
+i[2975]={name="Hunting Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_wolf",stats={},leveling=true}l[2975]=9 a[2975]=45 w[2975]={p[1873]}
+i[2976]={name="Hunting Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2,sta=1},leveling=true}l[2976]=10 a[2976]=43 w[2976]={p[1876]}
 i[2985]={name="Inscribed Leather Breastplate",kind=5,ilvl=21,q=2,phase=1,icon="inv_chest_leather_09",stats={sta=5,spi=3},leveling=true}l[2985]=16 a[2985]=79 w[2985]={p[138]}
 i[2986]={name="Inscribed Leather Pants",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_02",stats={sta=4,int=4},leveling=true}l[2986]=15 a[2986]=68
 i[2987]={name="Inscribed Leather Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_05",stats={agi=2,sta=3},leveling=true}l[2987]=13 a[2987]=51
-i[2988]={name="Inscribed Leather Gloves",kind=7,ilvl=19,q=2,phase=1,icon="inv_gauntlets_18",stats={agi=2,spi=3},leveling=true}l[2988]=14 a[2988]=47 w[2988]={p[1879],p[1732],p[1880]}
-i[3000]={name="Brood Mother Carapace",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_leather_09",stats={sta=1},leveling=true}l[3000]=5 a[3000]=55 w[3000]={p[1882]}
+i[2988]={name="Inscribed Leather Gloves",kind=7,ilvl=19,q=2,phase=1,icon="inv_gauntlets_18",stats={agi=2,spi=3},leveling=true}l[2988]=14 a[2988]=47 w[2988]={p[1880],p[1733],p[1881]}
+i[3000]={name="Brood Mother Carapace",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_leather_09",stats={sta=1},leveling=true}l[3000]=5 a[3000]=55 w[3000]={p[1883]}
 i[3011]={name="Feathered Headdress",kind=1,ilvl=38,q=2,phase=1,icon="inv_helmet_24",stats={int=11,spi=10},leveling=true}l[3011]=33 a[3011]=86 w[3011]={p[152]}
-i[3022]={name="Bluegill Breeches",kind=9,ilvl=23,q=2,phase=1,icon="inv_pants_02",stats={agi=8},leveling=true}l[3022]=18 a[3022]=72 w[3022]={p[1886]}
+i[3022]={name="Bluegill Breeches",kind=9,ilvl=23,q=2,phase=1,icon="inv_pants_02",stats={agi=8},leveling=true}l[3022]=18 a[3022]=72 w[3022]={p[1887]}
 i[3055]={name="Forest Leather Chestpiece",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_leather_08",stats={sta=4,spi=7},leveling=true}l[3055]=21 a[3055]=87
 i[3056]={name="Forest Leather Pants",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_07",stats={agi=6,spi=6},leveling=true}l[3056]=21 a[3056]=76
 i[3057]={name="Forest Leather Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_08",stats={str=4,sta=4},leveling=true}l[3057]=19 a[3057]=58
 i[3058]={name="Forest Leather Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_21",stats={agi=4,sta=4},leveling=true}l[3058]=20 a[3058]=53
-i[3152]={name="Driving Gloves",kind=7,ilvl=9,q=1,phase=1,icon="inv_gauntlets_18",stats={},faction=1,leveling=true}a[3152]=30 w[3152]={p[1905]}
-i[3158]={name="Burnt Hide Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_08",stats={},faction=1,leveling=true}a[3158]=26 w[3158]={p[1573]}
-i[3200]={name="Burnt Leather Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_10",stats={},leveling=true}l[3200]=3 a[3200]=20 w[3200]={p[1909],p[1868],p[1871],p[1651]}
+i[3152]={name="Driving Gloves",kind=7,ilvl=9,q=1,phase=1,icon="inv_gauntlets_18",stats={},faction=1,leveling=true}a[3152]=30 w[3152]={p[1906]}
+i[3158]={name="Burnt Hide Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_08",stats={},faction=1,leveling=true}a[3158]=26 w[3158]={p[1574]}
+i[3200]={name="Burnt Leather Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_10",stats={},leveling=true}l[3200]=3 a[3200]=20 w[3200]={p[1910],p[1869],p[1872],p[1652]}
 i[3202]={name="Forest Leather Bracers",kind=6,ilvl=24,q=2,phase=1,icon="inv_bracer_06",stats={agi=5},leveling=true}l[3202]=19 a[3202]=37
-i[3204]={name="Deepwood Bracers",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_06",stats={sta=5,spi=1},leveling=true}l[3204]=21 a[3204]=38 w[3204]={p[1910]}
-i[3205]={name="Inscribed Leather Bracers",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_07",stats={int=3},leveling=true}l[3205]=12 a[3205]=32 w[3205]={p[1911]}
+i[3204]={name="Deepwood Bracers",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_06",stats={sta=5,spi=1},leveling=true}l[3204]=21 a[3204]=38 w[3204]={p[1911]}
+i[3205]={name="Inscribed Leather Bracers",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_07",stats={int=3},leveling=true}l[3205]=12 a[3205]=32 w[3205]={p[1912]}
 i[3207]={name="Hunting Bracers",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[3207]=9 a[3207]=28
-i[3272]={name="Zombie Skin Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_wolf",stats={},faction=2,leveling=true}a[3272]=29 w[3272]={p[1922]}
+i[3272]={name="Zombie Skin Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_wolf",stats={},faction=2,leveling=true}a[3272]=29 w[3272]={p[1923]}
 i[3284]={name="Tribal Boots",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[3284]=7 a[3284]=40
-i[3285]={name="Tribal Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[3285]=5 a[3285]=23 w[3285]={p[1927]}
+i[3285]={name="Tribal Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[3285]=5 a[3285]=23 w[3285]={p[1928]}
 i[3286]={name="Tribal Gloves",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_19",stats={},leveling=true}l[3286]=7 a[3286]=37
 i[3287]={name="Tribal Pants",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_06",stats={str=1,agi=1},leveling=true}l[3287]=7 a[3287]=54
 i[3288]={name="Tribal Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_cloth_16",stats={agi=2,sta=1},leveling=true}l[3288]=8 a[3288]=65
-i[3311]={name="Ceremonial Leather Ankleguards",kind=10,ilvl=15,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[3311]=10 a[3311]=45 w[3311]={p[1938],p[1939],p[1940]}
+i[3311]={name="Ceremonial Leather Ankleguards",kind=10,ilvl=15,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[3311]=10 a[3311]=45 w[3311]={p[1939],p[1940],p[1941]}
 i[3312]={name="Ceremonial Leather Bracers",kind=6,ilvl=13,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[3312]=8 a[3312]=27
-i[3313]={name="Ceremonial Leather Harness",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_leather_04",stats={agi=4,spi=3},leveling=true}l[3313]=13 a[3313]=74 w[3313]={p[1941],p[1942]}
+i[3313]={name="Ceremonial Leather Harness",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_leather_04",stats={agi=4,spi=3},leveling=true}l[3313]=13 a[3313]=74 w[3313]={p[1942],p[1943]}
 i[3314]={name="Ceremonial Leather Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_18",stats={str=2,agi=2},leveling=true}l[3314]=10 a[3314]=43
 i[3315]={name="Ceremonial Leather Loincloth",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_wolf",stats={str=3,spi=3},leveling=true}l[3315]=12 a[3315]=64
-i[3321]={name="Gray Fur Booties",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[3321]=4 a[3321]=34 w[3321]={p[1944]}
-i[3392]={name="Ringed Helm",kind=1,ilvl=31,q=2,phase=1,icon="inv_helmet_09",stats={sta=9,spi=8},leveling=true}l[3392]=26 a[3392]=77 w[3392]={p[1962]}
-i[3429]={name="Guardsman Belt",kind=8,ilvl=24,q=2,phase=1,icon="inv_belt_04",stats={agi=4,sta=4},leveling=true}l[3429]=19 a[3429]=47 w[3429]={p[1966],p[1967]}
-i[3431]={name="Bone-studded Leather",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_leather_02",stats={str=6,agi=1,sta=5},faction=1,leveling=true}a[3431]=86 w[3431]={p[1622]}
-i[3435]={name="Zombie Skin Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_08",stats={},faction=2,leveling=true}a[3435]=20 w[3435]={p[1968]}
-i[3439]={name="Zombie Skin Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boots_05",stats={},faction=2,leveling=true}a[3439]=31 w[3439]={p[1969]}
-i[3444]={name="Tiller's Vest",kind=5,ilvl=11,q=1,phase=1,icon="inv_shirt_05",stats={},faction=2,leveling=true}a[3444]=55 w[3444]={p[1974]}
+i[3321]={name="Gray Fur Booties",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[3321]=4 a[3321]=34 w[3321]={p[1945]}
+i[3392]={name="Ringed Helm",kind=1,ilvl=31,q=2,phase=1,icon="inv_helmet_09",stats={sta=9,spi=8},leveling=true}l[3392]=26 a[3392]=77 w[3392]={p[1963]}
+i[3429]={name="Guardsman Belt",kind=8,ilvl=24,q=2,phase=1,icon="inv_belt_04",stats={agi=4,sta=4},leveling=true}l[3429]=19 a[3429]=47 w[3429]={p[1967],p[1968]}
+i[3431]={name="Bone-studded Leather",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_leather_02",stats={str=6,agi=1,sta=5},faction=1,leveling=true}a[3431]=86 w[3431]={p[1623]}
+i[3435]={name="Zombie Skin Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_08",stats={},faction=2,leveling=true}a[3435]=20 w[3435]={p[1969]}
+i[3439]={name="Zombie Skin Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boots_05",stats={},faction=2,leveling=true}a[3439]=31 w[3439]={p[1970]}
+i[3444]={name="Tiller's Vest",kind=5,ilvl=11,q=1,phase=1,icon="inv_shirt_05",stats={},faction=2,leveling=true}a[3444]=55 w[3444]={p[1975]}
 i[3528]={name="Red Leather C03 Breastplate",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_fur",stats={},leveling=true}l[3528]=1 a[3528]=17
 i[3532]={name="Unused Red Leather C03 Pants",kind=9,ilvl=1,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[3532]=1 a[3532]=14
 i[3533]={name="Red Leather C03 Boots",kind=10,ilvl=1,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[3533]=1 a[3533]=11
@@ -12061,17 +12063,17 @@ i[3545]={name="Black Leather D02 Bracers",kind=6,ilvl=1,q=1,phase=1,icon="inv_br
 i[3547]={name="White Leather D03 Breastplate",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_fur",stats={},leveling=true}l[3547]=1 a[3547]=17
 i[3548]={name="Unused White Leather D03 Pants",kind=9,ilvl=1,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[3548]=1 a[3548]=14
 i[3549]={name="Unused White Leather D03 Gloves",kind=7,ilvl=1,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[3549]=1 a[3549]=10
-i[3566]={name="Raptorbane Armor",kind=5,ilvl=29,q=2,phase=1,icon="inv_chest_leather_01",stats={sta=3,ap=16,rap=16},faction=1,leveling=true,effects=true}a[3566]=92 w[3566]={p[1985]}
-i[3578]={name="Harvester's Pants",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_05",stats={agi=2,spi=3},faction=1,leveling=true}a[3578]=61 w[3578]={p[1677]}
-i[3583]={name="Weathered Belt",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_06",stats={},faction=2,leveling=true}a[3583]=33 w[3583]={p[1978]}
-i[3585]={name="Camouflaged Tunic",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_leather_08",stats={agi=2,sta=6},faction=2,leveling=true}a[3585]=81 w[3585]={p[1977]}
-i[3741]={name="Stomping Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_08",stats={str=4,agi=4},faction=2,leveling=true}a[3741]=58 w[3741]={p[1761]}
-i[3747]={name="Meditative Sash",kind=8,ilvl=30,q=2,phase=1,icon="inv_belt_10",stats={sta=6,spi=5},faction=2,leveling=true}a[3747]=53 w[3747]={p[2003]}
-i[3750]={name="Ribbed Breastplate",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_leather_09",stats={str=5,sta=5,spi=5},faction=2,leveling=true}a[3750]=94 w[3750]={p[2004]}
-i[3753]={name="Shepherd's Girdle",kind=8,ilvl=34,q=2,phase=1,icon="inv_belt_17",stats={sta=7,heal=7,sp=7},faction=1,leveling=true}a[3753]=56 w[3753]={p[2005]}
-i[3754]={name="Shepherd's Gloves",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_21",stats={str=7,agi=6},faction=1,leveling=true}a[3754]=61 w[3754]={p[2005]}
-i[3890]={name="Studded Hat",kind=1,ilvl=37,q=1,phase=1,icon="inv_helmet_20",stats={},leveling=true}l[3890]=32 a[3890]=81 w[3890]={p[1802],p[2010],p[1745],p[1807]}
-i[3893]={name="Reinforced Leather Cap",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_15",stats={},leveling=true}l[3893]=45 a[3893]=102 w[3893]={p[391],p[2010],p[1745],p[1807]}
+i[3566]={name="Raptorbane Armor",kind=5,ilvl=29,q=2,phase=1,icon="inv_chest_leather_01",stats={sta=3,ap=16,rap=16},faction=1,leveling=true,effects=true}a[3566]=92 w[3566]={p[1986]}
+i[3578]={name="Harvester's Pants",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_05",stats={agi=2,spi=3},faction=1,leveling=true}a[3578]=61 w[3578]={p[1678]}
+i[3583]={name="Weathered Belt",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_06",stats={},faction=2,leveling=true}a[3583]=33 w[3583]={p[1979]}
+i[3585]={name="Camouflaged Tunic",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_leather_08",stats={agi=2,sta=6},faction=2,leveling=true}a[3585]=81 w[3585]={p[1978]}
+i[3741]={name="Stomping Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_08",stats={str=4,agi=4},faction=2,leveling=true}a[3741]=58 w[3741]={p[1762]}
+i[3747]={name="Meditative Sash",kind=8,ilvl=30,q=2,phase=1,icon="inv_belt_10",stats={sta=6,spi=5},faction=2,leveling=true}a[3747]=53 w[3747]={p[2004]}
+i[3750]={name="Ribbed Breastplate",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_leather_09",stats={str=5,sta=5,spi=5},faction=2,leveling=true}a[3750]=94 w[3750]={p[2005]}
+i[3753]={name="Shepherd's Girdle",kind=8,ilvl=34,q=2,phase=1,icon="inv_belt_17",stats={sta=7,heal=7,sp=7},faction=1,leveling=true}a[3753]=56 w[3753]={p[2006]}
+i[3754]={name="Shepherd's Gloves",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_21",stats={str=7,agi=6},faction=1,leveling=true}a[3754]=61 w[3754]={p[2006]}
+i[3890]={name="Studded Hat",kind=1,ilvl=37,q=1,phase=1,icon="inv_helmet_20",stats={},leveling=true}l[3890]=32 a[3890]=81 w[3890]={p[1803],p[2011],p[1746],p[1808]}
+i[3893]={name="Reinforced Leather Cap",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_15",stats={},leveling=true}l[3893]=45 a[3893]=102 w[3893]={p[391],p[2011],p[1746],p[1808]}
 i[4048]={name="Emblazoned Hat",kind=1,ilvl=31,q=2,phase=1,icon="inv_helmet_15",stats={sta=7,int=6,spi=6},leveling=true}l[4048]=26 a[4048]=77
 i[4049]={name="Emblazoned Bracers",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_13",stats={sta=5,int=2},leveling=true}l[4049]=23 a[4049]=40
 i[4050]={name="Emblazoned Leggings",kind=9,ilvl=31,q=2,phase=1,icon="inv_pants_06",stats={sta=8,spi=7},leveling=true}l[4050]=26 a[4050]=83
@@ -12081,7 +12083,7 @@ i[4054]={name="Insignia Leggings",kind=9,ilvl=35,q=2,phase=1,icon="inv_pants_09"
 i[4055]={name="Insignia Boots",kind=10,ilvl=34,q=2,phase=1,icon="inv_boots_07",stats={agi=8,sta=4},leveling=true}l[4055]=29 a[4055]=69
 i[4057]={name="Insignia Chestguard",kind=5,ilvl=36,q=2,phase=1,icon="inv_chest_leather_06",stats={sta=13,spi=3},leveling=true}l[4057]=31 a[4057]=103
 i[4059]={name="Glyphed Bracers",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_09",stats={agi=6,sta=4},leveling=true}l[4059]=32 a[4059]=46
-i[4107]={name="Tiger Hunter Gloves",kind=7,ilvl=37,q=2,phase=1,icon="inv_gauntlets_04",stats={str=7,agi=8},leveling=true}a[4107]=65 w[4107]={p[2014]}
+i[4107]={name="Tiger Hunter Gloves",kind=7,ilvl=37,q=2,phase=1,icon="inv_gauntlets_04",stats={str=7,agi=8},leveling=true}a[4107]=65 w[4107]={p[2015]}
 i[4190]={name="Feathered Armor",kind=5,ilvl=27,q=1,phase=1,icon="inv_chest_leather_06",stats={},leveling=true}l[4190]=22 a[4190]=84
 i[4191]={name="Unused Feathered Leggings",kind=9,ilvl=27,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[4191]=22 a[4191]=74
 i[4192]={name="Unused Feathered Gauntlets",kind=7,ilvl=27,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[4192]=22 a[4192]=53
@@ -12108,69 +12110,69 @@ i[4259]={name="Green Leather Bracers",kind=6,ilvl=36,q=2,phase=1,icon="inv_brace
 i[4260]={name="Guardian Leather Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_10",stats={int=6,heal=6,sp=6},leveling=true}l[4260]=34 a[4260]=48 w[4260]={p[106]}
 i[4455]={name="Raptor Hide Harness",kind=5,ilvl=33,q=2,phase=1,icon="inv_chest_leather_04",stats={sta=13},leveling=true}l[4455]=28 a[4455]=98 w[4455]={p[106]}
 i[4456]={name="Raptor Hide Belt",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_02",stats={str=6,sta=6},leveling=true}l[4456]=28 a[4456]=55 w[4456]={p[106]}
-i[4666]={name="Burnt Leather Belt",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4666]=4 a[4666]=27 w[4666]={p[1651],p[1870],p[1652]}
+i[4666]={name="Burnt Leather Belt",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4666]=4 a[4666]=27 w[4666]={p[1652],p[1871],p[1653]}
 i[4675]={name="Tribal Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4675]=5 a[4675]=29
-i[4690]={name="Hunting Belt",kind=8,ilvl=13,q=1,phase=1,icon="inv_belt_21",stats={},leveling=true}l[4690]=8 a[4690]=35 w[4690]={p[1651],p[1872]}
-i[4693]={name="Ceremonial Leather Belt",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_16",stats={},leveling=true}l[4693]=9 a[4693]=37 w[4693]={p[2055],p[1928],p[1929],p[1930]}
+i[4690]={name="Hunting Belt",kind=8,ilvl=13,q=1,phase=1,icon="inv_belt_21",stats={},leveling=true}l[4690]=8 a[4690]=35 w[4690]={p[1652],p[1873]}
+i[4693]={name="Ceremonial Leather Belt",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_16",stats={},leveling=true}l[4693]=9 a[4693]=37 w[4693]={p[2056],p[1929],p[1930],p[1931]}
 i[4700]={name="Inscribed Leather Spaulders",kind=3,ilvl=21,q=1,phase=1,icon="inv_shoulder_08",stats={},leveling=true}l[4700]=16 a[4700]=56
 i[4709]={name="Forest Leather Mantle",kind=3,ilvl=25,q=2,phase=1,icon="inv_shoulder_08",stats={sta=4,spi=4},leveling=true}l[4709]=20 a[4709]=64
 i[4721]={name="Insignia Mantle",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_07",stats={agi=7,spi=7},leveling=true}l[4721]=30 a[4721]=76
-i[4724]={name="Humbert's Helm",kind=1,ilvl=30,q=2,phase=1,icon="inv_helmet_20",stats={agi=7,sta=8},leveling=true}l[4724]=25 a[4724]=76 w[4724]={p[2059]}
+i[4724]={name="Humbert's Helm",kind=1,ilvl=30,q=2,phase=1,icon="inv_helmet_20",stats={agi=7,sta=8},leveling=true}l[4724]=25 a[4724]=76 w[4724]={p[2060]}
 i[4731]={name="Glyphed Epaulets",kind=3,ilvl=39,q=2,phase=1,icon="inv_shoulder_25",stats={str=8,spi=8},leveling=true}l[4731]=34 a[4731]=81
-i[4788]={name="Agile Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_05",stats={agi=5},leveling=true}l[4788]=15 a[4788]=53 w[4788]={p[1562],p[1563],p[2074],p[2075]}
-i[4789]={name="Stable Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_03",stats={sta=4},leveling=true}l[4789]=13 a[4789]=51 w[4789]={p[1562],p[1563],p[2074],p[2075]}
-i[4794]={name="Wolf Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_04",stats={agi=4,sta=2},leveling=true}l[4794]=20 a[4794]=37 w[4794]={p[2067],p[1537],p[2078],p[2079]}
-i[4795]={name="Bear Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_07",stats={sta=5},leveling=true}l[4795]=20 a[4795]=37 w[4795]={p[2067],p[1537],p[2078],p[2079]}
-i[4796]={name="Owl Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_04",stats={int=5},leveling=true}l[4796]=20 a[4796]=37 w[4796]={p[2067],p[1537],p[2078],p[2079]}
-i[4830]={name="Saber Leggings",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_06",stats={agi=7,spi=6},leveling=true}l[4830]=23 a[4830]=79 w[4830]={p[2084],p[2082],p[2079],p[2086]}
-i[4831]={name="Stalking Pants",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_10",stats={agi=6,sta=6},leveling=true}l[4831]=21 a[4831]=76 w[4831]={p[2084],p[2082],p[2079],p[2086]}
-i[4832]={name="Mystic Sarong",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_07",stats={sta=7,spi=7},leveling=true}l[4832]=24 a[4832]=80 w[4832]={p[2084],p[2082],p[2079],p[2086]}
-i[4861]={name="Sleek Feathered Tunic",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_fur",stats={agi=2},leveling=true}l[4861]=6 a[4861]=58 w[4861]={p[2090]}
-i[4906]={name="Rainwalker Boots",kind=10,ilvl=7,q=1,phase=1,icon="inv_boots_03",stats={},faction=2,leveling=true}a[4906]=28 w[4906]={p[2091]}
-i[4907]={name="Woodland Tunic",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_09",stats={},faction=1,leveling=true}a[4907]=33 w[4907]={p[2092]}
-i[4908]={name="Nomadic Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_12",stats={},faction=2,leveling=true}a[4908]=15 w[4908]={p[2093]}
-i[4909]={name="Kodo Hunter's Leggings",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_02",stats={agi=4},faction=2,leveling=true}a[4909]=61 w[4909]={p[2094]}
-i[4914]={name="Battleworn Leather Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[4914]=21 w[4914]={p[2097]}
-i[4921]={name="Dust-covered Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_02",stats={},faction=2,leveling=true}a[4921]=29 w[4921]={p[2100]}
-i[4928]={name="Sandrunner Wristguards",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_12",stats={},faction=2,leveling=true}a[4928]=20 w[4928]={p[2103]}
-i[4929]={name="Light Scorpid Armor",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_leather_01",stats={},faction=2,leveling=true}a[4929]=49 w[4929]={p[2104]}
-i[4940]={name="Veiled Grips",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[4940]=33 w[4940]={p[2108]}
-i[4942]={name="Tiger Hide Boots",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_08",stats={},faction=2,leveling=true}a[4942]=40 w[4942]={p[2109]}
-i[4951]={name="Squealer's Belt",kind=8,ilvl=7,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4951]=1 a[4951]=23 w[4951]={p[2112]}
-i[4954]={name="Nomadic Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_05",stats={},faction=2,leveling=true}a[4954]=19 w[4954]={p[2095]}
-i[4962]={name="Double-layered Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[4962]=28 w[4962]={p[2113]}
-i[4968]={name="Bound Harness",kind=5,ilvl=11,q=1,phase=1,icon="inv_chest_leather_04",stats={},faction=2,leveling=true}a[4968]=55 w[4968]={p[2116]}
-i[4970]={name="Rough-hewn Kodo Leggings",kind=9,ilvl=9,q=1,phase=1,icon="inv_pants_wolf",stats={},faction=2,leveling=true}a[4970]=43 w[4970]={p[2117]}
-i[4973]={name="Plains Hunter Wristguards",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},faction=2,leveling=true}a[4973]=23 w[4973]={p[2118]}
-i[5108]={name="Dark Iron Leather",kind=5,ilvl=32,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[5108]=27 a[5108]=92 w[5108]={p[2127],p[231]}
-i[5275]={name="Binding Girdle",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_01",stats={int=3},faction=2,leveling=true}a[5275]=39 w[5275]={p[2139]}
-i[5299]={name="Gloves of the Moon",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_18",stats={agi=3,sta=3},faction=2,leveling=true}a[5299]=48 w[5299]={p[2141]}
-i[5311]={name="Buckled Boots",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_03",stats={sta=4,int=2,heal=1,sp=1},faction=2,leveling=true}a[5311]=54 w[5311]={p[2143]}
-i[5316]={name="Barkshell Tunic",kind=5,ilvl=25,q=2,phase=1,icon="inv_shirt_05",stats={sta=4,heal=8,sp=8},faction=2,leveling=true}a[5316]=86 w[5316]={p[2147]}
-i[5317]={name="Dry Moss Tunic",kind=5,ilvl=25,q=2,phase=1,icon="inv_shirt_06",stats={agi=2,sta=8},faction=2,leveling=true}a[5317]=86 w[5317]={p[2147]}
-i[5319]={name="Bashing Pauldrons",kind=3,ilvl=20,q=1,phase=1,icon="inv_shoulder_07",stats={},leveling=true}l[5319]=15 a[5319]=55 w[5319]={p[2148]}
-i[5327]={name="Greasy Tinker's Pants",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_02",stats={str=3,agi=3},leveling=true}a[5327]=65 w[5327]={p[2153]}
-i[5341]={name="Spore-covered Tunic",kind=5,ilvl=15,q=2,phase=1,icon="inv_shirt_07",stats={sta=1,spi=3},leveling=true}a[5341]=70 w[5341]={p[2155]}
-i[5355]={name="Beastmaster's Girdle",kind=8,ilvl=28,q=2,phase=1,icon="inv_belt_04",stats={agi=5,sta=5},faction=2,leveling=true}a[5355]=51 w[5355]={p[2159]}
-i[5394]={name="Archery Training Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[5394]=21 w[5394]={p[2162]}
-i[5398]={name="Canopy Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_02",stats={},faction=1,leveling=true}a[5398]=29 w[5398]={p[2163]}
-i[5419]={name="Feral Bracers",kind=6,ilvl=7,q=1,phase=1,icon="inv_bracer_02",stats={},faction=1,leveling=true}a[5419]=18 w[5419]={p[1837]}
+i[4788]={name="Agile Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_05",stats={agi=5},leveling=true}l[4788]=15 a[4788]=53 w[4788]={p[1563],p[1564],p[2075],p[2076]}
+i[4789]={name="Stable Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_03",stats={sta=4},leveling=true}l[4789]=13 a[4789]=51 w[4789]={p[1563],p[1564],p[2075],p[2076]}
+i[4794]={name="Wolf Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_04",stats={agi=4,sta=2},leveling=true}l[4794]=20 a[4794]=37 w[4794]={p[2068],p[1538],p[2079],p[2080]}
+i[4795]={name="Bear Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_07",stats={sta=5},leveling=true}l[4795]=20 a[4795]=37 w[4795]={p[2068],p[1538],p[2079],p[2080]}
+i[4796]={name="Owl Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_04",stats={int=5},leveling=true}l[4796]=20 a[4796]=37 w[4796]={p[2068],p[1538],p[2079],p[2080]}
+i[4830]={name="Saber Leggings",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_06",stats={agi=7,spi=6},leveling=true}l[4830]=23 a[4830]=79 w[4830]={p[2085],p[2083],p[2080],p[2087]}
+i[4831]={name="Stalking Pants",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_10",stats={agi=6,sta=6},leveling=true}l[4831]=21 a[4831]=76 w[4831]={p[2085],p[2083],p[2080],p[2087]}
+i[4832]={name="Mystic Sarong",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_07",stats={sta=7,spi=7},leveling=true}l[4832]=24 a[4832]=80 w[4832]={p[2085],p[2083],p[2080],p[2087]}
+i[4861]={name="Sleek Feathered Tunic",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_fur",stats={agi=2},leveling=true}l[4861]=6 a[4861]=58 w[4861]={p[2091]}
+i[4906]={name="Rainwalker Boots",kind=10,ilvl=7,q=1,phase=1,icon="inv_boots_03",stats={},faction=2,leveling=true}a[4906]=28 w[4906]={p[2092]}
+i[4907]={name="Woodland Tunic",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_09",stats={},faction=1,leveling=true}a[4907]=33 w[4907]={p[2093]}
+i[4908]={name="Nomadic Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_12",stats={},faction=2,leveling=true}a[4908]=15 w[4908]={p[2094]}
+i[4909]={name="Kodo Hunter's Leggings",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_02",stats={agi=4},faction=2,leveling=true}a[4909]=61 w[4909]={p[2095]}
+i[4914]={name="Battleworn Leather Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[4914]=21 w[4914]={p[2098]}
+i[4921]={name="Dust-covered Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_02",stats={},faction=2,leveling=true}a[4921]=29 w[4921]={p[2101]}
+i[4928]={name="Sandrunner Wristguards",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_12",stats={},faction=2,leveling=true}a[4928]=20 w[4928]={p[2104]}
+i[4929]={name="Light Scorpid Armor",kind=5,ilvl=9,q=1,phase=1,icon="inv_chest_leather_01",stats={},faction=2,leveling=true}a[4929]=49 w[4929]={p[2105]}
+i[4940]={name="Veiled Grips",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[4940]=33 w[4940]={p[2109]}
+i[4942]={name="Tiger Hide Boots",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_08",stats={},faction=2,leveling=true}a[4942]=40 w[4942]={p[2110]}
+i[4951]={name="Squealer's Belt",kind=8,ilvl=7,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[4951]=1 a[4951]=23 w[4951]={p[2113]}
+i[4954]={name="Nomadic Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_05",stats={},faction=2,leveling=true}a[4954]=19 w[4954]={p[2096]}
+i[4962]={name="Double-layered Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[4962]=28 w[4962]={p[2114]}
+i[4968]={name="Bound Harness",kind=5,ilvl=11,q=1,phase=1,icon="inv_chest_leather_04",stats={},faction=2,leveling=true}a[4968]=55 w[4968]={p[2117]}
+i[4970]={name="Rough-hewn Kodo Leggings",kind=9,ilvl=9,q=1,phase=1,icon="inv_pants_wolf",stats={},faction=2,leveling=true}a[4970]=43 w[4970]={p[2118]}
+i[4973]={name="Plains Hunter Wristguards",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},faction=2,leveling=true}a[4973]=23 w[4973]={p[2119]}
+i[5108]={name="Dark Iron Leather",kind=5,ilvl=32,q=1,phase=1,icon="inv_chest_leather_10",stats={},leveling=true}l[5108]=27 a[5108]=92 w[5108]={p[2128],p[231]}
+i[5275]={name="Binding Girdle",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_01",stats={int=3},faction=2,leveling=true}a[5275]=39 w[5275]={p[2140]}
+i[5299]={name="Gloves of the Moon",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_18",stats={agi=3,sta=3},faction=2,leveling=true}a[5299]=48 w[5299]={p[2142]}
+i[5311]={name="Buckled Boots",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_03",stats={sta=4,int=2,heal=1,sp=1},faction=2,leveling=true}a[5311]=54 w[5311]={p[2144]}
+i[5316]={name="Barkshell Tunic",kind=5,ilvl=25,q=2,phase=1,icon="inv_shirt_05",stats={sta=4,heal=8,sp=8},faction=2,leveling=true}a[5316]=86 w[5316]={p[2148]}
+i[5317]={name="Dry Moss Tunic",kind=5,ilvl=25,q=2,phase=1,icon="inv_shirt_06",stats={agi=2,sta=8},faction=2,leveling=true}a[5317]=86 w[5317]={p[2148]}
+i[5319]={name="Bashing Pauldrons",kind=3,ilvl=20,q=1,phase=1,icon="inv_shoulder_07",stats={},leveling=true}l[5319]=15 a[5319]=55 w[5319]={p[2149]}
+i[5327]={name="Greasy Tinker's Pants",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_02",stats={str=3,agi=3},leveling=true}a[5327]=65 w[5327]={p[2154]}
+i[5341]={name="Spore-covered Tunic",kind=5,ilvl=15,q=2,phase=1,icon="inv_shirt_07",stats={sta=1,spi=3},leveling=true}a[5341]=70 w[5341]={p[2156]}
+i[5355]={name="Beastmaster's Girdle",kind=8,ilvl=28,q=2,phase=1,icon="inv_belt_04",stats={agi=5,sta=5},faction=2,leveling=true}a[5355]=51 w[5355]={p[2160]}
+i[5394]={name="Archery Training Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[5394]=21 w[5394]={p[2163]}
+i[5398]={name="Canopy Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_02",stats={},faction=1,leveling=true}a[5398]=29 w[5398]={p[2164]}
+i[5419]={name="Feral Bracers",kind=6,ilvl=7,q=1,phase=1,icon="inv_bracer_02",stats={},faction=1,leveling=true}a[5419]=18 w[5419]={p[1838]}
 i[5422]={name="Brambleweed Leggings",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_02",stats={agi=5,spi=5},leveling=true}l[5422]=17 a[5422]=71 w[5422]={p[141]}
-i[5609]={name="Steadfast Cinch",kind=8,ilvl=22,q=2,phase=1,icon="inv_belt_03",stats={str=4,sta=3},faction=1,leveling=true}a[5609]=45 w[5609]={p[2175]}
-i[5612]={name="Ivy Cuffs",kind=6,ilvl=13,q=1,phase=1,icon="inv_bracer_12",stats={},faction=1,leveling=true}a[5612]=27 w[5612]={p[2178]}
-i[5617]={name="Vagabond Leggings",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_02",stats={str=2,agi=1},faction=1,leveling=true}a[5617]=57 w[5617]={p[2172]}
-i[5629]={name="Hammerfist Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3,agi=3},faction=1,leveling=true}a[5629]=48 w[5629]={p[2184]}
-i[5630]={name="Windfelt Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={int=3,heal=4,sp=4},faction=1,leveling=true}a[5630]=48 w[5630]={p[2184]}
+i[5609]={name="Steadfast Cinch",kind=8,ilvl=22,q=2,phase=1,icon="inv_belt_03",stats={str=4,sta=3},faction=1,leveling=true}a[5609]=45 w[5609]={p[2176]}
+i[5612]={name="Ivy Cuffs",kind=6,ilvl=13,q=1,phase=1,icon="inv_bracer_12",stats={},faction=1,leveling=true}a[5612]=27 w[5612]={p[2179]}
+i[5617]={name="Vagabond Leggings",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_02",stats={str=2,agi=1},faction=1,leveling=true}a[5617]=57 w[5617]={p[2173]}
+i[5629]={name="Hammerfist Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3,agi=3},faction=1,leveling=true}a[5629]=48 w[5629]={p[2185]}
+i[5630]={name="Windfelt Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_05",stats={int=3,heal=4,sp=4},faction=1,leveling=true}a[5630]=48 w[5630]={p[2185]}
 i[5739]={name="Barbaric Harness",kind=5,ilvl=38,q=2,phase=1,icon="inv_chest_leather_04",stats={str=7,agi=8,sta=8},leveling=true}l[5739]=33 a[5739]=106 w[5739]={p[106]}
-i[5753]={name="Ruffled Chaplet",kind=1,ilvl=34,q=2,phase=1,icon="inv_helmet_04",stats={sta=9,int=8},leveling=true}l[5753]=29 a[5753]=81 w[5753]={p[2187]}
+i[5753]={name="Ruffled Chaplet",kind=1,ilvl=34,q=2,phase=1,icon="inv_helmet_04",stats={sta=9,int=8},leveling=true}l[5753]=29 a[5753]=81 w[5753]={p[2188]}
 i[5780]={name="Murloc Scale Belt",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_02",stats={str=2,agi=3},leveling=true}l[5780]=13 a[5780]=42 w[5780]={p[106]}
 i[5781]={name="Murloc Scale Breastplate",kind=5,ilvl=19,q=2,phase=1,icon="inv_chest_chain_12",stats={str=5,agi=3},leveling=true}l[5781]=14 a[5781]=76 w[5781]={p[106]}
 i[5782]={name="Thick Murloc Armor",kind=5,ilvl=34,q=2,phase=1,icon="inv_chest_chain_12",stats={str=9,sta=8},leveling=true}l[5782]=29 a[5782]=100 w[5782]={p[106]}
 i[5783]={name="Murloc Scale Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_05",stats={str=5,sta=6},leveling=true}l[5783]=33 a[5783]=47 w[5783]={p[106]}
-i[5814]={name="Snapbrook Armor",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_leather_10",stats={str=4,spi=9},faction=1,leveling=true}a[5814]=94 w[5814]={p[2192]}
+i[5814]={name="Snapbrook Armor",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_leather_10",stats={str=4,spi=9},faction=1,leveling=true}a[5814]=94 w[5814]={p[2193]}
 i[5821]={name="Darkstalker Boots",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_07",stats={agi=5,sta=2},leveling=true}a[5821]=58
-i[5936]={name="Animal Skin Belt",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_04",stats={},faction=2,leveling=true}a[5936]=25 w[5936]={p[2113]}
-i[5939]={name="Sewing Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[5939]=28 w[5939]={p[2008]}
+i[5936]={name="Animal Skin Belt",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_04",stats={},faction=2,leveling=true}a[5936]=25 w[5936]={p[2114]}
+i[5939]={name="Sewing Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[5939]=28 w[5939]={p[2009]}
 i[5957]={name="Handstitched Leather Vest",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_wolf",stats={agi=1},leveling=true}l[5957]=3 a[5957]=55 w[5957]={p[106]}
 i[5958]={name="Fine Leather Pants",kind=9,ilvl=21,q=2,phase=1,icon="inv_pants_02",stats={int=5,spi=4},leveling=true}l[5958]=16 a[5958]=69 w[5958]={p[106]}
 i[5961]={name="Dark Leather Pants",kind=9,ilvl=23,q=2,phase=1,icon="inv_pants_09",stats={agi=8},leveling=true}l[5961]=18 a[5961]=72 w[5961]={p[106]}
@@ -12178,21 +12180,21 @@ i[5962]={name="Guardian Pants",kind=9,ilvl=32,q=2,phase=1,icon="inv_pants_02",st
 i[5963]={name="Barbaric Leggings",kind=9,ilvl=34,q=2,phase=1,icon="inv_pants_12",stats={str=7,agi=7,sta=7},leveling=true}l[5963]=29 a[5963]=87 w[5963]={p[106]}
 i[5964]={name="Barbaric Shoulders",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_08",stats={str=5,agi=5,sta=6},leveling=true}l[5964]=30 a[5964]=76 w[5964]={p[106]}
 i[5966]={name="Guardian Gloves",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_05",stats={int=8,heal=8,sp=8},leveling=true}l[5966]=33 a[5966]=66 w[5966]={p[106]}
-i[5975]={name="Ruffian Belt",kind=8,ilvl=24,q=2,phase=1,icon="inv_belt_03",stats={str=6},leveling=true}l[5975]=19 a[5975]=47 w[5975]={p[2028]}
-i[6058]={name="Blackened Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_03",stats={},faction=1,leveling=true}a[6058]=19 w[6058]={p[2164]}
-i[6059]={name="Nomadic Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_06",stats={},faction=2,leveling=true}a[6059]=33 w[6059]={p[2198]}
-i[6070]={name="Wolfskin Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_05",stats={},faction=1,leveling=true}a[6070]=15 w[6070]={p[1524]}
-i[6085]={name="Footman Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_leather_09",stats={agi=1,sta=2},faction=1,leveling=true}a[6085]=65 w[6085]={p[2200]}
-i[6092]={name="Black Whelp Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_05",stats={sta=4},faction=1,leveling=true}a[6092]=51 w[6092]={p[1631]}
-i[6147]={name="Ratty Old Belt",kind=8,ilvl=12,q=2,phase=1,icon="inv_belt_04",stats={str=2},leveling=true}l[6147]=7 a[6147]=35 w[6147]={p[1680]}
-i[6171]={name="Wolf Handler Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[6171]=21 w[6171]={p[1543]}
-i[6197]={name="Loch Croc Hide Vest",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_wolf",stats={sta=8},leveling=true}l[6197]=19 a[6197]=84 w[6197]={p[1990]}
-i[6198]={name="Jurassic Wristguards",kind=6,ilvl=33,q=2,phase=1,icon="inv_bracer_01",stats={str=2,agi=6},leveling=true}l[6198]=28 a[6198]=43 w[6198]={p[2032]}
-i[6201]={name="Lithe Boots",kind=10,ilvl=12,q=2,phase=1,icon="inv_boots_05",stats={sta=2},leveling=true}l[6201]=7 a[6201]=42 w[6201]={p[1681]}
-i[6204]={name="Tribal Worg Helm",kind=1,ilvl=34,q=2,phase=1,icon="inv_helmet_17",stats={agi=8,int=7,spi=7},leveling=true}l[6204]=29 a[6204]=81 w[6204]={p[2034]}
-i[6268]={name="Pioneer Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_06",stats={},leveling=true,suffix=s[47],points=3}l[6268]=8 a[6268]=65 w[6268]={p[2039],p[1947],p[2207],p[1872]}
+i[5975]={name="Ruffian Belt",kind=8,ilvl=24,q=2,phase=1,icon="inv_belt_03",stats={str=6},leveling=true}l[5975]=19 a[5975]=47 w[5975]={p[2029]}
+i[6058]={name="Blackened Leather Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_03",stats={},faction=1,leveling=true}a[6058]=19 w[6058]={p[2165]}
+i[6059]={name="Nomadic Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_06",stats={},faction=2,leveling=true}a[6059]=33 w[6059]={p[2199]}
+i[6070]={name="Wolfskin Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_05",stats={},faction=1,leveling=true}a[6070]=15 w[6070]={p[1525]}
+i[6085]={name="Footman Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_leather_09",stats={agi=1,sta=2},faction=1,leveling=true}a[6085]=65 w[6085]={p[2201]}
+i[6092]={name="Black Whelp Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_05",stats={sta=4},faction=1,leveling=true}a[6092]=51 w[6092]={p[1632]}
+i[6147]={name="Ratty Old Belt",kind=8,ilvl=12,q=2,phase=1,icon="inv_belt_04",stats={str=2},leveling=true}l[6147]=7 a[6147]=35 w[6147]={p[1681]}
+i[6171]={name="Wolf Handler Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}a[6171]=21 w[6171]={p[1544]}
+i[6197]={name="Loch Croc Hide Vest",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_wolf",stats={sta=8},leveling=true}l[6197]=19 a[6197]=84 w[6197]={p[1991]}
+i[6198]={name="Jurassic Wristguards",kind=6,ilvl=33,q=2,phase=1,icon="inv_bracer_01",stats={str=2,agi=6},leveling=true}l[6198]=28 a[6198]=43 w[6198]={p[2033]}
+i[6201]={name="Lithe Boots",kind=10,ilvl=12,q=2,phase=1,icon="inv_boots_05",stats={sta=2},leveling=true}l[6201]=7 a[6201]=42 w[6201]={p[1682]}
+i[6204]={name="Tribal Worg Helm",kind=1,ilvl=34,q=2,phase=1,icon="inv_helmet_17",stats={agi=8,int=7,spi=7},leveling=true}l[6204]=29 a[6204]=81 w[6204]={p[2035]}
+i[6268]={name="Pioneer Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_shirt_06",stats={},leveling=true,suffix=s[47],points=3}l[6268]=8 a[6268]=65 w[6268]={p[2040],p[1948],p[2208],p[1873]}
 i[6269]={name="Pioneer Trousers",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_05",stats={},leveling=true,suffix=s[47],points=2}l[6269]=7 a[6269]=54
-i[6335]={name="Grizzled Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_03",stats={sta=7,armorValue=20},faction=2,leveling=true}a[6335]=62 w[6335]={p[2037]}
+i[6335]={name="Grizzled Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_03",stats={sta=7,armorValue=20},faction=2,leveling=true}a[6335]=62 w[6335]={p[2038]}
 i[6379]={name="Inscribed Leather Belt",kind=8,ilvl=17,q=2,phase=1,icon="inv_belt_26",stats={sta=2,int=2},leveling=true}l[6379]=12 a[6379]=41
 i[6382]={name="Forest Leather Belt",kind=8,ilvl=23,q=2,phase=1,icon="inv_belt_03",stats={str=4,sta=4},leveling=true}l[6382]=18 a[6382]=46
 i[6396]={name="Emblazoned Chestpiece",kind=5,ilvl=32,q=2,phase=1,icon="inv_chest_leather_08",stats={agi=7,sta=6,spi=6},leveling=true}l[6396]=27 a[6396]=97 w[6396]={p[229]}
@@ -12207,27 +12209,27 @@ i[6420]={name="Glyphed Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_08",st
 i[6421]={name="Glyphed Belt",kind=8,ilvl=38,q=2,phase=1,icon="inv_belt_15",stats={agi=6,sta=6,spi=5},leveling=true}l[6421]=33 a[6421]=60
 i[6422]={name="Glyphed Helm",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_13",stats={agi=6,int=6,spi=6},leveling=true}l[6422]=34 a[6422]=88
 i[6467]={name="Deviate Scale Gloves",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=3,sta=3},leveling=true}l[6467]=16 a[6467]=49 w[6467]={p[106]}
-i[6480]={name="Slick Deviate Leggings",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_02",stats={agi=4,sta=4},leveling=true}a[6480]=68 w[6480]={p[2212]}
+i[6480]={name="Slick Deviate Leggings",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_02",stats={agi=4,sta=4},leveling=true}a[6480]=68 w[6480]={p[2213]}
 i[6517]={name="Pioneer Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_25",stats={},leveling=true}l[6517]=5 a[6517]=29
 i[6518]={name="Pioneer Boots",kind=10,ilvl=11,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[6518]=6 a[6518]=38
 i[6519]={name="Pioneer Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[6519]=5 a[6519]=23
-i[6521]={name="Pioneer Gloves",kind=7,ilvl=11,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[6521]=6 a[6521]=35 w[6521]={p[1650]}
-i[6523]={name="Buckled Harness",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_leather_01",stats={},leveling=true}l[6523]=12 a[6523]=69 w[6523]={p[2217],p[2218]}
-i[6524]={name="Studded Leather Harness",kind=5,ilvl=22,q=1,phase=1,icon="inv_chest_leather_01",stats={},leveling=true}l[6524]=17 a[6524]=77 w[6524]={p[2217],p[2218]}
-i[6525]={name="Grunt's Harness",kind=5,ilvl=27,q=1,phase=1,icon="inv_chest_leather_01",stats={},leveling=true}l[6525]=22 a[6525]=84 w[6525]={p[2217],p[2218],p[199]}
-i[6526]={name="Battle Harness",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_leather_04",stats={},leveling=true}l[6526]=32 a[6526]=100 w[6526]={p[2217],p[2218]}
+i[6521]={name="Pioneer Gloves",kind=7,ilvl=11,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[6521]=6 a[6521]=35 w[6521]={p[1651]}
+i[6523]={name="Buckled Harness",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_leather_01",stats={},leveling=true}l[6523]=12 a[6523]=69 w[6523]={p[2218],p[2219]}
+i[6524]={name="Studded Leather Harness",kind=5,ilvl=22,q=1,phase=1,icon="inv_chest_leather_01",stats={},leveling=true}l[6524]=17 a[6524]=77 w[6524]={p[2218],p[2219]}
+i[6525]={name="Grunt's Harness",kind=5,ilvl=27,q=1,phase=1,icon="inv_chest_leather_01",stats={},leveling=true}l[6525]=22 a[6525]=84 w[6525]={p[2218],p[2219],p[199]}
+i[6526]={name="Battle Harness",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_leather_04",stats={},leveling=true}l[6526]=32 a[6526]=100 w[6526]={p[2218],p[2219]}
 i[6552]={name="Bard's Tunic",kind=5,ilvl=19,q=2,phase=1,icon="inv_shirt_11",stats={},leveling=true,suffix=s[47],points=6}l[6552]=14 a[6552]=76
 i[6553]={name="Bard's Trousers",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[47],points=5}l[6553]=13 a[6553]=65
-i[6554]={name="Bard's Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_15",stats={},leveling=true,suffix=s[47],points=3}l[6554]=12 a[6554]=45 w[6554]={p[2039]}
+i[6554]={name="Bard's Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_15",stats={},leveling=true,suffix=s[47],points=3}l[6554]=12 a[6554]=45 w[6554]={p[2040]}
 i[6556]={name="Bard's Bracers",kind=6,ilvl=15,q=2,phase=1,icon="inv_bracer_05",stats={},leveling=true,suffix=s[47],points=2}l[6556]=10 a[6556]=30
-i[6557]={name="Bard's Boots",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[47],points=3}l[6557]=11 a[6557]=49 w[6557]={p[2039],p[2225]}
-i[6558]={name="Bard's Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_03",stats={},leveling=true,suffix=s[47],points=3}l[6558]=10 a[6558]=39 w[6558]={p[2039],p[2226]}
+i[6557]={name="Bard's Boots",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[47],points=3}l[6557]=11 a[6557]=49 w[6557]={p[2040],p[2226]}
+i[6558]={name="Bard's Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_03",stats={},leveling=true,suffix=s[47],points=3}l[6558]=10 a[6558]=39 w[6558]={p[2040],p[2227]}
 i[6581]={name="Scouting Belt",kind=8,ilvl=21,q=2,phase=1,icon="inv_belt_16",stats={},leveling=true,suffix=s[47],points=5}l[6581]=16 a[6581]=45 w[6581]={p[471],p[143]}
 i[6582]={name="Scouting Boots",kind=10,ilvl=22,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[47],points=5}l[6582]=17 a[6582]=56
 i[6583]={name="Scouting Bracers",kind=6,ilvl=21,q=2,phase=1,icon="inv_bracer_07",stats={},leveling=true,suffix=s[47],points=4}l[6583]=16 a[6583]=35 w[6583]={p[471]}
 i[6584]={name="Scouting Tunic",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_leather_10",stats={},leveling=true,suffix=s[47],points=9}l[6584]=20 a[6584]=86
 i[6586]={name="Scouting Gloves",kind=7,ilvl=23,q=2,phase=1,icon="inv_gauntlets_27",stats={},leveling=true,suffix=s[47],points=6}l[6586]=18 a[6586]=51
-i[6587]={name="Scouting Trousers",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_02",stats={},leveling=true,suffix=s[47],points=8}l[6587]=19 a[6587]=73 w[6587]={p[2230]}
+i[6587]={name="Scouting Trousers",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_02",stats={},leveling=true,suffix=s[47],points=8}l[6587]=19 a[6587]=73 w[6587]={p[2231]}
 i[6588]={name="Scouting Spaulders",kind=3,ilvl=23,q=1,phase=1,icon="inv_shoulder_27",stats={},leveling=true}l[6588]=18 a[6588]=59
 i[6600]={name="Dervish Belt",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_25",stats={},leveling=true,suffix=s[51],points=7}l[6600]=22 a[6600]=50
 i[6601]={name="Dervish Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[51],points=8}l[6601]=23 a[6601]=62
@@ -12235,22 +12237,22 @@ i[6602]={name="Dervish Bracers",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_12",
 i[6603]={name="Dervish Tunic",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_leather_01",stats={},leveling=true,suffix=s[51],points=11}l[6603]=25 a[6603]=94
 i[6605]={name="Dervish Gloves",kind=7,ilvl=28,q=2,phase=1,icon="inv_gauntlets_24",stats={},leveling=true,suffix=s[51],points=8}l[6605]=23 a[6605]=56 w[6605]={p[149]}
 i[6607]={name="Dervish Leggings",kind=9,ilvl=30,q=2,phase=1,icon="inv_pants_07",stats={},leveling=true,suffix=s[51],points=11}l[6607]=25 a[6607]=82
-i[6668]={name="Draftsman Boots",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_03",stats={str=5,sta=5},leveling=true}a[6668]=61 w[6668]={p[2234]}
-i[6670]={name="Panther Armor",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_leather_01",stats={str=2,agi=9},faction=2,leveling=true}a[6670]=89 w[6670]={p[2235]}
+i[6668]={name="Draftsman Boots",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_03",stats={str=5,sta=5},leveling=true}a[6668]=61 w[6668]={p[2235]}
+i[6670]={name="Panther Armor",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_leather_01",stats={str=2,agi=9},faction=2,leveling=true}a[6670]=89 w[6670]={p[2236]}
 i[6709]={name="Moonglow Vest",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_leather_09",stats={int=3,heal=4,sp=4},leveling=true}l[6709]=13 a[6709]=74 w[6709]={p[106]}
-i[6719]={name="Windborne Belt",kind=8,ilvl=30,q=2,phase=1,icon="inv_belt_15",stats={agi=6,sta=5},faction=1,leveling=true}a[6719]=53 w[6719]={p[2240]}
-i[6720]={name="Spirit Hunter Headdress",kind=1,ilvl=37,q=2,phase=1,icon="inv_helmet_17",stats={agi=10,spi=9},faction=2,leveling=true}a[6720]=85 w[6720]={p[2241]}
-i[6732]={name="Gnomish Mechanic's Gloves",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_15",stats={str=8,int=7},leveling=true}a[6732]=66 w[6732]={p[2242]}
-i[6740]={name="Azure Sash",kind=8,ilvl=29,q=2,phase=1,icon="inv_belt_10",stats={sta=3,int=7},faction=2,leveling=true}a[6740]=52 w[6740]={p[2244]}
-i[6752]={name="Lancer Boots",kind=10,ilvl=32,q=2,phase=1,icon="inv_boots_03",stats={agi=5,sta=6,spi=4},faction=1,leveling=true}a[6752]=67 w[6752]={p[2249]}
-i[6784]={name="Braced Handguards",kind=7,ilvl=36,q=2,phase=1,icon="inv_gauntlets_04",stats={agi=7,sta=7},faction=2,leveling=true}a[6784]=64 w[6784]={p[2251]}
-i[7000]={name="Heartwood Girdle",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_04",stats={sta=5,heal=6,sp=6},faction=1,leveling=true}a[7000]=50 w[7000]={p[2263]}
+i[6719]={name="Windborne Belt",kind=8,ilvl=30,q=2,phase=1,icon="inv_belt_15",stats={agi=6,sta=5},faction=1,leveling=true}a[6719]=53 w[6719]={p[2241]}
+i[6720]={name="Spirit Hunter Headdress",kind=1,ilvl=37,q=2,phase=1,icon="inv_helmet_17",stats={agi=10,spi=9},faction=2,leveling=true}a[6720]=85 w[6720]={p[2242]}
+i[6732]={name="Gnomish Mechanic's Gloves",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_15",stats={str=8,int=7},leveling=true}a[6732]=66 w[6732]={p[2243]}
+i[6740]={name="Azure Sash",kind=8,ilvl=29,q=2,phase=1,icon="inv_belt_10",stats={sta=3,int=7},faction=2,leveling=true}a[6740]=52 w[6740]={p[2245]}
+i[6752]={name="Lancer Boots",kind=10,ilvl=32,q=2,phase=1,icon="inv_boots_03",stats={agi=5,sta=6,spi=4},faction=1,leveling=true}a[6752]=67 w[6752]={p[2250]}
+i[6784]={name="Braced Handguards",kind=7,ilvl=36,q=2,phase=1,icon="inv_gauntlets_04",stats={agi=7,sta=7},faction=2,leveling=true}a[6784]=64 w[6784]={p[2252]}
+i[7000]={name="Heartwood Girdle",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_04",stats={sta=5,heal=6,sp=6},faction=1,leveling=true}a[7000]=50 w[7000]={p[2264]}
 i[7277]={name="Handstitched Leather Bracers",kind=6,ilvl=9,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[7277]=4 a[7277]=21 w[7277]={p[106]}
-i[7280]={name="Rugged Leather Pants",kind=9,ilvl=11,q=2,phase=1,icon="inv_pants_02",stats={sta=1},leveling=true}l[7280]=6 a[7280]=51 w[7280]={p[106],p[1984]}
+i[7280]={name="Rugged Leather Pants",kind=9,ilvl=11,q=2,phase=1,icon="inv_pants_02",stats={sta=1},leveling=true}l[7280]=6 a[7280]=51 w[7280]={p[106],p[1985]}
 i[7281]={name="Light Leather Bracers",kind=6,ilvl=14,q=2,phase=1,icon="inv_bracer_04",stats={str=1,agi=1},leveling=true}l[7281]=9 a[7281]=30 w[7281]={p[106]}
 i[7282]={name="Light Leather Pants",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_02",stats={agi=5,sta=3},leveling=true}l[7282]=14 a[7282]=66 w[7282]={p[106]}
 i[7285]={name="Nimble Leather Gloves",kind=7,ilvl=24,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=4,sta=4},leveling=true}l[7285]=19 a[7285]=52 w[7285]={p[106]}
-i[7335]={name="Grizzly Tunic",kind=5,ilvl=28,q=2,phase=1,icon="inv_chest_leather_06",stats={sta=10},faction=1,leveling=true}a[7335]=90 w[7335]={p[2238]}
+i[7335]={name="Grizzly Tunic",kind=5,ilvl=28,q=2,phase=1,icon="inv_chest_leather_06",stats={sta=10},faction=1,leveling=true}a[7335]=90 w[7335]={p[2239]}
 i[7348]={name="Fletcher's Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_05",stats={cr=14,parry=-15},leveling=true}l[7348]=20 a[7348]=53 w[7348]={p[106]}
 i[7349]={name="Herbalist's Gloves",kind=7,ilvl=27,q=2,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[7349]=22 a[7349]=55 w[7349]={p[106]}
 i[7352]={name="Earthen Leather Shoulders",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_06",stats={sta=7},leveling=true}l[7352]=22 a[7352]=67 w[7352]={p[106]}
@@ -12278,17 +12280,17 @@ i[7444]={name="Sentinel Boots",kind=10,ilvl=37,q=2,phase=1,icon="inv_boots_wolf"
 i[7445]={name="Sentinel Shoulders",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_08",stats={},leveling=true,suffix=s[51],points=11}l[7445]=33 a[7445]=80
 i[7447]={name="Sentinel Bracers",kind=6,ilvl=36,q=2,phase=1,icon="inv_bracer_08",stats={},leveling=true,suffix=s[51],points=8}l[7447]=31 a[7447]=45
 i[7448]={name="Sentinel Girdle",kind=8,ilvl=36,q=2,phase=1,icon="inv_belt_04",stats={},leveling=true,suffix=s[51],points=11}l[7448]=31 a[7448]=58
-i[7751]={name="Vorrel's Boots",kind=10,ilvl=35,q=2,phase=1,icon="inv_boots_03",stats={agi=7,sta=3,spi=7},faction=2,leveling=true}a[7751]=70 w[7751]={p[2040]}
-i[9518]={name="Mud's Crushers",kind=7,ilvl=36,q=2,phase=1,icon="inv_gauntlets_25",stats={str=11},leveling=true}a[9518]=64 w[9518]={p[2300]}
-i[9601]={name="Cushioned Boots",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_05",stats={},faction=1,leveling=true}a[9601]=40 w[9601]={p[2305]}
-i[9687]={name="Grappler's Belt",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_17",stats={str=7,sta=5},faction=1,leveling=true}a[9687]=55 w[9687]={p[2309]}
-i[9698]={name="Gloves of Insight",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_21",stats={sta=7,heal=7,sp=7},faction=1,leveling=true}a[9698]=61 w[9698]={p[2309]}
-i[9750]={name="Nomad Sash",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_25",stats={},leveling=true}l[9750]=7 a[9750]=33 w[9750]={p[2203],p[1870],p[1878],p[1872]}
-i[9751]={name="Nomad Sandals",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true}l[9751]=7 a[9751]=40 w[9751]={p[2310],p[1878]}
-i[9752]={name="Nomad Bands",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[9752]=7 a[9752]=26 w[9752]={p[1877],p[1871],p[2207],p[1652]}
+i[7751]={name="Vorrel's Boots",kind=10,ilvl=35,q=2,phase=1,icon="inv_boots_03",stats={agi=7,sta=3,spi=7},faction=2,leveling=true}a[7751]=70 w[7751]={p[2041]}
+i[9518]={name="Mud's Crushers",kind=7,ilvl=36,q=2,phase=1,icon="inv_gauntlets_25",stats={str=11},leveling=true}a[9518]=64 w[9518]={p[2301]}
+i[9601]={name="Cushioned Boots",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_05",stats={},faction=1,leveling=true}a[9601]=40 w[9601]={p[2306]}
+i[9687]={name="Grappler's Belt",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_17",stats={str=7,sta=5},faction=1,leveling=true}a[9687]=55 w[9687]={p[2310]}
+i[9698]={name="Gloves of Insight",kind=7,ilvl=33,q=2,phase=1,icon="inv_gauntlets_21",stats={sta=7,heal=7,sp=7},faction=1,leveling=true}a[9698]=61 w[9698]={p[2310]}
+i[9750]={name="Nomad Sash",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_25",stats={},leveling=true}l[9750]=7 a[9750]=33 w[9750]={p[2204],p[1871],p[1879],p[1873]}
+i[9751]={name="Nomad Sandals",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true}l[9751]=7 a[9751]=40 w[9751]={p[2311],p[1879]}
+i[9752]={name="Nomad Bands",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[9752]=7 a[9752]=26 w[9752]={p[1878],p[1872],p[2208],p[1653]}
 i[9755]={name="Nomad Gloves",kind=7,ilvl=13,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[9755]=8 a[9755]=39
-i[9756]={name="Nomad Trousers",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_05",stats={},leveling=true,suffix=s[47],points=3}l[9756]=9 a[9756]=60 w[9756]={p[2039],p[1877]}
-i[9757]={name="Nomad Tunic",kind=5,ilvl=15,q=2,phase=1,icon="inv_shirt_06",stats={},leveling=true,suffix=s[47],points=4}l[9757]=10 a[9757]=70 w[9757]={p[2039]}
+i[9756]={name="Nomad Trousers",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_05",stats={},leveling=true,suffix=s[47],points=3}l[9756]=9 a[9756]=60 w[9756]={p[2040],p[1878]}
+i[9757]={name="Nomad Tunic",kind=5,ilvl=15,q=2,phase=1,icon="inv_shirt_06",stats={},leveling=true,suffix=s[47],points=4}l[9757]=10 a[9757]=70 w[9757]={p[2040]}
 i[9775]={name="Bandit Cinch",kind=8,ilvl=19,q=2,phase=1,icon="inv_belt_03",stats={},leveling=true,suffix=s[47],points=4}l[9775]=14 a[9775]=43
 i[9776]={name="Bandit Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[47],points=5}l[9776]=15 a[9776]=53 w[9776]={p[471]}
 i[9777]={name="Bandit Bracers",kind=6,ilvl=19,q=2,phase=1,icon="inv_bracer_05",stats={},leveling=true,suffix=s[47],points=3}l[9777]=14 a[9777]=33
@@ -12319,21 +12321,21 @@ i[9862]={name="Archer's Trousers",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_07"
 i[9863]={name="Archer's Shoulderpads",kind=3,ilvl=37,q=2,phase=1,icon="inv_shoulder_08",stats={},leveling=true,suffix=s[51],points=11}l[9863]=32 a[9863]=79
 i[9886]={name="Huntsman's Bands",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_06",stats={},leveling=true,suffix=s[51],points=9}l[9886]=34 a[9886]=48
 i[9891]={name="Huntsman's Belt",kind=8,ilvl=39,q=2,phase=1,icon="inv_belt_17",stats={},leveling=true,suffix=s[51],points=12}l[9891]=34 a[9891]=61
-i[10405]={name="Bandit Shoulders",kind=3,ilvl=22,q=1,phase=1,icon="inv_shoulder_27",stats={},leveling=true}l[10405]=17 a[10405]=58 w[10405]={p[2028]}
+i[10405]={name="Bandit Shoulders",kind=3,ilvl=22,q=1,phase=1,icon="inv_shoulder_27",stats={},leveling=true}l[10405]=17 a[10405]=58 w[10405]={p[2029]}
 i[10406]={name="Scaled Leather Headband",kind=1,ilvl=32,q=2,phase=1,icon="inv_misc_bandage_11",stats={},leveling=true,suffix=s[51],points=12}l[10406]=27 a[10406]=79
-i[10636]={name="Nomadic Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[10636]=21 w[10636]={p[2320]}
-i[10653]={name="Trailblazer Boots",kind=10,ilvl=30,q=2,phase=1,icon="inv_boots_03",stats={agi=7,sta=3},faction=2,leveling=true}a[10653]=64 w[10653]={p[2322]}
-i[11851]={name="Scavenger Tunic",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_03",stats={},faction=2,leveling=true}a[11851]=33 w[11851]={p[1923]}
-i[11853]={name="Rambling Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_03",stats={agi=3,sta=1},faction=2,leveling=true}a[11853]=51 w[11853]={p[1843]}
-i[12522]={name="Bingles' Flying Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2,int=2},faction=1,leveling=true}a[12522]=43 w[12522]={p[2342]}
+i[10636]={name="Nomadic Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=2,leveling=true}a[10636]=21 w[10636]={p[2321]}
+i[10653]={name="Trailblazer Boots",kind=10,ilvl=30,q=2,phase=1,icon="inv_boots_03",stats={agi=7,sta=3},faction=2,leveling=true}a[10653]=64 w[10653]={p[2323]}
+i[11851]={name="Scavenger Tunic",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_03",stats={},faction=2,leveling=true}a[11851]=33 w[11851]={p[1924]}
+i[11853]={name="Rambling Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_03",stats={agi=3,sta=1},faction=2,leveling=true}a[11853]=51 w[11853]={p[1844]}
+i[12522]={name="Bingles' Flying Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={agi=2,int=2},faction=1,leveling=true}a[12522]=43 w[12522]={p[2343]}
 i[14559]={name="Prospector's Sash",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_26",stats={sta=3,spi=2},leveling=true}l[14559]=13 a[14559]=42
-i[14560]={name="Prospector's Boots",kind=10,ilvl=19,q=2,phase=1,icon="inv_boots_05",stats={sta=2,spi=3},leveling=true}l[14560]=14 a[14560]=52 w[14560]={p[2351]}
+i[14560]={name="Prospector's Boots",kind=10,ilvl=19,q=2,phase=1,icon="inv_boots_05",stats={sta=2,spi=3},leveling=true}l[14560]=14 a[14560]=52 w[14560]={p[2352]}
 i[14561]={name="Prospector's Cuffs",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_07",stats={agi=2,sta=1},leveling=true}l[14561]=12 a[14561]=32
 i[14562]={name="Prospector's Chestpiece",kind=5,ilvl=23,q=2,phase=1,icon="inv_chest_leather_09",stats={str=2,agi=6,sta=3},leveling=true}l[14562]=18 a[14562]=82
-i[14564]={name="Prospector's Mitts",kind=7,ilvl=19,q=2,phase=1,icon="inv_gauntlets_18",stats={str=3,agi=2},leveling=true}l[14564]=14 a[14564]=47 w[14564]={p[2349],p[2220]}
+i[14564]={name="Prospector's Mitts",kind=7,ilvl=19,q=2,phase=1,icon="inv_gauntlets_18",stats={str=3,agi=2},leveling=true}l[14564]=14 a[14564]=47 w[14564]={p[2350],p[2221]}
 i[14565]={name="Prospector's Woolies",kind=9,ilvl=21,q=2,phase=1,icon="inv_pants_02",stats={str=1,agi=6},leveling=true}l[14565]=16 a[14565]=69 w[14565]={p[159]}
 i[14566]={name="Prospector's Pads",kind=3,ilvl=25,q=2,phase=1,icon="inv_shoulder_08",stats={sta=4,spi=4},leveling=true}l[14566]=20 a[14566]=64
-i[14567]={name="Bristlebark Belt",kind=8,ilvl=23,q=2,phase=1,icon="inv_belt_03",stats={agi=4,sta=4},leveling=true}l[14567]=18 a[14567]=46 w[14567]={p[2358]}
+i[14567]={name="Bristlebark Belt",kind=8,ilvl=23,q=2,phase=1,icon="inv_belt_03",stats={agi=4,sta=4},leveling=true}l[14567]=18 a[14567]=46 w[14567]={p[2359]}
 i[14568]={name="Bristlebark Boots",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_08",stats={agi=5,sta=3},leveling=true}l[14568]=18 a[14568]=57 w[14568]={p[140]}
 i[14569]={name="Bristlebark Bindings",kind=6,ilvl=22,q=2,phase=1,icon="inv_bracer_08",stats={str=2,agi=3},leveling=true}l[14569]=17 a[14569]=35
 i[14570]={name="Bristlebark Blouse",kind=5,ilvl=28,q=2,phase=1,icon="inv_chest_leather_08",stats={agi=7,sta=6},leveling=true}l[14570]=23 a[14570]=90
@@ -12354,29 +12356,29 @@ i[14590]={name="Hawkeye's Bracers",kind=6,ilvl=35,q=2,phase=1,icon="inv_bracer_0
 i[14594]={name="Hawkeye's Gloves",kind=7,ilvl=37,q=2,phase=1,icon="inv_gauntlets_21",stats={agi=8,sta=7},leveling=true}l[14594]=32 a[14594]=65
 i[14595]={name="Hawkeye's Breeches",kind=9,ilvl=38,q=2,phase=1,icon="inv_pants_09",stats={agi=14,sta=3},leveling=true}l[14595]=33 a[14595]=93
 i[14596]={name="Hawkeye's Epaulets",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_07",stats={agi=9,sta=5},leveling=true}l[14596]=33 a[14596]=80
-i[15003]={name="Primal Belt",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_23",stats={},leveling=true}l[15003]=3 a[15003]=25 w[15003]={p[1927]}
+i[15003]={name="Primal Belt",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_23",stats={},leveling=true}l[15003]=3 a[15003]=25 w[15003]={p[1928]}
 i[15004]={name="Primal Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_08",stats={},leveling=true}l[15004]=4 a[15004]=34
 i[15005]={name="Primal Bands",kind=6,ilvl=9,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[15005]=4 a[15005]=21
 i[15008]={name="Primal Mitts",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[15008]=5 a[15008]=33
 i[15009]={name="Primal Leggings",kind=9,ilvl=11,q=2,phase=1,icon="inv_pants_05",stats={},leveling=true,suffix=s[47],points=2}l[15009]=6 a[15009]=51
-i[15010]={name="Primal Wraps",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_leather_04",stats={},leveling=true,suffix=s[47],points=2}l[15010]=6 a[15010]=58 w[15010]={p[1927]}
+i[15010]={name="Primal Wraps",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_leather_04",stats={},leveling=true,suffix=s[47],points=2}l[15010]=6 a[15010]=58 w[15010]={p[1928]}
 i[15011]={name="Lupine Cord",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_03",stats={},leveling=true,suffix=s[47],points=3}l[15011]=10 a[15011]=39
 i[15012]={name="Lupine Slippers",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[47],points=3}l[15012]=11 a[15012]=49
-i[15013]={name="Lupine Cuffs",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[15013]=9 a[15013]=28 w[15013]={p[1930]}
+i[15013]={name="Lupine Cuffs",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[15013]=9 a[15013]=28 w[15013]={p[1931]}
 i[15016]={name="Lupine Handwraps",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_15",stats={},leveling=true,suffix=s[47],points=3}l[15016]=11 a[15016]=44
-i[15017]={name="Lupine Leggings",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[47],points=6}l[15017]=14 a[15017]=66 w[15017]={p[2351]}
+i[15017]={name="Lupine Leggings",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[47],points=6}l[15017]=14 a[15017]=66 w[15017]={p[2352]}
 i[15018]={name="Lupine Vest",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_fur",stats={},leveling=true,suffix=s[47],points=6}l[15018]=15 a[15018]=78 w[15018]={p[471]}
 i[15019]={name="Lupine Mantle",kind=3,ilvl=21,q=1,phase=1,icon="inv_shoulder_06",stats={},leveling=true}l[15019]=16 a[15019]=56
 i[15110]={name="Rigid Belt",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_05",stats={},leveling=true,suffix=s[47],points=5}l[15110]=15 a[15110]=44 w[15110]={p[471],p[148]}
-i[15111]={name="Rigid Moccasins",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[47],points=5}l[15111]=16 a[15111]=54 w[15111]={p[2349]}
+i[15111]={name="Rigid Moccasins",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[47],points=5}l[15111]=16 a[15111]=54 w[15111]={p[2350]}
 i[15112]={name="Rigid Bracelets",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_01",stats={},leveling=true,suffix=s[47],points=3}l[15112]=15 a[15112]=34
-i[15115]={name="Rigid Gloves",kind=7,ilvl=22,q=2,phase=1,icon="inv_gauntlets_24",stats={},leveling=true,suffix=s[47],points=5}l[15115]=17 a[15115]=50 w[15115]={p[148],p[2351],p[2349]}
+i[15115]={name="Rigid Gloves",kind=7,ilvl=22,q=2,phase=1,icon="inv_gauntlets_24",stats={},leveling=true,suffix=s[47],points=5}l[15115]=17 a[15115]=50 w[15115]={p[148],p[2352],p[2350]}
 i[15116]={name="Rigid Shoulders",kind=3,ilvl=26,q=2,phase=1,icon="inv_shoulder_08",stats={},leveling=true,suffix=s[51],points=7}l[15116]=21 a[15116]=65
 i[15117]={name="Rigid Leggings",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_02",stats={},leveling=true,suffix=s[47],points=8}l[15117]=19 a[15117]=73
 i[15118]={name="Rigid Tunic",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_leather_10",stats={},leveling=true,suffix=s[51],points=9}l[15118]=21 a[15118]=87
 i[15120]={name="Robust Girdle",kind=8,ilvl=26,q=2,phase=1,icon="inv_belt_06",stats={},leveling=true,suffix=s[51],points=7}l[15120]=21 a[15120]=49
 i[15121]={name="Robust Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[51],points=8}l[15121]=23 a[15121]=62
-i[15122]={name="Robust Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[47],points=5}l[15122]=20 a[15122]=37 w[15122]={p[2363]}
+i[15122]={name="Robust Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[47],points=5}l[15122]=20 a[15122]=37 w[15122]={p[2364]}
 i[15125]={name="Robust Gloves",kind=7,ilvl=29,q=2,phase=1,icon="inv_gauntlets_24",stats={},leveling=true,suffix=s[51],points=8}l[15125]=24 a[15125]=57
 i[15126]={name="Robust Leggings",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_07",stats={},leveling=true,suffix=s[51],points=11}l[15126]=24 a[15126]=80
 i[15127]={name="Robust Shoulders",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_08",stats={},leveling=true,suffix=s[51],points=8}l[15127]=25 a[15127]=70
@@ -12401,19 +12403,19 @@ i[15151]={name="Ghostwalker Legguards",kind=9,ilvl=36,q=2,phase=1,icon="inv_pant
 i[15154]={name="Nocturnal Sash",kind=8,ilvl=38,q=2,phase=1,icon="inv_belt_15",stats={},leveling=true,suffix=s[51],points=11}l[15154]=33 a[15154]=60
 i[15155]={name="Nocturnal Gloves",kind=7,ilvl=39,q=2,phase=1,icon="inv_gauntlets_25",stats={},leveling=true,suffix=s[51],points=12}l[15155]=34 a[15155]=68
 i[15160]={name="Nocturnal Wristbands",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_09",stats={},leveling=true,suffix=s[51],points=9}l[15160]=34 a[15160]=48
-i[15202]={name="Wildkeeper Leggings",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_02",stats={agi=4,sta=1,spi=2},faction=1,leveling=true}a[15202]=65 w[15202]={p[2364]}
+i[15202]={name="Wildkeeper Leggings",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_02",stats={agi=4,sta=1,spi=2},faction=1,leveling=true}a[15202]=65 w[15202]={p[2365]}
 i[15297]={name="Grizzly Bracers",kind=6,ilvl=11,q=1,phase=1,icon="inv_bracer_02",stats={},leveling=true}l[15297]=6 a[15297]=24
-i[15300]={name="Grizzly Gloves",kind=7,ilvl=14,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[15300]=9 a[15300]=41 w[15300]={p[2054],p[2367]}
-i[15301]={name="Grizzly Slippers",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true}l[15301]=8 a[15301]=42 w[15301]={p[2053],p[1928],p[2044],p[2045]}
+i[15300]={name="Grizzly Gloves",kind=7,ilvl=14,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[15300]=9 a[15300]=41 w[15300]={p[2055],p[2368]}
+i[15301]={name="Grizzly Slippers",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true}l[15301]=8 a[15301]=42 w[15301]={p[2054],p[1929],p[2045],p[2046]}
 i[15302]={name="Grizzly Belt",kind=8,ilvl=11,q=1,phase=1,icon="inv_belt_09",stats={},leveling=true}l[15302]=6 a[15302]=31
-i[15303]={name="Grizzly Pants",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_09",stats={},leveling=true,suffix=s[47],points=3}l[15303]=9 a[15303]=60 w[15303]={p[2039],p[2054],p[1930]}
-i[15304]={name="Grizzly Jerkin",kind=5,ilvl=16,q=2,phase=1,icon="inv_chest_leather_01",stats={},leveling=true,suffix=s[47],points=4}l[15304]=11 a[15304]=71 w[15304]={p[1935]}
+i[15303]={name="Grizzly Pants",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_09",stats={},leveling=true,suffix=s[47],points=3}l[15303]=9 a[15303]=60 w[15303]={p[2040],p[2055],p[1931]}
+i[15304]={name="Grizzly Jerkin",kind=5,ilvl=16,q=2,phase=1,icon="inv_chest_leather_01",stats={},leveling=true,suffix=s[47],points=4}l[15304]=11 a[15304]=71 w[15304]={p[1936]}
 i[15305]={name="Feral Shoes",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[47],points=4}l[15305]=13 a[15305]=51
 i[15306]={name="Feral Bindings",kind=6,ilvl=16,q=2,phase=1,icon="inv_bracer_05",stats={},leveling=true,suffix=s[47],points=2}l[15306]=11 a[15306]=31
 i[15308]={name="Feral Cord",kind=8,ilvl=17,q=2,phase=1,icon="inv_belt_03",stats={},leveling=true,suffix=s[47],points=3}l[15308]=12 a[15308]=41
 i[15310]={name="Feral Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_05",stats={},leveling=true,suffix=s[47],points=4}l[15310]=13 a[15310]=46
 i[15311]={name="Feral Harness",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_leather_04",stats={},leveling=true,suffix=s[47],points=7}l[15311]=17 a[15311]=81
-i[15312]={name="Feral Leggings",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[47],points=6}l[15312]=15 a[15312]=68 w[15312]={p[1465]}
+i[15312]={name="Feral Leggings",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[47],points=6}l[15312]=15 a[15312]=68 w[15312]={p[1466]}
 i[15313]={name="Feral Shoulder Pads",kind=3,ilvl=24,q=1,phase=1,icon="inv_shoulder_08",stats={},leveling=true}l[15313]=19 a[15313]=60
 i[15329]={name="Wrangler's Belt",kind=8,ilvl=24,q=2,phase=1,icon="inv_belt_16",stats={},leveling=true,suffix=s[47],points=6}l[15329]=19 a[15329]=47 w[15329]={p[162]}
 i[15330]={name="Wrangler's Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_05",stats={},leveling=true,suffix=s[47],points=6}l[15330]=20 a[15330]=59
@@ -12443,77 +12445,77 @@ i[15361]={name="Trickster's Sash",kind=8,ilvl=37,q=2,phase=1,icon="inv_belt_09",
 i[15362]={name="Trickster's Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_07",stats={},leveling=true,suffix=s[51],points=12}l[15362]=34 a[15362]=75
 i[15365]={name="Trickster's Handwraps",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_15",stats={},leveling=true,suffix=s[51],points=11}l[15365]=33 a[15365]=66
 i[15368]={name="Trickster's Pauldrons",kind=3,ilvl=39,q=2,phase=1,icon="inv_shoulder_08",stats={},leveling=true,suffix=s[51],points=12}l[15368]=34 a[15368]=81
-i[15399]={name="Dryweed Belt",kind=8,ilvl=14,q=2,phase=1,icon="inv_belt_06",stats={int=2},faction=1,leveling=true}a[15399]=38 w[15399]={p[2372]}
-i[15403]={name="Ridgeback Bracers",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_10",stats={sta=2,spi=2},faction=1,leveling=true}a[15403]=33 w[15403]={p[2146]}
-i[15405]={name="Shucking Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_05",stats={sta=2,int=2},faction=1,leveling=true}a[15405]=45 w[15405]={p[2374]}
-i[15450]={name="Dredgemire Leggings",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_07",stats={sta=3,spi=3},faction=2,leveling=true}a[15450]=65 w[15450]={p[2375]}
-i[15453]={name="Savannah Bracers",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_07",stats={sta=3},faction=2,leveling=true}a[15453]=33 w[15453]={p[2376]}
-i[15456]={name="Lightstep Leggings",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_13",stats={agi=13,sta=5},faction=1,leveling=true}a[15456]=92 w[15456]={p[2377]}
-i[15458]={name="Tundra Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_03",stats={sta=2,int=6,spi=3},faction=2,leveling=true}a[15458]=62 w[15458]={p[2378]}
-i[15462]={name="Loamflake Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_07",stats={agi=5},faction=2,leveling=true}a[15462]=37 w[15462]={p[2379]}
-i[15469]={name="Windsong Cinch",kind=8,ilvl=29,q=2,phase=1,icon="inv_belt_10",stats={sta=5,ap=12,rap=12},faction=2,leveling=true}a[15469]=52 w[15469]={p[2382]}
-i[15471]={name="Brawnhide Armor",kind=5,ilvl=29,q=2,phase=1,icon="inv_chest_leather_01",stats={agi=4,sta=9,spi=3},faction=2,leveling=true}a[15471]=92 w[15471]={p[2383]}
-i[15587]={name="Ringtail Girdle",kind=8,ilvl=35,q=2,phase=1,icon="inv_belt_34",stats={sta=5,ap=16,rap=16},faction=2,leveling=true}a[15587]=57 w[15587]={p[2390]}
-i[16659]={name="Deftkin Belt",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_09",stats={agi=4,sta=3,ap=12,rap=12},faction=2,leveling=true}a[16659]=50 w[16659]={p[2413]}
-i[16741]={name="Oilrag Handwraps",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_12",stats={sta=2,int=2,heal=9,sp=9},faction=2,leveling=true}a[16741]=59 w[16741]={p[2414]}
-i[16873]={name="Braidfur Gloves",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_25",stats={sta=5,int=7,spi=4},faction=2,leveling=true}a[16873]=66 w[16873]={p[2417]}
-i[16987]={name="Screecher Belt",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_05",stats={sta=3,int=5,spi=2,ap=12,rap=12},faction=2,leveling=true}a[16987]=50 w[16987]={p[2421]}
-i[17005]={name="Boorguard Tunic",kind=5,ilvl=27,q=2,phase=1,icon="inv_shirt_13",stats={agi=7,sta=6},faction=2,leveling=true}a[17005]=89 w[17005]={p[2422]}
-i[17922]={name="Lionfur Armor",kind=5,ilvl=12,q=2,phase=1,icon="inv_chest_fur",stats={int=2},leveling=true}l[17922]=7 a[17922]=62 w[17922]={p[2426]}
-i[18611]={name="Gnarlpine Leggings",kind=9,ilvl=9,q=2,phase=1,icon="inv_pants_02",stats={spi=1},leveling=true}l[18611]=4 a[18611]=45 w[18611]={p[2428]}
+i[15399]={name="Dryweed Belt",kind=8,ilvl=14,q=2,phase=1,icon="inv_belt_06",stats={int=2},faction=1,leveling=true}a[15399]=38 w[15399]={p[2373]}
+i[15403]={name="Ridgeback Bracers",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_10",stats={sta=2,spi=2},faction=1,leveling=true}a[15403]=33 w[15403]={p[2147]}
+i[15405]={name="Shucking Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_05",stats={sta=2,int=2},faction=1,leveling=true}a[15405]=45 w[15405]={p[2375]}
+i[15450]={name="Dredgemire Leggings",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_07",stats={sta=3,spi=3},faction=2,leveling=true}a[15450]=65 w[15450]={p[2376]}
+i[15453]={name="Savannah Bracers",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_07",stats={sta=3},faction=2,leveling=true}a[15453]=33 w[15453]={p[2377]}
+i[15456]={name="Lightstep Leggings",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_13",stats={agi=13,sta=5},faction=1,leveling=true}a[15456]=92 w[15456]={p[2378]}
+i[15458]={name="Tundra Boots",kind=10,ilvl=28,q=2,phase=1,icon="inv_boots_03",stats={sta=2,int=6,spi=3},faction=2,leveling=true}a[15458]=62 w[15458]={p[2379]}
+i[15462]={name="Loamflake Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_07",stats={agi=5},faction=2,leveling=true}a[15462]=37 w[15462]={p[2380]}
+i[15469]={name="Windsong Cinch",kind=8,ilvl=29,q=2,phase=1,icon="inv_belt_10",stats={sta=5,ap=12,rap=12},faction=2,leveling=true}a[15469]=52 w[15469]={p[2383]}
+i[15471]={name="Brawnhide Armor",kind=5,ilvl=29,q=2,phase=1,icon="inv_chest_leather_01",stats={agi=4,sta=9,spi=3},faction=2,leveling=true}a[15471]=92 w[15471]={p[2384]}
+i[15587]={name="Ringtail Girdle",kind=8,ilvl=35,q=2,phase=1,icon="inv_belt_34",stats={sta=5,ap=16,rap=16},faction=2,leveling=true}a[15587]=57 w[15587]={p[2391]}
+i[16659]={name="Deftkin Belt",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_09",stats={agi=4,sta=3,ap=12,rap=12},faction=2,leveling=true}a[16659]=50 w[16659]={p[2414]}
+i[16741]={name="Oilrag Handwraps",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_12",stats={sta=2,int=2,heal=9,sp=9},faction=2,leveling=true}a[16741]=59 w[16741]={p[2415]}
+i[16873]={name="Braidfur Gloves",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_25",stats={sta=5,int=7,spi=4},faction=2,leveling=true}a[16873]=66 w[16873]={p[2418]}
+i[16987]={name="Screecher Belt",kind=8,ilvl=27,q=2,phase=1,icon="inv_belt_05",stats={sta=3,int=5,spi=2,ap=12,rap=12},faction=2,leveling=true}a[16987]=50 w[16987]={p[2422]}
+i[17005]={name="Boorguard Tunic",kind=5,ilvl=27,q=2,phase=1,icon="inv_shirt_13",stats={agi=7,sta=6},faction=2,leveling=true}a[17005]=89 w[17005]={p[2423]}
+i[17922]={name="Lionfur Armor",kind=5,ilvl=12,q=2,phase=1,icon="inv_chest_fur",stats={int=2},leveling=true}l[17922]=7 a[17922]=62 w[17922]={p[2427]}
+i[18611]={name="Gnarlpine Leggings",kind=9,ilvl=9,q=2,phase=1,icon="inv_pants_02",stats={spi=1},leveling=true}l[18611]=4 a[18611]=45 w[18611]={p[2429]}
 i[20575]={name="Black Whelp Tunic",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_45",stats={int=5,heal=3,sp=3},leveling=true}l[20575]=15 a[20575]=78 w[20575]={p[106]}
-i[251963]={name="Gravewalker Boots",kind=10,ilvl=36,q=2,phase=1,stats={agi=5,sta=7,spi=5},faction=2,leveling=true}a[251963]=71 w[251963]={p[2450]}
+i[251963]={name="Gravewalker Boots",kind=10,ilvl=36,q=2,phase=1,stats={agi=5,sta=7,spi=5},faction=2,leveling=true}a[251963]=71 w[251963]={p[2451]}
 i[252449]={name="Hillman's Leather Boots",kind=10,ilvl=27,q=2,phase=1,stats={sta=4,heal=6,sp=6},leveling=true}l[252449]=22 a[252449]=61 w[252449]={p[106]}
-i[257263]={name="Thendal Ranger's Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_leather_skybornec60_b_02",stats={},leveling=true}a[257263]=19 w[257263]={p[2452]}
+i[257263]={name="Thendal Ranger's Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_leather_skybornec60_b_02",stats={},leveling=true}a[257263]=19 w[257263]={p[2453]}
 i[257274]={name="Flowing Tunic",kind=5,ilvl=5,q=1,phase=1,icon="inv_robe_armor_skybornec60_d_01",stats={},leveling=true}a[257274]=33
-i[257280]={name="Vuldren Hide Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}a[257280]=15 w[257280]={p[2455]}
+i[257280]={name="Vuldren Hide Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}a[257280]=15 w[257280]={p[2456]}
 i[257328]={name="Highlander Gloves",kind=7,ilvl=8,q=1,phase=1,icon="inv_glove_leather_skybornec60_b_02",stats={},leveling=true}a[257328]=28
-i[257334]={name="Well-Worn Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pant_leather_skybornec60_b_01",stats={},leveling=true}a[257334]=46 w[257334]={p[2456]}
+i[257334]={name="Well-Worn Pants",kind=9,ilvl=10,q=1,phase=1,icon="inv_pant_leather_skybornec60_b_01",stats={},leveling=true}a[257334]=46 w[257334]={p[2457]}
 i[257341]={name="Wind-Worn Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boot_leather_skybornec60_b_01",stats={},leveling=true}a[257341]=36
-i[257344]={name="Skywatcher's Vestments",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_leather_skybornec60_b_02",stats={agi=1,sta=2},leveling=true}a[257344]=65 w[257344]={p[2458]}
+i[257344]={name="Skywatcher's Vestments",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_leather_skybornec60_b_02",stats={agi=1,sta=2},leveling=true}a[257344]=65 w[257344]={p[2459]}
 i[257879]={name="Prideclaw Hide Armor",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_leather_skybornec60_b_01",stats={},leveling=true}a[257879]=52
-i[263006]={name="Scout Ranger's Tunic",kind=5,ilvl=8,q=2,phase=1,stats={agi=1},leveling=true}l[263006]=3 a[263006]=47 w[263006]={p[2460]}
-i[263016]={name="Scout Ranger's Leggings",kind=9,ilvl=14,q=2,phase=1,icon="inv_pant_leather_skybornec60_b_02",stats={sta=3},leveling=true}l[263016]=9 a[263016]=60 w[263016]={p[2207]}
-i[263306]={name="Nightclaw Gloves",kind=7,ilvl=11,q=2,phase=1,icon="inv_glove_leather_skybornec60_b_02",stats={agi=1},leveling=true}a[263306]=36 w[263306]={p[2462]}
-i[263309]={name="Freedom Walkers",kind=10,ilvl=11,q=2,phase=1,icon="inv_boots_08",stats={str=1},leveling=true}a[263309]=40 w[263309]={p[2463]}
-i[263330]={name="Tracker's Pants",kind=9,ilvl=13,q=2,phase=1,icon="inv_pant_leather_skybornec60_b_01",stats={agi=3},leveling=true}a[263330]=57 w[263330]={p[2466]}
-i[263335]={name="Hunter's Cord",kind=8,ilvl=13,q=2,phase=1,icon="inv_belt_armor_skybornec60_d_01",stats={sta=2},leveling=true}a[263335]=36 w[263335]={p[2467]}
-i[263338]={name="Defender's Bracers",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_07",stats={sta=1},leveling=true}a[263338]=28 w[263338]={p[2468]}
-i[263401]={name="Martyr's Armor",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_leather_skybornec60_b_01",stats={agi=2},faction=1,leveling=true}a[263401]=58 w[263401]={p[2469]}
-i[263405]={name="Belt of Blades",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_06",stats={str=2,agi=2},leveling=true}a[263405]=39 w[263405]={p[2471],p[2472]}
-i[263408]={name="Exterminator's Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_skybornec60_b_02",stats={},leveling=true}l[263408]=2 a[263408]=33 w[263408]={p[2473]}
-i[263414]={name="Traveler's Wraps",kind=7,ilvl=8,q=1,phase=1,icon="inv_glove_cloth_skybornec60_b_01",stats={},faction=2,leveling=true}a[263414]=28 w[263414]={p[2474]}
-i[263421]={name="Bandit's Jerkin",kind=5,ilvl=7,q=1,phase=1,icon="inv_chest_leather_skybornec60_b_01",stats={},leveling=true}a[263421]=41 w[263421]={p[2475]}
-i[263424]={name="Wolfhide Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_armor_skybornec60_d_01",stats={},leveling=true}a[263424]=29 w[263424]={p[2476]}
-i[270002]={name="Midshipman's Worn Boots",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_05",stats={agi=3},leveling=true}a[270002]=48 w[270002]={p[1959]}
-i[270004]={name="Murloc-hide Gloves",kind=7,ilvl=14,q=2,phase=1,icon="inv_gauntlets_15",stats={agi=2},faction=1,leveling=true}a[270004]=43 w[270004]={p[2373]}
-i[270006]={name="Boots of the People's Militia",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_05",stats={heal=4,sp=4},faction=1,leveling=true}a[270006]=50 w[270006]={p[1671]}
-i[270008]={name="Heat Resistant Mitts",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_15",stats={agi=4,sta=1},faction=2,leveling=true}a[270008]=48 w[270008]={p[2329]}
-i[270013]={name="Miner's Workboots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_05",stats={spi=5},faction=1,leveling=true}a[270013]=53 w[270013]={p[1679]}
-i[270014]={name="Deerhide Pants",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_06",stats={str=5,sta=3},faction=1,leveling=true}a[270014]=68 w[270014]={p[2365]}
-i[270015]={name="Bravo's Armbands",kind=6,ilvl=22,q=2,phase=1,icon="inv_bracer_07",stats={str=3,agi=3},faction=1,leveling=true}a[270015]=35 w[270015]={p[2293]}
-i[270016]={name="Dreamer's Leggings",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_06",stats={int=6,heal=2,sp=2},faction=1,leveling=true}a[270016]=71 w[270016]={p[2293]}
-i[270019]={name="Loch Walkers",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={agi=4,spi=3},faction=1,leveling=true}a[270019]=58 w[270019]={p[1658]}
-i[270020]={name="Gnollhide Pants",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_02",stats={str=6,sta=4},faction=2,leveling=true}a[270020]=73 w[270020]={p[1982]}
-i[270021]={name="Staghide Armguards",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_07",stats={agi=3,sta=3},faction=1,leveling=true}a[270021]=38 w[270021]={p[2264]}
-i[270023]={name="Tanned Shoulderpads",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_27",stats={str=3,int=6},faction=2,leveling=true}a[270023]=67 w[270023]={p[1946]}
-i[270033]={name="Demonhide Bracers",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_03",stats={str=3,agi=4},faction=1,leveling=true}a[270033]=39 w[270033]={p[2138]}
-i[270037]={name="Smouldering Leggings",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_02",stats={int=9,spi=3},faction=2,leveling=true}a[270037]=79 w[270037]={p[2380]}
-i[270039]={name="Raptorclaw Shoulders",kind=3,ilvl=29,q=2,phase=1,icon="inv_shoulder_08",stats={int=3,heal=7,sp=7},faction=1,leveling=true}a[270039]=69 w[270039]={p[1985]}
-i[270042]={name="Technician's Bracers",kind=6,ilvl=32,q=2,phase=1,icon="inv_bracer_02",stats={str=4,sta=4,int=4},leveling=true}a[270042]=42 w[270042]={p[2302]}
-i[270044]={name="Darkshire Shoulderguards",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_08",stats={sta=7,spi=7},faction=1,leveling=true}a[270044]=76 w[270044]={p[1989]}
-i[270045]={name="Operator's Gloves",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_22",stats={str=6,sta=4,spi=4},faction=1,leveling=true}a[270045]=60 w[270045]={p[2308]}
-i[270054]={name="Cultist's Chestguard",kind=5,ilvl=38,q=2,phase=1,icon="inv_chest_leather_08",stats={str=8,sta=8,spi=6},faction=2,leveling=true}a[270054]=106 w[270054]={p[2423]}
-i[270055]={name="Charged Leather Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_08",stats={agi=4,sta=4,spi=4},leveling=true}a[270055]=47 w[270055]={p[2301]}
-i[270057]={name="Stromgarde Operative Pants",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_07",stats={str=8,agi=9,sta=6},faction=1,leveling=true}a[270057]=92 w[270057]={p[2060]}
-i[270066]={name="Tower Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_07",stats={str=9,sta=6},faction=1,leveling=true}a[270066]=75 w[270066]={p[2119]}
-i[270067]={name="Wild Headdress",kind=1,ilvl=39,q=2,phase=1,icon="inv_belt_25",stats={int=11,heal=12,sp=12},faction=1,leveling=true}a[270067]=88 w[270067]={p[2061]}
-i[271732]={name="Dirt-Heavy Bracers",kind=6,ilvl=33,q=2,phase=1,icon="inv_bracer_04",stats={spi=4,ap=10,rap=10},faction=2,leveling=true}a[271732]=43 w[271732]={p[2486]}
-i[273875]={name="Empyrean Treads",kind=10,ilvl=15,q=2,phase=1,icon="inv_boot_leather_skybornec60_b_02",stats={int=3},leveling=true}a[273875]=48 w[273875]={p[2471],p[2472]}
+i[263006]={name="Scout Ranger's Tunic",kind=5,ilvl=8,q=2,phase=1,stats={agi=1},leveling=true}l[263006]=3 a[263006]=47 w[263006]={p[2461]}
+i[263016]={name="Scout Ranger's Leggings",kind=9,ilvl=14,q=2,phase=1,icon="inv_pant_leather_skybornec60_b_02",stats={sta=3},leveling=true}l[263016]=9 a[263016]=60 w[263016]={p[2208]}
+i[263306]={name="Nightclaw Gloves",kind=7,ilvl=11,q=2,phase=1,icon="inv_glove_leather_skybornec60_b_02",stats={agi=1},leveling=true}a[263306]=36 w[263306]={p[2463]}
+i[263309]={name="Freedom Walkers",kind=10,ilvl=11,q=2,phase=1,icon="inv_boots_08",stats={str=1},leveling=true}a[263309]=40 w[263309]={p[2464]}
+i[263330]={name="Tracker's Pants",kind=9,ilvl=13,q=2,phase=1,icon="inv_pant_leather_skybornec60_b_01",stats={agi=3},leveling=true}a[263330]=57 w[263330]={p[2467]}
+i[263335]={name="Hunter's Cord",kind=8,ilvl=13,q=2,phase=1,icon="inv_belt_armor_skybornec60_d_01",stats={sta=2},leveling=true}a[263335]=36 w[263335]={p[2468]}
+i[263338]={name="Defender's Bracers",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_07",stats={sta=1},leveling=true}a[263338]=28 w[263338]={p[2469]}
+i[263401]={name="Martyr's Armor",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_leather_skybornec60_b_01",stats={agi=2},faction=1,leveling=true}a[263401]=58 w[263401]={p[2470]}
+i[263405]={name="Belt of Blades",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_06",stats={str=2,agi=2},leveling=true}a[263405]=39 w[263405]={p[2472],p[2473]}
+i[263408]={name="Exterminator's Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_leather_skybornec60_b_02",stats={},leveling=true}l[263408]=2 a[263408]=33 w[263408]={p[2474]}
+i[263414]={name="Traveler's Wraps",kind=7,ilvl=8,q=1,phase=1,icon="inv_glove_cloth_skybornec60_b_01",stats={},faction=2,leveling=true}a[263414]=28 w[263414]={p[2475]}
+i[263421]={name="Bandit's Jerkin",kind=5,ilvl=7,q=1,phase=1,icon="inv_chest_leather_skybornec60_b_01",stats={},leveling=true}a[263421]=41 w[263421]={p[2476]}
+i[263424]={name="Wolfhide Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_armor_skybornec60_d_01",stats={},leveling=true}a[263424]=29 w[263424]={p[2477]}
+i[270002]={name="Midshipman's Worn Boots",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_05",stats={agi=3},leveling=true}a[270002]=48 w[270002]={p[1960]}
+i[270004]={name="Murloc-hide Gloves",kind=7,ilvl=14,q=2,phase=1,icon="inv_gauntlets_15",stats={agi=2},faction=1,leveling=true}a[270004]=43 w[270004]={p[2374]}
+i[270006]={name="Boots of the People's Militia",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_05",stats={heal=4,sp=4},faction=1,leveling=true}a[270006]=50 w[270006]={p[1672]}
+i[270008]={name="Heat Resistant Mitts",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_15",stats={agi=4,sta=1},faction=2,leveling=true}a[270008]=48 w[270008]={p[2330]}
+i[270013]={name="Miner's Workboots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_05",stats={spi=5},faction=1,leveling=true}a[270013]=53 w[270013]={p[1680]}
+i[270014]={name="Deerhide Pants",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_06",stats={str=5,sta=3},faction=1,leveling=true}a[270014]=68 w[270014]={p[2366]}
+i[270015]={name="Bravo's Armbands",kind=6,ilvl=22,q=2,phase=1,icon="inv_bracer_07",stats={str=3,agi=3},faction=1,leveling=true}a[270015]=35 w[270015]={p[2294]}
+i[270016]={name="Dreamer's Leggings",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_06",stats={int=6,heal=2,sp=2},faction=1,leveling=true}a[270016]=71 w[270016]={p[2294]}
+i[270019]={name="Loch Walkers",kind=10,ilvl=24,q=2,phase=1,icon="inv_boots_05",stats={agi=4,spi=3},faction=1,leveling=true}a[270019]=58 w[270019]={p[1659]}
+i[270020]={name="Gnollhide Pants",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_02",stats={str=6,sta=4},faction=2,leveling=true}a[270020]=73 w[270020]={p[1983]}
+i[270021]={name="Staghide Armguards",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_07",stats={agi=3,sta=3},faction=1,leveling=true}a[270021]=38 w[270021]={p[2265]}
+i[270023]={name="Tanned Shoulderpads",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_27",stats={str=3,int=6},faction=2,leveling=true}a[270023]=67 w[270023]={p[1947]}
+i[270033]={name="Demonhide Bracers",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_03",stats={str=3,agi=4},faction=1,leveling=true}a[270033]=39 w[270033]={p[2139]}
+i[270037]={name="Smouldering Leggings",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_02",stats={int=9,spi=3},faction=2,leveling=true}a[270037]=79 w[270037]={p[2381]}
+i[270039]={name="Raptorclaw Shoulders",kind=3,ilvl=29,q=2,phase=1,icon="inv_shoulder_08",stats={int=3,heal=7,sp=7},faction=1,leveling=true}a[270039]=69 w[270039]={p[1986]}
+i[270042]={name="Technician's Bracers",kind=6,ilvl=32,q=2,phase=1,icon="inv_bracer_02",stats={str=4,sta=4,int=4},leveling=true}a[270042]=42 w[270042]={p[2303]}
+i[270044]={name="Darkshire Shoulderguards",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_08",stats={sta=7,spi=7},faction=1,leveling=true}a[270044]=76 w[270044]={p[1990]}
+i[270045]={name="Operator's Gloves",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_22",stats={str=6,sta=4,spi=4},faction=1,leveling=true}a[270045]=60 w[270045]={p[2309]}
+i[270054]={name="Cultist's Chestguard",kind=5,ilvl=38,q=2,phase=1,icon="inv_chest_leather_08",stats={str=8,sta=8,spi=6},faction=2,leveling=true}a[270054]=106 w[270054]={p[2424]}
+i[270055]={name="Charged Leather Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_08",stats={agi=4,sta=4,spi=4},leveling=true}a[270055]=47 w[270055]={p[2302]}
+i[270057]={name="Stromgarde Operative Pants",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_07",stats={str=8,agi=9,sta=6},faction=1,leveling=true}a[270057]=92 w[270057]={p[2061]}
+i[270066]={name="Tower Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_07",stats={str=9,sta=6},faction=1,leveling=true}a[270066]=75 w[270066]={p[2120]}
+i[270067]={name="Wild Headdress",kind=1,ilvl=39,q=2,phase=1,icon="inv_belt_25",stats={int=11,heal=12,sp=12},faction=1,leveling=true}a[270067]=88 w[270067]={p[2062]}
+i[271732]={name="Dirt-Heavy Bracers",kind=6,ilvl=33,q=2,phase=1,icon="inv_bracer_04",stats={spi=4,ap=10,rap=10},faction=2,leveling=true}a[271732]=43 w[271732]={p[2487]}
+i[273875]={name="Empyrean Treads",kind=10,ilvl=15,q=2,phase=1,icon="inv_boot_leather_skybornec60_b_02",stats={int=3},leveling=true}a[273875]=48 w[273875]={p[2472],p[2473]}
 i[274742]={name="Ratchet Wristwraps",kind=6,ilvl=25,q=2,phase=1,stats={agi=3,int=4},leveling=true}l[274742]=20 a[274742]=37 w[274742]={p[1124],p[1125]}
-i[274931]={name="Fur-Lined Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_08",stats={agi=5,spi=5},faction=1,leveling=true}a[274931]=47 w[274931]={p[2497]}
-i[274932]={name="Coyote Hide Wraps",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_02",stats={sta=5,heal=6,sp=6},faction=1,leveling=true}a[274932]=47 w[274932]={p[2497]}
-i[274957]={name="Lumber Luggers",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_21",stats={str=11},faction=1,leveling=true}a[274957]=66 w[274957]={p[2498]}
+i[274931]={name="Fur-Lined Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_08",stats={agi=5,spi=5},faction=1,leveling=true}a[274931]=47 w[274931]={p[2498]}
+i[274932]={name="Coyote Hide Wraps",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_02",stats={sta=5,heal=6,sp=6},faction=1,leveling=true}a[274932]=47 w[274932]={p[2498]}
+i[274957]={name="Lumber Luggers",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_21",stats={str=11},faction=1,leveling=true}a[274957]=66 w[274957]={p[2499]}
 i[276998]={name="Cloudy Gustwoven Harness",kind=5,ilvl=12,q=2,phase=1,stats={str=2},leveling=true}l[276998]=7 a[276998]=62 w[276998]={p[106]}
 i[276999]={name="Cloudy Gustwoven Bracers",kind=6,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[276999]=5 a[276999]=24 w[276999]={p[106]}
 i[277000]={name="Cloudy Gustwoven Gloves",kind=7,ilvl=11,q=2,phase=1,stats={agi=1},leveling=true}l[277000]=6 a[277000]=36 w[277000]={p[106]}
@@ -12546,50 +12548,50 @@ i[277050]={name="Azure Gustwoven Hood",kind=1,ilvl=35,q=2,phase=1,stats={str=9,s
 i[277051]={name="Azure Gustwoven Spaulders",kind=3,ilvl=35,q=2,phase=1,stats={agi=7,sta=7},leveling=true}l[277051]=30 a[277051]=76 w[277051]={p[106]}
 i[277052]={name="Azure Windraveled Cover",kind=1,ilvl=35,q=2,phase=1,stats={sta=9,int=9},leveling=true}l[277052]=30 a[277052]=83 w[277052]={p[106]}
 i[277053]={name="Azure Windraveled Drapes",kind=3,ilvl=35,q=2,phase=1,stats={sta=7,spi=7},leveling=true}l[277053]=30 a[277053]=76 w[277053]={p[106]}
-i[277062]={name="Al'Aketh Harness",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277062]=6 a[277062]=58 w[277062]={p[1927]}
-i[277063]={name="Al'Aketh Bracers",kind=6,ilvl=9,q=2,phase=1,stats={agi=1},leveling=true}l[277063]=4 a[277063]=22 w[277063]={p[2511]}
-i[277064]={name="Al'Aketh Gloves",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277064]=5 a[277064]=34 w[277064]={p[2507],p[2508],p[2044],p[2509]}
-i[277065]={name="Al'Aketh Belt",kind=8,ilvl=9,q=2,phase=1,stats={str=1},leveling=true}l[277065]=4 a[277065]=29 w[277065]={p[2508],p[2509],p[2507]}
-i[277066]={name="Al'Aketh Trousers",kind=9,ilvl=11,q=2,phase=1,stats={agi=2},leveling=true}l[277066]=6 a[277066]=51 w[277066]={p[2507],p[2508],p[2509]}
-i[277067]={name="Al'Aketh Boots",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[277067]=5 a[277067]=38 w[277067]={p[2507],p[2508],p[2509]}
-i[277068]={name="Al'Aketh Jerkin",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277068]=6 a[277068]=58 w[277068]={p[2045],p[2507],p[2508],p[2509]}
-i[277069]={name="Al'Aketh Armguards",kind=6,ilvl=9,q=2,phase=1,stats={spi=1},leveling=true}l[277069]=4 a[277069]=22 w[277069]={p[2507],p[2508],p[2509]}
-i[277070]={name="Al'Aketh Mitts",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277070]=5 a[277070]=34 w[277070]={p[2511]}
-i[277071]={name="Al'Aketh Strap",kind=8,ilvl=9,q=2,phase=1,stats={int=1},leveling=true}l[277071]=4 a[277071]=29 w[277071]={p[2507],p[2508],p[2509],p[2044]}
-i[277072]={name="Al'Aketh Pants",kind=9,ilvl=11,q=2,phase=1,stats={spi=2},leveling=true}l[277072]=6 a[277072]=51 w[277072]={p[2044],p[2507],p[2508],p[2512]}
-i[277073]={name="Al'Aketh Footwraps",kind=10,ilvl=10,q=2,phase=1,stats={int=1},leveling=true}l[277073]=5 a[277073]=38 w[277073]={p[2507],p[2508],p[2509]}
-i[277086]={name="Zephrali Harness",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277086]=9 a[277086]=65 w[277086]={p[2514]}
-i[277087]={name="Zephrali Bracers",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277087]=9 a[277087]=28 w[277087]={p[2514]}
-i[277088]={name="Zephrali Gloves",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277088]=9 a[277088]=41 w[277088]={p[2514]}
-i[277089]={name="Zephrali Belt",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277089]=9 a[277089]=37 w[277089]={p[2514]}
-i[277090]={name="Zephrali Trousers",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277090]=9 a[277090]=57 w[277090]={p[2514]}
-i[277091]={name="Zephrali Boots",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277091]=9 a[277091]=45 w[277091]={p[2514]}
-i[277092]={name="Zephrali Jerkin",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277092]=9 a[277092]=65 w[277092]={p[2514]}
-i[277093]={name="Zephrali Armguards",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277093]=9 a[277093]=28 w[277093]={p[2514]}
-i[277094]={name="Zephrali Mitts",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277094]=9 a[277094]=41 w[277094]={p[2514]}
-i[277095]={name="Zephrali Strap",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277095]=9 a[277095]=37 w[277095]={p[2514]}
-i[277096]={name="Zephrali Pants",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277096]=9 a[277096]=57 w[277096]={p[2514]}
-i[277097]={name="Zephrali Footwraps",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277097]=9 a[277097]=45 w[277097]={p[2514]}
+i[277062]={name="Al'Aketh Harness",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277062]=6 a[277062]=58 w[277062]={p[1928]}
+i[277063]={name="Al'Aketh Bracers",kind=6,ilvl=9,q=2,phase=1,stats={agi=1},leveling=true}l[277063]=4 a[277063]=22 w[277063]={p[2512]}
+i[277064]={name="Al'Aketh Gloves",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277064]=5 a[277064]=34 w[277064]={p[2508],p[2509],p[2045],p[2510]}
+i[277065]={name="Al'Aketh Belt",kind=8,ilvl=9,q=2,phase=1,stats={str=1},leveling=true}l[277065]=4 a[277065]=29 w[277065]={p[2509],p[2510],p[2508]}
+i[277066]={name="Al'Aketh Trousers",kind=9,ilvl=11,q=2,phase=1,stats={agi=2},leveling=true}l[277066]=6 a[277066]=51 w[277066]={p[2508],p[2509],p[2510]}
+i[277067]={name="Al'Aketh Boots",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[277067]=5 a[277067]=38 w[277067]={p[2508],p[2509],p[2510]}
+i[277068]={name="Al'Aketh Jerkin",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277068]=6 a[277068]=58 w[277068]={p[2046],p[2508],p[2509],p[2510]}
+i[277069]={name="Al'Aketh Armguards",kind=6,ilvl=9,q=2,phase=1,stats={spi=1},leveling=true}l[277069]=4 a[277069]=22 w[277069]={p[2508],p[2509],p[2510]}
+i[277070]={name="Al'Aketh Mitts",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277070]=5 a[277070]=34 w[277070]={p[2512]}
+i[277071]={name="Al'Aketh Strap",kind=8,ilvl=9,q=2,phase=1,stats={int=1},leveling=true}l[277071]=4 a[277071]=29 w[277071]={p[2508],p[2509],p[2510],p[2045]}
+i[277072]={name="Al'Aketh Pants",kind=9,ilvl=11,q=2,phase=1,stats={spi=2},leveling=true}l[277072]=6 a[277072]=51 w[277072]={p[2045],p[2508],p[2509],p[2513]}
+i[277073]={name="Al'Aketh Footwraps",kind=10,ilvl=10,q=2,phase=1,stats={int=1},leveling=true}l[277073]=5 a[277073]=38 w[277073]={p[2508],p[2509],p[2510]}
+i[277086]={name="Zephrali Harness",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277086]=9 a[277086]=65 w[277086]={p[2515]}
+i[277087]={name="Zephrali Bracers",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277087]=9 a[277087]=28 w[277087]={p[2515]}
+i[277088]={name="Zephrali Gloves",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277088]=9 a[277088]=41 w[277088]={p[2515]}
+i[277089]={name="Zephrali Belt",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277089]=9 a[277089]=37 w[277089]={p[2515]}
+i[277090]={name="Zephrali Trousers",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277090]=9 a[277090]=57 w[277090]={p[2515]}
+i[277091]={name="Zephrali Boots",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277091]=9 a[277091]=45 w[277091]={p[2515]}
+i[277092]={name="Zephrali Jerkin",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277092]=9 a[277092]=65 w[277092]={p[2515]}
+i[277093]={name="Zephrali Armguards",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277093]=9 a[277093]=28 w[277093]={p[2515]}
+i[277094]={name="Zephrali Mitts",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277094]=9 a[277094]=41 w[277094]={p[2515]}
+i[277095]={name="Zephrali Strap",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277095]=9 a[277095]=37 w[277095]={p[2515]}
+i[277096]={name="Zephrali Pants",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277096]=9 a[277096]=57 w[277096]={p[2515]}
+i[277097]={name="Zephrali Footwraps",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277097]=9 a[277097]=45 w[277097]={p[2515]}
 i[277219]={name="Solomon's Comfortable Hat",kind=1,ilvl=30,q=2,phase=1,stats={agi=9,spi=5},leveling=true}a[277219]=76
-i[277224]={name="Kurzen Headshrinker's Cinch",kind=8,ilvl=35,q=2,phase=1,stats={sta=8,heal=5,sp=5},leveling=true}a[277224]=57 w[277224]={p[2518]}
-i[277226]={name="Disjointed Shoes",kind=10,ilvl=28,q=2,phase=1,stats={heal=5,sp=5,ap=12,rap=12},faction=1,leveling=true}a[277226]=62 w[277226]={p[2519]}
-i[279846]={name="Larcenist's Belt",kind=8,ilvl=36,q=2,phase=1,stats={agi=6,sta=8},faction=2,leveling=true}l[279846]=1 a[279846]=58 w[279846]={p[2532]}
-i[279849]={name="Runebound Gloves",kind=7,ilvl=36,q=2,phase=1,stats={sta=7,spi=4,ap=12,rap=12},faction=1,leveling=true}l[279849]=1 a[279849]=64 w[279849]={p[2449]}
-i[279868]={name="Duty Bound Leggings",kind=9,ilvl=24,q=2,phase=1,stats={agi=6,int=4},faction=1,leveling=true}l[279868]=1 a[279868]=73 w[279868]={p[2536]}
-i[279875]={name="Spare Part Bindings",kind=6,ilvl=24,q=2,phase=1,stats={agi=3,sta=3},faction=2,leveling=true}l[279875]=1 a[279875]=37 w[279875]={p[2538]}
-i[279897]={name="Dusty Belt",kind=8,ilvl=17,q=2,phase=1,icon="inv_belt_03",stats={agi=2,spi=2},faction=1,leveling=true}l[279897]=1 a[279897]=41 w[279897]={p[2540]}
-i[279900]={name="Deepgrave Trousers",kind=9,ilvl=17,q=2,phase=1,stats={agi=3,spi=3},leveling=true}l[279900]=1 a[279900]=64 w[279900]={p[2542]}
+i[277224]={name="Kurzen Headshrinker's Cinch",kind=8,ilvl=35,q=2,phase=1,stats={sta=8,heal=5,sp=5},leveling=true}a[277224]=57 w[277224]={p[2519]}
+i[277226]={name="Disjointed Shoes",kind=10,ilvl=28,q=2,phase=1,stats={heal=5,sp=5,ap=12,rap=12},faction=1,leveling=true}a[277226]=62 w[277226]={p[2520]}
+i[279846]={name="Larcenist's Belt",kind=8,ilvl=36,q=2,phase=1,stats={agi=6,sta=8},faction=2,leveling=true}l[279846]=1 a[279846]=58 w[279846]={p[2533]}
+i[279849]={name="Runebound Gloves",kind=7,ilvl=36,q=2,phase=1,stats={sta=7,spi=4,ap=12,rap=12},faction=1,leveling=true}l[279849]=1 a[279849]=64 w[279849]={p[2450]}
+i[279868]={name="Duty Bound Leggings",kind=9,ilvl=24,q=2,phase=1,stats={agi=6,int=4},faction=1,leveling=true}l[279868]=1 a[279868]=73 w[279868]={p[2537]}
+i[279875]={name="Spare Part Bindings",kind=6,ilvl=24,q=2,phase=1,stats={agi=3,sta=3},faction=2,leveling=true}l[279875]=1 a[279875]=37 w[279875]={p[2539]}
+i[279897]={name="Dusty Belt",kind=8,ilvl=17,q=2,phase=1,icon="inv_belt_03",stats={agi=2,spi=2},faction=1,leveling=true}l[279897]=1 a[279897]=41 w[279897]={p[2541]}
+i[279900]={name="Deepgrave Trousers",kind=9,ilvl=17,q=2,phase=1,stats={agi=3,spi=3},leveling=true}l[279900]=1 a[279900]=64 w[279900]={p[2543]}
 i[280307]={name="Gizmo Girdle",kind=8,ilvl=35,q=2,phase=1,stats={},leveling=true,suffix=s[51],points=10}l[280307]=30 a[280307]=57 w[280307]={p[277]}
-i[280505]={name="Old Leather Jacket",kind=5,ilvl=39,q=2,phase=1,icon="inv_shirt_08",stats={str=15,agi=2,sta=2},faction=1,leveling=true}a[280505]=109 w[280505]={p[2525]}
-i[281251]={name="Courier's Wristguards",kind=6,ilvl=24,q=2,phase=1,stats={agi=3,sta=3},faction=1,leveling=true}a[281251]=37 w[281251]={p[2548]}
-i[281266]={name="Furred Belt",kind=8,ilvl=8,q=1,phase=1,stats={},faction=2,leveling=true}a[281266]=25 w[281266]={p[2554]}
-i[281270]={name="Thra's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={int=1},faction=2,leveling=true}a[281270]=24 w[281270]={p[2557]}
-i[281271]={name="Puk's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={agi=1},faction=2,leveling=true}a[281271]=24 w[281271]={p[2557]}
-i[281284]={name="Howlhide Vest",kind=5,ilvl=11,q=2,phase=1,stats={agi=2},faction=2,leveling=true}a[281284]=58 w[281284]={p[2559]}
-i[281295]={name="Pelt Pants",kind=9,ilvl=29,q=2,phase=1,stats={str=8,agi=6},faction=1,leveling=true}a[281295]=80 w[281295]={p[2563]}
-i[281309]={name="Razormaw Shorts",kind=9,ilvl=30,q=2,phase=1,stats={agi=8,sta=6},faction=1,leveling=true}a[281309]=82 w[281309]={p[2567]}
-i[281310]={name="Carnage Trousers",kind=9,ilvl=30,q=2,phase=1,stats={sta=6,int=8},faction=1,leveling=true}a[281310]=82 w[281310]={p[2567]}
-i[281322]={name="Frosthowl's Footwarmers",kind=10,ilvl=9,q=1,phase=1,stats={},faction=1,leveling=true}a[281322]=34 w[281322]={p[2570]}
+i[280505]={name="Old Leather Jacket",kind=5,ilvl=39,q=2,phase=1,icon="inv_shirt_08",stats={str=15,agi=2,sta=2},faction=1,leveling=true}a[280505]=109 w[280505]={p[2526]}
+i[281251]={name="Courier's Wristguards",kind=6,ilvl=24,q=2,phase=1,stats={agi=3,sta=3},faction=1,leveling=true}a[281251]=37 w[281251]={p[2549]}
+i[281266]={name="Furred Belt",kind=8,ilvl=8,q=1,phase=1,stats={},faction=2,leveling=true}a[281266]=25 w[281266]={p[2555]}
+i[281270]={name="Thra's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={int=1},faction=2,leveling=true}a[281270]=24 w[281270]={p[2558]}
+i[281271]={name="Puk's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={agi=1},faction=2,leveling=true}a[281271]=24 w[281271]={p[2558]}
+i[281284]={name="Howlhide Vest",kind=5,ilvl=11,q=2,phase=1,stats={agi=2},faction=2,leveling=true}a[281284]=58 w[281284]={p[2560]}
+i[281295]={name="Pelt Pants",kind=9,ilvl=29,q=2,phase=1,stats={str=8,agi=6},faction=1,leveling=true}a[281295]=80 w[281295]={p[2564]}
+i[281309]={name="Razormaw Shorts",kind=9,ilvl=30,q=2,phase=1,stats={agi=8,sta=6},faction=1,leveling=true}a[281309]=82 w[281309]={p[2568]}
+i[281310]={name="Carnage Trousers",kind=9,ilvl=30,q=2,phase=1,stats={sta=6,int=8},faction=1,leveling=true}a[281310]=82 w[281310]={p[2568]}
+i[281322]={name="Frosthowl's Footwarmers",kind=10,ilvl=9,q=1,phase=1,stats={},faction=1,leveling=true}a[281322]=34 w[281322]={p[2571]}
 i[281693]={name="Restored Leather Hood",kind=1,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281693]=1 a[281693]=14
 i[281694]={name="Restored Leather Spaulders",kind=3,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281694]=1 a[281694]=13
 i[281695]={name="Restored Leather Tunic",kind=5,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281695]=1 a[281695]=17
@@ -12598,130 +12600,130 @@ i[281697]={name="Restored Leather Gloves",kind=7,ilvl=1,q=2,phase=1,stats={},lev
 i[281698]={name="Restored Leather Strap",kind=8,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281698]=1 a[281698]=10
 i[281699]={name="Restored Leather Chaps",kind=9,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281699]=1 a[281699]=15
 i[281700]={name="Restored Leather Boots",kind=10,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281700]=1 a[281700]=12
-i[281993]={name="Gnoll Hide Boots",kind=10,ilvl=14,q=2,phase=1,icon="inv_boots_05",stats={str=2},leveling=true}l[281993]=9 a[281993]=47 w[281993]={p[2577]}
-i[282557]={name="Broken Tooth's Flayed Hide",kind=5,ilvl=39,q=2,phase=1,icon="inv_chest_leather_01",stats={agi=12,sta=8},leveling=true}l[282557]=34 a[282557]=109 w[282557]={p[2580]}
-i[282642]={name="Feather-Stitched Moccasins",kind=10,ilvl=27,q=2,phase=1,stats={int=5,sp=5},leveling=true}l[282642]=22 a[282642]=61 w[282642]={p[2582]}
-i[282713]={name="Bloodstained Pants",kind=9,ilvl=36,q=2,phase=1,icon="inv_pants_06",stats={str=12,hp5=8},leveling=true}l[282713]=31 a[282713]=90 w[282713]={p[2588]}
-i[282717]={name="Durable Bearhide Pauldrons",kind=3,ilvl=29,q=2,phase=1,icon="inv_shoulder_06",stats={str=2,sta=7},leveling=true}l[282717]=24 a[282717]=69 w[282717]={p[2590]}
-i[283259]={name="Bearhide Vicegrips",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3},leveling=true}l[283259]=11 a[283259]=44 w[283259]={p[2595]}
-i[283361]={name="Gorefang's Runners",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_08",stats={agi=3,sta=1},leveling=true}l[283361]=11 a[283361]=49 w[283361]={p[2596]}
-i[283460]={name="Decaying Flesh Belt",kind=8,ilvl=12,q=2,phase=1,icon="inv_belt_03",stats={int=2},leveling=true}l[283460]=7 a[283460]=35 w[283460]={p[2210]}
-i[283473]={name="Batwing Bindings",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_02",stats={agi=1},leveling=true}l[283473]=8 a[283473]=28 w[283473]={p[2598]}
-i[284165]={name="Duskstalker's Hide",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_leather_09",stats={agi=2},leveling=true}l[284165]=6 a[284165]=58 w[284165]={p[2600]}
-i[284320]={name="Flayed Scorpid Bands",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_04",stats={agi=1,sta=1},leveling=true}l[284320]=8 a[284320]=28 w[284320]={p[2609]}
-i[284382]={name="Budding Leaf Belt",kind=8,ilvl=32,q=2,phase=1,icon="inv_belt_03",stats={sta=6,heal=13,sp=6},leveling=true}l[284382]=27 a[284382]=54 w[284382]={p[2614]}
-i[284573]={name="Ursol'lok's Paws",kind=7,ilvl=33,q=2,phase=1,stats={sta=6},leveling=true,effects=true}l[284573]=28 a[284573]=61 w[284573]={p[2615]}
-i[284707]={name="Basilisk Sinew Belt",kind=8,ilvl=39,q=2,phase=1,icon="inv_belt_26",stats={sta=7,heal=10,sp=10},leveling=true}l[284707]=34 a[284707]=61 w[284707]={p[2624]}
-i[284712]={name="Hyena Hide Helm",kind=1,ilvl=36,q=2,phase=1,stats={str=10,armorValue=82},leveling=true}l[284712]=31 a[284712]=84 w[284712]={p[2625]}
-i[285254]={name="Scout Ranger's Gloves",kind=7,ilvl=11,q=2,phase=1,stats={agi=1},leveling=true}l[285254]=6 a[285254]=36 w[285254]={p[2633]}
-i[285268]={name="Scout Ranger's Boots",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[285268]=5 a[285268]=38 w[285268]={p[2634]}
-i[285273]={name="Scout Ranger's Belt",kind=8,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[285273]=5 a[285273]=31 w[285273]={p[2635]}
-i[285351]={name="Foreman's Enforcers",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_05",stats={sta=3,ap=7,rap=7},leveling=true}l[285351]=16 a[285351]=49 w[285351]={p[2636]}
-i[286533]={name="Cheetah Hide Grips",kind=7,ilvl=15,q=2,phase=1,stats={agi=3},leveling=true}l[286533]=10 a[286533]=43 w[286533]={p[2640]}
-i[286536]={name="Heckler's Hide",kind=5,ilvl=19,q=2,phase=1,icon="inv_chest_wolf",stats={agi=5,spi=3},leveling=true}l[286536]=14 a[286536]=76 w[286536]={p[2643]}
-i[286752]={name="Igleggings",kind=9,ilvl=14,q=2,phase=1,stats={int=3},leveling=true}l[286752]=9 a[286752]=60 w[286752]={p[2658]}
+i[281993]={name="Gnoll Hide Boots",kind=10,ilvl=14,q=2,phase=1,icon="inv_boots_05",stats={str=2},leveling=true}l[281993]=9 a[281993]=47 w[281993]={p[2578]}
+i[282557]={name="Broken Tooth's Flayed Hide",kind=5,ilvl=39,q=2,phase=1,icon="inv_chest_leather_01",stats={agi=12,sta=8},leveling=true}l[282557]=34 a[282557]=109 w[282557]={p[2581]}
+i[282642]={name="Feather-Stitched Moccasins",kind=10,ilvl=27,q=2,phase=1,stats={int=5,sp=5},leveling=true}l[282642]=22 a[282642]=61 w[282642]={p[2583]}
+i[282713]={name="Bloodstained Pants",kind=9,ilvl=36,q=2,phase=1,icon="inv_pants_06",stats={str=12,hp5=8},leveling=true}l[282713]=31 a[282713]=90 w[282713]={p[2589]}
+i[282717]={name="Durable Bearhide Pauldrons",kind=3,ilvl=29,q=2,phase=1,icon="inv_shoulder_06",stats={str=2,sta=7},leveling=true}l[282717]=24 a[282717]=69 w[282717]={p[2591]}
+i[283259]={name="Bearhide Vicegrips",kind=7,ilvl=16,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3},leveling=true}l[283259]=11 a[283259]=44 w[283259]={p[2596]}
+i[283361]={name="Gorefang's Runners",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_08",stats={agi=3,sta=1},leveling=true}l[283361]=11 a[283361]=49 w[283361]={p[2597]}
+i[283460]={name="Decaying Flesh Belt",kind=8,ilvl=12,q=2,phase=1,icon="inv_belt_03",stats={int=2},leveling=true}l[283460]=7 a[283460]=35 w[283460]={p[2211]}
+i[283473]={name="Batwing Bindings",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_02",stats={agi=1},leveling=true}l[283473]=8 a[283473]=28 w[283473]={p[2599]}
+i[284165]={name="Duskstalker's Hide",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_leather_09",stats={agi=2},leveling=true}l[284165]=6 a[284165]=58 w[284165]={p[2601]}
+i[284320]={name="Flayed Scorpid Bands",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_04",stats={agi=1,sta=1},leveling=true}l[284320]=8 a[284320]=28 w[284320]={p[2610]}
+i[284382]={name="Budding Leaf Belt",kind=8,ilvl=32,q=2,phase=1,icon="inv_belt_03",stats={sta=6,heal=13,sp=6},leveling=true}l[284382]=27 a[284382]=54 w[284382]={p[2615]}
+i[284573]={name="Ursol'lok's Paws",kind=7,ilvl=33,q=2,phase=1,stats={sta=6},leveling=true,effects=true}l[284573]=28 a[284573]=61 w[284573]={p[2616]}
+i[284707]={name="Basilisk Sinew Belt",kind=8,ilvl=39,q=2,phase=1,icon="inv_belt_26",stats={sta=7,heal=10,sp=10},leveling=true}l[284707]=34 a[284707]=61 w[284707]={p[2625]}
+i[284712]={name="Hyena Hide Helm",kind=1,ilvl=36,q=2,phase=1,stats={str=10,armorValue=82},leveling=true}l[284712]=31 a[284712]=84 w[284712]={p[2626]}
+i[285254]={name="Scout Ranger's Gloves",kind=7,ilvl=11,q=2,phase=1,stats={agi=1},leveling=true}l[285254]=6 a[285254]=36 w[285254]={p[2634]}
+i[285268]={name="Scout Ranger's Boots",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[285268]=5 a[285268]=38 w[285268]={p[2635]}
+i[285273]={name="Scout Ranger's Belt",kind=8,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[285273]=5 a[285273]=31 w[285273]={p[2636]}
+i[285351]={name="Foreman's Enforcers",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_05",stats={sta=3,ap=7,rap=7},leveling=true}l[285351]=16 a[285351]=49 w[285351]={p[2637]}
+i[286533]={name="Cheetah Hide Grips",kind=7,ilvl=15,q=2,phase=1,stats={agi=3},leveling=true}l[286533]=10 a[286533]=43 w[286533]={p[2641]}
+i[286536]={name="Heckler's Hide",kind=5,ilvl=19,q=2,phase=1,icon="inv_chest_wolf",stats={agi=5,spi=3},leveling=true}l[286536]=14 a[286536]=76 w[286536]={p[2644]}
+i[286752]={name="Igleggings",kind=9,ilvl=14,q=2,phase=1,stats={int=3},leveling=true}l[286752]=9 a[286752]=60 w[286752]={p[2659]}
 ]==]},
 {"WARRIOR PALADIN HUNTER SHAMAN",early=true,[==[
-i[285]={name="Scalemail Vest",kind=5,ilvl=22,q=1,phase=1,icon="inv_chest_chain_09",stats={},leveling=true}l[285]=17 h[285]=3 a[285]=165 w[285]={p[1538],p[1539],p[1540],p[1541]}
-i[286]={name="Scalemail Pants",kind=9,ilvl=22,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[286]=17 h[286]=3 a[286]=144 w[286]={p[1538],p[1539],p[1540],p[1541]}
-i[287]={name="Scalemail Boots",kind=10,ilvl=22,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[287]=17 h[287]=3 a[287]=113 w[287]={p[1538],p[1539],p[1540],p[1541]}
-i[718]={name="Scalemail Gloves",kind=7,ilvl=22,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[718]=17 h[718]=3 a[718]=103 w[718]={p[1538],p[1539],p[1540],p[1541]}
-i[756]={name="Tunnel Pick",kind=13,ilvl=29,q=2,phase=1,icon="inv_pick_02",stats={agi=7,sta=7},wt="Axe",hand=4,speed=3.1,low=49,high=74,leveling=true}l[756]=24 w[756]={p[1545]}
-i[832]={name="Silver Defias Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_03",stats={str=2,sta=2},leveling=true}l[832]=10 h[832]=3 a[832]=81 w[832]={p[1560]}
-i[847]={name="Chainmail Armor",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[847]=12 h[847]=3 a[847]=151 w[847]={p[1564],p[1539],p[1565],p[1541]}
-i[848]={name="Chainmail Pants",kind=9,ilvl=17,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[848]=12 h[848]=3 a[848]=132 w[848]={p[1564],p[1539],p[1565],p[1541]}
-i[849]={name="Chainmail Boots",kind=10,ilvl=17,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[849]=12 h[849]=3 a[849]=104 w[849]={p[1564],p[1539],p[1565],p[1541]}
-i[850]={name="Chainmail Gloves",kind=7,ilvl=17,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[850]=12 h[850]=3 a[850]=94 w[850]={p[1564],p[1539],p[1565],p[1541]}
-i[914]={name="Large Ogre Chain Armor",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_chain",stats={str=10,sta=1},leveling=true}l[914]=25 h[914]=3 a[914]=198 w[914]={p[1580]}
-i[926]={name="Battle Axe",kind=13,ilvl=25,q=1,phase=1,icon="inv_throwingaxe_05",stats={},wt="Axe",hand=4,speed=3.8,low=46,high=70,leveling=true}l[926]=20 w[926]={p[1583],p[1566],p[1567],p[1584]}
-i[1154]={name="Belt of the People's Militia",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_04",stats={},faction=1,leveling=true}h[1154]=3 a[1154]=73 w[1154]={p[1542]}
-i[1182]={name="Brass-studded Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},faction=1,leveling=true}h[1182]=3 a[1182]=45 w[1182]={p[1595]}
-i[1196]={name="Tabar",kind=13,ilvl=14,q=1,phase=1,icon="inv_axe_04",stats={},wt="Axe",hand=4,speed=3.2,low=21,high=32,leveling=true}l[1196]=9 w[1196]={p[1566],p[1567],p[1568],p[1572]}
-i[1220]={name="Lupine Axe",kind=13,ilvl=20,q=2,phase=1,icon="inv_axe_14",stats={agi=6},wt="Axe",hand=4,speed=2.3,low=24,high=36,leveling=true}l[1220]=15 w[1220]={p[1619]}
-i[1273]={name="Forest Chain",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_plate07",stats={sta=2,spi=8},faction=1,leveling=true}h[1273]=3 a[1273]=183 w[1273]={p[1621]}
-i[1275]={name="Deputy Chain Coat",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_chain",stats={sta=4,spi=7},faction=1,leveling=true}h[1275]=3 a[1275]=183 w[1275]={p[1622]}
-i[1282]={name="Sparkmetal Coif",kind=1,ilvl=33,q=2,phase=1,icon="inv_helmet_02",stats={str=9,spi=8},faction=1,leveling=true}h[1282]=3 a[1282]=168 w[1282]={p[1625]}
-i[1303]={name="Bridgeworker's Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,spi=2},faction=1,leveling=true}h[1303]=3 a[1303]=105 w[1303]={p[1632]}
-i[1360]={name="Stormwind Chain Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}h[1360]=3 a[1360]=64 w[1360]={p[1596]}
+i[285]={name="Scalemail Vest",kind=5,ilvl=22,q=1,phase=1,icon="inv_chest_chain_09",stats={},leveling=true}l[285]=17 h[285]=3 a[285]=165 w[285]={p[1539],p[1540],p[1541],p[1542]}
+i[286]={name="Scalemail Pants",kind=9,ilvl=22,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[286]=17 h[286]=3 a[286]=144 w[286]={p[1539],p[1540],p[1541],p[1542]}
+i[287]={name="Scalemail Boots",kind=10,ilvl=22,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[287]=17 h[287]=3 a[287]=113 w[287]={p[1539],p[1540],p[1541],p[1542]}
+i[718]={name="Scalemail Gloves",kind=7,ilvl=22,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[718]=17 h[718]=3 a[718]=103 w[718]={p[1539],p[1540],p[1541],p[1542]}
+i[756]={name="Tunnel Pick",kind=13,ilvl=29,q=2,phase=1,icon="inv_pick_02",stats={agi=7,sta=7},wt="Axe",hand=4,speed=3.1,low=49,high=74,leveling=true}l[756]=24 w[756]={p[1546]}
+i[832]={name="Silver Defias Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_03",stats={str=2,sta=2},leveling=true}l[832]=10 h[832]=3 a[832]=81 w[832]={p[1561]}
+i[847]={name="Chainmail Armor",kind=5,ilvl=17,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[847]=12 h[847]=3 a[847]=151 w[847]={p[1565],p[1540],p[1566],p[1542]}
+i[848]={name="Chainmail Pants",kind=9,ilvl=17,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[848]=12 h[848]=3 a[848]=132 w[848]={p[1565],p[1540],p[1566],p[1542]}
+i[849]={name="Chainmail Boots",kind=10,ilvl=17,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[849]=12 h[849]=3 a[849]=104 w[849]={p[1565],p[1540],p[1566],p[1542]}
+i[850]={name="Chainmail Gloves",kind=7,ilvl=17,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[850]=12 h[850]=3 a[850]=94 w[850]={p[1565],p[1540],p[1566],p[1542]}
+i[914]={name="Large Ogre Chain Armor",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_chain",stats={str=10,sta=1},leveling=true}l[914]=25 h[914]=3 a[914]=198 w[914]={p[1581]}
+i[926]={name="Battle Axe",kind=13,ilvl=25,q=1,phase=1,icon="inv_throwingaxe_05",stats={},wt="Axe",hand=4,speed=3.8,low=46,high=70,leveling=true}l[926]=20 w[926]={p[1584],p[1567],p[1568],p[1585]}
+i[1154]={name="Belt of the People's Militia",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_04",stats={},faction=1,leveling=true}h[1154]=3 a[1154]=73 w[1154]={p[1543]}
+i[1182]={name="Brass-studded Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},faction=1,leveling=true}h[1182]=3 a[1182]=45 w[1182]={p[1596]}
+i[1196]={name="Tabar",kind=13,ilvl=14,q=1,phase=1,icon="inv_axe_04",stats={},wt="Axe",hand=4,speed=3.2,low=21,high=32,leveling=true}l[1196]=9 w[1196]={p[1567],p[1568],p[1569],p[1573]}
+i[1220]={name="Lupine Axe",kind=13,ilvl=20,q=2,phase=1,icon="inv_axe_14",stats={agi=6},wt="Axe",hand=4,speed=2.3,low=24,high=36,leveling=true}l[1220]=15 w[1220]={p[1620]}
+i[1273]={name="Forest Chain",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_plate07",stats={sta=2,spi=8},faction=1,leveling=true}h[1273]=3 a[1273]=183 w[1273]={p[1622]}
+i[1275]={name="Deputy Chain Coat",kind=5,ilvl=25,q=2,phase=1,icon="inv_chest_chain",stats={sta=4,spi=7},faction=1,leveling=true}h[1275]=3 a[1275]=183 w[1275]={p[1623]}
+i[1282]={name="Sparkmetal Coif",kind=1,ilvl=33,q=2,phase=1,icon="inv_helmet_02",stats={str=9,spi=8},faction=1,leveling=true}h[1282]=3 a[1282]=168 w[1282]={p[1626]}
+i[1303]={name="Bridgeworker's Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,spi=2},faction=1,leveling=true}h[1303]=3 a[1303]=105 w[1303]={p[1633]}
+i[1360]={name="Stormwind Chain Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_05",stats={},faction=1,leveling=true}h[1360]=3 a[1360]=64 w[1360]={p[1597]}
 i[1386]={name="Thistlewood Axe",kind=13,ilvl=5,q=1,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=4,speed=3.5,low=7,high=11,leveling=true}
-i[1445]={name="Blackrock Pauldrons",kind=3,ilvl=23,q=1,phase=1,icon="inv_shoulder_07",stats={},leveling=true}l[1445]=18 h[1445]=3 a[1445]=126 w[1445]={p[1653],p[1654]}
-i[1446]={name="Blackrock Boots",kind=10,ilvl=19,q=2,phase=1,icon="inv_boots_01",stats={str=3,sta=3},leveling=true}l[1446]=14 h[1446]=3 a[1446]=113 w[1446]={p[1655]}
-i[1448]={name="Blackrock Gauntlets",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,agi=3},leveling=true}l[1448]=15 h[1448]=3 a[1448]=105 w[1448]={p[1656],p[1657]}
-i[1455]={name="Blackrock Champion's Axe",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_halbard_01",stats={str=8},wt="Axe",hand=4,speed=3.2,low=41,high=62,leveling=true}l[1455]=19 w[1455]={p[1659],p[1660]}
-i[1461]={name="Slayer's Battle Axe",kind=13,ilvl=25,q=2,phase=1,icon="inv_throwingaxe_06",stats={str=6,agi=5},wt="Axe",hand=4,speed=2.9,low=39,high=59,leveling=true}l[1461]=20 w[1461]={p[1665]}
-i[1845]={name="Chainmail Belt",kind=8,ilvl=17,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[1845]=12 h[1845]=3 a[1845]=85 w[1845]={p[1564],p[1539],p[1565],p[1541]}
-i[1846]={name="Chainmail Bracers",kind=6,ilvl=17,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[1846]=12 h[1846]=3 a[1846]=66 w[1846]={p[1564],p[1539],p[1565],p[1541]}
-i[1852]={name="Scalemail Bracers",kind=6,ilvl=22,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[1852]=17 h[1852]=3 a[1852]=72 w[1852]={p[1538],p[1539],p[1540],p[1541]}
-i[1853]={name="Scalemail Belt",kind=8,ilvl=22,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[1853]=17 h[1853]=3 a[1853]=93 w[1853]={p[1538],p[1539],p[1540],p[1541]}
-i[1893]={name="Miner's Revenge",kind=13,ilvl=20,q=2,phase=1,icon="inv_pick_03",stats={spi=6},wt="Axe",hand=4,speed=3.5,low=36,high=55,faction=1,leveling=true}w[1893]={p[1679]}
-i[1943]={name="Goblin Mail Leggings",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_03",stats={str=4,sta=3},leveling=true}l[1943]=14 h[1943]=3 a[1943]=144 w[1943]={p[1688]}
-i[1955]={name="Dragonmaw Chain Boots",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_01",stats={agi=3,sta=6},leveling=true}l[1955]=22 h[1955]=3 a[1955]=130 w[1955]={p[1691]}
-i[1959]={name="Cold Iron Pick",kind=13,ilvl=17,q=2,phase=1,icon="inv_pick_01",stats={sta=2,spi=4},wt="Axe",hand=4,speed=3,low=27,high=41,leveling=true}l[1959]=12 w[1959]={p[1693]}
+i[1445]={name="Blackrock Pauldrons",kind=3,ilvl=23,q=1,phase=1,icon="inv_shoulder_07",stats={},leveling=true}l[1445]=18 h[1445]=3 a[1445]=126 w[1445]={p[1654],p[1655]}
+i[1446]={name="Blackrock Boots",kind=10,ilvl=19,q=2,phase=1,icon="inv_boots_01",stats={str=3,sta=3},leveling=true}l[1446]=14 h[1446]=3 a[1446]=113 w[1446]={p[1656]}
+i[1448]={name="Blackrock Gauntlets",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,agi=3},leveling=true}l[1448]=15 h[1448]=3 a[1448]=105 w[1448]={p[1657],p[1658]}
+i[1455]={name="Blackrock Champion's Axe",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_halbard_01",stats={str=8},wt="Axe",hand=4,speed=3.2,low=41,high=62,leveling=true}l[1455]=19 w[1455]={p[1660],p[1661]}
+i[1461]={name="Slayer's Battle Axe",kind=13,ilvl=25,q=2,phase=1,icon="inv_throwingaxe_06",stats={str=6,agi=5},wt="Axe",hand=4,speed=2.9,low=39,high=59,leveling=true}l[1461]=20 w[1461]={p[1666]}
+i[1845]={name="Chainmail Belt",kind=8,ilvl=17,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[1845]=12 h[1845]=3 a[1845]=85 w[1845]={p[1565],p[1540],p[1566],p[1542]}
+i[1846]={name="Chainmail Bracers",kind=6,ilvl=17,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[1846]=12 h[1846]=3 a[1846]=66 w[1846]={p[1565],p[1540],p[1566],p[1542]}
+i[1852]={name="Scalemail Bracers",kind=6,ilvl=22,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[1852]=17 h[1852]=3 a[1852]=72 w[1852]={p[1539],p[1540],p[1541],p[1542]}
+i[1853]={name="Scalemail Belt",kind=8,ilvl=22,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[1853]=17 h[1853]=3 a[1853]=93 w[1853]={p[1539],p[1540],p[1541],p[1542]}
+i[1893]={name="Miner's Revenge",kind=13,ilvl=20,q=2,phase=1,icon="inv_pick_03",stats={spi=6},wt="Axe",hand=4,speed=3.5,low=36,high=55,faction=1,leveling=true}w[1893]={p[1680]}
+i[1943]={name="Goblin Mail Leggings",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_03",stats={str=4,sta=3},leveling=true}l[1943]=14 h[1943]=3 a[1943]=144 w[1943]={p[1689]}
+i[1955]={name="Dragonmaw Chain Boots",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_01",stats={agi=3,sta=6},leveling=true}l[1955]=22 h[1955]=3 a[1955]=130 w[1955]={p[1692]}
+i[1959]={name="Cold Iron Pick",kind=13,ilvl=17,q=2,phase=1,icon="inv_pick_01",stats={sta=2,spi=4},wt="Axe",hand=4,speed=3,low=27,high=41,leveling=true}l[1959]=12 w[1959]={p[1694]}
 i[1988]={name="Chief Brigadier Gauntlets",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_22",stats={str=6,sta=6,spi=5},leveling=true}l[1988]=33 h[1988]=3 a[1988]=139
-i[2015]={name="Black Metal War Axe",kind=13,ilvl=28,q=2,phase=1,icon="inv_axe_17",stats={str=10},wt="Axe",hand=4,speed=2.9,low=44,high=66,leveling=true}l[2015]=23 w[2015]={p[1706]}
-i[2025]={name="Bearded Axe",kind=13,ilvl=20,q=1,phase=1,icon="inv_axe_03",stats={},wt="Axe",hand=4,speed=3.3,low=31,high=47,leveling=true}l[2025]=15 w[2025]={p[1583],p[1566],p[1567],p[1568]}
-i[2037]={name="Tunneler's Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_01",stats={sta=3,spi=2},faction=1,leveling=true}h[2037]=3 a[2037]=111 w[2037]={p[1714]}
-i[2109]={name="Frostmane Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2109]=1 h[2109]=3 a[2109]=67 w[2109]={p[1734]}
-i[2148]={name="Polished Scale Belt",kind=8,ilvl=27,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[2148]=22 h[2148]=3 a[2148]=101 w[2148]={p[1748],p[1749],p[1540],p[1750]}
-i[2149]={name="Polished Scale Boots",kind=10,ilvl=27,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2149]=22 h[2149]=3 a[2149]=123 w[2149]={p[1748],p[1749],p[1540],p[1750]}
-i[2150]={name="Polished Scale Bracers",kind=6,ilvl=27,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2150]=22 h[2150]=3 a[2150]=79 w[2150]={p[1748],p[1749],p[1540],p[1750]}
-i[2151]={name="Polished Scale Gloves",kind=7,ilvl=27,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2151]=22 h[2151]=3 a[2151]=112 w[2151]={p[1748],p[1749],p[1540],p[1750]}
-i[2152]={name="Polished Scale Leggings",kind=9,ilvl=27,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2152]=22 h[2152]=3 a[2152]=157 w[2152]={p[1748],p[1749],p[1540],p[1750]}
-i[2153]={name="Polished Scale Vest",kind=5,ilvl=27,q=1,phase=1,icon="inv_chest_chain_09",stats={},leveling=true}l[2153]=22 h[2153]=3 a[2153]=179 w[2153]={p[1748],p[1749],p[1540],p[1750]}
-i[2166]={name="Foreman's Leggings",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_03",stats={agi=3,sta=3,spi=3},leveling=true}l[2166]=15 h[2166]=3 a[2166]=147 w[2166]={p[1752]}
-i[2172]={name="Rustic Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=1,leveling=true}h[2172]=3 a[2172]=38 w[2172]={p[1753]}
-i[2175]={name="Shadowhide Battle Axe",kind=13,ilvl=23,q=2,phase=1,icon="inv_throwingaxe_06",stats={str=6,sta=3},wt="Axe",hand=4,speed=3.2,low=39,high=59,leveling=true}l[2175]=18 w[2175]={p[1755]}
-i[2203]={name="Brashclaw's Chopper",kind=13,ilvl=20,q=2,phase=1,icon="inv_axe_23",stats={str=6},wt="Axe",hand=4,speed=3.5,low=36,high=55,leveling=true}l[2203]=15 w[2203]={p[1757]}
-i[2227]={name="Heavy Ogre War Axe",kind=13,ilvl=27,q=2,phase=1,icon="inv_weapon_halbard_01",stats={str=7,sta=5},wt="Axe",hand=4,speed=3.8,low=55,high=84,leveling=true}l[2227]=22 w[2227]={p[1760]}
-i[2230]={name="Gloves of Brawn",kind=7,ilvl=24,q=2,phase=1,icon="inv_gauntlets_05",stats={str=6},faction=2,leveling=true}h[2230]=3 a[2230]=112 w[2230]={p[1761]}
-i[2274]={name="Sapper's Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_03",stats={str=3,agi=2},leveling=true}l[2274]=12 h[2274]=3 a[2274]=99 w[2274]={p[1779]}
-i[2379]={name="Tarnished Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2379]=1 h[2379]=3 a[2379]=67 w[2379]={p[1742],p[1743],p[1744],p[1795]}
-i[2380]={name="Tarnished Chain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2380]=1 h[2380]=3 a[2380]=38 w[2380]={p[1742],p[1743],p[1744],p[1795]}
-i[2381]={name="Tarnished Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2381]=1 h[2381]=3 a[2381]=58 w[2381]={p[1742],p[1743],p[1744],p[1795]}
-i[2383]={name="Tarnished Chain Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2383]=1 h[2383]=3 a[2383]=46 w[2383]={p[1742],p[1743],p[1744],p[1795]}
-i[2384]={name="Tarnished Chain Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2384]=1 h[2384]=3 a[2384]=29 w[2384]={p[1742],p[1743],p[1744],p[1795]}
-i[2385]={name="Tarnished Chain Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2385]=1 h[2385]=3 a[2385]=42 w[2385]={p[1742],p[1743],p[1744],p[1795]}
-i[2386]={name="Rusted Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2386]=1 h[2386]=3 a[2386]=67 w[2386]={p[1602],p[1603],p[1604],p[1605]}
-i[2387]={name="Rusted Chain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2387]=1 h[2387]=3 a[2387]=38 w[2387]={p[1602],p[1603],p[1604],p[1605]}
-i[2388]={name="Rusted Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2388]=1 h[2388]=3 a[2388]=58 w[2388]={p[1602],p[1603],p[1604],p[1605]}
-i[2389]={name="Rusted Chain Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2389]=1 h[2389]=3 a[2389]=46 w[2389]={p[1602],p[1603],p[1604],p[1605]}
-i[2390]={name="Rusted Chain Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[2390]=1 h[2390]=3 a[2390]=29 w[2390]={p[1602],p[1603],p[1604],p[1605]}
-i[2391]={name="Rusted Chain Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2391]=1 h[2391]=3 a[2391]=42 w[2391]={p[1602],p[1603],p[1604],p[1605]}
-i[2392]={name="Light Mail Armor",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2392]=5 h[2392]=3 a[2392]=102 w[2392]={p[1796],p[1606],p[1539],p[1607]}
-i[2393]={name="Light Mail Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2393]=5 h[2393]=3 a[2393]=58 w[2393]={p[1796],p[1606],p[1539],p[1607]}
-i[2394]={name="Light Mail Leggings",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2394]=5 h[2394]=3 a[2394]=90 w[2394]={p[1796],p[1606],p[1539],p[1607]}
-i[2395]={name="Light Mail Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2395]=5 h[2395]=3 a[2395]=70 w[2395]={p[1796],p[1606],p[1539],p[1607]}
-i[2396]={name="Light Mail Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2396]=5 h[2396]=3 a[2396]=45 w[2396]={p[1796],p[1606],p[1539],p[1607]}
-i[2397]={name="Light Mail Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2397]=5 h[2397]=3 a[2397]=64 w[2397]={p[1796],p[1606],p[1539],p[1607]}
-i[2398]={name="Light Chain Armor",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2398]=5 h[2398]=3 a[2398]=102 w[2398]={p[1792],p[1793],p[1794],p[1541]}
-i[2399]={name="Light Chain Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2399]=5 h[2399]=3 a[2399]=58 w[2399]={p[1792],p[1793],p[1794],p[1541]}
-i[2400]={name="Light Chain Leggings",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2400]=5 h[2400]=3 a[2400]=90 w[2400]={p[1792],p[1793],p[1794],p[1541]}
-i[2401]={name="Light Chain Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2401]=5 h[2401]=3 a[2401]=70 w[2401]={p[1792],p[1793],p[1794],p[1541]}
-i[2402]={name="Light Chain Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[2402]=5 h[2402]=3 a[2402]=45 w[2402]={p[1792],p[1793],p[1794],p[1541]}
-i[2403]={name="Light Chain Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2403]=5 h[2403]=3 a[2403]=64 w[2403]={p[1792],p[1793],p[1794],p[1541]}
-i[2417]={name="Augmented Chain Vest",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_plate12",stats={},leveling=true}l[2417]=32 h[2417]=3 a[2417]=208 w[2417]={p[1797],p[1749],p[1750],p[1798]}
-i[2418]={name="Augmented Chain Leggings",kind=9,ilvl=37,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2418]=32 h[2418]=3 a[2418]=182 w[2418]={p[1797],p[1749],p[1750],p[1798]}
-i[2419]={name="Augmented Chain Belt",kind=8,ilvl=37,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2419]=32 h[2419]=3 a[2419]=117 w[2419]={p[1797],p[1749],p[1750],p[1798]}
-i[2420]={name="Augmented Chain Boots",kind=10,ilvl=37,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2420]=32 h[2420]=3 a[2420]=143 w[2420]={p[1797],p[1749],p[1799],p[1750]}
-i[2421]={name="Augmented Chain Bracers",kind=6,ilvl=37,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[2421]=32 h[2421]=3 a[2421]=91 w[2421]={p[1797],p[1749],p[1750],p[1798]}
-i[2422]={name="Augmented Chain Gloves",kind=7,ilvl=37,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2422]=32 h[2422]=3 a[2422]=130 w[2422]={p[1797],p[1749],p[1750],p[1798]}
-i[2423]={name="Brigandine Vest",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_plate13",stats={},leveling=true}l[2423]=45 h[2423]=3 a[2423]=259 w[2423]={p[1800],p[1749],p[1750],p[1801]}
-i[2424]={name="Brigandine Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2424]=45 h[2424]=3 a[2424]=146 w[2424]={p[1800],p[1749],p[1750],p[1801]}
-i[2425]={name="Brigandine Leggings",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2425]=45 h[2425]=3 a[2425]=227 w[2425]={p[1800],p[1749],p[1750],p[1801]}
-i[2426]={name="Brigandine Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2426]=45 h[2426]=3 a[2426]=178 w[2426]={p[1800],p[1749],p[1799],p[1750]}
-i[2427]={name="Brigandine Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2427]=45 h[2427]=3 a[2427]=113 w[2427]={p[1800],p[1749],p[1750],p[1801]}
-i[2428]={name="Brigandine Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2428]=45 h[2428]=3 a[2428]=162 w[2428]={p[1800],p[1749],p[1750],p[1801]}
-i[2479]={name="Broad Axe",kind=13,ilvl=4,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=4,speed=3.1,low=5,high=8,leveling=true}l[2479]=1 w[2479]={p[1598],p[1599],p[1600],p[1568]}
-i[2491]={name="Large Axe",kind=13,ilvl=8,q=1,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=4,speed=2.8,low=9,high=15,leveling=true}l[2491]=3 w[2491]={p[1808],p[1809],p[1810],p[1811]}
-i[2523]={name="Bullova",kind=13,ilvl=35,q=1,phase=1,icon="inv_weapon_halberd_06",stats={},wt="Axe",hand=4,speed=3.8,low=68,high=102,leveling=true}l[2523]=30 w[2523]={p[1823],p[1827],p[1825],p[1826]}
-i[2531]={name="Great Axe",kind=13,ilvl=44,q=1,phase=1,icon="inv_throwingaxe_06",stats={},wt="Axe",hand=4,speed=3.6,low=90,high=135,leveling=true}l[2531]=39 w[2531]={p[1831],p[1832],p[1827],p[1803]}
-i[2545]={name="Malleable Chain Leggings",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_03",stats={str=7,agi=3,sta=3},faction=1,leveling=true}h[2545]=3 a[2545]=163 w[2545]={p[1833]}
-i[2546]={name="Royal Frostmane Girdle",kind=8,ilvl=13,q=2,phase=1,icon="inv_belt_09",stats={int=2},leveling=true}l[2546]=8 h[2546]=3 a[2546]=73 w[2546]={p[1834]}
-i[2547]={name="Boar Handler Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=1,leveling=true}h[2547]=3 a[2547]=42 w[2547]={p[1543]}
-i[2690]={name="Latched Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=1,leveling=true}h[2690]=3 a[2690]=38 w[2690]={p[1842]}
-i[2691]={name="Outfitter Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},faction=1,leveling=true}h[2691]=3 a[2691]=46 w[2691]={p[1756]}
-i[2694]={name="Settler's Leggings",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_03",stats={agi=3,spi=3},faction=2,leveling=true}h[2694]=3 a[2694]=139 w[2694]={p[1843]}
-i[2823]={name="Mo'grosh Can Opener",kind=13,ilvl=19,q=2,phase=1,icon="inv_axe_06",stats={str=6},wt="Axe",hand=4,speed=3.2,low=32,high=48,leveling=true}l[2823]=14 w[2823]={p[1851]}
+i[2015]={name="Black Metal War Axe",kind=13,ilvl=28,q=2,phase=1,icon="inv_axe_17",stats={str=10},wt="Axe",hand=4,speed=2.9,low=44,high=66,leveling=true}l[2015]=23 w[2015]={p[1707]}
+i[2025]={name="Bearded Axe",kind=13,ilvl=20,q=1,phase=1,icon="inv_axe_03",stats={},wt="Axe",hand=4,speed=3.3,low=31,high=47,leveling=true}l[2025]=15 w[2025]={p[1584],p[1567],p[1568],p[1569]}
+i[2037]={name="Tunneler's Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_01",stats={sta=3,spi=2},faction=1,leveling=true}h[2037]=3 a[2037]=111 w[2037]={p[1715]}
+i[2109]={name="Frostmane Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2109]=1 h[2109]=3 a[2109]=67 w[2109]={p[1735]}
+i[2148]={name="Polished Scale Belt",kind=8,ilvl=27,q=1,phase=1,icon="inv_belt_04",stats={},leveling=true}l[2148]=22 h[2148]=3 a[2148]=101 w[2148]={p[1749],p[1750],p[1541],p[1751]}
+i[2149]={name="Polished Scale Boots",kind=10,ilvl=27,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2149]=22 h[2149]=3 a[2149]=123 w[2149]={p[1749],p[1750],p[1541],p[1751]}
+i[2150]={name="Polished Scale Bracers",kind=6,ilvl=27,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2150]=22 h[2150]=3 a[2150]=79 w[2150]={p[1749],p[1750],p[1541],p[1751]}
+i[2151]={name="Polished Scale Gloves",kind=7,ilvl=27,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2151]=22 h[2151]=3 a[2151]=112 w[2151]={p[1749],p[1750],p[1541],p[1751]}
+i[2152]={name="Polished Scale Leggings",kind=9,ilvl=27,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2152]=22 h[2152]=3 a[2152]=157 w[2152]={p[1749],p[1750],p[1541],p[1751]}
+i[2153]={name="Polished Scale Vest",kind=5,ilvl=27,q=1,phase=1,icon="inv_chest_chain_09",stats={},leveling=true}l[2153]=22 h[2153]=3 a[2153]=179 w[2153]={p[1749],p[1750],p[1541],p[1751]}
+i[2166]={name="Foreman's Leggings",kind=9,ilvl=20,q=2,phase=1,icon="inv_pants_03",stats={agi=3,sta=3,spi=3},leveling=true}l[2166]=15 h[2166]=3 a[2166]=147 w[2166]={p[1753]}
+i[2172]={name="Rustic Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=1,leveling=true}h[2172]=3 a[2172]=38 w[2172]={p[1754]}
+i[2175]={name="Shadowhide Battle Axe",kind=13,ilvl=23,q=2,phase=1,icon="inv_throwingaxe_06",stats={str=6,sta=3},wt="Axe",hand=4,speed=3.2,low=39,high=59,leveling=true}l[2175]=18 w[2175]={p[1756]}
+i[2203]={name="Brashclaw's Chopper",kind=13,ilvl=20,q=2,phase=1,icon="inv_axe_23",stats={str=6},wt="Axe",hand=4,speed=3.5,low=36,high=55,leveling=true}l[2203]=15 w[2203]={p[1758]}
+i[2227]={name="Heavy Ogre War Axe",kind=13,ilvl=27,q=2,phase=1,icon="inv_weapon_halbard_01",stats={str=7,sta=5},wt="Axe",hand=4,speed=3.8,low=55,high=84,leveling=true}l[2227]=22 w[2227]={p[1761]}
+i[2230]={name="Gloves of Brawn",kind=7,ilvl=24,q=2,phase=1,icon="inv_gauntlets_05",stats={str=6},faction=2,leveling=true}h[2230]=3 a[2230]=112 w[2230]={p[1762]}
+i[2274]={name="Sapper's Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_03",stats={str=3,agi=2},leveling=true}l[2274]=12 h[2274]=3 a[2274]=99 w[2274]={p[1780]}
+i[2379]={name="Tarnished Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2379]=1 h[2379]=3 a[2379]=67 w[2379]={p[1743],p[1744],p[1745],p[1796]}
+i[2380]={name="Tarnished Chain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2380]=1 h[2380]=3 a[2380]=38 w[2380]={p[1743],p[1744],p[1745],p[1796]}
+i[2381]={name="Tarnished Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2381]=1 h[2381]=3 a[2381]=58 w[2381]={p[1743],p[1744],p[1745],p[1796]}
+i[2383]={name="Tarnished Chain Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2383]=1 h[2383]=3 a[2383]=46 w[2383]={p[1743],p[1744],p[1745],p[1796]}
+i[2384]={name="Tarnished Chain Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2384]=1 h[2384]=3 a[2384]=29 w[2384]={p[1743],p[1744],p[1745],p[1796]}
+i[2385]={name="Tarnished Chain Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2385]=1 h[2385]=3 a[2385]=42 w[2385]={p[1743],p[1744],p[1745],p[1796]}
+i[2386]={name="Rusted Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2386]=1 h[2386]=3 a[2386]=67 w[2386]={p[1603],p[1604],p[1605],p[1606]}
+i[2387]={name="Rusted Chain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2387]=1 h[2387]=3 a[2387]=38 w[2387]={p[1603],p[1604],p[1605],p[1606]}
+i[2388]={name="Rusted Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2388]=1 h[2388]=3 a[2388]=58 w[2388]={p[1603],p[1604],p[1605],p[1606]}
+i[2389]={name="Rusted Chain Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2389]=1 h[2389]=3 a[2389]=46 w[2389]={p[1603],p[1604],p[1605],p[1606]}
+i[2390]={name="Rusted Chain Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[2390]=1 h[2390]=3 a[2390]=29 w[2390]={p[1603],p[1604],p[1605],p[1606]}
+i[2391]={name="Rusted Chain Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2391]=1 h[2391]=3 a[2391]=42 w[2391]={p[1603],p[1604],p[1605],p[1606]}
+i[2392]={name="Light Mail Armor",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2392]=5 h[2392]=3 a[2392]=102 w[2392]={p[1797],p[1607],p[1540],p[1608]}
+i[2393]={name="Light Mail Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2393]=5 h[2393]=3 a[2393]=58 w[2393]={p[1797],p[1607],p[1540],p[1608]}
+i[2394]={name="Light Mail Leggings",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2394]=5 h[2394]=3 a[2394]=90 w[2394]={p[1797],p[1607],p[1540],p[1608]}
+i[2395]={name="Light Mail Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2395]=5 h[2395]=3 a[2395]=70 w[2395]={p[1797],p[1607],p[1540],p[1608]}
+i[2396]={name="Light Mail Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2396]=5 h[2396]=3 a[2396]=45 w[2396]={p[1797],p[1607],p[1540],p[1608]}
+i[2397]={name="Light Mail Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2397]=5 h[2397]=3 a[2397]=64 w[2397]={p[1797],p[1607],p[1540],p[1608]}
+i[2398]={name="Light Chain Armor",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2398]=5 h[2398]=3 a[2398]=102 w[2398]={p[1793],p[1794],p[1795],p[1542]}
+i[2399]={name="Light Chain Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}l[2399]=5 h[2399]=3 a[2399]=58 w[2399]={p[1793],p[1794],p[1795],p[1542]}
+i[2400]={name="Light Chain Leggings",kind=9,ilvl=10,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2400]=5 h[2400]=3 a[2400]=90 w[2400]={p[1793],p[1794],p[1795],p[1542]}
+i[2401]={name="Light Chain Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2401]=5 h[2401]=3 a[2401]=70 w[2401]={p[1793],p[1794],p[1795],p[1542]}
+i[2402]={name="Light Chain Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[2402]=5 h[2402]=3 a[2402]=45 w[2402]={p[1793],p[1794],p[1795],p[1542]}
+i[2403]={name="Light Chain Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2403]=5 h[2403]=3 a[2403]=64 w[2403]={p[1793],p[1794],p[1795],p[1542]}
+i[2417]={name="Augmented Chain Vest",kind=5,ilvl=37,q=1,phase=1,icon="inv_chest_plate12",stats={},leveling=true}l[2417]=32 h[2417]=3 a[2417]=208 w[2417]={p[1798],p[1750],p[1751],p[1799]}
+i[2418]={name="Augmented Chain Leggings",kind=9,ilvl=37,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2418]=32 h[2418]=3 a[2418]=182 w[2418]={p[1798],p[1750],p[1751],p[1799]}
+i[2419]={name="Augmented Chain Belt",kind=8,ilvl=37,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2419]=32 h[2419]=3 a[2419]=117 w[2419]={p[1798],p[1750],p[1751],p[1799]}
+i[2420]={name="Augmented Chain Boots",kind=10,ilvl=37,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2420]=32 h[2420]=3 a[2420]=143 w[2420]={p[1798],p[1750],p[1800],p[1751]}
+i[2421]={name="Augmented Chain Bracers",kind=6,ilvl=37,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[2421]=32 h[2421]=3 a[2421]=91 w[2421]={p[1798],p[1750],p[1751],p[1799]}
+i[2422]={name="Augmented Chain Gloves",kind=7,ilvl=37,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2422]=32 h[2422]=3 a[2422]=130 w[2422]={p[1798],p[1750],p[1751],p[1799]}
+i[2423]={name="Brigandine Vest",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_plate13",stats={},leveling=true}l[2423]=45 h[2423]=3 a[2423]=259 w[2423]={p[1801],p[1750],p[1751],p[1802]}
+i[2424]={name="Brigandine Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[2424]=45 h[2424]=3 a[2424]=146 w[2424]={p[1801],p[1750],p[1751],p[1802]}
+i[2425]={name="Brigandine Leggings",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_03",stats={},leveling=true}l[2425]=45 h[2425]=3 a[2425]=227 w[2425]={p[1801],p[1750],p[1751],p[1802]}
+i[2426]={name="Brigandine Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[2426]=45 h[2426]=3 a[2426]=178 w[2426]={p[1801],p[1750],p[1800],p[1751]}
+i[2427]={name="Brigandine Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2427]=45 h[2427]=3 a[2427]=113 w[2427]={p[1801],p[1750],p[1751],p[1802]}
+i[2428]={name="Brigandine Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_04",stats={},leveling=true}l[2428]=45 h[2428]=3 a[2428]=162 w[2428]={p[1801],p[1750],p[1751],p[1802]}
+i[2479]={name="Broad Axe",kind=13,ilvl=4,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=4,speed=3.1,low=5,high=8,leveling=true}l[2479]=1 w[2479]={p[1599],p[1600],p[1601],p[1569]}
+i[2491]={name="Large Axe",kind=13,ilvl=8,q=1,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=4,speed=2.8,low=9,high=15,leveling=true}l[2491]=3 w[2491]={p[1809],p[1810],p[1811],p[1812]}
+i[2523]={name="Bullova",kind=13,ilvl=35,q=1,phase=1,icon="inv_weapon_halberd_06",stats={},wt="Axe",hand=4,speed=3.8,low=68,high=102,leveling=true}l[2523]=30 w[2523]={p[1824],p[1828],p[1826],p[1827]}
+i[2531]={name="Great Axe",kind=13,ilvl=44,q=1,phase=1,icon="inv_throwingaxe_06",stats={},wt="Axe",hand=4,speed=3.6,low=90,high=135,leveling=true}l[2531]=39 w[2531]={p[1832],p[1833],p[1828],p[1804]}
+i[2545]={name="Malleable Chain Leggings",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_03",stats={str=7,agi=3,sta=3},faction=1,leveling=true}h[2545]=3 a[2545]=163 w[2545]={p[1834]}
+i[2546]={name="Royal Frostmane Girdle",kind=8,ilvl=13,q=2,phase=1,icon="inv_belt_09",stats={int=2},leveling=true}l[2546]=8 h[2546]=3 a[2546]=73 w[2546]={p[1835]}
+i[2547]={name="Boar Handler Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=1,leveling=true}h[2547]=3 a[2547]=42 w[2547]={p[1544]}
+i[2690]={name="Latched Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=1,leveling=true}h[2690]=3 a[2690]=38 w[2690]={p[1843]}
+i[2691]={name="Outfitter Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},faction=1,leveling=true}h[2691]=3 a[2691]=46 w[2691]={p[1757]}
+i[2694]={name="Settler's Leggings",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_03",stats={agi=3,spi=3},faction=2,leveling=true}h[2694]=3 a[2694]=139 w[2694]={p[1844]}
+i[2823]={name="Mo'grosh Can Opener",kind=13,ilvl=19,q=2,phase=1,icon="inv_axe_06",stats={str=6},wt="Axe",hand=4,speed=3.2,low=32,high=48,leveling=true}l[2823]=14 w[2823]={p[1852]}
 i[2851]={name="Copper Chain Belt",kind=8,ilvl=11,q=2,phase=1,icon="inv_belt_02",stats={sta=1},leveling=true}l[2851]=6 h[2851]=3 a[2851]=65 w[2851]={p[68]}
 i[2852]={name="Copper Chain Pants",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_03",stats={sta=1},leveling=true}l[2852]=4 h[2852]=3 a[2852]=94 w[2852]={p[68]}
 i[2853]={name="Copper Bracers",kind=6,ilvl=7,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[2853]=2 h[2853]=3 a[2853]=35 w[2853]={p[68]}
@@ -12733,19 +12735,19 @@ i[2866]={name="Rough Bronze Cuirass",kind=5,ilvl=23,q=2,phase=1,icon="inv_chest_
 i[2867]={name="Rough Bronze Bracers",kind=6,ilvl=23,q=2,phase=1,icon="inv_bracer_05",stats={sta=4},leveling=true}l[2867]=18 h[2867]=3 a[2867]=77 w[2867]={p[68]}
 i[2868]={name="Patterned Bronze Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_07",stats={str=5},leveling=true}l[2868]=20 h[2868]=3 a[2868]=80 w[2868]={p[68]}
 i[2869]={name="Silvered Bronze Breastplate",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_chain_09",stats={str=5,sta=5,spi=4},leveling=true}l[2869]=21 h[2869]=3 a[2869]=186 w[2869]={p[68]}
-i[2898]={name="Mountaineer Chestpiece",kind=5,ilvl=7,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2898]=2 h[2898]=3 a[2898]=81 w[2898]={p[1852]}
-i[2906]={name="Darkshire Mail Leggings",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_03",stats={str=7,spi=7},faction=1,leveling=true}h[2906]=3 a[2906]=168 w[2906]={p[1712]}
-i[2907]={name="Dwarven Tree Chopper",kind=13,ilvl=20,q=2,phase=1,icon="inv_throwingaxe_01",stats={er=6},wt="Axe",hand=4,speed=3.3,low=34,high=52,faction=1,leveling=true}w[2907]={p[1856]}
-i[2910]={name="Gold Militia Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_01",stats={str=3,sta=5},faction=1,leveling=true}h[2910]=3 a[2910]=126 w[2910]={p[1636]}
-i[2965]={name="Warrior's Tunic",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_chain",stats={str=2},leveling=true}l[2965]=6 h[2965]=3 a[2965]=115 w[2965]={p[1651],p[1652]}
-i[2966]={name="Warrior's Pants",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_03",stats={sta=1},leveling=true}l[2966]=5 h[2966]=3 a[2966]=94 w[2966]={p[1652],p[1872]}
-i[2967]={name="Warrior's Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_plate_08",stats={},leveling=true}l[2967]=5 h[2967]=3 a[2967]=70 w[2967]={p[1873],p[1868],p[1652],p[1872]}
-i[2968]={name="Warrior's Gloves",kind=7,ilvl=9,q=1,phase=1,icon="inv_gauntlets_28",stats={},leveling=true}l[2968]=4 h[2968]=3 a[2968]=59 w[2968]={p[1869],p[1650],p[1651],p[1652]}
+i[2898]={name="Mountaineer Chestpiece",kind=5,ilvl=7,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}l[2898]=2 h[2898]=3 a[2898]=81 w[2898]={p[1853]}
+i[2906]={name="Darkshire Mail Leggings",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_03",stats={str=7,spi=7},faction=1,leveling=true}h[2906]=3 a[2906]=168 w[2906]={p[1713]}
+i[2907]={name="Dwarven Tree Chopper",kind=13,ilvl=20,q=2,phase=1,icon="inv_throwingaxe_01",stats={er=6},wt="Axe",hand=4,speed=3.3,low=34,high=52,faction=1,leveling=true}w[2907]={p[1857]}
+i[2910]={name="Gold Militia Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_01",stats={str=3,sta=5},faction=1,leveling=true}h[2910]=3 a[2910]=126 w[2910]={p[1637]}
+i[2965]={name="Warrior's Tunic",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_chain",stats={str=2},leveling=true}l[2965]=6 h[2965]=3 a[2965]=115 w[2965]={p[1652],p[1653]}
+i[2966]={name="Warrior's Pants",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_03",stats={sta=1},leveling=true}l[2966]=5 h[2966]=3 a[2966]=94 w[2966]={p[1653],p[1873]}
+i[2967]={name="Warrior's Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_plate_08",stats={},leveling=true}l[2967]=5 h[2967]=3 a[2967]=70 w[2967]={p[1874],p[1869],p[1653],p[1873]}
+i[2968]={name="Warrior's Gloves",kind=7,ilvl=9,q=1,phase=1,icon="inv_gauntlets_28",stats={},leveling=true}l[2968]=4 h[2968]=3 a[2968]=59 w[2968]={p[1870],p[1651],p[1652],p[1653]}
 i[2977]={name="Veteran Armor",kind=5,ilvl=16,q=2,phase=1,icon="inv_chest_chain_09",stats={str=3,sta=2},leveling=true}l[2977]=11 h[2977]=3 a[2977]=151
-i[2978]={name="Veteran Leggings",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_09",stats={str=2,agi=2},leveling=true}l[2978]=10 h[2978]=3 a[2978]=126 w[2978]={p[1876]}
-i[2979]={name="Veteran Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2979]=9 h[2979]=3 a[2979]=89 w[2979]={p[1877],p[1878]}
-i[2980]={name="Veteran Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3},leveling=true}l[2980]=10 h[2980]=3 a[2980]=90 w[2980]={p[1724]}
-i[2989]={name="Burnished Tunic",kind=5,ilvl=21,q=2,phase=1,icon="inv_chest_chain_06",stats={str=6,sta=3},leveling=true}l[2989]=16 h[2989]=3 a[2989]=171 w[2989]={p[1881]}
+i[2978]={name="Veteran Leggings",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_09",stats={str=2,agi=2},leveling=true}l[2978]=10 h[2978]=3 a[2978]=126 w[2978]={p[1877]}
+i[2979]={name="Veteran Boots",kind=10,ilvl=14,q=1,phase=1,icon="inv_boots_09",stats={},leveling=true}l[2979]=9 h[2979]=3 a[2979]=89 w[2979]={p[1878],p[1879]}
+i[2980]={name="Veteran Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3},leveling=true}l[2980]=10 h[2980]=3 a[2980]=90 w[2980]={p[1725]}
+i[2989]={name="Burnished Tunic",kind=5,ilvl=21,q=2,phase=1,icon="inv_chest_chain_06",stats={str=6,sta=3},leveling=true}l[2989]=16 h[2989]=3 a[2989]=171 w[2989]={p[1882]}
 i[2990]={name="Burnished Leggings",kind=9,ilvl=21,q=2,phase=1,icon="inv_pants_02",stats={str=4,spi=4},leveling=true}l[2990]=16 h[2990]=3 a[2990]=149
 i[2991]={name="Burnished Boots",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_plate_07",stats={str=2,sta=4},leveling=true}l[2991]=16 h[2991]=3 a[2991]=117
 i[2992]={name="Burnished Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_10",stats={str=4,agi=2},leveling=true}l[2992]=15 h[2992]=3 a[2992]=105
@@ -12753,9 +12755,9 @@ i[3045]={name="Lambent Scale Boots",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_
 i[3047]={name="Lambent Scale Gloves",kind=7,ilvl=27,q=2,phase=1,icon="inv_gauntlets_11",stats={str=6,agi=3},leveling=true}l[3047]=22 h[3047]=3 a[3047]=118
 i[3048]={name="Lambent Scale Legguards",kind=9,ilvl=26,q=2,phase=1,icon="inv_pants_03",stats={str=7,agi=4},leveling=true}l[3048]=21 h[3048]=3 a[3048]=163
 i[3049]={name="Lambent Scale Breastplate",kind=5,ilvl=27,q=2,phase=1,icon="inv_chest_chain_06",stats={sta=8,spi=3},leveling=true}l[3049]=22 h[3049]=3 a[3049]=189
-i[3053]={name="Humbert's Chestpiece",kind=5,ilvl=28,q=2,phase=1,icon="inv_chest_chain",stats={str=10},leveling=true}l[3053]=23 h[3053]=3 a[3053]=192 w[3053]={p[1894]}
-i[3151]={name="Siege Brigade Vest",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_chain",stats={},faction=1,leveling=true}h[3151]=3 a[3151]=102 w[3151]={p[1904]}
-i[3166]={name="Ironheart Chain",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_chain",stats={sta=4},faction=1,leveling=true}h[3166]=3 a[3166]=144 w[3166]={p[1907]}
+i[3053]={name="Humbert's Chestpiece",kind=5,ilvl=28,q=2,phase=1,icon="inv_chest_chain",stats={str=10},leveling=true}l[3053]=23 h[3053]=3 a[3053]=192 w[3053]={p[1895]}
+i[3151]={name="Siege Brigade Vest",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_chain",stats={},faction=1,leveling=true}h[3151]=3 a[3151]=102 w[3151]={p[1905]}
+i[3166]={name="Ironheart Chain",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_chain",stats={sta=4},faction=1,leveling=true}h[3166]=3 a[3166]=144 w[3166]={p[1908]}
 i[3189]={name="Wood Chopper",kind=13,ilvl=8,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=4,speed=3.3,low=11,high=17,leveling=true}l[3189]=3
 i[3195]={name="Barbaric Battle Axe",kind=13,ilvl=18,q=2,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=4,speed=3.6,low=34,high=52,reduced={weaponDamageMin=25,weaponDamageMax=38,unroundedDps=8.868903},leveling=true,suffix=s[43],points=5}l[3195]=13
 i[3199]={name="Battle Slayer",kind=13,ilvl=22,q=2,phase=1,icon="inv_throwingaxe_06",stats={},wt="Axe",hand=4,speed=3.3,low=38,high=58,reduced={weaponDamageMin=28,weaponDamageMax=43,unroundedDps=10.8046255},leveling=true,suffix=s[43],points=7}l[3199]=17
@@ -12763,29 +12765,29 @@ i[3201]={name="Barbarian War Axe",kind=13,ilvl=28,q=2,phase=1,icon="inv_axe_17",
 i[3210]={name="Brutal War Axe",kind=13,ilvl=30,q=2,phase=1,icon="inv_axe_17",stats={},wt="Axe",hand=4,speed=3.6,low=58,high=88,reduced={weaponDamageMin=43,weaponDamageMax=66,unroundedDps=15.231116},leveling=true,suffix=s[5],points=11}l[3210]=25
 i[3211]={name="Burnished Bracers",kind=6,ilvl=19,q=2,phase=1,icon="inv_bracer_01",stats={str=2,sta=2},leveling=true}l[3211]=14 h[3211]=3 a[3211]=72
 i[3212]={name="Lambent Scale Bracers",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_01",stats={str=2,sta=4},leveling=true}l[3212]=21 h[3212]=3 a[3212]=81 w[3212]={p[151],p[79],p[74]}
-i[3213]={name="Veteran Bracers",kind=6,ilvl=13,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[3213]=8 h[3213]=3 a[3213]=54 w[3213]={p[1913],p[1652],p[1870]}
-i[3214]={name="Warrior's Bracers",kind=6,ilvl=9,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3214]=4 h[3214]=3 a[3214]=42 w[3214]={p[1871],p[1651],p[1652],p[1870]}
-i[3231]={name="Cutthroat Pauldrons",kind=3,ilvl=29,q=2,phase=1,icon="inv_shoulder_07",stats={str=5,sta=5},leveling=true}l[3231]=24 h[3231]=3 a[3231]=146 w[3231]={p[1723]}
-i[3273]={name="Rugged Mail Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},faction=2,leveling=true}h[3273]=3 a[3273]=67 w[3273]={p[1922]}
+i[3213]={name="Veteran Bracers",kind=6,ilvl=13,q=1,phase=1,icon="inv_bracer_05",stats={},leveling=true}l[3213]=8 h[3213]=3 a[3213]=54 w[3213]={p[1914],p[1653],p[1871]}
+i[3214]={name="Warrior's Bracers",kind=6,ilvl=9,q=1,phase=1,icon="inv_bracer_03",stats={},leveling=true}l[3214]=4 h[3214]=3 a[3214]=42 w[3214]={p[1872],p[1652],p[1653],p[1871]}
+i[3231]={name="Cutthroat Pauldrons",kind=3,ilvl=29,q=2,phase=1,icon="inv_shoulder_07",stats={str=5,sta=5},leveling=true}l[3231]=24 h[3231]=3 a[3231]=146 w[3231]={p[1724]}
+i[3273]={name="Rugged Mail Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},faction=2,leveling=true}h[3273]=3 a[3273]=67 w[3273]={p[1923]}
 i[3279]={name="Battle Chain Boots",kind=10,ilvl=12,q=1,phase=1,icon="inv_boots_05",stats={},leveling=true}l[3279]=7 h[3279]=3 a[3279]=80
 i[3280]={name="Battle Chain Bracers",kind=6,ilvl=9,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[3280]=4 h[3280]=3 a[3280]=42
 i[3281]={name="Battle Chain Gloves",kind=7,ilvl=11,q=1,phase=1,icon="inv_gauntlets_29",stats={},leveling=true}l[3281]=6 h[3281]=3 a[3281]=68
 i[3282]={name="Battle Chain Pants",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_03",stats={str=1,sta=1},leveling=true}l[3282]=7 h[3282]=3 a[3282]=107
 i[3283]={name="Battle Chain Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_leather_04",stats={str=2,agi=1},leveling=true}l[3283]=8 h[3283]=3 a[3283]=129
-i[3302]={name="Brackwater Boots",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_03",stats={sta=3},leveling=true}l[3302]=10 h[3302]=3 a[3302]=99 w[3302]={p[1935],p[1936]}
+i[3302]={name="Brackwater Boots",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_03",stats={sta=3},leveling=true}l[3302]=10 h[3302]=3 a[3302]=99 w[3302]={p[1936],p[1937]}
 i[3303]={name="Brackwater Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}l[3303]=7 h[3303]=3 a[3303]=51
-i[3304]={name="Brackwater Gauntlets",kind=7,ilvl=14,q=1,phase=1,icon="inv_gauntlets_25",stats={},leveling=true}l[3304]=9 h[3304]=3 a[3304]=81 w[3304]={p[1930]}
+i[3304]={name="Brackwater Gauntlets",kind=7,ilvl=14,q=1,phase=1,icon="inv_gauntlets_25",stats={},leveling=true}l[3304]=9 h[3304]=3 a[3304]=81 w[3304]={p[1931]}
 i[3305]={name="Brackwater Leggings",kind=9,ilvl=16,q=2,phase=1,icon="inv_pants_03",stats={agi=2,sta=3},leveling=true}l[3305]=11 h[3305]=3 a[3305]=132
 i[3306]={name="Brackwater Vest",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_cloth_06",stats={str=4,sta=3},leveling=true}l[3306]=13 h[3306]=3 a[3306]=162
-i[3325]={name="Vile Fin Battle Axe",kind=13,ilvl=9,q=1,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=4,speed=3.1,low=12,high=19,leveling=true}l[3325]=4 w[3325]={p[1947],p[1871]}
-i[3330]={name="Dargol's Hauberk",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_chain",stats={str=2,sta=1},leveling=true}l[3330]=8 h[3330]=3 a[3330]=129 w[3330]={p[1951]}
-i[3332]={name="Perrine's Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[3332]=4 h[3332]=3 a[3332]=65 w[3332]={p[1953]}
-i[3341]={name="Gauntlets of Ogre Strength",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,ap=16,rap=16},leveling=true}l[3341]=27 h[3341]=3 a[3341]=128 w[3341]={p[1958]}
-i[3437]={name="Clasped Belt",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}h[3437]=3 a[3437]=50 w[3437]={p[1968]}
-i[3447]={name="Cryptwalker Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boots_01",stats={},faction=2,leveling=true}h[3447]=3 a[3447]=61 w[3447]={p[1975]}
-i[3458]={name="Rugged Mail Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,sta=1},faction=2,leveling=true}h[3458]=3 a[3458]=101 w[3458]={p[1981]}
+i[3325]={name="Vile Fin Battle Axe",kind=13,ilvl=9,q=1,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=4,speed=3.1,low=12,high=19,leveling=true}l[3325]=4 w[3325]={p[1948],p[1872]}
+i[3330]={name="Dargol's Hauberk",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_chain",stats={str=2,sta=1},leveling=true}l[3330]=8 h[3330]=3 a[3330]=129 w[3330]={p[1952]}
+i[3332]={name="Perrine's Boots",kind=10,ilvl=9,q=1,phase=1,icon="inv_boots_01",stats={},leveling=true}l[3332]=4 h[3332]=3 a[3332]=65 w[3332]={p[1954]}
+i[3341]={name="Gauntlets of Ogre Strength",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,ap=16,rap=16},leveling=true}l[3341]=27 h[3341]=3 a[3341]=128 w[3341]={p[1959]}
+i[3437]={name="Clasped Belt",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}h[3437]=3 a[3437]=50 w[3437]={p[1969]}
+i[3447]={name="Cryptwalker Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boots_01",stats={},faction=2,leveling=true}h[3447]=3 a[3447]=61 w[3447]={p[1976]}
+i[3458]={name="Rugged Mail Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_04",stats={str=3,sta=1},faction=2,leveling=true}h[3458]=3 a[3458]=101 w[3458]={p[1982]}
 i[3469]={name="Copper Chain Boots",kind=10,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[3469]=4 h[3469]=3 a[3469]=74 w[3469]={p[68]}
-i[3471]={name="Copper Chain Vest",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_chain",stats={str=1},leveling=true}l[3471]=5 h[3471]=3 a[3471]=108 w[3471]={p[68],p[1984]}
+i[3471]={name="Copper Chain Vest",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_chain",stats={str=1},leveling=true}l[3471]=5 h[3471]=3 a[3471]=108 w[3471]={p[68],p[1985]}
 i[3472]={name="Runed Copper Gauntlets",kind=7,ilvl=12,q=2,phase=1,icon="inv_gauntlets_04",stats={str=1,sta=1},leveling=true}l[3472]=7 h[3472]=3 a[3472]=77 w[3472]={p[68]}
 i[3473]={name="Runed Copper Pants",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_03",stats={str=2,sta=2},leveling=true}l[3473]=8 h[3473]=3 a[3473]=113 w[3473]={p[68]}
 i[3474]={name="Gemmed Copper Gauntlets",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={},leveling=true,suffix=s[16],points=3}l[3474]=10 h[3474]=3 a[3474]=90 w[3474]={p[68]}
@@ -12796,22 +12798,22 @@ i[3483]={name="Silvered Bronze Gauntlets",kind=7,ilvl=27,q=2,phase=1,icon="inv_g
 i[3484]={name="Green Iron Boots",kind=10,ilvl=29,q=2,phase=1,icon="inv_boots_01",stats={str=3,sta=7},leveling=true}l[3484]=24 h[3484]=3 a[3484]=134 w[3484]={p[68]}
 i[3485]={name="Green Iron Gauntlets",kind=7,ilvl=30,q=2,phase=1,icon="inv_gauntlets_05",stats={str=5,sta=6},leveling=true}l[3485]=25 h[3485]=3 a[3485]=124 w[3485]={p[68]}
 i[3488]={name="Copper Battle Axe",kind=13,ilvl=13,q=2,phase=1,icon="inv_throwingaxe_02",stats={sta=3},wt="Axe",hand=4,speed=3.5,low=25,high=38,leveling=true}l[3488]=8 w[3488]={p[68]}
-i[3559]={name="Night Watch Gauntlets",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,agi=1},faction=1,leveling=true}h[3559]=3 a[3559]=107 w[3559]={p[1988]}
-i[3586]={name="Logsplitter",kind=13,ilvl=16,q=2,phase=1,icon="inv_axe_11",stats={str=3,sta=2},wt="Axe",hand=4,speed=3.6,low=31,high=47,faction=2,leveling=true}w[3586]={p[1994]}
-i[3733]={name="Orcish War Chain",kind=5,ilvl=23,q=2,phase=1,icon="inv_chest_chain",stats={str=6,sta=3},faction=2,leveling=true}h[3733]=3 a[3733]=177 w[3733]={p[2001]}
-i[3751]={name="Mercenary Leggings",kind=9,ilvl=30,q=2,phase=1,icon="inv_pants_03",stats={str=7,agi=7},faction=2,leveling=true}h[3751]=3 a[3751]=173 w[3751]={p[2004]}
-i[3758]={name="Crusader Belt",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_06",stats={str=7,sta=6},faction=1,leveling=true}h[3758]=3 a[3758]=117 w[3758]={p[2007]}
+i[3559]={name="Night Watch Gauntlets",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,agi=1},faction=1,leveling=true}h[3559]=3 a[3559]=107 w[3559]={p[1989]}
+i[3586]={name="Logsplitter",kind=13,ilvl=16,q=2,phase=1,icon="inv_axe_11",stats={str=3,sta=2},wt="Axe",hand=4,speed=3.6,low=31,high=47,faction=2,leveling=true}w[3586]={p[1995]}
+i[3733]={name="Orcish War Chain",kind=5,ilvl=23,q=2,phase=1,icon="inv_chest_chain",stats={str=6,sta=3},faction=2,leveling=true}h[3733]=3 a[3733]=177 w[3733]={p[2002]}
+i[3751]={name="Mercenary Leggings",kind=9,ilvl=30,q=2,phase=1,icon="inv_pants_03",stats={str=7,agi=7},faction=2,leveling=true}h[3751]=3 a[3751]=173 w[3751]={p[2005]}
+i[3758]={name="Crusader Belt",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_06",stats={str=7,sta=6},faction=1,leveling=true}h[3758]=3 a[3758]=117 w[3758]={p[2008]}
 i[3835]={name="Green Iron Bracers",kind=6,ilvl=33,q=2,phase=1,icon="inv_bracer_06",stats={str=4,sta=5},leveling=true}l[3835]=28 h[3835]=3 a[3835]=91 w[3835]={p[68]}
 i[3836]={name="Green Iron Helm",kind=1,ilvl=34,q=2,phase=1,icon="inv_helmet_03",stats={str=5,sta=11},leveling=true}l[3836]=29 h[3836]=3 a[3836]=171 w[3836]={p[68]}
 i[3837]={name="Golden Scale Coif",kind=1,ilvl=38,q=2,phase=1,icon="inv_helmet_36",stats={str=10,sta=10},leveling=true}l[3837]=33 h[3837]=3 a[3837]=181 w[3837]={p[68]}
 i[3840]={name="Green Iron Shoulders",kind=3,ilvl=32,q=2,phase=1,icon="inv_shoulder_09",stats={str=4,sta=7},leveling=true}l[3840]=27 h[3840]=3 a[3840]=153 w[3840]={p[68]}
-i[3841]={name="Golden Scale Shoulders",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_09",stats={str=7,sta=6},leveling=true}l[3841]=30 h[3841]=3 a[3841]=160 w[3841]={p[68],p[2009]}
+i[3841]={name="Golden Scale Shoulders",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_09",stats={str=7,sta=6},leveling=true}l[3841]=30 h[3841]=3 a[3841]=160 w[3841]={p[68],p[2010]}
 i[3842]={name="Green Iron Leggings",kind=9,ilvl=31,q=2,phase=1,icon="inv_pants_05",stats={str=8,sta=8},leveling=true}l[3842]=26 h[3842]=3 a[3842]=176 w[3842]={p[68]}
 i[3843]={name="Golden Scale Leggings",kind=9,ilvl=34,q=2,phase=1,icon="inv_pants_04",stats={str=11,sta=5},leveling=true}l[3843]=29 h[3843]=3 a[3843]=184 w[3843]={p[68]}
 i[3846]={name="Polished Steel Boots",kind=10,ilvl=37,q=2,phase=1,icon="inv_boots_01",stats={sta=11},leveling=true}l[3846]=32 h[3846]=3 a[3846]=151 w[3846]={p[68]}
 i[3855]={name="Massive Iron Axe",kind=13,ilvl=37,q=2,phase=1,icon="inv_throwingaxe_05",stats={str=11,sta=7},wt="Axe",hand=4,speed=3.5,low=71,high=108,leveling=true}l[3855]=32 w[3855]={p[68]}
-i[3891]={name="Augmented Chain Helm",kind=1,ilvl=37,q=1,phase=1,icon="inv_helmet_03",stats={},leveling=true}l[3891]=32 h[3891]=3 a[3891]=169 w[3891]={p[2010],p[1797],p[1749],p[1750]}
-i[3894]={name="Brigandine Helm",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_03",stats={},leveling=true}l[3894]=45 h[3894]=3 a[3894]=211 w[3894]={p[1800],p[2010],p[1749],p[1750]}
+i[3891]={name="Augmented Chain Helm",kind=1,ilvl=37,q=1,phase=1,icon="inv_helmet_03",stats={},leveling=true}l[3891]=32 h[3891]=3 a[3891]=169 w[3891]={p[2011],p[1798],p[1750],p[1751]}
+i[3894]={name="Brigandine Helm",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_03",stats={},leveling=true}l[3894]=45 h[3894]=3 a[3894]=211 w[3894]={p[1801],p[2011],p[1750],p[1751]}
 i[4071]={name="Glimmering Mail Breastplate",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_plate16",stats={str=3,sta=11},leveling=true}l[4071]=26 h[4071]=3 a[4071]=201
 i[4072]={name="Glimmering Mail Gauntlets",kind=7,ilvl=30,q=2,phase=1,icon="inv_gauntlets_03",stats={str=7,agi=3},leveling=true}l[4072]=25 h[4072]=3 a[4072]=124
 i[4073]={name="Glimmering Mail Greaves",kind=10,ilvl=31,q=2,phase=1,icon="inv_boots_plate_03",stats={str=6,sta=6},leveling=true}l[4073]=26 h[4073]=3 a[4073]=138 w[4073]={p[228]}
@@ -12820,71 +12822,71 @@ i[4075]={name="Mail Combat Gauntlets",kind=7,ilvl=34,q=2,phase=1,icon="inv_gaunt
 i[4076]={name="Mail Combat Boots",kind=10,ilvl=35,q=2,phase=1,icon="inv_boots_07",stats={str=3,sta=9},leveling=true}l[4076]=30 h[4076]=3 a[4076]=147
 i[4077]={name="Mail Combat Headguard",kind=1,ilvl=35,q=2,phase=1,icon="inv_crown_02",stats={sta=9,spi=9},leveling=true}l[4077]=30 h[4077]=3 a[4077]=173
 i[4078]={name="Chief Brigadier Coif",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_29",stats={agi=10,sta=11},leveling=true}l[4078]=34 h[4078]=3 a[4078]=184
-i[4123]={name="Frost Metal Pauldrons",kind=3,ilvl=37,q=2,phase=1,icon="inv_shoulder_07",stats={sta=11},faction=1,leveling=true}h[4123]=3 a[4123]=164 w[4123]={p[2018]}
-i[4132]={name="Darkspear Armsplints",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_09",stats={str=7,sta=2},faction=2,leveling=true}h[4132]=3 a[4132]=96 w[4132]={p[2020]}
-i[4443]={name="Grim Pauldrons",kind=3,ilvl=36,q=2,phase=1,icon="inv_shoulder_07",stats={str=7,spi=7},faction=2,leveling=true}h[4443]=3 a[4443]=162 w[4443]={p[1711]}
+i[4123]={name="Frost Metal Pauldrons",kind=3,ilvl=37,q=2,phase=1,icon="inv_shoulder_07",stats={sta=11},faction=1,leveling=true}h[4123]=3 a[4123]=164 w[4123]={p[2019]}
+i[4132]={name="Darkspear Armsplints",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_09",stats={str=7,sta=2},faction=2,leveling=true}h[4132]=3 a[4132]=96 w[4132]={p[2021]}
+i[4443]={name="Grim Pauldrons",kind=3,ilvl=36,q=2,phase=1,icon="inv_shoulder_07",stats={str=7,spi=7},faction=2,leveling=true}h[4443]=3 a[4443]=162 w[4443]={p[1712]}
 i[4448]={name="Husk of Naraxis",kind=5,ilvl=29,q=2,phase=1,icon="inv_misc_monsterspidercarapace_01",stats={str=6,sta=8},leveling=true}l[4448]=24 h[4448]=3 a[4448]=195 w[4448]={p[110]}
-i[4464]={name="Trouncing Boots",kind=10,ilvl=34,q=2,phase=1,icon="inv_boots_01",stats={str=7,agi=7},leveling=true}l[4464]=29 h[4464]=3 a[4464]=144 w[4464]={p[2033]}
-i[4465]={name="Bonefist Gauntlets",kind=7,ilvl=34,q=2,phase=1,icon="inv_gauntlets_09",stats={str=9,sta=3},leveling=true}l[4465]=29 h[4465]=3 a[4465]=131 w[4465]={p[2033]}
-i[4534]={name="Steel-clasped Bracers",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_06",stats={sta=4,spi=4},faction=2,leveling=true}h[4534]=3 a[4534]=84 w[4534]={p[2037]}
+i[4464]={name="Trouncing Boots",kind=10,ilvl=34,q=2,phase=1,icon="inv_boots_01",stats={str=7,agi=7},leveling=true}l[4464]=29 h[4464]=3 a[4464]=144 w[4464]={p[2034]}
+i[4465]={name="Bonefist Gauntlets",kind=7,ilvl=34,q=2,phase=1,icon="inv_gauntlets_09",stats={str=9,sta=3},leveling=true}l[4465]=29 h[4465]=3 a[4465]=131 w[4465]={p[2034]}
+i[4534]={name="Steel-clasped Bracers",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_06",stats={sta=4,spi=4},faction=2,leveling=true}h[4534]=3 a[4534]=84 w[4534]={p[2038]}
 i[4562]={name="Severing Axe",kind=13,ilvl=10,q=2,phase=1,icon="inv_throwingaxe_02",stats={},wt="Axe",hand=4,speed=3.2,low=18,high=27,reduced={weaponDamageMin=13,weaponDamageMax=20,unroundedDps=5.3236623},leveling=true,suffix=s[43],points=1}l[4562]=5
 i[4659]={name="Warrior's Girdle",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[4659]=3 h[4659]=3 a[4659]=50
 i[4669]={name="Battle Chain Girdle",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_03",stats={},leveling=true}l[4669]=5 h[4669]=3 a[4669]=58
-i[4676]={name="Skeletal Gauntlets",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_03",stats={str=3},leveling=true}l[4676]=12 h[4676]=3 a[4676]=99 w[4676]={p[2041]}
+i[4676]={name="Skeletal Gauntlets",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_03",stats={str=3},leveling=true}l[4676]=12 h[4676]=3 a[4676]=99 w[4676]={p[2042]}
 i[4678]={name="Veteran Girdle",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_05",stats={},leveling=true}l[4678]=9 h[4678]=3 a[4678]=73
-i[4681]={name="Brackwater Girdle",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_25",stats={},leveling=true}l[4681]=9 h[4681]=3 a[4681]=73 w[4681]={p[2044],p[1930]}
-i[4694]={name="Burnished Pauldrons",kind=3,ilvl=22,q=1,phase=1,icon="inv_shoulder_28",stats={},leveling=true}l[4694]=17 h[4694]=3 a[4694]=124 w[4694]={p[2056]}
-i[4697]={name="Burnished Girdle",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_34",stats={str=4,sta=2},leveling=true}l[4697]=15 h[4697]=3 a[4697]=94 w[4697]={p[2057]}
+i[4681]={name="Brackwater Girdle",kind=8,ilvl=14,q=1,phase=1,icon="inv_belt_25",stats={},leveling=true}l[4681]=9 h[4681]=3 a[4681]=73 w[4681]={p[2045],p[1931]}
+i[4694]={name="Burnished Pauldrons",kind=3,ilvl=22,q=1,phase=1,icon="inv_shoulder_28",stats={},leveling=true}l[4694]=17 h[4694]=3 a[4694]=124 w[4694]={p[2057]}
+i[4697]={name="Burnished Girdle",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_34",stats={str=4,sta=2},leveling=true}l[4697]=15 h[4697]=3 a[4697]=94 w[4697]={p[2058]}
 i[4705]={name="Lambent Scale Pauldrons",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_08",stats={str=5,sta=5},leveling=true}l[4705]=22 h[4705]=3 a[4705]=142
 i[4707]={name="Lambent Scale Girdle",kind=8,ilvl=26,q=2,phase=1,icon="inv_belt_04",stats={str=5,sta=4},leveling=true}l[4707]=21 h[4707]=3 a[4707]=105 w[4707]={p[74]}
 i[4712]={name="Glimmering Mail Girdle",kind=8,ilvl=29,q=2,phase=1,icon="inv_belt_32",stats={str=7,sta=2},leveling=true}l[4712]=24 h[4712]=3 a[4712]=110
 i[4717]={name="Mail Combat Belt",kind=8,ilvl=34,q=2,phase=1,icon="inv_belt_09",stats={str=7,sta=6},leveling=true}l[4717]=29 h[4717]=3 a[4717]=118 w[4717]={p[232]}
 i[4727]={name="Chief Brigadier Girdle",kind=8,ilvl=38,q=2,phase=1,icon="inv_belt_16",stats={str=10,sta=3},leveling=true}l[4727]=33 h[4727]=3 a[4727]=125
 i[4728]={name="Twain's Shoulder",kind=3,ilvl=1,q=1,phase=1,icon="inv_shoulder_03",stats={},leveling=true}h[4728]=3 a[4728]=28
-i[4741]={name="Stromgarde Cavalry Leggings",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_03",stats={str=8,agi=2,sta=6},faction=1,leveling=true}h[4741]=3 a[4741]=192 w[4741]={p[2060]}
-i[4800]={name="Mighty Chain Pants",kind=9,ilvl=23,q=2,phase=1,icon="inv_pants_03",stats={str=5,sta=5},leveling=true}l[4800]=18 h[4800]=3 a[4800]=155 w[4800]={p[1748],p[1806],p[2080],p[2064]}
-i[4816]={name="Legionnaire's Leggings",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_03",stats={str=5,spi=5},leveling=true}l[4816]=19 h[4816]=3 a[4816]=157 w[4816]={p[1748],p[1806],p[2080],p[2064]}
-i[4833]={name="Glorious Shoulders",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_05",stats={sta=5,spi=5},leveling=true}l[4833]=23 h[4833]=3 a[4833]=144 w[4833]={p[2084],p[2082],p[2080],p[2086]}
-i[4835]={name="Elite Shoulders",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_05",stats={str=6,sta=5},leveling=true}l[4835]=25 h[4835]=3 a[4835]=149 w[4835]={p[2084],p[2082],p[2080],p[2086]}
-i[4910]={name="Painted Chain Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=2,leveling=true}h[4910]=3 a[4910]=42 w[4910]={p[2095]}
-i[4913]={name="Painted Chain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=2,leveling=true}h[4913]=3 a[4913]=38 w[4913]={p[2093]}
-i[4917]={name="Battleworn Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[4917]=3 a[4917]=58 w[4917]={p[2098]}
-i[4922]={name="Jagged Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},faction=2,leveling=true}h[4922]=3 a[4922]=67 w[4922]={p[2100]}
-i[4935]={name="Wide Metal Girdle",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}h[4935]=3 a[4935]=50 w[4935]={p[2103]}
-i[4946]={name="Lightweight Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},faction=2,leveling=true}h[4946]=3 a[4946]=70 w[4946]={p[2108]}
-i[4969]={name="Fortified Bindings",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_03",stats={},faction=2,leveling=true}h[4969]=3 a[4969]=45 w[4969]={p[2117]}
-i[4972]={name="Cliff Runner Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},faction=2,leveling=true}h[4972]=3 a[4972]=70 w[4972]={p[2118]}
-i[5312]={name="Riveted Gauntlets",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,sta=1},faction=2,leveling=true}h[5312]=3 a[5312]=107 w[5312]={p[2143]}
-i[5318]={name="Zhovur Axe",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_halberd_02",stats={sta=6},wt="Axe",hand=4,speed=3.1,low=32,high=49,faction=2,leveling=true}w[5318]={p[2140]}
-i[5320]={name="Padded Lamellar Boots",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_01",stats={str=2,sta=2},leveling=true}h[5320]=3 a[5320]=104 w[5320]={p[2149]}
-i[5328]={name="Cinched Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_03",stats={str=2,sta=2},faction=2,leveling=true}h[5328]=3 a[5328]=81 w[5328]={p[2139]}
-i[5399]={name="Tracking Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},faction=1,leveling=true}h[5399]=3 a[5399]=46 w[5399]={p[2163]}
+i[4741]={name="Stromgarde Cavalry Leggings",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_03",stats={str=8,agi=2,sta=6},faction=1,leveling=true}h[4741]=3 a[4741]=192 w[4741]={p[2061]}
+i[4800]={name="Mighty Chain Pants",kind=9,ilvl=23,q=2,phase=1,icon="inv_pants_03",stats={str=5,sta=5},leveling=true}l[4800]=18 h[4800]=3 a[4800]=155 w[4800]={p[1749],p[1807],p[2081],p[2065]}
+i[4816]={name="Legionnaire's Leggings",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_03",stats={str=5,spi=5},leveling=true}l[4816]=19 h[4816]=3 a[4816]=157 w[4816]={p[1749],p[1807],p[2081],p[2065]}
+i[4833]={name="Glorious Shoulders",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_05",stats={sta=5,spi=5},leveling=true}l[4833]=23 h[4833]=3 a[4833]=144 w[4833]={p[2085],p[2083],p[2081],p[2087]}
+i[4835]={name="Elite Shoulders",kind=3,ilvl=30,q=2,phase=1,icon="inv_shoulder_05",stats={str=6,sta=5},leveling=true}l[4835]=25 h[4835]=3 a[4835]=149 w[4835]={p[2085],p[2083],p[2081],p[2087]}
+i[4910]={name="Painted Chain Gloves",kind=7,ilvl=5,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=2,leveling=true}h[4910]=3 a[4910]=42 w[4910]={p[2096]}
+i[4913]={name="Painted Chain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_06",stats={},faction=2,leveling=true}h[4913]=3 a[4913]=38 w[4913]={p[2094]}
+i[4917]={name="Battleworn Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[4917]=3 a[4917]=58 w[4917]={p[2099]}
+i[4922]={name="Jagged Chain Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},faction=2,leveling=true}h[4922]=3 a[4922]=67 w[4922]={p[2101]}
+i[4935]={name="Wide Metal Girdle",kind=8,ilvl=8,q=1,phase=1,icon="inv_belt_03",stats={},faction=2,leveling=true}h[4935]=3 a[4935]=50 w[4935]={p[2104]}
+i[4946]={name="Lightweight Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},faction=2,leveling=true}h[4946]=3 a[4946]=70 w[4946]={p[2109]}
+i[4969]={name="Fortified Bindings",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_03",stats={},faction=2,leveling=true}h[4969]=3 a[4969]=45 w[4969]={p[2118]}
+i[4972]={name="Cliff Runner Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_01",stats={},faction=2,leveling=true}h[4972]=3 a[4972]=70 w[4972]={p[2119]}
+i[5312]={name="Riveted Gauntlets",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,sta=1},faction=2,leveling=true}h[5312]=3 a[5312]=107 w[5312]={p[2144]}
+i[5318]={name="Zhovur Axe",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_halberd_02",stats={sta=6},wt="Axe",hand=4,speed=3.1,low=32,high=49,faction=2,leveling=true}w[5318]={p[2141]}
+i[5320]={name="Padded Lamellar Boots",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_01",stats={str=2,sta=2},leveling=true}h[5320]=3 a[5320]=104 w[5320]={p[2150]}
+i[5328]={name="Cinched Belt",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_03",stats={str=2,sta=2},faction=2,leveling=true}h[5328]=3 a[5328]=81 w[5328]={p[2140]}
+i[5399]={name="Tracking Boots",kind=10,ilvl=5,q=1,phase=1,icon="inv_boots_01",stats={},faction=1,leveling=true}h[5399]=3 a[5399]=46 w[5399]={p[2164]}
 i[5425]={name="Runescale Girdle",kind=8,ilvl=21,q=2,phase=1,icon="inv_belt_03",stats={str=5},leveling=true}l[5425]=16 h[5425]=3 a[5425]=96 w[5425]={p[142]}
-i[5589]={name="Moss-covered Gauntlets",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=1,leveling=true}h[5589]=3 a[5589]=64 w[5589]={p[2166]}
-i[5592]={name="Shackled Girdle",kind=8,ilvl=11,q=1,phase=1,icon="inv_belt_10",stats={},faction=1,leveling=true}h[5592]=3 a[5592]=61 w[5592]={p[2170]}
-i[5626]={name="Skullchipper",kind=13,ilvl=20,q=2,phase=1,icon="inv_axe_23",stats={str=6,sta=1},wt="Axe",hand=4,speed=3.5,low=36,high=55,faction=1,leveling=true}w[5626]={p[2183]}
-i[5749]={name="Scythe Axe",kind=13,ilvl=25,q=2,phase=1,icon="inv_axe_06",stats={agi=7,sta=3},wt="Axe",hand=4,speed=3.6,low=48,high=73,leveling=true}l[5749]=20 w[5749]={p[2186]}
-i[5750]={name="Warchief's Girdle",kind=8,ilvl=25,q=2,phase=1,icon="inv_belt_03",stats={str=5,sta=2},leveling=true}l[5750]=20 h[5750]=3 a[5750]=103 w[5750]={p[2186]}
-i[5755]={name="Onyx Shredder Plate",kind=5,ilvl=35,q=2,phase=1,icon="inv_chest_plate04",stats={sta=8,spi=10},leveling=true}l[5755]=30 h[5755]=3 a[5755]=213 w[5755]={p[2188]}
-i[5777]={name="Brave's Axe",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_05",stats={},wt="Axe",hand=4,speed=3.3,low=7,high=11,faction=2,leveling=true}w[5777]={p[1640]}
+i[5589]={name="Moss-covered Gauntlets",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=1,leveling=true}h[5589]=3 a[5589]=64 w[5589]={p[2167]}
+i[5592]={name="Shackled Girdle",kind=8,ilvl=11,q=1,phase=1,icon="inv_belt_10",stats={},faction=1,leveling=true}h[5592]=3 a[5592]=61 w[5592]={p[2171]}
+i[5626]={name="Skullchipper",kind=13,ilvl=20,q=2,phase=1,icon="inv_axe_23",stats={str=6,sta=1},wt="Axe",hand=4,speed=3.5,low=36,high=55,faction=1,leveling=true}w[5626]={p[2184]}
+i[5749]={name="Scythe Axe",kind=13,ilvl=25,q=2,phase=1,icon="inv_axe_06",stats={agi=7,sta=3},wt="Axe",hand=4,speed=3.6,low=48,high=73,leveling=true}l[5749]=20 w[5749]={p[2187]}
+i[5750]={name="Warchief's Girdle",kind=8,ilvl=25,q=2,phase=1,icon="inv_belt_03",stats={str=5,sta=2},leveling=true}l[5750]=20 h[5750]=3 a[5750]=103 w[5750]={p[2187]}
+i[5755]={name="Onyx Shredder Plate",kind=5,ilvl=35,q=2,phase=1,icon="inv_chest_plate04",stats={sta=8,spi=10},leveling=true}l[5755]=30 h[5755]=3 a[5755]=213 w[5755]={p[2189]}
+i[5777]={name="Brave's Axe",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_05",stats={},wt="Axe",hand=4,speed=3.3,low=7,high=11,faction=2,leveling=true}w[5777]={p[1641]}
 i[5822]={name="Hedgeseed Gauntlets",kind=7,ilvl=24,q=2,phase=1,icon="inv_gauntlets_04",stats={str=5,sta=2},leveling=true}h[5822]=3 a[5822]=112
-i[5941]={name="Brass Scale Pants",kind=9,ilvl=11,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[5941]=3 a[5941]=96 w[5941]={p[1974]}
-i[5943]={name="Rift Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_03",stats={sta=4,heal=2,sp=2},leveling=true}l[5943]=20 h[5943]=3 a[5943]=80 w[5943]={p[2196]}
-i[5944]={name="Greaves of the People's Militia",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_01",stats={sta=3},faction=1,leveling=true}h[5944]=3 a[5944]=99 w[5944]={p[1986]}
+i[5941]={name="Brass Scale Pants",kind=9,ilvl=11,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[5941]=3 a[5941]=96 w[5941]={p[1975]}
+i[5943]={name="Rift Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_03",stats={sta=4,heal=2,sp=2},leveling=true}l[5943]=20 h[5943]=3 a[5943]=80 w[5943]={p[2197]}
+i[5944]={name="Greaves of the People's Militia",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_01",stats={sta=3},faction=1,leveling=true}h[5944]=3 a[5944]=99 w[5944]={p[1987]}
 i[6040]={name="Golden Scale Bracers",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_10",stats={str=6,sta=5},leveling=true}l[6040]=32 h[6040]=3 a[6040]=96 w[6040]={p[68]}
-i[6061]={name="Graystone Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_07",stats={},faction=1,leveling=true}h[6061]=3 a[6061]=39 w[6061]={p[2174]}
-i[6063]={name="Cold Steel Gauntlets",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=2,leveling=true}h[6063]=3 a[6063]=55 w[6063]={p[1969]}
-i[6084]={name="Stormwind Guard Leggings",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_03",stats={str=3},faction=1,leveling=true}h[6084]=3 a[6084]=113 w[6084]={p[2200]}
-i[6094]={name="Piercing Axe",kind=13,ilvl=19,q=2,phase=1,icon="inv_throwingaxe_01",stats={agi=6},wt="Axe",hand=4,speed=3.3,low=33,high=50,faction=1,leveling=true}w[6094]={p[1729]}
-i[6177]={name="Ironwrought Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_03",stats={},faction=1,leveling=true}h[6177]=3 a[6177]=51 w[6177]={p[2202]}
-i[6180]={name="Slarkskin",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_chain_12",stats={agi=3,sta=4},leveling=true}l[6180]=12 h[6180]=3 a[6180]=159 w[6180]={p[1908]}
-i[6188]={name="Mud Stompers",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_01",stats={sta=3},faction=1,leveling=true}h[6188]=3 a[6188]=99 w[6188]={p[1914]}
-i[6189]={name="Durable Chain Shoulders",kind=3,ilvl=24,q=2,phase=1,icon="inv_shoulder_05",stats={sta=6},faction=1,leveling=true}h[6189]=3 a[6189]=135 w[6189]={p[1658]}
-i[6195]={name="Wax-polished Armor",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_chain",stats={str=3,sta=4},leveling=true}l[6195]=12 h[6195]=3 a[6195]=159 w[6195]={p[1785]}
-i[6200]={name="Garneg's War Belt",kind=8,ilvl=31,q=2,phase=1,icon="inv_belt_09",stats={str=8,sta=2},leveling=true}l[6200]=26 h[6200]=3 a[6200]=113 w[6200]={p[1962]}
-i[6206]={name="Rock Chipper",kind=13,ilvl=17,q=1,phase=1,icon="inv_pick_02",stats={},wt="Axe",hand=4,speed=3.5,low=28,high=43,leveling=true}l[6206]=12 w[6206]={p[2204]}
-i[6336]={name="Infantry Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_chain",stats={},leveling=true,suffix=s[48],points=3}l[6336]=8 h[6336]=3 a[6336]=129 w[6336]={p[2039],p[1913],p[2206],p[1868]}
-i[6337]={name="Infantry Leggings",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[48],points=2}l[6337]=7 h[6337]=3 a[6337]=107 w[6337]={p[2209],p[1652],p[1870],p[2210]}
+i[6061]={name="Graystone Bracers",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_07",stats={},faction=1,leveling=true}h[6061]=3 a[6061]=39 w[6061]={p[2175]}
+i[6063]={name="Cold Steel Gauntlets",kind=7,ilvl=8,q=1,phase=1,icon="inv_gauntlets_04",stats={},faction=2,leveling=true}h[6063]=3 a[6063]=55 w[6063]={p[1970]}
+i[6084]={name="Stormwind Guard Leggings",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_03",stats={str=3},faction=1,leveling=true}h[6084]=3 a[6084]=113 w[6084]={p[2201]}
+i[6094]={name="Piercing Axe",kind=13,ilvl=19,q=2,phase=1,icon="inv_throwingaxe_01",stats={agi=6},wt="Axe",hand=4,speed=3.3,low=33,high=50,faction=1,leveling=true}w[6094]={p[1730]}
+i[6177]={name="Ironwrought Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_03",stats={},faction=1,leveling=true}h[6177]=3 a[6177]=51 w[6177]={p[2203]}
+i[6180]={name="Slarkskin",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_chain_12",stats={agi=3,sta=4},leveling=true}l[6180]=12 h[6180]=3 a[6180]=159 w[6180]={p[1909]}
+i[6188]={name="Mud Stompers",kind=10,ilvl=15,q=2,phase=1,icon="inv_boots_01",stats={sta=3},faction=1,leveling=true}h[6188]=3 a[6188]=99 w[6188]={p[1915]}
+i[6189]={name="Durable Chain Shoulders",kind=3,ilvl=24,q=2,phase=1,icon="inv_shoulder_05",stats={sta=6},faction=1,leveling=true}h[6189]=3 a[6189]=135 w[6189]={p[1659]}
+i[6195]={name="Wax-polished Armor",kind=5,ilvl=17,q=2,phase=1,icon="inv_chest_chain",stats={str=3,sta=4},leveling=true}l[6195]=12 h[6195]=3 a[6195]=159 w[6195]={p[1786]}
+i[6200]={name="Garneg's War Belt",kind=8,ilvl=31,q=2,phase=1,icon="inv_belt_09",stats={str=8,sta=2},leveling=true}l[6200]=26 h[6200]=3 a[6200]=113 w[6200]={p[1963]}
+i[6206]={name="Rock Chipper",kind=13,ilvl=17,q=1,phase=1,icon="inv_pick_02",stats={},wt="Axe",hand=4,speed=3.5,low=28,high=43,leveling=true}l[6206]=12 w[6206]={p[2205]}
+i[6336]={name="Infantry Tunic",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_chain",stats={},leveling=true,suffix=s[48],points=3}l[6336]=8 h[6336]=3 a[6336]=129 w[6336]={p[2040],p[1914],p[2207],p[1869]}
+i[6337]={name="Infantry Leggings",kind=9,ilvl=12,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[48],points=2}l[6337]=7 h[6337]=3 a[6337]=107 w[6337]={p[2210],p[1653],p[1871],p[2211]}
 i[6350]={name="Rough Bronze Boots",kind=10,ilvl=18,q=2,phase=1,icon="inv_boots_01",stats={str=2,sta=3},leveling=true}l[6350]=13 h[6350]=3 a[6350]=111 w[6350]={p[68]}
 i[6386]={name="Glimmering Mail Legguards",kind=9,ilvl=30,q=2,phase=1,icon="inv_pants_06",stats={str=8,agi=7},leveling=true}l[6386]=25 h[6386]=3 a[6386]=173
 i[6387]={name="Glimmering Mail Bracers",kind=6,ilvl=29,q=2,phase=1,icon="inv_bracer_19",stats={agi=2,sta=5},leveling=true}l[6387]=24 h[6387]=3 a[6387]=85
@@ -12895,18 +12897,18 @@ i[6403]={name="Mail Combat Armguards",kind=6,ilvl=33,q=2,phase=1,icon="inv_brace
 i[6404]={name="Mail Combat Spaulders",kind=3,ilvl=35,q=2,phase=1,icon="inv_shoulder_07",stats={str=7,spi=7},leveling=true}l[6404]=30 h[6404]=3 a[6404]=160
 i[6412]={name="Chief Brigadier Boots",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_05",stats={str=8,sta=8},leveling=true}l[6412]=34 h[6412]=3 a[6412]=156
 i[6413]={name="Chief Brigadier Bracers",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_18",stats={str=3,sta=7},leveling=true}l[6413]=32 h[6413]=3 a[6413]=96
-i[6481]={name="Dagmire Gauntlets",kind=7,ilvl=23,q=2,phase=1,icon="inv_gauntlets_05",stats={str=5,agi=2},leveling=true}h[6481]=3 a[6481]=110 w[6481]={p[2213]}
-i[6502]={name="Violet Scale Armor",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_chain_04",stats={sta=6,spi=1},faction=2,leveling=true}h[6502]=3 a[6502]=174 w[6502]={p[2214]}
+i[6481]={name="Dagmire Gauntlets",kind=7,ilvl=23,q=2,phase=1,icon="inv_gauntlets_05",stats={str=5,agi=2},leveling=true}h[6481]=3 a[6481]=110 w[6481]={p[2214]}
+i[6502]={name="Violet Scale Armor",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_chain_04",stats={sta=6,spi=1},faction=2,leveling=true}h[6502]=3 a[6502]=174 w[6502]={p[2215]}
 i[6506]={name="Infantry Boots",kind=10,ilvl=11,q=1,phase=1,icon="inv_boots_plate_01",stats={},leveling=true}l[6506]=6 h[6506]=3 a[6506]=75
-i[6507]={name="Infantry Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_14",stats={},leveling=true}l[6507]=5 h[6507]=3 a[6507]=45 w[6507]={p[1909],p[1871],p[1869],p[1870]}
+i[6507]={name="Infantry Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_14",stats={},leveling=true}l[6507]=5 h[6507]=3 a[6507]=45 w[6507]={p[1910],p[1872],p[1870],p[1871]}
 i[6509]={name="Infantry Belt",kind=8,ilvl=10,q=1,phase=1,icon="inv_belt_22",stats={},leveling=true}l[6509]=5 h[6509]=3 a[6509]=58
-i[6510]={name="Infantry Gauntlets",kind=7,ilvl=11,q=1,phase=1,icon="inv_gauntlets_11",stats={},leveling=true}l[6510]=6 h[6510]=3 a[6510]=68 w[6510]={p[1681],p[1871],p[1652],p[1878]}
+i[6510]={name="Infantry Gauntlets",kind=7,ilvl=11,q=1,phase=1,icon="inv_gauntlets_11",stats={},leveling=true}l[6510]=6 h[6510]=3 a[6510]=68 w[6510]={p[1682],p[1872],p[1653],p[1879]}
 i[6545]={name="Soldier's Armor",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_chain_16",stats={},leveling=true,suffix=s[48],points=5}l[6545]=13 h[6545]=3 a[6545]=162
-i[6546]={name="Soldier's Leggings",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_10",stats={},leveling=true,suffix=s[48],points=5}l[6546]=12 h[6546]=3 a[6546]=139 w[6546]={p[2039]}
-i[6547]={name="Soldier's Gauntlets",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_12",stats={},leveling=true,suffix=s[48],points=3}l[6547]=12 h[6547]=3 a[6547]=99 w[6547]={p[2039]}
-i[6548]={name="Soldier's Girdle",kind=8,ilvl=16,q=2,phase=1,icon="inv_belt_25",stats={},leveling=true,suffix=s[48],points=3}l[6548]=11 h[6548]=3 a[6548]=85 w[6548]={p[2039],p[1874]}
-i[6550]={name="Soldier's Wristguards",kind=6,ilvl=15,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[48],points=2}l[6550]=10 h[6550]=3 a[6550]=63 w[6550]={p[2039]}
-i[6551]={name="Soldier's Boots",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_01",stats={},leveling=true,suffix=s[48],points=3}l[6551]=12 h[6551]=3 a[6551]=109 w[6551]={p[2039]}
+i[6546]={name="Soldier's Leggings",kind=9,ilvl=17,q=2,phase=1,icon="inv_pants_10",stats={},leveling=true,suffix=s[48],points=5}l[6546]=12 h[6546]=3 a[6546]=139 w[6546]={p[2040]}
+i[6547]={name="Soldier's Gauntlets",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_12",stats={},leveling=true,suffix=s[48],points=3}l[6547]=12 h[6547]=3 a[6547]=99 w[6547]={p[2040]}
+i[6548]={name="Soldier's Girdle",kind=8,ilvl=16,q=2,phase=1,icon="inv_belt_25",stats={},leveling=true,suffix=s[48],points=3}l[6548]=11 h[6548]=3 a[6548]=85 w[6548]={p[2040],p[1875]}
+i[6550]={name="Soldier's Wristguards",kind=6,ilvl=15,q=2,phase=1,icon="inv_bracer_12",stats={},leveling=true,suffix=s[48],points=2}l[6550]=10 h[6550]=3 a[6550]=63 w[6550]={p[2040]}
+i[6551]={name="Soldier's Boots",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_01",stats={},leveling=true,suffix=s[48],points=3}l[6551]=12 h[6551]=3 a[6551]=109 w[6551]={p[2040]}
 i[6573]={name="Defender Boots",kind=10,ilvl=23,q=2,phase=1,icon="inv_boots_plate_01",stats={},leveling=true,suffix=s[48],points=6}l[6573]=18 h[6573]=3 a[6573]=122
 i[6574]={name="Defender Bracers",kind=6,ilvl=22,q=2,phase=1,icon="inv_bracer_14",stats={},leveling=true,suffix=s[48],points=4}l[6574]=17 h[6574]=3 a[6574]=76
 i[6576]={name="Defender Girdle",kind=8,ilvl=22,q=2,phase=1,icon="inv_belt_22",stats={},leveling=true,suffix=s[48],points=5}l[6576]=17 h[6576]=3 a[6576]=98
@@ -12921,19 +12923,19 @@ i[6594]={name="Battleforge Girdle",kind=8,ilvl=28,q=2,phase=1,icon="inv_belt_11"
 i[6595]={name="Battleforge Gauntlets",kind=7,ilvl=28,q=2,phase=1,icon="inv_gauntlets_26",stats={},leveling=true,suffix=s[16],points=8}l[6595]=23 h[6595]=3 a[6595]=120
 i[6596]={name="Battleforge Legguards",kind=9,ilvl=28,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[16],points=10}l[6596]=23 h[6596]=3 a[6596]=168
 i[6597]={name="Battleforge Shoulderguards",kind=3,ilvl=28,q=2,phase=1,icon="inv_shoulder_07",stats={},leveling=true,suffix=s[16],points=8}l[6597]=23 h[6597]=3 a[6597]=144
-i[6665]={name="Hexed Bracers",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_07",stats={agi=2,sta=4},faction=2,leveling=true}h[6665]=3 a[6665]=81 w[6665]={p[2232]}
-i[6666]={name="Dredge Boots",kind=10,ilvl=22,q=2,phase=1,icon="inv_boots_01",stats={agi=3,sta=4},leveling=true}h[6666]=3 a[6666]=119 w[6666]={p[2233]}
-i[6671]={name="Juggernaut Leggings",kind=9,ilvl=27,q=2,phase=1,icon="inv_pants_03",stats={str=10},faction=2,leveling=true}h[6671]=3 a[6671]=165 w[6671]={p[2235]}
-i[6675]={name="Tempered Bracers",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_06",stats={sta=5,spi=1},faction=1,leveling=true}h[6675]=3 a[6675]=83 w[6675]={p[2236]}
-i[6721]={name="Chestplate of Kor",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_leather_05",stats={str=4,sta=4,spi=4},faction=1,leveling=true}h[6721]=3 a[6721]=180 w[6721]={p[2151]}
-i[6722]={name="Beastial Manacles",kind=6,ilvl=30,q=2,phase=1,icon="inv_bracer_03",stats={str=1,sta=6},faction=1,leveling=true}h[6722]=3 a[6722]=87 w[6722]={p[2192]}
+i[6665]={name="Hexed Bracers",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_07",stats={agi=2,sta=4},faction=2,leveling=true}h[6665]=3 a[6665]=81 w[6665]={p[2233]}
+i[6666]={name="Dredge Boots",kind=10,ilvl=22,q=2,phase=1,icon="inv_boots_01",stats={agi=3,sta=4},leveling=true}h[6666]=3 a[6666]=119 w[6666]={p[2234]}
+i[6671]={name="Juggernaut Leggings",kind=9,ilvl=27,q=2,phase=1,icon="inv_pants_03",stats={str=10},faction=2,leveling=true}h[6671]=3 a[6671]=165 w[6671]={p[2236]}
+i[6675]={name="Tempered Bracers",kind=6,ilvl=27,q=2,phase=1,icon="inv_bracer_06",stats={sta=5,spi=1},faction=1,leveling=true}h[6675]=3 a[6675]=83 w[6675]={p[2237]}
+i[6721]={name="Chestplate of Kor",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_leather_05",stats={str=4,sta=4,spi=4},faction=1,leveling=true}h[6721]=3 a[6721]=180 w[6721]={p[2152]}
+i[6722]={name="Beastial Manacles",kind=6,ilvl=30,q=2,phase=1,icon="inv_bracer_03",stats={str=1,sta=6},faction=1,leveling=true}h[6722]=3 a[6722]=87 w[6722]={p[2193]}
 i[6730]={name="Ironforge Chain",kind=5,ilvl=16,q=2,phase=1,icon="inv_chest_chain",stats={sta=4},leveling=true}l[6730]=11 h[6730]=3 a[6730]=151 w[6730]={p[68]}
 i[6731]={name="Ironforge Breastplate",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_plate05",stats={str=3,sta=3,armorValue=30},leveling=true}l[6731]=15 h[6731]=3 a[6731]=168 w[6731]={p[68]}
 i[6733]={name="Ironforge Gauntlets",kind=7,ilvl=28,q=2,phase=1,icon="inv_gauntlets_05",stats={ap=12,rap=12,armorValue=50},leveling=true}l[6733]=23 h[6733]=3 a[6733]=120 w[6733]={p[68]}
-i[7003]={name="Beetle Clasps",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_06",stats={sta=3,ap=6,rap=6},faction=1,leveling=true}h[7003]=3 a[7003]=81 w[7003]={p[2264]}
-i[7107]={name="Belt of the Stars",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_06",stats={str=6,sta=6},faction=1,leveling=true}h[7107]=3 a[7107]=117 w[7107]={p[2267]}
-i[7229]={name="Explorer's Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_chain_12",stats={sta=2,int=1},faction=1,leveling=true}h[7229]=3 a[7229]=129 w[7229]={p[2172]}
-i[7336]={name="Wildwood Chain",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_chain",stats={str=8,agi=1},faction=1,leveling=true}h[7336]=3 a[7336]=180 w[7336]={p[2238]}
+i[7003]={name="Beetle Clasps",kind=6,ilvl=26,q=2,phase=1,icon="inv_bracer_06",stats={sta=3,ap=6,rap=6},faction=1,leveling=true}h[7003]=3 a[7003]=81 w[7003]={p[2265]}
+i[7107]={name="Belt of the Stars",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_06",stats={str=6,sta=6},faction=1,leveling=true}h[7107]=3 a[7107]=117 w[7107]={p[2268]}
+i[7229]={name="Explorer's Vest",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_chain_12",stats={sta=2,int=1},faction=1,leveling=true}h[7229]=3 a[7229]=129 w[7229]={p[2173]}
+i[7336]={name="Wildwood Chain",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_chain",stats={str=8,agi=1},faction=1,leveling=true}h[7336]=3 a[7336]=180 w[7336]={p[2239]}
 i[7416]={name="Phalanx Bracers",kind=6,ilvl=31,q=2,phase=1,icon="inv_bracer_14",stats={},leveling=true,suffix=s[16],points=6}l[7416]=26 h[7416]=3 a[7416]=88
 i[7417]={name="Phalanx Boots",kind=10,ilvl=34,q=2,phase=1,icon="inv_boots_01",stats={},leveling=true,suffix=s[16],points=10}l[7417]=29 h[7417]=3 a[7417]=144
 i[7418]={name="Phalanx Breastplate",kind=5,ilvl=35,q=2,phase=1,icon="inv_chest_plate01",stats={},leveling=true,suffix=s[16],points=14}l[7418]=30 h[7418]=3 a[7418]=213
@@ -12950,26 +12952,26 @@ i[7458]={name="Knight's Boots",kind=10,ilvl=37,q=2,phase=1,icon="inv_boots_01",s
 i[7459]={name="Knight's Pauldrons",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_27",stats={},leveling=true,suffix=s[16],points=11}l[7459]=33 h[7459]=3 a[7459]=167
 i[7461]={name="Knight's Bracers",kind=6,ilvl=36,q=2,phase=1,icon="inv_bracer_07",stats={},leveling=true,suffix=s[16],points=8}l[7461]=31 h[7461]=3 a[7461]=95
 i[7462]={name="Knight's Girdle",kind=8,ilvl=37,q=2,phase=1,icon="inv_belt_26",stats={},leveling=true,suffix=s[16],points=11}l[7462]=32 h[7462]=3 a[7462]=123
-i[7606]={name="Polar Gauntlets",kind=7,ilvl=22,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,spi=2},faction=1,leveling=true}h[7606]=3 a[7606]=109 w[7606]={p[2293]}
+i[7606]={name="Polar Gauntlets",kind=7,ilvl=22,q=2,phase=1,icon="inv_gauntlets_04",stats={str=4,spi=2},faction=1,leveling=true}h[7606]=3 a[7606]=109 w[7606]={p[2294]}
 i[7913]={name="Barbaric Iron Shoulders",kind=3,ilvl=32,q=2,phase=1,icon="inv_shoulder_23",stats={str=6,agi=6},leveling=true}l[7913]=27 h[7913]=3 a[7913]=153 w[7913]={p[68]}
 i[7914]={name="Barbaric Iron Breastplate",kind=5,ilvl=32,q=2,phase=1,icon="inv_chest_chain_14",stats={str=12},leveling=true}l[7914]=27 h[7914]=3 a[7914]=204 w[7914]={p[68]}
 i[7915]={name="Barbaric Iron Helm",kind=1,ilvl=35,q=2,phase=1,icon="inv_helmet_25",stats={str=9,agi=9},leveling=true}l[7915]=30 h[7915]=3 a[7915]=173 w[7915]={p[68]}
 i[7916]={name="Barbaric Iron Boots",kind=10,ilvl=36,q=2,phase=1,icon="inv_boots_plate_01",stats={str=7,agi=7},leveling=true}l[7916]=31 h[7916]=3 a[7916]=149 w[7916]={p[68]}
 i[7917]={name="Barbaric Iron Gloves",kind=7,ilvl=37,q=2,phase=1,icon="inv_gauntlets_31",stats={str=11},leveling=true}l[7917]=32 h[7917]=3 a[7917]=137 w[7917]={p[68]}
 i[7958]={name="Bronze Battle Axe",kind=13,ilvl=27,q=2,phase=1,icon="inv_axe_21",stats={str=10},wt="Axe",hand=4,speed=3.3,low=48,high=73,leveling=true}l[7958]=22 w[7958]={p[68]}
-i[9535]={name="Fire-welded Bracers",kind=6,ilvl=32,q=2,phase=1,icon="inv_bracer_02",stats={agi=4,sta=1,spi=4},leveling=true}h[9535]=3 a[9535]=89 w[9535]={p[2302]}
-i[9599]={name="Barkmail Leggings",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_03",stats={sta=1},faction=1,leveling=true}h[9599]=3 a[9599]=94 w[9599]={p[2304]}
+i[9535]={name="Fire-welded Bracers",kind=6,ilvl=32,q=2,phase=1,icon="inv_bracer_02",stats={agi=4,sta=1,spi=4},leveling=true}h[9535]=3 a[9535]=89 w[9535]={p[2303]}
+i[9599]={name="Barkmail Leggings",kind=9,ilvl=10,q=2,phase=1,icon="inv_pants_03",stats={sta=1},faction=1,leveling=true}h[9599]=3 a[9599]=94 w[9599]={p[2305]}
 i[9758]={name="Cadet Belt",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_17",stats={},leveling=true}l[9758]=7 h[9758]=3 a[9758]=65
-i[9759]={name="Cadet Boots",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_plate_01",stats={},leveling=true}l[9759]=8 h[9759]=3 a[9759]=84 w[9759]={p[1871],p[1878],p[2048]}
+i[9759]={name="Cadet Boots",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_plate_01",stats={},leveling=true}l[9759]=8 h[9759]=3 a[9759]=84 w[9759]={p[1872],p[1879],p[2049]}
 i[9760]={name="Cadet Bracers",kind=6,ilvl=12,q=1,phase=1,icon="inv_bracer_12",stats={},leveling=true}l[9760]=7 h[9760]=3 a[9760]=51
-i[9762]={name="Cadet Gauntlets",kind=7,ilvl=13,q=1,phase=1,icon="inv_gauntlets_12",stats={},leveling=true}l[9762]=8 h[9762]=3 a[9762]=77 w[9762]={p[1694],p[1944],p[1868],p[2207]}
-i[9763]={name="Cadet Leggings",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_10",stats={},leveling=true,suffix=s[48],points=3}l[9763]=9 h[9763]=3 a[9763]=119 w[9763]={p[2039],p[1908],p[1878]}
-i[9765]={name="Cadet Vest",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_chain_05",stats={},leveling=true,suffix=s[48],points=4}l[9765]=10 h[9765]=3 a[9765]=144 w[9765]={p[2039]}
+i[9762]={name="Cadet Gauntlets",kind=7,ilvl=13,q=1,phase=1,icon="inv_gauntlets_12",stats={},leveling=true}l[9762]=8 h[9762]=3 a[9762]=77 w[9762]={p[1695],p[1945],p[1869],p[2208]}
+i[9763]={name="Cadet Leggings",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_10",stats={},leveling=true,suffix=s[48],points=3}l[9763]=9 h[9763]=3 a[9763]=119 w[9763]={p[2040],p[1909],p[1879]}
+i[9765]={name="Cadet Vest",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_chain_05",stats={},leveling=true,suffix=s[48],points=4}l[9765]=10 h[9765]=3 a[9765]=144 w[9765]={p[2040]}
 i[9783]={name="Raider's Chestpiece",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_chain_07",stats={},leveling=true,suffix=s[48],points=6}l[9783]=15 h[9783]=3 a[9783]=168 w[9783]={p[471]}
 i[9784]={name="Raider's Boots",kind=10,ilvl=19,q=2,phase=1,icon="inv_boots_01",stats={},leveling=true,suffix=s[48],points=4}l[9784]=14 h[9784]=3 a[9784]=113
-i[9785]={name="Raider's Bracers",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_13",stats={},leveling=true,suffix=s[48],points=3}l[9785]=12 h[9785]=3 a[9785]=69 w[9785]={p[2039]}
+i[9785]={name="Raider's Bracers",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_13",stats={},leveling=true,suffix=s[48],points=3}l[9785]=12 h[9785]=3 a[9785]=69 w[9785]={p[2040]}
 i[9787]={name="Raider's Gauntlets",kind=7,ilvl=19,q=2,phase=1,icon="inv_gauntlets_04",stats={},leveling=true,suffix=s[48],points=4}l[9787]=14 h[9787]=3 a[9787]=103
-i[9788]={name="Raider's Belt",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_11",stats={},leveling=true,suffix=s[48],points=4}l[9788]=13 h[9788]=3 a[9788]=91 w[9788]={p[2204]}
+i[9788]={name="Raider's Belt",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_11",stats={},leveling=true,suffix=s[48],points=4}l[9788]=13 h[9788]=3 a[9788]=91 w[9788]={p[2205]}
 i[9789]={name="Raider's Legguards",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[48],points=6}l[9789]=14 h[9789]=3 a[9789]=144
 i[9810]={name="Fortified Boots",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_01",stats={},leveling=true,suffix=s[48],points=6}l[9810]=20 h[9810]=3 a[9810]=126
 i[9811]={name="Fortified Bracers",kind=6,ilvl=24,q=2,phase=1,icon="inv_bracer_03",stats={},leveling=true,suffix=s[48],points=5}l[9811]=19 h[9811]=3 a[9811]=79
@@ -12993,23 +12995,23 @@ i[9870]={name="Renegade Circlet",kind=1,ilvl=36,q=2,phase=1,icon="inv_crown_02",
 i[9871]={name="Renegade Leggings",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[16],points=15}l[9871]=32 h[9871]=3 a[9871]=192
 i[9872]={name="Renegade Pauldrons",kind=3,ilvl=37,q=2,phase=1,icon="inv_shoulder_09",stats={},leveling=true,suffix=s[16],points=11}l[9872]=32 h[9872]=3 a[9872]=164
 i[9896]={name="Jazeraint Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_17",stats={},leveling=true,suffix=s[16],points=9}l[9896]=34 h[9896]=3 a[9896]=99
-i[10358]={name="Duracin Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_04",stats={agi=5,sta=5,spi=3},leveling=true}h[10358]=3 a[10358]=98 w[10358]={p[2301]}
-i[10407]={name="Raider's Shoulderpads",kind=3,ilvl=21,q=1,phase=1,icon="inv_shoulder_23",stats={},leveling=true}l[10407]=16 h[10407]=3 a[10407]=122 w[10407]={p[2319]}
+i[10358]={name="Duracin Bracers",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_04",stats={agi=5,sta=5,spi=3},leveling=true}h[10358]=3 a[10358]=98 w[10358]={p[2302]}
+i[10407]={name="Raider's Shoulderpads",kind=3,ilvl=21,q=1,phase=1,icon="inv_shoulder_23",stats={},leveling=true}l[10407]=16 h[10407]=3 a[10407]=122 w[10407]={p[2320]}
 i[10408]={name="Banded Helm",kind=1,ilvl=32,q=2,phase=1,icon="inv_helmet_36",stats={},leveling=true,suffix=s[16],points=12}l[10408]=27 h[10408]=3 a[10408]=166 w[10408]={p[229]}
 i[10409]={name="Banded Boots",kind=10,ilvl=32,q=2,phase=1,icon="inv_boots_01",stats={},leveling=true,suffix=s[16],points=9}l[10409]=27 h[10409]=3 a[10409]=140
 i[10421]={name="Rough Copper Vest",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_chain",stats={sta=1},leveling=true}l[10421]=2 h[10421]=3 a[10421]=108 w[10421]={p[68]}
 i[10423]={name="Silvered Bronze Leggings",kind=9,ilvl=31,q=2,phase=1,icon="inv_pants_04",stats={str=7,sta=6,spi=6},leveling=true}l[10423]=26 h[10423]=3 a[10423]=176 w[10423]={p[68]}
-i[10635]={name="Painted Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[10635]=3 a[10635]=58 w[10635]={p[2320]}
-i[10656]={name="Barkmail Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},faction=1,leveling=true}h[10656]=3 a[10656]=67 w[10656]={p[2323]}
-i[10658]={name="Quagmire Galoshes",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_07",stats={sta=4,int=4},leveling=true}h[10658]=3 a[10658]=126 w[10658]={p[2324],p[2325]}
-i[11229]={name="Brightscale Girdle",kind=8,ilvl=32,q=2,phase=1,icon="inv_belt_06",stats={str=6,sta=6},faction=1,leveling=true}h[11229]=3 a[11229]=115 w[11229]={p[2194]}
-i[11849]={name="Rustmetal Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_07",stats={},faction=2,leveling=true}h[11849]=3 a[11849]=29 w[11849]={p[2335]}
-i[11852]={name="Roamer's Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[11852]=3 a[11852]=58 w[11852]={p[1923]}
-i[12249]={name="Merciless Axe",kind=13,ilvl=31,q=2,phase=1,icon="inv_axe_17",stats={str=12},wt="Axe",hand=4,speed=3.2,low=54,high=81,leveling=true}l[12249]=26 w[12249]={p[1583],p[1572],p[1926],p[2340]}
-i[12250]={name="Midnight Axe",kind=13,ilvl=34,q=2,phase=1,icon="inv_axe_17",stats={},wt="Axe",hand=4,speed=2.7,low=49,high=75,leveling=true}l[12250]=29 w[12250]={p[1823],p[1828],p[2341],p[2339]}
+i[10635]={name="Painted Chain Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[10635]=3 a[10635]=58 w[10635]={p[2321]}
+i[10656]={name="Barkmail Vest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},faction=1,leveling=true}h[10656]=3 a[10656]=67 w[10656]={p[2324]}
+i[10658]={name="Quagmire Galoshes",kind=10,ilvl=25,q=2,phase=1,icon="inv_boots_07",stats={sta=4,int=4},leveling=true}h[10658]=3 a[10658]=126 w[10658]={p[2325],p[2326]}
+i[11229]={name="Brightscale Girdle",kind=8,ilvl=32,q=2,phase=1,icon="inv_belt_06",stats={str=6,sta=6},faction=1,leveling=true}h[11229]=3 a[11229]=115 w[11229]={p[2195]}
+i[11849]={name="Rustmetal Bracers",kind=6,ilvl=5,q=1,phase=1,icon="inv_bracer_07",stats={},faction=2,leveling=true}h[11849]=3 a[11849]=29 w[11849]={p[2336]}
+i[11852]={name="Roamer's Leggings",kind=9,ilvl=5,q=1,phase=1,icon="inv_pants_03",stats={},faction=2,leveling=true}h[11852]=3 a[11852]=58 w[11852]={p[1924]}
+i[12249]={name="Merciless Axe",kind=13,ilvl=31,q=2,phase=1,icon="inv_axe_17",stats={str=12},wt="Axe",hand=4,speed=3.2,low=54,high=81,leveling=true}l[12249]=26 w[12249]={p[1584],p[1573],p[1927],p[2341]}
+i[12250]={name="Midnight Axe",kind=13,ilvl=34,q=2,phase=1,icon="inv_axe_17",stats={},wt="Axe",hand=4,speed=2.7,low=49,high=75,leveling=true}l[12250]=29 w[12250]={p[1824],p[1829],p[2342],p[2340]}
 i[12282]={name="Worn Battleaxe",kind=13,ilvl=2,q=1,phase=1,icon="inv_axe_09",stats={},wt="Axe",hand=4,speed=2.9,low=3,high=5,leveling=true}l[12282]=1
 i[14722]={name="War Paint Anklewraps",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_06",stats={str=2,sta=2},leveling=true}l[14722]=12 h[14722]=3 a[14722]=109
-i[14723]={name="War Paint Bindings",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_06",stats={sta=3},leveling=true}l[14723]=12 h[14723]=3 a[14723]=69 w[14723]={p[2359],p[2360],p[1106]}
+i[14723]={name="War Paint Bindings",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_06",stats={sta=3},leveling=true}l[14723]=12 h[14723]=3 a[14723]=69 w[14723]={p[2360],p[2361],p[1106]}
 i[14725]={name="War Paint Waistband",kind=8,ilvl=17,q=2,phase=1,icon="inv_belt_25",stats={str=3},leveling=true}l[14725]=12 h[14725]=3 a[14725]=89
 i[14726]={name="War Paint Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_12",stats={str=3,sta=1},leveling=true}l[14726]=13 h[14726]=3 a[14726]=101
 i[14727]={name="War Paint Legguards",kind=9,ilvl=19,q=2,phase=1,icon="inv_pants_05",stats={str=3,agi=1,sta=4},leveling=true}l[14727]=14 h[14727]=3 a[14727]=144
@@ -13039,32 +13041,32 @@ i[14765]={name="Enduring Circlet",kind=1,ilvl=38,q=2,phase=1,icon="inv_crown_02"
 i[14766]={name="Enduring Breeches",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_03",stats={str=8,agi=8,sta=6},leveling=true}l[14766]=32 h[14766]=3 a[14766]=192
 i[14767]={name="Enduring Pauldrons",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_21",stats={str=8,sta=7},leveling=true}l[14767]=33 h[14767]=3 a[14767]=167
 i[14773]={name="Ravager's Cord",kind=8,ilvl=39,q=2,phase=1,icon="inv_belt_09",stats={str=6,agi=4,sta=8},leveling=true}l[14773]=34 h[14773]=3 a[14773]=128
-i[15203]={name="Guststorm Legguards",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_08",stats={str=3,sta=3,spi=1},faction=1,leveling=true}h[15203]=3 a[15203]=141 w[15203]={p[2364]}
+i[15203]={name="Guststorm Legguards",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_08",stats={str=3,sta=3,spi=1},faction=1,leveling=true}h[15203]=3 a[15203]=141 w[15203]={p[2365]}
 i[15268]={name="Twin-bladed Axe",kind=13,ilvl=16,q=2,phase=1,icon="inv_axe_09",stats={},wt="Axe",hand=4,speed=2.7,low=23,high=35,reduced={weaponDamageMin=17,weaponDamageMax=26,unroundedDps=8.010516},leveling=true,suffix=s[43],points=4}l[15268]=11
 i[15269]={name="Massive Battle Axe",kind=13,ilvl=24,q=2,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=4,speed=3.3,low=42,high=64,reduced={weaponDamageMin=31,weaponDamageMax=47,unroundedDps=11.928854},leveling=true,suffix=s[43],points=8}l[15269]=19
-i[15400]={name="Clamshell Bracers",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_03",stats={},faction=1,leveling=true}h[15400]=3 a[15400]=57 w[15400]={p[2372]}
-i[15402]={name="Noosegrip Gauntlets",kind=7,ilvl=14,q=2,phase=1,icon="inv_gauntlets_04",stats={str=2},faction=1,leveling=true}h[15402]=3 a[15402]=85 w[15402]={p[2373]}
-i[15404]={name="Breakwater Girdle",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_10",stats={agi=2,sta=3},faction=1,leveling=true}h[15404]=3 a[15404]=91 w[15404]={p[2146]}
-i[15406]={name="Crustacean Boots",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_01",stats={sta=3},faction=1,leveling=true}h[15406]=3 a[15406]=109 w[15406]={p[2374]}
-i[15451]={name="Gargoyle Leggings",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_03",stats={str=3,spi=3},faction=2,leveling=true}h[15451]=3 a[15451]=141 w[15451]={p[2375]}
-i[15459]={name="Grimtoll Wristguards",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_02",stats={str=5,agi=1,sta=2},faction=2,leveling=true}h[15459]=3 a[15459]=84 w[15459]={p[2378]}
-i[15463]={name="Palestrider Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_09",stats={str=5,sta=2},faction=2,leveling=true}h[15463]=3 a[15463]=114 w[15463]={p[2379]}
-i[15470]={name="Plainsguard Leggings",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_03",stats={str=7,sta=8},faction=2,leveling=true}h[15470]=3 a[15470]=171 w[15470]={p[2383]}
+i[15400]={name="Clamshell Bracers",kind=6,ilvl=14,q=1,phase=1,icon="inv_bracer_03",stats={},faction=1,leveling=true}h[15400]=3 a[15400]=57 w[15400]={p[2373]}
+i[15402]={name="Noosegrip Gauntlets",kind=7,ilvl=14,q=2,phase=1,icon="inv_gauntlets_04",stats={str=2},faction=1,leveling=true}h[15402]=3 a[15402]=85 w[15402]={p[2374]}
+i[15404]={name="Breakwater Girdle",kind=8,ilvl=18,q=2,phase=1,icon="inv_belt_10",stats={agi=2,sta=3},faction=1,leveling=true}h[15404]=3 a[15404]=91 w[15404]={p[2147]}
+i[15406]={name="Crustacean Boots",kind=10,ilvl=17,q=2,phase=1,icon="inv_boots_01",stats={sta=3},faction=1,leveling=true}h[15406]=3 a[15406]=109 w[15406]={p[2375]}
+i[15451]={name="Gargoyle Leggings",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_03",stats={str=3,spi=3},faction=2,leveling=true}h[15451]=3 a[15451]=141 w[15451]={p[2376]}
+i[15459]={name="Grimtoll Wristguards",kind=6,ilvl=28,q=2,phase=1,icon="inv_bracer_02",stats={str=5,agi=1,sta=2},faction=2,leveling=true}h[15459]=3 a[15459]=84 w[15459]={p[2379]}
+i[15463]={name="Palestrider Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_09",stats={str=5,sta=2},faction=2,leveling=true}h[15463]=3 a[15463]=114 w[15463]={p[2380]}
+i[15470]={name="Plainsguard Leggings",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_03",stats={str=7,sta=8},faction=2,leveling=true}h[15470]=3 a[15470]=171 w[15470]={p[2384]}
 i[15472]={name="Charger's Belt",kind=8,ilvl=9,q=1,phase=1,icon="inv_belt_22",stats={},leveling=true}l[15472]=4 h[15472]=3 a[15472]=53
 i[15473]={name="Charger's Boots",kind=10,ilvl=10,q=1,phase=1,icon="inv_boots_07",stats={},leveling=true}l[15473]=5 h[15473]=3 a[15473]=70
-i[15474]={name="Charger's Bindings",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_09",stats={},leveling=true}l[15474]=3 h[15474]=3 a[15474]=39 w[15474]={p[1927]}
+i[15474]={name="Charger's Bindings",kind=6,ilvl=8,q=1,phase=1,icon="inv_bracer_09",stats={},leveling=true}l[15474]=3 h[15474]=3 a[15474]=39 w[15474]={p[1928]}
 i[15476]={name="Charger's Handwraps",kind=7,ilvl=10,q=1,phase=1,icon="inv_gauntlets_18",stats={},leveling=true}l[15476]=5 h[15476]=3 a[15476]=64
 i[15477]={name="Charger's Pants",kind=9,ilvl=11,q=2,phase=1,icon="inv_pants_12",stats={},leveling=true,suffix=s[48],points=2}l[15477]=6 h[15477]=3 a[15477]=101
 i[15479]={name="Charger's Armor",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_chain_16",stats={},leveling=true,suffix=s[48],points=2}l[15479]=6 h[15479]=3 a[15479]=115
 i[15480]={name="War Torn Girdle",kind=8,ilvl=13,q=1,phase=1,icon="inv_belt_13",stats={},leveling=true}l[15480]=8 h[15480]=3 a[15480]=69
 i[15481]={name="War Torn Greaves",kind=10,ilvl=13,q=1,phase=1,icon="inv_boots_02",stats={},leveling=true}l[15481]=8 h[15481]=3 a[15481]=84
 i[15482]={name="War Torn Bands",kind=6,ilvl=11,q=1,phase=1,icon="inv_bracer_08",stats={},leveling=true}l[15482]=6 h[15482]=3 a[15482]=48
-i[15484]={name="War Torn Handgrips",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_19",stats={},leveling=true}l[15484]=7 h[15484]=3 a[15484]=73 w[15484]={p[2384],p[2054],p[1928],p[2385]}
+i[15484]={name="War Torn Handgrips",kind=7,ilvl=12,q=1,phase=1,icon="inv_gauntlets_19",stats={},leveling=true}l[15484]=7 h[15484]=3 a[15484]=73 w[15484]={p[2385],p[2055],p[1929],p[2386]}
 i[15485]={name="War Torn Pants",kind=9,ilvl=14,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[48],points=3}l[15485]=9 h[15485]=3 a[15485]=119
 i[15487]={name="War Torn Tunic",kind=5,ilvl=16,q=2,phase=1,icon="inv_chest_chain_07",stats={},leveling=true,suffix=s[48],points=4}l[15487]=11 h[15487]=3 a[15487]=151
 i[15488]={name="Bloodspattered Surcoat",kind=5,ilvl=21,q=2,phase=1,icon="inv_chest_chain_07",stats={},leveling=true,suffix=s[48],points=7}l[15488]=16 h[15488]=3 a[15488]=171
 i[15489]={name="Bloodspattered Sabatons",kind=10,ilvl=16,q=2,phase=1,icon="inv_boots_03",stats={},leveling=true,suffix=s[48],points=3}l[15489]=11 h[15489]=3 a[15489]=104
-i[15491]={name="Bloodspattered Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_15",stats={},leveling=true,suffix=s[48],points=3}l[15491]=10 h[15491]=3 a[15491]=90 w[15491]={p[2039]}
+i[15491]={name="Bloodspattered Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_15",stats={},leveling=true,suffix=s[48],points=3}l[15491]=10 h[15491]=3 a[15491]=90 w[15491]={p[2040]}
 i[15492]={name="Bloodspattered Sash",kind=8,ilvl=15,q=2,phase=1,icon="inv_belt_13",stats={},leveling=true,suffix=s[48],points=3}l[15492]=10 h[15492]=3 a[15492]=81
 i[15493]={name="Bloodspattered Loincloth",kind=9,ilvl=18,q=2,phase=1,icon="inv_pants_06",stats={},leveling=true,suffix=s[48],points=5}l[15493]=13 h[15493]=3 a[15493]=141
 i[15495]={name="Bloodspattered Wristbands",kind=6,ilvl=15,q=2,phase=1,icon="inv_bracer_10",stats={},leveling=true,suffix=s[48],points=2}l[15495]=10 h[15495]=3 a[15495]=63
@@ -13074,16 +13076,16 @@ i[15498]={name="Outrunner's Slippers",kind=10,ilvl=20,q=2,phase=1,icon="inv_boot
 i[15499]={name="Outrunner's Cuffs",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_13",stats={},leveling=true,suffix=s[48],points=3}l[15499]=13 h[15499]=3 a[15499]=71
 i[15500]={name="Outrunner's Chestguard",kind=5,ilvl=24,q=2,phase=1,icon="inv_chest_chain_04",stats={},leveling=true,suffix=s[48],points=8}l[15500]=19 h[15500]=3 a[15500]=180
 i[15502]={name="Outrunner's Gloves",kind=7,ilvl=20,q=2,phase=1,icon="inv_gauntlets_17",stats={},leveling=true,suffix=s[48],points=5}l[15502]=15 h[15502]=3 a[15502]=105
-i[15503]={name="Outrunner's Legguards",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[48],points=7}l[15503]=17 h[15503]=3 a[15503]=152 w[15503]={p[2387],p[159]}
+i[15503]={name="Outrunner's Legguards",kind=9,ilvl=22,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[48],points=7}l[15503]=17 h[15503]=3 a[15503]=152 w[15503]={p[2388],p[159]}
 i[15505]={name="Outrunner's Pauldrons",kind=3,ilvl=23,q=1,phase=1,icon="inv_shoulder_27",stats={},leveling=true}l[15505]=18 h[15505]=3 a[15505]=126
 i[15506]={name="Grunt's AnkleWraps",kind=10,ilvl=21,q=2,phase=1,icon="inv_boots_08",stats={},leveling=true,suffix=s[48],points=5}l[15506]=16 h[15506]=3 a[15506]=117 w[15506]={p[199]}
 i[15507]={name="Grunt's Bracers",kind=6,ilvl=19,q=2,phase=1,icon="inv_bracer_09",stats={},leveling=true,suffix=s[48],points=3}l[15507]=14 h[15507]=3 a[15507]=72 w[15507]={p[199]}
 i[15509]={name="Grunt's Handwraps",kind=7,ilvl=21,q=2,phase=1,icon="inv_gauntlets_19",stats={},leveling=true,suffix=s[48],points=5}l[15509]=16 h[15509]=3 a[15509]=107 w[15509]={p[199]}
-i[15510]={name="Grunt's Belt",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_15",stats={},leveling=true,suffix=s[48],points=5}l[15510]=15 h[15510]=3 a[15510]=94 w[15510]={p[2348],p[199]}
-i[15511]={name="Grunt's Legguards",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[48],points=8}l[15511]=19 h[15511]=3 a[15511]=157 w[15511]={p[2388],p[199]}
+i[15510]={name="Grunt's Belt",kind=8,ilvl=20,q=2,phase=1,icon="inv_belt_15",stats={},leveling=true,suffix=s[48],points=5}l[15510]=15 h[15510]=3 a[15510]=94 w[15510]={p[2349],p[199]}
+i[15511]={name="Grunt's Legguards",kind=9,ilvl=24,q=2,phase=1,icon="inv_pants_03",stats={},leveling=true,suffix=s[48],points=8}l[15511]=19 h[15511]=3 a[15511]=157 w[15511]={p[2389],p[199]}
 i[15513]={name="Grunt's Pauldrons",kind=3,ilvl=25,q=2,phase=1,icon="inv_shoulder_06",stats={},leveling=true,suffix=s[48],points=6}l[15513]=20 h[15513]=3 a[15513]=137 w[15513]={p[199]}
 i[15514]={name="Grunt's Chestpiece",kind=5,ilvl=26,q=2,phase=1,icon="inv_chest_chain",stats={},leveling=true,suffix=s[16],points=9}l[15514]=21 h[15514]=3 a[15514]=186 w[15514]={p[199]}
-i[15515]={name="Spiked Chain Belt",kind=8,ilvl=25,q=2,phase=1,icon="inv_belt_16",stats={},leveling=true,suffix=s[48],points=6}l[15515]=20 h[15515]=3 a[15515]=103 w[15515]={p[2389]}
+i[15515]={name="Spiked Chain Belt",kind=8,ilvl=25,q=2,phase=1,icon="inv_belt_16",stats={},leveling=true,suffix=s[48],points=6}l[15515]=20 h[15515]=3 a[15515]=103 w[15515]={p[2390]}
 i[15516]={name="Spiked Chain Slippers",kind=10,ilvl=27,q=2,phase=1,icon="inv_boots_fabric_01",stats={},leveling=true,suffix=s[16],points=7}l[15516]=22 h[15516]=3 a[15516]=130
 i[15517]={name="Spiked Chain Wristbands",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_16",stats={},leveling=true,suffix=s[48],points=5}l[15517]=20 h[15517]=3 a[15517]=80
 i[15518]={name="Spiked Chain Breastplate",kind=5,ilvl=30,q=2,phase=1,icon="inv_chest_chain_17",stats={},leveling=true,suffix=s[16],points=11}l[15518]=25 h[15518]=3 a[15518]=198
@@ -13132,16 +13134,16 @@ i[15575]={name="Sparkleshell Belt",kind=8,ilvl=36,q=2,phase=1,icon="inv_belt_27"
 i[15576]={name="Sparkleshell Sabatons",kind=10,ilvl=39,q=2,phase=1,icon="inv_boots_plate_03",stats={},leveling=true,suffix=s[16],points=12}l[15576]=34 h[15576]=3 a[15576]=156
 i[15577]={name="Sparkleshell Bracers",kind=6,ilvl=36,q=2,phase=1,icon="inv_bracer_10",stats={},leveling=true,suffix=s[16],points=8}l[15577]=31 h[15577]=3 a[15577]=95
 i[15581]={name="Sparkleshell Gauntlets",kind=7,ilvl=38,q=2,phase=1,icon="inv_gauntlets_11",stats={},leveling=true,suffix=s[16],points=11}l[15581]=33 h[15581]=3 a[15581]=139
-i[15588]={name="Bracesteel Belt",kind=8,ilvl=35,q=2,phase=1,icon="inv_belt_21",stats={str=4,agi=4,sta=7},faction=2,leveling=true}h[15588]=3 a[15588]=120 w[15588]={p[2390]}
+i[15588]={name="Bracesteel Belt",kind=8,ilvl=35,q=2,phase=1,icon="inv_belt_21",stats={str=4,agi=4,sta=7},faction=2,leveling=true}h[15588]=3 a[15588]=120 w[15588]={p[2391]}
 i[15590]={name="Steadfast Bracelets",kind=6,ilvl=37,q=2,phase=1,icon="inv_bracer_13",stats={},leveling=true,suffix=s[16],points=8}l[15590]=32 h[15590]=3 a[15590]=96
 i[15595]={name="Steadfast Gloves",kind=7,ilvl=39,q=2,phase=1,icon="inv_gauntlets_04",stats={},leveling=true,suffix=s[16],points=12}l[15595]=34 h[15595]=3 a[15595]=142
 i[15598]={name="Steadfast Girdle",kind=8,ilvl=38,q=2,phase=1,icon="inv_belt_30",stats={},leveling=true,suffix=s[16],points=11}l[15598]=33 h[15598]=3 a[15598]=125
-i[15698]={name="Wrangling Spaulders",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_14",stats={str=8,agi=2,sta=6},leveling=true}h[15698]=3 a[15698]=167 w[15698]={p[2393]}
-i[16793]={name="Arcmetal Shoulders",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_16",stats={agi=9,sta=5},leveling=true}h[16793]=3 a[16793]=167 w[16793]={p[2416]}
-i[16794]={name="Gripsteel Wristguards",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_07",stats={str=5,agi=3,sta=5},faction=2,leveling=true}h[16794]=3 a[16794]=98 w[16794]={p[2417]}
-i[16986]={name="Sandspire Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_09",stats={str=5,sta=2},faction=2,leveling=true}h[16986]=3 a[16986]=114 w[16986]={p[2420]}
-i[17006]={name="Cobalt Legguards",kind=9,ilvl=27,q=2,phase=1,icon="inv_pants_03",stats={str=5,agi=3,sta=7},faction=2,leveling=true}h[17006]=3 a[17006]=165 w[17006]={p[2422]}
-i[18612]={name="Bloody Chain Boots",kind=10,ilvl=10,q=2,phase=1,icon="inv_boots_01",stats={sta=1},leveling=true}l[18612]=5 h[18612]=3 a[18612]=74 w[18612]={p[2429]}
+i[15698]={name="Wrangling Spaulders",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_14",stats={str=8,agi=2,sta=6},leveling=true}h[15698]=3 a[15698]=167 w[15698]={p[2394]}
+i[16793]={name="Arcmetal Shoulders",kind=3,ilvl=38,q=2,phase=1,icon="inv_shoulder_16",stats={agi=9,sta=5},leveling=true}h[16793]=3 a[16793]=167 w[16793]={p[2417]}
+i[16794]={name="Gripsteel Wristguards",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_07",stats={str=5,agi=3,sta=5},faction=2,leveling=true}h[16794]=3 a[16794]=98 w[16794]={p[2418]}
+i[16986]={name="Sandspire Gloves",kind=7,ilvl=25,q=2,phase=1,icon="inv_gauntlets_09",stats={str=5,sta=2},faction=2,leveling=true}h[16986]=3 a[16986]=114 w[16986]={p[2421]}
+i[17006]={name="Cobalt Legguards",kind=9,ilvl=27,q=2,phase=1,icon="inv_pants_03",stats={str=5,agi=3,sta=7},faction=2,leveling=true}h[17006]=3 a[17006]=165 w[17006]={p[2423]}
+i[18612]={name="Bloody Chain Boots",kind=10,ilvl=10,q=2,phase=1,icon="inv_boots_01",stats={sta=1},leveling=true}l[18612]=5 h[18612]=3 a[18612]=74 w[18612]={p[2430]}
 i[250483]={name="Sterling Silver Boots",kind=10,ilvl=25,q=2,phase=1,stats={str=3,sta=3,heal=4,sp=4},leveling=true}l[250483]=20 h[250483]=3 a[250483]=126 w[250483]={p[68]}
 i[250484]={name="Sterling Silver Leggings",kind=9,ilvl=26,q=2,phase=1,stats={str=3,sta=3,heal=4,sp=4},leveling=true}l[250484]=21 h[250484]=3 a[250484]=163 w[250484]={p[68]}
 i[250485]={name="Sterling Silver Gauntlet",kind=7,ilvl=26,q=2,phase=1,stats={str=4,sta=4,heal=4,sp=4},leveling=true}l[250485]=21 h[250485]=3 a[250485]=116 w[250485]={p[68]}
@@ -13152,47 +13154,47 @@ i[250534]={name="Hard Gold Boots",kind=10,ilvl=35,q=2,phase=1,stats={str=7,heal=
 i[250535]={name="Hard Gold Bracers",kind=6,ilvl=37,q=2,phase=1,stats={str=6,heal=6,sp=6},leveling=true}l[250535]=32 h[250535]=3 a[250535]=96 w[250535]={p[68]}
 i[250536]={name="Hard Gold Leggings",kind=9,ilvl=38,q=2,phase=1,stats={str=10,heal=12,sp=12},leveling=true}l[250536]=33 h[250536]=3 a[250536]=195 w[250536]={p[68]}
 i[251960]={name="Yngwe's Axe",kind=13,ilvl=10,q=2,phase=1,icon="inv_axe_1h_spring_c_01",stats={agi=1,ap=1,rap=1},wt="Axe",hand=4,speed=3.3,low=18,high=28,leveling=true}l[251960]=5
-i[251965]={name="Undead Knight's Bracers",kind=6,ilvl=36,q=2,phase=1,stats={str=3,sta=6,int=3},faction=2,leveling=true}h[251965]=3 a[251965]=95 w[251965]={p[2450]}
-i[257257]={name="Thendal Ranger's Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boot_leather_skybornec60_b_02",stats={},leveling=true}h[257257]=3 a[257257]=46 w[257257]={p[2452]}
-i[257272]={name="Skychain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_mail_skybornec60_b_01",stats={},leveling=true}h[257272]=3 a[257272]=38 w[257272]={p[2453]}
-i[257331]={name="Brass-Banded Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}h[257331]=3 a[257331]=45 w[257331]={p[2456]}
+i[251965]={name="Undead Knight's Bracers",kind=6,ilvl=36,q=2,phase=1,stats={str=3,sta=6,int=3},faction=2,leveling=true}h[251965]=3 a[251965]=95 w[251965]={p[2451]}
+i[257257]={name="Thendal Ranger's Shoes",kind=10,ilvl=5,q=1,phase=1,icon="inv_boot_leather_skybornec60_b_02",stats={},leveling=true}h[257257]=3 a[257257]=46 w[257257]={p[2453]}
+i[257272]={name="Skychain Belt",kind=8,ilvl=5,q=1,phase=1,icon="inv_belt_mail_skybornec60_b_01",stats={},leveling=true}h[257272]=3 a[257272]=38 w[257272]={p[2454]}
+i[257331]={name="Brass-Banded Bracers",kind=6,ilvl=10,q=1,phase=1,icon="inv_bracer_07",stats={},leveling=true}h[257331]=3 a[257331]=45 w[257331]={p[2457]}
 i[257338]={name="Valanaar Chain Gloves",kind=7,ilvl=10,q=1,phase=1,icon="inv_glove_mail_skybornec60_b_01",stats={},leveling=true}h[257338]=3 a[257338]=64
-i[257342]={name="Elite Peacekeeper's Leggings",kind=9,ilvl=13,q=2,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={str=3},leveling=true}h[257342]=3 a[257342]=113 w[257342]={p[2458]}
+i[257342]={name="Elite Peacekeeper's Leggings",kind=9,ilvl=13,q=2,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={str=3},leveling=true}h[257342]=3 a[257342]=113 w[257342]={p[2459]}
 i[257878]={name="Highlander's Chain Vest",kind=5,ilvl=10,q=1,phase=1,icon="inv_chest_mail_skybornec60_b_01",stats={},faction=1,leveling=true}h[257878]=3 a[257878]=102 w[257878]={p[199]}
-i[263005]={name="Thendal Watcher's Vest",kind=5,ilvl=8,q=2,phase=1,icon="inv_chest_mail_skybornec60_b_01",stats={str=1},leveling=true}l[263005]=3 h[263005]=3 a[263005]=93 w[263005]={p[2460]}
-i[263017]={name="Thendal Watcher's Leggings",kind=9,ilvl=14,q=2,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={sta=3},leveling=true}l[263017]=9 h[263017]=3 a[263017]=119 w[263017]={p[2207]}
-i[263308]={name="Cult Hunter's Boots",kind=10,ilvl=11,q=2,phase=1,icon="inv_boot_mail_skybornec60_b_01",stats={sta=1},leveling=true}h[263308]=3 a[263308]=79 w[263308]={p[2462]}
-i[263311]={name="Scuffed Cuffs",kind=6,ilvl=11,q=2,phase=1,icon="inv_bracer_mail_skybornec60_b_01",stats={str=1},leveling=true}h[263311]=3 a[263311]=50 w[263311]={p[2463]}
-i[263333]={name="Peacekeeper's Mail",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_mail_skybornec60_b_01",stats={sta=3},leveling=true}h[263333]=3 a[263333]=129 w[263333]={p[2466]}
-i[263337]={name="Breaker's Gauntlets",kind=7,ilvl=13,q=2,phase=1,icon="inv_glove_mail_skybornec60_b_01",stats={str=2},leveling=true}h[263337]=3 a[263337]=81 w[263337]={p[2467]}
-i[263340]={name="Peacekeeper's Legguards",kind=9,ilvl=13,q=2,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={agi=3},leveling=true}h[263340]=3 a[263340]=113 w[263340]={p[2468]}
-i[263403]={name="Cilice of Regret",kind=8,ilvl=11,q=2,phase=1,icon="inv_belt_mail_skybornec60_b_01",stats={str=1},faction=1,leveling=true}h[263403]=3 a[263403]=65 w[263403]={p[2469]}
-i[263410]={name="Watcher's Mail Chest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}h[263410]=3 a[263410]=67 w[263410]={p[2473]}
-i[263420]={name="Hiking Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boot_mail_skybornec60_b_01",stats={},faction=2,leveling=true}h[263420]=3 a[263420]=61 w[263420]={p[2474]}
-i[263423]={name="Highlands Mail Legguards",kind=9,ilvl=7,q=1,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={},leveling=true}h[263423]=3 a[263423]=71 w[263423]={p[2475]}
-i[263426]={name="Ex-Commander's Gauntlets",kind=7,ilvl=10,q=1,phase=1,icon="inv_glove_mail_skybornec60_b_01",stats={},leveling=true}h[263426]=3 a[263426]=64 w[263426]={p[2476]}
-i[270003]={name="Garrison Cuffs",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_13",stats={heal=2,sp=1,spi=2},faction=2,leveling=true}h[270003]=3 a[270003]=71 w[270003]={p[2376]}
-i[270009]={name="Safety Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_01",stats={str=4,sta=2},faction=2,leveling=true}h[270009]=3 a[270009]=115 w[270009]={p[2329]}
-i[270010]={name="Raptorcrest Bracers",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_03",stats={str=3,sta=1},faction=2,leveling=true}h[270010]=3 a[270010]=73 w[270010]={p[1633]}
-i[270024]={name="Bronzed Shoulderguards",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_27",stats={sta=4,spi=5},faction=2,leveling=true}h[270024]=3 a[270024]=142 w[270024]={p[1946]}
-i[270025]={name="Silvered Gauntlets",kind=7,ilvl=27,q=2,phase=1,icon="inv_gauntlets_21",stats={sta=5,heal=9,sp=3},faction=1,leveling=true}h[270025]=3 a[270025]=118 w[270025]={p[2263]}
-i[270034]={name="Shadow Gauntlets",kind=7,ilvl=27,q=2,phase=1,icon="inv_gauntlets_21",stats={str=5,sta=4},faction=1,leveling=true}h[270034]=3 a[270034]=118 w[270034]={p[2138]}
-i[270038]={name="Runed Gauntlets",kind=7,ilvl=30,q=2,phase=1,icon="inv_gauntlets_26",stats={str=5,sta=5},faction=2,leveling=true}h[270038]=3 a[270038]=124 w[270038]={p[2322]}
-i[270047]={name="Sentinel's Boots",kind=10,ilvl=32,q=2,phase=1,icon="inv_boots_01",stats={str=4,sta=4,spi=6},leveling=true}h[270047]=3 a[270047]=140 w[270047]={p[325],p[2249]}
-i[270068]={name="Stromgarde Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_12",stats={str=8,sta=3},faction=1,leveling=true}h[270068]=3 a[270068]=99 w[270068]={p[2061]}
-i[271768]={name="Songblade Stabilizer",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_35",stats={sta=6,dodge=5},faction=1,leveling=true}h[271768]=3 a[271768]=117 w[271768]={p[2487]}
+i[263005]={name="Thendal Watcher's Vest",kind=5,ilvl=8,q=2,phase=1,icon="inv_chest_mail_skybornec60_b_01",stats={str=1},leveling=true}l[263005]=3 h[263005]=3 a[263005]=93 w[263005]={p[2461]}
+i[263017]={name="Thendal Watcher's Leggings",kind=9,ilvl=14,q=2,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={sta=3},leveling=true}l[263017]=9 h[263017]=3 a[263017]=119 w[263017]={p[2208]}
+i[263308]={name="Cult Hunter's Boots",kind=10,ilvl=11,q=2,phase=1,icon="inv_boot_mail_skybornec60_b_01",stats={sta=1},leveling=true}h[263308]=3 a[263308]=79 w[263308]={p[2463]}
+i[263311]={name="Scuffed Cuffs",kind=6,ilvl=11,q=2,phase=1,icon="inv_bracer_mail_skybornec60_b_01",stats={str=1},leveling=true}h[263311]=3 a[263311]=50 w[263311]={p[2464]}
+i[263333]={name="Peacekeeper's Mail",kind=5,ilvl=13,q=2,phase=1,icon="inv_chest_mail_skybornec60_b_01",stats={sta=3},leveling=true}h[263333]=3 a[263333]=129 w[263333]={p[2467]}
+i[263337]={name="Breaker's Gauntlets",kind=7,ilvl=13,q=2,phase=1,icon="inv_glove_mail_skybornec60_b_01",stats={str=2},leveling=true}h[263337]=3 a[263337]=81 w[263337]={p[2468]}
+i[263340]={name="Peacekeeper's Legguards",kind=9,ilvl=13,q=2,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={agi=3},leveling=true}h[263340]=3 a[263340]=113 w[263340]={p[2469]}
+i[263403]={name="Cilice of Regret",kind=8,ilvl=11,q=2,phase=1,icon="inv_belt_mail_skybornec60_b_01",stats={str=1},faction=1,leveling=true}h[263403]=3 a[263403]=65 w[263403]={p[2470]}
+i[263410]={name="Watcher's Mail Chest",kind=5,ilvl=5,q=1,phase=1,icon="inv_chest_chain",stats={},leveling=true}h[263410]=3 a[263410]=67 w[263410]={p[2474]}
+i[263420]={name="Hiking Boots",kind=10,ilvl=8,q=1,phase=1,icon="inv_boot_mail_skybornec60_b_01",stats={},faction=2,leveling=true}h[263420]=3 a[263420]=61 w[263420]={p[2475]}
+i[263423]={name="Highlands Mail Legguards",kind=9,ilvl=7,q=1,phase=1,icon="inv_pant_mail_skybornec60_b_01",stats={},leveling=true}h[263423]=3 a[263423]=71 w[263423]={p[2476]}
+i[263426]={name="Ex-Commander's Gauntlets",kind=7,ilvl=10,q=1,phase=1,icon="inv_glove_mail_skybornec60_b_01",stats={},leveling=true}h[263426]=3 a[263426]=64 w[263426]={p[2477]}
+i[270003]={name="Garrison Cuffs",kind=6,ilvl=18,q=2,phase=1,icon="inv_bracer_13",stats={heal=2,sp=1,spi=2},faction=2,leveling=true}h[270003]=3 a[270003]=71 w[270003]={p[2377]}
+i[270009]={name="Safety Boots",kind=10,ilvl=20,q=2,phase=1,icon="inv_boots_01",stats={str=4,sta=2},faction=2,leveling=true}h[270009]=3 a[270009]=115 w[270009]={p[2330]}
+i[270010]={name="Raptorcrest Bracers",kind=6,ilvl=20,q=2,phase=1,icon="inv_bracer_03",stats={str=3,sta=1},faction=2,leveling=true}h[270010]=3 a[270010]=73 w[270010]={p[1634]}
+i[270024]={name="Bronzed Shoulderguards",kind=3,ilvl=27,q=2,phase=1,icon="inv_shoulder_27",stats={sta=4,spi=5},faction=2,leveling=true}h[270024]=3 a[270024]=142 w[270024]={p[1947]}
+i[270025]={name="Silvered Gauntlets",kind=7,ilvl=27,q=2,phase=1,icon="inv_gauntlets_21",stats={sta=5,heal=9,sp=3},faction=1,leveling=true}h[270025]=3 a[270025]=118 w[270025]={p[2264]}
+i[270034]={name="Shadow Gauntlets",kind=7,ilvl=27,q=2,phase=1,icon="inv_gauntlets_21",stats={str=5,sta=4},faction=1,leveling=true}h[270034]=3 a[270034]=118 w[270034]={p[2139]}
+i[270038]={name="Runed Gauntlets",kind=7,ilvl=30,q=2,phase=1,icon="inv_gauntlets_26",stats={str=5,sta=5},faction=2,leveling=true}h[270038]=3 a[270038]=124 w[270038]={p[2323]}
+i[270047]={name="Sentinel's Boots",kind=10,ilvl=32,q=2,phase=1,icon="inv_boots_01",stats={str=4,sta=4,spi=6},leveling=true}h[270047]=3 a[270047]=140 w[270047]={p[325],p[2250]}
+i[270068]={name="Stromgarde Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_12",stats={str=8,sta=3},faction=1,leveling=true}h[270068]=3 a[270068]=99 w[270068]={p[2062]}
+i[271768]={name="Songblade Stabilizer",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_35",stats={sta=6,dodge=5},faction=1,leveling=true}h[271768]=3 a[271768]=117 w[271768]={p[2488]}
 i[274745]={name="Deckswabber's Mitts",kind=7,ilvl=35,q=2,phase=1,stats={str=2,agi=9},leveling=true}l[274745]=30 h[274745]=3 a[274745]=133 w[274745]={p[1126],p[1127]}
-i[274916]={name="Verger Greaves",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_01",stats={str=7,heal=8,sp=8},faction=1,leveling=true}h[274916]=3 a[274916]=153 w[274916]={p[2495]}
-i[274929]={name="Hurley's Felling Axe",kind=13,ilvl=39,q=2,phase=1,icon="inv_misc_1h_lumberaxe_a_01",stats={str=7},wt="Axe",hand=4,speed=3.3,low=73,high=110,faction=1,leveling=true,effects=true}w[274929]={p[2496]}
-i[274959]={name="Farholde Horns",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_25",stats={sta=13,ap=12,rap=12},faction=1,leveling=true}h[274959]=3 a[274959]=184 w[274959]={p[2499]}
+i[274916]={name="Verger Greaves",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_01",stats={str=7,heal=8,sp=8},faction=1,leveling=true}h[274916]=3 a[274916]=153 w[274916]={p[2496]}
+i[274929]={name="Hurley's Felling Axe",kind=13,ilvl=39,q=2,phase=1,icon="inv_misc_1h_lumberaxe_a_01",stats={str=7},wt="Axe",hand=4,speed=3.3,low=73,high=110,faction=1,leveling=true,effects=true}w[274929]={p[2497]}
+i[274959]={name="Farholde Horns",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_25",stats={sta=13,ap=12,rap=12},faction=1,leveling=true}h[274959]=3 a[274959]=184 w[274959]={p[2500]}
 i[276719]={name="DNT HEAD",kind=1,ilvl=10,q=2,phase=1,stats={},leveling=true}h[276719]=3 a[276719]=88
-i[276720]={name="Criminal's Pauldrons",kind=3,ilvl=22,q=2,phase=1,stats={sta=2,spi=4},faction=2,leveling=true}h[276720]=3 a[276720]=130 w[276720]={p[2503]}
+i[276720]={name="Criminal's Pauldrons",kind=3,ilvl=22,q=2,phase=1,stats={sta=2,spi=4},faction=2,leveling=true}h[276720]=3 a[276720]=130 w[276720]={p[2504]}
 i[276721]={name="DNT CHEST",kind=5,ilvl=10,q=2,phase=1,stats={},leveling=true}h[276721]=3 a[276721]=108
-i[276722]={name="Gnoll Shackles",kind=6,ilvl=24,q=2,phase=1,stats={str=2,int=4},faction=2,leveling=true}h[276722]=3 a[276722]=79 w[276722]={p[1982]}
-i[276723]={name="Wise Gauntlets",kind=7,ilvl=18,q=2,phase=1,stats={spi=4},faction=2,leveling=true}h[276723]=3 a[276723]=101 w[276723]={p[1976]}
-i[276724]={name="Trophy Belt",kind=8,ilvl=24,q=2,phase=1,stats={int=5,spi=3},faction=2,leveling=true}h[276724]=3 a[276724]=101 w[276724]={p[1761]}
+i[276722]={name="Gnoll Shackles",kind=6,ilvl=24,q=2,phase=1,stats={str=2,int=4},faction=2,leveling=true}h[276722]=3 a[276722]=79 w[276722]={p[1983]}
+i[276723]={name="Wise Gauntlets",kind=7,ilvl=18,q=2,phase=1,stats={spi=4},faction=2,leveling=true}h[276723]=3 a[276723]=101 w[276723]={p[1977]}
+i[276724]={name="Trophy Belt",kind=8,ilvl=24,q=2,phase=1,stats={int=5,spi=3},faction=2,leveling=true}h[276724]=3 a[276724]=101 w[276724]={p[1762]}
 i[276725]={name="DNT LEGS",kind=9,ilvl=10,q=2,phase=1,stats={},leveling=true}h[276725]=3 a[276725]=94
-i[276727]={name="Glistening Stompers",kind=10,ilvl=30,q=2,phase=1,stats={str=5,int=5},faction=2,leveling=true}h[276727]=3 a[276727]=136 w[276727]={p[2003]}
+i[276727]={name="Glistening Stompers",kind=10,ilvl=30,q=2,phase=1,stats={str=5,int=5},faction=2,leveling=true}h[276727]=3 a[276727]=136 w[276727]={p[2004]}
 i[276992]={name="Cloudy Skyforged Chainmail",kind=5,ilvl=12,q=2,phase=1,stats={str=2},leveling=true}l[276992]=7 h[276992]=3 a[276992]=122 w[276992]={p[68]}
 i[276993]={name="Cloudy Skyforged Wristguards",kind=6,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[276993]=5 h[276993]=3 a[276993]=47 w[276993]={p[68]}
 i[276994]={name="Cloudy Skyforged Gauntlets",kind=7,ilvl=11,q=2,phase=1,stats={agi=1},leveling=true}l[276994]=6 h[276994]=3 a[276994]=72 w[276994]={p[68]}
@@ -13209,33 +13211,33 @@ i[277040]={name="Cloudy Skyforged Helm",kind=1,ilvl=35,q=2,phase=1,stats={str=9,
 i[277041]={name="Cloudy Skyforged Pauldrons",kind=3,ilvl=35,q=2,phase=1,stats={agi=7,sta=7},leveling=true}l[277041]=30 h[277041]=3 a[277041]=160 w[277041]={p[68]}
 i[277048]={name="Azure Skyforged Helm",kind=1,ilvl=35,q=2,phase=1,stats={str=9,sta=9},leveling=true}l[277048]=30 h[277048]=3 a[277048]=173 w[277048]={p[68]}
 i[277049]={name="Azure Skyforged Pauldrons",kind=3,ilvl=35,q=2,phase=1,stats={agi=7,sta=7},leveling=true}l[277049]=30 h[277049]=3 a[277049]=160 w[277049]={p[68]}
-i[277056]={name="Al'Aketh Chainmail",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277056]=6 h[277056]=3 a[277056]=115 w[277056]={p[2507],p[2508],p[2509],p[2510]}
-i[277057]={name="Al'Aketh Wristguards",kind=6,ilvl=9,q=2,phase=1,stats={agi=1},leveling=true}l[277057]=4 h[277057]=3 a[277057]=44 w[277057]={p[2044],p[2507],p[1928],p[2508]}
-i[277058]={name="Al'Aketh Gauntlets",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277058]=5 h[277058]=3 a[277058]=67 w[277058]={p[2507],p[2508],p[2509]}
-i[277059]={name="Al'Aketh Chain",kind=8,ilvl=9,q=2,phase=1,stats={str=1},leveling=true}l[277059]=4 h[277059]=3 a[277059]=56 w[277059]={p[2507],p[2508],p[2509],p[2510]}
-i[277060]={name="Al'Aketh Legguards",kind=9,ilvl=11,q=2,phase=1,stats={agi=2},leveling=true}l[277060]=6 h[277060]=3 a[277060]=101 w[277060]={p[2507],p[2508],p[2045],p[2509]}
-i[277061]={name="Al'Aketh Greaves",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[277061]=5 h[277061]=3 a[277061]=74 w[277061]={p[2507],p[2509],p[2508]}
-i[277080]={name="Zephrali Chainmail",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277080]=9 h[277080]=3 a[277080]=130 w[277080]={p[2513]}
-i[277081]={name="Zephrali Wristguards",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277081]=9 h[277081]=3 a[277081]=57 w[277081]={p[2513]}
-i[277082]={name="Zephrali Gauntlets",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277082]=9 h[277082]=3 a[277082]=81 w[277082]={p[2513]}
-i[277083]={name="Zephrali Chain",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277083]=9 h[277083]=3 a[277083]=73 w[277083]={p[2513]}
-i[277084]={name="Zephrali Legguards",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277084]=9 h[277084]=3 a[277084]=114 w[277084]={p[2513]}
-i[277085]={name="Zephrali Greaves",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277085]=9 h[277085]=3 a[277085]=89 w[277085]={p[2513]}
+i[277056]={name="Al'Aketh Chainmail",kind=5,ilvl=11,q=2,phase=1,stats={sta=2},leveling=true}l[277056]=6 h[277056]=3 a[277056]=115 w[277056]={p[2508],p[2509],p[2510],p[2511]}
+i[277057]={name="Al'Aketh Wristguards",kind=6,ilvl=9,q=2,phase=1,stats={agi=1},leveling=true}l[277057]=4 h[277057]=3 a[277057]=44 w[277057]={p[2045],p[2508],p[1929],p[2509]}
+i[277058]={name="Al'Aketh Gauntlets",kind=7,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[277058]=5 h[277058]=3 a[277058]=67 w[277058]={p[2508],p[2509],p[2510]}
+i[277059]={name="Al'Aketh Chain",kind=8,ilvl=9,q=2,phase=1,stats={str=1},leveling=true}l[277059]=4 h[277059]=3 a[277059]=56 w[277059]={p[2508],p[2509],p[2510],p[2511]}
+i[277060]={name="Al'Aketh Legguards",kind=9,ilvl=11,q=2,phase=1,stats={agi=2},leveling=true}l[277060]=6 h[277060]=3 a[277060]=101 w[277060]={p[2508],p[2509],p[2046],p[2510]}
+i[277061]={name="Al'Aketh Greaves",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[277061]=5 h[277061]=3 a[277061]=74 w[277061]={p[2508],p[2510],p[2509]}
+i[277080]={name="Zephrali Chainmail",kind=5,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277080]=9 h[277080]=3 a[277080]=130 w[277080]={p[2514]}
+i[277081]={name="Zephrali Wristguards",kind=6,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277081]=9 h[277081]=3 a[277081]=57 w[277081]={p[2514]}
+i[277082]={name="Zephrali Gauntlets",kind=7,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277082]=9 h[277082]=3 a[277082]=81 w[277082]={p[2514]}
+i[277083]={name="Zephrali Chain",kind=8,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277083]=9 h[277083]=3 a[277083]=73 w[277083]={p[2514]}
+i[277084]={name="Zephrali Legguards",kind=9,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277084]=9 h[277084]=3 a[277084]=114 w[277084]={p[2514]}
+i[277085]={name="Zephrali Greaves",kind=10,ilvl=14,q=1,phase=1,stats={},leveling=true}l[277085]=9 h[277085]=3 a[277085]=89 w[277085]={p[2514]}
 i[277227]={name="Magistrate's Chain Hood",kind=1,ilvl=30,q=2,phase=1,stats={str=5,sta=9},leveling=true}h[277227]=3 a[277227]=161
-i[277232]={name="Jailer's Discarded Chain",kind=8,ilvl=35,q=2,phase=1,stats={sta=7,ap=12,rap=12},leveling=true}h[277232]=3 a[277232]=120 w[277232]={p[2518]}
-i[277234]={name="Alacritous Treads",kind=10,ilvl=28,q=2,phase=1,stats={str=5,agi=5},faction=1,leveling=true}h[277234]=3 a[277234]=132 w[277234]={p[2519]}
-i[277286]={name="Encroacher's Claim",kind=13,ilvl=23,q=2,phase=1,icon="inv_axe_17",stats={str=4,spi=6},wt="Axe",hand=4,speed=3.3,low=40,high=60,faction=2,leveling=true}l[277286]=1 w[277286]={p[2521]}
+i[277232]={name="Jailer's Discarded Chain",kind=8,ilvl=35,q=2,phase=1,stats={sta=7,ap=12,rap=12},leveling=true}h[277232]=3 a[277232]=120 w[277232]={p[2519]}
+i[277234]={name="Alacritous Treads",kind=10,ilvl=28,q=2,phase=1,stats={str=5,agi=5},faction=1,leveling=true}h[277234]=3 a[277234]=132 w[277234]={p[2520]}
+i[277286]={name="Encroacher's Claim",kind=13,ilvl=23,q=2,phase=1,icon="inv_axe_17",stats={str=4,spi=6},wt="Axe",hand=4,speed=3.3,low=40,high=60,faction=2,leveling=true}l[277286]=1 w[277286]={p[2522]}
 i[277672]={name="Rough Copper Chain Boots",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[277672]=4 h[277672]=3 a[277672]=74 w[277672]={p[68]}
-i[279388]={name="Brewer's Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_02",stats={str=4,sta=2},faction=1,leveling=true}h[279388]=3 a[279388]=80 w[279388]={p[2526]}
-i[279836]={name="Thorn Protecting Girdle",kind=8,ilvl=36,q=2,phase=1,stats={sta=8,ap=12,rap=12},faction=1,leveling=true,effects=true}l[279836]=1 h[279836]=3 a[279836]=122 w[279836]={p[2530]}
-i[279869]={name="Remembrance Armor",kind=5,ilvl=24,q=2,phase=1,stats={str=3,sta=5,int=3},faction=1,leveling=true}l[279869]=1 h[279869]=3 a[279869]=180 w[279869]={p[2536]}
-i[280095]={name="Cryptwalker Bracers",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_03",stats={str=2,spi=2},faction=1,leveling=true}h[280095]=3 a[280095]=69 w[280095]={p[2540]}
+i[279388]={name="Brewer's Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_02",stats={str=4,sta=2},faction=1,leveling=true}h[279388]=3 a[279388]=80 w[279388]={p[2527]}
+i[279836]={name="Thorn Protecting Girdle",kind=8,ilvl=36,q=2,phase=1,stats={sta=8,ap=12,rap=12},faction=1,leveling=true,effects=true}l[279836]=1 h[279836]=3 a[279836]=122 w[279836]={p[2531]}
+i[279869]={name="Remembrance Armor",kind=5,ilvl=24,q=2,phase=1,stats={str=3,sta=5,int=3},faction=1,leveling=true}l[279869]=1 h[279869]=3 a[279869]=180 w[279869]={p[2537]}
+i[280095]={name="Cryptwalker Bracers",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_03",stats={str=2,spi=2},faction=1,leveling=true}h[280095]=3 a[280095]=69 w[280095]={p[2541]}
 i[280308]={name="Clanking Cord",kind=8,ilvl=35,q=2,phase=1,stats={},leveling=true,suffix=s[16],points=10}l[280308]=30 h[280308]=3 a[280308]=120 w[280308]={p[277]}
-i[281253]={name="Mountaineer's Greataxe",kind=13,ilvl=17,q=2,phase=1,stats={str=3,sta=4},wt="Axe",hand=4,speed=3.3,low=29,high=45,faction=1,leveling=true}w[281253]={p[2550]}
-i[281267]={name="Raptorscale Pants",kind=9,ilvl=8,q=2,phase=1,stats={agi=1},faction=2,leveling=true}h[281267]=3 a[281267]=81 w[281267]={p[2555]}
-i[281272]={name="Brog's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={str=1},faction=2,leveling=true}h[281272]=3 a[281272]=47 w[281272]={p[2557]}
-i[281273]={name="Migi's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={sta=1},faction=2,leveling=true}h[281273]=3 a[281273]=47 w[281273]={p[2557]}
-i[281285]={name="Finscale Soles",kind=10,ilvl=11,q=2,phase=1,stats={str=1},faction=2,leveling=true}h[281285]=3 a[281285]=79 w[281285]={p[2559]}
+i[281253]={name="Mountaineer's Greataxe",kind=13,ilvl=17,q=2,phase=1,stats={str=3,sta=4},wt="Axe",hand=4,speed=3.3,low=29,high=45,faction=1,leveling=true}w[281253]={p[2551]}
+i[281267]={name="Raptorscale Pants",kind=9,ilvl=8,q=2,phase=1,stats={agi=1},faction=2,leveling=true}h[281267]=3 a[281267]=81 w[281267]={p[2556]}
+i[281272]={name="Brog's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={str=1},faction=2,leveling=true}h[281272]=3 a[281272]=47 w[281272]={p[2558]}
+i[281273]={name="Migi's Friendship Bracelet",kind=6,ilvl=10,q=2,phase=1,stats={sta=1},faction=2,leveling=true}h[281273]=3 a[281273]=47 w[281273]={p[2558]}
+i[281285]={name="Finscale Soles",kind=10,ilvl=11,q=2,phase=1,stats={str=1},faction=2,leveling=true}h[281285]=3 a[281285]=79 w[281285]={p[2560]}
 i[281323]={name="Spirit-buckle Belt",kind=8,ilvl=27,q=2,phase=1,stats={str=5,int=4},leveling=true}h[281323]=3 a[281323]=106
 i[281701]={name="Restored Mail Coif",kind=1,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281701]=1 h[281701]=3 a[281701]=31
 i[281702]={name="Restored Mail Shoulderguards",kind=3,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281702]=1 h[281702]=3 a[281702]=29
@@ -13246,101 +13248,101 @@ i[281706]={name="Restored Mail Belt",kind=8,ilvl=1,q=2,phase=1,stats={},leveling
 i[281707]={name="Restored Mail Legguards",kind=9,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281707]=1 h[281707]=3 a[281707]=34
 i[281708]={name="Restored Mail Boots",kind=10,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281708]=1 h[281708]=3 a[281708]=27
 i[281721]={name="Restored Cleaver",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Axe",hand=4,speed=3.1,low=4,high=6,leveling=true}l[281721]=1
-i[282716]={name="Imbued Scaled Cuffs",kind=6,ilvl=32,q=2,phase=1,icon="inv_bracer_01",stats={str=5,heal=5,sp=5},leveling=true}l[282716]=27 h[282716]=3 a[282716]=89 w[282716]={p[2589]}
-i[283480]={name="Cracked Carapace Hauberk",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_chain_08",stats={agi=3,spi=3},leveling=true}l[283480]=10 h[283480]=3 a[283480]=144 w[283480]={p[2599]}
-i[284185]={name="Greymist Gauntlets",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_12",stats={str=3,int=3},leveling=true}l[284185]=13 h[284185]=3 a[284185]=101 w[284185]={p[2605]}
-i[284286]={name="Battleguard Captain's Sticker",kind=13,ilvl=13,q=2,phase=1,icon="inv_axe_04",stats={str=3},wt="Axe",hand=4,speed=3.7,low=26,high=40,leveling=true}l[284286]=8 w[284286]={p[2053]}
-i[284361]={name="Venture Company Legguards",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_03",stats={str=3},leveling=true}l[284361]=8 h[284361]=3 a[284361]=113 w[284361]={p[2613]}
-i[284713]={name="Accursed Legguards",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_03",stats={str=6,sta=11,spi=6},leveling=true}l[284713]=32 h[284713]=3 a[284713]=192 w[284713]={p[2626]}
-i[285191]={name="Banished Centaur's Pauldrons",kind=3,ilvl=33,q=2,phase=1,icon="inv_shoulder_09",stats={sta=7,spi=4},leveling=true}l[285191]=28 h[285191]=3 a[285191]=155 w[285191]={p[2629]}
-i[285255]={name="Thendal Watcher's Gloves",kind=7,ilvl=11,q=2,phase=1,stats={str=1},leveling=true}l[285255]=6 h[285255]=3 a[285255]=72 w[285255]={p[2633]}
-i[285269]={name="Thendal Watcher's Boots",kind=10,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[285269]=5 h[285269]=3 a[285269]=74 w[285269]={p[2634]}
-i[285274]={name="Thendal Watcher's Belt",kind=8,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[285274]=5 h[285274]=3 a[285274]=61 w[285274]={p[2635]}
-i[286731]={name="Aggor's Refitted Belt",kind=8,ilvl=12,q=2,phase=1,stats={sta=2},faction=2,leveling=true}h[286731]=3 a[286731]=69 w[286731]={p[2647]}
-i[286742]={name="Riptear's Cleaver",kind=13,ilvl=13,q=2,phase=1,stats={str=3},wt="Axe",hand=4,speed=3.3,low=23,high=36,faction=2,leveling=true}w[286742]={p[2652]}
+i[282716]={name="Imbued Scaled Cuffs",kind=6,ilvl=32,q=2,phase=1,icon="inv_bracer_01",stats={str=5,heal=5,sp=5},leveling=true}l[282716]=27 h[282716]=3 a[282716]=89 w[282716]={p[2590]}
+i[283480]={name="Cracked Carapace Hauberk",kind=5,ilvl=15,q=2,phase=1,icon="inv_chest_chain_08",stats={agi=3,spi=3},leveling=true}l[283480]=10 h[283480]=3 a[283480]=144 w[283480]={p[2600]}
+i[284185]={name="Greymist Gauntlets",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_12",stats={str=3,int=3},leveling=true}l[284185]=13 h[284185]=3 a[284185]=101 w[284185]={p[2606]}
+i[284286]={name="Battleguard Captain's Sticker",kind=13,ilvl=13,q=2,phase=1,icon="inv_axe_04",stats={str=3},wt="Axe",hand=4,speed=3.7,low=26,high=40,leveling=true}l[284286]=8 w[284286]={p[2054]}
+i[284361]={name="Venture Company Legguards",kind=9,ilvl=13,q=2,phase=1,icon="inv_pants_03",stats={str=3},leveling=true}l[284361]=8 h[284361]=3 a[284361]=113 w[284361]={p[2614]}
+i[284713]={name="Accursed Legguards",kind=9,ilvl=37,q=2,phase=1,icon="inv_pants_03",stats={str=6,sta=11,spi=6},leveling=true}l[284713]=32 h[284713]=3 a[284713]=192 w[284713]={p[2627]}
+i[285191]={name="Banished Centaur's Pauldrons",kind=3,ilvl=33,q=2,phase=1,icon="inv_shoulder_09",stats={sta=7,spi=4},leveling=true}l[285191]=28 h[285191]=3 a[285191]=155 w[285191]={p[2630]}
+i[285255]={name="Thendal Watcher's Gloves",kind=7,ilvl=11,q=2,phase=1,stats={str=1},leveling=true}l[285255]=6 h[285255]=3 a[285255]=72 w[285255]={p[2634]}
+i[285269]={name="Thendal Watcher's Boots",kind=10,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[285269]=5 h[285269]=3 a[285269]=74 w[285269]={p[2635]}
+i[285274]={name="Thendal Watcher's Belt",kind=8,ilvl=10,q=2,phase=1,stats={sta=1},leveling=true}l[285274]=5 h[285274]=3 a[285274]=61 w[285274]={p[2636]}
+i[286731]={name="Aggor's Refitted Belt",kind=8,ilvl=12,q=2,phase=1,stats={sta=2},faction=2,leveling=true}h[286731]=3 a[286731]=69 w[286731]={p[2648]}
+i[286742]={name="Riptear's Cleaver",kind=13,ilvl=13,q=2,phase=1,stats={str=3},wt="Axe",hand=4,speed=3.3,low=23,high=36,faction=2,leveling=true}w[286742]={p[2653]}
 ]==]},
 {"WARRIOR PALADIN SHAMAN",early=true,[==[
 i[876]={name="Worn Wooden Buckler",kind=13,ilvl=1,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[876]=1 a[876]=10
-i[1200]={name="Large Wooden Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[1200]=1 a[1200]=55 w[1200]={p[1602],p[1603],p[1604],p[1605]}
-i[1201]={name="Dull Heater Shield",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_04",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[1201]=5 a[1201]=161 w[1201]={p[1606],p[1607],p[1608],p[1609]}
-i[1202]={name="Wall Shield",kind=13,ilvl=17,q=1,phase=1,icon="inv_shield_03",stats={blockv=5},wt="Shield",hand=3,leveling=true}l[1202]=12 a[1202]=336 w[1202]={p[1541],p[1610],p[1611],p[1605]}
-i[1276]={name="Fire Hardened Buckler",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_09",stats={spi=5,blockv=10},wt="Shield",hand=3,faction=1,leveling=true}a[1276]=528 w[1276]={p[1623]}
-i[1438]={name="Warrior's Shield",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_03",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[1438]=4 a[1438]=135 w[1438]={p[1650],p[1651],p[1652]}
-i[1547]={name="Shield of the Faith",kind=13,ilvl=30,q=2,phase=1,icon="spell_holy_powerwordshield",stats={spi=6,blockv=11},wt="Shield",hand=3,faction=1,leveling=true}a[1547]=578 w[1547]={p[1675]}
-i[1557]={name="Buckler of the Seas",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_09",stats={heal=2,sp=2,spi=2,blockv=7},wt="Shield",hand=3,leveling=true}a[1557]=411 w[1557]={p[1594]}
-i[2021]={name="Green Carapace Shield",kind=13,ilvl=21,q=2,phase=1,icon="inv_misc_monsterspidercarapace_01",stats={blockv=7,resNature=4},wt="Shield",hand=3,leveling=true}l[2021]=16 a[2021]=428 w[2021]={p[1710]}
-i[2129]={name="Large Round Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[2129]=1 a[2129]=55 w[2129]={p[1742],p[1743],p[1744],p[1609]}
-i[2249]={name="Militia Buckler",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=1,leveling=true}a[2249]=161 w[2249]={p[1766]}
+i[1200]={name="Large Wooden Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[1200]=1 a[1200]=55 w[1200]={p[1603],p[1604],p[1605],p[1606]}
+i[1201]={name="Dull Heater Shield",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_04",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[1201]=5 a[1201]=161 w[1201]={p[1607],p[1608],p[1609],p[1610]}
+i[1202]={name="Wall Shield",kind=13,ilvl=17,q=1,phase=1,icon="inv_shield_03",stats={blockv=5},wt="Shield",hand=3,leveling=true}l[1202]=12 a[1202]=336 w[1202]={p[1542],p[1611],p[1612],p[1606]}
+i[1276]={name="Fire Hardened Buckler",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_09",stats={spi=5,blockv=10},wt="Shield",hand=3,faction=1,leveling=true}a[1276]=528 w[1276]={p[1624]}
+i[1438]={name="Warrior's Shield",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_03",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[1438]=4 a[1438]=135 w[1438]={p[1651],p[1652],p[1653]}
+i[1547]={name="Shield of the Faith",kind=13,ilvl=30,q=2,phase=1,icon="spell_holy_powerwordshield",stats={spi=6,blockv=11},wt="Shield",hand=3,faction=1,leveling=true}a[1547]=578 w[1547]={p[1676]}
+i[1557]={name="Buckler of the Seas",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_09",stats={heal=2,sp=2,spi=2,blockv=7},wt="Shield",hand=3,leveling=true}a[1557]=411 w[1557]={p[1595]}
+i[2021]={name="Green Carapace Shield",kind=13,ilvl=21,q=2,phase=1,icon="inv_misc_monsterspidercarapace_01",stats={blockv=7,resNature=4},wt="Shield",hand=3,leveling=true}l[2021]=16 a[2021]=428 w[2021]={p[1711]}
+i[2129]={name="Large Round Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[2129]=1 a[2129]=55 w[2129]={p[1743],p[1744],p[1745],p[1610]}
+i[2249]={name="Militia Buckler",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=1,leveling=true}a[2249]=161 w[2249]={p[1767]}
 i[2362]={name="Worn Wooden Shield",kind=13,ilvl=1,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[2362]=1 a[2362]=10
-i[2376]={name="Worn Heater Shield",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_04",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[2376]=5 a[2376]=161 w[2376]={p[1792],p[1793],p[1794],p[1541]}
-i[2445]={name="Large Metal Shield",kind=13,ilvl=22,q=1,phase=1,icon="inv_shield_03",stats={blockv=7},wt="Shield",hand=3,leveling=true}l[2445]=17 a[2445]=413 w[2445]={p[1804],p[1805],p[1541],p[1806]}
-i[2446]={name="Kite Shield",kind=13,ilvl=27,q=1,phase=1,icon="inv_shield_06",stats={blockv=9},wt="Shield",hand=3,leveling=true}l[2446]=22 a[2446]=491 w[2446]={p[1748],p[1805],p[1749],p[1750]}
-i[2448]={name="Heavy Pavise",kind=13,ilvl=37,q=1,phase=1,icon="inv_shield_03",stats={blockv=14},wt="Shield",hand=3,leveling=true}l[2448]=32 a[2448]=646 w[2448]={p[1805],p[1797],p[1749],p[1750]}
-i[2451]={name="Crested Heater Shield",kind=13,ilvl=50,q=1,phase=1,icon="inv_shield_06",stats={blockv=23},wt="Shield",hand=3,leveling=true}l[2451]=45 a[2451]=1457 w[2451]={p[1800],p[1805],p[1749],p[1750]}
-i[2900]={name="Stone Buckler",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=1,leveling=true}a[2900]=161 w[2900]={p[1854]}
-i[2916]={name="Gold Lion Shield",kind=13,ilvl=34,q=2,phase=1,icon="inv_shield_02",stats={str=2,sta=5,spi=3,blockv=13},wt="Shield",hand=3,faction=1,leveling=true}a[2916]=645 w[2916]={p[1858]}
-i[3160]={name="Ironplate Buckler",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_10",stats={heal=2,sp=2,blockv=5},wt="Shield",hand=3,faction=1,leveling=true}a[3160]=328 w[3160]={p[1907]}
-i[3276]={name="Deathguard Buckler",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,faction=2,leveling=true}a[3276]=55 w[3276]={p[1925]}
-i[3450]={name="Faerleia's Shield",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_04",stats={str=2,blockv=5},wt="Shield",hand=3,faction=2,leveling=true}a[3450]=328 w[3450]={p[1848]}
+i[2376]={name="Worn Heater Shield",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_04",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[2376]=5 a[2376]=161 w[2376]={p[1793],p[1794],p[1795],p[1542]}
+i[2445]={name="Large Metal Shield",kind=13,ilvl=22,q=1,phase=1,icon="inv_shield_03",stats={blockv=7},wt="Shield",hand=3,leveling=true}l[2445]=17 a[2445]=413 w[2445]={p[1805],p[1806],p[1542],p[1807]}
+i[2446]={name="Kite Shield",kind=13,ilvl=27,q=1,phase=1,icon="inv_shield_06",stats={blockv=9},wt="Shield",hand=3,leveling=true}l[2446]=22 a[2446]=491 w[2446]={p[1749],p[1806],p[1750],p[1751]}
+i[2448]={name="Heavy Pavise",kind=13,ilvl=37,q=1,phase=1,icon="inv_shield_03",stats={blockv=14},wt="Shield",hand=3,leveling=true}l[2448]=32 a[2448]=646 w[2448]={p[1806],p[1798],p[1750],p[1751]}
+i[2451]={name="Crested Heater Shield",kind=13,ilvl=50,q=1,phase=1,icon="inv_shield_06",stats={blockv=23},wt="Shield",hand=3,leveling=true}l[2451]=45 a[2451]=1457 w[2451]={p[1801],p[1806],p[1750],p[1751]}
+i[2900]={name="Stone Buckler",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=1,leveling=true}a[2900]=161 w[2900]={p[1855]}
+i[2916]={name="Gold Lion Shield",kind=13,ilvl=34,q=2,phase=1,icon="inv_shield_02",stats={str=2,sta=5,spi=3,blockv=13},wt="Shield",hand=3,faction=1,leveling=true}a[2916]=645 w[2916]={p[1859]}
+i[3160]={name="Ironplate Buckler",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_10",stats={heal=2,sp=2,blockv=5},wt="Shield",hand=3,faction=1,leveling=true}a[3160]=328 w[3160]={p[1908]}
+i[3276]={name="Deathguard Buckler",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,faction=2,leveling=true}a[3276]=55 w[3276]={p[1926]}
+i[3450]={name="Faerleia's Shield",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_04",stats={str=2,blockv=5},wt="Shield",hand=3,faction=2,leveling=true}a[3450]=328 w[3450]={p[1849]}
 i[3649]={name="Tribal Buckler",kind=13,ilvl=11,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[3649]=6 a[3649]=189
-i[3650]={name="Battle Shield",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[3650]=4 a[3650]=135 w[3650]={p[1927]}
-i[3651]={name="Veteran Shield",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_09",stats={str=2,blockv=5},wt="Shield",hand=3,leveling=true}l[3651]=10 a[3651]=328 w[3651]={p[1998]}
-i[3652]={name="Hunting Buckler",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_09",stats={sta=1,int=1,blockv=5},wt="Shield",hand=3,leveling=true}l[3652]=9 a[3652]=311 w[3652]={p[1943],p[1999]}
-i[3653]={name="Ceremonial Buckler",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_09",stats={spi=2,blockv=5},wt="Shield",hand=3,leveling=true}l[3653]=10 a[3653]=328 w[3653]={p[1928]}
-i[3654]={name="Brackwater Shield",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_09",stats={agi=1,sta=1,blockv=5},wt="Shield",hand=3,leveling=true}l[3654]=9 a[3654]=311 w[3654]={p[1928]}
+i[3650]={name="Battle Shield",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[3650]=4 a[3650]=135 w[3650]={p[1928]}
+i[3651]={name="Veteran Shield",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_09",stats={str=2,blockv=5},wt="Shield",hand=3,leveling=true}l[3651]=10 a[3651]=328 w[3651]={p[1999]}
+i[3652]={name="Hunting Buckler",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_09",stats={sta=1,int=1,blockv=5},wt="Shield",hand=3,leveling=true}l[3652]=9 a[3652]=311 w[3652]={p[1944],p[2000]}
+i[3653]={name="Ceremonial Buckler",kind=13,ilvl=15,q=2,phase=1,icon="inv_shield_09",stats={spi=2,blockv=5},wt="Shield",hand=3,leveling=true}l[3653]=10 a[3653]=328 w[3653]={p[1929]}
+i[3654]={name="Brackwater Shield",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_09",stats={agi=1,sta=1,blockv=5},wt="Shield",hand=3,leveling=true}l[3654]=9 a[3654]=311 w[3654]={p[1929]}
 i[3655]={name="Burnished Shield",kind=13,ilvl=21,q=2,phase=1,icon="inv_shield_03",stats={str=2,sta=3,blockv=7},wt="Shield",hand=3,leveling=true}l[3655]=16 a[3655]=428
 i[3656]={name="Lambent Scale Shield",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_03",stats={str=4,sta=2,blockv=10},wt="Shield",hand=3,leveling=true}l[3656]=22 a[3656]=528
-i[3743]={name="Sentry Buckler",kind=13,ilvl=28,q=2,phase=1,icon="inv_shield_09",stats={int=1,spi=5,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[3743]=545 w[3743]={p[2000]}
+i[3743]={name="Sentry Buckler",kind=13,ilvl=28,q=2,phase=1,icon="inv_shield_09",stats={int=1,spi=5,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[3743]=545 w[3743]={p[2001]}
 i[3761]={name="Deadskull Shield",kind=13,ilvl=32,q=2,phase=1,icon="inv_shield_01",stats={str=1,sta=7,blockv=12},wt="Shield",hand=3,faction=2,leveling=true}a[3761]=611 w[3761]={p[82]}
 i[4064]={name="Emblazoned Buckler",kind=13,ilvl=30,q=2,phase=1,icon="inv_shield_09",stats={sta=2,spi=5,blockv=11},wt="Shield",hand=3,leveling=true}l[4064]=25 a[4064]=578 w[4064]={p[75]}
 i[4065]={name="Combat Shield",kind=13,ilvl=36,q=2,phase=1,icon="inv_shield_05",stats={str=7,sta=2,blockv=14},wt="Shield",hand=3,leveling=true}l[4065]=31 a[4065]=678
 i[4066]={name="Insignia Buckler",kind=13,ilvl=35,q=2,phase=1,icon="inv_shield_10",stats={sta=3,spi=7,blockv=14},wt="Shield",hand=3,leveling=true}l[4066]=30 a[4066]=661
 i[4067]={name="Glyphed Buckler",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_10",stats={sta=4,spi=7,blockv=16},wt="Shield",hand=3,leveling=true}l[4067]=34 a[4067]=728
-i[4115]={name="Grom'gol Buckler",kind=13,ilvl=37,q=2,phase=1,icon="inv_shield_02",stats={str=2,sta=3,spi=7,blockv=15},wt="Shield",hand=3,faction=2,leveling=true}a[4115]=695 w[4115]={p[2015]}
-i[4263]={name="Standard Issue Shield",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_06",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[4263]=5 a[4263]=161 w[4263]={p[2022]}
-i[4290]={name="Dust Bowl",kind=13,ilvl=18,q=2,phase=1,icon="inv_shield_09",stats={str=2,spi=2,blockv=6},wt="Shield",hand=3,leveling=true}l[4290]=13 a[4290]=378 w[4290]={p[2023]}
-i[4444]={name="Black Husk Shield",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_monsterspidercarapace_01",stats={sta=3,spi=4,blockv=9},wt="Shield",hand=3,leveling=true}l[4444]=21 a[4444]=511 w[4444]={p[2029]}
-i[4477]={name="Nefarious Buckler",kind=13,ilvl=36,q=2,phase=1,icon="inv_shield_02",stats={str=3,sta=7,blockv=14},wt="Shield",hand=3,leveling=true}l[4477]=31 a[4477]=678 w[4477]={p[2035]}
-i[4820]={name="Guardian Buckler",kind=13,ilvl=25,q=2,phase=1,icon="inv_shield_10",stats={sta=3,spi=3,blockv=9},wt="Shield",hand=3,leveling=true}l[4820]=20 a[4820]=495 w[4820]={p[1804],p[1806]}
-i[4821]={name="Bear Buckler",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_09",stats={str=3,sta=3,blockv=8},wt="Shield",hand=3,leveling=true}l[4821]=18 a[4821]=461 w[4821]={p[1804],p[1806]}
-i[4822]={name="Owl's Disk",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_09",stats={int=4,blockv=8},wt="Shield",hand=3,leveling=true}l[4822]=18 a[4822]=461 w[4822]={p[1804],p[1806]}
-i[4911]={name="Thick Bark Buckler",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,faction=2,leveling=true}a[4911]=55 w[4911]={p[2096]}
-i[4937]={name="Charging Buckler",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=2,leveling=true}a[4937]=135 w[4937]={p[2104]}
-i[4967]={name="Tribal Warrior's Shield",kind=13,ilvl=11,q=1,phase=1,icon="inv_shield_11",stats={blockv=3},wt="Shield",hand=3,faction=2,leveling=true}a[4967]=189 w[4967]={p[2116]}
-i[4975]={name="Vigilant Buckler",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_10",stats={sta=7,block=5,blockv=16},wt="Shield",hand=3,faction=1,leveling=true}a[4975]=728 w[4975]={p[2119]}
-i[5094]={name="Razormane War Shield",kind=13,ilvl=24,q=1,phase=1,icon="inv_shield_09",stats={blockv=8},wt="Shield",hand=3,leveling=true}l[5094]=19 a[5094]=444 w[5094]={p[2126]}
-i[5302]={name="Cobalt Buckler",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_10",stats={sta=3,blockv=7},wt="Shield",hand=3,faction=2,leveling=true}a[5302]=411 w[5302]={p[2141]}
-i[5325]={name="Welding Shield",kind=13,ilvl=16,q=2,phase=1,icon="inv_shield_06",stats={sta=2,blockv=6},wt="Shield",hand=3,leveling=true}a[5325]=345 w[5325]={p[2152]}
-i[5357]={name="Ward of the Vale",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_09",stats={int=1,spi=5,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[5357]=528 w[5357]={p[2159]}
-i[5395]={name="Woodland Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_03",stats={blockv=1},wt="Shield",hand=3,faction=1,leveling=true}a[5395]=55 w[5395]={p[2092]}
-i[5593]={name="Crag Buckler",kind=13,ilvl=11,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=1,leveling=true}a[5593]=189 w[5593]={p[2169]}
-i[5940]={name="Bone Buckler",kind=13,ilvl=12,q=1,phase=1,icon="inv_shield_09",stats={blockv=4},wt="Shield",hand=3,faction=2,leveling=true}a[5940]=220 w[5940]={p[2195]}
-i[6078]={name="Pikeman Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_03",stats={blockv=1},wt="Shield",hand=3,faction=1,leveling=true}a[6078]=55 w[6078]={p[2199]}
-i[6176]={name="Dwarven Kite Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_04",stats={blockv=1},wt="Shield",hand=3,faction=1,leveling=true}a[6176]=55 w[6176]={p[2168]}
-i[6187]={name="Dwarven Defender",kind=13,ilvl=17,q=2,phase=1,icon="inv_shield_05",stats={sta=3,blockv=6},wt="Shield",hand=3,faction=1,leveling=true}a[6187]=361 w[6187]={p[1649]}
-i[6203]={name="Thuggish Shield",kind=13,ilvl=13,q=2,phase=1,icon="inv_shield_09",stats={str=1,blockv=5},wt="Shield",hand=3,leveling=true}l[6203]=8 a[6203]=274 w[6203]={p[2203]}
-i[6223]={name="Crest of Darkshire",kind=13,ilvl=35,q=2,phase=1,icon="inv_shield_05",stats={str=2,sta=7,blockv=14},wt="Shield",hand=3,faction=1,leveling=true}a[6223]=661 w[6223]={p[1989]}
-i[6380]={name="Inscribed Buckler",kind=13,ilvl=18,q=2,phase=1,icon="inv_shield_09",stats={int=2,spi=2,blockv=6},wt="Shield",hand=3,leveling=true}l[6380]=13 a[6380]=378 w[6380]={p[2211]}
+i[4115]={name="Grom'gol Buckler",kind=13,ilvl=37,q=2,phase=1,icon="inv_shield_02",stats={str=2,sta=3,spi=7,blockv=15},wt="Shield",hand=3,faction=2,leveling=true}a[4115]=695 w[4115]={p[2016]}
+i[4263]={name="Standard Issue Shield",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_06",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[4263]=5 a[4263]=161 w[4263]={p[2023]}
+i[4290]={name="Dust Bowl",kind=13,ilvl=18,q=2,phase=1,icon="inv_shield_09",stats={str=2,spi=2,blockv=6},wt="Shield",hand=3,leveling=true}l[4290]=13 a[4290]=378 w[4290]={p[2024]}
+i[4444]={name="Black Husk Shield",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_monsterspidercarapace_01",stats={sta=3,spi=4,blockv=9},wt="Shield",hand=3,leveling=true}l[4444]=21 a[4444]=511 w[4444]={p[2030]}
+i[4477]={name="Nefarious Buckler",kind=13,ilvl=36,q=2,phase=1,icon="inv_shield_02",stats={str=3,sta=7,blockv=14},wt="Shield",hand=3,leveling=true}l[4477]=31 a[4477]=678 w[4477]={p[2036]}
+i[4820]={name="Guardian Buckler",kind=13,ilvl=25,q=2,phase=1,icon="inv_shield_10",stats={sta=3,spi=3,blockv=9},wt="Shield",hand=3,leveling=true}l[4820]=20 a[4820]=495 w[4820]={p[1805],p[1807]}
+i[4821]={name="Bear Buckler",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_09",stats={str=3,sta=3,blockv=8},wt="Shield",hand=3,leveling=true}l[4821]=18 a[4821]=461 w[4821]={p[1805],p[1807]}
+i[4822]={name="Owl's Disk",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_09",stats={int=4,blockv=8},wt="Shield",hand=3,leveling=true}l[4822]=18 a[4822]=461 w[4822]={p[1805],p[1807]}
+i[4911]={name="Thick Bark Buckler",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,faction=2,leveling=true}a[4911]=55 w[4911]={p[2097]}
+i[4937]={name="Charging Buckler",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=2,leveling=true}a[4937]=135 w[4937]={p[2105]}
+i[4967]={name="Tribal Warrior's Shield",kind=13,ilvl=11,q=1,phase=1,icon="inv_shield_11",stats={blockv=3},wt="Shield",hand=3,faction=2,leveling=true}a[4967]=189 w[4967]={p[2117]}
+i[4975]={name="Vigilant Buckler",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_10",stats={sta=7,block=5,blockv=16},wt="Shield",hand=3,faction=1,leveling=true}a[4975]=728 w[4975]={p[2120]}
+i[5094]={name="Razormane War Shield",kind=13,ilvl=24,q=1,phase=1,icon="inv_shield_09",stats={blockv=8},wt="Shield",hand=3,leveling=true}l[5094]=19 a[5094]=444 w[5094]={p[2127]}
+i[5302]={name="Cobalt Buckler",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_10",stats={sta=3,blockv=7},wt="Shield",hand=3,faction=2,leveling=true}a[5302]=411 w[5302]={p[2142]}
+i[5325]={name="Welding Shield",kind=13,ilvl=16,q=2,phase=1,icon="inv_shield_06",stats={sta=2,blockv=6},wt="Shield",hand=3,leveling=true}a[5325]=345 w[5325]={p[2153]}
+i[5357]={name="Ward of the Vale",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_09",stats={int=1,spi=5,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[5357]=528 w[5357]={p[2160]}
+i[5395]={name="Woodland Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_03",stats={blockv=1},wt="Shield",hand=3,faction=1,leveling=true}a[5395]=55 w[5395]={p[2093]}
+i[5593]={name="Crag Buckler",kind=13,ilvl=11,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,faction=1,leveling=true}a[5593]=189 w[5593]={p[2170]}
+i[5940]={name="Bone Buckler",kind=13,ilvl=12,q=1,phase=1,icon="inv_shield_09",stats={blockv=4},wt="Shield",hand=3,faction=2,leveling=true}a[5940]=220 w[5940]={p[2196]}
+i[6078]={name="Pikeman Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_03",stats={blockv=1},wt="Shield",hand=3,faction=1,leveling=true}a[6078]=55 w[6078]={p[2200]}
+i[6176]={name="Dwarven Kite Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_04",stats={blockv=1},wt="Shield",hand=3,faction=1,leveling=true}a[6176]=55 w[6176]={p[2169]}
+i[6187]={name="Dwarven Defender",kind=13,ilvl=17,q=2,phase=1,icon="inv_shield_05",stats={sta=3,blockv=6},wt="Shield",hand=3,faction=1,leveling=true}a[6187]=361 w[6187]={p[1650]}
+i[6203]={name="Thuggish Shield",kind=13,ilvl=13,q=2,phase=1,icon="inv_shield_09",stats={str=1,blockv=5},wt="Shield",hand=3,leveling=true}l[6203]=8 a[6203]=274 w[6203]={p[2204]}
+i[6223]={name="Crest of Darkshire",kind=13,ilvl=35,q=2,phase=1,icon="inv_shield_05",stats={str=2,sta=7,blockv=14},wt="Shield",hand=3,faction=1,leveling=true}a[6223]=661 w[6223]={p[1990]}
+i[6380]={name="Inscribed Buckler",kind=13,ilvl=18,q=2,phase=1,icon="inv_shield_09",stats={int=2,spi=2,blockv=6},wt="Shield",hand=3,leveling=true}l[6380]=13 a[6380]=378 w[6380]={p[2212]}
 i[6383]={name="Forest Buckler",kind=13,ilvl=24,q=2,phase=1,icon="inv_shield_09",stats={sta=2,int=4,blockv=9},wt="Shield",hand=3,leveling=true}l[6383]=19 a[6383]=478
 i[6400]={name="Glimmering Shield",kind=13,ilvl=31,q=2,phase=1,icon="inv_shield_05",stats={str=4,sta=3,blockv=12},wt="Shield",hand=3,leveling=true}l[6400]=26 a[6400]=595 w[6400]={p[227]}
 i[6559]={name="Bard's Buckler",kind=13,ilvl=16,q=2,phase=1,icon="inv_shield_09",stats={blockv=6},wt="Shield",hand=3,leveling=true,suffix=s[14],points=2}l[6559]=11 a[6559]=345
 i[6560]={name="Soldier's Shield",kind=13,ilvl=17,q=2,phase=1,icon="inv_shield_10",stats={blockv=6},wt="Shield",hand=3,leveling=true,suffix=s[14],points=3}l[6560]=12 a[6560]=361
 i[6571]={name="Scouting Buckler",kind=13,ilvl=22,q=2,phase=1,icon="inv_shield_02",stats={blockv=8},wt="Shield",hand=3,leveling=true,suffix=s[14],points=4}l[6571]=17 a[6571]=445
-i[6572]={name="Defender Shield",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_06",stats={blockv=8},wt="Shield",hand=3,leveling=true,suffix=s[14],points=4}l[6572]=18 a[6572]=461 w[6572]={p[2227]}
+i[6572]={name="Defender Shield",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_06",stats={blockv=8},wt="Shield",hand=3,leveling=true,suffix=s[14],points=4}l[6572]=18 a[6572]=461 w[6572]={p[2228]}
 i[6598]={name="Dervish Buckler",kind=13,ilvl=28,q=2,phase=1,icon="inv_shield_10",stats={blockv=10},wt="Shield",hand=3,leveling=true,suffix=s[14],points=6}l[6598]=23 a[6598]=545
 i[6599]={name="Battleforge Shield",kind=13,ilvl=29,q=2,phase=1,icon="inv_shield_05",stats={blockv=11},wt="Shield",hand=3,leveling=true,suffix=s[14],points=6}l[6599]=24 a[6599]=561
-i[6676]={name="Constable Buckler",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_09",stats={sta=4,spi=3,blockv=10},wt="Shield",hand=3,faction=1,leveling=true}a[6676]=528 w[6676]={p[2236]}
-i[6828]={name="Visionary Buckler",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_10",stats={sta=4,spi=7,blockv=15},wt="Shield",hand=3,leveling=true}a[6828]=711 w[6828]={p[2255]}
-i[7108]={name="Infantry Shield",kind=13,ilvl=11,q=2,phase=1,icon="inv_shield_09",stats={blockv=4},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[7108]=6 a[7108]=207 w[7108]={p[1944],p[1874],p[1871],p[1652]}
-i[7109]={name="Pioneer Buckler",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[7109]=4 a[7109]=135 w[7109]={p[1870]}
+i[6676]={name="Constable Buckler",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_09",stats={sta=4,spi=3,blockv=10},wt="Shield",hand=3,faction=1,leveling=true}a[6676]=528 w[6676]={p[2237]}
+i[6828]={name="Visionary Buckler",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_10",stats={sta=4,spi=7,blockv=15},wt="Shield",hand=3,leveling=true}a[6828]=711 w[6828]={p[2256]}
+i[7108]={name="Infantry Shield",kind=13,ilvl=11,q=2,phase=1,icon="inv_shield_09",stats={blockv=4},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[7108]=6 a[7108]=207 w[7108]={p[1945],p[1875],p[1872],p[1653]}
+i[7109]={name="Pioneer Buckler",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[7109]=4 a[7109]=135 w[7109]={p[1871]}
 i[7330]={name="Infiltrator Buckler",kind=13,ilvl=33,q=2,phase=1,icon="inv_shield_09",stats={blockv=13},wt="Shield",hand=3,leveling=true,suffix=s[14],points=7}l[7330]=28 a[7330]=628 w[7330]={p[228],p[230]}
 i[7331]={name="Phalanx Shield",kind=13,ilvl=34,q=2,phase=1,icon="inv_shield_07",stats={blockv=13},wt="Shield",hand=3,leveling=true,suffix=s[14],points=7}l[7331]=29 a[7331]=645
 i[7463]={name="Sentinel Buckler",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_10",stats={blockv=15},wt="Shield",hand=3,leveling=true,suffix=s[14],points=8}l[7463]=33 a[7463]=711
 i[7465]={name="Knight's Crest",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_06",stats={blockv=16},wt="Shield",hand=3,leveling=true,suffix=s[14],points=9}l[7465]=34 a[7465]=728
-i[9444]={name="Techbot CPU Shell",kind=13,ilvl=26,q=1,phase=1,icon="inv_shield_09",stats={blockv=9},wt="Shield",hand=3,leveling=true}l[9444]=21 a[9444]=475 w[9444]={p[2299]}
-i[9522]={name="Energized Stone Circle",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_10",stats={sta=4,heal=10,sp=3,blockv=15,armorValue=40},wt="Shield",hand=3,leveling=true}a[9522]=711 w[9522]={p[2301]}
-i[9753]={name="Nomad Buckler",kind=13,ilvl=12,q=2,phase=1,icon="inv_shield_10",stats={blockv=4},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[9753]=7 a[9753]=239 w[9753]={p[1651],p[1870],p[1878],p[2048]}
-i[9764]={name="Cadet Shield",kind=13,ilvl=13,q=2,phase=1,icon="inv_shield_09",stats={blockv=5},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[9764]=8 a[9764]=274 w[9764]={p[2311]}
+i[9444]={name="Techbot CPU Shell",kind=13,ilvl=26,q=1,phase=1,icon="inv_shield_09",stats={blockv=9},wt="Shield",hand=3,leveling=true}l[9444]=21 a[9444]=475 w[9444]={p[2300]}
+i[9522]={name="Energized Stone Circle",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_10",stats={sta=4,heal=10,sp=3,blockv=15,armorValue=40},wt="Shield",hand=3,leveling=true}a[9522]=711 w[9522]={p[2302]}
+i[9753]={name="Nomad Buckler",kind=13,ilvl=12,q=2,phase=1,icon="inv_shield_10",stats={blockv=4},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[9753]=7 a[9753]=239 w[9753]={p[1652],p[1871],p[1879],p[2049]}
+i[9764]={name="Cadet Shield",kind=13,ilvl=13,q=2,phase=1,icon="inv_shield_09",stats={blockv=5},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[9764]=8 a[9764]=274 w[9764]={p[2312]}
 i[9778]={name="Bandit Buckler",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_09",stats={blockv=7},wt="Shield",hand=3,leveling=true,suffix=s[14],points=3}l[9778]=15 a[9778]=411
 i[9790]={name="Raider's Shield",kind=13,ilvl=19,q=2,phase=1,icon="inv_shield_09",stats={blockv=7},wt="Shield",hand=3,leveling=true,suffix=s[14],points=3}l[9790]=14 a[9790]=395
 i[9804]={name="Superior Buckler",kind=13,ilvl=26,q=2,phase=1,icon="inv_shield_09",stats={blockv=9},wt="Shield",hand=3,leveling=true,suffix=s[14],points=5}l[9804]=21 a[9804]=511 w[9804]={p[75]}
@@ -13354,24 +13356,24 @@ i[11200]={name="Engineer's Shield 2",kind=13,ilvl=1,q=1,phase=1,icon="inv_shield
 i[11201]={name="Engineer's Shield 3",kind=13,ilvl=1,q=1,phase=1,icon="inv_shield_08",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[11201]=1 a[11201]=10
 i[14607]={name="Hawkeye's Buckler",kind=13,ilvl=37,q=2,phase=1,icon="inv_shield_10",stats={str=5,int=6,blockv=15},wt="Shield",hand=3,leveling=true}l[14607]=32 a[14607]=695
 i[14608]={name="Dokebi Buckler",kind=13,ilvl=31,q=2,phase=1,icon="inv_shield_09",stats={sta=3,int=5,blockv=12},wt="Shield",hand=3,leveling=true}l[14608]=26 a[14608]=595
-i[14729]={name="War Paint Shield",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_18",stats={str=2,spi=2,blockv=7},wt="Shield",hand=3,leveling=true}l[14729]=15 a[14729]=411 w[14729]={p[2348]}
+i[14729]={name="War Paint Shield",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_18",stats={str=2,spi=2,blockv=7},wt="Shield",hand=3,leveling=true}l[14729]=15 a[14729]=411 w[14729]={p[2349]}
 i[15006]={name="Primal Buckler",kind=13,ilvl=9,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,leveling=true}l[15006]=4 a[15006]=135
 i[15014]={name="Lupine Buckler",kind=13,ilvl=17,q=2,phase=1,icon="inv_shield_09",stats={blockv=6},wt="Shield",hand=3,leveling=true,suffix=s[14],points=3}l[15014]=12 a[15014]=361
-i[15113]={name="Rigid Buckler",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_09",stats={blockv=8},wt="Shield",hand=3,leveling=true,suffix=s[14],points=4}l[15113]=18 a[15113]=461 w[15113]={p[158],p[2351]}
+i[15113]={name="Rigid Buckler",kind=13,ilvl=23,q=2,phase=1,icon="inv_shield_09",stats={blockv=8},wt="Shield",hand=3,leveling=true,suffix=s[14],points=4}l[15113]=18 a[15113]=461 w[15113]={p[158],p[2352]}
 i[15123]={name="Robust Buckler",kind=13,ilvl=28,q=2,phase=1,icon="inv_shield_10",stats={blockv=10},wt="Shield",hand=3,leveling=true,suffix=s[14],points=6}l[15123]=23 a[15123]=545
 i[15133]={name="Cutthroat's Buckler",kind=13,ilvl=33,q=2,phase=1,icon="inv_shield_09",stats={blockv=13},wt="Shield",hand=3,leveling=true,suffix=s[14],points=7}l[15133]=28 a[15133]=628
 i[15145]={name="Ghostwalker Buckler",kind=13,ilvl=36,q=2,phase=1,icon="inv_shield_10",stats={blockv=14},wt="Shield",hand=3,leveling=true,suffix=s[14],points=8}l[15145]=31 a[15145]=678
-i[15207]={name="Steelcap Shield",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_11",stats={str=2,sta=2,blockv=7},wt="Shield",hand=3,faction=1,leveling=true}a[15207]=411 w[15207]={p[2365]}
-i[15298]={name="Grizzly Buckler",kind=13,ilvl=13,q=2,phase=1,icon="inv_shield_10",stats={blockv=5},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[15298]=8 a[15298]=274 w[15298]={p[2366],p[1930]}
+i[15207]={name="Steelcap Shield",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_11",stats={str=2,sta=2,blockv=7},wt="Shield",hand=3,faction=1,leveling=true}a[15207]=411 w[15207]={p[2366]}
+i[15298]={name="Grizzly Buckler",kind=13,ilvl=13,q=2,phase=1,icon="inv_shield_10",stats={blockv=5},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[15298]=8 a[15298]=274 w[15298]={p[2367],p[1931]}
 i[15307]={name="Feral Buckler",kind=13,ilvl=19,q=2,phase=1,icon="inv_shield_09",stats={blockv=7},wt="Shield",hand=3,leveling=true,suffix=s[14],points=3}l[15307]=14 a[15307]=395 w[15307]={p[148]}
 i[15332]={name="Wrangler's Buckler",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_02",stats={blockv=10},wt="Shield",hand=3,leveling=true,suffix=s[14],points=5}l[15332]=22 a[15332]=528
 i[15342]={name="Pathfinder Guard",kind=13,ilvl=30,q=2,phase=1,icon="inv_shield_21",stats={blockv=11},wt="Shield",hand=3,leveling=true,suffix=s[14],points=6}l[15342]=25 a[15342]=578
 i[15352]={name="Headhunter's Buckler",kind=13,ilvl=34,q=2,phase=1,icon="inv_shield_21",stats={blockv=13},wt="Shield",hand=3,leveling=true,suffix=s[14],points=7}l[15352]=29 a[15352]=645
 i[15367]={name="Trickster's Protector",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_16",stats={blockv=16},wt="Shield",hand=3,leveling=true,suffix=s[14],points=9}l[15367]=34 a[15367]=728
-i[15466]={name="Clink Shield",kind=13,ilvl=28,q=2,phase=1,icon="inv_shield_21",stats={str=3,agi=2,sta=4,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[15466]=545 w[15466]={p[2380]}
+i[15466]={name="Clink Shield",kind=13,ilvl=28,q=2,phase=1,icon="inv_shield_21",stats={str=3,agi=2,sta=4,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[15466]=545 w[15466]={p[2381]}
 i[15478]={name="Charger's Shield",kind=13,ilvl=8,q=1,phase=1,icon="inv_shield_09",stats={blockv=2},wt="Shield",hand=3,leveling=true}l[15478]=3 a[15478]=112
 i[15486]={name="War Torn Shield",kind=13,ilvl=12,q=2,phase=1,icon="inv_shield_08",stats={blockv=4},wt="Shield",hand=3,leveling=true,suffix=s[14],points=1}l[15486]=7 a[15486]=239
-i[15494]={name="Bloodspattered Shield",kind=13,ilvl=18,q=2,phase=1,icon="inv_shield_14",stats={blockv=6},wt="Shield",hand=3,leveling=true,suffix=s[14],points=3}l[15494]=13 a[15494]=378 w[15494]={p[1942],p[2349]}
+i[15494]={name="Bloodspattered Shield",kind=13,ilvl=18,q=2,phase=1,icon="inv_shield_14",stats={blockv=6},wt="Shield",hand=3,leveling=true,suffix=s[14],points=3}l[15494]=13 a[15494]=378 w[15494]={p[1943],p[2350]}
 i[15504]={name="Outrunner's Shield",kind=13,ilvl=22,q=2,phase=1,icon="inv_shield_10",stats={blockv=8},wt="Shield",hand=3,leveling=true,suffix=s[14],points=4}l[15504]=17 a[15504]=445
 i[15512]={name="Grunt's Shield",kind=13,ilvl=24,q=2,phase=1,icon="inv_shield_11",stats={blockv=9},wt="Shield",hand=3,leveling=true,suffix=s[14],points=5}l[15512]=19 a[15512]=478 w[15512]={p[199]}
 i[15522]={name="Spiked Chain Shield",kind=13,ilvl=29,q=2,phase=1,icon="inv_shield_07",stats={blockv=11},wt="Shield",hand=3,leveling=true,suffix=s[14],points=6}l[15522]=24 a[15522]=561
@@ -13379,151 +13381,151 @@ i[15530]={name="Sentry's Shield",kind=13,ilvl=31,q=2,phase=1,icon="inv_shield_09
 i[15543]={name="Wicked Chain Shield",kind=13,ilvl=34,q=2,phase=1,icon="inv_shield_09",stats={blockv=13},wt="Shield",hand=3,leveling=true,suffix=s[14],points=7}l[15543]=29 a[15543]=645
 i[15552]={name="Thick Scale Shield",kind=13,ilvl=36,q=2,phase=1,icon="inv_shield_07",stats={blockv=14},wt="Shield",hand=3,leveling=true,suffix=s[14],points=8}l[15552]=31 a[15552]=678
 i[15563]={name="Pillager's Shield",kind=13,ilvl=37,q=2,phase=1,icon="inv_shield_07",stats={blockv=15},wt="Shield",hand=3,leveling=true,suffix=s[14],points=8}l[15563]=32 a[15563]=695
-i[15695]={name="Studded Ring Shield",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_07",stats={str=6,sta=4,blockv=15},wt="Shield",hand=3,leveling=true}a[15695]=711 w[15695]={p[2392]}
-i[15865]={name="Anchorhold Buckler",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_10",stats={int=6,heal=5,sp=5,blockv=16},wt="Shield",hand=3,leveling=true}a[15865]=728 w[15865]={p[2398]}
+i[15695]={name="Studded Ring Shield",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_07",stats={str=6,sta=4,blockv=15},wt="Shield",hand=3,leveling=true}a[15695]=711 w[15695]={p[2393]}
+i[15865]={name="Anchorhold Buckler",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_10",stats={int=6,heal=5,sp=5,blockv=16},wt="Shield",hand=3,leveling=true}a[15865]=728 w[15865]={p[2399]}
 i[15891]={name="Hulking Shield",kind=13,ilvl=26,q=2,phase=1,icon="inv_shield_19",stats={sta=5,blockv=9},wt="Shield",hand=3,leveling=true}l[15891]=21 a[15891]=511
 i[15892]={name="Slayer's Shield",kind=13,ilvl=32,q=2,phase=1,icon="inv_shield_15",stats={str=6,agi=3,blockv=12},wt="Shield",hand=3,leveling=true}l[15892]=27 a[15892]=611
-i[15893]={name="Prospector's Buckler",kind=13,ilvl=21,q=2,phase=1,icon="inv_shield_09",stats={sta=1,int=3,blockv=7},wt="Shield",hand=3,leveling=true}l[15893]=16 a[15893]=428 w[15893]={p[157],p[2351]}
+i[15893]={name="Prospector's Buckler",kind=13,ilvl=21,q=2,phase=1,icon="inv_shield_09",stats={sta=1,int=3,blockv=7},wt="Shield",hand=3,leveling=true}l[15893]=16 a[15893]=428 w[15893]={p[157],p[2352]}
 i[15894]={name="Bristlebark Buckler",kind=13,ilvl=25,q=2,phase=1,icon="inv_shield_09",stats={agi=2,int=4,blockv=9},wt="Shield",hand=3,leveling=true}l[15894]=20 a[15894]=495
-i[15895]={name="Burnt Buckler",kind=13,ilvl=8,q=1,phase=1,icon="inv_shield_09",stats={blockv=2},wt="Shield",hand=3,leveling=true}l[15895]=3 a[15895]=112 w[15895]={p[1870],p[1872]}
+i[15895]={name="Burnt Buckler",kind=13,ilvl=8,q=1,phase=1,icon="inv_shield_09",stats={blockv=2},wt="Shield",hand=3,leveling=true}l[15895]=3 a[15895]=112 w[15895]={p[1871],p[1873]}
 i[15990]={name="Enduring Shield",kind=13,ilvl=39,q=2,phase=1,icon="inv_shield_05",stats={str=6,agi=3,sta=4,blockv=16},wt="Shield",hand=3,leveling=true}l[15990]=34 a[15990]=728
-i[16660]={name="Driftmire Shield",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_16",stats={str=2,sta=3,int=3,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[16660]=528 w[16660]={p[2413]}
-i[16788]={name="Captain Rackmore's Wheel",kind=13,ilvl=36,q=2,phase=1,icon="inv_shield_10",stats={sta=8,blockv=14},wt="Shield",hand=3,leveling=true}a[16788]=678 w[16788]={p[2415]}
-i[17183]={name="Dented Buckler",kind=13,ilvl=3,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[17183]=1 a[17183]=29 w[17183]={p[1602],p[1603],p[1604],p[1605]}
-i[17184]={name="Small Shield",kind=13,ilvl=3,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[17184]=1 a[17184]=29 w[17184]={p[1742],p[1743],p[1744],p[1609]}
-i[17185]={name="Round Buckler",kind=13,ilvl=8,q=1,phase=1,icon="inv_shield_09",stats={blockv=2},wt="Shield",hand=3,leveling=true}l[17185]=3 a[17185]=112 w[17185]={p[1792],p[1793],p[1794],p[1541]}
-i[17186]={name="Small Targe",kind=13,ilvl=8,q=1,phase=1,icon="inv_shield_09",stats={blockv=2},wt="Shield",hand=3,leveling=true}l[17186]=3 a[17186]=112 w[17186]={p[1606],p[1607],p[1608],p[1609]}
-i[17187]={name="Banded Buckler",kind=13,ilvl=14,q=1,phase=1,icon="inv_shield_03",stats={blockv=4},wt="Shield",hand=3,leveling=true}l[17187]=9 a[17187]=289 w[17187]={p[1541],p[1610],p[1611],p[1605]}
-i[17188]={name="Ringed Buckler",kind=13,ilvl=19,q=1,phase=1,icon="inv_shield_10",stats={blockv=6},wt="Shield",hand=3,leveling=true}l[17188]=14 a[17188]=367 w[17188]={p[1804],p[1805],p[1541],p[1806]}
-i[17189]={name="Metal Buckler",kind=13,ilvl=34,q=1,phase=1,icon="inv_shield_10",stats={blockv=12},wt="Shield",hand=3,leveling=true}l[17189]=29 a[17189]=599 w[17189]={p[1805],p[1797],p[1749],p[1750]}
-i[17190]={name="Ornate Buckler",kind=13,ilvl=47,q=1,phase=1,icon="inv_shield_10",stats={blockv=20},wt="Shield",hand=3,leveling=true}l[17190]=42 a[17190]=1377 w[17190]={p[1800],p[1805],p[1749],p[1750]}
-i[17192]={name="Reinforced Targe",kind=13,ilvl=24,q=1,phase=1,icon="inv_shield_10",stats={blockv=8},wt="Shield",hand=3,leveling=true}l[17192]=19 a[17192]=444 w[17192]={p[1748],p[1805],p[1749],p[1750]}
+i[16660]={name="Driftmire Shield",kind=13,ilvl=27,q=2,phase=1,icon="inv_shield_16",stats={str=2,sta=3,int=3,blockv=10},wt="Shield",hand=3,faction=2,leveling=true}a[16660]=528 w[16660]={p[2414]}
+i[16788]={name="Captain Rackmore's Wheel",kind=13,ilvl=36,q=2,phase=1,icon="inv_shield_10",stats={sta=8,blockv=14},wt="Shield",hand=3,leveling=true}a[16788]=678 w[16788]={p[2416]}
+i[17183]={name="Dented Buckler",kind=13,ilvl=3,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[17183]=1 a[17183]=29 w[17183]={p[1603],p[1604],p[1605],p[1606]}
+i[17184]={name="Small Shield",kind=13,ilvl=3,q=1,phase=1,icon="inv_shield_09",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[17184]=1 a[17184]=29 w[17184]={p[1743],p[1744],p[1745],p[1610]}
+i[17185]={name="Round Buckler",kind=13,ilvl=8,q=1,phase=1,icon="inv_shield_09",stats={blockv=2},wt="Shield",hand=3,leveling=true}l[17185]=3 a[17185]=112 w[17185]={p[1793],p[1794],p[1795],p[1542]}
+i[17186]={name="Small Targe",kind=13,ilvl=8,q=1,phase=1,icon="inv_shield_09",stats={blockv=2},wt="Shield",hand=3,leveling=true}l[17186]=3 a[17186]=112 w[17186]={p[1607],p[1608],p[1609],p[1610]}
+i[17187]={name="Banded Buckler",kind=13,ilvl=14,q=1,phase=1,icon="inv_shield_03",stats={blockv=4},wt="Shield",hand=3,leveling=true}l[17187]=9 a[17187]=289 w[17187]={p[1542],p[1611],p[1612],p[1606]}
+i[17188]={name="Ringed Buckler",kind=13,ilvl=19,q=1,phase=1,icon="inv_shield_10",stats={blockv=6},wt="Shield",hand=3,leveling=true}l[17188]=14 a[17188]=367 w[17188]={p[1805],p[1806],p[1542],p[1807]}
+i[17189]={name="Metal Buckler",kind=13,ilvl=34,q=1,phase=1,icon="inv_shield_10",stats={blockv=12},wt="Shield",hand=3,leveling=true}l[17189]=29 a[17189]=599 w[17189]={p[1806],p[1798],p[1750],p[1751]}
+i[17190]={name="Ornate Buckler",kind=13,ilvl=47,q=1,phase=1,icon="inv_shield_10",stats={blockv=20},wt="Shield",hand=3,leveling=true}l[17190]=42 a[17190]=1377 w[17190]={p[1801],p[1806],p[1750],p[1751]}
+i[17192]={name="Reinforced Targe",kind=13,ilvl=24,q=1,phase=1,icon="inv_shield_10",stats={blockv=8},wt="Shield",hand=3,leveling=true}l[17192]=19 a[17192]=444 w[17192]={p[1749],p[1806],p[1750],p[1751]}
 i[241086]={name="Scarlet Tower Shield",kind=13,ilvl=5,q=1,phase=1,icon="inv_shield_05",stats={blockv=1},wt="Shield",hand=3,leveling=true}l[241086]=1 a[241086]=55
-i[257255]={name="Highlands Defender's Shield",kind=13,ilvl=8,q=2,phase=1,icon="inv_shield_1h_skybornec60_b_01",stats={str=1,blockv=3},wt="Shield",hand=3,leveling=true}a[257255]=126 w[257255]={p[2451]}
+i[257255]={name="Highlands Defender's Shield",kind=13,ilvl=8,q=2,phase=1,icon="inv_shield_1h_skybornec60_b_01",stats={str=1,blockv=3},wt="Shield",hand=3,leveling=true}a[257255]=126 w[257255]={p[2452]}
 i[257336]={name="Peacekeeper's Buckler",kind=13,ilvl=10,q=1,phase=1,icon="inv_shield_09",stats={blockv=3},wt="Shield",hand=3,leveling=true}a[257336]=161
-i[263305]={name="Windshaped Shield",kind=13,ilvl=10,q=2,phase=1,icon="inv_shield_1h_skybornec60_b_01",stats={str=1,blockv=4},wt="Shield",hand=3,faction=2,leveling=true}a[263305]=177 w[263305]={p[2461]}
+i[263305]={name="Windshaped Shield",kind=13,ilvl=10,q=2,phase=1,icon="inv_shield_1h_skybornec60_b_01",stats={str=1,blockv=4},wt="Shield",hand=3,faction=2,leveling=true}a[263305]=177 w[263305]={p[2462]}
 i[263431]={name="Defender's Aegis",kind=13,ilvl=10,q=2,phase=1,icon="inv_shield_1h_skybornec60_b_01",stats={str=1,blockv=4},wt="Shield",hand=3,leveling=true}a[263431]=177
-i[270065]={name="Farseer's Forgotten Shield",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_10",stats={sta=4,heal=7,sp=7,blockv=15},wt="Shield",hand=3,leveling=true}a[270065]=711 w[270065]={p[2392]}
+i[270065]={name="Farseer's Forgotten Shield",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_10",stats={sta=4,heal=7,sp=7,blockv=15},wt="Shield",hand=3,leveling=true}a[270065]=711 w[270065]={p[2393]}
 i[270270]={name="Scale of the Tidebender",kind=13,ilvl=38,q=2,phase=1,icon="inv_shield_zulgurub_d_02",stats={blockv=15},wt="Shield",hand=3,leveling=true}a[270270]=711
-i[271798]={name="Desperate Barrier",kind=13,ilvl=38,q=2,phase=1,stats={str=4,sta=6,blockv=15},wt="Shield",hand=3,leveling=true}l[271798]=35 a[271798]=711 w[271798]={p[2489]}
-i[276889]={name="Thornwoven Shield",kind=13,ilvl=24,q=2,phase=1,stats={sta=4,spi=2,blockv=9},wt="Shield",hand=3,leveling=true}l[276889]=1 a[276889]=478 w[276889]={p[2504],p[2505]}
-i[281307]={name="Dragonmaw Buckler",kind=13,ilvl=31,q=2,phase=1,stats={str=3,sta=5,blockv=12},wt="Shield",hand=3,faction=1,leveling=true}a[281307]=595 w[281307]={p[2566]}
+i[271798]={name="Desperate Barrier",kind=13,ilvl=38,q=2,phase=1,stats={str=4,sta=6,blockv=15},wt="Shield",hand=3,leveling=true}l[271798]=35 a[271798]=711 w[271798]={p[2490]}
+i[276889]={name="Thornwoven Shield",kind=13,ilvl=24,q=2,phase=1,stats={sta=4,spi=2,blockv=9},wt="Shield",hand=3,leveling=true}l[276889]=1 a[276889]=478 w[276889]={p[2505],p[2506]}
+i[281307]={name="Dragonmaw Buckler",kind=13,ilvl=31,q=2,phase=1,stats={str=3,sta=5,blockv=12},wt="Shield",hand=3,faction=1,leveling=true}a[281307]=595 w[281307]={p[2567]}
 i[281731]={name="Restored Buckler",kind=13,ilvl=1,q=2,phase=1,stats={blockv=1},wt="Shield",hand=3,leveling=true}l[281731]=1 a[281731]=16
-i[284322]={name="Invading Marine's Shield",kind=13,ilvl=11,q=2,phase=1,icon="inv_shield_09",stats={spi=1,blockv=4},wt="Shield",hand=3,speed=2,leveling=true}l[284322]=6 a[284322]=207 w[284322]={p[2611]}
-i[286740]={name="Proud Brave's Guard",kind=13,ilvl=9,q=1,phase=1,stats={blockv=3},wt="Shield",hand=3,faction=2,leveling=true}a[286740]=135 w[286740]={p[2651]}
+i[284322]={name="Invading Marine's Shield",kind=13,ilvl=11,q=2,phase=1,icon="inv_shield_09",stats={spi=1,blockv=4},wt="Shield",hand=3,speed=2,leveling=true}l[284322]=6 a[284322]=207 w[284322]={p[2612]}
+i[286740]={name="Proud Brave's Guard",kind=13,ilvl=9,q=1,phase=1,stats={blockv=3},wt="Shield",hand=3,faction=2,leveling=true}a[286740]=135 w[286740]={p[2652]}
 ]==]},
 {"WARRIOR PALADIN ROGUE PRIEST SHAMAN DRUID",early=true,[==[
 i[36]={name="Worn Mace",kind=13,ilvl=2,q=1,phase=1,icon="inv_mace_03",stats={},wt="Mace",hand=1,speed=1.9,low=1,high=3,leveling=true}l[36]=1
 i[766]={name="Flanged Mace",kind=13,ilvl=7,q=1,phase=1,icon="inv_mace_07",stats={},wt="Mace",hand=1,speed=2,low=4,high=8,leveling=true}l[766]=2
-i[781]={name="Stone Gnoll Hammer",kind=13,ilvl=9,q=1,phase=1,icon="inv_hammer_09",stats={},wt="Mace",hand=1,speed=2.1,low=5,high=11,leveling=true}l[781]=4 w[781]={p[1548],p[1549]}
+i[781]={name="Stone Gnoll Hammer",kind=13,ilvl=9,q=1,phase=1,icon="inv_hammer_09",stats={},wt="Mace",hand=1,speed=2.1,low=5,high=11,leveling=true}l[781]=4 w[781]={p[1549],p[1550]}
 i[789]={name="Stout Battlehammer",kind=13,ilvl=22,q=2,phase=1,icon="inv_hammer_08",stats={},wt="Mace",hand=1,speed=2.3,low=17,high=33,reduced={weaponDamageMin=11,weaponDamageMax=22,unroundedDps=7.451466},leveling=true,suffix=s[6],points=3}l[789]=17
-i[827]={name="Wicked Blackjack",kind=13,ilvl=17,q=2,phase=1,icon="inv_mace_01",stats={str=2},wt="Mace",hand=1,speed=2.3,low=14,high=26,leveling=true}l[827]=12 w[827]={p[1558],p[1559]}
-i[852]={name="Mace",kind=13,ilvl=14,q=1,phase=1,icon="inv_mace_15",stats={},wt="Mace",hand=2,speed=1.9,low=8,high=16,leveling=true}l[852]=9 w[852]={p[1570],p[1566],p[1567],p[1571]}
+i[827]={name="Wicked Blackjack",kind=13,ilvl=17,q=2,phase=1,icon="inv_mace_01",stats={str=2},wt="Mace",hand=1,speed=2.3,low=14,high=26,leveling=true}l[827]=12 w[827]={p[1559],p[1560]}
+i[852]={name="Mace",kind=13,ilvl=14,q=1,phase=1,icon="inv_mace_15",stats={},wt="Mace",hand=2,speed=1.9,low=8,high=16,leveling=true}l[852]=9 w[852]={p[1571],p[1567],p[1568],p[1572]}
 i[865]={name="Leaden Mace",kind=13,ilvl=31,q=2,phase=1,icon="inv_mace_03",stats={},wt="Mace",hand=2,speed=2.9,low=32,high=61,reduced={weaponDamageMin=21,weaponDamageMax=41,unroundedDps=10.836824},leveling=true,suffix=s[3],points=5}l[865]=26
-i[920]={name="Wicked Spiked Mace",kind=13,ilvl=25,q=2,phase=1,icon="inv_mace_11",stats={agi=4},wt="Mace",hand=1,speed=2.5,low=22,high=42,leveling=true}l[920]=20 w[920]={p[1581],p[1582]}
-i[925]={name="Flail",kind=13,ilvl=25,q=1,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=2.2,low=18,high=34,leveling=true}l[925]=20 w[925]={p[1583],p[1566],p[1567],p[1571]}
-i[1009]={name="Compact Hammer",kind=13,ilvl=13,q=2,phase=1,icon="inv_hammer_08",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=11,high=21,faction=1,leveling=true}w[1009]={p[1587]}
-i[1158]={name="Solid Metal Club",kind=13,ilvl=10,q=1,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=2.7,low=8,high=16,faction=1,leveling=true}w[1158]={p[1586]}
+i[920]={name="Wicked Spiked Mace",kind=13,ilvl=25,q=2,phase=1,icon="inv_mace_11",stats={agi=4},wt="Mace",hand=1,speed=2.5,low=22,high=42,leveling=true}l[920]=20 w[920]={p[1582],p[1583]}
+i[925]={name="Flail",kind=13,ilvl=25,q=1,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=2.2,low=18,high=34,leveling=true}l[925]=20 w[925]={p[1584],p[1567],p[1568],p[1572]}
+i[1009]={name="Compact Hammer",kind=13,ilvl=13,q=2,phase=1,icon="inv_hammer_08",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=11,high=21,faction=1,leveling=true}w[1009]={p[1588]}
+i[1158]={name="Solid Metal Club",kind=13,ilvl=10,q=1,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=2.7,low=8,high=16,faction=1,leveling=true}w[1158]={p[1587]}
 i[1207]={name="Murphstar",kind=13,ilvl=39,q=2,phase=1,icon="inv_mace_15",stats={},wt="Mace",hand=2,speed=2.1,low=31,high=59,reduced={weaponDamageMin=21,weaponDamageMax=39,unroundedDps=14.294605},leveling=true,suffix=s[3],points=7}l[1207]=34
-i[1214]={name="Gnoll Punisher",kind=13,ilvl=19,q=2,phase=1,icon="inv_hammer_09",stats={str=2},wt="Mace",hand=1,speed=2.4,low=16,high=30,leveling=true}l[1214]=14 w[1214]={p[1614],p[1615]}
-i[1296]={name="Blackrock Mace",kind=13,ilvl=21,q=2,phase=1,icon="inv_mace_06",stats={str=3},wt="Mace",hand=1,speed=2.5,low=18,high=35,leveling=true}l[1296]=16 w[1296]={p[1627],p[1628]}
-i[1382]={name="Rock Mace",kind=13,ilvl=5,q=1,phase=1,icon="inv_mace_07",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=5,leveling=true}w[1382]={p[1640],p[1641]}
-i[1389]={name="Kobold Mining Mallet",kind=13,ilvl=7,q=1,phase=1,icon="inv_hammer_09",stats={},wt="Mace",hand=1,speed=2.3,low=4,high=9,leveling=true}l[1389]=2 w[1389]={p[1644]}
-i[1394]={name="Driftwood Club",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_10",stats={sta=1},wt="Mace",hand=1,speed=1.7,low=9,high=17,leveling=true}l[1394]=10 w[1394]={p[1646]}
+i[1214]={name="Gnoll Punisher",kind=13,ilvl=19,q=2,phase=1,icon="inv_hammer_09",stats={str=2},wt="Mace",hand=1,speed=2.4,low=16,high=30,leveling=true}l[1214]=14 w[1214]={p[1615],p[1616]}
+i[1296]={name="Blackrock Mace",kind=13,ilvl=21,q=2,phase=1,icon="inv_mace_06",stats={str=3},wt="Mace",hand=1,speed=2.5,low=18,high=35,leveling=true}l[1296]=16 w[1296]={p[1628],p[1629]}
+i[1382]={name="Rock Mace",kind=13,ilvl=5,q=1,phase=1,icon="inv_mace_07",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=5,leveling=true}w[1382]={p[1641],p[1642]}
+i[1389]={name="Kobold Mining Mallet",kind=13,ilvl=7,q=1,phase=1,icon="inv_hammer_09",stats={},wt="Mace",hand=1,speed=2.3,low=4,high=9,leveling=true}l[1389]=2 w[1389]={p[1645]}
+i[1394]={name="Driftwood Club",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_10",stats={sta=1},wt="Mace",hand=1,speed=1.7,low=9,high=17,leveling=true}l[1394]=10 w[1394]={p[1647]}
 i[1440]={name="Gnoll Skull Basher",kind=13,ilvl=19,q=2,phase=1,icon="inv_hammer_11",stats={str=2,sta=2},wt="Mace",hand=1,speed=2.7,low=18,high=34,leveling=true}l[1440]=14 w[1440]={p[418]}
-i[1457]={name="Shadowhide Mace",kind=13,ilvl=22,q=2,phase=1,icon="inv_mace_01",stats={sta=3},wt="Mace",hand=1,speed=2.2,low=17,high=32,leveling=true}l[1457]=17 w[1457]={p[1661]}
-i[1480]={name="Fist of the People's Militia",kind=13,ilvl=17,q=2,phase=1,icon="inv_hammer_20",stats={str=2},wt="Mace",hand=1,speed=1.6,low=9,high=18,faction=1,leveling=true}w[1480]={p[1671]}
-i[1913]={name="Studded Blackjack",kind=13,ilvl=12,q=2,phase=1,icon="inv_mace_01",stats={str=1},wt="Mace",hand=1,speed=2.2,low=10,high=19,leveling=true}l[1913]=7 w[1913]={p[1680]}
-i[1926]={name="Weighted Sap",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_06",stats={str=1},wt="Mace",hand=1,speed=2.2,low=12,high=22,leveling=true}l[1926]=10 w[1926]={p[1683]}
-i[1938]={name="Block Mallet",kind=13,ilvl=24,q=2,phase=1,icon="inv_hammer_15",stats={sta=3},wt="Mace",hand=1,speed=1.8,low=15,high=29,leveling=true}l[1938]=19 w[1938]={p[1616]}
-i[1958]={name="Petrified Shinbone",kind=13,ilvl=17,q=2,phase=1,icon="inv_misc_bone_01",stats={sta=2},wt="Mace",hand=1,speed=2,low=12,high=23,leveling=true}l[1958]=12 w[1958]={p[1692]}
-i[2028]={name="Hammer",kind=13,ilvl=21,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=2,speed=2.4,low=16,high=30,leveling=true}l[2028]=16 w[2028]={p[1583],p[1566],p[1567],p[1571]}
-i[2048]={name="Anvilmar Hammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=1,speed=2.1,low=3,high=6,faction=1,leveling=true}w[2048]={p[1717]}
-i[2055]={name="Small Wooden Hammer",kind=13,ilvl=4,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=4,leveling=true}l[2055]=1 w[2055]={p[1719]}
-i[2064]={name="Trogg Club",kind=13,ilvl=11,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=1,speed=2,low=6,high=13,leveling=true}l[2064]=6 w[2064]={p[1724]}
+i[1457]={name="Shadowhide Mace",kind=13,ilvl=22,q=2,phase=1,icon="inv_mace_01",stats={sta=3},wt="Mace",hand=1,speed=2.2,low=17,high=32,leveling=true}l[1457]=17 w[1457]={p[1662]}
+i[1480]={name="Fist of the People's Militia",kind=13,ilvl=17,q=2,phase=1,icon="inv_hammer_20",stats={str=2},wt="Mace",hand=1,speed=1.6,low=9,high=18,faction=1,leveling=true}w[1480]={p[1672]}
+i[1913]={name="Studded Blackjack",kind=13,ilvl=12,q=2,phase=1,icon="inv_mace_01",stats={str=1},wt="Mace",hand=1,speed=2.2,low=10,high=19,leveling=true}l[1913]=7 w[1913]={p[1681]}
+i[1926]={name="Weighted Sap",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_06",stats={str=1},wt="Mace",hand=1,speed=2.2,low=12,high=22,leveling=true}l[1926]=10 w[1926]={p[1684]}
+i[1938]={name="Block Mallet",kind=13,ilvl=24,q=2,phase=1,icon="inv_hammer_15",stats={sta=3},wt="Mace",hand=1,speed=1.8,low=15,high=29,leveling=true}l[1938]=19 w[1938]={p[1617]}
+i[1958]={name="Petrified Shinbone",kind=13,ilvl=17,q=2,phase=1,icon="inv_misc_bone_01",stats={sta=2},wt="Mace",hand=1,speed=2,low=12,high=23,leveling=true}l[1958]=12 w[1958]={p[1693]}
+i[2028]={name="Hammer",kind=13,ilvl=21,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=2,speed=2.4,low=16,high=30,leveling=true}l[2028]=16 w[2028]={p[1584],p[1567],p[1568],p[1572]}
+i[2048]={name="Anvilmar Hammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=1,speed=2.1,low=3,high=6,faction=1,leveling=true}w[2048]={p[1718]}
+i[2055]={name="Small Wooden Hammer",kind=13,ilvl=4,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=4,leveling=true}l[2055]=1 w[2055]={p[1720]}
+i[2064]={name="Trogg Club",kind=13,ilvl=11,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=1,speed=2,low=6,high=13,leveling=true}l[2064]=6 w[2064]={p[1725]}
 i[2075]={name="Priest's Mace",kind=13,ilvl=12,q=2,phase=1,icon="inv_mace_06",stats={},wt="Mace",hand=1,speed=2,low=9,high=17,reduced={weaponDamageMin=6,weaponDamageMax=11,unroundedDps=4.3395457},leveling=true,suffix=s[6],points=1}l[2075]=7
 i[2079]={name="Sergeant's Warhammer",kind=13,ilvl=17,q=2,phase=1,icon="inv_hammer_11",stats={},wt="Mace",hand=2,speed=2.1,low=12,high=24,reduced={weaponDamageMin=8,weaponDamageMax=16,unroundedDps=5.818812},leveling=true,suffix=s[6],points=2}l[2079]=12 w[2079]={p[199]}
-i[2130]={name="Club",kind=13,ilvl=3,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=2,speed=1.9,low=1,high=3,leveling=true}l[2130]=1 w[2130]={p[1598],p[1599],p[1600],p[1568]}
-i[2259]={name="Frostmane Club",kind=13,ilvl=8,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=1,speed=2,low=4,high=9,leveling=true}l[2259]=3 w[2259]={p[1771]}
-i[2267]={name="Stonesplinter Mace",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_12",stats={sta=1},wt="Mace",hand=1,speed=2,low=10,high=20,leveling=true}l[2267]=10 w[2267]={p[1776]}
-i[2492]={name="Cudgel",kind=13,ilvl=7,q=1,phase=1,icon="inv_torch_unlit",stats={},wt="Mace",hand=2,speed=1.8,low=3,high=7,leveling=true}l[2492]=2 w[2492]={p[1808],p[1570],p[1809],p[1571]}
-i[2524]={name="Truncheon",kind=13,ilvl=34,q=1,phase=1,icon="inv_mace_11",stats={},wt="Mace",hand=1,speed=2.5,low=29,high=54,leveling=true}l[2524]=29 w[2524]={p[1823],p[1829],p[1825],p[1826]}
-i[2532]={name="Morning Star",kind=13,ilvl=46,q=1,phase=1,icon="inv_mace_12",stats={},wt="Mace",hand=1,speed=1.9,low=34,high=64,leveling=true}l[2532]=41 w[2532]={p[1831],p[1832],p[1803],p[1829]}
-i[2821]={name="Mo'grosh Masher",kind=13,ilvl=18,q=2,phase=1,icon="inv_hammer_15",stats={str=2},wt="Mace",hand=1,speed=2.5,low=16,high=30,leveling=true}l[2821]=13 w[2821]={p[1849],p[1383]}
+i[2130]={name="Club",kind=13,ilvl=3,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=2,speed=1.9,low=1,high=3,leveling=true}l[2130]=1 w[2130]={p[1599],p[1600],p[1601],p[1569]}
+i[2259]={name="Frostmane Club",kind=13,ilvl=8,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=1,speed=2,low=4,high=9,leveling=true}l[2259]=3 w[2259]={p[1772]}
+i[2267]={name="Stonesplinter Mace",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_12",stats={sta=1},wt="Mace",hand=1,speed=2,low=10,high=20,leveling=true}l[2267]=10 w[2267]={p[1777]}
+i[2492]={name="Cudgel",kind=13,ilvl=7,q=1,phase=1,icon="inv_torch_unlit",stats={},wt="Mace",hand=2,speed=1.8,low=3,high=7,leveling=true}l[2492]=2 w[2492]={p[1809],p[1571],p[1810],p[1572]}
+i[2524]={name="Truncheon",kind=13,ilvl=34,q=1,phase=1,icon="inv_mace_11",stats={},wt="Mace",hand=1,speed=2.5,low=29,high=54,leveling=true}l[2524]=29 w[2524]={p[1824],p[1830],p[1826],p[1827]}
+i[2532]={name="Morning Star",kind=13,ilvl=46,q=1,phase=1,icon="inv_mace_12",stats={},wt="Mace",hand=1,speed=1.9,low=34,high=64,leveling=true}l[2532]=41 w[2532]={p[1832],p[1833],p[1804],p[1830]}
+i[2821]={name="Mo'grosh Masher",kind=13,ilvl=18,q=2,phase=1,icon="inv_hammer_15",stats={str=2},wt="Mace",hand=1,speed=2.5,low=16,high=30,leveling=true}l[2821]=13 w[2821]={p[1850],p[1383]}
 i[2844]={name="Copper Mace",kind=13,ilvl=9,q=1,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=2,speed=2.6,low=7,high=13,leveling=true}l[2844]=4 w[2844]={p[68]}
 i[2848]={name="Bronze Mace",kind=13,ilvl=22,q=2,phase=1,icon="inv_mace_08",stats={sta=3},wt="Mace",hand=2,speed=2.6,low=20,high=38,leveling=true}l[2848]=17 w[2848]={p[68]}
-i[3223]={name="Frostmane Scepter",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_07",stats={sta=1},wt="Mace",hand=1,speed=2.2,low=10,high=20,leveling=true}l[3223]=8 w[3223]={p[1834]}
-i[3262]={name="Putrid Wooden Hammer",kind=13,ilvl=3,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=1,speed=2,low=1,high=3,leveling=true}l[3262]=1 w[3262]={p[1919]}
-i[3269]={name="Forsaken Maul",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=5,faction=2,leveling=true}w[3269]={p[1921]}
-i[3294]={name="Deadman Club",kind=13,ilvl=3,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=1,speed=1.8,low=1,high=3,leveling=true}l[3294]=1 w[3294]={p[1932]}
-i[3329]={name="Spiked Wooden Plank",kind=13,ilvl=11,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=1,speed=1.9,low=6,high=12,leveling=true}l[3329]=6 w[3329]={p[1950]}
+i[3223]={name="Frostmane Scepter",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_07",stats={sta=1},wt="Mace",hand=1,speed=2.2,low=10,high=20,leveling=true}l[3223]=8 w[3223]={p[1835]}
+i[3262]={name="Putrid Wooden Hammer",kind=13,ilvl=3,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=1,speed=2,low=1,high=3,leveling=true}l[3262]=1 w[3262]={p[1920]}
+i[3269]={name="Forsaken Maul",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=5,faction=2,leveling=true}w[3269]={p[1922]}
+i[3294]={name="Deadman Club",kind=13,ilvl=3,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=1,speed=1.8,low=1,high=3,leveling=true}l[3294]=1 w[3294]={p[1933]}
+i[3329]={name="Spiked Wooden Plank",kind=13,ilvl=11,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=1,speed=1.9,low=6,high=12,leveling=true}l[3329]=6 w[3329]={p[1951]}
 i[3491]={name="Heavy Bronze Mace",kind=13,ilvl=25,q=2,phase=1,icon="inv_mace_08",stats={str=4},wt="Mace",hand=2,speed=2.8,low=25,high=47,leveling=true}l[3491]=20 w[3491]={p[68]}
 i[3492]={name="Mighty Iron Hammer",kind=13,ilvl=30,q=2,phase=1,icon="inv_hammer_04",stats={str=5},wt="Mace",hand=2,speed=2.8,low=30,high=57,leveling=true}l[3492]=25 w[3492]={p[68]}
-i[3570]={name="Bonegrinding Pestle",kind=13,ilvl=16,q=2,phase=1,icon="inv_mace_06",stats={str=2},wt="Mace",hand=1,speed=2.4,low=13,high=26,faction=2,leveling=true}w[3570]={p[1994]}
-i[4122]={name="Bookmaker's Scepter",kind=13,ilvl=37,q=2,phase=1,icon="inv_mace_01",stats={int=6,heal=30,sp=30},wt="Mace",hand=1,speed=2.3,low=21,high=39,faction=1,leveling=true}w[4122]={p[2017]}
-i[4303]={name="Cranial Thumper",kind=13,ilvl=14,q=2,phase=1,icon="inv_hammer_17",stats={str=1},wt="Mace",hand=1,speed=2.8,low=14,high=27,leveling=true}l[4303]=9 w[4303]={p[2025]}
-i[4439]={name="Bruiser Club",kind=13,ilvl=24,q=2,phase=1,icon="inv_mace_10",stats={str=2,sta=2},wt="Mace",hand=1,speed=2.2,low=19,high=35,leveling=true}l[4439]=19 w[4439]={p[2028]}
+i[3570]={name="Bonegrinding Pestle",kind=13,ilvl=16,q=2,phase=1,icon="inv_mace_06",stats={str=2},wt="Mace",hand=1,speed=2.4,low=13,high=26,faction=2,leveling=true}w[3570]={p[1995]}
+i[4122]={name="Bookmaker's Scepter",kind=13,ilvl=37,q=2,phase=1,icon="inv_mace_01",stats={int=6,heal=30,sp=30},wt="Mace",hand=1,speed=2.3,low=21,high=39,faction=1,leveling=true}w[4122]={p[2018]}
+i[4303]={name="Cranial Thumper",kind=13,ilvl=14,q=2,phase=1,icon="inv_hammer_17",stats={str=1},wt="Mace",hand=1,speed=2.8,low=14,high=27,leveling=true}l[4303]=9 w[4303]={p[2026]}
+i[4439]={name="Bruiser Club",kind=13,ilvl=24,q=2,phase=1,icon="inv_mace_10",stats={str=2,sta=2},wt="Mace",hand=1,speed=2.2,low=19,high=35,leveling=true}l[4439]=19 w[4439]={p[2029]}
 i[4563]={name="Billy Club",kind=13,ilvl=9,q=1,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=2.2,low=6,high=11,leveling=true}l[4563]=4
 i[4569]={name="Staunch Hammer",kind=13,ilvl=14,q=2,phase=1,icon="inv_hammer_08",stats={},wt="Mace",hand=1,speed=2.2,low=11,high=21,reduced={weaponDamageMin=7,weaponDamageMax=14,unroundedDps=4.934372},leveling=true,suffix=s[6],points=1}l[4569]=9
-i[4924]={name="Primitive Club",kind=13,ilvl=5,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=1,speed=2.1,low=3,high=6,faction=2,leveling=true}w[4924]={p[2101]}
-i[4948]={name="Stinging Mace",kind=13,ilvl=11,q=2,phase=1,icon="inv_mace_01",stats={str=1},wt="Mace",hand=1,speed=2.3,low=9,high=18,faction=2,leveling=true}w[4948]={p[2107]}
-i[4971]={name="Skorn's Hammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_09",stats={str=1},wt="Mace",hand=1,speed=2.7,low=12,high=23,faction=2,leveling=true}w[4971]={p[1900]}
-i[4978]={name="Ryedol's Hammer",kind=13,ilvl=36,q=2,phase=1,icon="inv_hammer_04",stats={str=6},wt="Mace",hand=1,speed=2.5,low=33,high=62,faction=1,leveling=true}w[4978]={p[2120]}
-i[5256]={name="Kovork's Rattle",kind=13,ilvl=38,q=2,phase=1,icon="inv_mace_16",stats={str=2,agi=5},wt="Mace",hand=2,speed=3,low=43,high=80,leveling=true}l[5256]=33 w[5256]={p[2137]}
-i[5324]={name="Engineer's Hammer",kind=13,ilvl=16,q=2,phase=1,icon="inv_hammer_20",stats={sta=2},wt="Mace",hand=1,speed=2.4,low=13,high=26,leveling=true}w[5324]={p[2152]}
+i[4924]={name="Primitive Club",kind=13,ilvl=5,q=1,phase=1,icon="inv_mace_10",stats={},wt="Mace",hand=1,speed=2.1,low=3,high=6,faction=2,leveling=true}w[4924]={p[2102]}
+i[4948]={name="Stinging Mace",kind=13,ilvl=11,q=2,phase=1,icon="inv_mace_01",stats={str=1},wt="Mace",hand=1,speed=2.3,low=9,high=18,faction=2,leveling=true}w[4948]={p[2108]}
+i[4971]={name="Skorn's Hammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_09",stats={str=1},wt="Mace",hand=1,speed=2.7,low=12,high=23,faction=2,leveling=true}w[4971]={p[1901]}
+i[4978]={name="Ryedol's Hammer",kind=13,ilvl=36,q=2,phase=1,icon="inv_hammer_04",stats={str=6},wt="Mace",hand=1,speed=2.5,low=33,high=62,faction=1,leveling=true}w[4978]={p[2121]}
+i[5256]={name="Kovork's Rattle",kind=13,ilvl=38,q=2,phase=1,icon="inv_mace_16",stats={str=2,agi=5},wt="Mace",hand=2,speed=3,low=43,high=80,leveling=true}l[5256]=33 w[5256]={p[2138]}
+i[5324]={name="Engineer's Hammer",kind=13,ilvl=16,q=2,phase=1,icon="inv_hammer_20",stats={sta=2},wt="Mace",hand=1,speed=2.4,low=13,high=26,leveling=true}w[5324]={p[2153]}
 i[5541]={name="Iridescent Hammer",kind=13,ilvl=28,q=2,phase=1,icon="inv_hammer_05",stats={str=3,sta=3},wt="Mace",hand=2,speed=2.4,low=24,high=46,leveling=true}l[5541]=23 w[5541]={p[68]}
-i[5580]={name="Militia Hammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=1,speed=2.3,low=3,high=6,faction=1,leveling=true}w[5580]={p[1592]}
-i[5587]={name="Thornroot Club",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_15",stats={sta=1,heal=6,sp=6},wt="Mace",hand=1,speed=2.1,low=6,high=13,faction=1,leveling=true}w[5587]={p[2167]}
-i[5757]={name="Hardwood Cudgel",kind=13,ilvl=20,q=2,phase=1,icon="inv_mace_11",stats={str=2,sta=2},wt="Mace",hand=1,speed=2.6,low=18,high=34,faction=1,leveling=true}w[5757]={p[2181]}
+i[5580]={name="Militia Hammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=1,speed=2.3,low=3,high=6,faction=1,leveling=true}w[5580]={p[1593]}
+i[5587]={name="Thornroot Club",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_15",stats={sta=1,heal=6,sp=6},wt="Mace",hand=1,speed=2.1,low=6,high=13,faction=1,leveling=true}w[5587]={p[2168]}
+i[5757]={name="Hardwood Cudgel",kind=13,ilvl=20,q=2,phase=1,icon="inv_mace_11",stats={str=2,sta=2},wt="Mace",hand=1,speed=2.6,low=18,high=34,faction=1,leveling=true}w[5757]={p[2182]}
 i[6360]={name="Steelscale Crushfish",kind=13,ilvl=25,q=2,phase=1,icon="inv_misc_fish_04",stats={str=4},wt="Mace",hand=2,speed=2.5,low=22,high=42,leveling=true}l[6360]=20
 i[6651]={name="Broken Wine Bottle",kind=13,ilvl=12,q=1,phase=1,icon="inv_drink_10",stats={},wt="Mace",hand=2,speed=1.7,low=6,high=12,leveling=true}l[6651]=7
-i[6804]={name="Windstorm Hammer",kind=13,ilvl=38,q=2,phase=1,icon="inv_hammer_05",stats={str=3,sta=4},wt="Mace",hand=1,speed=2.1,low=30,high=56,faction=2,leveling=true}w[6804]={p[2254]}
-i[10544]={name="Thistlewood Maul",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=5,faction=1,leveling=true}w[10544]={p[2161]}
+i[6804]={name="Windstorm Hammer",kind=13,ilvl=38,q=2,phase=1,icon="inv_hammer_05",stats={str=3,sta=4},wt="Mace",hand=1,speed=2.1,low=30,high=56,faction=2,leveling=true}w[6804]={p[2255]}
+i[10544]={name="Thistlewood Maul",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=1,speed=1.9,low=2,high=5,faction=1,leveling=true}w[10544]={p[2162]}
 i[15222]={name="Barbed Club",kind=13,ilvl=19,q=2,phase=1,icon="inv_hammer_08",stats={},wt="Mace",hand=1,speed=2.3,low=15,high=29,reduced={weaponDamageMin=10,weaponDamageMax=19,unroundedDps=6.426027},leveling=true,suffix=s[6],points=2}l[15222]=14
 i[15223]={name="Jagged Star",kind=13,ilvl=24,q=2,phase=1,icon="inv_hammer_08",stats={},wt="Mace",hand=1,speed=2.8,low=24,high=45,reduced={weaponDamageMin=16,weaponDamageMax=30,unroundedDps=8.226796},leveling=true,suffix=s[6],points=3}l[15223]=19
 i[15224]={name="Battlesmasher",kind=13,ilvl=25,q=2,phase=1,icon="inv_hammer_08",stats={},wt="Mace",hand=2,speed=2.7,low=24,high=45,reduced={weaponDamageMin=16,weaponDamageMax=30,unroundedDps=8.62516},leveling=true,suffix=s[6],points=4}l[15224]=20
 i[15225]={name="Sequoia Hammer",kind=13,ilvl=33,q=2,phase=1,icon="inv_hammer_08",stats={},wt="Mace",hand=1,speed=2.7,low=32,high=60,reduced={weaponDamageMin=21,weaponDamageMax=40,unroundedDps=11.479289},leveling=true,suffix=s[3],points=5}l[15225]=28
 i[15226]={name="Giant Club",kind=13,ilvl=37,q=2,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=1,speed=1.9,low=26,high=49,reduced={weaponDamageMin=17,weaponDamageMax=33,unroundedDps=13.180417},leveling=true,suffix=s[3],points=6}l[15226]=32
-i[17039]={name="Skullbreaker",kind=13,ilvl=38,q=2,phase=1,icon="inv_misc_bone_dwarfskull_01",stats={sta=3,int=5,heal=30,sp=30},wt="Mace",hand=1,speed=2.4,low=23,high=43,faction=2,leveling=true}w[17039]={p[2423]}
-i[19292]={name="Last Month's Mutton",kind=13,ilvl=34,q=1,phase=1,icon="inv_misc_food_18",stats={},wt="Mace",hand=2,speed=2.5,low=29,high=54,leveling=true}l[19292]=29 w[19292]={p[2430]}
-i[19293]={name="Last Year's Mutton",kind=13,ilvl=55,q=1,phase=1,icon="inv_misc_food_18",stats={},wt="Mace",hand=2,speed=2,low=44,high=82,leveling=true}l[19293]=50 w[19293]={p[2431]}
+i[17039]={name="Skullbreaker",kind=13,ilvl=38,q=2,phase=1,icon="inv_misc_bone_dwarfskull_01",stats={sta=3,int=5,heal=30,sp=30},wt="Mace",hand=1,speed=2.4,low=23,high=43,faction=2,leveling=true}w[17039]={p[2424]}
+i[19292]={name="Last Month's Mutton",kind=13,ilvl=34,q=1,phase=1,icon="inv_misc_food_18",stats={},wt="Mace",hand=2,speed=2.5,low=29,high=54,leveling=true}l[19292]=29 w[19292]={p[2431]}
+i[19293]={name="Last Year's Mutton",kind=13,ilvl=55,q=1,phase=1,icon="inv_misc_food_18",stats={},wt="Mace",hand=2,speed=2,low=44,high=82,leveling=true}l[19293]=50 w[19293]={p[2432]}
 i[215376]={name="Crusader's Mace",kind=13,ilvl=31,q=1,phase=1,icon="inv_mace_03",stats={},wt="Mace",hand=1,speed=2.9,low=30,high=57,leveling=true}l[215376]=26
 i[250606]={name="Iron Morningstar",kind=13,ilvl=38,q=2,phase=1,stats={str=4,heal=5,sp=5},wt="Mace",hand=1,speed=2.5,low=36,high=67,leveling=true}l[250606]=33 w[250606]={p[68]}
-i[257276]={name="Peacekeeper's Pickhammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=1,speed=2.3,low=3,high=6,leveling=true}w[257276]={p[2454]}
+i[257276]={name="Peacekeeper's Pickhammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=1,speed=2.3,low=3,high=6,leveling=true}w[257276]={p[2455]}
 i[257337]={name="Solid Copper Club",kind=13,ilvl=10,q=1,phase=1,icon="inv_mace_08",stats={},wt="Mace",hand=1,speed=2.7,low=8,high=16,leveling=true}
-i[263313]={name="Trusty Wrench",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_wrench_01",stats={agi=1},wt="Mace",hand=2,speed=1.8,low=6,high=13,leveling=true}w[263313]={p[2464]}
-i[263314]={name="Roofing Hammer",kind=13,ilvl=10,q=2,phase=1,icon="inv_hammer_20",stats={spi=1},wt="Mace",hand=2,speed=2.4,low=9,high=17,leveling=true}w[263314]={p[2464]}
-i[263329]={name="Flutterfly Swatter",kind=13,ilvl=9,q=2,phase=1,stats={},wt="Mace",hand=2,speed=2,low=6,high=13,leveling=true}w[263329]={p[2465]}
-i[270005]={name="Monastic Hammer",kind=13,ilvl=19,q=2,phase=1,icon="inv_hammer_11",stats={int=2,heal=12,sp=12},wt="Mace",hand=1,speed=2.1,low=9,high=18,faction=1,leveling=true}w[270005]={p[1729]}
-i[270048]={name="Uthil's Cudgel",kind=13,ilvl=32,q=2,phase=1,icon="inv_mace_03",stats={sta=3,spi=3},wt="Mace",hand=2,speed=2.9,low=33,high=63,faction=1,leveling=true}w[270048]={p[2191]}
-i[277107]={name="Zephrali Bludgeon",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Mace",hand=2,speed=2.6,low=11,high=22,leveling=true}l[277107]=9 w[277107]={p[2516]}
-i[277247]={name="Mug of Muddled Memories",kind=13,ilvl=12,q=2,phase=1,stats={int=1,heal=4,sp=4,spi=1},wt="Mace",hand=1,speed=2.8,low=8,high=16,faction=2,leveling=true}w[277247]={p[2520]}
+i[263313]={name="Trusty Wrench",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_wrench_01",stats={agi=1},wt="Mace",hand=2,speed=1.8,low=6,high=13,leveling=true}w[263313]={p[2465]}
+i[263314]={name="Roofing Hammer",kind=13,ilvl=10,q=2,phase=1,icon="inv_hammer_20",stats={spi=1},wt="Mace",hand=2,speed=2.4,low=9,high=17,leveling=true}w[263314]={p[2465]}
+i[263329]={name="Flutterfly Swatter",kind=13,ilvl=9,q=2,phase=1,stats={},wt="Mace",hand=2,speed=2,low=6,high=13,leveling=true}w[263329]={p[2466]}
+i[270005]={name="Monastic Hammer",kind=13,ilvl=19,q=2,phase=1,icon="inv_hammer_11",stats={int=2,heal=12,sp=12},wt="Mace",hand=1,speed=2.1,low=9,high=18,faction=1,leveling=true}w[270005]={p[1730]}
+i[270048]={name="Uthil's Cudgel",kind=13,ilvl=32,q=2,phase=1,icon="inv_mace_03",stats={sta=3,spi=3},wt="Mace",hand=2,speed=2.9,low=33,high=63,faction=1,leveling=true}w[270048]={p[2192]}
+i[277107]={name="Zephrali Bludgeon",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Mace",hand=2,speed=2.6,low=11,high=22,leveling=true}l[277107]=9 w[277107]={p[2517]}
+i[277247]={name="Mug of Muddled Memories",kind=13,ilvl=12,q=2,phase=1,stats={int=1,heal=4,sp=4,spi=1},wt="Mace",hand=1,speed=2.8,low=8,high=16,faction=2,leveling=true}w[277247]={p[2521]}
 i[277518]={name="Last Week's Ration",kind=13,ilvl=1,q=1,phase=1,icon="inv_misc_food_11",stats={},wt="Mace",hand=2,speed=2,low=1,high=2,leveling=true}l[277518]=1
-i[279874]={name="The Stitcher",kind=13,ilvl=24,q=2,phase=1,stats={sta=3,heal=30,sp=10},wt="Mace",hand=1,speed=2.4,low=13,high=26,faction=2,leveling=true}l[279874]=1 w[279874]={p[2538]}
+i[279874]={name="The Stitcher",kind=13,ilvl=24,q=2,phase=1,stats={sta=3,heal=30,sp=10},wt="Mace",hand=1,speed=2.4,low=13,high=26,faction=2,leveling=true}l[279874]=1 w[279874]={p[2539]}
 i[280400]={name="Worn Bludgeon",kind=13,ilvl=2,q=1,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=1.9,low=1,high=3,leveling=true}l[280400]=1
-i[281254]={name="Invader's Mace",kind=13,ilvl=17,q=2,phase=1,stats={str=2,spi=1},wt="Mace",hand=2,speed=2.4,low=14,high=27,faction=1,leveling=true}w[281254]={p[2550]}
+i[281254]={name="Invader's Mace",kind=13,ilvl=17,q=2,phase=1,stats={str=2,spi=1},wt="Mace",hand=2,speed=2.4,low=14,high=27,faction=1,leveling=true}w[281254]={p[2551]}
 i[281723]={name="Restored Basher",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Mace",hand=2,speed=2.2,low=1,high=4,leveling=true}l[281723]=1
 i[284177]={name="Sinslayer's Smasher",kind=13,ilvl=18,q=2,phase=1,icon="inv_mace_11",stats={str=2},wt="Mace",hand=2,speed=2.6,low=16,high=31,leveling=true}l[284177]=13 w[284177]={p[471]}
-i[285212]={name="Foulmountain Family Hammer",kind=13,ilvl=29,q=2,phase=1,icon="inv_hammer_12",stats={sta=2,heal=4,sp=4},wt="Mace",hand=2,speed=2.2,low=23,high=44,leveling=true}l[285212]=24 w[285212]={p[2631]}
-i[286537]={name="Thunderstomp's Horn",kind=13,ilvl=26,q=2,phase=1,icon="inv_hammer_12",stats={},wt="Mace",hand=2,speed=2.1,low=19,high=37,leveling=true}l[286537]=21 w[286537]={p[2644]}
-i[286728]={name="Kolkar Hammer",kind=13,ilvl=8,q=1,phase=1,stats={},wt="Mace",hand=2,speed=2.4,low=5,high=11,faction=2,leveling=true}w[286728]={p[2646]}
-i[286733]={name="Fightin' Fish",kind=13,ilvl=7,q=1,phase=1,stats={},wt="Mace",hand=2,speed=2.4,low=4,high=9,faction=1,leveling=true}w[286733]={p[2648]}
+i[285212]={name="Foulmountain Family Hammer",kind=13,ilvl=29,q=2,phase=1,icon="inv_hammer_12",stats={sta=2,heal=4,sp=4},wt="Mace",hand=2,speed=2.2,low=23,high=44,leveling=true}l[285212]=24 w[285212]={p[2632]}
+i[286537]={name="Thunderstomp's Horn",kind=13,ilvl=26,q=2,phase=1,icon="inv_hammer_12",stats={},wt="Mace",hand=2,speed=2.1,low=19,high=37,leveling=true}l[286537]=21 w[286537]={p[2645]}
+i[286728]={name="Kolkar Hammer",kind=13,ilvl=8,q=1,phase=1,stats={},wt="Mace",hand=2,speed=2.4,low=5,high=11,faction=2,leveling=true}w[286728]={p[2647]}
+i[286733]={name="Fightin' Fish",kind=13,ilvl=7,q=1,phase=1,stats={},wt="Mace",hand=2,speed=2.4,low=4,high=9,faction=1,leveling=true}w[286733]={p[2649]}
 ]==]},
 {"WARRIOR HUNTER ROGUE",early=true,[==[
 i[2504]={name="Worn Shortbow",kind=14,ilvl=2,q=1,phase=1,icon="inv_weapon_bow_05",stats={},ranged=1,speed=2.3,low=2,high=5,leveling=true}l[2504]=1 w[2504]={p[56],p[57],p[58],p[59]}
-i[2506]={name="Hornwood Recurve Bow",kind=14,ilvl=8,q=1,phase=1,icon="inv_weapon_bow_11",stats={},ranged=1,speed=2.1,low=3,high=7,leveling=true}l[2506]=3 w[2506]={p[1812],p[56],p[57],p[1813]}
-i[2507]={name="Laminated Recurve Bow",kind=14,ilvl=16,q=1,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.6,low=10,high=20,leveling=true}l[2507]=11 w[2507]={p[1812],p[56],p[57],p[1814]}
-i[2508]={name="Old Blunderbuss",kind=14,ilvl=2,q=1,phase=1,icon="inv_weapon_rifle_01",stats={},ranged=3,speed=2.3,low=2,high=5,leveling=true}l[2508]=1 w[2508]={p[1815],p[1816]}
-i[2509]={name="Ornate Blunderbuss",kind=14,ilvl=9,q=1,phase=1,icon="inv_weapon_rifle_02",stats={},ranged=3,speed=2.2,low=4,high=9,leveling=true}l[2509]=4 w[2509]={p[1817],p[56],p[1818],p[1568]}
-i[2510]={name="Solid Blunderbuss",kind=14,ilvl=3,q=1,phase=1,icon="inv_weapon_rifle_07",stats={},ranged=3,speed=2.2,low=3,high=6,leveling=true}l[2510]=1 w[2510]={p[1817],p[1819],p[1820],p[1821]}
-i[2511]={name="Hunter's Boomstick",kind=14,ilvl=14,q=1,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.1,low=7,high=14,leveling=true}l[2511]=9 w[2511]={p[56],p[1818],p[1822],p[1568]}
-i[2903]={name="Daryl's Hunting Bow",kind=14,ilvl=15,q=2,phase=1,icon="inv_weapon_bow_02",stats={agi=1},ranged=1,speed=2.3,low=9,high=18,faction=1,leveling=true}w[2903]={p[1855]}
-i[2904]={name="Daryl's Hunting Rifle",kind=14,ilvl=16,q=2,phase=1,icon="inv_weapon_rifle_03",stats={str=1},ranged=3,speed=2.5,low=11,high=21,faction=1,leveling=true}w[2904]={p[1855]}
-i[3023]={name="Large Bore Blunderbuss",kind=14,ilvl=21,q=1,phase=1,icon="inv_weapon_rifle_03",stats={},ranged=3,speed=2.5,low=13,high=24,leveling=true}l[3023]=16 w[3023]={p[56],p[1887],p[1822],p[1819]}
-i[3024]={name="BKP 2700 \"Enforcer\"",kind=14,ilvl=26,q=1,phase=1,icon="inv_weapon_rifle_03",stats={},ranged=3,speed=2.7,low=18,high=34,leveling=true}l[3024]=21 w[3024]={p[56],p[1887],p[1819],p[1888]}
-i[3025]={name="BKP 42 \"Ultra\"",kind=14,ilvl=36,q=1,phase=1,icon="inv_weapon_rifle_03",stats={},ranged=3,speed=2.1,low=20,high=38,leveling=true}l[3025]=31 w[3025]={p[1889],p[1890],p[320],p[1891]}
-i[3026]={name="Reinforced Bow",kind=14,ilvl=21,q=1,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=2.2,low=11,high=22,leveling=true}l[3026]=16 w[3026]={p[1892],p[56],p[1893],p[57]}
-i[3027]={name="Heavy Recurve Bow",kind=14,ilvl=25,q=1,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.4,low=15,high=29,leveling=true}l[3027]=20 w[3027]={p[1892],p[56],p[1893],p[57]}
+i[2506]={name="Hornwood Recurve Bow",kind=14,ilvl=8,q=1,phase=1,icon="inv_weapon_bow_11",stats={},ranged=1,speed=2.1,low=3,high=7,leveling=true}l[2506]=3 w[2506]={p[1813],p[56],p[57],p[1814]}
+i[2507]={name="Laminated Recurve Bow",kind=14,ilvl=16,q=1,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.6,low=10,high=20,leveling=true}l[2507]=11 w[2507]={p[1813],p[56],p[57],p[1815]}
+i[2508]={name="Old Blunderbuss",kind=14,ilvl=2,q=1,phase=1,icon="inv_weapon_rifle_01",stats={},ranged=3,speed=2.3,low=2,high=5,leveling=true}l[2508]=1 w[2508]={p[1816],p[1817]}
+i[2509]={name="Ornate Blunderbuss",kind=14,ilvl=9,q=1,phase=1,icon="inv_weapon_rifle_02",stats={},ranged=3,speed=2.2,low=4,high=9,leveling=true}l[2509]=4 w[2509]={p[1818],p[56],p[1819],p[1569]}
+i[2510]={name="Solid Blunderbuss",kind=14,ilvl=3,q=1,phase=1,icon="inv_weapon_rifle_07",stats={},ranged=3,speed=2.2,low=3,high=6,leveling=true}l[2510]=1 w[2510]={p[1818],p[1820],p[1821],p[1822]}
+i[2511]={name="Hunter's Boomstick",kind=14,ilvl=14,q=1,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.1,low=7,high=14,leveling=true}l[2511]=9 w[2511]={p[56],p[1819],p[1823],p[1569]}
+i[2903]={name="Daryl's Hunting Bow",kind=14,ilvl=15,q=2,phase=1,icon="inv_weapon_bow_02",stats={agi=1},ranged=1,speed=2.3,low=9,high=18,faction=1,leveling=true}w[2903]={p[1856]}
+i[2904]={name="Daryl's Hunting Rifle",kind=14,ilvl=16,q=2,phase=1,icon="inv_weapon_rifle_03",stats={str=1},ranged=3,speed=2.5,low=11,high=21,faction=1,leveling=true}w[2904]={p[1856]}
+i[3023]={name="Large Bore Blunderbuss",kind=14,ilvl=21,q=1,phase=1,icon="inv_weapon_rifle_03",stats={},ranged=3,speed=2.5,low=13,high=24,leveling=true}l[3023]=16 w[3023]={p[56],p[1888],p[1823],p[1820]}
+i[3024]={name="BKP 2700 \"Enforcer\"",kind=14,ilvl=26,q=1,phase=1,icon="inv_weapon_rifle_03",stats={},ranged=3,speed=2.7,low=18,high=34,leveling=true}l[3024]=21 w[3024]={p[56],p[1888],p[1820],p[1889]}
+i[3025]={name="BKP 42 \"Ultra\"",kind=14,ilvl=36,q=1,phase=1,icon="inv_weapon_rifle_03",stats={},ranged=3,speed=2.1,low=20,high=38,leveling=true}l[3025]=31 w[3025]={p[1890],p[1891],p[320],p[1892]}
+i[3026]={name="Reinforced Bow",kind=14,ilvl=21,q=1,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=2.2,low=11,high=22,leveling=true}l[3026]=16 w[3026]={p[1893],p[56],p[1894],p[57]}
+i[3027]={name="Heavy Recurve Bow",kind=14,ilvl=25,q=1,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.4,low=15,high=29,leveling=true}l[3027]=20 w[3027]={p[1893],p[56],p[1894],p[57]}
 i[3028]={name="Longbow",kind=14,ilvl=34,q=1,phase=1,icon="inv_weapon_bow_07",stats={},ranged=1,speed=2.3,low=21,high=39,leveling=true}l[3028]=29
 i[3036]={name="Heavy Shortbow",kind=14,ilvl=15,q=2,phase=1,icon="inv_weapon_bow_12",stats={str=1},ranged=1,speed=2.5,low=10,high=20,leveling=true}l[3036]=10
 i[3037]={name="Whipwood Recurve Bow",kind=14,ilvl=34,q=2,phase=1,icon="inv_weapon_bow_12",stats={sta=4},ranged=1,speed=1.8,low=17,high=32,leveling=true}l[3037]=29
@@ -13531,377 +13533,377 @@ i[3039]={name="Short Ash Bow",kind=14,ilvl=23,q=2,phase=1,icon="inv_weapon_bow_0
 i[3040]={name="Hunter's Muzzle Loader",kind=14,ilvl=19,q=2,phase=1,icon="inv_weapon_rifle_01",stats={rap=5},ranged=3,speed=1.8,low=9,high=18,leveling=true}l[3040]=14
 i[3041]={name="\"Mage-Eye\" Blunderbuss",kind=14,ilvl=31,q=2,phase=1,icon="inv_weapon_rifle_05",stats={agi=4},ranged=3,speed=2.8,low=24,high=46,leveling=true}l[3041]=26 w[3041]={p[104]}
 i[3042]={name="BKP \"Sparrow\" Smallbore",kind=14,ilvl=33,q=2,phase=1,icon="inv_weapon_rifle_01",stats={agi=4},ranged=3,speed=1.7,low=15,high=30,leveling=true}l[3042]=28
-i[3079]={name="Skorn's Rifle",kind=14,ilvl=12,q=2,phase=1,icon="inv_weapon_rifle_01",stats={agi=1},ranged=3,speed=1.9,low=6,high=13,faction=2,leveling=true}w[3079]={p[1900]}
-i[3493]={name="Raptor's End",kind=14,ilvl=30,q=2,phase=1,icon="inv_weapon_bow_03",stats={agi=2,sta=2},ranged=1,speed=2.9,low=24,high=46,faction=1,leveling=true}w[3493]={p[1985]}
-i[3567]={name="Dwarven Fishing Pole",kind=14,ilvl=19,q=2,phase=1,icon="inv_weapon_rifle_01",stats={str=2},ranged=3,speed=1.9,low=9,high=19,faction=1,leveling=true}w[3567]={p[1992]}
-i[3742]={name="Bow of Plunder",kind=14,ilvl=28,q=2,phase=1,icon="inv_weapon_bow_02",stats={agi=2,sta=2},ranged=1,speed=2.6,low=20,high=39,faction=2,leveling=true}w[3742]={p[2000]}
-i[4086]={name="Flash Rifle",kind=14,ilvl=37,q=2,phase=1,icon="inv_weapon_rifle_07",stats={str=4,sta=3},ranged=3,speed=1.8,low=19,high=36,leveling=true}w[4086]={p[2013]}
+i[3079]={name="Skorn's Rifle",kind=14,ilvl=12,q=2,phase=1,icon="inv_weapon_rifle_01",stats={agi=1},ranged=3,speed=1.9,low=6,high=13,faction=2,leveling=true}w[3079]={p[1901]}
+i[3493]={name="Raptor's End",kind=14,ilvl=30,q=2,phase=1,icon="inv_weapon_bow_03",stats={agi=2,sta=2},ranged=1,speed=2.9,low=24,high=46,faction=1,leveling=true}w[3493]={p[1986]}
+i[3567]={name="Dwarven Fishing Pole",kind=14,ilvl=19,q=2,phase=1,icon="inv_weapon_rifle_01",stats={str=2},ranged=3,speed=1.9,low=9,high=19,faction=1,leveling=true}w[3567]={p[1993]}
+i[3742]={name="Bow of Plunder",kind=14,ilvl=28,q=2,phase=1,icon="inv_weapon_bow_02",stats={agi=2,sta=2},ranged=1,speed=2.6,low=20,high=39,faction=2,leveling=true}w[3742]={p[2001]}
+i[4086]={name="Flash Rifle",kind=14,ilvl=37,q=2,phase=1,icon="inv_weapon_rifle_07",stats={str=4,sta=3},ranged=3,speed=1.8,low=19,high=36,leveling=true}w[4086]={p[2014]}
 i[4362]={name="Rough Boomstick",kind=14,ilvl=10,q=2,phase=1,icon="inv_weapon_rifle_03",stats={sta=1},ranged=3,speed=2.3,low=6,high=13,leveling=true}l[4362]=5 w[4362]={p[194]}
 i[4369]={name="Deadly Blunderbuss",kind=14,ilvl=21,q=2,phase=1,icon="inv_weapon_rifle_07",stats={agi=2},ranged=3,speed=2.6,low=15,high=28,leveling=true}l[4369]=16 w[4369]={p[194]}
 i[4372]={name="Lovingly Crafted Boomstick",kind=14,ilvl=24,q=2,phase=1,icon="inv_weapon_rifle_07",stats={spi=3},ranged=3,speed=1.8,low=12,high=23,leveling=true}l[4372]=19 w[4372]={p[194]}
 i[4379]={name="Silver-plated Shotgun",kind=14,ilvl=26,q=2,phase=1,icon="inv_weapon_rifle_07",stats={sta=3},ranged=3,speed=2.7,low=19,high=37,leveling=true}l[4379]=21 w[4379]={p[194]}
 i[4383]={name="Moonsight Rifle",kind=14,ilvl=29,q=2,phase=1,icon="inv_weapon_rifle_06",stats={hr=3},ranged=3,speed=1.7,low=14,high=26,leveling=true}l[4383]=24 w[4383]={p[194]}
-i[4474]={name="Ravenwood Bow",kind=14,ilvl=34,q=2,phase=1,icon="inv_weapon_bow_10",stats={agi=3,int=3},ranged=1,speed=2.2,low=21,high=40,leveling=true}l[4474]=29 w[4474]={p[2034]}
+i[4474]={name="Ravenwood Bow",kind=14,ilvl=34,q=2,phase=1,icon="inv_weapon_bow_10",stats={agi=3,int=3},ranged=1,speed=2.2,low=21,high=40,leveling=true}l[4474]=29 w[4474]={p[2035]}
 i[4576]={name="Light Bow",kind=14,ilvl=21,q=2,phase=1,icon="inv_weapon_bow_07",stats={agi=2},ranged=1,speed=1.7,low=9,high=18,leveling=true}l[4576]=16
 i[4577]={name="Compact Shotgun",kind=14,ilvl=13,q=2,phase=1,icon="inv_weapon_rifle_03",stats={sta=1},ranged=3,speed=2,low=7,high=14,leveling=true}l[4577]=8
-i[4931]={name="Hickory Shortbow",kind=14,ilvl=11,q=1,phase=1,icon="inv_weapon_bow_05",stats={},ranged=1,speed=2,low=5,high=10,leveling=true}w[4931]={p[2105]}
-i[5309]={name="Privateer Musket",kind=14,ilvl=20,q=2,phase=1,icon="inv_weapon_rifle_04",stats={agi=2},ranged=3,speed=2.3,low=12,high=24,faction=2,leveling=true}w[5309]={p[2142]}
-i[5346]={name="Orcish Battle Bow",kind=14,ilvl=14,q=2,phase=1,icon="inv_weapon_bow_08",stats={str=1},ranged=1,speed=1.9,low=7,high=14,faction=2,leveling=true}w[5346]={p[2157]}
-i[5596]={name="Ashwood Bow",kind=14,ilvl=11,q=1,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.1,low=5,high=11,faction=1,leveling=true}w[5596]={p[2171]}
-i[5817]={name="Lunaris Bow",kind=14,ilvl=30,q=2,phase=1,icon="inv_weapon_bow_01",stats={agi=2,sta=2},ranged=1,speed=2.7,low=23,high=43,faction=1,leveling=true}w[5817]={p[2193]}
-i[6315]={name="Steelarrow Crossbow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_crossbow_01",stats={agi=3},ranged=2,speed=3.4,low=29,high=45,leveling=true}l[6315]=22 w[6315]={p[2208]}
-i[6739]={name="Cliffrunner's Aim",kind=14,ilvl=29,q=2,phase=1,icon="inv_weapon_bow_08",stats={agi=2,int=2},ranged=1,speed=2.3,low=19,high=36,faction=2,leveling=true}w[6739]={p[2244]}
-i[6798]={name="Blasting Hackbut",kind=14,ilvl=37,q=2,phase=1,icon="inv_weapon_rifle_04",stats={agi=3,sta=4},ranged=3,speed=2.8,low=30,high=56,faction=2,leveling=true}w[6798]={p[2253]}
+i[4931]={name="Hickory Shortbow",kind=14,ilvl=11,q=1,phase=1,icon="inv_weapon_bow_05",stats={},ranged=1,speed=2,low=5,high=10,leveling=true}w[4931]={p[2106]}
+i[5309]={name="Privateer Musket",kind=14,ilvl=20,q=2,phase=1,icon="inv_weapon_rifle_04",stats={agi=2},ranged=3,speed=2.3,low=12,high=24,faction=2,leveling=true}w[5309]={p[2143]}
+i[5346]={name="Orcish Battle Bow",kind=14,ilvl=14,q=2,phase=1,icon="inv_weapon_bow_08",stats={str=1},ranged=1,speed=1.9,low=7,high=14,faction=2,leveling=true}w[5346]={p[2158]}
+i[5596]={name="Ashwood Bow",kind=14,ilvl=11,q=1,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.1,low=5,high=11,faction=1,leveling=true}w[5596]={p[2172]}
+i[5817]={name="Lunaris Bow",kind=14,ilvl=30,q=2,phase=1,icon="inv_weapon_bow_01",stats={agi=2,sta=2},ranged=1,speed=2.7,low=23,high=43,faction=1,leveling=true}w[5817]={p[2194]}
+i[6315]={name="Steelarrow Crossbow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_crossbow_01",stats={agi=3},ranged=2,speed=3.4,low=29,high=45,leveling=true}l[6315]=22 w[6315]={p[2209]}
+i[6739]={name="Cliffrunner's Aim",kind=14,ilvl=29,q=2,phase=1,icon="inv_weapon_bow_08",stats={agi=2,int=2},ranged=1,speed=2.3,low=19,high=36,faction=2,leveling=true}w[6739]={p[2245]}
+i[6798]={name="Blasting Hackbut",kind=14,ilvl=37,q=2,phase=1,icon="inv_weapon_rifle_04",stats={agi=3,sta=4},ranged=3,speed=2.8,low=30,high=56,faction=2,leveling=true}w[6798]={p[2254]}
 i[8179]={name="Cadet's Bow",kind=14,ilvl=6,q=1,phase=1,icon="inv_weapon_bow_05",stats={},ranged=1,speed=2,low=3,high=6,leveling=true}l[8179]=1
 i[8180]={name="Hunting Bow",kind=14,ilvl=11,q=2,phase=1,icon="inv_weapon_bow_03",stats={},ranged=1,speed=2.6,low=8,high=16,leveling=true,effects=true}l[8180]=6
 i[8181]={name="Hunting Rifle",kind=14,ilvl=9,q=1,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.7,low=5,high=11,leveling=true}l[8181]=4
 i[8182]={name="Pellet Rifle",kind=14,ilvl=7,q=1,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.6,low=4,high=9,leveling=true}l[8182]=2
 i[8183]={name="Precision Bow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_bow_04",stats={hr=3},ranged=1,speed=2.6,low=20,high=37,leveling=true}l[8183]=22
 i[8188]={name="Explosive Shotgun",kind=14,ilvl=37,q=2,phase=1,icon="inv_weapon_rifle_08",stats={str=5},ranged=3,speed=2.1,low=22,high=42,leveling=true}l[8188]=32
-i[9608]={name="Shoni's Disarming Tool",kind=13,ilvl=32,q=2,phase=1,icon="inv_misc_wrench_01",stats={spi=4},wt="Axe",hand=3,speed=1.9,low=22,high=41,faction=1,leveling=true}w[9608]={p[2308]}
-i[11303]={name="Fine Shortbow",kind=14,ilvl=16,q=2,phase=1,icon="inv_weapon_bow_07",stats={agi=1},ranged=1,speed=1.7,low=7,high=14,leveling=true}l[11303]=11 w[11303]={p[1812],p[316],p[319],p[317]}
-i[11304]={name="Fine Longbow",kind=14,ilvl=19,q=2,phase=1,icon="inv_weapon_bow_02",stats={ap=4,rap=4},ranged=1,speed=2.7,low=14,high=26,leveling=true}l[11304]=14 w[11304]={p[1892],p[57],p[1814],p[2330]}
-i[11305]={name="Dense Shortbow",kind=14,ilvl=35,q=2,phase=1,icon="inv_weapon_bow_07",stats={def=3},ranged=1,speed=1.9,low=19,high=35,leveling=true}l[11305]=30 w[11305]={p[2331],p[2332],p[2333],p[59]}
+i[9608]={name="Shoni's Disarming Tool",kind=13,ilvl=32,q=2,phase=1,icon="inv_misc_wrench_01",stats={spi=4},wt="Axe",hand=3,speed=1.9,low=22,high=41,faction=1,leveling=true}w[9608]={p[2309]}
+i[11303]={name="Fine Shortbow",kind=14,ilvl=16,q=2,phase=1,icon="inv_weapon_bow_07",stats={agi=1},ranged=1,speed=1.7,low=7,high=14,leveling=true}l[11303]=11 w[11303]={p[1813],p[316],p[319],p[317]}
+i[11304]={name="Fine Longbow",kind=14,ilvl=19,q=2,phase=1,icon="inv_weapon_bow_02",stats={ap=4,rap=4},ranged=1,speed=2.7,low=14,high=26,leveling=true}l[11304]=14 w[11304]={p[1893],p[57],p[1815],p[2331]}
+i[11305]={name="Dense Shortbow",kind=14,ilvl=35,q=2,phase=1,icon="inv_weapon_bow_07",stats={def=3},ranged=1,speed=1.9,low=19,high=35,leveling=true}l[11305]=30 w[11305]={p[2332],p[2333],p[2334],p[59]}
 i[11306]={name="Sturdy Recurve",kind=14,ilvl=32,q=2,phase=1,icon="inv_weapon_bow_07",stats={sta=4},ranged=1,speed=2.2,low=20,high=37,leveling=true}l[11306]=27 w[11306]={p[316],p[319],p[317],p[318]}
 i[12446]={name="Anvilmar Musket",kind=14,ilvl=5,q=1,phase=1,icon="inv_weapon_rifle_07",stats={},ranged=3,speed=2.7,low=4,high=8,leveling=true}
 i[12447]={name="Thistlewood Bow",kind=14,ilvl=5,q=1,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=2.3,low=3,high=7,leveling=true}
 i[12448]={name="Light Hunting Rifle",kind=14,ilvl=5,q=1,phase=1,icon="inv_weapon_rifle_07",stats={},ranged=3,speed=1.9,low=2,high=6,leveling=true}
 i[12449]={name="Primitive Bow",kind=14,ilvl=5,q=1,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=2.7,low=4,high=8,leveling=true}
-i[15205]={name="Owlsight Rifle",kind=14,ilvl=20,q=2,phase=1,icon="inv_weapon_rifle_04",stats={agi=2},ranged=3,speed=2.6,low=14,high=27,faction=1,leveling=true}w[15205]={p[2365]}
+i[15205]={name="Owlsight Rifle",kind=14,ilvl=20,q=2,phase=1,icon="inv_weapon_rifle_04",stats={agi=2},ranged=3,speed=2.6,low=14,high=27,faction=1,leveling=true}w[15205]={p[2366]}
 i[15284]={name="Long Battle Bow",kind=14,ilvl=29,q=2,phase=1,icon="inv_weapon_bow_01",stats={str=3},ranged=1,speed=2.2,low=18,high=34,leveling=true}l[15284]=24
 i[15285]={name="Archer's Longbow",kind=14,ilvl=32,q=2,phase=1,icon="inv_weapon_bow_03",stats={rap=9},ranged=1,speed=2.6,low=23,high=44,leveling=true}l[15285]=27
 i[15286]={name="Long Redwood Bow",kind=14,ilvl=35,q=2,phase=1,icon="inv_weapon_bow_10",stats={sta=4},ranged=1,speed=2.8,low=28,high=52,leveling=true}l[15286]=30
 i[15322]={name="Smoothbore Gun",kind=14,ilvl=39,q=2,phase=1,icon="inv_weapon_rifle_01",stats={spi=5},ranged=3,speed=2.5,low=29,high=54,leveling=true}l[15322]=34
-i[15691]={name="Sidegunner Shottie",kind=14,ilvl=38,q=2,phase=1,icon="inv_weapon_rifle_04",stats={str=3,agi=3},ranged=3,speed=2.9,low=32,high=61,leveling=true}w[15691]={p[2392]}
-i[15807]={name="Light Crossbow",kind=14,ilvl=8,q=1,phase=1,icon="inv_weapon_crossbow_02",stats={},ranged=2,speed=2.5,low=5,high=8,leveling=true}l[15807]=3 w[15807]={p[1566],p[2394],p[2395]}
-i[15808]={name="Fine Light Crossbow",kind=14,ilvl=21,q=1,phase=1,icon="inv_weapon_crossbow_02",stats={},ranged=2,speed=2.7,low=16,high=24,leveling=true}l[15808]=16 w[15808]={p[1566],p[2394],p[2395]}
-i[15809]={name="Heavy Crossbow",kind=14,ilvl=34,q=1,phase=1,icon="inv_weapon_crossbow_03",stats={},ranged=2,speed=2.8,low=29,high=44,leveling=true}l[15809]=29 w[15809]={p[1566],p[2394],p[2395]}
-i[15906]={name="Left-Handed Brass Knuckles",kind=13,ilvl=15,q=1,phase=1,icon="inv_gauntlets_04",stats={},wt="Fist",hand=3,speed=1.4,low=6,high=13,leveling=true}l[15906]=10 w[15906]={p[2401],p[2402],p[2403],p[2395]}
-i[15907]={name="Left-Handed Claw",kind=13,ilvl=25,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=3,speed=1.5,low=12,high=23,leveling=true}l[15907]=20 w[15907]={p[2401],p[2402],p[2403],p[2395]}
-i[15909]={name="Left-Handed Blades",kind=13,ilvl=35,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=3,speed=1.5,low=18,high=34,leveling=true}l[15909]=30 w[15909]={p[2401],p[2402],p[2395]}
-i[17042]={name="Nail Spitter",kind=14,ilvl=38,q=2,phase=1,icon="inv_weapon_rifle_01",stats={str=3,sta=4},ranged=3,speed=1.9,low=21,high=40,faction=2,leveling=true}w[17042]={p[2423]}
-i[217314]={name="Moonsight Rifle",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_rifle_06",stats={},ranged=3,speed=1.7,low=13,high=24,leveling=true,effects=true}l[217314]=23 w[217314]={p[277],p[2443]}
-i[217315]={name="Precision Bow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_bow_04",stats={hr=3},ranged=1,speed=2.6,low=20,high=37,leveling=true}l[217315]=23 w[217315]={p[2443]}
-i[263404]={name="Bow of Hours",kind=14,ilvl=13,q=2,phase=1,icon="inv_bow_1h_skybornec60_b_01",stats={agi=1},ranged=1,speed=2.3,low=8,high=16,faction=1,leveling=true}w[263404]={p[2470]}
-i[269742]={name="Walton's Second-Favorite Gun",kind=14,ilvl=18,q=2,phase=1,icon="inv_weapon_rifle_05",stats={agi=2},ranged=3,speed=2.2,low=11,high=20,faction=2,leveling=true}w[269742]={p[2483]}
-i[273877]={name="Windswept Shortbow",kind=14,ilvl=10,q=1,phase=1,icon="inv_weapon_bow_05",stats={},ranged=1,speed=2.2,low=5,high=10,leveling=true}w[273877]={p[2457]}
-i[273879]={name="Refined Shortbow",kind=14,ilvl=5,q=1,phase=1,icon="inv_weapon_bow_15",stats={},ranged=1,speed=2.4,low=3,high=7,leveling=true}w[273879]={p[2454]}
-i[275052]={name="Orc Bone Bow",kind=14,ilvl=39,q=2,phase=1,icon="inv_misc_bone_10",stats={ap=10,rap=10},ranged=1,speed=2.8,low=32,high=61,faction=1,leveling=true}w[275052]={p[2500]}
-i[276685]={name="Militia Bow",kind=14,ilvl=14,q=2,phase=1,stats={agi=1},ranged=1,speed=2.1,low=8,high=16,faction=1,leveling=true}w[276685]={p[2446]}
-i[276686]={name="Junior's Hunting Bow",kind=14,ilvl=10,q=1,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=1.7,low=4,high=8,faction=1,leveling=true}w[276686]={p[1586]}
-i[276694]={name="Captain Sander's Lucky Shooter",kind=14,ilvl=15,q=2,phase=1,icon="inv_weapon_rifle_03",stats={str=1},ranged=3,speed=2.3,low=9,high=18,leveling=true}w[276694]={p[1959]}
-i[276695]={name="Harvester's Pestslayer",kind=14,ilvl=15,q=2,phase=1,icon="inv_weapon_bow_01",stats={agi=1,sta=1},ranged=1,speed=2.4,low=10,high=19,faction=1,leveling=true}w[276695]={p[1677]}
-i[277110]={name="Zephrali Bow",kind=14,ilvl=14,q=1,phase=1,stats={},ranged=1,speed=2.8,low=9,high=18,leveling=true}l[277110]=9 w[277110]={p[2516]}
-i[277111]={name="Zephrali Crossbow",kind=14,ilvl=14,q=1,phase=1,stats={},ranged=2,speed=2.8,low=11,high=17,leveling=true}l[277111]=9 w[277111]={p[2516]}
-i[277255]={name="Misplaced Shooter",kind=14,ilvl=12,q=2,phase=1,stats={str=1,sta=1},ranged=3,speed=2.8,low=9,high=18,faction=2,leveling=true}w[277255]={p[2520]}
-i[279507]={name="Curved Orcish Dagger",kind=13,ilvl=22,q=1,phase=1,icon="inv_weapon_shortblade_04",stats={},wt="Dagger",hand=3,speed=3.1,low=21,high=41,leveling=true}l[279507]=22 w[279507]={p[2529]}
+i[15691]={name="Sidegunner Shottie",kind=14,ilvl=38,q=2,phase=1,icon="inv_weapon_rifle_04",stats={str=3,agi=3},ranged=3,speed=2.9,low=32,high=61,leveling=true}w[15691]={p[2393]}
+i[15807]={name="Light Crossbow",kind=14,ilvl=8,q=1,phase=1,icon="inv_weapon_crossbow_02",stats={},ranged=2,speed=2.5,low=5,high=8,leveling=true}l[15807]=3 w[15807]={p[1567],p[2395],p[2396]}
+i[15808]={name="Fine Light Crossbow",kind=14,ilvl=21,q=1,phase=1,icon="inv_weapon_crossbow_02",stats={},ranged=2,speed=2.7,low=16,high=24,leveling=true}l[15808]=16 w[15808]={p[1567],p[2395],p[2396]}
+i[15809]={name="Heavy Crossbow",kind=14,ilvl=34,q=1,phase=1,icon="inv_weapon_crossbow_03",stats={},ranged=2,speed=2.8,low=29,high=44,leveling=true}l[15809]=29 w[15809]={p[1567],p[2395],p[2396]}
+i[15906]={name="Left-Handed Brass Knuckles",kind=13,ilvl=15,q=1,phase=1,icon="inv_gauntlets_04",stats={},wt="Fist",hand=3,speed=1.4,low=6,high=13,leveling=true}l[15906]=10 w[15906]={p[2402],p[2403],p[2404],p[2396]}
+i[15907]={name="Left-Handed Claw",kind=13,ilvl=25,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=3,speed=1.5,low=12,high=23,leveling=true}l[15907]=20 w[15907]={p[2402],p[2403],p[2404],p[2396]}
+i[15909]={name="Left-Handed Blades",kind=13,ilvl=35,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=3,speed=1.5,low=18,high=34,leveling=true}l[15909]=30 w[15909]={p[2402],p[2403],p[2396]}
+i[17042]={name="Nail Spitter",kind=14,ilvl=38,q=2,phase=1,icon="inv_weapon_rifle_01",stats={str=3,sta=4},ranged=3,speed=1.9,low=21,high=40,faction=2,leveling=true}w[17042]={p[2424]}
+i[217314]={name="Moonsight Rifle",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_rifle_06",stats={},ranged=3,speed=1.7,low=13,high=24,leveling=true,effects=true}l[217314]=23 w[217314]={p[277],p[2444]}
+i[217315]={name="Precision Bow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_bow_04",stats={hr=3},ranged=1,speed=2.6,low=20,high=37,leveling=true}l[217315]=23 w[217315]={p[2444]}
+i[263404]={name="Bow of Hours",kind=14,ilvl=13,q=2,phase=1,icon="inv_bow_1h_skybornec60_b_01",stats={agi=1},ranged=1,speed=2.3,low=8,high=16,faction=1,leveling=true}w[263404]={p[2471]}
+i[269742]={name="Walton's Second-Favorite Gun",kind=14,ilvl=18,q=2,phase=1,icon="inv_weapon_rifle_05",stats={agi=2},ranged=3,speed=2.2,low=11,high=20,faction=2,leveling=true}w[269742]={p[2484]}
+i[273877]={name="Windswept Shortbow",kind=14,ilvl=10,q=1,phase=1,icon="inv_weapon_bow_05",stats={},ranged=1,speed=2.2,low=5,high=10,leveling=true}w[273877]={p[2458]}
+i[273879]={name="Refined Shortbow",kind=14,ilvl=5,q=1,phase=1,icon="inv_weapon_bow_15",stats={},ranged=1,speed=2.4,low=3,high=7,leveling=true}w[273879]={p[2455]}
+i[275052]={name="Orc Bone Bow",kind=14,ilvl=39,q=2,phase=1,icon="inv_misc_bone_10",stats={ap=10,rap=10},ranged=1,speed=2.8,low=32,high=61,faction=1,leveling=true}w[275052]={p[2501]}
+i[276685]={name="Militia Bow",kind=14,ilvl=14,q=2,phase=1,stats={agi=1},ranged=1,speed=2.1,low=8,high=16,faction=1,leveling=true}w[276685]={p[2447]}
+i[276686]={name="Junior's Hunting Bow",kind=14,ilvl=10,q=1,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=1.7,low=4,high=8,faction=1,leveling=true}w[276686]={p[1587]}
+i[276694]={name="Captain Sander's Lucky Shooter",kind=14,ilvl=15,q=2,phase=1,icon="inv_weapon_rifle_03",stats={str=1},ranged=3,speed=2.3,low=9,high=18,leveling=true}w[276694]={p[1960]}
+i[276695]={name="Harvester's Pestslayer",kind=14,ilvl=15,q=2,phase=1,icon="inv_weapon_bow_01",stats={agi=1,sta=1},ranged=1,speed=2.4,low=10,high=19,faction=1,leveling=true}w[276695]={p[1678]}
+i[277110]={name="Zephrali Bow",kind=14,ilvl=14,q=1,phase=1,stats={},ranged=1,speed=2.8,low=9,high=18,leveling=true}l[277110]=9 w[277110]={p[2517]}
+i[277111]={name="Zephrali Crossbow",kind=14,ilvl=14,q=1,phase=1,stats={},ranged=2,speed=2.8,low=11,high=17,leveling=true}l[277111]=9 w[277111]={p[2517]}
+i[277255]={name="Misplaced Shooter",kind=14,ilvl=12,q=2,phase=1,stats={str=1,sta=1},ranged=3,speed=2.8,low=9,high=18,faction=2,leveling=true}w[277255]={p[2521]}
+i[279507]={name="Curved Orcish Dagger",kind=13,ilvl=22,q=1,phase=1,icon="inv_weapon_shortblade_04",stats={},wt="Dagger",hand=3,speed=3.1,low=21,high=41,leveling=true}l[279507]=22 w[279507]={p[2530]}
 i[281264]={name="Ghastly Bow",kind=14,ilvl=29,q=2,phase=1,stats={agi=2,spi=2},ranged=1,speed=2.8,low=23,high=43,leveling=true}
 i[281732]={name="Restored Bow",kind=14,ilvl=1,q=2,phase=1,stats={},ranged=1,speed=2.6,low=3,high=7,leveling=true}l[281732]=1
-i[286729]={name="Kolkar Bow",kind=14,ilvl=8,q=1,phase=1,stats={},ranged=1,speed=2.8,low=5,high=10,faction=2,leveling=true}w[286729]={p[2646]}
-i[286748]={name="Bristlebark Bow",kind=14,ilvl=12,q=2,phase=1,stats={agi=1},ranged=1,speed=2.6,low=9,high=17,leveling=true}l[286748]=7 w[286748]={p[2654]}
-i[286753]={name="Snarlsnout Shooter",kind=14,ilvl=12,q=2,phase=1,stats={str=1},ranged=3,speed=2.5,low=8,high=17,leveling=true}l[286753]=7 w[286753]={p[2659]}
+i[286729]={name="Kolkar Bow",kind=14,ilvl=8,q=1,phase=1,stats={},ranged=1,speed=2.8,low=5,high=10,faction=2,leveling=true}w[286729]={p[2647]}
+i[286748]={name="Bristlebark Bow",kind=14,ilvl=12,q=2,phase=1,stats={agi=1},ranged=1,speed=2.6,low=9,high=17,leveling=true}l[286748]=7 w[286748]={p[2655]}
+i[286753]={name="Snarlsnout Shooter",kind=14,ilvl=12,q=2,phase=1,stats={str=1},ranged=3,speed=2.5,low=8,high=17,leveling=true}l[286753]=7 w[286753]={p[2660]}
 ]==]},
 {"WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID",early=true,[==[
-i[816]={name="Small Hand Blade",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=1},wt="Dagger",hand=2,speed=1.5,low=6,high=12,leveling=true}l[816]=6 w[816]={p[1554]}
-i[820]={name="Slicer Blade",kind=13,ilvl=17,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=2},wt="Dagger",hand=2,speed=1.5,low=9,high=17,leveling=true}l[820]=12 w[820]={p[1555]}
-i[1287]={name="Giant Tarantula Fang",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={sta=1},wt="Dagger",hand=2,speed=1.4,low=7,high=14,leveling=true}l[1287]=10 w[1287]={p[1626]}
+i[816]={name="Small Hand Blade",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=1},wt="Dagger",hand=2,speed=1.5,low=6,high=12,leveling=true}l[816]=6 w[816]={p[1555]}
+i[820]={name="Slicer Blade",kind=13,ilvl=17,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=2},wt="Dagger",hand=2,speed=1.5,low=9,high=17,leveling=true}l[820]=12 w[820]={p[1556]}
+i[1287]={name="Giant Tarantula Fang",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={sta=1},wt="Dagger",hand=2,speed=1.4,low=7,high=14,leveling=true}l[1287]=10 w[1287]={p[1627]}
 i[1465]={name="Tigerbane",kind=13,ilvl=38,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={ap=10,rap=10},wt="Dagger",hand=2,speed=1.9,low=27,high=51,leveling=true,effects=true}l[1465]=33
-i[1917]={name="Jeweled Dagger",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.6,low=7,high=14,leveling=true}l[1917]=7 w[1917]={p[1681]}
-i[2020]={name="Hollowfang Blade",kind=13,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_16",stats={str=2},wt="Dagger",hand=2,speed=1.4,low=8,high=17,leveling=true}l[2020]=13 w[2020]={p[1709]}
-i[2088]={name="Long Crawler Limb",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_bone_06",stats={sta=1},wt="Dagger",hand=2,speed=1.6,low=8,high=16,leveling=true}l[2088]=10 w[2088]={p[1732]}
-i[2089]={name="Scrimshaw Dagger",kind=13,ilvl=19,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={sta=2},wt="Dagger",hand=2,speed=1.8,low=12,high=23,faction=1,leveling=true}w[2089]={p[1729]}
+i[1917]={name="Jeweled Dagger",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.6,low=7,high=14,leveling=true}l[1917]=7 w[1917]={p[1682]}
+i[2020]={name="Hollowfang Blade",kind=13,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_16",stats={str=2},wt="Dagger",hand=2,speed=1.4,low=8,high=17,leveling=true}l[2020]=13 w[2020]={p[1710]}
+i[2088]={name="Long Crawler Limb",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_bone_06",stats={sta=1},wt="Dagger",hand=2,speed=1.6,low=8,high=16,leveling=true}l[2088]=10 w[2088]={p[1733]}
+i[2089]={name="Scrimshaw Dagger",kind=13,ilvl=19,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={sta=2},wt="Dagger",hand=2,speed=1.8,low=12,high=23,faction=1,leveling=true}w[2089]={p[1730]}
 i[2092]={name="Worn Dagger",kind=13,ilvl=2,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.6,low=1,high=2,leveling=true}l[2092]=1
-i[2137]={name="Whittling Knife",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.5,low=2,high=4,faction=2,leveling=true}w[2137]={p[1640]}
-i[2139]={name="Dirk",kind=13,ilvl=3,q=1,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.6,low=1,high=3,leveling=true}l[2139]=1 w[2139]={p[1598],p[1599],p[1600],p[1568]}
-i[2195]={name="Anvilmar Knife",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.6,low=2,high=4,faction=1,leveling=true}w[2195]={p[1717]}
-i[2207]={name="Jambiya",kind=13,ilvl=16,q=1,phase=1,icon="inv_weapon_shortblade_04",stats={},wt="Dagger",hand=2,speed=1.4,low=7,high=13,leveling=true}l[2207]=11 w[2207]={p[1566],p[1567],p[1568],p[1569]}
-i[2208]={name="Poniard",kind=13,ilvl=19,q=1,phase=1,icon="inv_sword_12",stats={},wt="Dagger",hand=2,speed=1.3,low=7,high=15,leveling=true}l[2208]=14 w[2208]={p[1583],p[1566],p[1567],p[1568]}
-i[2209]={name="Kris",kind=13,ilvl=24,q=1,phase=1,icon="inv_sword_32",stats={},wt="Dagger",hand=2,speed=1.6,low=12,high=23,leveling=true}l[2209]=19 w[2209]={p[1583],p[1566],p[1567],p[1584]}
-i[2218]={name="Craftsman's Dagger",kind=13,ilvl=13,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=8,high=15,faction=1,leveling=true}w[2218]={p[1587]}
-i[2224]={name="Militia Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.5,low=2,high=4,faction=1,leveling=true}w[2224]={p[1592]}
-i[2225]={name="Sharp Kitchen Knife",kind=13,ilvl=11,q=1,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.5,low=5,high=10,faction=1,leveling=true}w[2225]={p[1670]}
-i[2235]={name="Brackclaw",kind=13,ilvl=21,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={str=2,agi=2},wt="Dagger",hand=2,speed=1.6,low=11,high=22,leveling=true}l[2235]=16 w[2235]={p[1765]}
-i[2266]={name="Stonesplinter Dagger",kind=13,ilvl=13,q=2,phase=1,icon="inv_weapon_shortblade_08",stats={agi=1},wt="Dagger",hand=2,speed=1.5,low=7,high=14,leveling=true}l[2266]=8 w[2266]={p[1775]}
-i[2494]={name="Stiletto",kind=13,ilvl=8,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.5,low=3,high=7,leveling=true}l[2494]=3 w[2494]={p[1808],p[1809],p[1810],p[1811]}
-i[2526]={name="Main Gauche",kind=13,ilvl=34,q=1,phase=1,icon="inv_weapon_shortblade_15",stats={},wt="Dagger",hand=2,speed=1.6,low=18,high=35,leveling=true}l[2526]=29 w[2526]={p[1823],p[1824],p[1825],p[1826]}
-i[2534]={name="Rondel",kind=13,ilvl=44,q=1,phase=1,icon="inv_sword_31",stats={},wt="Dagger",hand=2,speed=1.6,low=27,high=50,leveling=true}l[2534]=39 w[2534]={p[1831],p[1832],p[1824],p[1803]}
+i[2137]={name="Whittling Knife",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.5,low=2,high=4,faction=2,leveling=true}w[2137]={p[1641]}
+i[2139]={name="Dirk",kind=13,ilvl=3,q=1,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.6,low=1,high=3,leveling=true}l[2139]=1 w[2139]={p[1599],p[1600],p[1601],p[1569]}
+i[2195]={name="Anvilmar Knife",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.6,low=2,high=4,faction=1,leveling=true}w[2195]={p[1718]}
+i[2207]={name="Jambiya",kind=13,ilvl=16,q=1,phase=1,icon="inv_weapon_shortblade_04",stats={},wt="Dagger",hand=2,speed=1.4,low=7,high=13,leveling=true}l[2207]=11 w[2207]={p[1567],p[1568],p[1569],p[1570]}
+i[2208]={name="Poniard",kind=13,ilvl=19,q=1,phase=1,icon="inv_sword_12",stats={},wt="Dagger",hand=2,speed=1.3,low=7,high=15,leveling=true}l[2208]=14 w[2208]={p[1584],p[1567],p[1568],p[1569]}
+i[2209]={name="Kris",kind=13,ilvl=24,q=1,phase=1,icon="inv_sword_32",stats={},wt="Dagger",hand=2,speed=1.6,low=12,high=23,leveling=true}l[2209]=19 w[2209]={p[1584],p[1567],p[1568],p[1585]}
+i[2218]={name="Craftsman's Dagger",kind=13,ilvl=13,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=8,high=15,faction=1,leveling=true}w[2218]={p[1588]}
+i[2224]={name="Militia Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.5,low=2,high=4,faction=1,leveling=true}w[2224]={p[1593]}
+i[2225]={name="Sharp Kitchen Knife",kind=13,ilvl=11,q=1,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.5,low=5,high=10,faction=1,leveling=true}w[2225]={p[1671]}
+i[2235]={name="Brackclaw",kind=13,ilvl=21,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={str=2,agi=2},wt="Dagger",hand=2,speed=1.6,low=11,high=22,leveling=true}l[2235]=16 w[2235]={p[1766]}
+i[2266]={name="Stonesplinter Dagger",kind=13,ilvl=13,q=2,phase=1,icon="inv_weapon_shortblade_08",stats={agi=1},wt="Dagger",hand=2,speed=1.5,low=7,high=14,leveling=true}l[2266]=8 w[2266]={p[1776]}
+i[2494]={name="Stiletto",kind=13,ilvl=8,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.5,low=3,high=7,leveling=true}l[2494]=3 w[2494]={p[1809],p[1810],p[1811],p[1812]}
+i[2526]={name="Main Gauche",kind=13,ilvl=34,q=1,phase=1,icon="inv_weapon_shortblade_15",stats={},wt="Dagger",hand=2,speed=1.6,low=18,high=35,leveling=true}l[2526]=29 w[2526]={p[1824],p[1825],p[1826],p[1827]}
+i[2534]={name="Rondel",kind=13,ilvl=44,q=1,phase=1,icon="inv_sword_31",stats={},wt="Dagger",hand=2,speed=1.6,low=27,high=50,leveling=true}l[2534]=39 w[2534]={p[1832],p[1833],p[1825],p[1804]}
 i[2632]={name="Curved Dagger",kind=13,ilvl=14,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.6,low=8,high=15,reduced={weaponDamageMin=5,weaponDamageMax=10,unroundedDps=4.934372},leveling=true,suffix=s[6],points=1}l[2632]=9
-i[2787]={name="Trogg Dagger",kind=13,ilvl=3,q=1,phase=1,icon="inv_weapon_shortblade_08",stats={},wt="Dagger",hand=2,speed=1.5,low=1,high=2,leveling=true}l[2787]=1 w[2787]={p[1845]}
+i[2787]={name="Trogg Dagger",kind=13,ilvl=3,q=1,phase=1,icon="inv_weapon_shortblade_08",stats={},wt="Dagger",hand=2,speed=1.5,low=1,high=2,leveling=true}l[2787]=1 w[2787]={p[1846]}
 i[2819]={name="Cross Dagger",kind=13,ilvl=28,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.3,low=13,high=25,reduced={weaponDamageMin=8,weaponDamageMax=17,unroundedDps=9.797265},leveling=true,suffix=s[7],points=4}l[2819]=23
-i[2908]={name="Thornblade",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=3},wt="Dagger",hand=2,speed=1.6,low=11,high=21,faction=1,leveling=true}w[2908]={p[1856]}
+i[2908]={name="Thornblade",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=3},wt="Dagger",hand=2,speed=1.6,low=11,high=21,faction=1,leveling=true}w[2908]={p[1857]}
 i[3184]={name="Hook Dagger",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.5,low=10,high=20,reduced={weaponDamageMin=7,weaponDamageMax=13,unroundedDps=6.748896},leveling=true,suffix=s[6],points=3}l[3184]=15 w[3184]={p[471]}
-i[3225]={name="Bloodstained Knife",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=7,high=13,leveling=true}l[3225]=6 w[3225]={p[1883]}
-i[3268]={name="Forsaken Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.6,low=2,high=4,faction=2,leveling=true}w[3268]={p[1921]}
-i[3296]={name="Deadman Dagger",kind=13,ilvl=3,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.4,low=1,high=2,leveling=true}l[3296]=1 w[3296]={p[1934]}
-i[3445]={name="Ceremonial Knife",kind=13,ilvl=12,q=1,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=1.4,low=5,high=10,faction=2,leveling=true}w[3445]={p[1895]}
+i[3225]={name="Bloodstained Knife",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=7,high=13,leveling=true}l[3225]=6 w[3225]={p[1884]}
+i[3268]={name="Forsaken Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.6,low=2,high=4,faction=2,leveling=true}w[3268]={p[1922]}
+i[3296]={name="Deadman Dagger",kind=13,ilvl=3,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.4,low=1,high=2,leveling=true}l[3296]=1 w[3296]={p[1935]}
+i[3445]={name="Ceremonial Knife",kind=13,ilvl=12,q=1,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=1.4,low=5,high=10,faction=2,leveling=true}w[3445]={p[1896]}
 i[3490]={name="Deadly Bronze Poniard",kind=13,ilvl=25,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={agi=4},wt="Dagger",hand=2,speed=1.8,low=16,high=30,leveling=true}l[3490]=20 w[3490]={p[68]}
-i[3581]={name="Serrated Knife",kind=13,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=1,sta=1},wt="Dagger",hand=2,speed=1.6,low=10,high=19,faction=2,leveling=true}w[3581]={p[1981]}
+i[3581]={name="Serrated Knife",kind=13,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=1,sta=1},wt="Dagger",hand=2,speed=1.6,low=10,high=19,faction=2,leveling=true}w[3581]={p[1982]}
 i[3848]={name="Big Bronze Knife",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={sta=3},wt="Dagger",hand=2,speed=1.9,low=13,high=25,leveling=true}l[3848]=15 w[3848]={p[68]}
-i[4302]={name="Small Green Dagger",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1,heal=4,sp=4},wt="Dagger",hand=2,speed=1.5,low=4,high=8,leveling=true}l[4302]=7 w[4302]={p[1984],p[2024]}
+i[4302]={name="Small Green Dagger",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1,heal=4,sp=4},wt="Dagger",hand=2,speed=1.5,low=4,high=8,leveling=true}l[4302]=7 w[4302]={p[1985],p[2025]}
 i[4565]={name="Simple Dagger",kind=13,ilvl=6,q=1,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.8,low=3,high=6,leveling=true}l[4565]=1
 i[4571]={name="War Knife",kind=13,ilvl=17,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={},wt="Dagger",hand=2,speed=1.7,low=10,high=19,reduced={weaponDamageMin=6,weaponDamageMax=13,unroundedDps=5.818812},leveling=true,suffix=s[6],points=2}l[4571]=12
-i[4840]={name="Long Bayonet",kind=13,ilvl=10,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.7,low=5,high=10,faction=1,leveling=true}w[4840]={p[1586]}
-i[4925]={name="Primitive Hand Blade",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.7,low=2,high=5,faction=2,leveling=true}w[4925]={p[2101],p[2102]}
-i[4947]={name="Jagged Dagger",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_02",stats={str=1},wt="Dagger",hand=2,speed=1.5,low=6,high=12,faction=2,leveling=true}w[4947]={p[2107]}
-i[4974]={name="Compact Fighting Knife",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={agi=1},wt="Dagger",hand=2,speed=1.5,low=6,high=13,faction=2,leveling=true}w[4974]={p[2115]}
-i[5040]={name="Shadow Hunter Knife",kind=13,ilvl=32,q=1,phase=1,icon="inv_weapon_shortblade_11",stats={},wt="Dagger",hand=2,speed=1.7,low=18,high=35,leveling=true}l[5040]=27 w[5040]={p[2122]}
-i[5093]={name="Razormane Backstabber",kind=13,ilvl=21,q=1,phase=1,icon="inv_weapon_shortblade_04",stats={},wt="Dagger",hand=2,speed=1.7,low=11,high=21,leveling=true}l[5093]=16 w[5093]={p[2124],p[2125]}
-i[5112]={name="Ritual Blade",kind=13,ilvl=17,q=2,phase=1,icon="inv_weapon_shortblade_02",stats={agi=2},wt="Dagger",hand=2,speed=1.4,low=8,high=16,leveling=true}l[5112]=12 w[5112]={p[1940]}
-i[5279]={name="Harpy Skinner",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={agi=3},wt="Dagger",hand=2,speed=1.4,low=9,high=18,faction=2,leveling=true}w[5279]={p[2140]}
-i[5392]={name="Thistlewood Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.7,low=2,high=5,faction=1,leveling=true}w[5392]={p[2161]}
+i[4840]={name="Long Bayonet",kind=13,ilvl=10,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.7,low=5,high=10,faction=1,leveling=true}w[4840]={p[1587]}
+i[4925]={name="Primitive Hand Blade",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.7,low=2,high=5,faction=2,leveling=true}w[4925]={p[2102],p[2103]}
+i[4947]={name="Jagged Dagger",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_02",stats={str=1},wt="Dagger",hand=2,speed=1.5,low=6,high=12,faction=2,leveling=true}w[4947]={p[2108]}
+i[4974]={name="Compact Fighting Knife",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={agi=1},wt="Dagger",hand=2,speed=1.5,low=6,high=13,faction=2,leveling=true}w[4974]={p[2116]}
+i[5040]={name="Shadow Hunter Knife",kind=13,ilvl=32,q=1,phase=1,icon="inv_weapon_shortblade_11",stats={},wt="Dagger",hand=2,speed=1.7,low=18,high=35,leveling=true}l[5040]=27 w[5040]={p[2123]}
+i[5093]={name="Razormane Backstabber",kind=13,ilvl=21,q=1,phase=1,icon="inv_weapon_shortblade_04",stats={},wt="Dagger",hand=2,speed=1.7,low=11,high=21,leveling=true}l[5093]=16 w[5093]={p[2125],p[2126]}
+i[5112]={name="Ritual Blade",kind=13,ilvl=17,q=2,phase=1,icon="inv_weapon_shortblade_02",stats={agi=2},wt="Dagger",hand=2,speed=1.4,low=8,high=16,leveling=true}l[5112]=12 w[5112]={p[1941]}
+i[5279]={name="Harpy Skinner",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={agi=3},wt="Dagger",hand=2,speed=1.4,low=9,high=18,faction=2,leveling=true}w[5279]={p[2141]}
+i[5392]={name="Thistlewood Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},wt="Dagger",hand=2,speed=1.7,low=2,high=5,faction=1,leveling=true}w[5392]={p[2162]}
 i[5540]={name="Pearl-handled Dagger",kind=13,ilvl=23,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={agi=2,sta=2},wt="Dagger",hand=2,speed=1.7,low=13,high=26,leveling=true}l[5540]=18 w[5540]={p[68]}
-i[5605]={name="Pruning Knife",kind=13,ilvl=10,q=1,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.6,low=4,high=9,faction=1,leveling=true}w[5605]={p[2173]}
-i[5627]={name="Relic Blade",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=3},wt="Dagger",hand=2,speed=1.8,low=12,high=24,faction=1,leveling=true}w[5627]={p[2183]}
+i[5605]={name="Pruning Knife",kind=13,ilvl=10,q=1,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.6,low=4,high=9,faction=1,leveling=true}w[5605]={p[2174]}
+i[5627]={name="Relic Blade",kind=13,ilvl=20,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=3},wt="Dagger",hand=2,speed=1.8,low=12,high=24,faction=1,leveling=true}w[5627]={p[2184]}
 i[6333]={name="Spikelash Dagger",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_10",stats={agi=2,sta=2},wt="Dagger",hand=2,speed=1.9,low=16,high=30,leveling=true}l[6333]=19 w[6333]={p[153]}
 i[7166]={name="Copper Dagger",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=7,high=13,leveling=true}l[7166]=6 w[7166]={p[68]}
-i[10547]={name="Camping Knife",kind=13,ilvl=8,q=1,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.4,low=3,high=6,faction=1,leveling=true}w[10547]={p[1588]}
-i[12247]={name="Broad Bladed Knife",kind=13,ilvl=32,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={sta=5},wt="Dagger",hand=2,speed=2,low=23,high=44,leveling=true}l[12247]=27 w[12247]={p[1583],p[1926],p[2337]}
-i[12248]={name="Daring Dirk",kind=13,ilvl=34,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=5},wt="Dagger",hand=2,speed=1.6,low=19,high=37,leveling=true}l[12248]=29 w[12248]={p[1823],p[2338],p[2339],p[321]}
+i[10547]={name="Camping Knife",kind=13,ilvl=8,q=1,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.4,low=3,high=6,faction=1,leveling=true}w[10547]={p[1589]}
+i[12247]={name="Broad Bladed Knife",kind=13,ilvl=32,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={sta=5},wt="Dagger",hand=2,speed=2,low=23,high=44,leveling=true}l[12247]=27 w[12247]={p[1584],p[1927],p[2338]}
+i[12248]={name="Daring Dirk",kind=13,ilvl=34,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=5},wt="Dagger",hand=2,speed=1.6,low=19,high=37,leveling=true}l[12248]=29 w[12248]={p[1824],p[2339],p[2340],p[321]}
 i[12259]={name="Glinting Steel Dagger",kind=13,ilvl=36,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={ap=12,rap=12},wt="Dagger",hand=2,speed=1.7,low=22,high=42,leveling=true}l[12259]=31 w[12259]={p[68]}
 i[12260]={name="Searing Golden Blade",kind=13,ilvl=39,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={int=7,fire=39},wt="Dagger",hand=2,speed=1.4,low=14,high=26,leveling=true}l[12260]=34 w[12260]={p[68]}
 i[15241]={name="Battle Knife",kind=13,ilvl=26,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.6,low=15,high=28,reduced={weaponDamageMin=10,weaponDamageMax=19,unroundedDps=9.025342},leveling=true,suffix=s[7],points=4}l[15241]=21
 i[15242]={name="Honed Stiletto",kind=13,ilvl=30,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.4,low=15,high=29,reduced={weaponDamageMin=10,weaponDamageMax=19,unroundedDps=10.504219},leveling=true,suffix=s[7],points=5}l[15242]=25
 i[15243]={name="Deadly Kris",kind=13,ilvl=36,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.4,low=18,high=35,reduced={weaponDamageMin=12,weaponDamageMax=23,unroundedDps=12.682214},leveling=true,suffix=s[7],points=6}l[15243]=31
-i[15396]={name="Curvewood Dagger",kind=13,ilvl=14,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1},wt="Dagger",hand=2,speed=1.5,low=7,high=14,faction=1,leveling=true}w[15396]={p[2371]}
-i[248007]={name="Militia Shortblade",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=1},wt="Dagger",hand=2,speed=2,low=9,high=17,unique=true,faction=1,leveling=true}w[248007]={p[2446]}
-i[251485]={name="Edward's Knife",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={agi=2,sta=2},wt="Dagger",hand=2,speed=1.6,low=13,high=26,faction=2,leveling=true}w[251485]={p[2447]}
-i[251932]={name="Sharpened Cirrusfly Stinger",kind=13,ilvl=4,q=1,phase=1,icon="ability_poisonsting",stats={},wt="Dagger",hand=1,speed=1.6,low=1,high=3,leveling=true}l[251932]=1 w[251932]={p[2448]}
-i[257283]={name="Scout Ranger's Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.5,low=2,high=4,leveling=true}w[257283]={p[2454]}
-i[257332]={name="Stained Ritual Dagger",kind=13,ilvl=10,q=1,phase=1,icon="trade_archaeology_rustedsteakknife",stats={},wt="Dagger",hand=2,speed=1.7,low=5,high=10,leveling=true}w[257332]={p[2457]}
-i[257346]={name="Quickblade's Dagger",kind=13,ilvl=13,q=2,phase=1,icon="inv_knife_1h_skybornec60_b_01",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=8,high=15,leveling=true}w[257346]={p[2459]}
+i[15396]={name="Curvewood Dagger",kind=13,ilvl=14,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1},wt="Dagger",hand=2,speed=1.5,low=7,high=14,faction=1,leveling=true}w[15396]={p[2372]}
+i[248007]={name="Militia Shortblade",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=1},wt="Dagger",hand=2,speed=2,low=9,high=17,unique=true,faction=1,leveling=true}w[248007]={p[2447]}
+i[251485]={name="Edward's Knife",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={agi=2,sta=2},wt="Dagger",hand=2,speed=1.6,low=13,high=26,faction=2,leveling=true}w[251485]={p[2448]}
+i[251932]={name="Sharpened Cirrusfly Stinger",kind=13,ilvl=4,q=1,phase=1,icon="ability_poisonsting",stats={},wt="Dagger",hand=1,speed=1.6,low=1,high=3,leveling=true}l[251932]=1 w[251932]={p[2449]}
+i[257283]={name="Scout Ranger's Dagger",kind=13,ilvl=5,q=1,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.5,low=2,high=4,leveling=true}w[257283]={p[2455]}
+i[257332]={name="Stained Ritual Dagger",kind=13,ilvl=10,q=1,phase=1,icon="trade_archaeology_rustedsteakknife",stats={},wt="Dagger",hand=2,speed=1.7,low=5,high=10,leveling=true}w[257332]={p[2458]}
+i[257346]={name="Quickblade's Dagger",kind=13,ilvl=13,q=2,phase=1,icon="inv_knife_1h_skybornec60_b_01",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=8,high=15,leveling=true}w[257346]={p[2460]}
 i[263432]={name="Skulker's Shiv",kind=13,ilvl=10,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={agi=1},wt="Dagger",hand=2,speed=1.3,low=5,high=9,leveling=true}
-i[263936]={name="Windforged Shortblade",kind=13,ilvl=15,q=2,phase=1,icon="inv_knife_1h_skybornec60_b_01",stats={ap=2,rap=2},wt="Dagger",hand=2,speed=2.2,low=12,high=22,leveling=true}l[263936]=10 w[263936]={p[2479]}
-i[269716]={name="Keen Skinning Knife",kind=13,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={int=2,heal=10,sp=10},wt="Dagger",hand=1,speed=1.5,low=6,high=12,faction=2,leveling=true}w[269716]={p[2483]}
-i[271799]={name="Desert Crawler's Claw",kind=13,ilvl=38,q=2,phase=1,stats={sta=2,int=5,heal=30,sp=30},wt="Dagger",hand=1,speed=1.8,low=17,high=32,leveling=true}l[271799]=35 w[271799]={p[2488]}
-i[273832]={name="Wicked Ritualist's Kris",kind=13,ilvl=57,q=1,phase=1,icon="inv_weapon_shortblade_12",stats={},wt="Dagger",hand=2,speed=1.6,low=36,high=68,leveling=true}l[273832]=57 w[273832]={p[2493],p[2494]}
-i[276888]={name="Quilboar Toothpick",kind=13,ilvl=24,q=2,phase=1,stats={int=2,heal=16,sp=16,spi=2},wt="Dagger",hand=1,speed=1.8,low=10,high=19,leveling=true}l[276888]=1 w[276888]={p[2504],p[2505]}
-i[277108]={name="Zephrali Knife",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Dagger",hand=2,speed=1.7,low=7,high=14,leveling=true}l[277108]=9 w[277108]={p[2516]}
-i[277515]={name="Dagger of Deals",kind=13,ilvl=33,q=2,phase=1,stats={agi=4,sta=3},wt="Dagger",hand=2,speed=1.8,low=21,high=40,faction=2,leveling=true}l[277515]=1 w[277515]={p[2522]}
+i[263936]={name="Windforged Shortblade",kind=13,ilvl=15,q=2,phase=1,icon="inv_knife_1h_skybornec60_b_01",stats={ap=2,rap=2},wt="Dagger",hand=2,speed=2.2,low=12,high=22,leveling=true}l[263936]=10 w[263936]={p[2480]}
+i[269716]={name="Keen Skinning Knife",kind=13,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={int=2,heal=10,sp=10},wt="Dagger",hand=1,speed=1.5,low=6,high=12,faction=2,leveling=true}w[269716]={p[2484]}
+i[271799]={name="Desert Crawler's Claw",kind=13,ilvl=38,q=2,phase=1,stats={sta=2,int=5,heal=30,sp=30},wt="Dagger",hand=1,speed=1.8,low=17,high=32,leveling=true}l[271799]=35 w[271799]={p[2489]}
+i[273832]={name="Wicked Ritualist's Kris",kind=13,ilvl=57,q=1,phase=1,icon="inv_weapon_shortblade_12",stats={},wt="Dagger",hand=2,speed=1.6,low=36,high=68,leveling=true}l[273832]=57 w[273832]={p[2494],p[2495]}
+i[276888]={name="Quilboar Toothpick",kind=13,ilvl=24,q=2,phase=1,stats={int=2,heal=16,sp=16,spi=2},wt="Dagger",hand=1,speed=1.8,low=10,high=19,leveling=true}l[276888]=1 w[276888]={p[2505],p[2506]}
+i[277108]={name="Zephrali Knife",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Dagger",hand=2,speed=1.7,low=7,high=14,leveling=true}l[277108]=9 w[277108]={p[2517]}
+i[277515]={name="Dagger of Deals",kind=13,ilvl=33,q=2,phase=1,stats={agi=4,sta=3},wt="Dagger",hand=2,speed=1.8,low=21,high=40,faction=2,leveling=true}l[277515]=1 w[277515]={p[2523]}
 i[280402]={name="Rusty Dagger",kind=13,ilvl=2,q=1,phase=1,icon="trade_archaeology_rustedsteakknife",stats={},wt="Dagger",hand=2,speed=1.6,low=1,high=2,leveling=true}l[280402]=1
-i[280805]={name="Serrated Raptor Claw",kind=13,ilvl=33,q=2,phase=1,icon="inv_weapon_shortblade_16",stats={agi=3,ap=6,rap=6},wt="Dagger",hand=2,speed=1.6,low=19,high=36,faction=2,leveling=true}l[280805]=1 w[280805]={p[2545]}
-i[281257]={name="Daggerfang's Daggerfang",kind=13,ilvl=16,q=2,phase=1,stats={agi=2},wt="Dagger",hand=2,speed=1.7,low=9,high=18,faction=1,leveling=true}w[281257]={p[2552]}
-i[281297]={name="Royal Dagger",kind=13,ilvl=25,q=2,phase=1,stats={int=4,heal=18,sp=18},wt="Dagger",hand=1,speed=1.7,low=10,high=19,faction=1,leveling=true}w[281297]={p[2564]}
+i[280805]={name="Serrated Raptor Claw",kind=13,ilvl=33,q=2,phase=1,icon="inv_weapon_shortblade_16",stats={agi=3,ap=6,rap=6},wt="Dagger",hand=2,speed=1.6,low=19,high=36,faction=2,leveling=true}l[280805]=1 w[280805]={p[2546]}
+i[281257]={name="Daggerfang's Daggerfang",kind=13,ilvl=16,q=2,phase=1,stats={agi=2},wt="Dagger",hand=2,speed=1.7,low=9,high=18,faction=1,leveling=true}w[281257]={p[2553]}
+i[281297]={name="Royal Dagger",kind=13,ilvl=25,q=2,phase=1,stats={int=4,heal=18,sp=18},wt="Dagger",hand=1,speed=1.7,low=10,high=19,faction=1,leveling=true}w[281297]={p[2565]}
 i[281722]={name="Restored Dagger",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Dagger",hand=2,speed=1.7,low=1,high=3,leveling=true}l[281722]=1
-i[281750]={name="Murloc Oracle's Dagger",kind=13,ilvl=37,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={sta=3,heal=56,sp=18,spi=5},wt="Dagger",hand=2,speed=1.8,low=16,high=31,leveling=true}l[281750]=32 w[281750]={p[2573]}
-i[282064]={name="Tim's Lost Rib",kind=13,ilvl=12,q=2,phase=1,stats={agi=1,sta=1},wt="Dagger",hand=1,speed=1.7,low=7,high=14,faction=2,leveling=true}w[282064]={p[2520]}
-i[282284]={name="Webwood Slicer",kind=13,ilvl=10,q=2,phase=1,stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=6,high=12,faction=1,leveling=true}l[282284]=1 w[282284]={p[2578]}
-i[283462]={name="Bayne's Bite",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={str=1},wt="Dagger",hand=2,speed=1.6,low=7,high=14,leveling=true}l[283462]=7 w[283462]={p[1873]}
-i[284174]={name="Serrated Shadowclaw",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,leveling=true}l[284174]=10 w[284174]={p[2604]}
-i[285236]={name="Worn Ranger's Dagger",kind=13,ilvl=8,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.7,low=5,high=10,leveling=true}l[285236]=3 w[285236]={p[2632]}
-i[286534]={name="Silithid Piercer",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_monsterclaw_10",stats={agi=3},wt="Dagger",hand=2,speed=1.6,low=15,high=28,leveling=true,effects=true}l[286534]=21 w[286534]={p[2641]}
-i[286730]={name="Pristine Orcish Dagger",kind=13,ilvl=12,q=2,phase=1,stats={agi=1},wt="Dagger",hand=2,speed=2.4,low=10,high=20,faction=2,leveling=true}w[286730]={p[2647]}
+i[281750]={name="Murloc Oracle's Dagger",kind=13,ilvl=37,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={sta=3,heal=56,sp=18,spi=5},wt="Dagger",hand=2,speed=1.8,low=16,high=31,leveling=true}l[281750]=32 w[281750]={p[2574]}
+i[282064]={name="Tim's Lost Rib",kind=13,ilvl=12,q=2,phase=1,stats={agi=1,sta=1},wt="Dagger",hand=1,speed=1.7,low=7,high=14,faction=2,leveling=true}w[282064]={p[2521]}
+i[282284]={name="Webwood Slicer",kind=13,ilvl=10,q=2,phase=1,stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=6,high=12,faction=1,leveling=true}l[282284]=1 w[282284]={p[2579]}
+i[283462]={name="Bayne's Bite",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={str=1},wt="Dagger",hand=2,speed=1.6,low=7,high=14,leveling=true}l[283462]=7 w[283462]={p[1874]}
+i[284174]={name="Serrated Shadowclaw",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,leveling=true}l[284174]=10 w[284174]={p[2605]}
+i[285236]={name="Worn Ranger's Dagger",kind=13,ilvl=8,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.7,low=5,high=10,leveling=true}l[285236]=3 w[285236]={p[2633]}
+i[286534]={name="Silithid Piercer",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_monsterclaw_10",stats={agi=3},wt="Dagger",hand=2,speed=1.6,low=15,high=28,leveling=true,effects=true}l[286534]=21 w[286534]={p[2642]}
+i[286730]={name="Pristine Orcish Dagger",kind=13,ilvl=12,q=2,phase=1,stats={agi=1},wt="Dagger",hand=2,speed=2.4,low=10,high=20,faction=2,leveling=true}w[286730]={p[2648]}
 ]==]},
 {"WARRIOR PALADIN HUNTER ROGUE MAGE WARLOCK",early=true,[==[
 i[25]={name="Worn Shortsword",kind=13,ilvl=2,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=1.9,low=1,high=3,leveling=true}l[25]=1
 i[727]={name="Notched Shortsword",kind=13,ilvl=10,q=2,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=2,speed=2.1,low=8,high=15,reduced={weaponDamageMin=5,weaponDamageMax=10,unroundedDps=3.671491},leveling=true,suffix=s[6],points=1}l[727]=5
-i[753]={name="Dragonmaw Shortsword",kind=13,ilvl=28,q=2,phase=1,icon="inv_sword_36",stats={sta=4},wt="Sword",hand=2,speed=2.2,low=22,high=42,leveling=true}l[753]=23 w[753]={p[1544]}
-i[851]={name="Cutlass",kind=13,ilvl=15,q=1,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=2,speed=2.2,low=10,high=20,leveling=true}l[851]=10 w[851]={p[1566],p[1567],p[1568],p[1569]}
+i[753]={name="Dragonmaw Shortsword",kind=13,ilvl=28,q=2,phase=1,icon="inv_sword_36",stats={sta=4},wt="Sword",hand=2,speed=2.2,low=22,high=42,leveling=true}l[753]=23 w[753]={p[1545]}
+i[851]={name="Cutlass",kind=13,ilvl=15,q=1,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=2,speed=2.2,low=10,high=20,leveling=true}l[851]=10 w[851]={p[1567],p[1568],p[1569],p[1570]}
 i[864]={name="Knightly Longsword",kind=13,ilvl=38,q=2,phase=1,icon="inv_sword_27",stats={},wt="Sword",hand=2,speed=1.5,low=21,high=40,reduced={weaponDamageMin=14,weaponDamageMax=27,unroundedDps=13.731694},leveling=true,suffix=s[3],points=6}l[864]=33
-i[886]={name="Black Metal Shortsword",kind=13,ilvl=26,q=2,phase=1,icon="inv_sword_26",stats={resShadow=4},wt="Sword",hand=1,speed=1.7,low=16,high=30,leveling=true}l[886]=21 w[886]={p[1576]}
-i[923]={name="Longsword",kind=13,ilvl=26,q=1,phase=1,icon="inv_sword_23",stats={},wt="Sword",hand=1,speed=2.3,low=19,high=37,leveling=true}l[923]=21 w[923]={p[1583],p[1566],p[1567],p[1584]}
+i[886]={name="Black Metal Shortsword",kind=13,ilvl=26,q=2,phase=1,icon="inv_sword_26",stats={resShadow=4},wt="Sword",hand=1,speed=1.7,low=16,high=30,leveling=true}l[886]=21 w[886]={p[1577]}
+i[923]={name="Longsword",kind=13,ilvl=26,q=1,phase=1,icon="inv_sword_23",stats={},wt="Sword",hand=1,speed=2.3,low=19,high=37,leveling=true}l[923]=21 w[923]={p[1584],p[1567],p[1568],p[1585]}
 i[945]={name="Shadow Sword",kind=13,ilvl=1,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2,low=1,high=2,leveling=true}l[945]=1
 i[948]={name="Nature Sword",kind=13,ilvl=1,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2,low=1,high=2,leveling=true}l[948]=1
-i[1008]={name="Well-used Sword",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.1,low=6,high=12,faction=1,leveling=true}w[1008]={p[1586]}
-i[1161]={name="Militia Shortsword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.5,low=3,high=7,faction=1,leveling=true}w[1161]={p[1592]}
-i[1219]={name="Redridge Machete",kind=13,ilvl=16,q=2,phase=1,icon="inv_sword_16",stats={sta=2},wt="Sword",hand=1,speed=2.3,low=13,high=25,leveling=true}l[1219]=11 w[1219]={p[1618]}
-i[1384]={name="Dull Blade",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=1.9,low=1,high=3,leveling=true}l[1384]=1 w[1384]={p[1642]}
-i[1469]={name="Scimitar of Atun",kind=13,ilvl=21,q=2,phase=1,icon="inv_sword_24",stats={agi=3},wt="Sword",hand=1,speed=2.6,low=19,high=36,leveling=true}l[1469]=16 w[1469]={p[1667],p[1668]}
-i[1925]={name="Defias Rapier",kind=13,ilvl=16,q=2,phase=1,icon="inv_sword_30",stats={agi=2},wt="Sword",hand=1,speed=1.6,low=9,high=17,leveling=true}l[1925]=11 w[1925]={p[1682]}
-i[2018]={name="Skeletal Longsword",kind=13,ilvl=27,q=2,phase=1,icon="inv_sword_19",stats={sta=4},wt="Sword",hand=1,speed=2.2,low=21,high=40,leveling=true}l[2018]=22 w[2018]={p[1708]}
-i[2027]={name="Scimitar",kind=13,ilvl=19,q=1,phase=1,icon="inv_sword_33",stats={},wt="Sword",hand=2,speed=2.3,low=14,high=26,leveling=true}l[2027]=14 w[2027]={p[1583],p[1566],p[1567],p[1568]}
-i[2035]={name="Sword of the Night Sky",kind=13,ilvl=26,q=2,phase=1,icon="inv_sword_20",stats={str=3,agi=3},wt="Sword",hand=1,speed=1.7,low=16,high=30,leveling=true}l[2035]=21 w[2035]={p[1713]}
-i[2046]={name="Bluegill Kukri",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={str=3},wt="Sword",hand=1,speed=2.8,low=24,high=45,leveling=true}l[2046]=19 w[2046]={p[1716]}
-i[2057]={name="Pitted Defias Shortsword",kind=13,ilvl=4,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2,low=2,high=4,leveling=true}l[2057]=1 w[2057]={p[1720],p[1721],p[1722]}
-i[2065]={name="Rockjaw Blade",kind=13,ilvl=9,q=1,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=1,speed=2.1,low=5,high=11,leveling=true}l[2065]=4 w[2065]={p[1725]}
-i[2074]={name="Solid Shortblade",kind=13,ilvl=19,q=2,phase=1,icon="inv_sword_23",stats={str=1,sta=1},wt="Sword",hand=2,speed=2.5,low=16,high=31,faction=1,leveling=true}w[2074]={p[1729]}
+i[1008]={name="Well-used Sword",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.1,low=6,high=12,faction=1,leveling=true}w[1008]={p[1587]}
+i[1161]={name="Militia Shortsword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.5,low=3,high=7,faction=1,leveling=true}w[1161]={p[1593]}
+i[1219]={name="Redridge Machete",kind=13,ilvl=16,q=2,phase=1,icon="inv_sword_16",stats={sta=2},wt="Sword",hand=1,speed=2.3,low=13,high=25,leveling=true}l[1219]=11 w[1219]={p[1619]}
+i[1384]={name="Dull Blade",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=1.9,low=1,high=3,leveling=true}l[1384]=1 w[1384]={p[1643]}
+i[1469]={name="Scimitar of Atun",kind=13,ilvl=21,q=2,phase=1,icon="inv_sword_24",stats={agi=3},wt="Sword",hand=1,speed=2.6,low=19,high=36,leveling=true}l[1469]=16 w[1469]={p[1668],p[1669]}
+i[1925]={name="Defias Rapier",kind=13,ilvl=16,q=2,phase=1,icon="inv_sword_30",stats={agi=2},wt="Sword",hand=1,speed=1.6,low=9,high=17,leveling=true}l[1925]=11 w[1925]={p[1683]}
+i[2018]={name="Skeletal Longsword",kind=13,ilvl=27,q=2,phase=1,icon="inv_sword_19",stats={sta=4},wt="Sword",hand=1,speed=2.2,low=21,high=40,leveling=true}l[2018]=22 w[2018]={p[1709]}
+i[2027]={name="Scimitar",kind=13,ilvl=19,q=1,phase=1,icon="inv_sword_33",stats={},wt="Sword",hand=2,speed=2.3,low=14,high=26,leveling=true}l[2027]=14 w[2027]={p[1584],p[1567],p[1568],p[1569]}
+i[2035]={name="Sword of the Night Sky",kind=13,ilvl=26,q=2,phase=1,icon="inv_sword_20",stats={str=3,agi=3},wt="Sword",hand=1,speed=1.7,low=16,high=30,leveling=true}l[2035]=21 w[2035]={p[1714]}
+i[2046]={name="Bluegill Kukri",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={str=3},wt="Sword",hand=1,speed=2.8,low=24,high=45,leveling=true}l[2046]=19 w[2046]={p[1717]}
+i[2057]={name="Pitted Defias Shortsword",kind=13,ilvl=4,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2,low=2,high=4,leveling=true}l[2057]=1 w[2057]={p[1721],p[1722],p[1723]}
+i[2065]={name="Rockjaw Blade",kind=13,ilvl=9,q=1,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=1,speed=2.1,low=5,high=11,leveling=true}l[2065]=4 w[2065]={p[1726]}
+i[2074]={name="Solid Shortblade",kind=13,ilvl=19,q=2,phase=1,icon="inv_sword_23",stats={str=1,sta=1},wt="Sword",hand=2,speed=2.5,low=16,high=31,faction=1,leveling=true}w[2074]={p[1730]}
 i[2078]={name="Northern Shortsword",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=2,speed=2.2,low=14,high=26,reduced={weaponDamageMin=9,weaponDamageMax=17,unroundedDps=6.116484},leveling=true,suffix=s[6],points=2}l[2078]=13
-i[2131]={name="Shortsword",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=2,speed=2.6,low=2,high=4,leveling=true}l[2131]=1 w[2131]={p[1598],p[1599],p[1600],p[1568]}
-i[2258]={name="Frostmane Shortsword",kind=13,ilvl=8,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2,low=4,high=9,leveling=true}l[2258]=3 w[2258]={p[1770]}
-i[2263]={name="Phytoblade",kind=13,ilvl=25,q=2,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=1,speed=2.8,low=25,high=47,faction=1,leveling=true}w[2263]={p[1621]}
-i[2268]={name="Stonesplinter Blade",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=1,speed=2,low=6,high=12,leveling=true}l[2268]=5 w[2268]={p[1777],p[1778]}
-i[2282]={name="Rodentia Shortsword",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=1,speed=2.3,low=7,high=13,leveling=true}l[2282]=5 w[2282]={p[1782],p[1783]}
-i[2488]={name="Gladius",kind=13,ilvl=9,q=1,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=2,speed=2.1,low=5,high=11,leveling=true}l[2488]=4 w[2488]={p[1808],p[1809],p[1810],p[1811]}
-i[2520]={name="Broadsword",kind=13,ilvl=36,q=1,phase=1,icon="inv_sword_05",stats={},wt="Sword",hand=1,speed=2.3,low=28,high=53,leveling=true}l[2520]=31 w[2520]={p[1823],p[1824],p[1825],p[1826]}
-i[2528]={name="Falchion",kind=13,ilvl=46,q=1,phase=1,icon="inv_sword_34",stats={},wt="Sword",hand=1,speed=2.2,low=39,high=74,leveling=true}l[2528]=41 w[2528]={p[1831],p[1832],p[1824],p[1803]}
+i[2131]={name="Shortsword",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=2,speed=2.6,low=2,high=4,leveling=true}l[2131]=1 w[2131]={p[1599],p[1600],p[1601],p[1569]}
+i[2258]={name="Frostmane Shortsword",kind=13,ilvl=8,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2,low=4,high=9,leveling=true}l[2258]=3 w[2258]={p[1771]}
+i[2263]={name="Phytoblade",kind=13,ilvl=25,q=2,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=1,speed=2.8,low=25,high=47,faction=1,leveling=true}w[2263]={p[1622]}
+i[2268]={name="Stonesplinter Blade",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=1,speed=2,low=6,high=12,leveling=true}l[2268]=5 w[2268]={p[1778],p[1779]}
+i[2282]={name="Rodentia Shortsword",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=1,speed=2.3,low=7,high=13,leveling=true}l[2282]=5 w[2282]={p[1783],p[1784]}
+i[2488]={name="Gladius",kind=13,ilvl=9,q=1,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=2,speed=2.1,low=5,high=11,leveling=true}l[2488]=4 w[2488]={p[1809],p[1810],p[1811],p[1812]}
+i[2520]={name="Broadsword",kind=13,ilvl=36,q=1,phase=1,icon="inv_sword_05",stats={},wt="Sword",hand=1,speed=2.3,low=28,high=53,leveling=true}l[2520]=31 w[2520]={p[1824],p[1825],p[1826],p[1827]}
+i[2528]={name="Falchion",kind=13,ilvl=46,q=1,phase=1,icon="inv_sword_34",stats={},wt="Sword",hand=1,speed=2.2,low=39,high=74,leveling=true}l[2528]=41 w[2528]={p[1832],p[1833],p[1825],p[1804]}
 i[2847]={name="Copper Shortsword",kind=13,ilvl=10,q=2,phase=1,icon="inv_sword_26",stats={str=1},wt="Sword",hand=2,speed=2.5,low=9,high=18,leveling=true}l[2847]=4 w[2847]={p[68]}
 i[2850]={name="Bronze Shortsword",kind=13,ilvl=24,q=2,phase=1,icon="inv_sword_04",stats={agi=3},wt="Sword",hand=2,speed=2.5,low=21,high=40,leveling=true}l[2850]=19 w[2850]={p[68]}
 i[3186]={name="Viking Sword",kind=13,ilvl=30,q=2,phase=1,icon="inv_sword_33",stats={},wt="Sword",hand=1,speed=2.7,low=29,high=55,reduced={weaponDamageMin=19,weaponDamageMax=37,unroundedDps=10.504219},leveling=true,suffix=s[3],points=5}l[3186]=25
-i[3267]={name="Forsaken Shortsword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.1,low=3,high=6,faction=2,leveling=true}w[3267]={p[1921]}
-i[3295]={name="Deadman Blade",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.5,low=2,high=4,leveling=true}l[3295]=1 w[3295]={p[1933]}
-i[3319]={name="Short Sabre",kind=13,ilvl=9,q=1,phase=1,icon="inv_sword_24",stats={},wt="Sword",hand=1,speed=1.9,low=5,high=10,leveling=true}l[3319]=4 w[3319]={p[1943]}
-i[3400]={name="Lucine Longsword",kind=13,ilvl=27,q=2,phase=1,icon="inv_sword_20",stats={sta=3,spi=3},wt="Sword",hand=1,speed=2.5,low=24,high=46,faction=1,leveling=true}w[3400]={p[1635]}
-i[3455]={name="Deathstalker Shortsword",kind=13,ilvl=11,q=1,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=2,speed=2.1,low=7,high=14,faction=2,leveling=true}w[3455]={p[1980]}
-i[3462]={name="Talonstrike",kind=13,ilvl=24,q=2,phase=1,icon="inv_sword_12",stats={agi=3},wt="Sword",hand=1,speed=1.6,low=13,high=26,faction=2,leveling=true}w[3462]={p[1982]}
-i[3572]={name="Daryl's Shortsword",kind=13,ilvl=17,q=2,phase=1,icon="inv_sword_04",stats={agi=2},wt="Sword",hand=2,speed=2.3,low=14,high=26,faction=1,leveling=true}w[3572]={p[1995]}
+i[3267]={name="Forsaken Shortsword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.1,low=3,high=6,faction=2,leveling=true}w[3267]={p[1922]}
+i[3295]={name="Deadman Blade",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.5,low=2,high=4,leveling=true}l[3295]=1 w[3295]={p[1934]}
+i[3319]={name="Short Sabre",kind=13,ilvl=9,q=1,phase=1,icon="inv_sword_24",stats={},wt="Sword",hand=1,speed=1.9,low=5,high=10,leveling=true}l[3319]=4 w[3319]={p[1944]}
+i[3400]={name="Lucine Longsword",kind=13,ilvl=27,q=2,phase=1,icon="inv_sword_20",stats={sta=3,spi=3},wt="Sword",hand=1,speed=2.5,low=24,high=46,faction=1,leveling=true}w[3400]={p[1636]}
+i[3455]={name="Deathstalker Shortsword",kind=13,ilvl=11,q=1,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=2,speed=2.1,low=7,high=14,faction=2,leveling=true}w[3455]={p[1981]}
+i[3462]={name="Talonstrike",kind=13,ilvl=24,q=2,phase=1,icon="inv_sword_12",stats={agi=3},wt="Sword",hand=1,speed=1.6,low=13,high=26,faction=2,leveling=true}w[3462]={p[1983]}
+i[3572]={name="Daryl's Shortsword",kind=13,ilvl=17,q=2,phase=1,icon="inv_sword_04",stats={agi=2},wt="Sword",hand=2,speed=2.3,low=14,high=26,faction=1,leveling=true}w[3572]={p[1996]}
 i[3740]={name="Decapitating Sword",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={},wt="Sword",hand=1,speed=2.6,low=22,high=42,reduced={weaponDamageMin=14,weaponDamageMax=28,unroundedDps=8.226796},leveling=true,suffix=s[6],points=3}l[3740]=19
 i[3849]={name="Hardened Iron Shortsword",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_20",stats={sta=5},wt="Sword",hand=2,speed=1.8,low=21,high=39,leveling=true}l[3849]=27 w[3849]={p[68]}
 i[3850]={name="Jade Serpentblade",kind=13,ilvl=35,q=2,phase=1,icon="inv_sword_36",stats={agi=4,ap=4,rap=4},wt="Sword",hand=2,speed=2.8,low=35,high=67,leveling=true}l[3850]=30 w[3850]={p[68]}
-i[3935]={name="Smotts' Cutlass",kind=13,ilvl=25,q=1,phase=1,icon="inv_sword_24",stats={},wt="Sword",hand=1,speed=1.9,low=15,high=29,unique=true,leveling=true}l[3935]=20 w[3935]={p[2012]}
+i[3935]={name="Smotts' Cutlass",kind=13,ilvl=25,q=1,phase=1,icon="inv_sword_24",stats={},wt="Sword",hand=1,speed=1.9,low=15,high=29,unique=true,leveling=true}l[3935]=20 w[3935]={p[2013]}
 i[4560]={name="Fine Scimitar",kind=13,ilvl=6,q=1,phase=1,icon="inv_sword_24",stats={},wt="Sword",hand=2,speed=1.9,low=3,high=6,leveling=true}l[4560]=1
-i[4765]={name="Enamelled Broadsword",kind=13,ilvl=14,q=2,phase=1,icon="inv_sword_20",stats={str=1},wt="Sword",hand=1,speed=2.4,low=12,high=23,leveling=true}l[4765]=9 w[4765]={p[1564],p[2062],p[2063],p[2064]}
-i[4766]={name="Feral Blade",kind=13,ilvl=13,q=2,phase=1,icon="inv_sword_24",stats={agi=1},wt="Sword",hand=1,speed=2.6,low=12,high=24,leveling=true}l[4766]=8 w[4766]={p[1564],p[2062],p[2063],p[2064]}
-i[4932]={name="Harpy Wing Clipper",kind=13,ilvl=11,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.6,low=9,high=17,leveling=true}w[4932]={p[2105]}
-i[5321]={name="Elegant Shortsword",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_06",stats={sta=3},wt="Sword",hand=2,speed=2,low=14,high=26,faction=2,leveling=true}w[5321]={p[2140]}
-i[5586]={name="Thistlewood Blade",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.2,low=3,high=6,faction=1,leveling=true}w[5586]={p[2161]}
-i[5744]={name="Pale Skinner",kind=13,ilvl=14,q=2,phase=1,icon="inv_sword_24",stats={sta=1},wt="Sword",hand=1,speed=2.2,low=11,high=21,leveling=true}l[5744]=9 w[5744]={p[2185]}
-i[8224]={name="Silithid Ripper",kind=13,ilvl=38,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={},wt="Sword",hand=1,speed=2.3,low=33,high=62,leveling=true}l[8224]=33 w[8224]={p[2295]}
+i[4765]={name="Enamelled Broadsword",kind=13,ilvl=14,q=2,phase=1,icon="inv_sword_20",stats={str=1},wt="Sword",hand=1,speed=2.4,low=12,high=23,leveling=true}l[4765]=9 w[4765]={p[1565],p[2063],p[2064],p[2065]}
+i[4766]={name="Feral Blade",kind=13,ilvl=13,q=2,phase=1,icon="inv_sword_24",stats={agi=1},wt="Sword",hand=1,speed=2.6,low=12,high=24,leveling=true}l[4766]=8 w[4766]={p[1565],p[2063],p[2064],p[2065]}
+i[4932]={name="Harpy Wing Clipper",kind=13,ilvl=11,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.6,low=9,high=17,leveling=true}w[4932]={p[2106]}
+i[5321]={name="Elegant Shortsword",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_06",stats={sta=3},wt="Sword",hand=2,speed=2,low=14,high=26,faction=2,leveling=true}w[5321]={p[2141]}
+i[5586]={name="Thistlewood Blade",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=1,speed=2.2,low=3,high=6,faction=1,leveling=true}w[5586]={p[2162]}
+i[5744]={name="Pale Skinner",kind=13,ilvl=14,q=2,phase=1,icon="inv_sword_24",stats={sta=1},wt="Sword",hand=1,speed=2.2,low=11,high=21,leveling=true}l[5744]=9 w[5744]={p[2186]}
+i[8224]={name="Silithid Ripper",kind=13,ilvl=38,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={},wt="Sword",hand=1,speed=2.3,low=33,high=62,leveling=true}l[8224]=33 w[8224]={p[2296]}
 i[15210]={name="Raider Shortsword",kind=13,ilvl=16,q=2,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=2,speed=1.9,low=11,high=20,reduced={weaponDamageMin=7,weaponDamageMax=14,unroundedDps=5.524493},leveling=true,suffix=s[6],points=2}l[15210]=11
 i[15211]={name="Militant Shortsword",kind=13,ilvl=22,q=2,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=2,speed=2.5,low=19,high=36,reduced={weaponDamageMin=13,weaponDamageMax=24,unroundedDps=7.451466},leveling=true,suffix=s[6],points=3}l[15211]=17 w[15211]={p[471]}
 i[15212]={name="Fighter Broadsword",kind=13,ilvl=27,q=2,phase=1,icon="inv_sword_46",stats={},wt="Sword",hand=1,speed=2.8,low=27,high=51,reduced={weaponDamageMin=18,weaponDamageMax=34,unroundedDps=9.420003},leveling=true,suffix=s[3],points=4}l[15212]=22
 i[15213]={name="Mercenary Blade",kind=13,ilvl=36,q=2,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=2,speed=2.4,low=31,high=59,reduced={weaponDamageMin=21,weaponDamageMax=40,unroundedDps=12.682214},leveling=true,suffix=s[3],points=6}l[15213]=31
-i[15335]={name="Briarsteel Shortsword",kind=13,ilvl=14,q=2,phase=1,icon="inv_sword_20",stats={sta=1},wt="Sword",hand=2,speed=2.5,low=12,high=24,faction=1,leveling=true}w[15335]={p[2371]}
-i[16890]={name="Slatemetal Cutlass",kind=13,ilvl=24,q=2,phase=1,icon="inv_sword_33",stats={str=2,agi=2},wt="Sword",hand=2,speed=2.2,low=19,high=35,faction=2,leveling=true}w[16890]={p[2418]}
-i[16891]={name="Claystone Shortsword",kind=13,ilvl=21,q=2,phase=1,icon="inv_sword_23",stats={sta=3},wt="Sword",hand=2,speed=2.2,low=16,high=30,faction=2,leveling=true}w[16891]={p[2419]}
-i[18610]={name="Keen Machete",kind=13,ilvl=10,q=2,phase=1,icon="inv_sword_16",stats={sta=1},wt="Sword",hand=1,speed=1.8,low=6,high=13,leveling=true}l[18610]=5 w[18610]={p[2427]}
-i[18957]={name="Brushwood Blade",kind=13,ilvl=10,q=2,phase=1,icon="inv_sword_06",stats={sta=1},wt="Sword",hand=2,speed=3,low=11,high=21,faction=1,leveling=true}w[18957]={p[2303]}
-i[248006]={name="Militia Sword",kind=13,ilvl=12,q=2,phase=1,icon="ability_steelmelee",stats={sta=1},wt="Sword",hand=1,speed=2.5,low=11,high=21,faction=1,leveling=true}w[248006]={p[2446]}
+i[15335]={name="Briarsteel Shortsword",kind=13,ilvl=14,q=2,phase=1,icon="inv_sword_20",stats={sta=1},wt="Sword",hand=2,speed=2.5,low=12,high=24,faction=1,leveling=true}w[15335]={p[2372]}
+i[16890]={name="Slatemetal Cutlass",kind=13,ilvl=24,q=2,phase=1,icon="inv_sword_33",stats={str=2,agi=2},wt="Sword",hand=2,speed=2.2,low=19,high=35,faction=2,leveling=true}w[16890]={p[2419]}
+i[16891]={name="Claystone Shortsword",kind=13,ilvl=21,q=2,phase=1,icon="inv_sword_23",stats={sta=3},wt="Sword",hand=2,speed=2.2,low=16,high=30,faction=2,leveling=true}w[16891]={p[2420]}
+i[18610]={name="Keen Machete",kind=13,ilvl=10,q=2,phase=1,icon="inv_sword_16",stats={sta=1},wt="Sword",hand=1,speed=1.8,low=6,high=13,leveling=true}l[18610]=5 w[18610]={p[2428]}
+i[18957]={name="Brushwood Blade",kind=13,ilvl=10,q=2,phase=1,icon="inv_sword_06",stats={sta=1},wt="Sword",hand=2,speed=3,low=11,high=21,faction=1,leveling=true}w[18957]={p[2304]}
+i[248006]={name="Militia Sword",kind=13,ilvl=12,q=2,phase=1,icon="ability_steelmelee",stats={sta=1},wt="Sword",hand=1,speed=2.5,low=11,high=21,faction=1,leveling=true}w[248006]={p[2447]}
 i[254779]={name="A'sharahm, the Roiling Tempest",kind=13,ilvl=12,q=2,phase=1,icon="inv_sword_1h_arakkoa_c_02",stats={sta=1},wt="Sword",hand=2,speed=2.4,low=10,high=20,leveling=true}
-i[257333]={name="Curved Scimitar",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_1h_skybornec60_b_01",stats={},wt="Sword",hand=1,speed=2.1,low=6,high=12,leveling=true}w[257333]={p[2457]}
-i[264501]={name="Ancient Skyborne Blade",kind=13,ilvl=13,q=2,phase=1,icon="inv_sword_1h_skybornec60_b_01",stats={},wt="Sword",hand=2,speed=2.5,low=12,high=23,unique=true,leveling=true}l[264501]=8 w[264501]={p[2480]}
-i[270001]={name="Rusty Cutlass",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=2,speed=1.9,low=10,high=19,leveling=true}w[270001]={p[1959]}
-i[271796]={name="Blade of the Magram Clan",kind=13,ilvl=38,q=2,phase=1,stats={sta=3,ap=9,rap=9},wt="Sword",hand=2,speed=2.2,low=31,high=59,leveling=true}l[271796]=35 w[271796]={p[2489]}
-i[276188]={name="Eluvi'ana",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_1h_skybornec60_b_01",stats={},wt="Sword",hand=2,speed=2.5,low=13,high=26,unique=true,leveling=true}w[276188]={p[2502]}
-i[276886]={name="Chol'aruk's Trophy Sword",kind=13,ilvl=24,q=2,phase=1,stats={sta=2,ap=4,rap=4},wt="Sword",hand=1,speed=2.4,low=20,high=39,leveling=true}l[276886]=1 w[276886]={p[2504],p[2505]}
-i[277105]={name="Zephrali Blade",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Sword",hand=2,speed=2.4,low=10,high=20,leveling=true}l[277105]=9 w[277105]={p[2516]}
-i[279505]={name="Jagged Orcish Sword",kind=13,ilvl=22,q=1,phase=1,icon="inv_sword_1h_undergroundquest_b_01",stats={},wt="Sword",hand=1,speed=3.1,low=21,high=41,leveling=true}l[279505]=22 w[279505]={p[2528]}
-i[279876]={name="Plaguefang",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_54",stats={},wt="Sword",hand=2,speed=2.1,low=18,high=34,unique=true,faction=2,leveling=true}l[279876]=1 w[279876]={p[2539]}
+i[257333]={name="Curved Scimitar",kind=13,ilvl=10,q=1,phase=1,icon="inv_sword_1h_skybornec60_b_01",stats={},wt="Sword",hand=1,speed=2.1,low=6,high=12,leveling=true}w[257333]={p[2458]}
+i[264501]={name="Ancient Skyborne Blade",kind=13,ilvl=13,q=2,phase=1,icon="inv_sword_1h_skybornec60_b_01",stats={},wt="Sword",hand=2,speed=2.5,low=12,high=23,unique=true,leveling=true}l[264501]=8 w[264501]={p[2481]}
+i[270001]={name="Rusty Cutlass",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=2,speed=1.9,low=10,high=19,leveling=true}w[270001]={p[1960]}
+i[271796]={name="Blade of the Magram Clan",kind=13,ilvl=38,q=2,phase=1,stats={sta=3,ap=9,rap=9},wt="Sword",hand=2,speed=2.2,low=31,high=59,leveling=true}l[271796]=35 w[271796]={p[2490]}
+i[276188]={name="Eluvi'ana",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_1h_skybornec60_b_01",stats={},wt="Sword",hand=2,speed=2.5,low=13,high=26,unique=true,leveling=true}w[276188]={p[2503]}
+i[276886]={name="Chol'aruk's Trophy Sword",kind=13,ilvl=24,q=2,phase=1,stats={sta=2,ap=4,rap=4},wt="Sword",hand=1,speed=2.4,low=20,high=39,leveling=true}l[276886]=1 w[276886]={p[2505],p[2506]}
+i[277105]={name="Zephrali Blade",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Sword",hand=2,speed=2.4,low=10,high=20,leveling=true}l[277105]=9 w[277105]={p[2517]}
+i[279505]={name="Jagged Orcish Sword",kind=13,ilvl=22,q=1,phase=1,icon="inv_sword_1h_undergroundquest_b_01",stats={},wt="Sword",hand=1,speed=3.1,low=21,high=41,leveling=true}l[279505]=22 w[279505]={p[2529]}
+i[279876]={name="Plaguefang",kind=13,ilvl=24,q=2,phase=1,icon="inv_weapon_shortblade_54",stats={},wt="Sword",hand=2,speed=2.1,low=18,high=34,unique=true,faction=2,leveling=true}l[279876]=1 w[279876]={p[2540]}
 i[280399]={name="Damaged Scimitar",kind=13,ilvl=2,q=1,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=1,speed=1.9,low=1,high=3,leveling=true}l[280399]=1
-i[281293]={name="Weathered Deathstalker's Blade",kind=13,ilvl=25,q=2,phase=1,stats={str=4},wt="Sword",hand=2,speed=2.4,low=21,high=40,faction=2,leveling=true}w[281293]={p[2562]}
+i[281293]={name="Weathered Deathstalker's Blade",kind=13,ilvl=25,q=2,phase=1,stats={str=4},wt="Sword",hand=2,speed=2.4,low=21,high=40,faction=2,leveling=true}w[281293]={p[2563]}
 i[281728]={name="Restored Shortsword",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Sword",hand=2,speed=2.2,low=1,high=4,leveling=true}l[281728]=1
-i[283255]={name="Syndicate Executioner's Slicer",kind=13,ilvl=38,q=2,phase=1,icon="inv_sword_24",stats={str=4,agi=4},wt="Sword",hand=1,speed=2.6,low=37,high=70,leveling=true}l[283255]=33 w[283255]={p[2594]}
-i[284702]={name="Slimy Sword",kind=13,ilvl=25,q=2,phase=1,icon="inv_sword_24",stats={sta=3},wt="Sword",hand=2,speed=1.6,low=14,high=27,leveling=true,effects=true}l[284702]=20 w[284702]={p[2622]}
-i[285239]={name="Explorer's Shortsword",kind=13,ilvl=8,q=2,phase=1,icon="inv_sword_24",stats={str=1},wt="Sword",hand=1,speed=2.6,low=8,high=15,leveling=true}l[285239]=3 w[285239]={p[2632]}
-i[286735]={name="Sentinel's Slasher",kind=13,ilvl=10,q=1,phase=1,stats={},wt="Sword",hand=2,speed=2.4,low=7,high=14,faction=1,leveling=true}w[286735]={p[2649],p[199]}
-i[286755]={name="Helm Splitter",kind=13,ilvl=13,q=2,phase=1,stats={str=1},wt="Sword",hand=2,speed=2.4,low=11,high=22,leveling=true}l[286755]=8 w[286755]={p[2661]}
+i[283255]={name="Syndicate Executioner's Slicer",kind=13,ilvl=38,q=2,phase=1,icon="inv_sword_24",stats={str=4,agi=4},wt="Sword",hand=1,speed=2.6,low=37,high=70,leveling=true}l[283255]=33 w[283255]={p[2595]}
+i[284702]={name="Slimy Sword",kind=13,ilvl=25,q=2,phase=1,icon="inv_sword_24",stats={sta=3},wt="Sword",hand=2,speed=1.6,low=14,high=27,leveling=true,effects=true}l[284702]=20 w[284702]={p[2623]}
+i[285239]={name="Explorer's Shortsword",kind=13,ilvl=8,q=2,phase=1,icon="inv_sword_24",stats={str=1},wt="Sword",hand=1,speed=2.6,low=8,high=15,leveling=true}l[285239]=3 w[285239]={p[2633]}
+i[286735]={name="Sentinel's Slasher",kind=13,ilvl=10,q=1,phase=1,stats={},wt="Sword",hand=2,speed=2.4,low=7,high=14,faction=1,leveling=true}w[286735]={p[2650],p[199]}
+i[286755]={name="Helm Splitter",kind=13,ilvl=13,q=2,phase=1,stats={str=1},wt="Sword",hand=2,speed=2.4,low=11,high=22,leveling=true}l[286755]=8 w[286755]={p[2662]}
 ]==]},
 {"WARRIOR HUNTER PRIEST SHAMAN MAGE WARLOCK DRUID",early=true,[==[
 i[35]={name="Bent Staff",kind=13,ilvl=2,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.9,low=3,high=5,leveling=true}l[35]=1
 i[767]={name="Long Bo Staff",kind=13,ilvl=8,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.5,low=8,high=13,leveling=true}l[767]=3
-i[854]={name="Quarter Staff",kind=13,ilvl=16,q=1,phase=1,icon="inv_staff_17",stats={},wt="Staff",hand=4,speed=2.7,low=20,high=31,leveling=true}l[854]=11 w[854]={p[1566],p[1567],p[1571],p[1568]}
-i[880]={name="Staff of Horrors",kind=13,ilvl=23,q=2,phase=1,icon="inv_staff_25",stats={},wt="Staff",hand=4,speed=3.4,low=41,high=62,leveling=true}l[880]=18 w[880]={p[1574]}
-i[928]={name="Long Staff",kind=13,ilvl=25,q=1,phase=1,icon="inv_staff_20",stats={},wt="Staff",hand=4,speed=3,low=36,high=55,leveling=true}l[928]=20 w[928]={p[1583],p[1566],p[1567],p[1571]}
-i[1010]={name="Gnarled Short Staff",kind=13,ilvl=8,q=1,phase=1,icon="inv_staff_17",stats={},wt="Staff",hand=4,speed=2.8,low=9,high=15,faction=1,leveling=true}w[1010]={p[1588]}
-i[1159]={name="Militia Quarterstaff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.8,low=6,high=9,faction=1,leveling=true}w[1159]={p[1592]}
-i[1300]={name="Lesser Staff of the Spire",kind=13,ilvl=20,q=2,phase=1,icon="inv_wand_07",stats={int=6},wt="Staff",hand=4,speed=3.4,low=35,high=54,leveling=true}l[1300]=15 w[1300]={p[1630]}
-i[1317]={name="Hardened Root Staff",kind=13,ilvl=27,q=2,phase=1,icon="inv_staff_16",stats={str=1,heal=20,sp=20,spi=9},wt="Staff",hand=4,speed=3.3,low=36,high=54,faction=1,leveling=true}w[1317]={p[1635]}
-i[1388]={name="Crooked Staff",kind=13,ilvl=3,q=1,phase=1,icon="inv_staff_22",stats={},wt="Staff",hand=4,speed=3.3,low=4,high=7,leveling=true}l[1388]=1 w[1388]={p[1643]}
-i[1391]={name="Riverpaw Mystic Staff",kind=13,ilvl=18,q=2,phase=1,icon="inv_wand_11",stats={int=2,spi=4},wt="Staff",hand=4,speed=3,low=28,high=43,leveling=true}l[1391]=13 w[1391]={p[1645]}
-i[1405]={name="Foamspittle Staff",kind=13,ilvl=17,q=2,phase=1,icon="inv_staff_06",stats={spi=5},wt="Staff",hand=4,speed=3.2,low=29,high=44,leveling=true}l[1405]=12 w[1405]={p[1647]}
-i[1473]={name="Riverside Staff",kind=13,ilvl=19,q=2,phase=1,icon="inv_staff_08",stats={spi=6},wt="Staff",hand=4,speed=3.1,low=31,high=47,leveling=true}l[1473]=14 w[1473]={p[1669]}
-i[1539]={name="Gnarled Hermit's Staff",kind=13,ilvl=21,q=2,phase=1,icon="inv_staff_17",stats={spi=7},wt="Staff",hand=4,speed=2.8,low=30,high=46,leveling=true}l[1539]=16 w[1539]={p[1674]}
-i[1928]={name="Defias Mage Staff",kind=13,ilvl=16,q=2,phase=1,icon="inv_staff_18",stats={int=4,heal=8,sp=8},wt="Staff",hand=4,speed=2.8,low=17,high=27,leveling=true}l[1928]=11 w[1928]={p[1685]}
-i[1933]={name="Staff of Conjuring",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_13",stats={heal=8,sp=8},wt="Staff",hand=4,speed=3,low=18,high=27,leveling=true}l[1933]=10 w[1933]={p[1687]}
-i[1998]={name="Bloodscalp Channeling Staff",kind=13,ilvl=33,q=2,phase=1,icon="inv_staff_18",stats={nature=19},wt="Staff",hand=4,speed=2.8,low=50,high=75,leveling=true}l[1998]=28 w[1998]={p[1702]}
-i[2013]={name="Cryptbone Staff",kind=13,ilvl=26,q=2,phase=1,icon="inv_staff_26",stats={str=4,int=6,spi=4},wt="Staff",hand=4,speed=2.9,low=40,high=61,leveling=true}l[2013]=21 w[2013]={p[1704]}
-i[2030]={name="Gnarled Staff",kind=13,ilvl=20,q=1,phase=1,icon="inv_staff_10",stats={},wt="Staff",hand=4,speed=2.9,low=27,high=42,leveling=true}l[2030]=15 w[2030]={p[1583],p[1566],p[1567],p[1571]}
-i[2067]={name="Frostbit Staff",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_15",stats={},wt="Staff",hand=4,speed=2.7,low=12,high=19,leveling=true}l[2067]=5 w[2067]={p[1727]}
+i[854]={name="Quarter Staff",kind=13,ilvl=16,q=1,phase=1,icon="inv_staff_17",stats={},wt="Staff",hand=4,speed=2.7,low=20,high=31,leveling=true}l[854]=11 w[854]={p[1567],p[1568],p[1572],p[1569]}
+i[880]={name="Staff of Horrors",kind=13,ilvl=23,q=2,phase=1,icon="inv_staff_25",stats={},wt="Staff",hand=4,speed=3.4,low=41,high=62,leveling=true}l[880]=18 w[880]={p[1575]}
+i[928]={name="Long Staff",kind=13,ilvl=25,q=1,phase=1,icon="inv_staff_20",stats={},wt="Staff",hand=4,speed=3,low=36,high=55,leveling=true}l[928]=20 w[928]={p[1584],p[1567],p[1568],p[1572]}
+i[1010]={name="Gnarled Short Staff",kind=13,ilvl=8,q=1,phase=1,icon="inv_staff_17",stats={},wt="Staff",hand=4,speed=2.8,low=9,high=15,faction=1,leveling=true}w[1010]={p[1589]}
+i[1159]={name="Militia Quarterstaff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.8,low=6,high=9,faction=1,leveling=true}w[1159]={p[1593]}
+i[1300]={name="Lesser Staff of the Spire",kind=13,ilvl=20,q=2,phase=1,icon="inv_wand_07",stats={int=6},wt="Staff",hand=4,speed=3.4,low=35,high=54,leveling=true}l[1300]=15 w[1300]={p[1631]}
+i[1317]={name="Hardened Root Staff",kind=13,ilvl=27,q=2,phase=1,icon="inv_staff_16",stats={str=1,heal=20,sp=20,spi=9},wt="Staff",hand=4,speed=3.3,low=36,high=54,faction=1,leveling=true}w[1317]={p[1636]}
+i[1388]={name="Crooked Staff",kind=13,ilvl=3,q=1,phase=1,icon="inv_staff_22",stats={},wt="Staff",hand=4,speed=3.3,low=4,high=7,leveling=true}l[1388]=1 w[1388]={p[1644]}
+i[1391]={name="Riverpaw Mystic Staff",kind=13,ilvl=18,q=2,phase=1,icon="inv_wand_11",stats={int=2,spi=4},wt="Staff",hand=4,speed=3,low=28,high=43,leveling=true}l[1391]=13 w[1391]={p[1646]}
+i[1405]={name="Foamspittle Staff",kind=13,ilvl=17,q=2,phase=1,icon="inv_staff_06",stats={spi=5},wt="Staff",hand=4,speed=3.2,low=29,high=44,leveling=true}l[1405]=12 w[1405]={p[1648]}
+i[1473]={name="Riverside Staff",kind=13,ilvl=19,q=2,phase=1,icon="inv_staff_08",stats={spi=6},wt="Staff",hand=4,speed=3.1,low=31,high=47,leveling=true}l[1473]=14 w[1473]={p[1670]}
+i[1539]={name="Gnarled Hermit's Staff",kind=13,ilvl=21,q=2,phase=1,icon="inv_staff_17",stats={spi=7},wt="Staff",hand=4,speed=2.8,low=30,high=46,leveling=true}l[1539]=16 w[1539]={p[1675]}
+i[1928]={name="Defias Mage Staff",kind=13,ilvl=16,q=2,phase=1,icon="inv_staff_18",stats={int=4,heal=8,sp=8},wt="Staff",hand=4,speed=2.8,low=17,high=27,leveling=true}l[1928]=11 w[1928]={p[1686]}
+i[1933]={name="Staff of Conjuring",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_13",stats={heal=8,sp=8},wt="Staff",hand=4,speed=3,low=18,high=27,leveling=true}l[1933]=10 w[1933]={p[1688]}
+i[1998]={name="Bloodscalp Channeling Staff",kind=13,ilvl=33,q=2,phase=1,icon="inv_staff_18",stats={nature=19},wt="Staff",hand=4,speed=2.8,low=50,high=75,leveling=true}l[1998]=28 w[1998]={p[1703]}
+i[2013]={name="Cryptbone Staff",kind=13,ilvl=26,q=2,phase=1,icon="inv_staff_26",stats={str=4,int=6,spi=4},wt="Staff",hand=4,speed=2.9,low=40,high=61,leveling=true}l[2013]=21 w[2013]={p[1705]}
+i[2030]={name="Gnarled Staff",kind=13,ilvl=20,q=1,phase=1,icon="inv_staff_10",stats={},wt="Staff",hand=4,speed=2.9,low=27,high=42,leveling=true}l[2030]=15 w[2030]={p[1584],p[1567],p[1568],p[1572]}
+i[2067]={name="Frostbit Staff",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_15",stats={},wt="Staff",hand=4,speed=2.7,low=12,high=19,leveling=true}l[2067]=5 w[2067]={p[1728]}
 i[2072]={name="Dwarven Magestaff",kind=13,ilvl=27,q=2,phase=1,icon="inv_staff_04",stats={},wt="Staff",hand=4,speed=2.8,low=41,high=62,reduced={weaponDamageMin=30,weaponDamageMax=46,unroundedDps=13.659005},leveling=true,suffix=s[2],points=10}l[2072]=22
 i[2077]={name="Magician Staff",kind=13,ilvl=29,q=2,phase=1,icon="inv_wand_06",stats={},wt="Staff",hand=4,speed=3,low=47,high=71,reduced={weaponDamageMin=35,weaponDamageMax=53,unroundedDps=14.729372},leveling=true,suffix=s[2],points=11}l[2077]=24
-i[2132]={name="Short Staff",kind=13,ilvl=4,q=1,phase=1,icon="inv_staff_02",stats={},wt="Staff",hand=4,speed=3.2,low=5,high=8,leveling=true}l[2132]=1 w[2132]={p[1598],p[1599],p[1600],p[1568]}
-i[2226]={name="Ogremage Staff",kind=13,ilvl=27,q=2,phase=1,icon="inv_wand_06",stats={str=11,int=-5},wt="Staff",hand=4,speed=3.4,low=49,high=75,leveling=true}l[2226]=22 w[2226]={p[1758],p[1759]}
-i[2257]={name="Frostmane Staff",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_11",stats={},wt="Staff",hand=4,speed=3.1,low=14,high=21,leveling=true}l[2257]=5 w[2257]={p[1769]}
-i[2495]={name="Walking Stick",kind=13,ilvl=8,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.5,low=8,high=13,leveling=true}l[2495]=3 w[2495]={p[1808],p[1809],p[1810],p[1811]}
-i[2527]={name="Battle Staff",kind=13,ilvl=36,q=1,phase=1,icon="inv_wand_07",stats={},wt="Staff",hand=4,speed=3.4,low=62,high=94,leveling=true}l[2527]=31 w[2527]={p[1823],p[1830],p[1829],p[1825]}
-i[2535]={name="War Staff",kind=13,ilvl=45,q=1,phase=1,icon="inv_staff_14",stats={},wt="Staff",hand=4,speed=3.3,low=85,high=129,leveling=true}l[2535]=40 w[2535]={p[1831],p[1832],p[1830],p[1803]}
-i[2950]={name="Icicle Rod",kind=13,ilvl=25,q=2,phase=1,icon="inv_staff_15",stats={int=4,heal=18,sp=18,frost=10},wt="Staff",hand=4,speed=3.8,low=38,high=57,faction=1,leveling=true}w[2950]={p[1867]}
+i[2132]={name="Short Staff",kind=13,ilvl=4,q=1,phase=1,icon="inv_staff_02",stats={},wt="Staff",hand=4,speed=3.2,low=5,high=8,leveling=true}l[2132]=1 w[2132]={p[1599],p[1600],p[1601],p[1569]}
+i[2226]={name="Ogremage Staff",kind=13,ilvl=27,q=2,phase=1,icon="inv_wand_06",stats={str=11,int=-5},wt="Staff",hand=4,speed=3.4,low=49,high=75,leveling=true}l[2226]=22 w[2226]={p[1759],p[1760]}
+i[2257]={name="Frostmane Staff",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_11",stats={},wt="Staff",hand=4,speed=3.1,low=14,high=21,leveling=true}l[2257]=5 w[2257]={p[1770]}
+i[2495]={name="Walking Stick",kind=13,ilvl=8,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.5,low=8,high=13,leveling=true}l[2495]=3 w[2495]={p[1809],p[1810],p[1811],p[1812]}
+i[2527]={name="Battle Staff",kind=13,ilvl=36,q=1,phase=1,icon="inv_wand_07",stats={},wt="Staff",hand=4,speed=3.4,low=62,high=94,leveling=true}l[2527]=31 w[2527]={p[1824],p[1831],p[1830],p[1826]}
+i[2535]={name="War Staff",kind=13,ilvl=45,q=1,phase=1,icon="inv_staff_14",stats={},wt="Staff",hand=4,speed=3.3,low=85,high=129,leveling=true}l[2535]=40 w[2535]={p[1832],p[1833],p[1831],p[1804]}
+i[2950]={name="Icicle Rod",kind=13,ilvl=25,q=2,phase=1,icon="inv_staff_15",stats={int=4,heal=18,sp=18,frost=10},wt="Staff",hand=4,speed=3.8,low=38,high=57,faction=1,leveling=true}w[2950]={p[1868]}
 i[3185]={name="Acrobatic Staff",kind=13,ilvl=34,q=2,phase=1,icon="inv_staff_10",stats={},wt="Staff",hand=4,speed=2.2,low=40,high=61,reduced={weaponDamageMin=30,weaponDamageMax=45,unroundedDps=17.162449},leveling=true,suffix=s[2],points=13}l[3185]=29
-i[3227]={name="Nightbane Staff",kind=13,ilvl=25,q=2,phase=1,icon="inv_staff_12",stats={heal=18,sp=18,resShadow=8},wt="Staff",hand=4,speed=2.7,low=27,high=41,leveling=true}l[3227]=20 w[3227]={p[1884]}
-i[3277]={name="Executor Staff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_13",stats={},wt="Staff",hand=4,speed=2.9,low=6,high=9,faction=2,leveling=true}w[3277]={p[1925],p[1926]}
-i[3327]={name="Vile Fin Oracle Staff",kind=13,ilvl=9,q=1,phase=1,icon="inv_staff_21",stats={},wt="Staff",hand=4,speed=2.9,low=11,high=18,leveling=true}l[3327]=4 w[3327]={p[1948],p[1868]}
-i[3335]={name="Farmer's Broom",kind=13,ilvl=6,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=3.5,low=9,high=14,leveling=true}l[3335]=3 w[3335]={p[1957]}
-i[3446]={name="Darkwood Staff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_16",stats={sta=3,heal=6,sp=6},wt="Staff",hand=4,speed=3.2,low=17,high=26,faction=2,leveling=true}w[3446]={p[1970]}
-i[3452]={name="Ceranium Rod",kind=13,ilvl=22,q=2,phase=1,icon="inv_staff_07",stats={sta=7,heal=14,sp=14},wt="Staff",hand=4,speed=2.7,low=23,high=35,faction=2,leveling=true}w[3452]={p[1977]}
+i[3227]={name="Nightbane Staff",kind=13,ilvl=25,q=2,phase=1,icon="inv_staff_12",stats={heal=18,sp=18,resShadow=8},wt="Staff",hand=4,speed=2.7,low=27,high=41,leveling=true}l[3227]=20 w[3227]={p[1885]}
+i[3277]={name="Executor Staff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_13",stats={},wt="Staff",hand=4,speed=2.9,low=6,high=9,faction=2,leveling=true}w[3277]={p[1926],p[1927]}
+i[3327]={name="Vile Fin Oracle Staff",kind=13,ilvl=9,q=1,phase=1,icon="inv_staff_21",stats={},wt="Staff",hand=4,speed=2.9,low=11,high=18,leveling=true}l[3327]=4 w[3327]={p[1949],p[1869]}
+i[3335]={name="Farmer's Broom",kind=13,ilvl=6,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=3.5,low=9,high=14,leveling=true}l[3335]=3 w[3335]={p[1958]}
+i[3446]={name="Darkwood Staff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_16",stats={sta=3,heal=6,sp=6},wt="Staff",hand=4,speed=3.2,low=17,high=26,faction=2,leveling=true}w[3446]={p[1971]}
+i[3452]={name="Ceranium Rod",kind=13,ilvl=22,q=2,phase=1,icon="inv_staff_07",stats={sta=7,heal=14,sp=14},wt="Staff",hand=4,speed=2.7,low=23,high=35,faction=2,leveling=true}w[3452]={p[1978]}
 i[3661]={name="Handcrafted Staff",kind=13,ilvl=2,q=1,phase=1,icon="inv_staff_21",stats={},wt="Staff",hand=4,speed=2.9,low=3,high=5,leveling=true}l[3661]=1
 i[3738]={name="Brewing Rod",kind=13,ilvl=25,q=2,phase=1,icon="inv_wand_04",stats={sta=6,spi=5},wt="Staff",hand=4,speed=2.9,low=39,high=59,leveling=true}
-i[3902]={name="Staff of Nobles",kind=13,ilvl=20,q=2,phase=1,icon="inv_wand_04",stats={sta=2,heal=22,sp=7,spi=5},wt="Staff",hand=4,speed=3.2,low=25,high=38,leveling=true}l[3902]=15 w[3902]={p[2011]}
-i[4437]={name="Channeler's Staff",kind=13,ilvl=23,q=2,phase=1,icon="inv_staff_14",stats={int=8},wt="Staff",hand=4,speed=3.4,low=41,high=62,leveling=true}l[4437]=18 w[4437]={p[2027]}
+i[3902]={name="Staff of Nobles",kind=13,ilvl=20,q=2,phase=1,icon="inv_wand_04",stats={sta=2,heal=22,sp=7,spi=5},wt="Staff",hand=4,speed=3.2,low=25,high=38,leveling=true}l[3902]=15 w[3902]={p[2012]}
+i[4437]={name="Channeler's Staff",kind=13,ilvl=23,q=2,phase=1,icon="inv_staff_14",stats={int=8},wt="Staff",hand=4,speed=3.4,low=41,high=62,leveling=true}l[4437]=18 w[4437]={p[2028]}
 i[4566]={name="Sturdy Quarterstaff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.8,low=20,high=30,reduced={weaponDamageMin=15,weaponDamageMax=23,unroundedDps=6.7254567},leveling=true,suffix=s[44],points=3}l[4566]=8
 i[4575]={name="Medicine Staff",kind=13,ilvl=19,q=2,phase=1,icon="inv_staff_31",stats={},wt="Staff",hand=4,speed=2.5,low=25,high=38,reduced={weaponDamageMin=18,weaponDamageMax=28,unroundedDps=9.317739},leveling=true,suffix=s[44],points=6}l[4575]=14
-i[4938]={name="Blemished Wooden Staff",kind=13,ilvl=11,q=1,phase=1,icon="inv_staff_21",stats={},wt="Staff",hand=4,speed=3.2,low=16,high=25,leveling=true}w[4938]={p[2105]}
-i[4961]={name="Dreamwatcher Staff",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_22",stats={},wt="Staff",hand=4,speed=3.2,low=14,high=22,faction=2,leveling=true}w[4961]={p[1972],p[1973]}
-i[5306]={name="Wind Rider Staff",kind=13,ilvl=20,q=2,phase=1,icon="inv_staff_goldfeathered_01",stats={heal=12,sp=12,spi=6},wt="Staff",hand=4,speed=2.8,low=21,high=33,faction=2,leveling=true}w[5306]={p[2141]}
-i[5340]={name="Cauldron Stirrer",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_08",stats={sta=4,heal=8,sp=8},wt="Staff",hand=4,speed=3.1,low=18,high=28,faction=2,leveling=true}w[5340]={p[2154]}
-i[5393]={name="Thistlewood Staff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_09",stats={},wt="Staff",hand=4,speed=3.1,low=6,high=10,faction=1,leveling=true}w[5393]={p[2161]}
-i[5581]={name="Smooth Walking Staff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_11",stats={},wt="Staff",hand=4,speed=3.3,low=7,high=11,faction=1,leveling=true}w[5581]={p[2168]}
-i[5613]={name="Staff of the Purifier",kind=13,ilvl=23,q=2,phase=1,icon="inv_staff_23",stats={heal=16,sp=16,spi=8},wt="Staff",hand=4,speed=3.7,low=33,high=50,faction=1,leveling=true}w[5613]={p[2179]}
-i[5776]={name="Elder's Cane",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_17",stats={},wt="Staff",hand=4,speed=3.5,low=7,high=11,faction=2,leveling=true}w[5776]={p[1640]}
-i[5778]={name="Primitive Walking Stick",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_02",stats={},wt="Staff",hand=4,speed=3.1,low=6,high=10,faction=2,leveling=true}w[5778]={p[2101],p[2102]}
-i[6215]={name="Balanced Fighting Stick",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_08",stats={agi=2,sta=2},wt="Staff",hand=4,speed=2.2,low=15,high=24,faction=1,leveling=true}w[6215]={p[2200]}
-i[7094]={name="Driftwood Branch",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_09",stats={},wt="Staff",hand=4,speed=3.4,low=15,high=24,leveling=true}l[7094]=5 w[7094]={p[2265]}
-i[9603]={name="Gritroot Staff",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_22",stats={sta=1,heal=2,sp=2},wt="Staff",hand=4,speed=2.6,low=11,high=17,faction=1,leveling=true}w[9603]={p[2304]}
-i[12251]={name="Big Stick",kind=13,ilvl=37,q=2,phase=1,icon="inv_staff_21",stats={str=15},wt="Staff",hand=4,speed=3,low=61,high=93,leveling=true}l[12251]=32 w[12251]={p[1826],p[2341],p[321]}
-i[12252]={name="Staff of Protection",kind=13,ilvl=39,q=2,phase=1,icon="inv_staff_07",stats={armorValue=100,resArcane=6,resFire=6,resFrost=6,resNature=6,resShadow=6},wt="Staff",hand=4,speed=3,low=66,high=100,leveling=true}l[12252]=34 w[12252]={p[1826]}
-i[15397]={name="Oakthrush Staff",kind=13,ilvl=14,q=2,phase=1,icon="inv_staff_08",stats={sta=2,int=2,heal=6,sp=6},wt="Staff",hand=4,speed=2.8,low=16,high=24,faction=1,leveling=true}w[15397]={p[2371]}
-i[16889]={name="Polished Walking Staff",kind=13,ilvl=24,q=2,phase=1,icon="inv_staff_20",stats={sta=3,int=7,heal=16,sp=16},wt="Staff",hand=4,speed=2.6,low=24,high=37,faction=2,leveling=true}w[16889]={p[2418]}
-i[16894]={name="Clear Crystal Rod",kind=13,ilvl=21,q=2,phase=1,icon="inv_wand_07",stats={sta=4,int=5,heal=14,sp=14},wt="Staff",hand=4,speed=3.1,low=25,high=38,faction=2,leveling=true}w[16894]={p[2419]}
+i[4938]={name="Blemished Wooden Staff",kind=13,ilvl=11,q=1,phase=1,icon="inv_staff_21",stats={},wt="Staff",hand=4,speed=3.2,low=16,high=25,leveling=true}w[4938]={p[2106]}
+i[4961]={name="Dreamwatcher Staff",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_22",stats={},wt="Staff",hand=4,speed=3.2,low=14,high=22,faction=2,leveling=true}w[4961]={p[1973],p[1974]}
+i[5306]={name="Wind Rider Staff",kind=13,ilvl=20,q=2,phase=1,icon="inv_staff_goldfeathered_01",stats={heal=12,sp=12,spi=6},wt="Staff",hand=4,speed=2.8,low=21,high=33,faction=2,leveling=true}w[5306]={p[2142]}
+i[5340]={name="Cauldron Stirrer",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_08",stats={sta=4,heal=8,sp=8},wt="Staff",hand=4,speed=3.1,low=18,high=28,faction=2,leveling=true}w[5340]={p[2155]}
+i[5393]={name="Thistlewood Staff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_09",stats={},wt="Staff",hand=4,speed=3.1,low=6,high=10,faction=1,leveling=true}w[5393]={p[2162]}
+i[5581]={name="Smooth Walking Staff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_11",stats={},wt="Staff",hand=4,speed=3.3,low=7,high=11,faction=1,leveling=true}w[5581]={p[2169]}
+i[5613]={name="Staff of the Purifier",kind=13,ilvl=23,q=2,phase=1,icon="inv_staff_23",stats={heal=16,sp=16,spi=8},wt="Staff",hand=4,speed=3.7,low=33,high=50,faction=1,leveling=true}w[5613]={p[2180]}
+i[5776]={name="Elder's Cane",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_17",stats={},wt="Staff",hand=4,speed=3.5,low=7,high=11,faction=2,leveling=true}w[5776]={p[1641]}
+i[5778]={name="Primitive Walking Stick",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_02",stats={},wt="Staff",hand=4,speed=3.1,low=6,high=10,faction=2,leveling=true}w[5778]={p[2102],p[2103]}
+i[6215]={name="Balanced Fighting Stick",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_08",stats={agi=2,sta=2},wt="Staff",hand=4,speed=2.2,low=15,high=24,faction=1,leveling=true}w[6215]={p[2201]}
+i[7094]={name="Driftwood Branch",kind=13,ilvl=10,q=1,phase=1,icon="inv_staff_09",stats={},wt="Staff",hand=4,speed=3.4,low=15,high=24,leveling=true}l[7094]=5 w[7094]={p[2266]}
+i[9603]={name="Gritroot Staff",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_22",stats={sta=1,heal=2,sp=2},wt="Staff",hand=4,speed=2.6,low=11,high=17,faction=1,leveling=true}w[9603]={p[2305]}
+i[12251]={name="Big Stick",kind=13,ilvl=37,q=2,phase=1,icon="inv_staff_21",stats={str=15},wt="Staff",hand=4,speed=3,low=61,high=93,leveling=true}l[12251]=32 w[12251]={p[1827],p[2342],p[321]}
+i[12252]={name="Staff of Protection",kind=13,ilvl=39,q=2,phase=1,icon="inv_staff_07",stats={armorValue=100,resArcane=6,resFire=6,resFrost=6,resNature=6,resShadow=6},wt="Staff",hand=4,speed=3,low=66,high=100,leveling=true}l[12252]=34 w[12252]={p[1827]}
+i[15397]={name="Oakthrush Staff",kind=13,ilvl=14,q=2,phase=1,icon="inv_staff_08",stats={sta=2,int=2,heal=6,sp=6},wt="Staff",hand=4,speed=2.8,low=16,high=24,faction=1,leveling=true}w[15397]={p[2372]}
+i[16889]={name="Polished Walking Staff",kind=13,ilvl=24,q=2,phase=1,icon="inv_staff_20",stats={sta=3,int=7,heal=16,sp=16},wt="Staff",hand=4,speed=2.6,low=24,high=37,faction=2,leveling=true}w[16889]={p[2419]}
+i[16894]={name="Clear Crystal Rod",kind=13,ilvl=21,q=2,phase=1,icon="inv_wand_07",stats={sta=4,int=5,heal=14,sp=14},wt="Staff",hand=4,speed=3.1,low=25,high=38,faction=2,leveling=true}w[16894]={p[2420]}
 i[215375]={name="Tactician's Staff",kind=13,ilvl=31,q=1,phase=1,icon="inv_staff_38",stats={},wt="Staff",hand=4,speed=3.5,low=55,high=83,leveling=true}l[215375]=26
-i[248008]={name="Apprentice's Spellstaff",kind=13,ilvl=12,q=2,phase=1,icon="inv_staff_18",stats={int=2,heal=4,sp=4},wt="Staff",hand=4,speed=2.2,low=11,high=17,faction=1,leveling=true}w[248008]={p[2446]}
-i[257282]={name="Novice's Quarterstaff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.8,low=6,high=9,leveling=true}w[257282]={p[2454]}
-i[257343]={name="Balanced Quarterstaff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_2h_skybornec60_b_01",stats={sta=2,spi=2},wt="Staff",hand=4,speed=2.2,low=15,high=24,leveling=true}w[257343]={p[2459]}
+i[248008]={name="Apprentice's Spellstaff",kind=13,ilvl=12,q=2,phase=1,icon="inv_staff_18",stats={int=2,heal=4,sp=4},wt="Staff",hand=4,speed=2.2,low=11,high=17,faction=1,leveling=true}w[248008]={p[2447]}
+i[257282]={name="Novice's Quarterstaff",kind=13,ilvl=5,q=1,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.8,low=6,high=9,leveling=true}w[257282]={p[2455]}
+i[257343]={name="Balanced Quarterstaff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_2h_skybornec60_b_01",stats={sta=2,spi=2},wt="Staff",hand=4,speed=2.2,low=15,high=24,leveling=true}w[257343]={p[2460]}
 i[263434]={name="Winged Beast Staff",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_2h_skybornec60_b_01",stats={agi=1},wt="Staff",hand=4,speed=2.8,low=16,high=24,leveling=true}
-i[263935]={name="Elunar Longstaff",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_08",stats={str=3,agi=3},wt="Staff",hand=4,speed=3.1,low=25,high=38,leveling=true}l[263935]=10 w[263935]={p[2479]}
-i[263937]={name="Skyseeker's Greatstaff",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_2h_skybornec60_b_01",stats={int=3,heal=15,sp=5,spi=3},wt="Staff",hand=4,speed=2,low=12,high=18,leveling=true}l[263937]=10 w[263937]={p[2479]}
-i[270049]={name="Mavoris's Warstaff",kind=13,ilvl=32,q=2,phase=1,icon="inv_staff_10",stats={str=11,sta=3},wt="Staff",hand=4,speed=2.2,low=38,high=57,faction=1,leveling=true}w[270049]={p[2191]}
-i[271797]={name="Staff of Revelations",kind=13,ilvl=38,q=2,phase=1,stats={int=8,heal=30,sp=30,spi=11},wt="Staff",hand=4,speed=3,low=47,high=72,leveling=true}l[271797]=35 w[271797]={p[2489]}
-i[273828]={name="Recoiling Gnarlybark Staff",kind=13,ilvl=57,q=1,phase=1,icon="inv_staff_02",stats={},wt="Staff",hand=4,speed=3.1,low=106,high=159,unique=true,leveling=true}l[273828]=57 w[273828]={p[2491],p[2492]}
-i[277109]={name="Zephrali Greatstaff",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Staff",hand=4,speed=3.3,low=22,high=34,leveling=true}l[277109]=9 w[277109]={p[2516]}
-i[281274]={name="Makeshift Stormcaller",kind=13,ilvl=11,q=2,phase=1,stats={int=2,heal=4,sp=4},wt="Staff",hand=4,speed=3.3,low=15,high=23,leveling=true}w[281274]={p[2558]}
+i[263935]={name="Elunar Longstaff",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_08",stats={str=3,agi=3},wt="Staff",hand=4,speed=3.1,low=25,high=38,leveling=true}l[263935]=10 w[263935]={p[2480]}
+i[263937]={name="Skyseeker's Greatstaff",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_2h_skybornec60_b_01",stats={int=3,heal=15,sp=5,spi=3},wt="Staff",hand=4,speed=2,low=12,high=18,leveling=true}l[263937]=10 w[263937]={p[2480]}
+i[270049]={name="Mavoris's Warstaff",kind=13,ilvl=32,q=2,phase=1,icon="inv_staff_10",stats={str=11,sta=3},wt="Staff",hand=4,speed=2.2,low=38,high=57,faction=1,leveling=true}w[270049]={p[2192]}
+i[271797]={name="Staff of Revelations",kind=13,ilvl=38,q=2,phase=1,stats={int=8,heal=30,sp=30,spi=11},wt="Staff",hand=4,speed=3,low=47,high=72,leveling=true}l[271797]=35 w[271797]={p[2490]}
+i[273828]={name="Recoiling Gnarlybark Staff",kind=13,ilvl=57,q=1,phase=1,icon="inv_staff_02",stats={},wt="Staff",hand=4,speed=3.1,low=106,high=159,unique=true,leveling=true}l[273828]=57 w[273828]={p[2492],p[2493]}
+i[277109]={name="Zephrali Greatstaff",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Staff",hand=4,speed=3.3,low=22,high=34,leveling=true}l[277109]=9 w[277109]={p[2517]}
+i[281274]={name="Makeshift Stormcaller",kind=13,ilvl=11,q=2,phase=1,stats={int=2,heal=4,sp=4},wt="Staff",hand=4,speed=3.3,low=15,high=23,leveling=true}w[281274]={p[2559]}
 i[281727]={name="Restored Greatstaff",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Staff",hand=4,speed=3.1,low=4,high=6,leveling=true}l[281727]=1
-i[282721]={name="Gnoll Shaman's Staff",kind=13,ilvl=30,q=2,phase=1,stats={str=7,mp5=3},wt="Staff",hand=4,speed=3.6,low=58,high=88,leveling=true}l[282721]=25 w[282721]={p[2591]}
-i[284166]={name="Gnarlpine War Staff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_08",stats={str=3},wt="Staff",hand=4,speed=3.3,low=23,high=36,leveling=true}l[284166]=8 w[284166]={p[2601]}
-i[284173]={name="Impcaster's Staff",kind=13,ilvl=16,q=2,phase=1,icon="inv_staff_08",stats={heal=8,sp=8,spi=4},wt="Staff",hand=4,speed=2.5,low=16,high=24,leveling=true}l[284173]=11 w[284173]={p[2603]}
-i[284287]={name="Felweaver's Staff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_10",stats={int=3,heal=6,sp=6},wt="Staff",hand=4,speed=2.6,low=13,high=21,leveling=true}l[284287]=8 w[284287]={p[2608]}
-i[284704]={name="Frostbitten Staff",kind=13,ilvl=24,q=2,phase=1,icon="inv_staff_08",stats={frost=7,spi=6},wt="Staff",hand=4,speed=2.4,low=30,high=46,leveling=true}l[284704]=19 w[284704]={p[2623]}
-i[285238]={name="Chipped Spellstaff",kind=13,ilvl=8,q=2,phase=1,icon="inv_staff_08",stats={sta=1,heal=2,sp=2},wt="Staff",hand=4,speed=2.8,low=9,high=14,leveling=true}l[285238]=3 w[285238]={p[2632]}
-i[286749]={name="Wrathroot",kind=13,ilvl=10,q=2,phase=1,stats={int=1},wt="Staff",hand=4,speed=3.3,low=16,high=31,leveling=true}l[286749]=5 w[286749]={p[2655]}
-i[286754]={name="Ukta's Conduit",kind=13,ilvl=14,q=2,phase=1,stats={sta=3},wt="Staff",hand=4,speed=3.3,low=22,high=41,leveling=true}l[286754]=9 w[286754]={p[2660]}
+i[282721]={name="Gnoll Shaman's Staff",kind=13,ilvl=30,q=2,phase=1,stats={str=7,mp5=3},wt="Staff",hand=4,speed=3.6,low=58,high=88,leveling=true}l[282721]=25 w[282721]={p[2592]}
+i[284166]={name="Gnarlpine War Staff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_08",stats={str=3},wt="Staff",hand=4,speed=3.3,low=23,high=36,leveling=true}l[284166]=8 w[284166]={p[2602]}
+i[284173]={name="Impcaster's Staff",kind=13,ilvl=16,q=2,phase=1,icon="inv_staff_08",stats={heal=8,sp=8,spi=4},wt="Staff",hand=4,speed=2.5,low=16,high=24,leveling=true}l[284173]=11 w[284173]={p[2604]}
+i[284287]={name="Felweaver's Staff",kind=13,ilvl=13,q=2,phase=1,icon="inv_staff_10",stats={int=3,heal=6,sp=6},wt="Staff",hand=4,speed=2.6,low=13,high=21,leveling=true}l[284287]=8 w[284287]={p[2609]}
+i[284704]={name="Frostbitten Staff",kind=13,ilvl=24,q=2,phase=1,icon="inv_staff_08",stats={frost=7,spi=6},wt="Staff",hand=4,speed=2.4,low=30,high=46,leveling=true}l[284704]=19 w[284704]={p[2624]}
+i[285238]={name="Chipped Spellstaff",kind=13,ilvl=8,q=2,phase=1,icon="inv_staff_08",stats={sta=1,heal=2,sp=2},wt="Staff",hand=4,speed=2.8,low=9,high=14,leveling=true}l[285238]=3 w[285238]={p[2633]}
+i[286749]={name="Wrathroot",kind=13,ilvl=10,q=2,phase=1,stats={int=1},wt="Staff",hand=4,speed=3.3,low=16,high=31,leveling=true}l[286749]=5 w[286749]={p[2656]}
+i[286754]={name="Ukta's Conduit",kind=13,ilvl=14,q=2,phase=1,stats={sta=3},wt="Staff",hand=4,speed=3.3,low=22,high=41,leveling=true}l[286754]=9 w[286754]={p[2661]}
 ]==]},
 {"WARRIOR PALADIN ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID",early=true,[==[
-i[1131]={name="Totem of Infliction",kind=13,ilvl=25,q=2,phase=1,icon="inv_misc_bone_elfskull_01",stats={},wt="OffHand",hand=3,faction=1,leveling=true}w[1131]={p[1591]}
-i[1172]={name="Grayson's Torch",kind=13,ilvl=21,q=2,phase=1,icon="inv_torch_lit",stats={spi=4},wt="OffHand",hand=3,leveling=true}w[1172]={p[1594]}
+i[1131]={name="Totem of Infliction",kind=13,ilvl=25,q=2,phase=1,icon="inv_misc_bone_elfskull_01",stats={},wt="OffHand",hand=3,faction=1,leveling=true}w[1131]={p[1592]}
+i[1172]={name="Grayson's Torch",kind=13,ilvl=21,q=2,phase=1,icon="inv_torch_lit",stats={spi=4},wt="OffHand",hand=3,leveling=true}w[1172]={p[1595]}
 i[2410]={name="Smoky Torch",kind=13,ilvl=1,q=1,phase=1,icon="inv_torch_lit",stats={},wt="OffHand",hand=3,speed=2,leveling=true}
-i[2562]={name="Bouquet of Scarlet Begonias",kind=13,ilvl=23,q=1,phase=1,icon="inv_misc_flower_04",stats={},wt="OffHand",hand=3,speed=2,faction=1,leveling=true}w[2562]={p[1835]}
-i[2943]={name="Eye of Paleth",kind=13,ilvl=31,q=2,phase=1,icon="inv_misc_orb_03",stats={heal=13,sp=4},wt="OffHand",hand=3,faction=1,leveling=true}w[2943]={p[1859]}
-i[2944]={name="Cursed Eye of Paleth",kind=13,ilvl=31,q=2,phase=1,icon="inv_misc_orb_04",stats={sta=-3,shadow=10},wt="OffHand",hand=3,unique=true,leveling=true}l[2944]=26 w[2944]={p[1860]}
-i[3360]={name="Stitches' Femur",kind=13,ilvl=30,q=1,phase=1,icon="inv_misc_bone_01",stats={},wt="OffHand",hand=3,speed=2,unique=true,leveling=true}l[3360]=25 w[3360]={p[1961]}
-i[3419]={name="Red Rose",kind=13,ilvl=20,q=1,phase=1,icon="inv_jewelry_talisman_03",stats={},wt="OffHand",hand=3,leveling=true}w[3419]={p[1963],p[1964],p[1965]}
-i[3420]={name="Black Rose",kind=13,ilvl=40,q=1,phase=1,icon="inv_jewelry_talisman_03",stats={},wt="OffHand",hand=3,leveling=true}w[3420]={p[1963],p[1964],p[1965]}
-i[3421]={name="Simple Wildflowers",kind=13,ilvl=10,q=1,phase=1,icon="inv_misc_flower_02",stats={},wt="OffHand",hand=3,leveling=true}w[3421]={p[1963],p[1964],p[1965]}
-i[3422]={name="Beautiful Wildflowers",kind=13,ilvl=30,q=1,phase=1,icon="inv_misc_flower_02",stats={},wt="OffHand",hand=3,leveling=true}w[3422]={p[1963],p[1964],p[1965]}
-i[3423]={name="Bouquet of White Roses",kind=13,ilvl=50,q=1,phase=1,icon="inv_misc_flower_02",stats={},wt="OffHand",hand=3,leveling=true}w[3423]={p[1963],p[1964],p[1965]}
-i[3424]={name="Bouquet of Black Roses",kind=13,ilvl=60,q=1,phase=1,icon="inv_jewelry_talisman_03",stats={},wt="OffHand",hand=3,leveling=true}w[3424]={p[1963],p[1964],p[1965]}
-i[3451]={name="Nightglow Concoction",kind=13,ilvl=18,q=2,phase=1,icon="inv_potion_19",stats={spi=3},wt="OffHand",hand=3,faction=2,leveling=true}w[3451]={p[1976]}
-i[4836]={name="Fireproof Orb",kind=13,ilvl=28,q=2,phase=1,icon="inv_jewelry_talisman_01",stats={resFire=6},wt="OffHand",hand=3,leveling=true}l[4836]=23 w[4836]={p[2085],p[2087],p[2088]}
-i[4837]={name="Strength of Will",kind=13,ilvl=30,q=2,phase=1,icon="inv_jewelry_talisman_05",stats={spi=6},wt="OffHand",hand=3,leveling=true}l[4837]=25 w[4837]={p[2085],p[2087],p[2088]}
-i[4838]={name="Orb of Power",kind=13,ilvl=26,q=2,phase=1,icon="inv_ore_arcanite_02",stats={sta=2,int=4},wt="OffHand",hand=3,leveling=true}l[4838]=21 w[4838]={p[2085],p[2087],p[2088]}
-i[5323]={name="Everglow Lantern",kind=13,ilvl=25,q=2,phase=1,icon="inv_misc_lantern_01",stats={spi=3},wt="OffHand",hand=3,speed=2,leveling=true}w[5323]={p[2150],p[2151]}
-i[5611]={name="Tear of Grief",kind=13,ilvl=16,q=2,phase=1,icon="inv_potion_17",stats={int=5,spi=-3},wt="OffHand",hand=3,faction=1,leveling=true}w[5611]={p[2177]}
+i[2562]={name="Bouquet of Scarlet Begonias",kind=13,ilvl=23,q=1,phase=1,icon="inv_misc_flower_04",stats={},wt="OffHand",hand=3,speed=2,faction=1,leveling=true}w[2562]={p[1836]}
+i[2943]={name="Eye of Paleth",kind=13,ilvl=31,q=2,phase=1,icon="inv_misc_orb_03",stats={heal=13,sp=4},wt="OffHand",hand=3,faction=1,leveling=true}w[2943]={p[1860]}
+i[2944]={name="Cursed Eye of Paleth",kind=13,ilvl=31,q=2,phase=1,icon="inv_misc_orb_04",stats={sta=-3,shadow=10},wt="OffHand",hand=3,unique=true,leveling=true}l[2944]=26 w[2944]={p[1861]}
+i[3360]={name="Stitches' Femur",kind=13,ilvl=30,q=1,phase=1,icon="inv_misc_bone_01",stats={},wt="OffHand",hand=3,speed=2,unique=true,leveling=true}l[3360]=25 w[3360]={p[1962]}
+i[3419]={name="Red Rose",kind=13,ilvl=20,q=1,phase=1,icon="inv_jewelry_talisman_03",stats={},wt="OffHand",hand=3,leveling=true}w[3419]={p[1964],p[1965],p[1966]}
+i[3420]={name="Black Rose",kind=13,ilvl=40,q=1,phase=1,icon="inv_jewelry_talisman_03",stats={},wt="OffHand",hand=3,leveling=true}w[3420]={p[1964],p[1965],p[1966]}
+i[3421]={name="Simple Wildflowers",kind=13,ilvl=10,q=1,phase=1,icon="inv_misc_flower_02",stats={},wt="OffHand",hand=3,leveling=true}w[3421]={p[1964],p[1965],p[1966]}
+i[3422]={name="Beautiful Wildflowers",kind=13,ilvl=30,q=1,phase=1,icon="inv_misc_flower_02",stats={},wt="OffHand",hand=3,leveling=true}w[3422]={p[1964],p[1965],p[1966]}
+i[3423]={name="Bouquet of White Roses",kind=13,ilvl=50,q=1,phase=1,icon="inv_misc_flower_02",stats={},wt="OffHand",hand=3,leveling=true}w[3423]={p[1964],p[1965],p[1966]}
+i[3424]={name="Bouquet of Black Roses",kind=13,ilvl=60,q=1,phase=1,icon="inv_jewelry_talisman_03",stats={},wt="OffHand",hand=3,leveling=true}w[3424]={p[1964],p[1965],p[1966]}
+i[3451]={name="Nightglow Concoction",kind=13,ilvl=18,q=2,phase=1,icon="inv_potion_19",stats={spi=3},wt="OffHand",hand=3,faction=2,leveling=true}w[3451]={p[1977]}
+i[4836]={name="Fireproof Orb",kind=13,ilvl=28,q=2,phase=1,icon="inv_jewelry_talisman_01",stats={resFire=6},wt="OffHand",hand=3,leveling=true}l[4836]=23 w[4836]={p[2086],p[2088],p[2089]}
+i[4837]={name="Strength of Will",kind=13,ilvl=30,q=2,phase=1,icon="inv_jewelry_talisman_05",stats={spi=6},wt="OffHand",hand=3,leveling=true}l[4837]=25 w[4837]={p[2086],p[2088],p[2089]}
+i[4838]={name="Orb of Power",kind=13,ilvl=26,q=2,phase=1,icon="inv_ore_arcanite_02",stats={sta=2,int=4},wt="OffHand",hand=3,leveling=true}l[4838]=21 w[4838]={p[2086],p[2088],p[2089]}
+i[5323]={name="Everglow Lantern",kind=13,ilvl=25,q=2,phase=1,icon="inv_misc_lantern_01",stats={spi=3},wt="OffHand",hand=3,speed=2,leveling=true}w[5323]={p[2151],p[2152]}
+i[5611]={name="Tear of Grief",kind=13,ilvl=16,q=2,phase=1,icon="inv_potion_17",stats={int=5,spi=-3},wt="OffHand",hand=3,faction=1,leveling=true}w[5611]={p[2178]}
 i[6182]={name="Dim Torch",kind=13,ilvl=10,q=1,phase=1,icon="inv_torch_lit",stats={},wt="OffHand",hand=3,speed=2,leveling=true}l[6182]=5
-i[7297]={name="Morbent's Bane",kind=13,ilvl=33,q=1,phase=1,icon="inv_staff_05",stats={},wt="OffHand",hand=3,unique=true,faction=1,leveling=true}w[7297]={p[2273]}
-i[7344]={name="Torch of Holy Flame",kind=13,ilvl=33,q=2,phase=1,icon="inv_staff_05",stats={spi=5},wt="OffHand",hand=3,faction=1,leveling=true}w[7344]={p[1625]}
-i[7554]={name="Willow Branch",kind=13,ilvl=19,q=2,phase=1,icon="inv_staff_02",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=3}l[7554]=14 w[7554]={p[2291]}
+i[7297]={name="Morbent's Bane",kind=13,ilvl=33,q=1,phase=1,icon="inv_staff_05",stats={},wt="OffHand",hand=3,unique=true,faction=1,leveling=true}w[7297]={p[2274]}
+i[7344]={name="Torch of Holy Flame",kind=13,ilvl=33,q=2,phase=1,icon="inv_staff_05",stats={spi=5},wt="OffHand",hand=3,faction=1,leveling=true}w[7344]={p[1626]}
+i[7554]={name="Willow Branch",kind=13,ilvl=19,q=2,phase=1,icon="inv_staff_02",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=3}l[7554]=14 w[7554]={p[2292]}
 i[7558]={name="Shimmering Stave",kind=13,ilvl=25,q=2,phase=1,icon="inv_wand_04",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=5}l[7558]=20
-i[7559]={name="Runic Cane",kind=13,ilvl=19,q=2,phase=1,icon="inv_staff_02",stats={sta=3},wt="OffHand",hand=3,leveling=true}l[7559]=14 w[7559]={p[2292]}
-i[7608]={name="Seer's Fine Stein",kind=13,ilvl=21,q=2,phase=1,icon="inv_drink_04",stats={int=3,spi=1},wt="OffHand",hand=3,leveling=true}l[7608]=16 w[7608]={p[2057]}
+i[7559]={name="Runic Cane",kind=13,ilvl=19,q=2,phase=1,icon="inv_staff_02",stats={sta=3},wt="OffHand",hand=3,leveling=true}l[7559]=14 w[7559]={p[2293]}
+i[7608]={name="Seer's Fine Stein",kind=13,ilvl=21,q=2,phase=1,icon="inv_drink_04",stats={int=3,spi=1},wt="OffHand",hand=3,leveling=true}l[7608]=16 w[7608]={p[2058]}
 i[7609]={name="Elder's Amber Stave",kind=13,ilvl=35,q=2,phase=1,icon="inv_staff_07",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[15],points=8}l[7609]=30
 i[8624]={name="Red Sparkler",kind=13,ilvl=10,q=1,phase=1,icon="inv_wand_06",stats={},wt="OffHand",hand=3,leveling=true}
 i[8625]={name="White Sparkler",kind=13,ilvl=10,q=1,phase=1,icon="inv_wand_07",stats={},wt="OffHand",hand=3,leveling=true}
 i[8626]={name="Blue Sparkler",kind=13,ilvl=10,q=1,phase=1,icon="inv_wand_05",stats={},wt="OffHand",hand=3,leveling=true}
 i[9769]={name="Greenweave Branch",kind=13,ilvl=27,q=2,phase=1,icon="inv_staff_16",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[15],points=5}l[9769]=22
 i[9800]={name="Ivy Orb",kind=13,ilvl=29,q=2,phase=1,icon="inv_misc_orb_01",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[15],points=6}l[9800]=24
-i[11522]={name="Silver Totem of Aquementas",kind=13,ilvl=1,q=1,phase=1,icon="inv_wand_05",stats={},wt="OffHand",hand=3,unique=true,leveling=true}w[11522]={p[2334]}
-i[11855]={name="Tork Wrench",kind=13,ilvl=19,q=2,phase=1,icon="inv_misc_wrench_01",stats={str=2,int=2},wt="OffHand",hand=3,faction=2,leveling=true}w[11855]={p[2336]}
+i[11522]={name="Silver Totem of Aquementas",kind=13,ilvl=1,q=1,phase=1,icon="inv_wand_05",stats={},wt="OffHand",hand=3,unique=true,leveling=true}w[11522]={p[2335]}
+i[11855]={name="Tork Wrench",kind=13,ilvl=19,q=2,phase=1,icon="inv_misc_wrench_01",stats={str=2,int=2},wt="OffHand",hand=3,faction=2,leveling=true}w[11855]={p[2337]}
 i[12442]={name="Charm Pouch (DND)",kind=13,ilvl=1,q=1,phase=1,icon="inv_misc_bag_01",stats={},wt="OffHand",hand=3,leveling=true}
 i[12443]={name="Knucklebone Pouch (DND)",kind=13,ilvl=1,q=1,phase=1,icon="inv_misc_bag_04",stats={},wt="OffHand",hand=3,leveling=true}
-i[15206]={name="Jadefinger Baton",kind=13,ilvl=20,q=2,phase=1,icon="inv_wand_04",stats={sta=2,spi=2},wt="OffHand",hand=3,faction=1,leveling=true}w[15206]={p[2365]}
-i[15912]={name="Buccaneer's Orb",kind=13,ilvl=23,q=2,phase=1,icon="inv_wand_05",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=4}l[15912]=18 w[15912]={p[2404]}
+i[15206]={name="Jadefinger Baton",kind=13,ilvl=20,q=2,phase=1,icon="inv_wand_04",stats={sta=2,spi=2},wt="OffHand",hand=3,faction=1,leveling=true}w[15206]={p[2366]}
+i[15912]={name="Buccaneer's Orb",kind=13,ilvl=23,q=2,phase=1,icon="inv_wand_05",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=4}l[15912]=18 w[15912]={p[2405]}
 i[15918]={name="Conjurer's Sphere",kind=13,ilvl=38,q=2,phase=1,icon="inv_misc_orb_04",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[15],points=8}l[15918]=33
-i[15925]={name="Journeyman's Stave",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_20",stats={sta=1},wt="OffHand",hand=3,leveling=true}l[15925]=5 w[15925]={p[2209],p[1868],p[1652],p[1872]}
+i[15925]={name="Journeyman's Stave",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_20",stats={sta=1},wt="OffHand",hand=3,leveling=true}l[15925]=5 w[15925]={p[2210],p[1869],p[1653],p[1873]}
 i[15926]={name="Spellbinder Orb",kind=13,ilvl=17,q=2,phase=1,icon="inv_misc_orb_01",stats={int=3},wt="OffHand",hand=3,leveling=true}l[15926]=12
 i[15927]={name="Bright Sphere",kind=13,ilvl=27,q=2,phase=1,icon="inv_misc_gem_pearl_04",stats={int=4,spi=2},wt="OffHand",hand=3,leveling=true}l[15927]=22
 i[15928]={name="Silver-thread Rod",kind=13,ilvl=31,q=2,phase=1,icon="inv_wand_07",stats={sta=3,spi=5},wt="OffHand",hand=3,leveling=true}l[15928]=26
 i[15929]={name="Nightsky Orb",kind=13,ilvl=37,q=2,phase=1,icon="inv_misc_orb_04",stats={sta=2,int=6,spi=3},wt="OffHand",hand=3,leveling=true}l[15929]=32
-i[15932]={name="Disciple's Stein",kind=13,ilvl=12,q=2,phase=1,icon="inv_drink_03",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=1}l[15932]=7 w[15932]={p[2405],p[1871],p[1651],p[2406]}
+i[15932]={name="Disciple's Stein",kind=13,ilvl=12,q=2,phase=1,icon="inv_drink_03",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=1}l[15932]=7 w[15932]={p[2406],p[1872],p[1652],p[2407]}
 i[15933]={name="Simple Branch",kind=13,ilvl=15,q=2,phase=1,icon="inv_staff_02",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[52],points=2}l[15933]=10
 i[15934]={name="Sage's Stave",kind=13,ilvl=32,q=2,phase=1,icon="inv_staff_17",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[15],points=7}l[15934]=27
 i[15935]={name="Durable Rod",kind=13,ilvl=34,q=2,phase=1,icon="inv_staff_02",stats={},wt="OffHand",hand=3,leveling=true,suffix=s[15],points=7}l[15935]=29
@@ -13912,7 +13914,7 @@ i[15947]={name="Sanguine Star",kind=13,ilvl=28,q=2,phase=1,icon="inv_staff_23",s
 i[15962]={name="Satyr's Rod",kind=13,ilvl=33,q=2,phase=1,icon="inv_staff_08",stats={agi=1,int=6,spi=2},wt="OffHand",hand=3,leveling=true}l[15962]=28
 i[15963]={name="Stonecloth Branch",kind=13,ilvl=39,q=2,phase=1,icon="inv_staff_20",stats={str=3,sta=8},wt="OffHand",hand=3,leveling=true}l[15963]=34
 i[15969]={name="Beaded Orb",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_orb_05",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[52],points=1}l[15969]=5
-i[15970]={name="Native Branch",kind=13,ilvl=15,q=2,phase=1,icon="inv_wand_03",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[52],points=2}l[15970]=10 w[15970]={p[2054],p[2407]}
+i[15970]={name="Native Branch",kind=13,ilvl=15,q=2,phase=1,icon="inv_wand_03",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[52],points=2}l[15970]=10 w[15970]={p[2055],p[2408]}
 i[15971]={name="Aboriginal Rod",kind=13,ilvl=20,q=2,phase=1,icon="inv_staff_goldfeathered_01",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[52],points=3}l[15971]=15
 i[15972]={name="Ritual Stein",kind=13,ilvl=24,q=2,phase=1,icon="inv_drink_08",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[52],points=5}l[15972]=19
 i[15973]={name="Watcher's Star",kind=13,ilvl=30,q=2,phase=1,icon="inv_wand_02",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[15],points=6}l[15973]=25
@@ -13920,326 +13922,326 @@ i[15974]={name="Pagan Rod",kind=13,ilvl=26,q=2,phase=1,icon="inv_staff_07",stats
 i[15975]={name="Raincaller Scepter",kind=13,ilvl=31,q=2,phase=1,icon="inv_wand_05",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[15],points=6}l[15975]=26
 i[15976]={name="Thistlefur Branch",kind=13,ilvl=36,q=2,phase=1,icon="inv_wand_12",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[15],points=8}l[15976]=31
 i[15977]={name="Vital Orb",kind=13,ilvl=37,q=2,phase=1,icon="inv_misc_orb_01",stats={},wt="OffHand",hand=3,speed=2,leveling=true,suffix=s[15],points=8}l[15977]=32
-i[19295]={name="Darkmoon Flower",kind=13,ilvl=20,q=1,phase=1,icon="inv_misc_herb_19",stats={},wt="OffHand",hand=3,leveling=true}w[19295]={p[2432]}
+i[19295]={name="Darkmoon Flower",kind=13,ilvl=20,q=1,phase=1,icon="inv_misc_herb_19",stats={},wt="OffHand",hand=3,leveling=true}w[19295]={p[2433]}
 i[22206]={name="Bouquet of Red Roses",kind=13,ilvl=1,q=2,phase=1,icon="inv_rosebouquet01",stats={},wt="OffHand",hand=3,unique=true,leveling=true}w[22206]={p[400],p[447],p[481],p[593]}
-i[271618]={name="Rejected Roses",kind=13,ilvl=1,q=1,phase=1,icon="inv_offhand_1h_creepybouquet_b_01",stats={},wt="OffHand",hand=3,leveling=true}w[271618]={p[2484]}
-i[279838]={name="Arcane Infused Rod",kind=13,ilvl=36,q=2,phase=1,stats={arcane=11},wt="OffHand",hand=3,faction=1,leveling=true}l[279838]=1 w[279838]={p[2531]}
-i[279898]={name="Dwarven Tome",kind=13,ilvl=17,q=2,phase=1,icon="inv_misc_book_07",stats={heal=3,sp=3,spi=1},wt="OffHand",hand=3,leveling=true}l[279898]=1 w[279898]={p[2541]}
-i[281294]={name="Expended Apothecary Vial",kind=13,ilvl=25,q=2,phase=1,icon="inv_potion_12",stats={int=3,spi=3},wt="OffHand",hand=3,faction=2,leveling=true}w[281294]={p[2562]}
-i[281306]={name="Flamescarred Spellbook",kind=13,ilvl=31,q=2,phase=1,icon="inv_misc_book_01",stats={sta=2,spi=5},wt="OffHand",hand=3,faction=1,leveling=true}w[281306]={p[2566]}
-i[281318]={name="Bouquet of Auberdine Flowers",kind=13,ilvl=29,q=2,phase=1,stats={sta=4,int=4},wt="OffHand",hand=3,faction=1,leveling=true}w[281318]={p[2569]}
+i[271618]={name="Rejected Roses",kind=13,ilvl=1,q=1,phase=1,icon="inv_offhand_1h_creepybouquet_b_01",stats={},wt="OffHand",hand=3,leveling=true}w[271618]={p[2485]}
+i[279838]={name="Arcane Infused Rod",kind=13,ilvl=36,q=2,phase=1,stats={arcane=11},wt="OffHand",hand=3,faction=1,leveling=true}l[279838]=1 w[279838]={p[2532]}
+i[279898]={name="Dwarven Tome",kind=13,ilvl=17,q=2,phase=1,icon="inv_misc_book_07",stats={heal=3,sp=3,spi=1},wt="OffHand",hand=3,leveling=true}l[279898]=1 w[279898]={p[2542]}
+i[281294]={name="Expended Apothecary Vial",kind=13,ilvl=25,q=2,phase=1,icon="inv_potion_12",stats={int=3,spi=3},wt="OffHand",hand=3,faction=2,leveling=true}w[281294]={p[2563]}
+i[281306]={name="Flamescarred Spellbook",kind=13,ilvl=31,q=2,phase=1,icon="inv_misc_book_01",stats={sta=2,spi=5},wt="OffHand",hand=3,faction=1,leveling=true}w[281306]={p[2567]}
+i[281318]={name="Bouquet of Auberdine Flowers",kind=13,ilvl=29,q=2,phase=1,stats={sta=4,int=4},wt="OffHand",hand=3,faction=1,leveling=true}w[281318]={p[2570]}
 i[281730]={name="Restored Bauble",kind=13,ilvl=1,q=2,phase=1,stats={},wt="OffHand",hand=3,leveling=true}l[281730]=1
-i[282654]={name="Gnawed Bone",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_bone_01",stats={sta=3,spi=3},wt="OffHand",hand=3,unique=true,leveling=true}l[282654]=21 w[282654]={p[2584]}
-i[283254]={name="Heart of Alterac",kind=13,ilvl=39,q=2,phase=1,icon="inv_misc_orb_05",stats={sta=7,int=5},wt="OffHand",hand=3,leveling=true}l[283254]=34 w[283254]={p[2593]}
-i[284668]={name="Apothecary's Concoction",kind=13,ilvl=24,q=2,phase=1,icon="inv_potion_80",stats={sta=-5,mp5=2,hp5=5},wt="OffHand",hand=3,leveling=true}l[284668]=19 w[284668]={p[2617]}
-i[285192]={name="Kobold Firestarter",kind=13,ilvl=30,q=2,phase=1,stats={sta=4,fire=6},wt="OffHand",hand=3,leveling=true}l[285192]=25 w[285192]={p[2630]}
-i[285362]={name="Red Wine Glass",kind=13,ilvl=1,q=1,phase=1,icon="inv_drink_02",stats={},wt="OffHand",hand=3,leveling=true}w[285362]={p[2637]}
-i[286541]={name="Bael'dun Tankard",kind=13,ilvl=27,q=2,phase=1,icon="inv_drink_04",stats={sta=3,spi=4},wt="OffHand",hand=3,leveling=true}l[286541]=22 w[286541]={p[2645]}
+i[282654]={name="Gnawed Bone",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_bone_01",stats={sta=3,spi=3},wt="OffHand",hand=3,unique=true,leveling=true}l[282654]=21 w[282654]={p[2585]}
+i[283254]={name="Heart of Alterac",kind=13,ilvl=39,q=2,phase=1,icon="inv_misc_orb_05",stats={sta=7,int=5},wt="OffHand",hand=3,leveling=true}l[283254]=34 w[283254]={p[2594]}
+i[284668]={name="Apothecary's Concoction",kind=13,ilvl=24,q=2,phase=1,icon="inv_potion_80",stats={sta=-5,mp5=2,hp5=5},wt="OffHand",hand=3,leveling=true}l[284668]=19 w[284668]={p[2618]}
+i[285192]={name="Kobold Firestarter",kind=13,ilvl=30,q=2,phase=1,stats={sta=4,fire=6},wt="OffHand",hand=3,leveling=true}l[285192]=25 w[285192]={p[2631]}
+i[285362]={name="Red Wine Glass",kind=13,ilvl=1,q=1,phase=1,icon="inv_drink_02",stats={},wt="OffHand",hand=3,leveling=true}w[285362]={p[2638]}
+i[286541]={name="Bael'dun Tankard",kind=13,ilvl=27,q=2,phase=1,icon="inv_drink_04",stats={sta=3,spi=4},wt="OffHand",hand=3,leveling=true}l[286541]=22 w[286541]={p[2646]}
 i[287090]={name="Letter Opener",kind=13,ilvl=17,q=1,phase=1,icon="inv_weapon_shortblade_20",stats={},wt="OffHand",hand=3,speed=1.7,unique=true,leveling=true}l[287090]=2
 ]==]},
 {"WARRIOR PALADIN HUNTER ROGUE SHAMAN",early=true,[==[
 i[37]={name="Worn Axe",kind=13,ilvl=2,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=1,speed=2,low=1,high=3,leveling=true}l[37]=1
 i[768]={name="Lumberjack Axe",kind=13,ilvl=9,q=1,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=1,speed=2.6,low=7,high=13,leveling=true}l[768]=4
-i[778]={name="Kobold Excavation Pick",kind=13,ilvl=7,q=1,phase=1,icon="inv_pick_02",stats={},wt="Axe",hand=1,speed=2.4,low=4,high=9,leveling=true}l[778]=2 w[778]={p[1547]}
+i[778]={name="Kobold Excavation Pick",kind=13,ilvl=7,q=1,phase=1,icon="inv_pick_02",stats={},wt="Axe",hand=1,speed=2.4,low=4,high=9,leveling=true}l[778]=2 w[778]={p[1548]}
 i[790]={name="Forester's Axe",kind=13,ilvl=23,q=2,phase=1,icon="inv_axe_14",stats={},wt="Axe",hand=1,speed=2.5,low=20,high=38,reduced={weaponDamageMin=13,weaponDamageMax=25,unroundedDps=7.8315935},leveling=true,suffix=s[6],points=3}l[790]=18
-i[826]={name="Brutish Riverpaw Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_01",stats={str=1},wt="Axe",hand=1,speed=2.8,low=15,high=29,leveling=true}l[826]=10 w[826]={p[1557]}
-i[853]={name="Hatchet",kind=13,ilvl=16,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=2,speed=2.5,low=12,high=24,leveling=true}l[853]=11 w[853]={p[1566],p[1567],p[1568],p[1572]}
+i[826]={name="Brutish Riverpaw Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_01",stats={str=1},wt="Axe",hand=1,speed=2.8,low=15,high=29,leveling=true}l[826]=10 w[826]={p[1558]}
+i[853]={name="Hatchet",kind=13,ilvl=16,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=2,speed=2.5,low=12,high=24,leveling=true}l[853]=11 w[853]={p[1567],p[1568],p[1569],p[1573]}
 i[863]={name="Gloom Reaper",kind=13,ilvl=37,q=2,phase=1,icon="inv_axe_08",stats={},wt="Axe",hand=2,speed=2.7,low=37,high=69,reduced={weaponDamageMin=24,weaponDamageMax=46,unroundedDps=13.180417},leveling=true,suffix=s[3],points=6}l[863]=32
-i[885]={name="Black Metal Axe",kind=13,ilvl=24,q=2,phase=1,icon="inv_axe_14",stats={str=2,sta=2},wt="Axe",hand=1,speed=2.1,low=18,high=34,leveling=true}l[885]=19 w[885]={p[1575]}
-i[927]={name="Double Axe",kind=13,ilvl=24,q=1,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=2,speed=2.5,low=19,high=36,leveling=true}l[927]=19 w[927]={p[1583],p[1566],p[1567],p[1584]}
-i[1011]={name="Sharp Axe",kind=13,ilvl=8,q=1,phase=1,icon="inv_axe_04",stats={},wt="Axe",hand=1,speed=2.6,low=6,high=11,faction=1,leveling=true}w[1011]={p[1588]}
-i[1383]={name="Stone Tomahawk",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_03",stats={},wt="Axe",hand=1,speed=2.1,low=3,high=6,faction=2,leveling=true}w[1383]={p[1640]}
-i[1459]={name="Shadowhide Scalper",kind=13,ilvl=24,q=2,phase=1,icon="inv_throwingaxe_03",stats={str=3},wt="Axe",hand=1,speed=2.9,low=25,high=47,leveling=true}l[1459]=19 w[1459]={p[1663]}
-i[1927]={name="Deadmines Cleaver",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_11",stats={spi=1},wt="Axe",hand=1,speed=2.6,low=14,high=27,leveling=true}l[1927]=10 w[1927]={p[1684]}
-i[2029]={name="Cleaver",kind=13,ilvl=20,q=1,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=2,speed=2.2,low=14,high=26,leveling=true}l[2029]=15 w[2029]={p[1583],p[1566],p[1567],p[1568]}
-i[2044]={name="Crescent of Forlorn Spirits",kind=13,ilvl=35,q=2,phase=1,icon="inv_axe_06",stats={spi=6},wt="Axe",hand=1,speed=1.6,low=20,high=38,faction=1,leveling=true}w[2044]={p[1715]}
-i[2047]={name="Anvilmar Hand Axe",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_01",stats={},wt="Axe",hand=1,speed=2,low=2,high=5,faction=1,leveling=true}w[2047]={p[1717]}
-i[2054]={name="Trogg Hand Axe",kind=13,ilvl=4,q=1,phase=1,icon="inv_axe_19",stats={},wt="Axe",hand=1,speed=2,low=2,high=4,leveling=true}l[2054]=1 w[2054]={p[1718]}
-i[2066]={name="Skull Hatchet",kind=13,ilvl=8,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=1,speed=2,low=4,high=9,leveling=true}l[2066]=3 w[2066]={p[1726]}
+i[885]={name="Black Metal Axe",kind=13,ilvl=24,q=2,phase=1,icon="inv_axe_14",stats={str=2,sta=2},wt="Axe",hand=1,speed=2.1,low=18,high=34,leveling=true}l[885]=19 w[885]={p[1576]}
+i[927]={name="Double Axe",kind=13,ilvl=24,q=1,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=2,speed=2.5,low=19,high=36,leveling=true}l[927]=19 w[927]={p[1584],p[1567],p[1568],p[1585]}
+i[1011]={name="Sharp Axe",kind=13,ilvl=8,q=1,phase=1,icon="inv_axe_04",stats={},wt="Axe",hand=1,speed=2.6,low=6,high=11,faction=1,leveling=true}w[1011]={p[1589]}
+i[1383]={name="Stone Tomahawk",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_03",stats={},wt="Axe",hand=1,speed=2.1,low=3,high=6,faction=2,leveling=true}w[1383]={p[1641]}
+i[1459]={name="Shadowhide Scalper",kind=13,ilvl=24,q=2,phase=1,icon="inv_throwingaxe_03",stats={str=3},wt="Axe",hand=1,speed=2.9,low=25,high=47,leveling=true}l[1459]=19 w[1459]={p[1664]}
+i[1927]={name="Deadmines Cleaver",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_11",stats={spi=1},wt="Axe",hand=1,speed=2.6,low=14,high=27,leveling=true}l[1927]=10 w[1927]={p[1685]}
+i[2029]={name="Cleaver",kind=13,ilvl=20,q=1,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=2,speed=2.2,low=14,high=26,leveling=true}l[2029]=15 w[2029]={p[1584],p[1567],p[1568],p[1569]}
+i[2044]={name="Crescent of Forlorn Spirits",kind=13,ilvl=35,q=2,phase=1,icon="inv_axe_06",stats={spi=6},wt="Axe",hand=1,speed=1.6,low=20,high=38,faction=1,leveling=true}w[2044]={p[1716]}
+i[2047]={name="Anvilmar Hand Axe",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_01",stats={},wt="Axe",hand=1,speed=2,low=2,high=5,faction=1,leveling=true}w[2047]={p[1718]}
+i[2054]={name="Trogg Hand Axe",kind=13,ilvl=4,q=1,phase=1,icon="inv_axe_19",stats={},wt="Axe",hand=1,speed=2,low=2,high=4,leveling=true}l[2054]=1 w[2054]={p[1719]}
+i[2066]={name="Skull Hatchet",kind=13,ilvl=8,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=1,speed=2,low=4,high=9,leveling=true}l[2066]=3 w[2066]={p[1727]}
 i[2073]={name="Dwarven Hatchet",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_04",stats={},wt="Axe",hand=1,speed=2,low=10,high=20,reduced={weaponDamageMin=7,weaponDamageMax=14,unroundedDps=5.2309422},leveling=true,suffix=s[6],points=1}l[2073]=10
 i[2080]={name="Hillborne Axe",kind=13,ilvl=34,q=2,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=2,speed=2.2,low=27,high=51,reduced={weaponDamageMin=18,weaponDamageMax=34,unroundedDps=11.836171},leveling=true,suffix=s[3],points=5}l[2080]=29
-i[2134]={name="Hand Axe",kind=13,ilvl=4,q=1,phase=1,icon="inv_axe_19",stats={},wt="Axe",hand=2,speed=2,low=2,high=4,leveling=true}l[2134]=1 w[2134]={p[1598],p[1599],p[1600],p[1568]}
-i[2260]={name="Frostmane Hand Axe",kind=13,ilvl=9,q=1,phase=1,icon="inv_axe_17",stats={},wt="Axe",hand=1,speed=2,low=5,high=10,leveling=true}l[2260]=4 w[2260]={p[1772],p[1773]}
-i[2265]={name="Stonesplinter Axe",kind=13,ilvl=13,q=2,phase=1,icon="inv_axe_19",stats={str=1},wt="Axe",hand=1,speed=2.2,low=10,high=20,leveling=true}l[2265]=8 w[2265]={p[1774]}
-i[2281]={name="Rodentia Flint Axe",kind=13,ilvl=11,q=2,phase=1,icon="inv_axe_19",stats={spi=1},wt="Axe",hand=1,speed=2,low=8,high=16,leveling=true}l[2281]=6 w[2281]={p[1780],p[1781]}
-i[2490]={name="Tomahawk",kind=13,ilvl=9,q=1,phase=1,icon="inv_throwingaxe_03",stats={},wt="Axe",hand=2,speed=1.7,low=4,high=9,leveling=true}l[2490]=4 w[2490]={p[1808],p[1809],p[1810],p[1811]}
-i[2522]={name="Crescent Axe",kind=13,ilvl=35,q=1,phase=1,icon="inv_throwingaxe_01",stats={},wt="Axe",hand=1,speed=2.6,low=31,high=58,leveling=true}l[2522]=30 w[2522]={p[1823],p[1825],p[1826],p[1828]}
-i[2530]={name="Francisca",kind=13,ilvl=46,q=1,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=1,speed=2.3,low=41,high=78,leveling=true}l[2530]=41 w[2530]={p[1831],p[1832],p[1803],p[1828]}
+i[2134]={name="Hand Axe",kind=13,ilvl=4,q=1,phase=1,icon="inv_axe_19",stats={},wt="Axe",hand=2,speed=2,low=2,high=4,leveling=true}l[2134]=1 w[2134]={p[1599],p[1600],p[1601],p[1569]}
+i[2260]={name="Frostmane Hand Axe",kind=13,ilvl=9,q=1,phase=1,icon="inv_axe_17",stats={},wt="Axe",hand=1,speed=2,low=5,high=10,leveling=true}l[2260]=4 w[2260]={p[1773],p[1774]}
+i[2265]={name="Stonesplinter Axe",kind=13,ilvl=13,q=2,phase=1,icon="inv_axe_19",stats={str=1},wt="Axe",hand=1,speed=2.2,low=10,high=20,leveling=true}l[2265]=8 w[2265]={p[1775]}
+i[2281]={name="Rodentia Flint Axe",kind=13,ilvl=11,q=2,phase=1,icon="inv_axe_19",stats={spi=1},wt="Axe",hand=1,speed=2,low=8,high=16,leveling=true}l[2281]=6 w[2281]={p[1781],p[1782]}
+i[2490]={name="Tomahawk",kind=13,ilvl=9,q=1,phase=1,icon="inv_throwingaxe_03",stats={},wt="Axe",hand=2,speed=1.7,low=4,high=9,leveling=true}l[2490]=4 w[2490]={p[1809],p[1810],p[1811],p[1812]}
+i[2522]={name="Crescent Axe",kind=13,ilvl=35,q=1,phase=1,icon="inv_throwingaxe_01",stats={},wt="Axe",hand=1,speed=2.6,low=31,high=58,leveling=true}l[2522]=30 w[2522]={p[1824],p[1826],p[1827],p[1829]}
+i[2530]={name="Francisca",kind=13,ilvl=46,q=1,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=1,speed=2.3,low=41,high=78,leveling=true}l[2530]=41 w[2530]={p[1832],p[1833],p[1804],p[1829]}
 i[2845]={name="Copper Axe",kind=13,ilvl=9,q=1,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=2,speed=2.4,low=6,high=12,leveling=true}l[2845]=4 w[2845]={p[68]}
 i[2849]={name="Bronze Axe",kind=13,ilvl=23,q=2,phase=1,icon="inv_axe_17",stats={str=3},wt="Axe",hand=2,speed=2.5,low=20,high=38,leveling=true}l[2849]=18 w[2849]={p[68]}
-i[3071]={name="Striking Hatchet",kind=13,ilvl=12,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=1,speed=1.7,low=6,high=12,faction=2,leveling=true}w[3071]={p[1895]}
-i[3154]={name="Thelsamar Axe",kind=13,ilvl=18,q=2,phase=1,icon="inv_axe_11",stats={agi=2},wt="Axe",hand=1,speed=2.1,low=13,high=25,faction=1,leveling=true}w[3154]={p[1906]}
-i[3293]={name="Deadman Cleaver",kind=13,ilvl=3,q=1,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=1,speed=2.2,low=1,high=4,leveling=true}l[3293]=1 w[3293]={p[1931]}
-i[3443]={name="Ceremonial Tomahawk",kind=13,ilvl=10,q=1,phase=1,icon="inv_throwingaxe_03",stats={},wt="Axe",hand=1,speed=1.7,low=5,high=10,faction=2,leveling=true}w[3443]={p[1972],p[1973]}
+i[3071]={name="Striking Hatchet",kind=13,ilvl=12,q=1,phase=1,icon="inv_axe_11",stats={},wt="Axe",hand=1,speed=1.7,low=6,high=12,faction=2,leveling=true}w[3071]={p[1896]}
+i[3154]={name="Thelsamar Axe",kind=13,ilvl=18,q=2,phase=1,icon="inv_axe_11",stats={agi=2},wt="Axe",hand=1,speed=2.1,low=13,high=25,faction=1,leveling=true}w[3154]={p[1907]}
+i[3293]={name="Deadman Cleaver",kind=13,ilvl=3,q=1,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=1,speed=2.2,low=1,high=4,leveling=true}l[3293]=1 w[3293]={p[1932]}
+i[3443]={name="Ceremonial Tomahawk",kind=13,ilvl=10,q=1,phase=1,icon="inv_throwingaxe_03",stats={},wt="Axe",hand=1,speed=1.7,low=5,high=10,faction=2,leveling=true}w[3443]={p[1973],p[1974]}
 i[3489]={name="Thick War Axe",kind=13,ilvl=17,q=2,phase=1,icon="inv_throwingaxe_01",stats={str=1,sta=1},wt="Axe",hand=2,speed=2.5,low=15,high=28,leveling=true}l[3489]=12 w[3489]={p[68]}
-i[3755]={name="Fish Gutter",kind=13,ilvl=32,q=2,phase=1,icon="inv_axe_22",stats={spi=5},wt="Axe",hand=1,speed=2.1,low=24,high=46,faction=1,leveling=true}w[3755]={p[2006]}
-i[4126]={name="Guerrilla Cleaver",kind=13,ilvl=34,q=2,phase=1,icon="inv_axe_21",stats={agi=3,sta=4},wt="Axe",hand=1,speed=2.8,low=34,high=65,faction=1,leveling=true}w[4126]={p[2019]}
-i[4445]={name="Flesh Carver",kind=13,ilvl=25,q=2,phase=1,icon="inv_axe_16",stats={agi=3,sta=3},wt="Axe",hand=1,speed=2.3,low=20,high=39,leveling=true}l[4445]=20 w[4445]={p[2030]}
+i[3755]={name="Fish Gutter",kind=13,ilvl=32,q=2,phase=1,icon="inv_axe_22",stats={spi=5},wt="Axe",hand=1,speed=2.1,low=24,high=46,faction=1,leveling=true}w[3755]={p[2007]}
+i[4126]={name="Guerrilla Cleaver",kind=13,ilvl=34,q=2,phase=1,icon="inv_axe_21",stats={agi=3,sta=4},wt="Axe",hand=1,speed=2.8,low=34,high=65,faction=1,leveling=true}w[4126]={p[2020]}
+i[4445]={name="Flesh Carver",kind=13,ilvl=25,q=2,phase=1,icon="inv_axe_16",stats={agi=3,sta=3},wt="Axe",hand=1,speed=2.3,low=20,high=39,leveling=true}l[4445]=20 w[4445]={p[2031]}
 i[4561]={name="Scalping Tomahawk",kind=13,ilvl=11,q=2,phase=1,icon="inv_axe_19",stats={},wt="Axe",hand=1,speed=1.8,low=7,high=14,reduced={weaponDamageMin=5,weaponDamageMax=9,unroundedDps=4.01509},leveling=true,suffix=s[6],points=1}l[4561]=6
 i[4568]={name="Grunt Axe",kind=13,ilvl=21,q=2,phase=1,icon="inv_axe_12",stats={},wt="Axe",hand=2,speed=2.3,low=17,high=32,reduced={weaponDamageMin=11,weaponDamageMax=21,unroundedDps=7.0901613},leveling=true,suffix=s[6],points=3}l[4568]=16 w[4568]={p[471]}
-i[4824]={name="Blurred Axe",kind=13,ilvl=27,q=2,phase=1,icon="inv_axe_14",stats={agi=4},wt="Axe",hand=1,speed=1.7,low=16,high=31,leveling=true}l[4824]=22 w[4824]={p[2081],p[2082],p[1926],p[2083]}
-i[4825]={name="Callous Axe",kind=13,ilvl=29,q=2,phase=1,icon="inv_axe_21",stats={ap=8,rap=8},wt="Axe",hand=2,speed=2.8,low=29,high=55,leveling=true}l[4825]=24 w[4825]={p[2081],p[2082],p[1926],p[2083]}
-i[4826]={name="Marauder Axe",kind=13,ilvl=26,q=2,phase=1,icon="inv_axe_23",stats={sta=4},wt="Axe",hand=1,speed=2,low=18,high=35,leveling=true}l[4826]=21 w[4826]={p[2081],p[2082],p[1926],p[2083]}
-i[4923]={name="Primitive Hatchet",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_01",stats={},wt="Axe",hand=1,speed=2.2,low=3,high=6,faction=2,leveling=true}w[4923]={p[2101]}
-i[4949]={name="Orcish Cleaver",kind=13,ilvl=21,q=2,phase=1,icon="inv_axe_20",stats={str=1},wt="Axe",hand=1,speed=1.8,low=13,high=25,leveling=true}l[4949]=16 w[4949]={p[2111]}
-i[5344]={name="Pointed Axe",kind=13,ilvl=14,q=2,phase=1,icon="inv_throwingaxe_01",stats={agi=1},wt="Axe",hand=1,speed=1.9,low=9,high=18,faction=2,leveling=true}w[5344]={p[2157]}
-i[5459]={name="Defender Axe",kind=13,ilvl=13,q=2,phase=1,icon="inv_axe_01",stats={armorValue=10},wt="Axe",hand=1,speed=2.3,low=11,high=21,faction=1,leveling=true}w[5459]={p[2167]}
-i[6194]={name="Barreling Reaper",kind=13,ilvl=32,q=2,phase=1,icon="inv_axe_17",stats={sta=5},wt="Axe",hand=1,speed=1.9,low=22,high=41,faction=1,leveling=true}w[6194]={p[1912]}
-i[6738]={name="Bleeding Crescent",kind=13,ilvl=35,q=2,phase=1,icon="inv_axe_12",stats={},wt="Axe",hand=1,speed=2.4,low=30,high=57,faction=2,leveling=true}w[6738]={p[2243]}
+i[4824]={name="Blurred Axe",kind=13,ilvl=27,q=2,phase=1,icon="inv_axe_14",stats={agi=4},wt="Axe",hand=1,speed=1.7,low=16,high=31,leveling=true}l[4824]=22 w[4824]={p[2082],p[2083],p[1927],p[2084]}
+i[4825]={name="Callous Axe",kind=13,ilvl=29,q=2,phase=1,icon="inv_axe_21",stats={ap=8,rap=8},wt="Axe",hand=2,speed=2.8,low=29,high=55,leveling=true}l[4825]=24 w[4825]={p[2082],p[2083],p[1927],p[2084]}
+i[4826]={name="Marauder Axe",kind=13,ilvl=26,q=2,phase=1,icon="inv_axe_23",stats={sta=4},wt="Axe",hand=1,speed=2,low=18,high=35,leveling=true}l[4826]=21 w[4826]={p[2082],p[2083],p[1927],p[2084]}
+i[4923]={name="Primitive Hatchet",kind=13,ilvl=5,q=1,phase=1,icon="inv_throwingaxe_01",stats={},wt="Axe",hand=1,speed=2.2,low=3,high=6,faction=2,leveling=true}w[4923]={p[2102]}
+i[4949]={name="Orcish Cleaver",kind=13,ilvl=21,q=2,phase=1,icon="inv_axe_20",stats={str=1},wt="Axe",hand=1,speed=1.8,low=13,high=25,leveling=true}l[4949]=16 w[4949]={p[2112]}
+i[5344]={name="Pointed Axe",kind=13,ilvl=14,q=2,phase=1,icon="inv_throwingaxe_01",stats={agi=1},wt="Axe",hand=1,speed=1.9,low=9,high=18,faction=2,leveling=true}w[5344]={p[2158]}
+i[5459]={name="Defender Axe",kind=13,ilvl=13,q=2,phase=1,icon="inv_axe_01",stats={armorValue=10},wt="Axe",hand=1,speed=2.3,low=11,high=21,faction=1,leveling=true}w[5459]={p[2168]}
+i[6194]={name="Barreling Reaper",kind=13,ilvl=32,q=2,phase=1,icon="inv_axe_17",stats={sta=5},wt="Axe",hand=1,speed=1.9,low=22,high=41,faction=1,leveling=true}w[6194]={p[1913]}
+i[6738]={name="Bleeding Crescent",kind=13,ilvl=35,q=2,phase=1,icon="inv_axe_12",stats={},wt="Axe",hand=1,speed=2.4,low=30,high=57,faction=2,leveling=true}w[6738]={p[2244]}
 i[15230]={name="Ridge Cleaver",kind=13,ilvl=25,q=2,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=1,speed=2.2,low=19,high=37,reduced={weaponDamageMin=13,weaponDamageMax=25,unroundedDps=8.62516},leveling=true,suffix=s[6],points=4}l[15230]=20
 i[15231]={name="Splitting Hatchet",kind=13,ilvl=31,q=2,phase=1,icon="inv_axe_14",stats={},wt="Axe",hand=2,speed=1.8,low=20,high=38,reduced={weaponDamageMin=13,weaponDamageMax=25,unroundedDps=10.836824},leveling=true,suffix=s[3],points=5}l[15231]=26
 i[15232]={name="Hacking Cleaver",kind=13,ilvl=33,q=2,phase=1,icon="inv_weapon_shortblade_13",stats={},wt="Axe",hand=2,speed=1.9,low=22,high=43,reduced={weaponDamageMin=15,weaponDamageMax=28,unroundedDps=11.479289},leveling=true,suffix=s[3],points=5}l[15232]=28
 i[15233]={name="Savage Axe",kind=13,ilvl=39,q=2,phase=1,icon="inv_axe_08",stats={},wt="Axe",hand=1,speed=2.8,low=42,high=78,reduced={weaponDamageMin=28,weaponDamageMax=52,unroundedDps=14.294605},leveling=true,suffix=s[3],points=7}l[15233]=34
-i[17046]={name="Gutterblade",kind=13,ilvl=31,q=2,phase=1,icon="inv_axe_23",stats={str=3,sta=3},wt="Axe",hand=2,speed=2.2,low=25,high=46,faction=1,leveling=true}w[17046]={p[1590]}
+i[17046]={name="Gutterblade",kind=13,ilvl=31,q=2,phase=1,icon="inv_axe_23",stats={str=3,sta=3},wt="Axe",hand=2,speed=2.2,low=25,high=46,faction=1,leveling=true}w[17046]={p[1591]}
 i[17704]={name="Edge of Winter",kind=13,ilvl=38,q=2,phase=1,icon="inv_axe_06",stats={sta=3},wt="Axe",hand=2,speed=2.8,low=40,high=75,unique=true,leveling=true}l[17704]=33 w[17704]={p[68]}
-i[271664]={name="Hornbeam Heft",kind=13,ilvl=33,q=2,phase=1,icon="inv_axe_01",stats={str=6,heal=26,sp=26},wt="Axe",hand=2,speed=2.4,low=19,high=36,faction=1,leveling=true}w[271664]={p[2485]}
-i[274928]={name="Curly's Chopper",kind=13,ilvl=39,q=2,phase=1,icon="inv_axe_14",stats={sta=6,def=2},wt="Axe",hand=2,speed=2,low=30,high=56,faction=1,leveling=true}w[274928]={p[2496]}
-i[277288]={name="Pathfinder's Clearway",kind=13,ilvl=23,q=2,phase=1,stats={sta=2,int=2,heal=16,sp=16},wt="Axe",hand=1,speed=2.3,low=12,high=23,faction=2,leveling=true}l[277288]=1 w[277288]={p[2521]}
+i[271664]={name="Hornbeam Heft",kind=13,ilvl=33,q=2,phase=1,icon="inv_axe_01",stats={str=6,heal=26,sp=26},wt="Axe",hand=2,speed=2.4,low=19,high=36,faction=1,leveling=true}w[271664]={p[2486]}
+i[274928]={name="Curly's Chopper",kind=13,ilvl=39,q=2,phase=1,icon="inv_axe_14",stats={sta=6,def=2},wt="Axe",hand=2,speed=2,low=30,high=56,faction=1,leveling=true}w[274928]={p[2497]}
+i[277288]={name="Pathfinder's Clearway",kind=13,ilvl=23,q=2,phase=1,stats={sta=2,int=2,heal=16,sp=16},wt="Axe",hand=1,speed=2.3,low=12,high=23,faction=2,leveling=true}l[277288]=1 w[277288]={p[2522]}
 i[281720]={name="Restored Chopper",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Axe",hand=2,speed=2.2,low=1,high=4,leveling=true}l[281720]=1
-i[284321]={name="Centaur Raider's Axe",kind=13,ilvl=11,q=2,phase=1,icon="inv_axe_01",stats={agi=1},wt="Axe",hand=2,speed=2.4,low=10,high=19,leveling=true}l[284321]=6 w[284321]={p[2610]}
-i[284717]={name="Royal Satyr Slicer",kind=13,ilvl=35,q=2,phase=1,icon="inv_axe_14",stats={spi=3,ap=9,rap=9},wt="Axe",hand=2,speed=2.3,low=29,high=55,leveling=true}l[284717]=30 w[284717]={p[2627]}
+i[284321]={name="Centaur Raider's Axe",kind=13,ilvl=11,q=2,phase=1,icon="inv_axe_01",stats={agi=1},wt="Axe",hand=2,speed=2.4,low=10,high=19,leveling=true}l[284321]=6 w[284321]={p[2611]}
+i[284717]={name="Royal Satyr Slicer",kind=13,ilvl=35,q=2,phase=1,icon="inv_axe_14",stats={spi=3,ap=9,rap=9},wt="Axe",hand=2,speed=2.3,low=29,high=55,leveling=true}l[284717]=30 w[284717]={p[2628]}
 ]==]},
 {"WARRIOR PALADIN SHAMAN DRUID",early=true,[==[
-i[911]={name="Ironwood Treebranch",kind=13,ilvl=25,q=2,phase=1,icon="inv_mace_01",stats={str=8,sta=2},wt="Mace",hand=4,speed=3.4,low=45,high=69,leveling=true}l[911]=20 w[911]={p[1579]}
-i[924]={name="Maul",kind=13,ilvl=26,q=1,phase=1,icon="inv_hammer_07",stats={},wt="Mace",hand=4,speed=2.9,low=37,high=56,leveling=true}l[924]=21 w[924]={p[1583],p[1566],p[1567],p[1571]}
-i[1195]={name="Kobold Mining Shovel",kind=13,ilvl=6,q=1,phase=1,icon="inv_misc_shovel_01",stats={},wt="Mace",hand=4,speed=2.7,low=6,high=10,leveling=true}l[1195]=3 w[1195]={p[1601]}
-i[1197]={name="Giant Mace",kind=13,ilvl=15,q=1,phase=1,icon="inv_mace_02",stats={},wt="Mace",hand=4,speed=3.5,low=25,high=38,leveling=true}l[1197]=10 w[1197]={p[1570],p[1566],p[1567],p[1571]}
-i[1218]={name="Heavy Gnoll War Club",kind=13,ilvl=21,q=2,phase=1,icon="inv_mace_14",stats={str=10,agi=-10},wt="Mace",hand=4,speed=3.7,low=40,high=61,leveling=true}l[1218]=16 w[1218]={p[1617]}
-i[1458]={name="Shadowhide Maul",kind=13,ilvl=23,q=2,phase=1,icon="inv_hammer_16",stats={str=6,sta=3},wt="Mace",hand=4,speed=3,low=36,high=55,leveling=true}l[1458]=18 w[1458]={p[1662]}
-i[1523]={name="Huge Stone Club",kind=13,ilvl=36,q=2,phase=1,icon="inv_mace_14",stats={sta=14},wt="Mace",hand=4,speed=3.6,low=71,high=107,leveling=true}l[1523]=31 w[1523]={p[1673]}
-i[1679]={name="Korg Bat",kind=13,ilvl=36,q=2,phase=1,icon="inv_mace_01",stats={str=12,sta=5},wt="Mace",hand=4,speed=3.6,low=71,high=107,leveling=true}l[1679]=31 w[1679]={p[1678]}
+i[911]={name="Ironwood Treebranch",kind=13,ilvl=25,q=2,phase=1,icon="inv_mace_01",stats={str=8,sta=2},wt="Mace",hand=4,speed=3.4,low=45,high=69,leveling=true}l[911]=20 w[911]={p[1580]}
+i[924]={name="Maul",kind=13,ilvl=26,q=1,phase=1,icon="inv_hammer_07",stats={},wt="Mace",hand=4,speed=2.9,low=37,high=56,leveling=true}l[924]=21 w[924]={p[1584],p[1567],p[1568],p[1572]}
+i[1195]={name="Kobold Mining Shovel",kind=13,ilvl=6,q=1,phase=1,icon="inv_misc_shovel_01",stats={},wt="Mace",hand=4,speed=2.7,low=6,high=10,leveling=true}l[1195]=3 w[1195]={p[1602]}
+i[1197]={name="Giant Mace",kind=13,ilvl=15,q=1,phase=1,icon="inv_mace_02",stats={},wt="Mace",hand=4,speed=3.5,low=25,high=38,leveling=true}l[1197]=10 w[1197]={p[1571],p[1567],p[1568],p[1572]}
+i[1218]={name="Heavy Gnoll War Club",kind=13,ilvl=21,q=2,phase=1,icon="inv_mace_14",stats={str=10,agi=-10},wt="Mace",hand=4,speed=3.7,low=40,high=61,leveling=true}l[1218]=16 w[1218]={p[1618]}
+i[1458]={name="Shadowhide Maul",kind=13,ilvl=23,q=2,phase=1,icon="inv_hammer_16",stats={str=6,sta=3},wt="Mace",hand=4,speed=3,low=36,high=55,leveling=true}l[1458]=18 w[1458]={p[1663]}
+i[1523]={name="Huge Stone Club",kind=13,ilvl=36,q=2,phase=1,icon="inv_mace_14",stats={sta=14},wt="Mace",hand=4,speed=3.6,low=71,high=107,leveling=true}l[1523]=31 w[1523]={p[1674]}
+i[1679]={name="Korg Bat",kind=13,ilvl=36,q=2,phase=1,icon="inv_mace_01",stats={str=12,sta=5},wt="Mace",hand=4,speed=3.6,low=71,high=107,leveling=true}l[1679]=31 w[1679]={p[1679]}
 i[1990]={name="Ballast Maul",kind=13,ilvl=36,q=2,phase=1,icon="inv_mace_06",stats={},wt="Mace",hand=4,speed=3.4,low=67,high=101,reduced={weaponDamageMin=50,weaponDamageMax=75,unroundedDps=18.38921},leveling=true,suffix=s[8],points=14}l[1990]=31
-i[1991]={name="Goblin Power Shovel",kind=13,ilvl=34,q=2,phase=1,icon="inv_misc_shovel_02",stats={str=6,agi=10},wt="Mace",hand=4,speed=3.3,low=60,high=91,leveling=true}l[1991]=29 w[1991]={p[1695]}
-i[2026]={name="Rock Hammer",kind=13,ilvl=21,q=1,phase=1,icon="inv_hammer_09",stats={},wt="Mace",hand=4,speed=3.7,low=37,high=56,leveling=true}l[2026]=16 w[2026]={p[1583],p[1566],p[1567],p[1571]}
-i[2058]={name="Kazon's Maul",kind=13,ilvl=29,q=2,phase=1,icon="inv_hammer_16",stats={str=9,sta=4},wt="Mace",hand=4,speed=3.5,low=55,high=83,leveling=true}l[2058]=24 w[2058]={p[1723]}
-i[2254]={name="Icepane Warhammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_04",stats={str=2},wt="Mace",hand=4,speed=3.3,low=22,high=34,leveling=true}l[2254]=7 w[2254]={p[1546]}
+i[1991]={name="Goblin Power Shovel",kind=13,ilvl=34,q=2,phase=1,icon="inv_misc_shovel_02",stats={str=6,agi=10},wt="Mace",hand=4,speed=3.3,low=60,high=91,leveling=true}l[1991]=29 w[1991]={p[1696]}
+i[2026]={name="Rock Hammer",kind=13,ilvl=21,q=1,phase=1,icon="inv_hammer_09",stats={},wt="Mace",hand=4,speed=3.7,low=37,high=56,leveling=true}l[2026]=16 w[2026]={p[1584],p[1567],p[1568],p[1572]}
+i[2058]={name="Kazon's Maul",kind=13,ilvl=29,q=2,phase=1,icon="inv_hammer_16",stats={str=9,sta=4},wt="Mace",hand=4,speed=3.5,low=55,high=83,leveling=true}l[2058]=24 w[2058]={p[1724]}
+i[2254]={name="Icepane Warhammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_04",stats={str=2},wt="Mace",hand=4,speed=3.3,low=22,high=34,leveling=true}l[2254]=7 w[2254]={p[1547]}
 i[2361]={name="Battleworn Hammer",kind=13,ilvl=2,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=2.9,low=3,high=5,leveling=true}l[2361]=1
-i[2480]={name="Large Club",kind=13,ilvl=3,q=1,phase=1,icon="inv_mace_06",stats={},wt="Mace",hand=4,speed=3.2,low=4,high=6,leveling=true}l[2480]=1 w[2480]={p[1598],p[1599],p[1600],p[1568]}
-i[2493]={name="Wooden Mallet",kind=13,ilvl=9,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=4,speed=2.6,low=10,high=16,leveling=true}l[2493]=4 w[2493]={p[1808],p[1570],p[1809],p[1571]}
-i[2525]={name="War Hammer",kind=13,ilvl=35,q=1,phase=1,icon="inv_hammer_03",stats={},wt="Mace",hand=4,speed=3.5,low=62,high=94,leveling=true}l[2525]=30 w[2525]={p[1823],p[1827],p[1829],p[1825]}
-i[2533]={name="War Maul",kind=13,ilvl=45,q=1,phase=1,icon="inv_hammer_17",stats={},wt="Mace",hand=4,speed=3.3,low=85,high=129,leveling=true}l[2533]=40 w[2533]={p[1831],p[1832],p[1827],p[1803]}
-i[3103]={name="Coldridge Hammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_15",stats={str=1,spi=1},wt="Mace",hand=4,speed=2.7,low=18,high=27,faction=1,leveling=true}w[3103]={p[1847]}
+i[2480]={name="Large Club",kind=13,ilvl=3,q=1,phase=1,icon="inv_mace_06",stats={},wt="Mace",hand=4,speed=3.2,low=4,high=6,leveling=true}l[2480]=1 w[2480]={p[1599],p[1600],p[1601],p[1569]}
+i[2493]={name="Wooden Mallet",kind=13,ilvl=9,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=4,speed=2.6,low=10,high=16,leveling=true}l[2493]=4 w[2493]={p[1809],p[1571],p[1810],p[1572]}
+i[2525]={name="War Hammer",kind=13,ilvl=35,q=1,phase=1,icon="inv_hammer_03",stats={},wt="Mace",hand=4,speed=3.5,low=62,high=94,leveling=true}l[2525]=30 w[2525]={p[1824],p[1828],p[1830],p[1826]}
+i[2533]={name="War Maul",kind=13,ilvl=45,q=1,phase=1,icon="inv_hammer_17",stats={},wt="Mace",hand=4,speed=3.3,low=85,high=129,leveling=true}l[2533]=40 w[2533]={p[1832],p[1833],p[1828],p[1804]}
+i[3103]={name="Coldridge Hammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_15",stats={str=1,spi=1},wt="Mace",hand=4,speed=2.7,low=18,high=27,faction=1,leveling=true}w[3103]={p[1848]}
 i[3190]={name="Beatstick",kind=13,ilvl=8,q=1,phase=1,icon="inv_mace_02",stats={},wt="Mace",hand=4,speed=2.6,low=9,high=14,leveling=true}l[3190]=3
 i[3193]={name="Oak Mallet",kind=13,ilvl=21,q=2,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=3.5,low=38,high=58,reduced={weaponDamageMin=28,weaponDamageMax=43,unroundedDps=10.280734},leveling=true,suffix=s[42],points=7}l[3193]=16
 i[3198]={name="Battering Hammer",kind=13,ilvl=23,q=2,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=4,speed=3.1,low=37,high=57,reduced={weaponDamageMin=28,weaponDamageMax=42,unroundedDps=11.355809},leveling=true,suffix=s[42],points=8}l[3198]=18
-i[3334]={name="Farmer's Shovel",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_shovel_01",stats={str=1},wt="Mace",hand=4,speed=3.7,low=21,high=32,leveling=true}l[3334]=5 w[3334]={p[1954],p[1955],p[1956]}
-i[3440]={name="Bonecracker",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_04",stats={str=3},wt="Mace",hand=4,speed=3.2,low=23,high=35,faction=2,leveling=true}w[3440]={p[1970]}
-i[3571]={name="Trogg Beater",kind=13,ilvl=23,q=2,phase=1,icon="inv_hammer_15",stats={sta=8},wt="Mace",hand=4,speed=3.6,low=43,high=66,leveling=true}l[3571]=18 w[3571]={p[1768]}
+i[3334]={name="Farmer's Shovel",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_shovel_01",stats={str=1},wt="Mace",hand=4,speed=3.7,low=21,high=32,leveling=true}l[3334]=5 w[3334]={p[1955],p[1956],p[1957]}
+i[3440]={name="Bonecracker",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_04",stats={str=3},wt="Mace",hand=4,speed=3.2,low=23,high=35,faction=2,leveling=true}w[3440]={p[1971]}
+i[3571]={name="Trogg Beater",kind=13,ilvl=23,q=2,phase=1,icon="inv_hammer_15",stats={sta=8},wt="Mace",hand=4,speed=3.6,low=43,high=66,leveling=true}l[3571]=18 w[3571]={p[1769]}
 i[3851]={name="Solid Iron Maul",kind=13,ilvl=31,q=2,phase=1,icon="inv_hammer_07",stats={sta=12,heal=24,sp=24},wt="Mace",hand=4,speed=3.5,low=43,high=66,leveling=true}l[3851]=26 w[3851]={p[68]}
 i[3852]={name="Golden Iron Destroyer",kind=13,ilvl=34,q=2,phase=1,icon="inv_hammer_04",stats={str=11,heal=4,sp=4},wt="Mace",hand=4,speed=3.3,low=60,high=91,leveling=true}l[3852]=29 w[3852]={p[68]}
 i[4564]={name="Spiked Club",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_14",stats={},wt="Mace",hand=4,speed=3.1,low=22,high=34,reduced={weaponDamageMin=16,weaponDamageMax=25,unroundedDps=6.7254567},leveling=true,suffix=s[42],points=3}l[4564]=8
-i[4570]={name="Birchwood Maul",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=3.3,low=26,high=40,reduced={weaponDamageMin=20,weaponDamageMax=30,unroundedDps=7.584866},leveling=true,suffix=s[42],points=4}l[4570]=10 w[4570]={p[2039]}
-i[4777]={name="Ironwood Maul",kind=13,ilvl=18,q=2,phase=1,icon="inv_hammer_16",stats={sta=5},wt="Mace",hand=4,speed=2.8,low=26,high=40,leveling=true}l[4777]=13 w[4777]={p[1570],p[2067],p[2068],p[2063]}
-i[4778]={name="Heavy Spiked Mace",kind=13,ilvl=19,q=2,phase=1,icon="inv_mace_01",stats={str=6},wt="Mace",hand=4,speed=3.4,low=34,high=51,leveling=true}l[4778]=14 w[4778]={p[1570],p[2067],p[2069],p[2068]}
-i[4964]={name="Goblin Smasher",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_15",stats={str=2},wt="Mace",hand=4,speed=3.1,low=20,high=31,faction=2,leveling=true}w[4964]={p[2115]}
-i[5322]={name="Demolition Hammer",kind=13,ilvl=26,q=2,phase=1,icon="inv_hammer_16",stats={str=9},wt="Mace",hand=4,speed=2.3,low=32,high=49,faction=2,leveling=true}w[5322]={p[2150]}
-i[5345]={name="Stonewood Hammer",kind=13,ilvl=14,q=2,phase=1,icon="inv_hammer_15",stats={sta=3},wt="Mace",hand=4,speed=3.2,low=24,high=37,faction=2,leveling=true}w[5345]={p[2157]}
-i[5579]={name="Militia Warhammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=2.9,low=6,high=9,faction=1,leveling=true}w[5579]={p[1592]}
-i[5595]={name="Thicket Hammer",kind=13,ilvl=11,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=3.1,low=16,high=24,faction=1,leveling=true}w[5595]={p[2171]}
-i[5761]={name="Anvilmar Sledge",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=3.1,low=6,high=10,faction=1,leveling=true}w[5761]={p[1717]}
-i[5815]={name="Glacial Stone",kind=13,ilvl=31,q=2,phase=1,icon="inv_mace_09",stats={},wt="Mace",hand=4,speed=3.6,low=60,high=91,faction=1,leveling=true}w[5815]={p[1590]}
-i[6093]={name="Orc Crusher",kind=13,ilvl=27,q=2,phase=1,icon="inv_mace_07",stats={str=8,sta=4},wt="Mace",hand=4,speed=3.6,low=52,high=79,faction=1,leveling=true}w[6093]={p[1623]}
-i[6205]={name="Burrowing Shovel",kind=13,ilvl=17,q=2,phase=1,icon="inv_misc_shovel_01",stats={str=5},wt="Mace",hand=4,speed=3,low=27,high=41,leveling=true}l[6205]=12 w[6205]={p[2204]}
+i[4570]={name="Birchwood Maul",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=3.3,low=26,high=40,reduced={weaponDamageMin=20,weaponDamageMax=30,unroundedDps=7.584866},leveling=true,suffix=s[42],points=4}l[4570]=10 w[4570]={p[2040]}
+i[4777]={name="Ironwood Maul",kind=13,ilvl=18,q=2,phase=1,icon="inv_hammer_16",stats={sta=5},wt="Mace",hand=4,speed=2.8,low=26,high=40,leveling=true}l[4777]=13 w[4777]={p[1571],p[2068],p[2069],p[2064]}
+i[4778]={name="Heavy Spiked Mace",kind=13,ilvl=19,q=2,phase=1,icon="inv_mace_01",stats={str=6},wt="Mace",hand=4,speed=3.4,low=34,high=51,leveling=true}l[4778]=14 w[4778]={p[1571],p[2068],p[2070],p[2069]}
+i[4964]={name="Goblin Smasher",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_15",stats={str=2},wt="Mace",hand=4,speed=3.1,low=20,high=31,faction=2,leveling=true}w[4964]={p[2116]}
+i[5322]={name="Demolition Hammer",kind=13,ilvl=26,q=2,phase=1,icon="inv_hammer_16",stats={str=9},wt="Mace",hand=4,speed=2.3,low=32,high=49,faction=2,leveling=true}w[5322]={p[2151]}
+i[5345]={name="Stonewood Hammer",kind=13,ilvl=14,q=2,phase=1,icon="inv_hammer_15",stats={sta=3},wt="Mace",hand=4,speed=3.2,low=24,high=37,faction=2,leveling=true}w[5345]={p[2158]}
+i[5579]={name="Militia Warhammer",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=2.9,low=6,high=9,faction=1,leveling=true}w[5579]={p[1593]}
+i[5595]={name="Thicket Hammer",kind=13,ilvl=11,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=3.1,low=16,high=24,faction=1,leveling=true}w[5595]={p[2172]}
+i[5761]={name="Anvilmar Sledge",kind=13,ilvl=5,q=1,phase=1,icon="inv_hammer_15",stats={},wt="Mace",hand=4,speed=3.1,low=6,high=10,faction=1,leveling=true}w[5761]={p[1718]}
+i[5815]={name="Glacial Stone",kind=13,ilvl=31,q=2,phase=1,icon="inv_mace_09",stats={},wt="Mace",hand=4,speed=3.6,low=60,high=91,faction=1,leveling=true}w[5815]={p[1591]}
+i[6093]={name="Orc Crusher",kind=13,ilvl=27,q=2,phase=1,icon="inv_mace_07",stats={str=8,sta=4},wt="Mace",hand=4,speed=3.6,low=52,high=79,faction=1,leveling=true}w[6093]={p[1624]}
+i[6205]={name="Burrowing Shovel",kind=13,ilvl=17,q=2,phase=1,icon="inv_misc_shovel_01",stats={str=5},wt="Mace",hand=4,speed=3,low=27,high=41,leveling=true}l[6205]=12 w[6205]={p[2205]}
 i[6214]={name="Heavy Copper Maul",kind=13,ilvl=16,q=2,phase=1,icon="inv_hammer_18",stats={str=4},wt="Mace",hand=4,speed=3.3,low=28,high=43,leveling=true}l[6214]=11 w[6214]={p[68]}
 i[7956]={name="Bronze Warhammer",kind=13,ilvl=25,q=2,phase=1,icon="inv_hammer_18",stats={str=6,sta=6},wt="Mace",hand=4,speed=3.5,low=47,high=71,leveling=true}l[7956]=20 w[7956]={p[68]}
-i[9604]={name="Mechanic's Pipehammer",kind=13,ilvl=32,q=2,phase=1,icon="inv_mace_04",stats={int=12},wt="Mace",hand=4,speed=2.8,low=48,high=73,faction=1,leveling=true}w[9604]={p[2306]}
+i[9604]={name="Mechanic's Pipehammer",kind=13,ilvl=32,q=2,phase=1,icon="inv_mace_04",stats={int=12},wt="Mace",hand=4,speed=2.8,low=48,high=73,faction=1,leveling=true}w[9604]={p[2307]}
 i[15259]={name="Hefty Battlehammer",kind=13,ilvl=25,q=2,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=4,speed=3.2,low=43,high=65,reduced={weaponDamageMin=32,weaponDamageMax=48,unroundedDps=12.506483},leveling=true,suffix=s[42],points=9}l[15259]=20
 i[15260]={name="Stone Hammer",kind=13,ilvl=38,q=2,phase=1,icon="inv_hammer_17",stats={},wt="Mace",hand=4,speed=3,low=64,high=96,reduced={weaponDamageMin=47,weaponDamageMax=72,unroundedDps=19.910957},leveling=true,suffix=s[8],points=15}l[15260]=33
-i[15464]={name="Brute Hammer",kind=13,ilvl=28,q=2,phase=1,icon="inv_hammer_16",stats={str=4,agi=1,sta=8},wt="Mace",hand=4,speed=3.3,low=50,high=76,faction=2,leveling=true}w[15464]={p[2380]}
+i[15464]={name="Brute Hammer",kind=13,ilvl=28,q=2,phase=1,icon="inv_hammer_16",stats={str=4,agi=1,sta=8},wt="Mace",hand=4,speed=3.3,low=50,high=76,faction=2,leveling=true}w[15464]={p[2381]}
 i[215373]={name="Silver Hand Training Hammer",kind=13,ilvl=31,q=1,phase=1,icon="inv_hammer_05",stats={},wt="Mace",hand=4,speed=3.4,low=53,high=81,leveling=true}l[215373]=26
-i[248005]={name="Northshire Hammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_16",stats={str=2},wt="Mace",hand=4,speed=2.7,low=18,high=27,faction=1,leveling=true}w[248005]={p[2446]}
-i[257345]={name="Honed Greathammer",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_2h_skybornec60_b_01",stats={str=2,spi=2},wt="Mace",hand=4,speed=3.2,low=23,high=35,leveling=true}w[257345]={p[2459]}
-i[263312]={name="Planting Shovel",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_shovel_01",stats={str=1},wt="Mace",hand=4,speed=2.5,low=14,high=21,leveling=true}w[263312]={p[2464]}
-i[270027]={name="Ursine Hammer",kind=13,ilvl=27,q=2,phase=1,icon="inv_hammer_16",stats={agi=5,int=5,spi=5},wt="Mace",hand=4,speed=3.2,low=47,high=71,faction=1,leveling=true}w[270027]={p[1635]}
-i[271667]={name="Ironwood Destroyer",kind=13,ilvl=33,q=2,phase=1,icon="inv_hammer_16",stats={nature=19},wt="Mace",hand=4,speed=3.4,low=60,high=91,faction=1,leveling=true}w[271667]={p[2485]}
-i[273830]={name="Blackthorne Maul",kind=13,ilvl=57,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=4,speed=3.6,low=123,high=185,unique=true,leveling=true}l[273830]=57 w[273830]={p[2491],p[2492]}
-i[276887]={name="Big Bad Basher",kind=13,ilvl=24,q=2,phase=1,stats={str=4,sta=6},wt="Mace",hand=4,speed=3.1,low=39,high=60,leveling=true}l[276887]=1 w[276887]={p[2504],p[2505]}
-i[277106]={name="Zephrali Smasher",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Mace",hand=4,speed=3.2,low=21,high=32,leveling=true}l[277106]=9 w[277106]={p[2516]}
+i[248005]={name="Northshire Hammer",kind=13,ilvl=12,q=2,phase=1,icon="inv_hammer_16",stats={str=2},wt="Mace",hand=4,speed=2.7,low=18,high=27,faction=1,leveling=true}w[248005]={p[2447]}
+i[257345]={name="Honed Greathammer",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_2h_skybornec60_b_01",stats={str=2,spi=2},wt="Mace",hand=4,speed=3.2,low=23,high=35,leveling=true}w[257345]={p[2460]}
+i[263312]={name="Planting Shovel",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_shovel_01",stats={str=1},wt="Mace",hand=4,speed=2.5,low=14,high=21,leveling=true}w[263312]={p[2465]}
+i[270027]={name="Ursine Hammer",kind=13,ilvl=27,q=2,phase=1,icon="inv_hammer_16",stats={agi=5,int=5,spi=5},wt="Mace",hand=4,speed=3.2,low=47,high=71,faction=1,leveling=true}w[270027]={p[1636]}
+i[271667]={name="Ironwood Destroyer",kind=13,ilvl=33,q=2,phase=1,icon="inv_hammer_16",stats={nature=19},wt="Mace",hand=4,speed=3.4,low=60,high=91,faction=1,leveling=true}w[271667]={p[2486]}
+i[273830]={name="Blackthorne Maul",kind=13,ilvl=57,q=1,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=4,speed=3.6,low=123,high=185,unique=true,leveling=true}l[273830]=57 w[273830]={p[2492],p[2493]}
+i[276887]={name="Big Bad Basher",kind=13,ilvl=24,q=2,phase=1,stats={str=4,sta=6},wt="Mace",hand=4,speed=3.1,low=39,high=60,leveling=true}l[276887]=1 w[276887]={p[2505],p[2506]}
+i[277106]={name="Zephrali Smasher",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Mace",hand=4,speed=3.2,low=21,high=32,leveling=true}l[277106]=9 w[277106]={p[2517]}
 i[281724]={name="Restored Smasher",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Mace",hand=4,speed=3.1,low=4,high=6,leveling=true}l[281724]=1
-i[284700]={name="Den Guardian's Crusher",kind=13,ilvl=27,q=2,phase=1,icon="inv_mace_01",stats={ap=20,rap=20},wt="Mace",hand=4,speed=2.9,low=42,high=64,leveling=true}l[284700]=22 w[284700]={p[2621]}
-i[286741]={name="Centaur Skull Basher",kind=13,ilvl=9,q=1,phase=1,stats={},wt="Mace",hand=4,speed=3.3,low=13,high=20,faction=2,leveling=true}w[286741]={p[2651]}
+i[284700]={name="Den Guardian's Crusher",kind=13,ilvl=27,q=2,phase=1,icon="inv_mace_01",stats={ap=20,rap=20},wt="Mace",hand=4,speed=2.9,low=42,high=64,leveling=true}l[284700]=22 w[284700]={p[2622]}
+i[286741]={name="Centaur Skull Basher",kind=13,ilvl=9,q=1,phase=1,stats={},wt="Mace",hand=4,speed=3.3,low=13,high=20,faction=2,leveling=true}w[286741]={p[2652]}
 ]==]},
 {"PRIEST MAGE WARLOCK",early=true,[==[
 i[5069]={name="Fire Wand",kind=14,ilvl=12,q=2,phase=1,icon="inv_staff_02",stats={fire=1},ranged=5,speed=1.5,low=9,high=17,leveling=true}l[5069]=7
-i[5071]={name="Shadow Wand",kind=14,ilvl=14,q=2,phase=1,icon="inv_weapon_shortblade_09",stats={shadow=1},ranged=5,speed=1.4,low=10,high=19,leveling=true}l[5071]=9 w[5071]={p[2039]}
-i[5092]={name="Charred Razormane Wand",kind=14,ilvl=23,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.5,low=16,high=31,leveling=true}l[5092]=18 w[5092]={p[2123]}
+i[5071]={name="Shadow Wand",kind=14,ilvl=14,q=2,phase=1,icon="inv_weapon_shortblade_09",stats={shadow=1},ranged=5,speed=1.4,low=10,high=19,leveling=true}l[5071]=9 w[5071]={p[2040]}
+i[5092]={name="Charred Razormane Wand",kind=14,ilvl=23,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.5,low=16,high=31,leveling=true}l[5092]=18 w[5092]={p[2124]}
 i[5207]={name="Opaque Wand",kind=14,ilvl=20,q=2,phase=1,icon="inv_wand_07",stats={holy=3},ranged=5,speed=1.4,low=14,high=28,leveling=true}l[5207]=15 w[5207]={p[471]}
-i[5208]={name="Smoldering Wand",kind=14,ilvl=20,q=1,phase=1,icon="inv_wand_06",stats={},ranged=5,speed=1.6,low=15,high=28,leveling=true}l[5208]=15 w[5208]={p[2131],p[2132],p[2133],p[2134]}
-i[5209]={name="Gloom Wand",kind=14,ilvl=21,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.8,low=18,high=34,leveling=true}l[5209]=16 w[5209]={p[2131],p[2132],p[2133],p[2134]}
-i[5210]={name="Burning Wand",kind=14,ilvl=25,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.4,low=17,high=32,leveling=true}l[5210]=20 w[5210]={p[2131],p[2132],p[2133],p[2134]}
-i[5211]={name="Dusk Wand",kind=14,ilvl=25,q=1,phase=1,icon="inv_wand_07",stats={},ranged=5,speed=1.7,low=21,high=39,leveling=true}l[5211]=20 w[5211]={p[2131],p[2132],p[2133],p[2134]}
+i[5208]={name="Smoldering Wand",kind=14,ilvl=20,q=1,phase=1,icon="inv_wand_06",stats={},ranged=5,speed=1.6,low=15,high=28,leveling=true}l[5208]=15 w[5208]={p[2132],p[2133],p[2134],p[2135]}
+i[5209]={name="Gloom Wand",kind=14,ilvl=21,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.8,low=18,high=34,leveling=true}l[5209]=16 w[5209]={p[2132],p[2133],p[2134],p[2135]}
+i[5210]={name="Burning Wand",kind=14,ilvl=25,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.4,low=17,high=32,leveling=true}l[5210]=20 w[5210]={p[2132],p[2133],p[2134],p[2135]}
+i[5211]={name="Dusk Wand",kind=14,ilvl=25,q=1,phase=1,icon="inv_wand_07",stats={},ranged=5,speed=1.7,low=21,high=39,leveling=true}l[5211]=20 w[5211]={p[2132],p[2133],p[2134],p[2135]}
 i[5212]={name="Blazing Wand",kind=14,ilvl=17,q=2,phase=1,icon="inv_staff_02",stats={fire=1},ranged=5,speed=1.5,low=13,high=25,leveling=true}l[5212]=12
 i[5213]={name="Scorching Wand",kind=14,ilvl=35,q=2,phase=1,icon="inv_wand_06",stats={fire=6},ranged=5,speed=1.3,low=26,high=49,leveling=true}l[5213]=30
 i[5214]={name="Wand of Eventide",kind=14,ilvl=32,q=2,phase=1,icon="inv_wand_01",stats={heal=5,sp=5},ranged=5,speed=1.3,low=23,high=44,leveling=true}l[5214]=27
-i[5236]={name="Combustible Wand",kind=14,ilvl=34,q=1,phase=1,icon="inv_wand_06",stats={},ranged=5,speed=1.6,low=29,high=54,leveling=true}l[5236]=29 w[5236]={p[2131],p[2132],p[2133],p[2134]}
-i[5238]={name="Pitchwood Wand",kind=14,ilvl=45,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.7,low=41,high=77,leveling=true}l[5238]=40 w[5238]={p[2131],p[2132],p[2133],p[2134]}
-i[5239]={name="Blackbone Wand",kind=14,ilvl=46,q=1,phase=1,icon="inv_misc_bone_01",stats={},ranged=5,speed=1.6,low=39,high=74,leveling=true}l[5239]=41 w[5239]={p[2131],p[2132],p[2133],p[2134]}
-i[5240]={name="Torchlight Wand",kind=14,ilvl=21,q=2,phase=1,icon="inv_staff_02",stats={heal=2,sp=2},ranged=5,speed=1.3,low=14,high=27,leveling=true}w[5240]={p[1594]}
-i[5241]={name="Dwarven Flamestick",kind=14,ilvl=18,q=2,phase=1,icon="inv_staff_02",stats={spi=2},ranged=5,speed=1.8,low=17,high=32,faction=1,leveling=true}w[5241]={p[1906]}
-i[5242]={name="Cinder Wand",kind=14,ilvl=16,q=2,phase=1,icon="inv_staff_02",stats={heal=1,sp=1},ranged=5,speed=1.4,low=11,high=22,faction=2,leveling=true}w[5242]={p[1994]}
-i[5244]={name="Consecrated Wand",kind=14,ilvl=30,q=2,phase=1,icon="inv_wand_02",stats={int=2,spi=2},ranged=5,speed=1.2,low=20,high=38,faction=1,leveling=true}w[5244]={p[1675]}
-i[5245]={name="Summoner's Wand",kind=14,ilvl=34,q=2,phase=1,icon="inv_staff_07",stats={int=4},ranged=5,speed=1.8,low=35,high=66,leveling=true}l[5245]=29 w[5245]={p[2135]}
-i[5246]={name="Excavation Rod",kind=14,ilvl=30,q=2,phase=1,icon="inv_staff_02",stats={sta=2,heal=2,sp=2},ranged=5,speed=1.9,low=32,high=60,faction=1,leveling=true}w[5246]={p[1985]}
-i[5248]={name="Flash Wand",kind=14,ilvl=37,q=2,phase=1,icon="inv_wand_02",stats={int=4,spi=3},ranged=5,speed=1.3,low=27,high=52,leveling=true}w[5248]={p[2013]}
-i[5250]={name="Charred Wand",kind=14,ilvl=28,q=2,phase=1,icon="inv_staff_02",stats={int=2,heal=2,sp=2},ranged=5,speed=1.8,low=28,high=52,faction=2,leveling=true}w[5250]={p[2000]}
-i[5252]={name="Wand of Decay",kind=14,ilvl=21,q=2,phase=1,icon="inv_wand_04",stats={int=2},ranged=5,speed=1.5,low=16,high=31,faction=2,leveling=true}w[5252]={p[2136]}
-i[5326]={name="Flaring Baton",kind=14,ilvl=18,q=2,phase=1,icon="inv_staff_02",stats={int=2},ranged=5,speed=1.9,low=18,high=34,leveling=true}w[5326]={p[2153]}
-i[5347]={name="Pestilent Wand",kind=14,ilvl=35,q=1,phase=1,icon="inv_wand_04",stats={},ranged=5,speed=1.5,low=28,high=53,leveling=true}l[5347]=30 w[5347]={p[2131],p[2132],p[2133],p[2134]}
-i[5356]={name="Branding Rod",kind=14,ilvl=27,q=2,phase=1,icon="inv_spear_01",stats={int=2,heal=2,sp=2},ranged=5,speed=1.6,low=24,high=45,faction=2,leveling=true}w[5356]={p[2159]}
-i[5604]={name="Elven Wand",kind=14,ilvl=13,q=2,phase=1,icon="inv_staff_02",stats={int=1},ranged=5,speed=1.6,low=10,high=20,faction=1,leveling=true}w[5604]={p[2172]}
-i[5818]={name="Moonbeam Wand",kind=14,ilvl=30,q=2,phase=1,icon="inv_wand_11",stats={int=2,heal=2,sp=2},ranged=5,speed=1.8,low=30,high=57,faction=1,leveling=true}w[5818]={p[2193]}
-i[6677]={name="Spellcrafter Wand",kind=14,ilvl=26,q=2,phase=1,icon="inv_wand_05",stats={heal=4,sp=4},ranged=5,speed=1.7,low=24,high=45,faction=1,leveling=true}w[6677]={p[2237]}
-i[6729]={name="Fizzle's Zippy Lighter",kind=14,ilvl=38,q=2,phase=1,icon="inv_wand_11",stats={int=3,heal=4,sp=4},ranged=5,speed=1.5,low=32,high=61,leveling=true}w[6729]={p[2242]}
-i[6797]={name="Eyepoker",kind=14,ilvl=37,q=2,phase=1,icon="inv_wand_03",stats={sta=3,spi=4},ranged=5,speed=1.7,low=36,high=68,faction=2,leveling=true}w[6797]={p[2253]}
-i[6806]={name="Dancing Flame",kind=14,ilvl=38,q=2,phase=1,icon="inv_wand_04",stats={int=4,heal=4,sp=4},ranged=5,speed=1.4,low=30,high=57,faction=2,leveling=true}w[6806]={p[2254]}
-i[7607]={name="Sable Wand",kind=14,ilvl=22,q=2,phase=1,icon="inv_staff_02",stats={spi=2},ranged=5,speed=1.8,low=21,high=40,faction=1,leveling=true}w[7607]={p[2293]}
-i[8071]={name="Sizzle Stick",kind=14,ilvl=23,q=2,phase=1,icon="inv_staff_02",stats={heal=2,sp=2},ranged=5,speed=1.7,low=21,high=39,leveling=true}w[8071]={p[2213]}
+i[5236]={name="Combustible Wand",kind=14,ilvl=34,q=1,phase=1,icon="inv_wand_06",stats={},ranged=5,speed=1.6,low=29,high=54,leveling=true}l[5236]=29 w[5236]={p[2132],p[2133],p[2134],p[2135]}
+i[5238]={name="Pitchwood Wand",kind=14,ilvl=45,q=1,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.7,low=41,high=77,leveling=true}l[5238]=40 w[5238]={p[2132],p[2133],p[2134],p[2135]}
+i[5239]={name="Blackbone Wand",kind=14,ilvl=46,q=1,phase=1,icon="inv_misc_bone_01",stats={},ranged=5,speed=1.6,low=39,high=74,leveling=true}l[5239]=41 w[5239]={p[2132],p[2133],p[2134],p[2135]}
+i[5240]={name="Torchlight Wand",kind=14,ilvl=21,q=2,phase=1,icon="inv_staff_02",stats={heal=2,sp=2},ranged=5,speed=1.3,low=14,high=27,leveling=true}w[5240]={p[1595]}
+i[5241]={name="Dwarven Flamestick",kind=14,ilvl=18,q=2,phase=1,icon="inv_staff_02",stats={spi=2},ranged=5,speed=1.8,low=17,high=32,faction=1,leveling=true}w[5241]={p[1907]}
+i[5242]={name="Cinder Wand",kind=14,ilvl=16,q=2,phase=1,icon="inv_staff_02",stats={heal=1,sp=1},ranged=5,speed=1.4,low=11,high=22,faction=2,leveling=true}w[5242]={p[1995]}
+i[5244]={name="Consecrated Wand",kind=14,ilvl=30,q=2,phase=1,icon="inv_wand_02",stats={int=2,spi=2},ranged=5,speed=1.2,low=20,high=38,faction=1,leveling=true}w[5244]={p[1676]}
+i[5245]={name="Summoner's Wand",kind=14,ilvl=34,q=2,phase=1,icon="inv_staff_07",stats={int=4},ranged=5,speed=1.8,low=35,high=66,leveling=true}l[5245]=29 w[5245]={p[2136]}
+i[5246]={name="Excavation Rod",kind=14,ilvl=30,q=2,phase=1,icon="inv_staff_02",stats={sta=2,heal=2,sp=2},ranged=5,speed=1.9,low=32,high=60,faction=1,leveling=true}w[5246]={p[1986]}
+i[5248]={name="Flash Wand",kind=14,ilvl=37,q=2,phase=1,icon="inv_wand_02",stats={int=4,spi=3},ranged=5,speed=1.3,low=27,high=52,leveling=true}w[5248]={p[2014]}
+i[5250]={name="Charred Wand",kind=14,ilvl=28,q=2,phase=1,icon="inv_staff_02",stats={int=2,heal=2,sp=2},ranged=5,speed=1.8,low=28,high=52,faction=2,leveling=true}w[5250]={p[2001]}
+i[5252]={name="Wand of Decay",kind=14,ilvl=21,q=2,phase=1,icon="inv_wand_04",stats={int=2},ranged=5,speed=1.5,low=16,high=31,faction=2,leveling=true}w[5252]={p[2137]}
+i[5326]={name="Flaring Baton",kind=14,ilvl=18,q=2,phase=1,icon="inv_staff_02",stats={int=2},ranged=5,speed=1.9,low=18,high=34,leveling=true}w[5326]={p[2154]}
+i[5347]={name="Pestilent Wand",kind=14,ilvl=35,q=1,phase=1,icon="inv_wand_04",stats={},ranged=5,speed=1.5,low=28,high=53,leveling=true}l[5347]=30 w[5347]={p[2132],p[2133],p[2134],p[2135]}
+i[5356]={name="Branding Rod",kind=14,ilvl=27,q=2,phase=1,icon="inv_spear_01",stats={int=2,heal=2,sp=2},ranged=5,speed=1.6,low=24,high=45,faction=2,leveling=true}w[5356]={p[2160]}
+i[5604]={name="Elven Wand",kind=14,ilvl=13,q=2,phase=1,icon="inv_staff_02",stats={int=1},ranged=5,speed=1.6,low=10,high=20,faction=1,leveling=true}w[5604]={p[2173]}
+i[5818]={name="Moonbeam Wand",kind=14,ilvl=30,q=2,phase=1,icon="inv_wand_11",stats={int=2,heal=2,sp=2},ranged=5,speed=1.8,low=30,high=57,faction=1,leveling=true}w[5818]={p[2194]}
+i[6677]={name="Spellcrafter Wand",kind=14,ilvl=26,q=2,phase=1,icon="inv_wand_05",stats={heal=4,sp=4},ranged=5,speed=1.7,low=24,high=45,faction=1,leveling=true}w[6677]={p[2238]}
+i[6729]={name="Fizzle's Zippy Lighter",kind=14,ilvl=38,q=2,phase=1,icon="inv_wand_11",stats={int=3,heal=4,sp=4},ranged=5,speed=1.5,low=32,high=61,leveling=true}w[6729]={p[2243]}
+i[6797]={name="Eyepoker",kind=14,ilvl=37,q=2,phase=1,icon="inv_wand_03",stats={sta=3,spi=4},ranged=5,speed=1.7,low=36,high=68,faction=2,leveling=true}w[6797]={p[2254]}
+i[6806]={name="Dancing Flame",kind=14,ilvl=38,q=2,phase=1,icon="inv_wand_04",stats={int=4,heal=4,sp=4},ranged=5,speed=1.4,low=30,high=57,faction=2,leveling=true}w[6806]={p[2255]}
+i[7607]={name="Sable Wand",kind=14,ilvl=22,q=2,phase=1,icon="inv_staff_02",stats={spi=2},ranged=5,speed=1.8,low=21,high=40,faction=1,leveling=true}w[7607]={p[2294]}
+i[8071]={name="Sizzle Stick",kind=14,ilvl=23,q=2,phase=1,icon="inv_staff_02",stats={heal=2,sp=2},ranged=5,speed=1.7,low=21,high=39,leveling=true}w[8071]={p[2214]}
 i[8184]={name="Firestarter",kind=14,ilvl=29,q=2,phase=1,icon="inv_wand_11",stats={fire=4},ranged=5,speed=1.5,low=24,high=46,leveling=true}l[8184]=24
 i[8186]={name="Dire Wand",kind=14,ilvl=26,q=2,phase=1,icon="inv_wand_06",stats={sta=3},ranged=5,speed=1.7,low=24,high=45,leveling=true}l[8186]=21
 i[11287]={name="Lesser Magic Wand",kind=14,ilvl=15,q=2,phase=1,icon="inv_staff_02",stats={heal=1,sp=1},ranged=5,speed=1.5,low=12,high=22,leveling=true}l[11287]=5 w[11287]={p[1051]}
 i[11288]={name="Greater Magic Wand",kind=14,ilvl=23,q=2,phase=1,icon="inv_staff_07",stats={heal=2,sp=2},ranged=5,speed=1.8,low=22,high=41,leveling=true}l[11288]=13 w[11288]={p[1051]}
 i[11289]={name="Lesser Mystic Wand",kind=14,ilvl=31,q=2,phase=1,icon="inv_staff_02",stats={int=4},ranged=5,speed=1.3,low=23,high=43,leveling=true}l[11289]=26 w[11289]={p[1051]}
-i[12296]={name="Spark of the People's Militia",kind=14,ilvl=17,q=2,phase=1,icon="inv_staff_02",stats={heal=1,sp=1},ranged=5,speed=1.8,low=16,high=30,faction=1,leveling=true}w[12296]={p[1671]}
-i[15204]={name="Moonstone Wand",kind=14,ilvl=18,q=2,phase=1,icon="inv_wand_07",stats={int=2},ranged=5,speed=1.8,low=17,high=32,faction=1,leveling=true}w[15204]={p[2364]}
-i[15465]={name="Stingshot Wand",kind=14,ilvl=28,q=2,phase=1,icon="inv_wand_07",stats={sta=2,int=2},ranged=5,speed=1.8,low=28,high=52,faction=2,leveling=true}w[15465]={p[2380]}
-i[15692]={name="Kodo Brander",kind=14,ilvl=38,q=2,phase=1,icon="inv_wand_07",stats={sta=3,heal=4,sp=4},ranged=5,speed=1.9,low=41,high=77,leveling=true}w[15692]={p[2392]}
-i[16789]={name="Captain Rackmore's Tiller",kind=14,ilvl=36,q=2,phase=1,icon="inv_staff_08",stats={heal=6,sp=2,spi=3},ranged=5,speed=1.5,low=31,high=58,leveling=true}w[16789]={p[2415]}
+i[12296]={name="Spark of the People's Militia",kind=14,ilvl=17,q=2,phase=1,icon="inv_staff_02",stats={heal=1,sp=1},ranged=5,speed=1.8,low=16,high=30,faction=1,leveling=true}w[12296]={p[1672]}
+i[15204]={name="Moonstone Wand",kind=14,ilvl=18,q=2,phase=1,icon="inv_wand_07",stats={int=2},ranged=5,speed=1.8,low=17,high=32,faction=1,leveling=true}w[15204]={p[2365]}
+i[15465]={name="Stingshot Wand",kind=14,ilvl=28,q=2,phase=1,icon="inv_wand_07",stats={sta=2,int=2},ranged=5,speed=1.8,low=28,high=52,faction=2,leveling=true}w[15465]={p[2381]}
+i[15692]={name="Kodo Brander",kind=14,ilvl=38,q=2,phase=1,icon="inv_wand_07",stats={sta=3,heal=4,sp=4},ranged=5,speed=1.9,low=41,high=77,leveling=true}w[15692]={p[2393]}
+i[16789]={name="Captain Rackmore's Tiller",kind=14,ilvl=36,q=2,phase=1,icon="inv_staff_08",stats={heal=6,sp=2,spi=3},ranged=5,speed=1.5,low=31,high=58,leveling=true}w[16789]={p[2416]}
 i[217287]={name="Greater Mystic Wand",kind=14,ilvl=35,q=2,phase=1,icon="inv_wand_07",stats={heal=5,sp=5},ranged=5,speed=2,low=40,high=76,leveling=true}l[217287]=30 w[217287]={p[1051]}
 i[247789]={name="Novice's Practice Wand",kind=14,ilvl=6,q=1,phase=1,icon="inv_weapon_shortblade_09",stats={},ranged=5,speed=1.5,low=4,high=8,leveling=true}l[247789]=1 w[247789]={p[1051]}
-i[263428]={name="Dowsing Rod",kind=14,ilvl=6,q=1,phase=1,icon="inv_wand_05",stats={},ranged=5,speed=1.2,low=3,high=7,faction=1,leveling=true}w[263428]={p[2477]}
-i[279847]={name="Unstable Power Core",kind=14,ilvl=36,q=2,phase=1,stats={sta=4},ranged=5,speed=1.7,low=35,high=66,faction=2,leveling=true}l[279847]=1 w[279847]={p[2533]}
+i[263428]={name="Dowsing Rod",kind=14,ilvl=6,q=1,phase=1,icon="inv_wand_05",stats={},ranged=5,speed=1.2,low=3,high=7,faction=1,leveling=true}w[263428]={p[2478]}
+i[279847]={name="Unstable Power Core",kind=14,ilvl=36,q=2,phase=1,stats={sta=4},ranged=5,speed=1.7,low=35,high=66,faction=2,leveling=true}l[279847]=1 w[279847]={p[2534]}
 i[281263]={name="Wicked Lich's Finger",kind=14,ilvl=29,q=2,phase=1,stats={int=2,spi=2},ranged=5,speed=1.7,low=27,high=52,leveling=true}
 i[281733]={name="Restored Wand",kind=14,ilvl=1,q=2,phase=1,stats={},ranged=5,speed=1.7,low=3,high=6,leveling=true}l[281733]=1
-i[281925]={name="Whelpfire Wand",kind=14,ilvl=20,q=2,phase=1,icon="inv_wand_11",stats={fire=3},ranged=5,speed=1.9,low=20,high=38,leveling=true}l[281925]=15 w[281925]={p[2574]}
-i[284193]={name="Moongazer's Wand",kind=14,ilvl=19,q=2,phase=1,icon="inv_staff_06",stats={},ranged=5,speed=1.7,low=17,high=32,leveling=true}l[284193]=14 w[284193]={p[2607]}
-i[284574]={name="Snapped Branch Wand",kind=14,ilvl=27,q=2,phase=1,stats={resNature=3},ranged=5,speed=1.7,low=25,high=47,leveling=true}l[284574]=22 w[284574]={p[2616]}
-i[286743]={name="Riptear's Spare Arm",kind=14,ilvl=13,q=2,phase=1,stats={},ranged=5,speed=1.7,low=11,high=21,faction=2,leveling=true}w[286743]={p[2652]}
-i[286750]={name="Wisesight Wand",kind=14,ilvl=12,q=2,phase=1,stats={int=1},ranged=5,speed=1.7,low=10,high=20,leveling=true}l[286750]=7 w[286750]={p[2656]}
+i[281925]={name="Whelpfire Wand",kind=14,ilvl=20,q=2,phase=1,icon="inv_wand_11",stats={fire=3},ranged=5,speed=1.9,low=20,high=38,leveling=true}l[281925]=15 w[281925]={p[2575]}
+i[284193]={name="Moongazer's Wand",kind=14,ilvl=19,q=2,phase=1,icon="inv_staff_06",stats={},ranged=5,speed=1.7,low=17,high=32,leveling=true}l[284193]=14 w[284193]={p[2608]}
+i[284574]={name="Snapped Branch Wand",kind=14,ilvl=27,q=2,phase=1,stats={resNature=3},ranged=5,speed=1.7,low=25,high=47,leveling=true}l[284574]=22 w[284574]={p[2617]}
+i[286743]={name="Riptear's Spare Arm",kind=14,ilvl=13,q=2,phase=1,stats={},ranged=5,speed=1.7,low=11,high=21,faction=2,leveling=true}w[286743]={p[2653]}
+i[286750]={name="Wisesight Wand",kind=14,ilvl=12,q=2,phase=1,stats={int=1},ranged=5,speed=1.7,low=10,high=20,leveling=true}l[286750]=7 w[286750]={p[2657]}
 ]==]},
 {"WARRIOR PALADIN HUNTER",early=true,[==[
-i[922]={name="Dacian Falx",kind=13,ilvl=26,q=1,phase=1,icon="inv_sword_10",stats={},wt="Sword",hand=4,speed=3.1,low=39,high=60,leveling=true}l[922]=21 w[922]={p[1583],p[1566],p[1567],p[1584]}
-i[1194]={name="Bastard Sword",kind=13,ilvl=4,q=1,phase=1,icon="inv_sword_06",stats={},wt="Sword",hand=4,speed=3,low=5,high=8,leveling=true}l[1194]=1 w[1194]={p[1598],p[1599],p[1600],p[1568]}
-i[1198]={name="Claymore",kind=13,ilvl=15,q=1,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=4,speed=3.2,low=23,high=35,leveling=true}l[1198]=10 w[1198]={p[1566],p[1567],p[1568],p[1569]}
-i[1387]={name="Ghoulfang",kind=13,ilvl=21,q=2,phase=1,icon="inv_sword_07",stats={},wt="Sword",hand=4,speed=3.6,low=39,high=60,leveling=true}l[1387]=16 w[1387]={p[1634]}
-i[1460]={name="Shadowhide Two-handed Sword",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_46",stats={str=4,sta=4},wt="Sword",hand=4,speed=2.9,low=30,high=46,leveling=true}l[1460]=15 w[1460]={p[1664]}
-i[1566]={name="Edge of the People's Militia",kind=13,ilvl=17,q=2,phase=1,icon="inv_sword_25",stats={sta=5},wt="Sword",hand=4,speed=2.9,low=26,high=39,faction=1,leveling=true}w[1566]={p[1671]}
-i[2000]={name="Archeus",kind=13,ilvl=35,q=2,phase=1,icon="inv_sword_08",stats={},wt="Sword",hand=4,speed=3.3,low=63,high=95,faction=1,leveling=true}w[2000]={p[1703]}
-i[2014]={name="Black Metal Greatsword",kind=13,ilvl=29,q=2,phase=1,icon="inv_sword_15",stats={str=7,sta=7},wt="Sword",hand=4,speed=3.3,low=52,high=78,leveling=true}l[2014]=24 w[2014]={p[1705]}
-i[2024]={name="Espadon",kind=13,ilvl=21,q=1,phase=1,icon="inv_sword_43",stats={},wt="Sword",hand=4,speed=2.9,low=29,high=44,leveling=true}l[2024]=16 w[2024]={p[1583],p[1566],p[1567],p[1568]}
-i[2084]={name="Darksteel Bastard Sword",kind=13,ilvl=30,q=2,phase=1,icon="inv_sword_13",stats={str=8,spi=7},wt="Sword",hand=4,speed=3.2,low=52,high=79,leveling=true}l[2084]=25 w[2084]={p[1730]}
-i[2204]={name="Brashclaw's Skewer",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_20",stats={sta=6},wt="Sword",hand=4,speed=3.4,low=35,high=54,leveling=true}l[2204]=15 w[2204]={p[1757]}
-i[2489]={name="Two-handed Sword",kind=13,ilvl=7,q=1,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=4,speed=2.9,low=8,high=13,leveling=true}l[2489]=2 w[2489]={p[1808],p[1809],p[1810],p[1811]}
-i[2521]={name="Flamberge",kind=13,ilvl=36,q=1,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=4,speed=3.2,low=59,high=89,leveling=true}l[2521]=31 w[2521]={p[1823],p[1827],p[1825],p[1826]}
-i[2529]={name="Zweihander",kind=13,ilvl=46,q=1,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=4,speed=2.8,low=75,high=113,leveling=true}l[2529]=41 w[2529]={p[1831],p[1832],p[1827],p[1803]}
-i[2754]={name="Tarnished Bastard Sword",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_06",stats={},wt="Sword",hand=4,speed=3.2,low=4,high=6,leveling=true}l[2754]=1 w[2754]={p[1844]}
-i[2822]={name="Mo'grosh Toothpick",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_45",stats={sta=5},wt="Sword",hand=4,speed=2.8,low=26,high=40,leveling=true}l[2822]=13 w[2822]={p[1850]}
-i[3188]={name="Coral Claymore",kind=13,ilvl=17,q=2,phase=1,icon="inv_sword_38",stats={str=3,sta=3},wt="Sword",hand=4,speed=3.1,low=28,high=42,leveling=true}l[3188]=12 w[3188]={p[1908]}
+i[922]={name="Dacian Falx",kind=13,ilvl=26,q=1,phase=1,icon="inv_sword_10",stats={},wt="Sword",hand=4,speed=3.1,low=39,high=60,leveling=true}l[922]=21 w[922]={p[1584],p[1567],p[1568],p[1585]}
+i[1194]={name="Bastard Sword",kind=13,ilvl=4,q=1,phase=1,icon="inv_sword_06",stats={},wt="Sword",hand=4,speed=3,low=5,high=8,leveling=true}l[1194]=1 w[1194]={p[1599],p[1600],p[1601],p[1569]}
+i[1198]={name="Claymore",kind=13,ilvl=15,q=1,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=4,speed=3.2,low=23,high=35,leveling=true}l[1198]=10 w[1198]={p[1567],p[1568],p[1569],p[1570]}
+i[1387]={name="Ghoulfang",kind=13,ilvl=21,q=2,phase=1,icon="inv_sword_07",stats={},wt="Sword",hand=4,speed=3.6,low=39,high=60,leveling=true}l[1387]=16 w[1387]={p[1635]}
+i[1460]={name="Shadowhide Two-handed Sword",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_46",stats={str=4,sta=4},wt="Sword",hand=4,speed=2.9,low=30,high=46,leveling=true}l[1460]=15 w[1460]={p[1665]}
+i[1566]={name="Edge of the People's Militia",kind=13,ilvl=17,q=2,phase=1,icon="inv_sword_25",stats={sta=5},wt="Sword",hand=4,speed=2.9,low=26,high=39,faction=1,leveling=true}w[1566]={p[1672]}
+i[2000]={name="Archeus",kind=13,ilvl=35,q=2,phase=1,icon="inv_sword_08",stats={},wt="Sword",hand=4,speed=3.3,low=63,high=95,faction=1,leveling=true}w[2000]={p[1704]}
+i[2014]={name="Black Metal Greatsword",kind=13,ilvl=29,q=2,phase=1,icon="inv_sword_15",stats={str=7,sta=7},wt="Sword",hand=4,speed=3.3,low=52,high=78,leveling=true}l[2014]=24 w[2014]={p[1706]}
+i[2024]={name="Espadon",kind=13,ilvl=21,q=1,phase=1,icon="inv_sword_43",stats={},wt="Sword",hand=4,speed=2.9,low=29,high=44,leveling=true}l[2024]=16 w[2024]={p[1584],p[1567],p[1568],p[1569]}
+i[2084]={name="Darksteel Bastard Sword",kind=13,ilvl=30,q=2,phase=1,icon="inv_sword_13",stats={str=8,spi=7},wt="Sword",hand=4,speed=3.2,low=52,high=79,leveling=true}l[2084]=25 w[2084]={p[1731]}
+i[2204]={name="Brashclaw's Skewer",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_20",stats={sta=6},wt="Sword",hand=4,speed=3.4,low=35,high=54,leveling=true}l[2204]=15 w[2204]={p[1758]}
+i[2489]={name="Two-handed Sword",kind=13,ilvl=7,q=1,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=4,speed=2.9,low=8,high=13,leveling=true}l[2489]=2 w[2489]={p[1809],p[1810],p[1811],p[1812]}
+i[2521]={name="Flamberge",kind=13,ilvl=36,q=1,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=4,speed=3.2,low=59,high=89,leveling=true}l[2521]=31 w[2521]={p[1824],p[1828],p[1826],p[1827]}
+i[2529]={name="Zweihander",kind=13,ilvl=46,q=1,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=4,speed=2.8,low=75,high=113,leveling=true}l[2529]=41 w[2529]={p[1832],p[1833],p[1828],p[1804]}
+i[2754]={name="Tarnished Bastard Sword",kind=13,ilvl=3,q=1,phase=1,icon="inv_sword_06",stats={},wt="Sword",hand=4,speed=3.2,low=4,high=6,leveling=true}l[2754]=1 w[2754]={p[1845]}
+i[2822]={name="Mo'grosh Toothpick",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_45",stats={sta=5},wt="Sword",hand=4,speed=2.8,low=26,high=40,leveling=true}l[2822]=13 w[2822]={p[1851]}
+i[3188]={name="Coral Claymore",kind=13,ilvl=17,q=2,phase=1,icon="inv_sword_38",stats={str=3,sta=3},wt="Sword",hand=4,speed=3.1,low=28,high=42,leveling=true}l[3188]=12 w[3188]={p[1909]}
 i[3192]={name="Short Bastard Sword",kind=13,ilvl=12,q=2,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=4,speed=3,low=20,high=30,reduced={weaponDamageMin=15,weaponDamageMax=23,unroundedDps=6.2923403},leveling=true,suffix=s[41],points=2}l[3192]=7
 i[3196]={name="Edged Bastard Sword",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_23",stats={},wt="Sword",hand=4,speed=3.1,low=29,high=44,reduced={weaponDamageMin=21,weaponDamageMax=33,unroundedDps=8.868903},leveling=true,suffix=s[41],points=5}l[3196]=13
 i[3197]={name="Stonecutter Claymore",kind=13,ilvl=35,q=2,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=4,speed=3.1,low=59,high=89,reduced={weaponDamageMin=44,weaponDamageMax=66,unroundedDps=17.746046},leveling=true,suffix=s[4],points=14}l[3197]=30
 i[3206]={name="Cavalier Two-hander",kind=13,ilvl=28,q=2,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=4,speed=2.9,low=44,high=66,reduced={weaponDamageMin=32,weaponDamageMax=49,unroundedDps=14.206034},leveling=true,suffix=s[4],points=10}l[3206]=23
-i[3209]={name="Ancient War Sword",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_10",stats={str=9,sta=6},wt="Sword",hand=4,speed=3.3,low=57,high=86,faction=1,leveling=true}w[3209]={p[1912]}
+i[3209]={name="Ancient War Sword",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_10",stats={str=9,sta=6},wt="Sword",hand=4,speed=3.3,low=57,high=86,faction=1,leveling=true}w[3209]={p[1913]}
 i[3487]={name="Heavy Copper Broadsword",kind=13,ilvl=19,q=2,phase=1,icon="inv_sword_14",stats={sta=6},wt="Sword",hand=4,speed=3.3,low=33,high=50,leveling=true}l[3487]=14 w[3487]={p[68]}
 i[3853]={name="Moonsteel Broadsword",kind=13,ilvl=36,q=2,phase=1,icon="inv_sword_25",stats={str=4,heal=12,sp=12},wt="Sword",hand=4,speed=3.5,low=69,high=104,leveling=true}l[3853]=31 w[3853]={p[68]}
 i[4567]={name="Merc Sword",kind=13,ilvl=16,q=2,phase=1,icon="inv_sword_04",stats={},wt="Sword",hand=4,speed=2.8,low=24,high=36,reduced={weaponDamageMin=17,weaponDamageMax=27,unroundedDps=8.010516},leveling=true,suffix=s[41],points=4}l[4567]=11
-i[4817]={name="Blessed Claymore",kind=13,ilvl=22,q=2,phase=1,icon="inv_sword_13",stats={sta=7},wt="Sword",hand=4,speed=2.5,low=29,high=44,leveling=true}l[4817]=17 w[4817]={p[2067],p[1584],p[2068],p[1926]}
-i[4818]={name="Executioner's Sword",kind=13,ilvl=24,q=2,phase=1,icon="inv_sword_28",stats={str=8},wt="Sword",hand=4,speed=3.4,low=43,high=65,leveling=true}l[4818]=19 w[4818]={p[2067],p[1584],p[2068],p[1926]}
-i[4939]={name="Steady Bastard Sword",kind=13,ilvl=11,q=2,phase=1,icon="inv_sword_34",stats={agi=2},wt="Sword",hand=4,speed=2.7,low=16,high=25,faction=2,leveling=true}w[4939]={p[2107]}
+i[4817]={name="Blessed Claymore",kind=13,ilvl=22,q=2,phase=1,icon="inv_sword_13",stats={sta=7},wt="Sword",hand=4,speed=2.5,low=29,high=44,leveling=true}l[4817]=17 w[4817]={p[2068],p[1585],p[2069],p[1927]}
+i[4818]={name="Executioner's Sword",kind=13,ilvl=24,q=2,phase=1,icon="inv_sword_28",stats={str=8},wt="Sword",hand=4,speed=3.4,low=43,high=65,leveling=true}l[4818]=19 w[4818]={p[2068],p[1585],p[2069],p[1927]}
+i[4939]={name="Steady Bastard Sword",kind=13,ilvl=11,q=2,phase=1,icon="inv_sword_34",stats={agi=2},wt="Sword",hand=4,speed=2.7,low=16,high=25,faction=2,leveling=true}w[4939]={p[2108]}
 i[5182]={name="Shiver Blade",kind=13,ilvl=22,q=2,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=4,speed=3.4,low=39,high=59,leveling=true}l[5182]=17 w[5182]={p[131]}
-i[5614]={name="Seraph's Strike",kind=13,ilvl=31,q=2,phase=1,icon="inv_sword_27",stats={str=3,spi=10},wt="Sword",hand=4,speed=3.2,low=54,high=81,faction=1,leveling=true}w[5614]={p[2180]}
-i[5615]={name="Woodsman Sword",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_42",stats={agi=2,sta=5},wt="Sword",hand=4,speed=3.3,low=34,high=52,faction=1,leveling=true}w[5615]={p[2181]}
-i[5779]={name="Forsaken Bastard Sword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_06",stats={},wt="Sword",hand=4,speed=3.3,low=7,high=11,faction=2,leveling=true}w[5779]={p[1921]}
-i[5813]={name="Emil's Brand",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_10",stats={str=11,sta=3},wt="Sword",hand=4,speed=3.1,low=53,high=81,faction=1,leveling=true}w[5813]={p[2191]}
-i[6186]={name="Trogg Slicer",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_46",stats={spi=5},wt="Sword",hand=4,speed=3.4,low=32,high=49,faction=1,leveling=true}w[6186]={p[1906]}
-i[6741]={name="Orcish War Sword",kind=13,ilvl=29,q=1,phase=1,icon="inv_sword_13",stats={},wt="Sword",hand=4,speed=3.1,low=45,high=68,faction=2,leveling=true}w[6741]={p[2245]}
+i[5614]={name="Seraph's Strike",kind=13,ilvl=31,q=2,phase=1,icon="inv_sword_27",stats={str=3,spi=10},wt="Sword",hand=4,speed=3.2,low=54,high=81,faction=1,leveling=true}w[5614]={p[2181]}
+i[5615]={name="Woodsman Sword",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_42",stats={agi=2,sta=5},wt="Sword",hand=4,speed=3.3,low=34,high=52,faction=1,leveling=true}w[5615]={p[2182]}
+i[5779]={name="Forsaken Bastard Sword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_06",stats={},wt="Sword",hand=4,speed=3.3,low=7,high=11,faction=2,leveling=true}w[5779]={p[1922]}
+i[5813]={name="Emil's Brand",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_10",stats={str=11,sta=3},wt="Sword",hand=4,speed=3.1,low=53,high=81,faction=1,leveling=true}w[5813]={p[2192]}
+i[6186]={name="Trogg Slicer",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_46",stats={spi=5},wt="Sword",hand=4,speed=3.4,low=32,high=49,faction=1,leveling=true}w[6186]={p[1907]}
+i[6741]={name="Orcish War Sword",kind=13,ilvl=29,q=1,phase=1,icon="inv_sword_13",stats={},wt="Sword",hand=4,speed=3.1,low=45,high=68,faction=2,leveling=true}w[6741]={p[2246]}
 i[7955]={name="Copper Claymore",kind=13,ilvl=11,q=2,phase=1,icon="inv_sword_21",stats={str=1,sta=1},wt="Sword",hand=4,speed=3.3,low=20,high=31,leveling=true}l[7955]=6 w[7955]={p[68]}
 i[7957]={name="Bronze Greatsword",kind=13,ilvl=26,q=2,phase=1,icon="inv_sword_20",stats={sta=6,heal=7,sp=7},wt="Sword",hand=4,speed=3.4,low=47,high=72,leveling=true}l[7957]=21 w[7957]={p[68]}
 i[8177]={name="Practice Sword",kind=13,ilvl=7,q=1,phase=1,icon="inv_sword_45",stats={},wt="Sword",hand=4,speed=3.2,low=9,high=15,leveling=true}l[8177]=2
 i[8178]={name="Training Sword",kind=13,ilvl=10,q=2,phase=1,icon="inv_sword_45",stats={},wt="Sword",hand=4,speed=3.5,low=20,high=30,reduced={weaponDamageMin=14,weaponDamageMax=22,unroundedDps=5.3236623},leveling=true,suffix=s[41],points=1}l[8178]=5
-i[11854]={name="Samophlange Screwdriver",kind=13,ilvl=19,q=2,phase=1,icon="inv_sword_46",stats={spi=6},wt="Sword",hand=4,speed=2.5,low=25,high=38,faction=2,leveling=true}w[11854]={p[2336]}
+i[11854]={name="Samophlange Screwdriver",kind=13,ilvl=19,q=2,phase=1,icon="inv_sword_46",stats={spi=6},wt="Sword",hand=4,speed=2.5,low=25,high=38,faction=2,leveling=true}w[11854]={p[2337]}
 i[15248]={name="Gleaming Claymore",kind=13,ilvl=20,q=2,phase=1,icon="inv_sword_23",stats={},wt="Sword",hand=4,speed=2.9,low=30,high=46,reduced={weaponDamageMin=22,weaponDamageMax=34,unroundedDps=9.785899},leveling=true,suffix=s[41],points=6}l[15248]=15
 i[15249]={name="Polished Zweihander",kind=13,ilvl=26,q=2,phase=1,icon="inv_sword_23",stats={},wt="Sword",hand=4,speed=3.6,low=50,high=76,reduced={weaponDamageMin=37,weaponDamageMax=57,unroundedDps=13.086746},leveling=true,suffix=s[4],points=9}l[15249]=21
 i[15250]={name="Glimmering Flamberge",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=4,speed=3.2,low=55,high=84,reduced={weaponDamageMin=41,weaponDamageMax=62,unroundedDps=16.178158},leveling=true,suffix=s[4],points=12}l[15250]=27
 i[215374]={name="Ancestral Sword",kind=13,ilvl=31,q=1,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=4,speed=3.1,low=49,high=74,leveling=true}l[215374]=26
 i[257273]={name="Worn Greatblade",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_18",stats={},wt="Sword",hand=4,speed=2.9,low=6,high=9,leveling=true}
-i[258882]={name="Worn Greatsword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_2h_blood_b_01",stats={},wt="Sword",hand=4,speed=3,low=6,high=10,leveling=true}l[258882]=1 w[258882]={p[2454]}
-i[263407]={name="Empyrean Greatsword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_2h_skybornec60_b_01_white",stats={str=4},wt="Sword",hand=4,speed=3,low=24,high=37,leveling=true}w[263407]={p[2471],p[2472]}
-i[269717]={name="Wildgore Greatsword",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_40",stats={str=5},wt="Sword",hand=4,speed=3.1,low=29,high=44,faction=2,leveling=true}w[269717]={p[2483]}
-i[271795]={name="Wanderer's Broadsword",kind=13,ilvl=38,q=2,phase=1,stats={sta=8,hr=10},wt="Sword",hand=4,speed=2.4,low=51,high=77,leveling=true}l[271795]=35 w[271795]={p[2488]}
-i[277104]={name="Zephrali Greatsword",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Sword",hand=4,speed=3.1,low=20,high=31,leveling=true}l[277104]=9 w[277104]={p[2516]}
-i[279864]={name="Monstrous Cleaver",kind=13,ilvl=23,q=2,phase=1,stats={sta=6,ap=4,rap=4},wt="Sword",hand=4,speed=3.3,low=40,high=60,leveling=true,effects=true}l[279864]=1 w[279864]={p[2534],p[2535]}
+i[258882]={name="Worn Greatsword",kind=13,ilvl=5,q=1,phase=1,icon="inv_sword_2h_blood_b_01",stats={},wt="Sword",hand=4,speed=3,low=6,high=10,leveling=true}l[258882]=1 w[258882]={p[2455]}
+i[263407]={name="Empyrean Greatsword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_2h_skybornec60_b_01_white",stats={str=4},wt="Sword",hand=4,speed=3,low=24,high=37,leveling=true}w[263407]={p[2472],p[2473]}
+i[269717]={name="Wildgore Greatsword",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_40",stats={str=5},wt="Sword",hand=4,speed=3.1,low=29,high=44,faction=2,leveling=true}w[269717]={p[2484]}
+i[271795]={name="Wanderer's Broadsword",kind=13,ilvl=38,q=2,phase=1,stats={sta=8,hr=10},wt="Sword",hand=4,speed=2.4,low=51,high=77,leveling=true}l[271795]=35 w[271795]={p[2489]}
+i[277104]={name="Zephrali Greatsword",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Sword",hand=4,speed=3.1,low=20,high=31,leveling=true}l[277104]=9 w[277104]={p[2517]}
+i[279864]={name="Monstrous Cleaver",kind=13,ilvl=23,q=2,phase=1,stats={sta=6,ap=4,rap=4},wt="Sword",hand=4,speed=3.3,low=40,high=60,leveling=true,effects=true}l[279864]=1 w[279864]={p[2535],p[2536]}
 i[281729]={name="Restored Longsword",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Sword",hand=4,speed=3.1,low=4,high=6,leveling=true}l[281729]=1
 ]==]},
 {"WARRIOR",early=true,[==[
-i[6966]={name="Elunite Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_04",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=1,leveling=true}w[6966]={p[2256]}
-i[6967]={name="Elunite Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=1,leveling=true}w[6967]={p[2256]}
-i[6968]={name="Elunite Hammer",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_20",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=1,leveling=true}w[6968]={p[2256]}
-i[6969]={name="Elunite Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=1,leveling=true}w[6969]={p[2256]}
-i[6970]={name="Furen's Favor",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_05",stats={str=3,blockv=7},wt="Shield",hand=3,faction=1,leveling=true}a[6970]=411 w[6970]={p[2257]}
-i[6971]={name="Fire Hardened Coif",kind=1,ilvl=31,q=2,phase=1,icon="inv_helmet_39",stats={agi=7,sta=8},faction=1,leveling=true}h[6971]=3 a[6971]=163 w[6971]={p[2258]}
-i[6973]={name="Fire Hardened Leggings",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_03",stats={str=7,sta=7},faction=1,leveling=true}h[6973]=3 a[6973]=171 w[6973]={p[2259]}
-i[6974]={name="Fire Hardened Gauntlets",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_04",stats={str=6,sta=6},faction=1,leveling=true}h[6974]=3 a[6974]=126 w[6974]={p[2260]}
-i[6978]={name="Umbral Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_17",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=1,leveling=true}w[6978]={p[2261]}
-i[6979]={name="Haggard's Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_01",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=1,leveling=true}w[6979]={p[2262]}
-i[6980]={name="Haggard's Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=1,leveling=true}w[6980]={p[2262]}
-i[6981]={name="Umbral Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=1,leveling=true}w[6981]={p[2261]}
-i[6982]={name="Umbral Mace",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_12",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=1,leveling=true}w[6982]={p[2261]}
-i[6983]={name="Haggard's Hammer",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_08",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=1,leveling=true}w[6983]={p[2262]}
-i[6984]={name="Umbral Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=1,leveling=true}w[6984]={p[2261]}
-i[6985]={name="Haggard's Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=1,leveling=true}w[6985]={p[2262]}
-i[7115]={name="Heirloom Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_17",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=2,leveling=true}w[7115]={p[2268]}
-i[7116]={name="Heirloom Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=2,leveling=true}w[7116]={p[2268]}
-i[7117]={name="Heirloom Hammer",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_12",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=2,leveling=true}w[7117]={p[2268]}
-i[7118]={name="Heirloom Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=2,leveling=true}w[7118]={p[2268]}
-i[7120]={name="Ruga's Bulwark",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_14",stats={str=3,blockv=7},wt="Shield",hand=3,faction=2,leveling=true}a[7120]=411 w[7120]={p[2269]}
-i[7129]={name="Brutal Gauntlets",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_04",stats={str=6,sta=6},faction=2,leveling=true}h[7129]=3 a[7129]=126 w[7129]={p[2270]}
-i[7130]={name="Brutal Helm",kind=1,ilvl=31,q=2,phase=1,icon="inv_helmet_02",stats={agi=7,sta=8},faction=2,leveling=true}h[7130]=3 a[7130]=163 w[7130]={p[2271]}
-i[7132]={name="Brutal Legguards",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_03",stats={str=7,sta=7},faction=2,leveling=true}h[7132]=3 a[7132]=171 w[7132]={p[2272]}
-i[7326]={name="Thun'grim's Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_01",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=2,leveling=true}w[7326]={p[2278]}
-i[7327]={name="Thun'grim's Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=2,leveling=true}w[7327]={p[2278]}
-i[7328]={name="Thun'grim's Mace",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_12",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=2,leveling=true}w[7328]={p[2278]}
-i[7329]={name="Thun'grim's Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=2,leveling=true}w[7329]={p[2278]}
-i[275290]={name="Stormforged Protector",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_1h_skybornec60_b_01",stats={str=1,sta=1,blockv=5},wt="Shield",hand=3,leveling=true}a[275290]=311 w[275290]={p[2501]}
+i[6966]={name="Elunite Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_04",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=1,leveling=true}w[6966]={p[2257]}
+i[6967]={name="Elunite Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=1,leveling=true}w[6967]={p[2257]}
+i[6968]={name="Elunite Hammer",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_20",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=1,leveling=true}w[6968]={p[2257]}
+i[6969]={name="Elunite Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=1,leveling=true}w[6969]={p[2257]}
+i[6970]={name="Furen's Favor",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_05",stats={str=3,blockv=7},wt="Shield",hand=3,faction=1,leveling=true}a[6970]=411 w[6970]={p[2258]}
+i[6971]={name="Fire Hardened Coif",kind=1,ilvl=31,q=2,phase=1,icon="inv_helmet_39",stats={agi=7,sta=8},faction=1,leveling=true}h[6971]=3 a[6971]=163 w[6971]={p[2259]}
+i[6973]={name="Fire Hardened Leggings",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_03",stats={str=7,sta=7},faction=1,leveling=true}h[6973]=3 a[6973]=171 w[6973]={p[2260]}
+i[6974]={name="Fire Hardened Gauntlets",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_04",stats={str=6,sta=6},faction=1,leveling=true}h[6974]=3 a[6974]=126 w[6974]={p[2261]}
+i[6978]={name="Umbral Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_17",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=1,leveling=true}w[6978]={p[2262]}
+i[6979]={name="Haggard's Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_01",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=1,leveling=true}w[6979]={p[2263]}
+i[6980]={name="Haggard's Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=1,leveling=true}w[6980]={p[2263]}
+i[6981]={name="Umbral Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=1,leveling=true}w[6981]={p[2262]}
+i[6982]={name="Umbral Mace",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_12",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=1,leveling=true}w[6982]={p[2262]}
+i[6983]={name="Haggard's Hammer",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_08",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=1,leveling=true}w[6983]={p[2263]}
+i[6984]={name="Umbral Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=1,leveling=true}w[6984]={p[2262]}
+i[6985]={name="Haggard's Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=1,leveling=true}w[6985]={p[2263]}
+i[7115]={name="Heirloom Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_17",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=2,leveling=true}w[7115]={p[2269]}
+i[7116]={name="Heirloom Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=2,leveling=true}w[7116]={p[2269]}
+i[7117]={name="Heirloom Hammer",kind=13,ilvl=15,q=2,phase=1,icon="inv_hammer_12",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=2,leveling=true}w[7117]={p[2269]}
+i[7118]={name="Heirloom Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=2,leveling=true}w[7118]={p[2269]}
+i[7120]={name="Ruga's Bulwark",kind=13,ilvl=20,q=2,phase=1,icon="inv_shield_14",stats={str=3,blockv=7},wt="Shield",hand=3,faction=2,leveling=true}a[7120]=411 w[7120]={p[2270]}
+i[7129]={name="Brutal Gauntlets",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_04",stats={str=6,sta=6},faction=2,leveling=true}h[7129]=3 a[7129]=126 w[7129]={p[2271]}
+i[7130]={name="Brutal Helm",kind=1,ilvl=31,q=2,phase=1,icon="inv_helmet_02",stats={agi=7,sta=8},faction=2,leveling=true}h[7130]=3 a[7130]=163 w[7130]={p[2272]}
+i[7132]={name="Brutal Legguards",kind=9,ilvl=29,q=2,phase=1,icon="inv_pants_03",stats={str=7,sta=7},faction=2,leveling=true}h[7132]=3 a[7132]=171 w[7132]={p[2273]}
+i[7326]={name="Thun'grim's Axe",kind=13,ilvl=15,q=2,phase=1,icon="inv_axe_01",stats={sta=1},wt="Axe",hand=1,speed=2.7,low=14,high=28,faction=2,leveling=true}w[7326]={p[2279]}
+i[7327]={name="Thun'grim's Dagger",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={sta=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,faction=2,leveling=true}w[7327]={p[2279]}
+i[7328]={name="Thun'grim's Mace",kind=13,ilvl=15,q=2,phase=1,icon="inv_mace_12",stats={sta=1},wt="Mace",hand=1,speed=2.3,low=12,high=23,faction=2,leveling=true}w[7328]={p[2279]}
+i[7329]={name="Thun'grim's Sword",kind=13,ilvl=15,q=2,phase=1,icon="inv_sword_04",stats={sta=1},wt="Sword",hand=1,speed=2.1,low=11,high=21,faction=2,leveling=true}w[7329]={p[2279]}
+i[275290]={name="Stormforged Protector",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_1h_skybornec60_b_01",stats={str=1,sta=1,blockv=5},wt="Shield",hand=3,leveling=true}a[275290]=311 w[275290]={p[2502]}
 ]==]},
 {"WARRIOR ROGUE",early=true,[==[
-i[2946]={name="Balanced Throwing Dagger",kind=14,ilvl=8,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},ranged=4,speed=2.2,low=4,high=9,leveling=true}l[2946]=3 w[2946]={p[1861],p[1862],p[1863],p[1864]}
-i[2947]={name="Small Throwing Knife",kind=14,ilvl=3,q=1,phase=1,icon="inv_throwingknife_02",stats={},ranged=4,speed=2,low=1,high=3,leveling=true}l[2947]=1 w[2947]={p[1863],p[1865],p[1866],p[1864]}
-i[3107]={name="Keen Throwing Knife",kind=14,ilvl=16,q=1,phase=1,icon="inv_throwingknife_01",stats={},ranged=4,speed=1.9,low=8,high=16,leveling=true}l[3107]=11 w[3107]={p[1861],p[1862],p[1863],p[1901]}
-i[3108]={name="Heavy Throwing Dagger",kind=14,ilvl=27,q=1,phase=1,icon="inv_throwingknife_03",stats={},ranged=4,speed=2.1,low=17,high=32,leveling=true}l[3108]=22 w[3108]={p[1863],p[1901],p[1204],p[1902]}
-i[3111]={name="Crude Throwing Axe",kind=14,ilvl=3,q=1,phase=1,icon="inv_axe_19",stats={},ranged=4,speed=2,low=1,high=3,leveling=true}l[3111]=1 w[3111]={p[1862],p[1863],p[1865],p[1866]}
-i[3131]={name="Weighted Throwing Axe",kind=14,ilvl=8,q=1,phase=1,icon="inv_throwingaxe_03",stats={},ranged=4,speed=2.2,low=4,high=9,leveling=true}l[3131]=3 w[3131]={p[1861],p[1863],p[1864],p[1903]}
-i[3135]={name="Sharp Throwing Axe",kind=14,ilvl=16,q=1,phase=1,icon="inv_throwingaxe_01",stats={},ranged=4,speed=1.9,low=8,high=16,leveling=true}l[3135]=11 w[3135]={p[1861],p[1863],p[1901],p[1204]}
-i[3137]={name="Deadly Throwing Axe",kind=14,ilvl=27,q=1,phase=1,icon="inv_throwingaxe_05",stats={},ranged=4,speed=2.1,low=17,high=32,leveling=true}l[3137]=22 w[3137]={p[1862],p[1863],p[1901],p[1204]}
-i[3463]={name="Silver Star",kind=14,ilvl=35,q=2,phase=1,icon="ability_upgrademoonglaive",stats={agi=4},ranged=4,speed=2.3,low=26,high=49,leveling=true}w[3463]={p[1983]}
-i[15326]={name="Gleaming Throwing Axe",kind=14,ilvl=40,q=1,phase=1,icon="inv_throwingaxe_06",stats={},ranged=4,speed=1.8,low=23,high=43,leveling=true}l[15326]=35 w[15326]={p[1862],p[1863],p[1901],p[1204]}
-i[15327]={name="Wicked Throwing Dagger",kind=14,ilvl=40,q=1,phase=1,icon="inv_throwingknife_03",stats={},ranged=4,speed=1.8,low=23,high=43,leveling=true}l[15327]=35 w[15327]={p[1863],p[1901],p[1204],p[1902]}
+i[2946]={name="Balanced Throwing Dagger",kind=14,ilvl=8,q=1,phase=1,icon="inv_weapon_shortblade_05",stats={},ranged=4,speed=2.2,low=4,high=9,leveling=true}l[2946]=3 w[2946]={p[1862],p[1863],p[1864],p[1865]}
+i[2947]={name="Small Throwing Knife",kind=14,ilvl=3,q=1,phase=1,icon="inv_throwingknife_02",stats={},ranged=4,speed=2,low=1,high=3,leveling=true}l[2947]=1 w[2947]={p[1864],p[1866],p[1867],p[1865]}
+i[3107]={name="Keen Throwing Knife",kind=14,ilvl=16,q=1,phase=1,icon="inv_throwingknife_01",stats={},ranged=4,speed=1.9,low=8,high=16,leveling=true}l[3107]=11 w[3107]={p[1862],p[1863],p[1864],p[1902]}
+i[3108]={name="Heavy Throwing Dagger",kind=14,ilvl=27,q=1,phase=1,icon="inv_throwingknife_03",stats={},ranged=4,speed=2.1,low=17,high=32,leveling=true}l[3108]=22 w[3108]={p[1864],p[1902],p[1204],p[1903]}
+i[3111]={name="Crude Throwing Axe",kind=14,ilvl=3,q=1,phase=1,icon="inv_axe_19",stats={},ranged=4,speed=2,low=1,high=3,leveling=true}l[3111]=1 w[3111]={p[1863],p[1864],p[1866],p[1867]}
+i[3131]={name="Weighted Throwing Axe",kind=14,ilvl=8,q=1,phase=1,icon="inv_throwingaxe_03",stats={},ranged=4,speed=2.2,low=4,high=9,leveling=true}l[3131]=3 w[3131]={p[1862],p[1864],p[1865],p[1904]}
+i[3135]={name="Sharp Throwing Axe",kind=14,ilvl=16,q=1,phase=1,icon="inv_throwingaxe_01",stats={},ranged=4,speed=1.9,low=8,high=16,leveling=true}l[3135]=11 w[3135]={p[1862],p[1864],p[1902],p[1204]}
+i[3137]={name="Deadly Throwing Axe",kind=14,ilvl=27,q=1,phase=1,icon="inv_throwingaxe_05",stats={},ranged=4,speed=2.1,low=17,high=32,leveling=true}l[3137]=22 w[3137]={p[1863],p[1864],p[1902],p[1204]}
+i[3463]={name="Silver Star",kind=14,ilvl=35,q=2,phase=1,icon="ability_upgrademoonglaive",stats={agi=4},ranged=4,speed=2.3,low=26,high=49,leveling=true}w[3463]={p[1984]}
+i[15326]={name="Gleaming Throwing Axe",kind=14,ilvl=40,q=1,phase=1,icon="inv_throwingaxe_06",stats={},ranged=4,speed=1.8,low=23,high=43,leveling=true}l[15326]=35 w[15326]={p[1863],p[1864],p[1902],p[1204]}
+i[15327]={name="Wicked Throwing Dagger",kind=14,ilvl=40,q=1,phase=1,icon="inv_throwingknife_03",stats={},ranged=4,speed=1.8,low=23,high=43,leveling=true}l[15327]=35 w[15327]={p[1864],p[1902],p[1204],p[1903]}
 i[20814]={name="Master's Throwing Dagger",kind=14,ilvl=65,q=1,phase=1,icon="inv_throwingknife_03",stats={},ranged=4,speed=2.2,low=52,high=97,leveling=true}l[20814]=60
-i[281660]={name="Iron Star",kind=14,ilvl=27,q=2,phase=1,icon="ability_upgrademoonglaive",stats={agi=3},ranged=4,speed=2,low=17,high=33,leveling=true}w[281660]={p[2443]}
-i[284696]={name="Carved Furbolg Tooth",kind=14,ilvl=29,q=2,phase=1,icon="inv_misc_bone_06",stats={str=2,agi=2},ranged=4,speed=1.9,low=18,high=34,leveling=true}l[284696]=24 w[284696]={p[2618]}
+i[281660]={name="Iron Star",kind=14,ilvl=27,q=2,phase=1,icon="ability_upgrademoonglaive",stats={agi=3},ranged=4,speed=2,low=17,high=33,leveling=true}w[281660]={p[2444]}
+i[284696]={name="Carved Furbolg Tooth",kind=14,ilvl=29,q=2,phase=1,icon="inv_misc_bone_06",stats={str=2,agi=2},ranged=4,speed=1.9,low=18,high=34,leveling=true}l[284696]=24 w[284696]={p[2619]}
 i[285275]={name="Satchel of Copper Bombs",kind=14,ilvl=18,q=2,phase=1,icon="inv_misc_bag_05",stats={sta=2},ranged=4,speed=2,high=11,unique=true,leveling=true}l[285275]=13 w[285275]={p[277]}
 i[285276]={name="Satchel of Bronze Bombs",kind=14,ilvl=33,q=2,phase=1,icon="inv_misc_bag_09_black",stats={sta=4},ranged=4,speed=2,low=1,high=20,unique=true,leveling=true}l[285276]=28 w[285276]={p[277]}
 i[285279]={name="Cracked Blacksmith Hammer",kind=14,ilvl=22,q=2,phase=1,icon="inv_hammer_20",stats={str=2},ranged=4,speed=2.2,low=15,high=29,leveling=true}l[285279]=17 w[285279]={p[325]}
 i[285280]={name="Mithril Blacksmith Hammer",kind=14,ilvl=39,q=2,phase=1,icon="inv_hammer_20",stats={str=5},ranged=4,speed=2.1,low=28,high=53,leveling=true}l[285280]=34 w[285280]={p[325]}
 i[285282]={name="Jagged Knives",kind=14,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={},ranged=4,speed=1.8,low=10,high=19,leveling=true,suffix=s[9],points=2}l[285282]=13
 i[285283]={name="Serrated Axes",kind=14,ilvl=38,q=2,phase=1,icon="inv_throwingaxe_02",stats={},ranged=4,speed=2.1,low=27,high=51,leveling=true,suffix=s[9],points=5}l[285283]=33
-i[287059]={name="Footman's Pocketknife",kind=14,ilvl=10,q=2,phase=1,icon="inv_weapon_shortblade_17",stats={str=1},ranged=4,speed=2,low=6,high=13,faction=1,leveling=true}l[287059]=1 w[287059]={p[1766]}
-i[287060]={name="Rezlak's Spare Knife",kind=14,ilvl=11,q=2,phase=1,stats={},ranged=4,speed=1.8,low=6,high=13,leveling=true,effects=true}l[287060]=1 w[287060]={p[2558]}
-i[287061]={name="Cheese Knife",kind=14,ilvl=12,q=2,phase=1,stats={sta=1},ranged=4,speed=1.9,low=7,high=14,faction=1,leveling=true}l[287061]=1 w[287061]={p[2662]}
-i[287062]={name="Darnassian Knife",kind=14,ilvl=14,q=2,phase=1,stats={agi=1},ranged=4,speed=1.6,low=7,high=14,faction=1,leveling=true}l[287062]=1 w[287062]={p[2560]}
-i[287063]={name="Serrated Knife",kind=14,ilvl=17,q=2,phase=1,stats={agi=1,spi=1},ranged=4,speed=2,low=10,high=20,leveling=true}l[287063]=12 w[287063]={p[1812],p[1893],p[316],p[319]}
-i[287064]={name="Beastculler's Knife",kind=14,ilvl=23,q=2,phase=1,icon="inv_weapon_shortblade_10",stats={agi=1},ranged=4,speed=1.6,low=11,high=22,faction=2,leveling=true,effects=true}l[287064]=1 w[287064]={p[2527]}
-i[287066]={name="Wizlo's Tuning Wrench",kind=14,ilvl=30,q=2,phase=1,stats={agi=2,spi=2},ranged=4,speed=2,low=19,high=37,faction=2,leveling=true}l[287066]=1 w[287066]={p[2381]}
-i[287067]={name="Dragonmaw Skinflayer",kind=14,ilvl=32,q=2,phase=1,stats={str=3,spi=3},ranged=4,speed=1.8,low=18,high=35,faction=1,leveling=true}l[287067]=1 w[287067]={p[1912]}
-i[287069]={name="Yeti Skinner",kind=14,ilvl=34,q=2,phase=1,stats={ap=7,rap=7},ranged=4,speed=1.9,low=21,high=39,faction=1,leveling=true}l[287069]=1 w[287069]={p[1846]}
+i[287059]={name="Footman's Pocketknife",kind=14,ilvl=10,q=2,phase=1,icon="inv_weapon_shortblade_17",stats={str=1},ranged=4,speed=2,low=6,high=13,faction=1,leveling=true}l[287059]=1 w[287059]={p[1767]}
+i[287060]={name="Rezlak's Spare Knife",kind=14,ilvl=11,q=2,phase=1,stats={},ranged=4,speed=1.8,low=6,high=13,leveling=true,effects=true}l[287060]=1 w[287060]={p[2559]}
+i[287061]={name="Cheese Knife",kind=14,ilvl=12,q=2,phase=1,stats={sta=1},ranged=4,speed=1.9,low=7,high=14,faction=1,leveling=true}l[287061]=1 w[287061]={p[2663]}
+i[287062]={name="Darnassian Knife",kind=14,ilvl=14,q=2,phase=1,stats={agi=1},ranged=4,speed=1.6,low=7,high=14,faction=1,leveling=true}l[287062]=1 w[287062]={p[2561]}
+i[287063]={name="Serrated Knife",kind=14,ilvl=17,q=2,phase=1,stats={agi=1,spi=1},ranged=4,speed=2,low=10,high=20,leveling=true}l[287063]=12 w[287063]={p[1813],p[1894],p[316],p[319]}
+i[287064]={name="Beastculler's Knife",kind=14,ilvl=23,q=2,phase=1,icon="inv_weapon_shortblade_10",stats={agi=1},ranged=4,speed=1.6,low=11,high=22,faction=2,leveling=true,effects=true}l[287064]=1 w[287064]={p[2528]}
+i[287066]={name="Wizlo's Tuning Wrench",kind=14,ilvl=30,q=2,phase=1,stats={agi=2,spi=2},ranged=4,speed=2,low=19,high=37,faction=2,leveling=true}l[287066]=1 w[287066]={p[2382]}
+i[287067]={name="Dragonmaw Skinflayer",kind=14,ilvl=32,q=2,phase=1,stats={str=3,spi=3},ranged=4,speed=1.8,low=18,high=35,faction=1,leveling=true}l[287067]=1 w[287067]={p[1913]}
+i[287069]={name="Yeti Skinner",kind=14,ilvl=34,q=2,phase=1,stats={ap=7,rap=7},ranged=4,speed=1.9,low=21,high=39,faction=1,leveling=true}l[287069]=1 w[287069]={p[1847]}
 ]==]},
 {"WARRIOR PALADIN",early=true,[==[
-i[8088]={name="Platemail Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_15",stats={},leveling=true}l[8088]=45 h[8088]=4 a[8088]=257 w[8088]={p[1800],p[1749],p[1750],p[1801]}
-i[8089]={name="Platemail Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_plate_08",stats={},leveling=true}l[8089]=45 h[8089]=4 a[8089]=314 w[8089]={p[1800],p[1749],p[1750],p[1801]}
-i[8090]={name="Platemail Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_14",stats={},leveling=true}l[8090]=45 h[8090]=4 a[8090]=200 w[8090]={p[1800],p[1749],p[1750],p[1801]}
-i[8091]={name="Platemail Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_29",stats={},leveling=true}l[8091]=45 h[8091]=4 a[8091]=285 w[8091]={p[1800],p[1749],p[1750],p[1801]}
-i[8092]={name="Platemail Helm",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_03",stats={},leveling=true}l[8092]=45 h[8092]=4 a[8092]=371 w[8092]={p[1800],p[1749],p[1750],p[1801]}
-i[8093]={name="Platemail Leggings",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_04",stats={},leveling=true}l[8093]=45 h[8093]=4 a[8093]=399 w[8093]={p[1800],p[1749],p[1750],p[1801]}
-i[8094]={name="Platemail Armor",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_plate04",stats={},leveling=true}l[8094]=45 h[8094]=4 a[8094]=456 w[8094]={p[1800],p[1749],p[1750],p[1801]}
+i[8088]={name="Platemail Belt",kind=8,ilvl=50,q=1,phase=1,icon="inv_belt_15",stats={},leveling=true}l[8088]=45 h[8088]=4 a[8088]=257 w[8088]={p[1801],p[1750],p[1751],p[1802]}
+i[8089]={name="Platemail Boots",kind=10,ilvl=50,q=1,phase=1,icon="inv_boots_plate_08",stats={},leveling=true}l[8089]=45 h[8089]=4 a[8089]=314 w[8089]={p[1801],p[1750],p[1751],p[1802]}
+i[8090]={name="Platemail Bracers",kind=6,ilvl=50,q=1,phase=1,icon="inv_bracer_14",stats={},leveling=true}l[8090]=45 h[8090]=4 a[8090]=200 w[8090]={p[1801],p[1750],p[1751],p[1802]}
+i[8091]={name="Platemail Gloves",kind=7,ilvl=50,q=1,phase=1,icon="inv_gauntlets_29",stats={},leveling=true}l[8091]=45 h[8091]=4 a[8091]=285 w[8091]={p[1801],p[1750],p[1751],p[1802]}
+i[8092]={name="Platemail Helm",kind=1,ilvl=50,q=1,phase=1,icon="inv_helmet_03",stats={},leveling=true}l[8092]=45 h[8092]=4 a[8092]=371 w[8092]={p[1801],p[1750],p[1751],p[1802]}
+i[8093]={name="Platemail Leggings",kind=9,ilvl=50,q=1,phase=1,icon="inv_pants_04",stats={},leveling=true}l[8093]=45 h[8093]=4 a[8093]=399 w[8093]={p[1801],p[1750],p[1751],p[1802]}
+i[8094]={name="Platemail Armor",kind=5,ilvl=50,q=1,phase=1,icon="inv_chest_plate04",stats={},leveling=true}l[8094]=45 h[8094]=4 a[8094]=456 w[8094]={p[1801],p[1750],p[1751],p[1802]}
 i[16026]={name="PVP Plate Helm Alliance",kind=1,ilvl=60,q=1,phase=1,icon="inv_helmet_19",stats={},leveling=true}h[16026]=4 a[16026]=440
 i[16027]={name="PVP Plate Breastplate Alliance",kind=5,ilvl=60,q=1,phase=1,icon="inv_chest_plate02",stats={},leveling=true}h[16027]=4 a[16027]=541
 i[16028]={name="PVP Plate Legplates Alliance",kind=9,ilvl=60,q=1,phase=1,icon="inv_pants_04",stats={},leveling=true}h[16028]=4 a[16028]=474
@@ -14259,61 +14261,61 @@ i[281715]={name="Restored Plate Legs",kind=9,ilvl=1,q=2,phase=1,stats={},levelin
 i[281716]={name="Restored Plate Boots",kind=10,ilvl=1,q=2,phase=1,stats={},leveling=true}l[281716]=1 h[281716]=4 a[281716]=30
 ]==]},
 {"MAGE",early=true,[==[
-i[7507]={name="Arcane Orb",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_orb_01",stats={spi=1},wt="OffHand",hand=3,leveling=true}w[7507]={p[2283],p[2284]}
-i[7508]={name="Ley Orb",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_orb_01",stats={spi=1},wt="OffHand",hand=3,leveling=true}w[7508]={p[2285],p[2286]}
-i[7509]={name="Manaweave Robe",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_36",stats={int=6},faction=1,leveling=true}a[7509]=34 w[7509]={p[2287]}
-i[7510]={name="Lesser Spellfire Robes",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_18",stats={int=6},faction=2,leveling=true}a[7510]=34 w[7510]={p[2288]}
-i[7511]={name="Astral Knot Robe",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_cloth_04",stats={sta=6,int=6,spi=6},faction=1,leveling=true}a[7511]=44 w[7511]={p[2289]}
-i[7512]={name="Nether-lace Robe",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_cloth_20",stats={sta=6,int=6,spi=6},faction=2,leveling=true}a[7512]=44 w[7512]={p[2290]}
-i[9513]={name="Ley Staff",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_21",stats={int=1,heal=2,sp=2,spi=1},wt="Staff",hand=4,speed=2.9,low=12,high=19,leveling=true}w[9513]={p[2285],p[2286]}
-i[9514]={name="Arcane Staff",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_10",stats={int=1,heal=2,sp=2,spi=1},wt="Staff",hand=4,speed=2.9,low=12,high=19,leveling=true}w[9514]={p[2283],p[2284]}
-i[9515]={name="Nether-lace Tunic",kind=5,ilvl=31,q=2,phase=1,icon="inv_shirt_07",stats={sta=6,int=9},faction=2,leveling=true}a[9515]=44 w[9515]={p[2290]}
-i[9516]={name="Astral Knot Blouse",kind=5,ilvl=31,q=2,phase=1,icon="inv_shirt_11",stats={sta=6,int=9},faction=1,leveling=true}a[9516]=44 w[9516]={p[2289]}
-i[263430]={name="Windbough Wand",kind=14,ilvl=10,q=2,phase=1,icon="inv_wand_1h_skybornec60_b_01",stats={int=1},ranged=5,speed=1.6,low=8,high=15,faction=1,leveling=true}w[263430]={p[2478]}
+i[7507]={name="Arcane Orb",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_orb_01",stats={spi=1},wt="OffHand",hand=3,leveling=true}w[7507]={p[2284],p[2285]}
+i[7508]={name="Ley Orb",kind=13,ilvl=10,q=2,phase=1,icon="inv_misc_orb_01",stats={spi=1},wt="OffHand",hand=3,leveling=true}w[7508]={p[2286],p[2287]}
+i[7509]={name="Manaweave Robe",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_36",stats={int=6},faction=1,leveling=true}a[7509]=34 w[7509]={p[2288]}
+i[7510]={name="Lesser Spellfire Robes",kind=5,ilvl=20,q=2,phase=1,icon="inv_chest_cloth_18",stats={int=6},faction=2,leveling=true}a[7510]=34 w[7510]={p[2289]}
+i[7511]={name="Astral Knot Robe",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_cloth_04",stats={sta=6,int=6,spi=6},faction=1,leveling=true}a[7511]=44 w[7511]={p[2290]}
+i[7512]={name="Nether-lace Robe",kind=5,ilvl=31,q=2,phase=1,icon="inv_chest_cloth_20",stats={sta=6,int=6,spi=6},faction=2,leveling=true}a[7512]=44 w[7512]={p[2291]}
+i[9513]={name="Ley Staff",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_21",stats={int=1,heal=2,sp=2,spi=1},wt="Staff",hand=4,speed=2.9,low=12,high=19,leveling=true}w[9513]={p[2286],p[2287]}
+i[9514]={name="Arcane Staff",kind=13,ilvl=10,q=2,phase=1,icon="inv_staff_10",stats={int=1,heal=2,sp=2,spi=1},wt="Staff",hand=4,speed=2.9,low=12,high=19,leveling=true}w[9514]={p[2284],p[2285]}
+i[9515]={name="Nether-lace Tunic",kind=5,ilvl=31,q=2,phase=1,icon="inv_shirt_07",stats={sta=6,int=9},faction=2,leveling=true}a[9515]=44 w[9515]={p[2291]}
+i[9516]={name="Astral Knot Blouse",kind=5,ilvl=31,q=2,phase=1,icon="inv_shirt_11",stats={sta=6,int=9},faction=1,leveling=true}a[9516]=44 w[9516]={p[2290]}
+i[263430]={name="Windbough Wand",kind=14,ilvl=10,q=2,phase=1,icon="inv_wand_1h_skybornec60_b_01",stats={int=1},ranged=5,speed=1.6,low=8,high=15,faction=1,leveling=true}w[263430]={p[2479]}
 ]==]},
 {"WARRIOR PALADIN HUNTER DRUID",early=true,[==[
-i[1406]={name="Pearl-encrusted Spear",kind=13,ilvl=21,q=2,phase=1,icon="inv_spear_06",stats={agi=6,sta=3},wt="Polearm",hand=4,speed=3.2,low=35,high=53,leveling=true}l[1406]=20 w[1406]={p[1648]}
-i[1522]={name="Headhunting Spear",kind=13,ilvl=36,q=2,phase=1,icon="inv_spear_05",stats={agi=11,spi=6},wt="Polearm",hand=4,speed=3.2,low=63,high=95,leveling=true}l[1522]=31 w[1522]={p[1672]}
-i[6679]={name="Armor Piercer",kind=13,ilvl=29,q=2,phase=1,icon="inv_spear_05",stats={agi=11},wt="Polearm",hand=4,speed=2.6,low=41,high=62,leveling=true}l[6679]=24 w[6679]={p[2239]}
-i[15810]={name="Short Spear",kind=13,ilvl=25,q=1,phase=1,icon="inv_spear_05",stats={},wt="Polearm",hand=4,speed=3.3,low=40,high=60,leveling=true}l[15810]=20 w[15810]={p[1567],p[2396],p[2397]}
-i[15811]={name="Heavy Spear",kind=13,ilvl=35,q=1,phase=1,icon="inv_spear_06",stats={},wt="Polearm",hand=4,speed=3.8,low=68,high=102,leveling=true}l[15811]=30 w[15811]={p[1567],p[2396]}
+i[1406]={name="Pearl-encrusted Spear",kind=13,ilvl=21,q=2,phase=1,icon="inv_spear_06",stats={agi=6,sta=3},wt="Polearm",hand=4,speed=3.2,low=35,high=53,leveling=true}l[1406]=20 w[1406]={p[1649]}
+i[1522]={name="Headhunting Spear",kind=13,ilvl=36,q=2,phase=1,icon="inv_spear_05",stats={agi=11,spi=6},wt="Polearm",hand=4,speed=3.2,low=63,high=95,leveling=true}l[1522]=31 w[1522]={p[1673]}
+i[6679]={name="Armor Piercer",kind=13,ilvl=29,q=2,phase=1,icon="inv_spear_05",stats={agi=11},wt="Polearm",hand=4,speed=2.6,low=41,high=62,leveling=true}l[6679]=24 w[6679]={p[2240]}
+i[15810]={name="Short Spear",kind=13,ilvl=25,q=1,phase=1,icon="inv_spear_05",stats={},wt="Polearm",hand=4,speed=3.3,low=40,high=60,leveling=true}l[15810]=20 w[15810]={p[1568],p[2397],p[2398]}
+i[15811]={name="Heavy Spear",kind=13,ilvl=35,q=1,phase=1,icon="inv_spear_06",stats={},wt="Polearm",hand=4,speed=3.8,low=68,high=102,leveling=true}l[15811]=30 w[15811]={p[1568],p[2397]}
 i[250603]={name="Bronze Dory",kind=13,ilvl=25,q=2,phase=1,stats={agi=8,ap=6,rap=6},wt="Polearm",hand=4,speed=3.4,low=45,high=69,leveling=true}l[250603]=20 w[250603]={p[68]}
 i[250605]={name="Steel Spear",kind=13,ilvl=37,q=2,phase=1,stats={agi=13,ap=10,rap=10},wt="Polearm",hand=4,speed=3.3,low=67,high=102,leveling=true}l[250605]=32 w[250605]={p[68]}
-i[271794]={name="Centaur Spear",kind=13,ilvl=38,q=2,phase=1,stats={str=9,sta=11},wt="Polearm",hand=4,speed=2.8,low=59,high=90,leveling=true}l[271794]=35 w[271794]={p[2488]}
-i[281296]={name="Knight's Lance",kind=13,ilvl=25,q=2,phase=1,stats={agi=7,sta=5},wt="Polearm",hand=4,speed=3.3,low=44,high=67,faction=1,leveling=true}w[281296]={p[2564]}
-i[281661]={name="Well-Worn Pitchfork",kind=13,ilvl=38,q=2,phase=1,icon="inv_misc_2h_farmpitchfork_a_01",stats={str=14,sta=3},wt="Polearm",hand=4,speed=3.6,low=77,high=116,leveling=true}l[281661]=33 w[281661]={p[2571]}
+i[271794]={name="Centaur Spear",kind=13,ilvl=38,q=2,phase=1,stats={str=9,sta=11},wt="Polearm",hand=4,speed=2.8,low=59,high=90,leveling=true}l[271794]=35 w[271794]={p[2489]}
+i[281296]={name="Knight's Lance",kind=13,ilvl=25,q=2,phase=1,stats={agi=7,sta=5},wt="Polearm",hand=4,speed=3.3,low=44,high=67,faction=1,leveling=true}w[281296]={p[2565]}
+i[281661]={name="Well-Worn Pitchfork",kind=13,ilvl=38,q=2,phase=1,icon="inv_misc_2h_farmpitchfork_a_01",stats={str=14,sta=3},wt="Polearm",hand=4,speed=3.6,low=77,high=116,leveling=true}l[281661]=33 w[281661]={p[2572]}
 i[281725]={name="Restored Spear",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Polearm",hand=4,speed=3.1,low=4,high=6,leveling=true}l[281725]=1
 ]==]},
 {"WARRIOR HUNTER ROGUE SHAMAN DRUID",early=true,[==[
-i[15903]={name="Right-Handed Claw",kind=13,ilvl=25,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=1,speed=1.5,low=12,high=23,leveling=true}l[15903]=20 w[15903]={p[2401],p[2402],p[2403],p[2395]}
-i[15904]={name="Right-Handed Blades",kind=13,ilvl=35,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=1,speed=1.5,low=18,high=34,leveling=true}l[15904]=30 w[15904]={p[2401],p[2402],p[2403],p[2395]}
-i[15905]={name="Right-Handed Brass Knuckles",kind=13,ilvl=15,q=1,phase=1,icon="inv_gauntlets_04",stats={},wt="Fist",hand=1,speed=1.4,low=6,high=13,leveling=true}l[15905]=10 w[15905]={p[2401],p[2402],p[2403],p[2395]}
+i[15903]={name="Right-Handed Claw",kind=13,ilvl=25,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=1,speed=1.5,low=12,high=23,leveling=true}l[15903]=20 w[15903]={p[2402],p[2403],p[2404],p[2396]}
+i[15904]={name="Right-Handed Blades",kind=13,ilvl=35,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=1,speed=1.5,low=18,high=34,leveling=true}l[15904]=30 w[15904]={p[2402],p[2403],p[2404],p[2396]}
+i[15905]={name="Right-Handed Brass Knuckles",kind=13,ilvl=15,q=1,phase=1,icon="inv_gauntlets_04",stats={},wt="Fist",hand=1,speed=1.4,low=6,high=13,leveling=true}l[15905]=10 w[15905]={p[2402],p[2403],p[2404],p[2396]}
 i[250602]={name="Brass Knuckles",kind=13,ilvl=21,q=2,phase=1,icon="inv_gauntlets_04",stats={agi=2,sta=2},wt="Fist",hand=2,speed=2.4,low=17,high=33,leveling=true}l[250602]=16 w[250602]={p[68]}
 i[250604]={name="Iron Fists",kind=13,ilvl=31,q=2,phase=1,stats={agi=5},wt="Fist",hand=2,speed=2.4,low=27,high=51,leveling=true}l[250604]=26 w[250604]={p[68]}
-i[282551]={name="Golem Fist",kind=13,ilvl=38,q=2,phase=1,icon="inv_gauntlets_11",stats={},wt="Fist",hand=2,speed=2.4,low=34,high=64,leveling=true}l[282551]=33 w[282551]={p[2579]}
+i[282551]={name="Golem Fist",kind=13,ilvl=38,q=2,phase=1,icon="inv_gauntlets_11",stats={},wt="Fist",hand=2,speed=2.4,low=34,high=64,leveling=true}l[282551]=33 w[282551]={p[2580]}
 ]==]},
 {"PALADIN",early=true,[==[
-i[9607]={name="Bastion of Stormwind",kind=13,ilvl=25,q=2,phase=1,icon="inv_shield_06",stats={def=3,blockv=9},wt="Shield",hand=3,leveling=true}a[9607]=495 w[9607]={p[2307]}
-i[246164]={name="Skullthumper",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=2.5,low=12,high=23,leveling=true}w[246164]={p[2444]}
-i[246165]={name="Driftwood Smasher",kind=13,ilvl=13,q=2,phase=1,icon="inv_hammer_15",stats={sta=2},wt="Mace",hand=4,speed=3.3,low=23,high=36,leveling=true}w[246165]={p[2444]}
-i[246265]={name="Salvaged Wooden Tower Shield",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_11",stats={sta=2,blockv=5},wt="Shield",hand=3,leveling=true}a[246265]=311 w[246265]={p[2445]}
-i[268484]={name="Moonsilver Blade",kind=13,ilvl=31,q=2,phase=1,icon="inv_sword_25",stats={sta=7,int=7},wt="Sword",hand=4,speed=3.4,low=57,high=86,leveling=true}w[268484]={p[2482]}
+i[9607]={name="Bastion of Stormwind",kind=13,ilvl=25,q=2,phase=1,icon="inv_shield_06",stats={def=3,blockv=9},wt="Shield",hand=3,leveling=true}a[9607]=495 w[9607]={p[2308]}
+i[246164]={name="Skullthumper",kind=13,ilvl=13,q=2,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=1,speed=2.5,low=12,high=23,leveling=true}w[246164]={p[2445]}
+i[246165]={name="Driftwood Smasher",kind=13,ilvl=13,q=2,phase=1,icon="inv_hammer_15",stats={sta=2},wt="Mace",hand=4,speed=3.3,low=23,high=36,leveling=true}w[246165]={p[2445]}
+i[246265]={name="Salvaged Wooden Tower Shield",kind=13,ilvl=14,q=2,phase=1,icon="inv_shield_11",stats={sta=2,blockv=5},wt="Shield",hand=3,leveling=true}a[246265]=311 w[246265]={p[2446]}
+i[268484]={name="Moonsilver Blade",kind=13,ilvl=31,q=2,phase=1,icon="inv_sword_25",stats={sta=7,int=7},wt="Sword",hand=4,speed=3.4,low=57,high=86,leveling=true}w[268484]={p[2483]}
 ]==]},
 {"ROGUE",early=true,[==[
-i[7298]={name="Blade of Cunning",kind=13,ilvl=13,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={agi=2},wt="Dagger",hand=2,speed=2,low=9,high=18,unique=true,leveling=true}w[7298]={p[2274],p[2275],p[2276],p[2277]}
+i[7298]={name="Blade of Cunning",kind=13,ilvl=13,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={agi=2},wt="Dagger",hand=2,speed=2,low=9,high=18,unique=true,leveling=true}w[7298]={p[2275],p[2276],p[2277],p[2278]}
 i[7948]={name="Girdle of Thero-shan",kind=8,ilvl=32,q=2,phase=1,icon="inv_belt_22",stats={agi=6,sta=6},leveling=true}a[7948]=54
 i[7949]={name="Leggings of Thero-shan",kind=9,ilvl=36,q=2,phase=1,icon="inv_pants_12",stats={agi=10,ap=10,rap=10,resFrost=11},leveling=true}a[7949]=90
 i[7951]={name="Hands of Thero-shan",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_15",stats={resNature=8},leveling=true,effects=true}a[7951]=60
 i[7952]={name="Boots of Thero-shan",kind=10,ilvl=36,q=2,phase=1,icon="inv_boots_08",stats={agi=10,sta=3},leveling=true}a[7952]=71
 ]==]},
 {"PRIEST",early=true,[==[
-i[16604]={name="Moon Robes of Elune",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_cloth_36",stats={spi=1},faction=1,leveling=true}a[16604]=19 w[16604]={p[2408]}
-i[16605]={name="Friar's Robes of the Light",kind=5,ilvl=5,q=2,phase=1,icon="inv_chest_cloth_04",stats={spi=1},faction=1,leveling=true}a[16605]=10 w[16605]={p[2409]}
-i[16606]={name="Juju Hex Robes",kind=5,ilvl=5,q=2,phase=1,icon="inv_chest_cloth_04",stats={spi=1},faction=2,leveling=true}a[16606]=10 w[16606]={p[2410]}
-i[16607]={name="Acolyte's Sacrificial Robes",kind=5,ilvl=5,q=2,phase=1,icon="inv_chest_cloth_19",stats={spi=1},faction=2,leveling=true}a[16607]=10 w[16607]={p[2411]}
+i[16604]={name="Moon Robes of Elune",kind=5,ilvl=10,q=2,phase=1,icon="inv_chest_cloth_36",stats={spi=1},faction=1,leveling=true}a[16604]=19 w[16604]={p[2409]}
+i[16605]={name="Friar's Robes of the Light",kind=5,ilvl=5,q=2,phase=1,icon="inv_chest_cloth_04",stats={spi=1},faction=1,leveling=true}a[16605]=10 w[16605]={p[2410]}
+i[16606]={name="Juju Hex Robes",kind=5,ilvl=5,q=2,phase=1,icon="inv_chest_cloth_04",stats={spi=1},faction=2,leveling=true}a[16606]=10 w[16606]={p[2411]}
+i[16607]={name="Acolyte's Sacrificial Robes",kind=5,ilvl=5,q=2,phase=1,icon="inv_chest_cloth_19",stats={spi=1},faction=2,leveling=true}a[16607]=10 w[16607]={p[2412]}
 ]==]},
 {"DRUID",early=true,[==[
-i[15866]={name="Veildust Medicine Bag",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_bag_10",stats={int=1,spi=1},wt="OffHand",hand=3,leveling=true}w[15866]={p[2399],p[2400]}
+i[15866]={name="Veildust Medicine Bag",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_bag_10",stats={int=1,spi=1},wt="OffHand",hand=3,leveling=true}w[15866]={p[2400],p[2401]}
 i[16608]={name="Aquarius Belt",kind=8,ilvl=16,q=2,phase=1,icon="inv_belt_26",stats={sta=2,int=2},leveling=true}a[16608]=40 w[16608]={p[1070],p[1071]}
 i[263435]={name="Mark of Urs'endris",kind=14,ilvl=10,q=2,phase=1,icon="talentspec_druid_feral_bear",stats={},ranged=6,leveling=true}
 ]==]},
@@ -14321,16 +14323,16 @@ i[263435]={name="Mark of Urs'endris",kind=14,ilvl=10,q=2,phase=1,icon="talentspe
 i[263436]={name="Firestorm Totem",kind=14,ilvl=10,q=2,phase=1,icon="spell_fire_totemofwrath",stats={},ranged=8,leveling=true}
 ]==]},
 {"WARLOCK",early=true,[==[
-i[3556]={name="Dread Mage Hat",kind=1,ilvl=30,q=2,phase=1,icon="inv_helmet_14",stats={int=7,spi=7},faction=1,leveling=true}a[3556]=35 w[3556]={p[1987]}
+i[3556]={name="Dread Mage Hat",kind=1,ilvl=30,q=2,phase=1,icon="inv_helmet_14",stats={int=7,spi=7},faction=1,leveling=true}a[3556]=35 w[3556]={p[1988]}
 ]==]},
 {"WARRIOR HUNTER SHAMAN DRUID",early=true,[==[
-i[277988]={name="Hoof-Holstered Blade",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_18",stats={str=1},wt="Dagger",hand=2,speed=1.4,low=5,high=11,faction=2,leveling=true}w[277988]={p[2523]}
+i[277988]={name="Hoof-Holstered Blade",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_18",stats={str=1},wt="Dagger",hand=2,speed=1.4,low=5,high=11,faction=2,leveling=true}w[277988]={p[2524]}
 ]==]},
 {"WARRIOR PRIEST SHAMAN MAGE WARLOCK DRUID",early=true,[==[
 i[12947]={name="Alex's Ring of Audacity",kind=11,ilvl=60,q=6,phase=1,icon="inv_gizmo_bronzeframework_01",stats={},leveling=true}
 ]==]},
 {"WARRIOR SHAMAN DRUID",early=true,[==[
-i[278002]={name="Valley Cosh",kind=13,ilvl=11,q=2,phase=1,icon="inv_mace_10",stats={sta=1},wt="Mace",hand=1,speed=1.9,low=8,high=15,faction=2,leveling=true}w[278002]={p[2523]}
+i[278002]={name="Valley Cosh",kind=13,ilvl=11,q=2,phase=1,icon="inv_mace_10",stats={sta=1},wt="Mace",hand=1,speed=1.9,low=8,high=15,faction=2,leveling=true}w[278002]={p[2524]}
 ]==]},
 },
 -- Enchants, in the order of the reference. The first text names the classes.
