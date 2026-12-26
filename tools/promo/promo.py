@@ -38,6 +38,6 @@ def main():
     if 'film' in what:
         run(sys.executable,HERE/'sound.py',OUT/'sound.wav')
         for language in ('en','fr'):
-            film('film',language,OUT/'mute.mp4')
-            run('ffmpeg','-loglevel','error','-y','-i',OUT/'mute.mp4','-i',OUT/'sound.wav','-c:v','copy','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',OUT/('deltasim-%s.mp4'%language))
+            film('film',language,OUT/'mute.mp4')            # 200 MB with its grain: too heavy for a telephone
+            run('ffmpeg','-loglevel','error','-y','-i',OUT/'mute.mp4','-i',OUT/'sound.wav','-c:v','libx264','-preset','medium','-crf','21','-x264-params','aq-mode=3','-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','120','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',OUT/('deltasim-%s.mp4'%language))
 if __name__=='__main__':main()
