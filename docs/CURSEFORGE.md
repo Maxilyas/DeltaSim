@@ -55,6 +55,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - "Guide me": one switch in the Settings, or /dsim guide on, brings back the three windows for quests, loot rolls and levels. Each one can be chosen alone.
 - In combat, the tooltip shows the answer it already knows. It used to say nothing.
 - Your next talent point: in the trees, each talent says what one more point adds to your DPS. The level card says it too, and so do the oil or the poison for your weapon.
+- Mage and Warlock: in the workshop, their weapon had a tab meant for a Shaman, and opening it gave an error page. It is gone.
 @REF@
 ## Changelog · 0.34.0
 

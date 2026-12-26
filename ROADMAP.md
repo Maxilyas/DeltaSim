@@ -24,6 +24,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **« Accompagne-moi »** : un seul bouton des Réglages, ou `/dsim guide on`, fait revenir les trois fenêtres de quête, de butin et de niveau. Chacune peut être choisie seule.
 - **En combat**, l’infobulle montre la réponse qu’elle connaît déjà. Elle ne disait rien.
 - **Ton prochain point de talent** : dans les arbres, chaque talent dit ce qu’un point de plus ajoute à ton DPS. La carte de niveau dit le sien, et celui de l’huile ou du poison de ton arme.
+- **Mage et Démoniste** : dans l’Atelier, leur arme avait un onglet réservé au Chaman, et l’ouvrir donnait une page en erreur. Il n’y est plus.
 @REF@
 ### 0.34.0 · 24 décembre 2026 · Les neuf classes ont leur DPS dès le niveau 10
 

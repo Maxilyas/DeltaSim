@@ -156,8 +156,8 @@ local company={
  demoShadow={demon="Succubus",gift="Imp",stone=13603,shadow=.91,fire=.10},
  destruction={demon="Succubus",gift="Succubus",stone=13701,shadow=.35,fire=.67},
  early={demon="Imp",gift="none",stone=13603,shadow=.8,fire=.3}}
-D.uses,D.imbues={},{}
-for name,one in pairs(company) do D.uses[name]={shadow=one.shadow,fire=one.fire};D.imbues[name]=one.stone end
+D.uses,D.scrolls={},{}
+for name,one in pairs(company) do D.uses[name]={shadow=one.shadow,fire=one.fire};D.scrolls[name]=one.stone end
 -- The demon that he leads, by the number of its creature. Nothing while none is out (UI.lua).
 local creatures={[416]="Imp",[1860]="Voidwalker",[1863]="Succubus",[417]="Felhunter"}
 function D.beside()
