@@ -122,13 +122,13 @@ local basis={
  -- the way to level in Affliction takes first, leaves little to miss before the dungeons of level 60. Immolate is of Fire:
  -- grey for Affliction, whose other spells are all of Shadow, nearly everything for Destruction once Incinerate is there.
  -- Level 60: what a point adds to the raid builds of the reference in its own simulator (tools/weights_bench.go). Its page
- -- publishes none.
+ -- publishes none. The haste was measured again on 26 December 2026: his demon takes it too.
  ["WARLOCK.affliction"]={sp=1,shadow=.9,fire=.25,int=.3,spi=.3,sta=.3,mp5=.8,hp5=.6,bow=6,rates={cr=.6,hr=.4,haste=.3},quiet={fire=true},{15,bow=4.5},{20,bow=3},{25,bow=2},{30,bow=1},{40,bow=.5},{55,rates={cr=.6,hr=1,haste=.3}},
-  {60,shadow=.95,fire=.05,int=.33,spi=.08,sta=.1,mp5=.3,hp5=.1,pierce=.8,rates={cr=1.3,hr=.95,haste=.65}}},
+  {60,shadow=.95,fire=.05,int=.33,spi=.08,sta=.1,mp5=.3,hp5=.1,pierce=.8,rates={cr=1.3,hr=.95,haste=.7}}},
  ["WARLOCK.demonology"]={sp=1,shadow=.8,fire=.35,int=.3,spi=.3,sta=.3,mp5=.8,hp5=.6,bow=6,rates={cr=.7,haste=.4},{15,bow=4.5},{20,bow=4},{30,bow=2},{35,bow=1},
-  {60,shadow=.6,fire=.45,int=.35,spi=.09,sta=.1,mp5=.3,hp5=.1,pierce=1.4,rates={cr=1.15,hr=1.55,haste=.8}}},
+  {60,shadow=.6,fire=.45,int=.35,spi=.09,sta=.1,mp5=.3,hp5=.1,pierce=1.4,rates={cr=1.15,hr=1.55,haste=1.15}}},
  ["WARLOCK.destruction"]={sp=1,shadow=.7,fire=.45,int=.35,spi=.3,sta=.3,mp5=.8,hp5=.6,bow=6,rates={haste=.6},{15,bow=4.5},{20,bow=4},{30,bow=2},{40,shadow=.4,fire=.8,bow=1},
-  {60,shadow=.35,fire=.67,int=.34,spi=.13,sta=.1,mp5=.3,hp5=.1,pierce=2.7,rates={cr=1.2,hr=1.35,haste=.9}}},
+  {60,shadow=.35,fire=.67,int=.34,spi=.13,sta=.1,mp5=.3,hp5=.1,pierce=2.7,rates={cr=1.2,hr=1.35,haste=1}}},
 }
 local rated={cr=14,hr=10,haste=10,er=10}
 local percent={hit="hr",rhit="hr",sh="hr",crit="cr",rcrit="cr",sc="cr",speed="haste",rspeed="haste",cast="haste",exp="er",dodgep="dodge",parryp="parry",blockp="block"}

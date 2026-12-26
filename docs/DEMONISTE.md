@@ -1,6 +1,6 @@
 # Le Démoniste et son démon
 
-Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue ses combats à son niveau, et ses statistiques ont leurs propres poids.
+Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue ses combats à son niveau, et ses statistiques ont leurs propres poids.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte moins cher que celui du Voleur, et l’horloge est celle du [Mage](MAGE.md). Sa vie n’est jamais comptée : Connexion suppose que quelqu’un le soigne, et la page Combat le dit.
 
@@ -69,7 +69,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces. `tests/warlock.py` 
 
 - **Il relit son maître toutes les 5,25 secondes**, à partir d’un moment tiré au hasard. Un bijou lui arrive en retard et le quitte en retard (`sim/core/pet.go`).
 - **Il reçoit** 10 % des dégâts des sorts de son maître, 17 % en puissance d’attaque, tout son critique, son toucher (8/17 pour les coups) et sa vitesse (`sim/warlock/pets.go`, `petStatInheritance`).
-- **Sa vitesse est double** : ses sorts suivent celle des sorts de son maître, ses coups celle des coups. Arcanum of Rapidity accélère les deux, la pierre de sort et le reste de l’équipement les sorts seuls (`sim/core/pet.go`).
+- **Sa vitesse est double** : ses sorts suivent celle des sorts de son maître, ses coups celle des coups. Une cote de hâte passe entière aux deux, Arcanum of Rapidity aussi. La pierre de sort et le reste de l’équipement n’accélèrent que ses sorts (`sim/warlock/pets.go`, `sim/core/pet.go`).
 - **Le coup** suit la table des créatures : la Succube en fait 69,8 %, en deux secondes, et 17 % de moins pour les attaques d’un démon (`sim/warlock/pets.go`).
 - **La Marque démoniaque** a six charges et dix secondes. Chaque coup ou sort du démon qui touche en prend une. Ce coup est de Feu avec le Diablotin, d’Ombre avec les autres, et lit la puissance du maître (`registerDemonicBrand`).
 - **Maître démonologue** ne donne des dégâts qu’avec le Diablotin, en Feu, et la Succube, en Ombre.
@@ -116,13 +116,13 @@ La page de la référence ne publie aucun poids, mais son simulateur les donne :
 
 | Un point, contre un dégât des sorts | Ombre | Feu | Intelligence | Esprit | Toucher | Critique | Hâte | Pénétration |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Affliction | 1,00 | 0 | 0,32 | 0,03 | 0,68 | 0,76 | 0,32 | 0,30 |
-| Affliction et Destruction | 0,91 | 0,09 | 0,34 | 0,12 | 0,92 | 0,79 | 0,77 | 1,27 |
-| Démonologie, Feu | 0,26 | 0,80 | 0,32 | 0,06 | 1,28 | 0,60 | 0,57 | 1,48 |
-| Démonologie, Ombre | 0,91 | 0,10 | 0,39 | 0,12 | 1,31 | 0,75 | 0,77 | 1,37 |
-| Destruction | 0,35 | 0,67 | 0,34 | 0,13 | 1,14 | 0,71 | 0,74 | 2,66 |
+| Affliction | 1,00 | 0 | 0,26 | 0,02 | 0,62 | 0,76 | 0,34 | 0,26 |
+| Affliction et Destruction | 0,91 | 0,09 | 0,35 | 0,12 | 0,98 | 0,81 | 0,84 | 1,27 |
+| Démonologie, Feu | 0,25 | 0,81 | 0,35 | 0,07 | 1,23 | 0,61 | 0,91 | 1,35 |
+| Démonologie, Ombre | 0,91 | 0,09 | 0,46 | 0,12 | 1,35 | 0,93 | 1,02 | 1,46 |
+| Destruction | 0,33 | 0,68 | 0,36 | 0,15 | 0,06 | 0,73 | 0,84 | 1,41 |
 
-3 000 combats de trois minutes par nombre, une cible, l’équipement et les réglages de sa page. Marge : 0,03 à 0,10 sur le toucher, moins ailleurs. L’Endurance n’ajoute aucun dégât.
+3 000 combats de trois minutes par nombre, une cible, l’équipement et les réglages de sa page. Marge : 0,05 à 0,11 sur le toucher, moins ailleurs. L’Endurance n’ajoute aucun dégât. La tenue de la page de Destruction a déjà presque tout son toucher. La hâte compte aussi par le démon qui la reçoit : 0,29 de plus en Démonologie Feu, 0,17 en Démonologie Ombre. Dans les listes (`Path.lua`), les autres poids sont ceux d’une mesure plus ancienne, qui en est proche, sauf pour la Destruction.
 
 ## Avant le niveau 60
 
