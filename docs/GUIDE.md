@@ -1,4 +1,4 @@
-# DeltaSim 0.38.2 • Guide de jeu
+# DeltaSim 0.38.3 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -88,6 +88,7 @@ Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau
 
 - Une réponse incertaine range ses écarts en **Pour tuer** et **Pour tenir** : à toi de choisir.
 - Une arme d’un autre type est signalée, avec ta compétence dans ce type. Une arme que tu n’as pas appris à manier est nommée comme telle. Si elle vaut vraiment le détour, la page de l’emplacement la montre avec « À apprendre », chez un maître d’armes.
+- **Pour un soigneur**, une pièce qui soigne plus mais donne moins de mana n’est « mieux » que si elle l’est avec ou sans mana à la fin du combat. Sinon la barre reste ambre et dit « Soigne plus, mais moins de mana » : si tu finis tes combats à sec, garde la mana.
 - **Dès le niveau 50**, certaines pièces portent aussi une réponse pour plus tard : « Garde cette pièce pour le niveau 60 ». Ce calcul suppose le niveau 60, ton équipement actuel et les talents de ta destination.
 
 ### Un DPS à ton niveau, en bêta

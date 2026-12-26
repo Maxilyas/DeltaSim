@@ -345,7 +345,7 @@ end
 local talents={}
 for _,tr in ipairs(DeltaSimData.talentTrees) do for _,v in ipairs(tr.talents) do talents[v.key]=v end end
 function M.validTalents(t)
- if not t or M.points(t)>51 then return nil,T("error.points") end
+ if not t or M.points(t)>(M.most or 51) then return nil,T("error.points") end
  for _,tr in ipairs(DeltaSimData.talentTrees) do
   local spent,last,prior=0,-1,0
   for _,v in ipairs(tr.talents) do

@@ -50,6 +50,14 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.38.3
+
+- Corrections only, from the first try of 0.38 in the game.
+- Healers: Intellect, Spirit and mana counted for too little, and "Better" said too much. An item with more healing but less mana is now better only when it is, whether you run out of mana or not. Otherwise the answer is "uncertain", and says why: "Heals more, but less mana".
+- Several outfits: under the line of your DPS outfit, the details were still written for the role you play ("To heal -12 AP"). They now follow the role of that outfit.
+- Talents below level 60: taking a point away to see what happens said "astray". It now says "off plan", and the page tells what these talents would do today instead of yours, in DPS.
+- "Something wrong?": the text to copy says more about attack power, the buffs you carry and your talent points.
+
 ## Changelog · 0.38.2
 
 - Corrections only. Four independent reviews compared the addon with the real interface code of the game.

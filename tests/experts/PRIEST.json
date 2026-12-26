@@ -422,12 +422,13 @@
   "role": "disc",
   "level": 57,
   "faction": "Horde",
-  "worn": "16=17710,17=12471,18=20082",
+  "worn": "16=7721,17=12471,18=20082",
   "slot": 16,
   "must": [
    18491
   ],
-  "why": "Lorespinner, the reward of a quest of Dire Maul: 124 of healing in one hand."
+  "top": 4,
+  "why": "Lorespinner, the reward of a quest of Dire Maul: 124 of healing in one hand, right behind three staves. Beside Charstone Dirk it is worth next to nothing: 8 more of healing for 5 less Intellect."
  },
  {
   "role": "holy",

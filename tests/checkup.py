@@ -54,6 +54,45 @@ S.state.reviews={{at=1,dps=71,total=1420,duration=20,label="Quidam",source="1",s
     assert said['role']=='affliction, engine caster, beta on' and re.search(r'int:\d+/\d+',said['sheet']) and 'Succubus' in said['pet'],said
     print('The text of a player: %d parts, %d signs, nobody named OK'%(len(said),len(text)))
 
+def numbers():
+    """What the text says of a Paladin beside the client: his whole attack power, plate of his level, the number of each aura on him, and
+    the talent points that he did not pay for. A point more than fifty-one, given by the game, never stops the fights of level 60."""
+    vm=session('PALADIN','retribution',42)
+    vm.execute('''
+S.beta.set(true);mockDrain(60000)
+function UnitAttackPower() return 180,22,-2 end
+wearing={};C_PlayerInfo={CanUseItem=function(id) wearing[#wearing+1]=id;return true end}
+C_UnitAuras={GetBuffDataByIndex=function(_,j) return ({{spellId=20217,points={}},{spellId=999001,points={}}})[j] end}
+''')
+    said=read(vm.eval('S.checkup.text()'))
+    assert re.search(r'\bap:\d+/200\b',said['sheet']) and 'rap:' not in said['sheet'],said['sheet']
+    assert said['wear']=='yes, heaviest yes' and said['auras'].endswith('spells 20217 999001'),(said['wear'],said['auras'])
+    assert vm.eval('DeltaSimHeavyArmor[wearing[#wearing]]==4 and DeltaSimLevels[wearing[#wearing]]<=42')
+    vm=session('ROGUE',None,60)
+    vm.execute('''
+local nodes,by,want={},{},nil
+for _,q in ipairs(DeltaSimPresets) do -- talents that his weapons allow
+ local b=M.copy(S.loot.baseline());b.talents=DeltaSimCharacter.ParseTalentString(q.code or "")
+ if not want and M.points(b.talents)==51 and not M.build(b,DeltaSimDB).error then want=b.talents end
+end
+local gift
+for j,t in ipairs(DeltaSimData.talentTrees) do for i,v in ipairs(t.talents) do
+ nodes[#nodes+1]=j*100+i;by[j*100+i]=v
+ if not gift and v.row==0 and (want[v.key] or 0)<v.max then gift=v.key end
+end end
+assert(M.points(want)==51 and gift);want[gift]=(want[gift] or 0)+1
+C_ClassTalents={GetActiveConfigID=function() return 501 end,HasUnspentTalentPoints=function() return false,0,0 end}
+C_Traits={GetConfigInfo=function() return {treeIDs={900}} end,GetTreeNodes=function() return nodes end,
+ GetNodeInfo=function(_,n) local v=by[n];local r=want[v.key] or 0;return {activeRank=r,ranksPurchased=v.key==gift and r-1 or r,activeEntry={entryID=n}} end,
+ GetEntryInfo=function(_,e) return {definitionID=by[e].def} end,GetDefinitionInfo=function() return {} end}
+local extra=M.copy(want);assert(not M.validTalents(extra))
+S.read(true);mockDrain(200000)
+assert(M.points(S.live.talents)==52 and M.validTalents(S.live.talents) and not S.live.fallback,M.points(S.live.talents))
+local b=M.copy(S.loot.baseline());b.talents=M.copy(S.live.talents);assert(M.points(b.talents)==52 and not M.build(b,DeltaSimDB).error,M.build(b,DeltaSimDB).error)
+''')
+    assert '(52, bought 51, free 0)' in read(vm.eval('S.checkup.text()'))['talents'],read(vm.eval('S.checkup.text()'))['talents']
+    print('Attack power in three parts, plate of his level, the auras by their number, a talent point given by the game OK')
+
 def signs():
     """What is not read is not called good: talents that a known build replaces, a damage meter that the player turned off."""
     vm=session('MAGE','frost',30);marks=lambda:{m['text']:m['good'] for m in vm.eval('S.checkup.marks()').values()}
@@ -124,7 +163,7 @@ def names():
     assert said==asked,('python tests/checkup.py names --names',set(said)^set(asked))
     print('What the addon asks of the client: %d functions, all in the list OK'%len(said))
 
-PARTS=('told','signs','silent','page','names')
+PARTS=('told','numbers','signs','silent','page','names')
 if __name__=='__main__':
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS

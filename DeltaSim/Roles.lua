@@ -55,8 +55,8 @@ for _,role in ipairs(list) do
  for _,word in ipairs(order) do
   role.count[word]=count[word]
   -- Agility makes a tank harder to hit. Intelligence is damage for a caster, and for who turns it into attack power with a
-  -- talent (mind), only mana for the others.
-  role.sides[word]=(holds[word] or role.side=="hold" and word=="agi") and "hold" or (flows[word] or word=="int" and not role.caster and not role.mind) and "mana" or hurts[word] and "kill" or job
+  -- talent (mind), only mana for the others: a healer heals longer with it, not more.
+  role.sides[word]=(holds[word] or role.side=="hold" and word=="agi") and "hold" or (flows[word] or word=="int" and (role.side=="heal" or not role.caster and not role.mind)) and "mana" or hurts[word] and "kill" or job
  end
  role.sides.dps="kill"
  -- What the role is there for comes first, then what else counts, then the rest in grey.

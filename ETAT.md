@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.38.2** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.38.3** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -34,12 +34,13 @@ Chaque cas est dans [VALIDATION.md](VALIDATION.md). Une bonne moyenne ne suffit 
 
 ## Vu en jeu
 
-Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des captures et des vidéos du 21 au 23 décembre 2026 ont montré, toutes en anglais :
+Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des captures et des vidéos du 21 au 26 décembre 2026 ont montré, toutes en anglais :
 
 - **un Voleur de niveau 60** : la fenêtre accrochée, ses cinq pages, les infobulles, un essai depuis un emplacement, la fenêtre de quête, les listes et les tenues de l’Atelier. Sa tenue vaut 1 024 DPS à l’écran et 1 021,7 hors jeu, et chaque technique tombe à 1 ou 2 DPS près ;
-- **un Paladin des niveaux 38 à 41**, avec la 0.30 : l’infobulle, la page d’un emplacement, l’Atelier, les récompenses d’une quête proposée puis d’une quête à rendre, la carte du niveau 40 et les trois pages où elle mène.
+- **un Paladin des niveaux 38 à 41**, avec la 0.30 : l’infobulle, la page d’un emplacement, l’Atelier, les récompenses d’une quête proposée puis d’une quête à rendre, la carte du niveau 40 et les trois pages où elle mène ;
+- **le même au niveau 42, avec la 0.38.2** : la bêta allumée, 105,4 ± 1,1 DPS, l’infobulle avec une ligne pour chacune de ses deux tenues, une pièce déjà dans une tenue, un bouclier refusé à côté d’une arme à deux mains, un talent retiré pour voir. Et le premier diagnostic : aucune erreur, aucun appel refusé, aucune image retardée de plus de 50 ms.
 
-Ce que la 0.31 en a changé, la barre du verdict surtout, et toute la bêta n’ont encore été vus par personne.
+La bêta des autres classes n’a encore été vue par personne.
 
 De vrais combats des neuf classes, des niveaux 10 à 58, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, 1 116 combats de vrais raids [l’ont été aussi](docs/MOTEUR.md#de-vrais-raids).
 
@@ -78,6 +79,8 @@ Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce va
 
 ## À faire dans le code
 
+- **La mémoire** : 73 Mo dans le vrai jeu, contre 14 à 23 dans le client simulé. Rien n’en souffre à l’écran, mais un joueur qui trie ses addons par mémoire le voit.
+- **34 points de talents au niveau 42**, un de plus que prévu, sur le premier diagnostic. Le prochain dira si le joueur l’a payé (`bought`). La règle des points l’accepte déjà.
 - **Un sort retardé par les coups reçus**, dans la bêta : [il baisse le total, presque jamais le choix d’une pièce](docs/AVANT-60.md#ce-qui-reste-incertain). Pas prioritaire.
 - **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités. Le **Guerrier Protection** pourrait avoir ses combats : la rage des coups reçus est connue. Chacun aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).

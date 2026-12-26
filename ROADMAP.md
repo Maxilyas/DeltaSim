@@ -16,6 +16,16 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.38.3 · 26 décembre 2026 · Le premier essai en jeu
+
+Aucune fonction nouvelle : ce qu’un Paladin de niveau 42 a montré avec la 0.38.2.
+
+- **Soigneurs** : l’Intelligence, l’Esprit et la mana valaient trop peu, et « Mieux » était trop affirmatif. Un point d’Intelligence d’un Paladin de niveau 40 rend de 0,1 à 3,1 points de soin, selon qu’il finit ses combats avec de la mana ou sans ([la mesure](docs/PROGRESSION.md#ce-que-vaut-la-mana-dun-soigneur)). La réponse n’est plus nette que si elle tient dans les deux cas. Sinon elle dit « Soigne plus, mais moins de mana », ou l’inverse.
+- **Plusieurs tenues** : sous la ligne de la tenue DPS, le détail parlait encore du rôle joué, « Pour soigner -12 PA ». Il parle maintenant du rôle de cette tenue.
+- **Talents avant le niveau 60** : un point retiré pour voir disait « ailleurs », comme une erreur. C’est « hors plan », et la page donne ce que ces talents feraient aujourd’hui à la place des tiens, en DPS.
+- **Le diagnostic** compte toute la puissance d’attaque, demande une plaque du niveau du joueur, et donne le numéro des améliorations portées et les points de talents achetés.
+- **Un point de talent de plus que les 51**, si le jeu en donne un, ne bloque plus les combats du niveau 60.
+
 ### 0.38.2 · 26 décembre 2026 · Quatre relectures
 
 Aucune fonction nouvelle. Quatre relecteurs indépendants ont confronté l’addon au vrai code de l’interface du jeu ; chaque défaut a été reproduit avant d’être corrigé, et a maintenant son contrôle.

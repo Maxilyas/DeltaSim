@@ -103,6 +103,7 @@ local function under(role,run,...)
  if not ok then error(a,0) end
  return a
 end
+W.under=under
 -- How much each role likes each outfit beside the others: a healer finds little on what strikes, and the other way round. Two sides that
 -- like it as much as each other say nothing. His own way speaks alone for its side: a Shaman who strikes keeps no outfit to throw lightning.
 local CLEAR=.03

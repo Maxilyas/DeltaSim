@@ -292,6 +292,19 @@ for j=1,math.min(4,#most) do
  out[j]=string.format("%s %+.1f (%+.1f)",q.v.name,q.gain.delta,own)
 end
 S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+-- He takes a point away to see: what is left, against his talents, as in fights of its own. A build for level 60 waits for its points.
+local H,gone=S.companion,nil
+assert(R.trial(H.road())==nil)
+each(function(v) local z=M.copy(base);if not gone and (z.talents[v.key] or 0)>0 and M.rank(z,v,-1) then gone={v=v,z=z} end end)
+assert(H.edit(gone.v,-1)==nil and H.road().extra==1)
+for i=1,8 do S.Draw();settle() end
+local gain=assert(R.trial(H.road()),"nothing for a point less")
+local own=DeltaSimEngine.Run(M.build(gone.z,DeltaSimDB),4000,11).dps-alone
+assert(math.abs(own-gain.delta)<=gain.margin+.004*alone,string.format("%s less: %.2f +- %.2f, and %.2f in fights of its own",gone.v.key,gain.delta,gain.margin,own))
+S.Draw();local said={};for _,c in ipairs(S.layout()) do if c.text then said[#said+1]=tostring(c.text) end end;said=table.concat(said," / ")
+assert(said:find(S.text("road.away"),1,true) and said:find(S.text("road.trial",S.facts.text(gain)),1,true),said)
+out[#out+1]=string.format("%s less %+.1f (%+.1f)",gone.v.name,gain.delta,own)
+H.choose(H.builds()[1]);assert(R.trial(H.road())==nil);H.choose(nil)
 return n.." points to choose from, "..table.concat(out,", ")""")
     commands=display.checked_layout(vm,'points')
     if ui.FONTS:ui.draw(None,'points of '+name,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry=True)

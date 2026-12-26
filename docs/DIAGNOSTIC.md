@@ -15,12 +15,12 @@ Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, pui
 | `addon`, `client`, `language` | Les versions, la langue du jeu et celle de DeltaSim |
 | `class`, `role` | Classe, niveau, peuple. Rôle, moteur en place, bêta allumée ou non |
 | `outfits` | Combien de tenues, et pour chacune : son rôle, qui l’a dit, ses pièces, les emplacements laissés, les pièces illisibles ou perdues. `*` : celle qu’il porte. Jamais son nom |
-| `gear`, `talents`, `skills` | Les pièces par emplacement, le code des talents et leurs points, la compétence de chaque arme |
+| `gear`, `talents`, `skills` | Les pièces par emplacement, le code des talents, leurs points, ceux qu’il a payés si le jeu en a donné d’autres (`bought`), ceux qui restent (`free`), la compétence de chaque arme |
 | `ranks` | Les rangs de techniques que le jeu dit connus, sur ceux de ce niveau, puis ceux que la bêta ne joue pas |
 | `shots`, `pet` | Les munitions et le carquois d’un Chasseur, le familier ou le démon |
-| `auras`, `oils` | Ce qui a été lu des améliorations, des consommables et des armes |
+| `auras`, `oils` | Ce qui a été lu des améliorations, des consommables et des armes. `spells` : le numéro de chaque amélioration sur lui, pour expliquer un écart de `sheet` |
 | `sheet` | Le personnage que DeltaSim construit, puis celui du jeu : `int:100/100`. Un écart sans amélioration sur lui est un défaut du personnage nu, ou d’une pièce |
-| `wear` | Ce que répond le jeu quand on lui demande si une pièce peut être portée |
+| `wear` | Ce que répond le jeu quand on lui demande si son arme peut être portée, puis une pièce de l’armure la plus lourde de sa classe, à son niveau (`heaviest`, dès le niveau 40) |
 | `meter`, `fights`, `last` | Le compteur de dégâts (`off` : éteint dans les options du jeu), les combats gardés, ce que le dernier a laissé |
 | `heard` | Combien de fois chaque événement est arrivé, et la forme du premier |
 | `absent` | Les fonctions et les événements que ce client n’a pas |

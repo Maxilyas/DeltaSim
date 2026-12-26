@@ -185,7 +185,7 @@ local function readTalentsTraits()
 		if not configID or seen[configID] then return nil end
 		seen[configID] = true
 		local info = call(C_Traits.GetConfigInfo, configID)
-		local found = {}
+		local found, bought = {}, 0
 		for _, treeID in ipairs(info and info.treeIDs or {}) do
 			for _, nodeID in ipairs(call(C_Traits.GetTreeNodes, treeID) or {}) do
 				local node = call(C_Traits.GetNodeInfo, configID, nodeID)
@@ -197,11 +197,18 @@ local function readTalentsTraits()
 					local t = (entry and byDef[entry.definitionID]) or (def and bySpell[def.spellID])
 					if t then
 						found[t.key] = math.min(rank, t.max)
+						bought = bought + math.min(num(node.ranksPurchased) or rank, t.max)
 					end
 				end
 			end
 		end
-		if next(found) then return found, "C_Traits" end
+		-- What he paid for, and what he has: a rank given for free would count above the points of his level. The client is right about its
+		-- own talents, even when it gives more than the fifty-one that everybody expects at level 60.
+		if next(found) then
+			C.bought = bought
+			DeltaSimProfiles.most = math.max(51, DeltaSimProfiles.points(found))
+			return found, "C_Traits"
+		end
 	end
 	-- The set of talents he plays, as the talent window and the character sheet of the client ask for it: the active one, else the
 	-- one of his active specialization. Two specializations are never mixed.
