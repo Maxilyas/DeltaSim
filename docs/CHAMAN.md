@@ -1,6 +1,6 @@
 # Le Chaman qui fait des dégâts
 
-Au niveau 60, deux rôles ont chacun leur moteur : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/shaman) à la révision épinglée. Restauration garde ses statistiques, comme les autres soigneurs ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques ont leurs propres poids.
+Au niveau 60, deux rôles ont chacun leur moteur : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/shaman) à la révision épinglée. Restauration garde ses statistiques, comme les autres soigneurs ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques ont leurs propres poids.
 
 En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et un combat coûte moins cher que celui du Voleur. Aucun écart plus grand que le hasard ne reste sans explication.
 
@@ -139,7 +139,7 @@ Il frappe d’une seule arme et lance ses sorts entre deux coups. Dans cette ver
 
 ### Ses écarts mesurés
 
-Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 pour les deux dernières ; DeltaSim en joue 3 000, 2 000 pour les pièces. Le hasard seul explique 0,1 à 0,2 % d’écart, le double dans un combat de 45 secondes.
+Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 pour les deux dernières ; DeltaSim en joue 3 000, 1 500 pour les pièces à effet. Le hasard seul explique 0,1 à 0,2 % d’écart, le double dans un combat de 45 secondes.
 
 | | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
@@ -149,7 +149,7 @@ Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 p
 | Armes, bijoux, reliques, enchantements et ensembles, un par un | 44 | 0,08 % | 0,24 % | 0,6 DPS |
 | Habitudes, enchantement de l’arme, créatures, un par un | 35 | 0,06 % | 0,19 % | 0,5 DPS |
 | Talents, un par un | 31 | 0,05 % | 0,24 % | 0,4 DPS |
-| Chaque pièce qui a un effet, une par une | 181 | 0,10 % | 0,44 % | 0,8 DPS |
+| Chaque pièce qui a un effet, une par une | 182 | 0,11 % | 0,46 % | 1,0 DPS |
 | Des personnages tirés au hasard : pièces, talents, préparation, créature, nombre d’ennemis | 100 | 0,11 % | 0,46 % | — |
 
 Chaque changement qui vaut au moins 5 DPS a le bon signe. Le pire cas à une cible, sa meilleure tenue, seul, 45 secondes, vient du hasard : avec 40 000 combats de chaque côté, les six cas de 45 secondes restent à 0,13 % au plus.
@@ -193,7 +193,7 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 - La cible n’a aucune résistance propre, comme celle de WoWSims.
 - Il ne pose ni Totem Langue de feu ni les totems qui ne changent aucun de ses dégâts.
 - « Un effet n’est pas compté » s’affiche pour Hand of Edward the Odd, Ravager, Spire of Hakkar, Enamored Water Spirit, Zum’rah’s Vexing Cane, Robes of Insight, Six Demon Bag, Burst of Knowledge, Major Recombobulator, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Ravenlock’s War Horn, Mysticbloom Seed, Seal of Ascension, pour les enchantements Insight et Revelation, et pour les derniers paliers de Rotmender’s Raiment, Violet Sorcerer’s Vestments et Partners in Crime.
-- **Ce que WoWSims ne chiffre pas** se demande au joueur : la fréquence de Grand Crusader, de Grand Inquisitor, de huit armes et de deux bijoux, les dégâts de neuf objets qui appellent une créature. L’effet compte dès que le nombre est entré.
+- **Ce que WoWSims ne chiffre pas** se demande au joueur : la fréquence de Grand Crusader, de Grand Inquisitor, de huit armes et d’un bijou, les dégâts de neuf objets qui appellent une créature. L’effet compte dès que le nombre est entré.
 - L’eau et la nourriture qui demandent de s’asseoir ne servent pas en combat. Lapidis Tankard of Tidesippe et Skum’s Bucket sont des boissons : elles ne rendent rien, alors que WoWSims boit la première en plein combat.
 - Quatre explosifs ne partent jamais, comme chez WoWSims : Flash Bundle, Magic Candle et Brimstone lancent eux-mêmes la recharge globale, Explosive Runeshard se tire de quarante-cinq mètres.
 - **DeltaSim compte trois choses que WoWSims laisse de côté** : la mana d’Energy Cloak, la charge de plus que Totem of Sustaining donne à Bouclier d’eau, et l’effet de la plupart des armes d’avant le niveau 40.

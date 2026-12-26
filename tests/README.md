@@ -116,7 +116,7 @@ La base seule, assez pour toutes les suites, à la révision de `DeltaSim/Catalo
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/wowsims/forever.git .ref/forever
-git -C .ref/forever checkout 4226019690c510b59e35680e867ee602dab5374a
+git -C .ref/forever checkout a04b1478e8bd6305b8d318d51195fcb369f7fe2c
 ```
 
 Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les bancs d’essai et affiche toutes les commandes (Linux, macOS ou WSL, avec Git, Go et Python).

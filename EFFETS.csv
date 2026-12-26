@@ -271,12 +271,12 @@ Objet;272704;Premier Leather Boots;Hors rotation;Durée de Sprint
 Objet;272608;Premier Shadowhide Walkers;Hors rotation;Durée de Sprint
 Objet;278304;Prism of Duality;Modélisé;154 dégâts · 2.8 déclenchements/min
 Objet;15867;Prismcharm;Hors rotation;Protection ou soin
-Objet;276786;Quel'Shalla, the Perfect Darkness;Fréquence à renseigner;+60 PA pendant 10 s, bonus doublé contre les démons
+Objet;276786;Quel'Shalla, the Perfect Darkness;Modélisé;+60 PA pendant 10 s, bonus doublé contre les démons · 2 déclenchements/min
 Objet;10567;Quillshooter;Hors rotation;Attaques à distance uniquement
 Objet;13515;Ramstein's Lightning Bolts;Hors rotation;Contrôle ou menace
 Objet;286014;Ravenlock's War Horn;Non simulé;Invocation de Ravenlock · dégâts non documentés
 Objet;278665;Riftbite;Modélisé;70 dégâts · 4.2 déclenchements/min
-Objet;280573;Right Tusk of Umbrinoth;Fréquence à renseigner;392 dégâts contre les démons
+Objet;280573;Right Tusk of Umbrinoth;Modélisé;392 dégâts contre les démons · 1.75 déclenchements/min
 Objet;278506;Ring of Root and Star;Hors rotation;Protection ou soin
 Objet;1447;Ring of Saviors;Hors rotation;Protection ou soin
 Objet;278299;Robe of Veiled Stars;Hors rotation;Contrôle ou menace
@@ -348,7 +348,7 @@ Objet;21117;Talisman of Arathor;Hors rotation;Protection ou soin
 Objet;20071;Talisman of Arathor;Hors rotation;Protection ou soin
 Objet;22678;Talisman of Ascendance;Modélisé;+40 dégâts des sorts par cumul · 5 cumuls, 20 s
 Objet;18820;Talisman of Ephemeral Power;Modélisé;+175 puissance des sorts
-Objet;1728;Teebu's Blazing Longsword;Modélisé;140 dégâts · 1.9 déclenchements/min
+Objet;1728;Teebu's Blazing Longsword;Modélisé;140 dégâts · 1.95 déclenchements/min
 Objet;276337;Thaelemaches' Talisman;Hors rotation;Contrôle ou menace
 Objet;23558;The Burrower's Shell;Hors rotation;Protection ou soin
 Objet;274648;The Desert Rose;Hors rotation;Déplacement ou exploration

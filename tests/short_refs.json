@@ -1,4 +1,4 @@
-{"source":"WoWSims Forever 4226019690c510b59e35680e867ee602dab5374a (MIT)","fights":20000,"rows":[
+{"source":"WoWSims Forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT)","fights":20000,"rows":[
 {"token": "ROGUE", "build": 1, "fight": "solo", "dps": 1461.24, "sd": 202.27},
 {"token": "ROGUE", "build": 1, "fight": "burst", "dps": 1283.312, "sd": 131.89},
 {"token": "ROGUE", "build": 1, "fight": "dungeon", "dps": 1269.716, "sd": 104.65},
@@ -59,9 +59,9 @@
 {"token": "HUNTER", "build": 6, "fight": "solo", "dps": 933.847, "sd": 119.44},
 {"token": "HUNTER", "build": 6, "fight": "burst", "dps": 900.855, "sd": 75.62},
 {"token": "HUNTER", "build": 6, "fight": "dungeon", "dps": 888.57, "sd": 60.53},
-{"token": "HUNTER", "build": 7, "fight": "solo", "dps": 974.461, "sd": 124.24},
-{"token": "HUNTER", "build": 7, "fight": "burst", "dps": 899.313, "sd": 76.78},
-{"token": "HUNTER", "build": 7, "fight": "dungeon", "dps": 963.852, "sd": 67.04},
+{"token": "HUNTER", "build": 7, "fight": "solo", "dps": 974.634, "sd": 124.2},
+{"token": "HUNTER", "build": 7, "fight": "burst", "dps": 899.58, "sd": 76.8},
+{"token": "HUNTER", "build": 7, "fight": "dungeon", "dps": 964.357, "sd": 67.03},
 {"token": "HUNTER", "build": 8, "fight": "solo", "dps": 1139.834, "sd": 141.59},
 {"token": "HUNTER", "build": 8, "fight": "burst", "dps": 1038.149, "sd": 88.03},
 {"token": "HUNTER", "build": 8, "fight": "dungeon", "dps": 1105.424, "sd": 75.84},

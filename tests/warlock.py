@@ -254,6 +254,15 @@ local use=first(log.major,"Talisman of Ephemeral Power").t
 near(most/least,(45.2+.571*(67.5+60))/(45.2+.571*(50+60)),"a tenth of 175",1e-3)
 for _,e in ipairs(bolts) do if e.t-1.25>use+5.25 and e.t-1.25<use+15 then near(e.amount,most,"Firebolt at "..e.t) elseif e.t-1.25<use then near(e.amount/least,e.amount<most and 1 or most/least,"before") end end
 ''',
+"the haste that he lends":r'''
+-- A rating of haste goes whole to the blows of the demon and to its casts (pets.go, petStatInheritance), the haste of his stone to
+-- its casts alone (core/pet.go, dynamicMeleeSpeedInheritance): Shard of the Defiler, 150 of rating.
+local function gap(name,which,how) how.rich=true;local list=times(play(bare(which,60,how)).landed,name);return list[5]-list[4] end
+local shard,stone,staff={[16]=17142},{[13603]=true},{[16]=22383}
+near(gap("Firebolt","demoFire",{}),2,"the Imp",2e-3);near(gap("Firebolt","demoFire",{gear=shard}),2/1.15,"the rating, a cast",2e-3)
+near(gap("Demon Attack","ruin",{}),2,"the Succubus",2e-3);near(gap("Demon Attack","ruin",{gear=shard}),2/1.15,"the rating, a blow",2e-3)
+near(gap("Firebolt","demoFire",{gear=staff,consumes=stone}),2/1.02,"the stone, a cast",2e-3);near(gap("Demon Attack","ruin",{gear=staff,consumes=stone}),2,"the stone, a blow",2e-3)
+''',
 "the demon that is gone":r'''
 -- The Imp leaves 15 % of Shadow, the Succubus 15 % of Fire, the Voidwalker 2 % of the mana every four seconds.
 local function rot(gift) local p=bare("wrack",60,{rich=true,options={gift=gift},change=strong(300)});return first(play(p).landed,"Corruption").amount end

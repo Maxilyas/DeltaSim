@@ -25,9 +25,9 @@ def build(items,spells,field,lua):
         row=byid[i];e=row['itemEffects'][0];sid=e['buffId'];data=spells[sid]
         proc=e['proc']
         ppm=proc.get('ppm')
-        # Two spell listeners store their PPM on the *trigger*, not the fired spell.
-        if i in (9419,274647):
-            trigger={9419:1293980,274647:1294644}[i]
+        # Three listeners store their PPM on the *trigger*, not the fired spell.
+        if i in (9419,274647,280573):
+            trigger={9419:1293980,274647:1294644,280573:1309322}[i]
             assert str(trigger) in e['buffName'] and str(sid) in spells[trigger]
             ppm=field(spells[trigger],'RPPM')
             assert ppm>0 and 'ProcChancePPM' in spells[trigger]
@@ -40,6 +40,8 @@ def build(items,spells,field,lua):
             rule.update(rateKey=i)
         if i in (9419,274647):rule['harmfulCast']=True
         if i in (280573,278990):rule['mob']=2
+        # It hears every landing, those that deal nothing included (items_trinkets.go, ZeroDamageLandings).
+        if i==280573:rule['lands']=True
         if i==276786:
             rule.update(kind='buff',stats=dict(ap=60),dur=10,versusDemon=True)
             tip='+60 PA pendant 10 s, bonus doublé contre les démons'

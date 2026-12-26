@@ -25,7 +25,7 @@ for id,tip in pairs(info.tips) do
  if id==10725 then assert(a["Gnomish Battle Chicken"].dps>0 and a["Battle Squawk"].casts>0) end
  n=n+1
 end
-assert(n==78 and manual==10,n)
+assert(n==78 and manual==8,n)
 -- He never shoots: what a bow does when it shoots is out of his fight, and is said so.
 for _,id in ipairs({2099,2824,3078,13040,284050}) do assert(info.out[id]=="Attaques à distance uniquement" and not M.partialItem(id),id) end
 local guardians=0
@@ -53,7 +53,7 @@ local target=M.copy(M.target)
 local normal=M.build(stamp,{target=target})
 target.bleeding=true
 assert(M.build(stamp,{target=target}).stats.str==normal.stats.str+38)
-for id,ppm in pairs({[1728]=1.9,[899]=1,[8708]=1.95,[12531]=2.95,[274271]=2,[278665]=4.2,[285102]=4.05}) do
+for id,ppm in pairs({[1728]=1.95,[899]=1,[276786]=2,[280573]=1.75,[8708]=1.95,[12531]=2.95,[274271]=2,[278665]=4.2,[285102]=4.05}) do
  assert(DeltaSimItems.items[id].procs[1].ppm==ppm and not info.rate[id],id)
 end
 assert(not info.rate[9386] and DeltaSimItems.items[9386].procs[1].ppm>0)

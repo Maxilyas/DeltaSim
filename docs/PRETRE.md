@@ -1,6 +1,6 @@
 # Le Prêtre Ombre
 
-Au niveau 60, le rôle **Ombre** a un moteur. Il joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. Les trois autres rôles gardent leurs statistiques et leurs points. WoWSims publie des poids pour le Châtiment, mais aucune liste de sorts : rien ne dit comment il se bat. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats de l’Ombre à son niveau, et les statistiques ont leurs propres poids.
+Au niveau 60, le rôle **Ombre** a un moteur. Il joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. Les trois autres rôles gardent leurs statistiques et leurs points. WoWSims publie des poids pour le Châtiment, mais aucune liste de sorts : rien ne dit comment il se bat. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats de l’Ombre à son niveau, et les statistiques ont leurs propres poids.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, chaque talent et chaque choix de jeu a été comparé seul, et un combat coûte moins de la moitié de celui du Voleur.
 

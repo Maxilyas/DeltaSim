@@ -56,7 +56,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - In combat, the tooltip shows the answer it already knows. It used to say nothing.
 - Your next talent point: in the trees, each talent says what one more point adds to your DPS. The level card says it too, and so do the oil or the poison for your weapon.
 - Mage and Warlock: in the workshop, their weapon had a tab meant for a Shaman, and opening it gave an error page. It is gone.
-@REF@
+- WoWSims Forever of 26 December (`a04b1478`): the haste rating of a Warlock quickens his demon too, up to 3.5% DPS with Shard of the Defiler for a Fire Demonologist. Quel'Shalla and Right Tusk of Umbrinoth have their proc rate, those of Teebu's Blazing Longsword and Stalvan's Reaper are corrected, and Scarlet Judge's Mace is added.
 ## Changelog · 0.34.0
 
 - My DPS (beta) for everybody: the Warlock, the Shadow Priest, the Elemental or Enhancement Shaman and the Balance or Cat Druid join the first five classes. From level 10 to 59, and from level 20 for a Cat, who learns his form there.

@@ -30,7 +30,8 @@ DeltaSim/Catalog.lua):
    (forever/consumables_dragonbreath_chili.go), for the Hunter and the Paladin as for the others.
 9. Every pet strikes each two seconds, a cat too unless it was tamed faster (hunter/pets.go, petAttackSpeeds). It
    takes the melee haste of its owner at the next beat, one every 5.25 s (core/pet.go, PetUpdateInterval): the
-   fifteen seconds of Rapid Fire quicken it from one beat to another, two or three beats long. The pace of his own cat is read
+   fifteen seconds of Rapid Fire quicken it from one beat to another, two or three beats long. A rating of haste
+   goes to it whole (hunter/pets.go, makeStatInheritance). The pace of his own cat is read
    from the client out of combat, beside what quickens him, and goes to wowsims.com with the rest.
 """
 import json,statistics,sys
@@ -185,6 +186,14 @@ def main():
             assert all(abs(x-calm)<2e-4 for i,x in enumerate(gaps) if not quick[0]<=i<=quick[-1]),(speed,gaps)
             on=(1.4*blows[quick[0]+1]-blows[quick[0]]-calm)/.4;off=(calm+1.4*blows[quick[-1]]-blows[quick[-1]+1])/.4
             starts.append(on);lasts.append(round((off-on)/5.25,2))
+    # The Shard of the Defiler, 150 of haste rating; then an elixir that only helps his blows against a demon, of which it takes a tenth.
+    b=M.preset(melee,False,"Human");b.options.pet="Boar";b.gear[16]=17142
+    p=M.build(b,vm.table_from(dict(duration=60,durationVariation=0)));quick=p.hasteMult/1.15
+    vm.execute("LOG={}");E.Run(p,1,3)
+    blows=[float(l.split("|")[1]) for l in g.LOG.values() if l.startswith("Pet Attack|")]
+    assert any(abs(y-x-2/1.15/quick)<2e-4 for x,y in zip(blows,blows[1:])),(quick,blows)
+    b=M.preset(1,False,"Human");b.consumes[9224]=True
+    assert M.build(b,vm.table_from(dict(target=vm.table_from(dict(mob=2))))).slays==180 and M.build(b).slays is None
     assert set(lasts)=={2.,3.} and lasts.count(3.)>.7*len(lasts),lasts # 15 s are 2.86 beats
     assert min(starts)>5 and max(starts)<7+5.25 and max(starts)-min(starts)>4,(min(starts),max(starts))
     vm.execute("DeltaSimEngine.trace=nil")

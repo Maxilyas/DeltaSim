@@ -1,6 +1,6 @@
 # Le Druide : Équilibre et Chat
 
-Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
+Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
 
 En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
 
@@ -84,7 +84,7 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/druid.py` les véri
 
 ## Le Chat
 
-Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
+Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
 
 En bref : l’écart moyen avec WoWSims est de 0,08 % à une cible et de 0,06 % à plusieurs, presque tout du hasard. Un combat coûte les deux tiers de celui du Voleur.
 
@@ -113,7 +113,7 @@ En bref : l’écart moyen avec WoWSims est de 0,08 % à une cible et de 0,06 % 
 
 ### Ses écarts
 
-Un cas est un personnage complet, sa préparation et son combat. Chaque référence compte 4 000 combats, DeltaSim en joue 3 000 (2 000 pour les trois dernières lignes). Le hasard seul explique 0,1 % d’écart.
+Un cas est un personnage complet, sa préparation et son combat. Chaque référence compte 4 000 combats, DeltaSim en joue 3 000 (2 000 pour les habitudes et les talents, 1 500 pour les pièces). Le hasard seul explique 0,1 % d’écart.
 
 | | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
@@ -122,7 +122,7 @@ Un cas est un personnage complet, sa préparation et son combat. Chaque référe
 | Une à huit cibles | 24 | 0,06 % | 0,15 % | — |
 | Habitudes, races, adversaire, préparation | 58 | 0,06 % | 0,31 % | 0,3 DPS |
 | Talents, un par un | 44 | 0,06 % | 0,16 % | 0,3 DPS |
-| Chaque pièce à effet, enchantement, pierre, ensemble, potion et bombe | 182 | 0,06 % | 0,16 % | 0,7 DPS |
+| Chaque pièce à effet, enchantement, pierre, ensemble, potion et bombe | 187 | 0,07 % | 0,17 % | 0,6 DPS |
 
 Chaque changement qui vaut au moins 5 DPS a le bon signe. Façon par façon, dans [VALIDATION.md](../VALIDATION.md#druide-chat).
 
@@ -192,9 +192,9 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/cat.py` les vérifi
 
 - Il ne bouge pas, sauf pour la course du début, et ne frappe que la première cible. Fureur du tigre n’est pas dans la liste de sa page : il ne s’en sert pas.
 - **Manual Crowd Pummeler** : la page de WoWSims la garde dans une tenue de rechange, portée le temps de s’en servir. DeltaSim compare une seule tenue et n’en change pas en combat : cette rechange est vide des deux côtés. Portée comme arme, la masse compte avec son effet.
-- **« Un effet n’est pas compté »** s’affiche pour 21 pièces :
+- **« Un effet n’est pas compté »** s’affiche pour 20 pièces :
   - neuf font venir quelqu’un, dont les dégâts comptent si le joueur les entre : Dog Whistle, les deux Barov Peasant Caller, Defender of the Timbermaw, Defender of the Barkskin, Vanquished Tentacle of C’Thun, Deceit, Parachute-Priest Pager et Zarla’s Snack Pouch ;
-  - six ont une fréquence que personne n’a mesurée : The Jackhammer, Vilerend Slicer, Baron Charr’s Sceptre, Searing Dagger, Scalding Staff et Right Tusk of Umbrinoth ;
+  - cinq ont une fréquence que personne n’a mesurée : The Jackhammer, Vilerend Slicer, Baron Charr’s Sceptre, Searing Dagger et Scalding Staff ;
   - six ne sont pas simulées par WoWSims non plus : Six Demon Bag, Electromagnetic Gigaflux Reactivator, Seal of Ascension, Mirage Mirror, Mysticbloom Seed et Ravenlock’s War Horn.
 - **Trois ensembles** sont annoncés de même : Rotmender’s Raiment à quatre pièces, Blood Tiger Harness et Bloodvine Garb, dont le bonus demande un métier.
 - **Les pièces des lanceurs de sorts** : en félin, il n’a que Lucioles. Ce qui attend un sort nuisible lui vaut moins de 0,2 DPS, et la fiche de la pièce le dit.
