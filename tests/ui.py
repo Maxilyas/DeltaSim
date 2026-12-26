@@ -88,7 +88,10 @@ class Inline(str):
         from PIL import Image,ImageChops
         from io import BytesIO
         size=max(1,round(self.w*scale)),max(1,round(self.h*scale))
-        # Files of the client are not here. The only one in use is its transparent spacer.
+        # Files of the client are not here: its transparent spacer, and the picture of an outfit, known by its number, as a plain square.
+        if self.path.isdigit():
+            from PIL import ImageOps
+            return ImageOps.expand(Image.new('RGBA',(size[0]-2,size[1]-2),[(150,104,58,255),(86,112,150,255),(168,150,92,255)][int(self.path)%3]),1,'#0B0A09')
         if not self.path.startswith('Interface/AddOns/'):
             assert self.path=='Interface/Common/spacer',self.path
             return Image.new('RGBA',size)

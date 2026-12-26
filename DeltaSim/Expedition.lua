@@ -1092,8 +1092,9 @@ end
 -- ---- page 4: a question, then a few answers in plain words
 local function settings(ui,v,X,Y)
  local set=v.settings
- for i,label in ipairs(set.names) do
-  local y=Y+68+(i-1)*52
+ for j,name in ipairs(set.names) do
+  local label,i=name[1],name[2]
+  local y=Y+68+(j-1)*52
   F.well(ui,X+18,y,176,44,i==set.index)
   F.text(ui,X+24,y,164,44,label,i==set.index and gold or ink,15,"CENTER")
   ui.hit(X+18,y,176,44,function() set.pick(i) end,label).echo=true

@@ -67,7 +67,7 @@ local function errors()
  local out={}
  for _,part in ipairs({{"Widgets",S.lastDrawError},{"Auto",S.auto.lastError},{"Tooltip",S.auto.lastTipError},{"Guess",S.auto.lastGuessError},{"Bags",S.bags.lastError},{"Goals",S.goals.error},{"Bench",S.bench.error},{"Beta",S.beta.lastError},
   {"Outfit",S.planner.lastError},{"Fight",S.fight.lastError},{"Companion",S.companion.lastError},{"Reminders",S.reminders.error or S.reminderError},{"Tracker",S.tracker.lastError or S.trackerError},
-  {"Dock",S.dockError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Signs",S.signs.lastError},{"Checkup",K.lastError}}) do
+  {"Dock",S.dockError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Signs",S.signs.lastError},{"Wardrobe",S.wardrobe.lastError},{"Checkup",K.lastError}}) do
   if part[2] then out[#out+1]={part[1],tostring(part[2])} end
  end
  return out
@@ -77,7 +77,8 @@ K.errors=errors
 K.names=[[C_AddOnProfiler.GetAddOnMetric C_ClassTalents.GetActiveConfigID C_ClassTalents.HasUnspentTalentPoints C_Container.ContainerIDToInventoryID
 C_Container.GetContainerItemID C_Container.GetContainerItemInfo C_Container.GetContainerItemLink C_Container.GetContainerNumSlots
 C_DamageMeter.GetAvailableCombatSessions C_DamageMeter.GetCombatSessionFromID C_DamageMeter.GetCombatSessionSourceFromID
-C_DamageMeter.IsDamageMeterAvailable C_EventUtils.IsEventValid C_Item.GetItemIconByID C_Item.GetItemInfo C_Item.GetItemInfoInstant
+C_DamageMeter.IsDamageMeterAvailable C_EquipmentSet.GetEquipmentSetIDs C_EquipmentSet.GetEquipmentSetInfo C_EquipmentSet.GetIgnoredSlots
+C_EquipmentSet.GetItemIDs C_EquipmentSet.GetItemLocations C_EventUtils.IsEventValid C_Item.GetItemIconByID C_Item.GetItemInfo C_Item.GetItemInfoInstant
 C_Item.GetItemLinkByGUID C_Item.GetItemNameByID C_Item.GetItemQualityColor C_Item.GetItemSetInfo C_Item.GetItemUniquenessByID
 C_Item.IsItemDataCachedByID C_Item.RequestLoadItemDataByID C_Map.GetAreaInfo C_PaperDollInfo.GetTemporaryEnchantmentInfo C_PlayerInfo.CanUseItem
 C_QuestLog.GetQuestTagInfo C_QuestLog.GetTitleForQuestID C_QuestLog.IsOnQuest C_QuestLog.RequestLoadQuestByID C_QuestLog.ShouldShowQuestRewards
@@ -130,6 +131,7 @@ function K.text()
  add("addon",S.auto.build);add("client",tostring(version).."."..tostring(build).." ("..tostring(face)..")");add("language",GetLocale().."/"..S.language.key)
  add("class",(class.key or "?").." "..tostring(live.level).." "..tostring(live.race))
  add("role",(S.roles.now and S.roles.now.key or "-")..", engine "..(S.engine or "-")..", beta "..(S.beta.on() and "on" or S.beta.possible() and "off" or "none")..(S.ep and ", points" or ""))
+ add("outfits",S.wardrobe.told())
  -- What was read of him.
  local gear,late={},0
  for _,slot in ipairs(M.slots) do if live.gear and live.gear[slot] then gear[#gear+1]=slot..":"..live.gear[slot] end end

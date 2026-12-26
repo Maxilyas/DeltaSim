@@ -880,11 +880,14 @@ pages[4]=function()
 end
 -- What the client answers to DeltaSim, to copy (Checkup.lua): no row, a page of its own.
 pages[5]=function() return {} end
+-- The outfits that the game keeps for him, and what each one is for (Wardrobe.lua).
+pages[6]=function() return S.wardrobe.settings(S.wardrobe.page) end
+local shelf={1,2,6,3,4,5}
 local function settings(v)
  local index=type(E.settings)=="number" and E.settings or 1
  local set={index=index,title=T("set.title"..index),about=T("set.about"..index),names={},rows=pages[index](v),pick=function(i) E.settings=i end}
- for i=1,#pages do set.names[i]=T("set.page"..i) end
- for _,row in ipairs(set.rows) do row.title,row.text=T("set."..row.key),T("set."..row.key.."Text") end
+ for j,i in ipairs(shelf) do set.names[j]={T("set.page"..i),i} end
+ for _,row in ipairs(set.rows) do row.title,row.text=row.title or T("set."..row.key),row.text or T("set."..row.key.."Text") end
  v.settings=set
  v.title,v.sub=T("nav.settings"),set.about
 end

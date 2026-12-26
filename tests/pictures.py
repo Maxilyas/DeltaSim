@@ -293,6 +293,25 @@ mockEvent('SKILL_LINES_CHANGED');mockEvent('PLAYER_REGEN_ENABLED');mockEvent('BA
     vm.execute("S.review.whole=true;E.navigate(3);E.face('real');S.review.compare();mockDrain(60000);S.Draw()")
     show(vm,"beta-vrais-combats")
 
+def outfits():
+    """A Paladin with three outfits in the equipment manager: the lines of a tooltip, and the page where each one gets its role."""
+    sys.path.insert(0,"tools")
+    import advice,outfits as sets
+    advice.SETUP=client()+advice.SETUP
+    vm=advice.session("PALADIN","retribution",40,"Alliance","16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,11=2933",lang="en" if PREFIX else "fr",talents="--05233011201301351")
+    vm.globals().mockWidth=ui.game_width
+    vm.execute("DeltaSimDB.lootAuto=true;C_SkillInfo={GetSkillLineInfoByID=function() return {name='%s',rank=200,maxRank=200,modifier=0} end}"%said("Armes","Weapons"))
+    vm.execute("mockEvent('SKILL_LINES_CHANGED');mockEvent('PLAYER_REGEN_ENABLED');mockDrain(60000);DeltaSim.beta.set(true);mockDrain(90000)")
+    vm.execute(sets.CLIENT,name="outfits client")
+    names=said("Dégâts|Tank|Soins","Damage|Tank|Healing").split("|")
+    pieces=(870,vm.eval('best("tank",40,1,1,true)[17]'),7721)
+    vm.execute("""S,W,R,E=DeltaSim,DeltaSim.wardrobe,DeltaSim.roles,DeltaSim.essential;worn=copy(S.live.gear)
+outfits={{id=0,icon=135875,name="%s",gear=copy(worn)},{id=1,icon=135893,name="%s",gear=best("tank",38,2,1,true)},{id=2,icon=135907,name="%s",gear=best("holy",38,2,1,true)}}
+pack({%s});mockEvent("EQUIPMENT_SETS_CHANGED");mockEvent("BAG_UPDATE_DELAYED");mockDrain(90000)"""%(*names,",".join(map(str,pieces))))
+    for i in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(60000);GameTooltip:Hide()"%i)
+    ingame.sheet(PREFIX+"tenues",[[ingame.shot(vm,i) for i in pieces]]);print("apercus/"+PREFIX+"tenues.png")
+    vm.execute("E.navigate(4);E.settings=6;S.Draw()");show(vm,"reglages-tenues")
+
 def role():
     """What takes the place of the fight for a class that has none."""
     import classes
@@ -359,7 +378,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","bar","beta","role","mage","priest","shaman","druid","warlock")
+PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
@@ -374,7 +393,7 @@ def run(names=()):
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"niveau-27-vrais-combats":("vrais-combats.jpg",1260),"niveau-27-vrai-dps":("vrai-dps.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
- "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"barre":("barre-38.png",None),"beta-infobulles":("beta-infobulles.png",None),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"role":("role.jpg",1260)}
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"barre":("barre-38.png",None),"beta-infobulles":("beta-infobulles.png",None),"tenues":("tenues.png",None),"reglages-tenues":("tenues-reglages.jpg",1260),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"role":("role.jpg",1260)}
 def publish(start):
     """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no
     page shows stays in apercus."""

@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.37.0"
+A.build="0.38.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -143,14 +143,18 @@ local function paintText(v,r)
  local d=DeltaSimDB
  local whole=d.detailed or IsShiftKeyDown and IsShiftKeyDown() or d.tips
  local verdict=S.verdict.of(v,r)
- local lines=S.verdict.lines(v,verdict,whole)
+ local lines,at=S.verdict.lines(v,verdict,whole)
  local known=verdict.rows[1] and (verdict.rows[1].delta or verdict.rows[1].facts)
  if known and whole==true then
   -- Everything was read, the role too.
   local t=told()
   if t then t.n=HINTS end
   if not d.detailed then d.hinted=math.max(d.hinted or 0,HINTS) end
- elseif known then lines[#lines+1]=hint(whole) end
+ elseif known then
+  -- Under the bar that it speaks of, above the lines of the other outfits.
+  local text=hint(whole)
+  if text then table.insert(lines,at or #lines+1,text) end
+ end
  return lines
 end
 local function lineAt(t,n)

@@ -12,7 +12,7 @@ Un addon pour WoW Forever, en Lua 5.1 : cette pièce améliore-t-elle mon person
 
 - [ETAT.md](ETAT.md) : ce qui reste à faire, et ce que personne n’a encore vu en jeu. [ROADMAP.md](ROADMAP.md) : ce qui vient, et l’historique.
 - [CONTRIBUTING.md](CONTRIBUTING.md) : les règles, les pièges, la livraison. [tests/README.md](tests/README.md) : quelle suite lancer.
-- Une page par sujet : [fenêtre et verdict](docs/FENETRE.md), [objectifs et tenue idéale](docs/OBJECTIFS.md), [Atelier](docs/ATELIER.md), [progression](docs/PROGRESSION.md), [carnet de combats](docs/CARNET.md), [carte de niveau](docs/RAPPELS.md), [diagnostic à copier](docs/DIAGNOSTIC.md), [quêtes et butin](docs/QUETES.md), [classes et rôles](docs/CLASSES.md), [moteur](docs/MOTEUR.md), puis [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Guerrier](docs/GUERRIER.md), [Mage](docs/MAGE.md), [Démoniste](docs/DEMONISTE.md), [Prêtre](docs/PRETRE.md), [Chaman](docs/CHAMAN.md) et [Druide](docs/DRUIDE.md).
+- Une page par sujet : [fenêtre et verdict](docs/FENETRE.md), [plusieurs tenues](docs/TENUES.md), [objectifs et tenue idéale](docs/OBJECTIFS.md), [Atelier](docs/ATELIER.md), [progression](docs/PROGRESSION.md), [carnet de combats](docs/CARNET.md), [carte de niveau](docs/RAPPELS.md), [diagnostic à copier](docs/DIAGNOSTIC.md), [quêtes et butin](docs/QUETES.md), [classes et rôles](docs/CLASSES.md), [moteur](docs/MOTEUR.md), puis [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Guerrier](docs/GUERRIER.md), [Mage](docs/MAGE.md), [Démoniste](docs/DEMONISTE.md), [Prêtre](docs/PRETRE.md), [Chaman](docs/CHAMAN.md) et [Druide](docs/DRUIDE.md).
 - La fiche et l’envoi : [CURSEFORGE.md](docs/CURSEFORGE.md), [PUBLIER.md](docs/PUBLIER.md).
 
 **Avant de coder**
