@@ -12,7 +12,7 @@ local notes={
  ["+40 dégâts des sorts par cumul · 5 cumuls, 20 s"]="+40 spell damage per stack · 5 stacks, 20 sec",
  ["+50 puissance des sorts · résistances partielles exclues"]="+50 spell power · partial resists left out",
  ["+6 % critique sous 25 % de vie de la cible"]="+6% crit on a target below 25% health",
- ["+60 PA pendant 10 s, bonus doublé contre les démons"]="+60 AP for 10 sec, doubled against demons",
+ ["+60 PA pendant 10 s, bonus doublé contre les démons"]="+60 AP for 10 sec, doubled against demons",["+60 PA pendant 10 s, bonus doublé contre les démons · 2 déclenchements/min"]="+60 AP for 10 sec, doubled against demons · 2 procs/min",
  ["+7 % toucher des sorts pendant 20 s"]="+7% spell hit for 20 sec",
  ["113 à 187 dégâts · à 8 mètres au moins, donc jamais au corps à corps"]="113 to 187 damage · from 8 yards at least, so never in melee",
  ["+5 % critique sur le prochain coup seulement · trop peu pour compter"]="+5% crit on the next blow only · too little to count",
