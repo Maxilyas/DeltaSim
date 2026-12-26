@@ -535,7 +535,10 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   for _,cell in ipairs(a.verdict and a.verdict.view and a.verdict.view.cells or {}) do if cell.tone~="neutral" then lines[#lines+1]=cell end end
   local wide=WI-120-(a.amount and 74 or lines[1] and 126 or 0)
   F.text(ui,X+82,Y+230,wide,24,fit(name(a),14,wide),quality(ui,a),14)
-  F.text(ui,X+82,Y+254,wide,34,F.lay(a.from,12,wide,2),dim,12,nil,2)
+  -- The object for the other hand is named under the pointer when both names do not fit.
+  local from=F.lay(a.from,12,wide,2)
+  if a.origin and from:find("…",1,true) then from=F.lay(a.origin,12,wide,2) end
+  F.text(ui,X+82,Y+254,wide,34,from,dim,12,nil,2)
   if a.amount then F.text(ui,X+WI-104,Y+230,76,44,a.amount,tone.up,22,"RIGHT") end
   -- Three lines beside the picture: the first ones, then how many are left.
   local top=Y+230+(#lines<3 and 22-11*#lines or -6)
@@ -996,6 +999,12 @@ local function climb(ui,v,X,Y)
   F.text(ui,lx,y-28,70,20,text,p.rough and dim or p.gain>0 and p.reach and tone.up or p.gain>0 and "8FBF8F" or dim,on and 17 or 15,"CENTER")
  end
 end
+-- Where a piece comes from, on one line. The object for the other hand is named under the pointer when both names do not fit.
+local function whence(o,before,size,w)
+ local text=before..(o.from or "")
+ if o.origin and long(text,size)>w then text=before..o.origin end
+ return fit(text,size,w)
+end
 local function reward(ui,o,x,y,w)
  local r=o.verdict
  local value,color="",dim
@@ -1005,7 +1014,7 @@ local function reward(ui,o,x,y,w)
  icon(ui,o,x,y+2,38)
  F.text(ui,x+48,y,text,22,fit(name(o),14,text),quality(ui,o),14)
  -- A piece of the next levels says so before anything else.
- F.text(ui,x+48,y+22,text,18,fit((o.later and T("view.level",o.later).."  ·  " or "")..o.from,12,text),o.later and "D9A441" or dim,12)
+ F.text(ui,x+48,y+22,text,18,whence(o,o.later and T("view.level",o.later).."  ·  " or "",12,text),o.later and "D9A441" or dim,12)
  if value~="" then F.text(ui,x+w-66,y,66,42,value,color,o.rough and 15 or 19,"RIGHT")
  elseif cell then F.text(ui,x+w-112,y,112,42,fit(F.word(cell,13,112),13,112),shade(cell),13,"RIGHT") end
  hover(ui,o,x-4,y-1,w+6,44,o.open,o.from.."\n"..rowTip(r)).slot=o.slot
@@ -1052,7 +1061,7 @@ local function everything(ui,v,X,Y)
   icon(ui,o,X+12,y+4,38)
   F.text(ui,X+60,y+2,240,22,fit(name(o),14,240),quality(ui,o),14)
   F.text(ui,X+60,y+23,240,18,M.slotNames[o.slot]..(o.later and "   ·   "..T("view.reach",o.later) or ""),dim,12)
-  F.text(ui,X+308,y+2,214,22,fit(o.from or "",13,214),ink,13)
+  F.text(ui,X+308,y+2,214,22,whence(o,"",13,214),ink,13)
   local note=o.killed and T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed) or o.accepted and T("from.accepted") or o.near and T("from.near",o.where) or not v.map.selected.p.zone and o.where~=v.map.selected.name and o.where or ""
   if o.choice then note=note~="" and note.."   ·   "..o.choice or T("from.choices") end
   F.text(ui,X+308,y+23,214,18,fit(note,12,214),(o.killed or o.accepted or o.near) and tier[1] or dim,12)

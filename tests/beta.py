@@ -236,6 +236,33 @@ S.essentialModel().action.run();S.Draw();assert(S.sheet.gear[16]==19552 and S.sh
 return string.format("%+.1f DPS (%+.1f)",e.worth.delta,gain)""")
         if told:print('%s level 40, two weapons in the wrong hands: %s, tried in one click, and nothing once they are right OK'%(name,told))
 
+def blows(level):
+    """An elemental Shaman below level 35 strikes when he spares his mana, and no fight here plays it: a weapon that hits harder is worth
+    something between nothing and what the real ones get from it, and the margin holds both ends. Later, nothing."""
+    vm=session('SHAMAN',level)
+    print(vm.execute('''
+local base=L.baseline()
+local function edge(i) return (i.low+i.high)/2/i.speed end
+-- The softest and the hardest blade that he can hold and that has nothing else.
+local soft,hard
+local ids={};for id in pairs(DeltaSimCatalog.items) do ids[#ids+1]=id end;table.sort(ids)
+for _,id in ipairs(ids) do
+ local i=DeltaSimCatalog.items[id]
+ if i.low and i.speed and not i.ranged and not next(i.stats or {}) and not i.effects and i.q==1 and (i.req or 1)<=level and M.fits(i,16) and i.wt=="Mace" and i.hand~=4 then
+  if not soft or edge(i)<edge(DeltaSimCatalog.items[soft]) then soft=id end
+  if not hard or edge(i)>edge(DeltaSimCatalog.items[hard]) then hard=id end
+ end
+end
+assert(soft and hard and soft~=hard,"no plain blade")
+local worn=M.copy(base);worn.gear[16],worn.gear[17]=soft,nil
+local trial=M.copy(worn);trial.gear[16]=hard
+B.tell(worn,trial,16);settle();local up=B.tell(worn,trial,16);assert(up,"nothing said")
+local more=edge(DeltaSimCatalog.items[hard])-edge(DeltaSimCatalog.items[soft])
+if S.live.level<35 then
+ assert(math.abs(up.delta-.14*more)<.01,up.delta.." for "..more);assert(up.margin>=.14*more-.01,up.margin)
+ B.tell(trial,worn,16);settle();local down=B.tell(trial,worn,16);assert(down and math.abs(down.delta+.14*more)<.01,"the other way round")
+else assert(math.abs(up.delta)<.01,up.delta) end
+return string.format("SHAMAN level %d: a blade of %.1f damage/s more is worth %+.2f DPS, give or take %.2f OK",level,more,up.delta,up.margin)'''))
 def points(name,level):
     """In the trees of the way to 60, what the next point of a talent adds: the number that fights of its own give, and only where a point
     can go today. Nothing without the beta."""
@@ -476,11 +503,11 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","coats","hands","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
     each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
-     hands=[('ROGUE',),('WARRIOR',)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
+     hands=[('ROGUE',),('WARRIOR',)],blows=[(20,),(40,)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

@@ -69,13 +69,12 @@ Puis, le plus utile :
 Les neuf classes l’ont, allumé d’office : [ce qu’il joue, ce qui le prouve, ce qui reste incertain](docs/AVANT-60.md). La suite :
 
 1. **Le voir en jeu** : la première ligne de la liste ci-dessus.
-2. **Les coups d’arme du Chaman** ([ci-dessous](#à-faire-dans-le-code)).
+2. **Refaire les mesures** avec les combats que les joueurs partagent : [comment les partager](docs/CARNET.md).
 
 Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce vaudra [au niveau 60](docs/PROGRESSION.md#au-niveau-60-dès-le-niveau-50).
 
 ## À faire dans le code
 
-- **Les coups d’arme d’un Chaman Élémentaire** avant le niveau 35, 10 à 24 % de ses dégâts chez cinq vrais joueurs : la bêta ne compte pas les dégâts d’une arme pour lui. Et le **Bouclier de foudre** du Chaman Amélioration, 8 %.
 - **Un sort retardé par les coups reçus**, dans la bêta : [il baisse le total, presque jamais le choix d’une pièce](docs/AVANT-60.md#ce-qui-reste-incertain). Pas prioritaire.
 - **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités. Le **Guerrier Protection** pourrait avoir ses combats : la rage des coups reçus est connue. Chacun aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).

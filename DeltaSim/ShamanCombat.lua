@@ -194,6 +194,10 @@ function D.played(p,casts,fights)
   p.options[key]=n<.5*fights
  end
 end
+-- An elemental Shaman who spares his mana strikes with his weapon after a shock or a totem, never between two bolts: three times in twenty
+-- seconds up to level 34 among the real ones, not at all later (docs/AVANT-60.md). These fights cast without a pause: they have no such
+-- blow, and this is the share of the damage of a weapon that the others get from it, misses and armor counted.
+function D.blows(level) return level<35 and .28 or 0 end
 -- ---- what the pages ask. One list of priorities, whatever the talents.
 function D.style() return "elemental" end
 function D.lists() return {"elemental"} end

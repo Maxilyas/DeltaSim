@@ -259,6 +259,8 @@ end
 -- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
 -- it is told on the page (Facts.lua), to half of itself.
 local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
+-- The damage a second of a weapon, as its tooltip tells it.
+local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.low and i.speed and (i.low+i.high)/2/i.speed or 0 end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
 -- weights of the class where no sum of steps can say.
 function B.tell(sheet,trial,slot,near)
@@ -305,6 +307,12 @@ function B.tell(sheet,trial,slot,near)
  if not out or dps<=0 then return end
  local more=silent(trial.gear[slot])-silent(sheet.gear[slot])
  out.delta,out.margin=out.delta+more,out.margin+.5*math.abs(more)
+ -- Who casts and spares his mana strikes in between: from never to as often as the real ones do.
+ local blows=own().blows and own().blows(S.live.level) or 0
+ if blows>0 then
+  local swings=.5*blows*(edge(trial.gear[16])-edge(sheet.gear[16]))
+  out.delta,out.margin=out.delta+swings,out.margin+math.abs(swings)
+ end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
  return out
 end
