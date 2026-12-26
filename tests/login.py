@@ -55,7 +55,7 @@ def damaged(*ways):
 for _,word in ipairs({"reset","auto","auto","perf","tenues"}) do SlashCmdList.DELTASIM(word);mockDrain(60000) end
 assert(S.results or not S.profile().error,S.profile().error);assert(#S.checkup.errors()==0 and S.insights.has(8250));for _,b in ipairs(S.state.saved) do assert(b.gear and b.name) end''')
         if not dmg.startswith('saved'):vm.execute('assert(#S.state.saved==1 and S.state.saved[1].name=="Ma tenue")')
-        if 'Vieille' in dmg:vm.execute('assert(#S.state.saved==1 and S.state.saved[1].name=="Vieille" and next(S.state.saved[1].ench)==nil and S.state.saved[1].gear[5]==2041)')
+        if 'Vieille' in dmg:vm.execute('assert(#S.state.saved==1 and S.state.saved[1].name=="Vieille" and next(S.state.saved[1].ench)==nil and S.state.saved[1].talents==nil and S.state.saved[1].gear[5]==2041)')
         again=vm.execute(LEAVE);vm=session('ROGUE',None,again);vm.execute(OPEN+'assert(S.frame:IsShown() and #S.checkup.errors()==0)')
     print('A damaged file: '+', '.join(ways)+': the window opens, every command answers, the rest is kept OK')
 

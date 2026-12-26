@@ -214,14 +214,16 @@ end
 -- The beast or the demon that fights beside him (ManaProfiles.lua, WarlockCombat.lua). Nothing while it is away: the last one that was
 -- seen still counts.
 local function company() return RS.mana and RS.mana.beside and RS.mana.beside() or nil end
--- A saved file cut short or edited by hand: a sheet without its three tables of pieces is made again from the character, an outfit
--- that the player kept only needs its pieces, and the other tables come back empty. Every command reads the character first: with a sheet that cannot be read, not even /dsim reset was left.
+-- A saved file cut short or edited by hand. Every command reads the character first: with a sheet that cannot be read, not even
+-- /dsim reset was left. A sheet without its three tables of pieces is made again from the character, and its other tables come back
+-- empty. An outfit that the player kept only needs its pieces: what it does not hold is his own, the talents of the outfit of
+-- somebody else first, and an empty table would be a tree without a point (RoomSets.lua, wear).
 local function mend(state)
  local function whole(b,kept)
   if type(b)~="table" or type(b.gear)~="table" then return end
   for _,k in ipairs({"ench","suffix"}) do if type(b[k])~="table" then if kept then b[k]={} else return end end end
   for _,k in ipairs({"talents","options","poisons","buffs","consumes","stones"}) do if b[k]~=nil and type(b[k])~="table" then b[k]=nil end end
-  for _,k in ipairs({"talents","poisons","buffs","consumes","stones"}) do b[k]=b[k] or {} end
+  for _,k in ipairs(kept and {} or {"talents","poisons","buffs","consumes","stones"}) do b[k]=b[k] or {} end
   return b
  end
  state.sheet,state.imported=whole(state.sheet),whole(state.imported)
