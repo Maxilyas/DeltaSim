@@ -210,7 +210,7 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 **Avec la bêta** ([AVANT-60.md](AVANT-60.md)), chaque sort prend le dernier rang appris, et la liste est celle des vrais Chamans :
 
 - **Amélioration** : Langue de feu sur l’arme, puis Furie-des-vents au niveau 30. Horion de terre, Frappe-tempête, Éclair à cinq charges, ses totems. Horion de flammes et Totem incendiaire avant le niveau 30 seulement. L’Atelier compare les enchantements d’arme qu’il a appris, à leur rang.
-- **Élémentaire** : Horion de flammes, Chaîne d’éclairs, Éclair. Avant le niveau 30, aussi Horion de terre et Totem incendiaire. Ses coups d’arme comptent alors en jeu et pas dans la bêta : elle le sous-estime.
+- **Élémentaire** : Horion de flammes, Chaîne d’éclairs, Éclair. Avant le niveau 30, aussi Horion de terre et Totem incendiaire. Jusqu’au niveau 34, une arme qui frappe plus fort [compte un peu](AVANT-60.md#ce-qui-reste-incertain).
 
 Langue de feu, rang 2, fait deux points de moins par coup que sa ligne dans le jeu ne le dit : DeltaSim suit les vrais coups.
 

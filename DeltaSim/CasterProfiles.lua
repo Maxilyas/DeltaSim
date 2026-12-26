@@ -381,8 +381,9 @@ function M.build(b,settings)
  end
  -- These leggings give their spell damage twice to somebody who does not walk, from before the pull (items_armor.go).
  if b.gear[7]==278970 then add({sp=15}) end
- -- 13937 is used before every fight. Atiesh gives its wearer what it gives the group.
- if b.gear[16]==13937 then add(X.buffs.headmastersCharge) end
+ -- 13937 is used before every fight, and two of them in a group give their Intellect once (items_party_test.go). Atiesh gives its
+ -- wearer what it gives the group.
+ if b.gear[16]==13937 and not p.buffs.headmastersCharge then add(X.buffs.headmastersCharge) end
  if b.gear[16]==22589 then add({sc=2}) end
  for name,on in pairs(p.buffs) do if on then add(low and D.gives and D.gives(p,name) or db.buffs[name]) end end
  add(M.brews(p))

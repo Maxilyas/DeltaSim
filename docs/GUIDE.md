@@ -1,4 +1,4 @@
-# DeltaSim 0.36.0 • Guide de jeu
+# DeltaSim 0.37.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -24,6 +24,8 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | Sur un jet de butin | La même flèche, sur l’objet mis aux dés |
 | En combat | L’infobulle garde les réponses déjà connues. Rien n’est calculé |
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |
+
+**Pour quel rôle ?** Une petite ligne grise le dit sous les premières infobulles, puis chaque fois que ton rôle change : « Rôle : Vindicte ». Maj le dit toujours, avec d’où il vient. Tant que tes talents ne nomment aucun rôle, c’est le plus courant de ta classe, « par défaut » : si tu soignes ou si tu protèges, choisis le tien en bas de la fenêtre, sinon les réponses sont pour quelqu’un d’autre. Un Voleur et un Chasseur n’ont qu’un rôle : rien n’est écrit.
 
 Deux lignes te suffisent ? Tu n’as rien à régler. Tu en veux plus sans appuyer sur Maj : **Réglages**, **Affichage**, **Longueur des infobulles**.
 
@@ -112,7 +114,7 @@ Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide 
 
 ## La fenêtre
 
-Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables. Au niveau 60, avec une classe simulée, le DPS de ta tenue est aussi écrit sous ton niveau, sur la fiche du personnage : un clic ouvre DeltaSim.
+Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables. Quand ton rôle a un DPS, celui de ta tenue est aussi écrit sous ton niveau, sur la fiche du personnage : un clic ouvre DeltaSim.
 
 ### Essayer une pièce, puis revenir à la tienne
 
@@ -203,6 +205,8 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 | Donjon | Un boss de niveau 62, environ 45 secondes |
 | Raid | Un boss de niveau 63, 3 minutes |
 | Autre | Tes propres réglages, faits dans **Adversaire** |
+
+**Ton DPS en raid est un sommet.** Il suppose toutes les améliorations du groupe et aucun temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,5 et 0,8 fois ce nombre, et DeltaSim écrit à côté les bornes de ton rôle. Faire moins que lui est normal. Pour choisir une pièce, c’est l’écart entre les deux qui compte. Sur Ancient of Decay et Chillhowl, **Mes vrais combats** te place parmi eux ([ce qui a été vérifié](MOTEUR.md#de-vrais-raids)).
 
 **Peut-on s’y fier ?** Les règles de combat sont vérifiées contre WoWSims, le simulateur de référence de la communauté : quelques dixièmes de pour cent d’écart en moyenne selon la classe, détaillés dans [VALIDATION.md](../VALIDATION.md). La simulation suppose un joueur qui enchaîne bien ses techniques, toujours au contact, sans déplacement ni mort. Le DPS affiché est donc un maximum raisonnable. L’**écart** entre deux pièces, lui, est ce que DeltaSim mesure le mieux : les deux tenues jouent le même combat.
 

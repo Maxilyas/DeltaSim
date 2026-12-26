@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.36.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.37.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -41,7 +41,7 @@ Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des 
 
 Ce que la 0.31 en a changé, la barre du verdict surtout, et toute la bêta n’ont encore été vus par personne.
 
-De vrais combats des neuf classes, des niveaux 10 à 58, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, aucun ne l’a été : WoWSims s’appuie déjà sur ces journaux.
+De vrais combats des neuf classes, des niveaux 10 à 58, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, 1 116 combats de vrais raids [l’ont été aussi](docs/MOTEUR.md#de-vrais-raids).
 
 ## À essayer en jeu
 
@@ -52,30 +52,30 @@ La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle
 Puis, le plus utile :
 
 1. **L’infobulle de deux lignes et son DPS**, dans n’importe quelle classe dès le niveau 10 : une arme, une pièce, un anneau. Combien de secondes avant le premier nombre ? Le jeu ralentit-il ? Tuer trois créatures seul, puis lire « Mes vrais combats » : à combien de pour cent de l’estimation, et où, parmi les vrais joueurs de la classe ? L’éteindre dans les réglages : tout redevient-il comme avant ? Un Chaman ou un Druide qui change de rôle : le DPS suit-il ? Un Démoniste sans son démon, puis avec : lequel est joué ?
-2. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ?
+2. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ? Au niveau 60, contre Ancient of Decay ou Chillhowl, la barre verte des vrais joueurs apparaît-elle ? Le numéro que le jeu donne à ces boss est déduit de celui des rapports.
 3. **La barre avant le niveau 60**, dans une infobulle, sur la page Équipement, un jet de butin et une récompense : la couleur arrive-t-elle au bon côté du repère, la phrase tient-elle sur une ligne ? Maj montre-t-elle le reste ? Cliquer sur une ligne de la carte de niveau, fermer la fenêtre : la carte revient-elle ?
-4. **La flèche sur les fenêtres du jeu** : une quête à plusieurs récompenses, proposée puis rendue, et un jet de butin. Est-elle sur la bonne image, au bon coin, et part-elle avec la fenêtre ? Gagner un niveau : le bouton « du nouveau » est-il en haut de la page Équipement ?
-5. **Gagner un niveau, accompagné** (`/dsim guide on`), avec une pièce, un point de talent et une technique en attente ([ce qu’il faut regarder](docs/PROGRESSION.md#à-vérifier-en-jeu)). Rendre une quête à récompense unique. Voir un jet de butin.
-6. **Choisir une récompense d’un clic sur sa carte** : est-elle cochée dans la fenêtre du jeu, et « Terminer la quête » la donne-t-il ? « Voir le détail », puis fermer la page : la fenêtre des récompenses revient-elle, entière ?
-7. **Une autre classe.** Le rôle suit-il les talents ? Les pièces proposées peuvent-elles être portées ? Que veut dire un refus de `C_PlayerInfo.CanUseItem` sur des mailles ou des plaques ? Sans réponse, l’addon écrit « Armure à vérifier » ([pourquoi](docs/RAPPELS.md#la-réponse-du-client)). Un Chasseur avant le niveau 60 : la page Combat lit-elle ses munitions et son carquois ?
-8. **La fenêtre** : Échap, le clic droit sur une pièce essayée, une pièce glissée dessus, la fluidité pendant un calcul, les signes de la banque quand tu tournes une page (le client 1.60.2 change cette fenêtre), les images des lieux ([le reste](docs/FENETRE.md#à-confirmer-en-jeu)).
-9. **Un autre joueur** : lire sa tenue de près, de loin, avec la fenêtre d’inspection ouverte. Partager une réponse en groupe, puis taper une commande protégée comme `/cible`.
-10. **Les noms et les pièces** : les techniques en français ([Guerrier](docs/GUERRIER.md#à-mesurer-en-jeu), [Mage](docs/MAGE.md#à-mesurer-en-jeu), [Démoniste](docs/DEMONISTE.md#à-mesurer-en-jeu), [Prêtre](docs/PRETRE.md#à-mesurer-en-jeu), [Chaman](docs/CHAMAN.md#à-mesurer-en-jeu), [Druide Équilibre](docs/DRUIDE.md#à-mesurer-en-jeu), [Druide Chat](docs/DRUIDE.md#ce-quil-reste-à-mesurer-en-jeu-pour-le-chat)), les pièces « absentes du catalogue » avec leur identifiant, les verts à suffixe, l’arme en main gauche avant de savoir en manier deux. Le type et le niveau des quêtes, que le client donne : une quête de donjon doit quitter « Quêtes » pour « Quêtes à plusieurs ».
-11. **Le bonus d’un lieu** : l’infobulle de l’objet 19120 à Hyjal et ailleurs, l’ensemble d’Eskhandar de jour et de nuit, ce que comptent les sous-zones d’un raid.
-12. **Un plantage du jeu** a été signalé deux fois dans `Wow_loader.dll`, un fichier du client : le 22 décembre 2026, avant la 0.23.1, et le 23 avec la 0.30. Le second rapport montre un débordement de pile, dans un fil d’exécution du jeu qui n’exécute aucun addon. D’autres joueurs le décrivent sans addon ([sujet](https://eu.forums.blizzard.com/en/wow/t/wow-forever-%E2%80%93-frequent-error-132-accessviolation-crashes-%E2%80%93-wowloaderdll-%E2%80%93-extensive-troubleshooting-completed/642117)). Rien ne le relie donc à DeltaSim, mais l’essai avec et sans l’addon n’a pas été fait.
+4. **Une première installation** (déplacer le fichier de réglages de DeltaSim suffit) : la phrase du chat se voit-elle parmi celles du jeu ? La ligne grise du rôle élargit-elle l’infobulle ? Le bouton de la fenêtre du personnage est-il bien sous les onglets ?
+5. **La flèche sur les fenêtres du jeu** : une quête à plusieurs récompenses, proposée puis rendue, et un jet de butin. Est-elle sur la bonne image, au bon coin, et part-elle avec la fenêtre ? Gagner un niveau : le bouton « du nouveau » est-il en haut de la page Équipement ?
+6. **Gagner un niveau, accompagné** (`/dsim guide on`), avec une pièce, un point de talent et une technique en attente ([ce qu’il faut regarder](docs/PROGRESSION.md#à-vérifier-en-jeu)). Rendre une quête à récompense unique. Voir un jet de butin.
+7. **Choisir une récompense d’un clic sur sa carte** : est-elle cochée dans la fenêtre du jeu, et « Terminer la quête » la donne-t-il ? « Voir le détail », puis fermer la page : la fenêtre des récompenses revient-elle, entière ?
+8. **Une autre classe.** Le rôle suit-il les talents ? Les pièces proposées peuvent-elles être portées ? Que veut dire un refus de `C_PlayerInfo.CanUseItem` sur des mailles ou des plaques ? Sans réponse, l’addon écrit « Armure à vérifier » ([pourquoi](docs/RAPPELS.md#la-réponse-du-client)). Un Chasseur avant le niveau 60 : la page Combat lit-elle ses munitions et son carquois ?
+9. **La fenêtre** : Échap, le clic droit sur une pièce essayée, une pièce glissée dessus, la fluidité pendant un calcul, les signes de la banque quand tu tournes une page (le client 1.60.2 change cette fenêtre), les images des lieux ([le reste](docs/FENETRE.md#à-confirmer-en-jeu)).
+10. **Un autre joueur** : lire sa tenue de près, de loin, avec la fenêtre d’inspection ouverte. Partager une réponse en groupe, puis taper une commande protégée comme `/cible`.
+11. **Les noms et les pièces** : les techniques en français ([Guerrier](docs/GUERRIER.md#à-mesurer-en-jeu), [Mage](docs/MAGE.md#à-mesurer-en-jeu), [Démoniste](docs/DEMONISTE.md#à-mesurer-en-jeu), [Prêtre](docs/PRETRE.md#à-mesurer-en-jeu), [Chaman](docs/CHAMAN.md#à-mesurer-en-jeu), [Druide Équilibre](docs/DRUIDE.md#à-mesurer-en-jeu), [Druide Chat](docs/DRUIDE.md#ce-quil-reste-à-mesurer-en-jeu-pour-le-chat)), les pièces « absentes du catalogue » avec leur identifiant, les verts à suffixe, l’arme en main gauche avant de savoir en manier deux. Le type et le niveau des quêtes, que le client donne : une quête de donjon doit quitter « Quêtes » pour « Quêtes à plusieurs ».
+12. **Le bonus d’un lieu** : l’infobulle de l’objet 19120 à Hyjal et ailleurs, l’ensemble d’Eskhandar de jour et de nuit, ce que comptent les sous-zones d’un raid.
+13. **Un plantage du jeu** a été signalé deux fois dans `Wow_loader.dll`, un fichier du client : le 22 décembre 2026, avant la 0.23.1, et le 23 avec la 0.30. Le second rapport montre un débordement de pile, dans un fil d’exécution du jeu qui n’exécute aucun addon. D’autres joueurs le décrivent sans addon ([sujet](https://eu.forums.blizzard.com/en/wow/t/wow-forever-%E2%80%93-frequent-error-132-accessviolation-crashes-%E2%80%93-wowloaderdll-%E2%80%93-extensive-troubleshooting-completed/642117)). Rien ne le relie donc à DeltaSim, mais l’essai avec et sans l’addon n’a pas été fait.
 
 ## Un DPS avant le niveau 60, en bêta
 
 Les neuf classes l’ont, allumé d’office : [ce qu’il joue, ce qui le prouve, ce qui reste incertain](docs/AVANT-60.md). La suite :
 
 1. **Le voir en jeu** : la première ligne de la liste ci-dessus.
-2. **Les coups d’arme du Chaman** ([ci-dessous](#à-faire-dans-le-code)).
+2. **Refaire les mesures** avec les combats que les joueurs partagent : [comment les partager](docs/CARNET.md).
 
 Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce vaudra [au niveau 60](docs/PROGRESSION.md#au-niveau-60-dès-le-niveau-50).
 
 ## À faire dans le code
 
-- **Les coups d’arme d’un Chaman Élémentaire** avant le niveau 35, 10 à 24 % de ses dégâts chez cinq vrais joueurs : la bêta ne compte pas les dégâts d’une arme pour lui. Et le **Bouclier de foudre** du Chaman Amélioration, 8 %.
 - **Un sort retardé par les coups reçus**, dans la bêta : [il baisse le total, presque jamais le choix d’une pièce](docs/AVANT-60.md#ce-qui-reste-incertain). Pas prioritaire.
 - **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités. Le **Guerrier Protection** pourrait avoir ses combats : la rage des coups reçus est connue. Chacun aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).

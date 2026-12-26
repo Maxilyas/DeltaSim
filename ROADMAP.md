@@ -4,17 +4,24 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.36 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.37 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **La bêta du Chaman** : les coups d’arme de l’Élémentaire avant le niveau 35, le Bouclier de foudre d’Amélioration.
-4. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
-5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+3. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
+4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.37.0 · 26 décembre 2026 · De vrais raids à côté du calcul
+
+- **Au niveau 60, le DPS de raid dit ce que font de vrais joueurs** de la même classe et des mêmes talents. 1 116 combats de raid ont été rejoués : les coups sont justes, et le joueur du milieu fait les deux tiers du nombre affiché, qui suppose toute la préparation et aucun temps mort ([la mesure](docs/MOTEUR.md#de-vrais-raids)).
+- **Mes vrais combats** place le joueur parmi eux sur deux boss, Ancient of Decay et Chillhowl, les seuls où la comparaison est honnête.
+- **Les premières infobulles disent pour quel rôle elles répondent**, et Maj le dit toujours. Une première installation explique où est le reste de l’addon.
+- **Deux erreurs trouvées grâce à ces raids**, dans « Comme en ce moment » : l’Intelligence de Charge du directeur n’était pas lue sur le joueur, et la Sombre inspiration d’un Prêtre Ombre comptait comme l’aide permanente d’un autre.
+- **Chaman Élémentaire avant le niveau 35** : une arme plus forte compte un peu.
 
 ### 0.36.0 · 26 décembre 2026 · L’ordre des talents, mesuré
 

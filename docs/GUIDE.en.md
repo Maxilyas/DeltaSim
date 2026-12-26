@@ -1,4 +1,4 @@
-# DeltaSim 0.36.0 • Player guide
+# DeltaSim 0.37.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -26,6 +26,8 @@ After an update, restart the game completely: `/reload` does not load the new im
 | On a loot roll | The same arrow, on the item you roll for |
 | In combat | The tooltip keeps the answers it already has. Nothing is computed |
 | When you enter a dungeon | One line in the chat: what it can still improve |
+
+**For which role?** A small grey line says it under the first tooltips, then each time your role changes: “Role: Retribution”. Shift always says it, and where it comes from. As long as your talents name no role, it is the most common one of your class, the “default”: if you heal or tank, choose yours at the bottom of the window, or the answers are for somebody else. A Rogue and a Hunter have a single role: nothing is written.
 
 Two lines are enough for you? There is nothing to set. You want more without holding Shift: **Settings**, **Display**, **Length of the tooltips**.
 
@@ -114,7 +116,7 @@ Without simulated fights, a **Role** page takes the place of **Combat**. A Druid
 
 ## The window
 
-Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable. At level 60, with a simulated class, the DPS of your gear is also written under your level on the character sheet: a click opens DeltaSim.
+Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable. When your role has a DPS, the one of your gear is also written under your level on the character sheet: a click opens DeltaSim.
 
 ### Try an item, then go back to yours
 
@@ -205,6 +207,8 @@ This choice, at the bottom of the window, sets the length of the fight and its t
 | Dungeon | A level 62 boss, about 45 seconds |
 | Raid | A level 63 boss, 3 minutes |
 | Custom | Your own settings, made in **Target** |
+
+**Your raid DPS is a summit.** It assumes every buff of the group and no pause. Real players were played again: half of them do between 0.5 and 0.8 times this number, and DeltaSim writes the bounds of your role beside it. Doing less is normal. To choose an item, the gap between the two is what counts. On Ancient of Decay and Chillhowl, **My real fights** places you among them.
 
 **Can you trust it?** The rules of combat are checked against WoWSims, the reference simulator of the community: a few tenths of a percent apart on average, depending on the class, with details in [VALIDATION.md](../VALIDATION.md) (in French). The simulation assumes a player who chains abilities well, always in contact, without moving or dying. The displayed DPS is a reasonable maximum. The **gap** between two items is what DeltaSim measures best: both outfits play the same fight.
 

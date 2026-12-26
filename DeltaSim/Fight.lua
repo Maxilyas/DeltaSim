@@ -415,6 +415,9 @@ local function simulated(m,p)
  m.from,m.note=T("fight.from"),note(current)
  -- When the mana is nearly gone: from there on, the fight lives on what comes back.
  if r and r.dry then m.note=m.note.." "..T("fight.dry",length(floor(r.dry+.5))) end
+ -- What real raiders do of it, when the four lines of the note have room left: the tooltip of the number always says it.
+ local real=current.key=="raid" and current.targets==1 and S.beta.crowd(true)
+ if real and letters(m.note)+letters(real)<200 then m.note=m.note.." "..real end
  if r then m.total,m.rough,m.bars=r.dps,r.preview,sources(r)
  elseif S.busy and not S.comparing then m.empty={text=S.weighing and T("fight.coming") or T("fight.running",DeltaSimDB.iterations),label=T("home.stop"),run=stop,busy=true}
  else m.empty={text=T("fight.none"),label=T("fight.run"),run=function() if S.busy then S.stop() end;S.simulate(false,true,true) end} end

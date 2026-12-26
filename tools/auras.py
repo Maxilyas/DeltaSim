@@ -16,7 +16,7 @@ REF=ROOT/'.ref/forever'
 GROUP={'Mark of the Wild':'Gift of the Wild','Power Word: Fortitude':'Prayer of Fortitude','Arcane Intellect':'Arcane Brilliance','Prayer of Spirit':'Divine Spirit','Shadow Protection':'Prayer of Shadow Protection',
  'Greater Blessing of Kings':'Blessing of Kings','Greater Blessing of Might':'Blessing of Might','Greater Blessing of Wisdom':'Blessing of Wisdom'}
 # Cast during the fight, a number beside another buff, or a blessing without a spell in the manifest, which gives nothing to a fight.
-CAST={'innervates','power_infusions','mana_tide_totems','retribution_aura_spell_power','thorns_spell_power','headmasters_charge','greater_blessing_of_salvation','greater_blessing_of_light'}
+CAST={'innervates','power_infusions','mana_tide_totems','retribution_aura_spell_power','thorns_spell_power','greater_blessing_of_salvation','greater_blessing_of_light'}
 def camel(word):
     a,*b=word.split('_');return a+''.join(x.capitalize() for x in b)
 def spells():
@@ -35,7 +35,9 @@ def spells():
         rows[int(m[1])]=(m[2],found)
     return rows
 def amount(row):return max([abs(e[2]) for e in row[1] if e[1]] or [0])
-def carried(row):return any(e[1] and 'APPLY' in e[0] for e in row[1])
+def carried(row):
+    """An aura that does something by itself: a talent of the same name often only waits for a spell (Dark Inspiration)."""
+    return any(e[1] not in ('','A_DUMMY') and 'APPLY' in e[0] for e in row[1])
 def text():
     """The file, and how many of each it holds."""
     rows=spells();by={}

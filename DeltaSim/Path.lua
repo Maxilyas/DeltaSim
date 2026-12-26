@@ -93,8 +93,8 @@ local basis={
  ["SHAMAN.enhancement"]={str=2,agi=.6,ap=1,sp=1.3,nature=1,fire=.4,int=.4,spi=.8,mh=14,armorValue=.05,rates={cr=2,hr=2.3,er=2.2},quiet={armorValue=true},
   {17,int=1.3},{20,agi=1},{30,agi=1.4},{35,int=1.8}},
  -- Lightning is of Nature, Flame Shock alone of Fire. A spell that strikes twice as hard is half of one more spell, all of
- -- it once Elemental Fury has its five points. The armor of a shield is worth something to who levels alone, a little.
- ["SHAMAN.elemental"]={sp=1,nature=.9,fire=.2,int=.4,spi=.3,mp5=1.2,armorValue=.003,rates={cr=.55,haste=.65},quiet={armorValue=true},{40,int=.5,rates={cr=.85,haste=.65}}},
+ -- it once Elemental Fury has its five points. Up to level 34 he strikes three times in twenty seconds, when he spares his mana. The armor of a shield is worth something to who levels alone, a little.
+ ["SHAMAN.elemental"]={sp=1,nature=.9,fire=.2,int=.4,spi=.3,mp5=1.2,mh=.5,armorValue=.003,rates={cr=.55,haste=.65},quiet={armorValue=true},{35,mh=0},{40,int=.5,rates={cr=.85,haste=.65}}},
  -- The mana ends before the dungeon does. Half of what Spirit brings goes on during a fight (Mindfulness), and three
  -- globes of Water Shield give back a share of the whole pool. He kills with his spells too.
  ["SHAMAN.restoration"]={heal=1,int=1,spi=1,mp5=2,sp=.25,armorValue=.003,quiet={armorValue=true}},

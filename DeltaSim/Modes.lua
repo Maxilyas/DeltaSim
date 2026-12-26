@@ -17,11 +17,12 @@ function D.init(saved,fresh)
  end
 end
 -- Until 0.34 three windows opened by themselves, and the DPS before level 60 had to be asked for. Said once to who knew them.
+-- A new player hears once where the answer is, and where the rest is: nothing opens by itself, and nobody guesses a command.
 function D.since(saved,fresh)
  if saved.simple then return end
  saved.simple=1
- if fresh then return end
- local function tell() notice(T("display.simple")) end
+ if fresh and not S.supported() then return end
+ local function tell() notice(T(fresh and "display.hello" or "display.simple")) end
  if C_Timer and C_Timer.After then C_Timer.After(6,tell) else tell() end
 end
 -- "Accompagne-moi": the rewards of a quest, a loot roll and a new level each open their window.

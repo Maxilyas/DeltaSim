@@ -297,13 +297,14 @@ local function sign()
   local b=S.area(c)
   badge=b
   K.face(b)
-  b.tip=T("dock.name")
+  b.tip=T("dock.name").."\n"..T("dock.what")
   b.action=function() SlashCmdList.DELTASIM("") end
  end
  K.foot(badge,c,420)
 end
 -- What the worn equipment is worth in the chosen fight, under the level of the character. It hangs from the line of the
--- game, and leaves with it when the page of the pet takes its place. Nothing below level 60, nor without a number.
+-- game, and leaves with it when the page of the pet takes its place. Nothing without a number: only the
+-- beta gives one below level 60.
 local function tag()
  local host=PaperDollLevelInfo
  local v=host and DeltaSimDB and DeltaSimDB.sheetWorth~=false and S.worth and S.worth() or nil
@@ -325,7 +326,7 @@ local function tag()
  worth:SetSize(wide,18);worth.back:SetSize(wide,18)
  worth.word:SetText(text)
  if v.rough then worth.word:SetTextColor(.72,.68,.61) else worth.word:SetTextColor(1,1,1) end
- local real=v.beta and S.beta.crowd()
+ local real=S.beta.crowd()
  worth.tip=T(v.beta and "dock.worthBeta" or "dock.worth")..(real and " "..real or "")..(v.margin and "\n"..T("tip.margin",S.comma(string.format("%.1f",math.max(.1,v.margin)))) or "")..(v.n and v.n>0 and "   ·   "..T("tip.samples",v.n) or "")
  worth.nativeTip=worth.tip
 end

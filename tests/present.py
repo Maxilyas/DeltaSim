@@ -109,7 +109,7 @@ InCombatLockdown=lock
     print("Rogue: the raid, the elixir and the dish of the right amount, a lower rank, a hidden aura, a silent client, the button and its step back OK")
 def others():
     """What a class casts itself is no help from another. A stone, an oil and a scroll go where the class keeps them."""
-    for token,own,key,stone,item in (("WARRIOR",11551,"battleShout",2506,18262),("HUNTER",20906,"trueshotAura",1643,12404),("MAGE",23028,None,2627,20750),("WARLOCK",21850,None,1825,13701)):
+    for token,own,key,stone,item in (("WARRIOR",11551,"battleShout",2506,18262),("HUNTER",20906,"trueshotAura",1643,12404),("PRIEST",1326168,"darkInspiration",2627,20750),("MAGE",23028,None,2627,20750),("WARLOCK",21850,None,1825,13701)):
         vm=session(token)
         vm.globals().own,vm.globals().key,vm.globals().stone,vm.globals().item=own,key,stone,item
         vm.execute('''
@@ -121,10 +121,29 @@ assert(his.buffs[name],name)
 assert(not key or not mine.buffs[name],name) -- his own cry is in his rotation already
 stones={[16]=stone};local b=now()
 if M.stoneFits(DeltaSimCatalog.items[b.gear[16]],DeltaSimCatalog.consumes[item]) then assert(b.stones[16]==item,tostring(b.stones[16])) else assert(not b.stones[16]) end
+-- A talent of the same name that only waits for his spell is no buff.
+if name=="darkInspiration" then auras={{1326159,15,"player"},{1326159,15,"raid7"}};assert(not (now()).buffs[name]) end
 -- The sheet still fights.
 local p=M.build(b,DeltaSimDB);assert(not p.error,p.error)
 ''',name="present "+token)
-    print("Warrior, Hunter, Mage, Warlock: their own aura left out, somebody else's counted, the stone on the weapon OK")
+    print("Warrior, Hunter, Priest, Mage, Warlock: their own aura left out, somebody else's counted, the stone on the weapon OK")
+def staff():
+    """Headmaster's Charge, carried by one raider in eleven when a boss is pulled: read on the player, and counted once for who wears the staff."""
+    vm=session("MAGE")
+    vm.execute('''
+auras={{18264,20}};local B=M.copy(S.sheet);S.present.wear(B,S.present.read())
+assert(B.buffs.headmastersCharge,keys(B.buffs))
+local function int(staff,buff)
+ B.gear[16]=staff;B.gear[17]=nil;B.buffs.headmastersCharge=buff or nil
+ return M.build(B,{duration=60,durationVariation=0,target={level=63,armor=3731}}).intellect
+end
+local items,other=DeltaSimCatalog.items,nil
+for id,item in pairs(items) do if item.wt==items[13937].wt and not item.effects and id~=13937 then other=math.min(other or id,id) end end
+local bare,helped,own,both=int(other),int(other,true),int(13937),int(13937,true)
+assert(helped-bare>=20 and helped-bare<=24,bare.." "..helped)
+assert(own>bare and own==both,"the staff's own Intellect once: "..own.." "..both)
+''',name="present staff")
+    print("Headmaster's Charge is read on the player and its Intellect counts once OK")
 def fight():
     """A real fight is played again with what he had on him, read at the start, or at the end when the client hid it."""
     vm=logbook.session("ROGUE",60)
@@ -173,7 +192,80 @@ r.advice,r.warn=nil,nil;S.Draw();assert(texts():find("1 du groupe, 1 de tes sacs
 ''',name="present fight")
     logbook.drawn(vm,"en-ce-moment")
     print("A real fight: what he carried at its start, or at its end when it was hidden, what he drank, the same number as by hand OK")
+def raiders():
+    """At level 60, a boss of a raid places the player among real raiders of his talents; a dungeon, or a short fight, does not."""
+    vm=logbook.session("ROGUE",60)
+    vm.execute(CLIENT,name="present client")
+    print(vm.execute('''
+local R,crowd,out=S.beta,0,{}
+for key,trees in pairs(R.raid) do for j,r in pairs(trees) do
+ assert(T["folk."..key] and j>=1 and j<=3 and #r==7 and r[1]>=20,key..j)
+ assert(r[2]<r[3] and r[3]<r[4] and r[5]<r[6] and r[6]<r[7] and r[5]<r[2] and r[7]<r[4],key..j)
+ crowd=crowd+r[1];out[#out+1]=key.." "..j
+end end
+local boss={level=63,id=12017,name="Le boss"}
+for j=1,#DeltaSimPresets do
+ local q=M.preset(j,true);local z=M.copy(S.sheet);z.talents,z.options,z.needsTalents,z.fallback=q.talents,q.options,nil,nil
+ if not M.build(z,DeltaSimDB).error and R.raiders(z) then for _,b in ipairs({S.sheet,S.live}) do b.talents,b.options,b.needsTalents,b.fallback=M.copy(q.talents),M.copy(q.options),nil,nil end;break end
+end
+local table_=assert(R.raiders(S.sheet),"the usual talents of a Rogue have their raiders")
+local swings={[0]=20,[1]=20}
+local function struck(name,seconds)
+ mockEvent("ENCOUNTER_START",3491,name,9,20)
+ battle{target=boss,seconds=seconds,casts={1752,1752},swings=swings,spells=dealt{[6603]=20000,[1752]=9000}}
+ mockEvent("ENCOUNTER_END",3491,name,9,20,1)
+ real();press(T["real.compare"]);mockDrain(400000)
+ local r=S.state.reviews[1];assert(r.model and r.label==name,tostring(S.review.error).." "..tostring(r.label));return r
+end
+local folk=T["beta.folk"]:format(T["folk.ROGUE"])
+local r=struck("Un raid",90);assert(r.raid and r.boss)
+for share,word in pairs({[table_[4]+.01]="top",[table_[3]+.01]="high",[table_[2]+.01]="mid",[table_[2]-.05]="low"}) do
+ r.dps=share*r.model;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+ local said=T["raid.ratio."..word]:format(T["folk.ROGUE"],math.floor(share*100+.5))
+ assert(texts():find(said,1,true) and texts():find(folk,1,true),said.."\\n"..texts())
+end
+return table.concat({"Real raiders: "..crowd.." outfits, "..#out.." roles; the four places"}," ")''',name="present raiders"))
+    logbook.drawn(vm,"en-raid")
+    vm.execute('''
+local folk=T["beta.folk"]:format(T["folk.ROGUE"])
+local function fight(name,number,seconds)
+ mockEvent("ENCOUNTER_START",number,name,9,20)
+ battle{target={level=62,id=9019,name=name},seconds=seconds,casts={1752,1752},swings={[0]=20,[1]=20},spells=dealt{[6603]=20000+seconds,[1752]=9000}}
+ mockEvent("ENCOUNTER_END",number,name,9,20,1)
+ real();press(T["real.compare"]);mockDrain(400000);S.Draw();return S.state.reviews[1]
+end
+-- The boss that hurries his raid, and one of a dungeon.
+assert(S.beta.lone(53344) and not S.beta.lone(nil) and not S.beta.lone(1))
+local r=fight("Le puits",53483,92);assert(r.boss and not r.raid and not texts():find(folk,1,true))
+r=fight("Un donjon",1084,91);assert(r.boss and not r.raid and not texts():find(folk,1,true) and not texts():find(T["folk.ROGUE"],1,true),texts())
+r=fight("Un raid court",53344,40);r.advice,r.warn=nil,nil;S.Draw();assert(r.raid and texts():find(folk,1,true) and texts():find(T["beta.short"],1,true) and not texts():find("en raid :",1,true),texts())
+-- Simulated against something else than a boss alone, it is not the fight that was measured.
+r.snapshot.target.count=3;S.Draw();assert(not texts():find(folk,1,true));r.snapshot.target.count=nil
+-- The number of the character window says it too, for the preparation of a raid only.
+S.context.apply("raid");mockDrain(60000);assert(S.beta.crowd() and S.beta.crowd():find("en raid",1,true))
+S.context.apply("solo");mockDrain(60000);assert(S.beta.crowd()==nil)
+''',name="present dungeon")
+    # The note under the bars has four lines: the sentence is whole, or left to the tooltip of the number.
+    said=[]
+    for token,role in (("ROGUE",None),("MAGE","fire"),("WARLOCK",None),("SHAMAN","enhancement"),("PRIEST","shadow")):
+        vm=logbook.session(token,60,role)
+        said.append(token+" "+vm.execute('''
+local style
+for j=1,#DeltaSimPresets do
+ local z,q=M.copy(S.sheet),M.preset(j,true)
+ z.talents,z.options,z.needsTalents,z.fallback=q.talents,q.options,nil,nil
+ if not style and not M.build(z,DeltaSimDB).error then style=q end
+end
+for _,b in ipairs({S.sheet,S.live}) do b.talents,b.options,b.needsTalents,b.fallback=M.copy(style.talents),M.copy(style.options),nil,nil end
+S.context.apply("raid");real();press(T["real.view.sim"]);mockDrain(900000);S.Draw()
+local brief,all=S.beta.crowd(true),texts()
+assert(all:find(T["fight.from"],1,true))
+return brief and (all:find(brief,1,true) and "says it" or "leaves it to the tooltip") or "has no raiders"''',name="present note"))
+        logbook.drawn(vm,"note-"+token.lower())
+    assert said[0]=="ROGUE says it",said
+    print("The note of the fight: "+", ".join(said))
+    print("A dungeon has no raiders beside it, a short fight no place among them, and a raid says it beside its DPS OK")
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in globals()]
-    for test in [globals()[a] for a in names] or (tables,rogue,others,fight):test()
+    for test in [globals()[a] for a in names] or (tables,rogue,others,staff,fight,raiders):test()
     print("As I am right now OK")

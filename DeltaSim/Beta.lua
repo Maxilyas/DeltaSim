@@ -20,15 +20,43 @@ function B.who() return S.class and (S.class.combat and S.class.combat.key or S.
 function B.among() return B.real[B.who() or ""] end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
 -- seven of them were read, which is no crowd.
-function B.place(ratio)
- local r=B.among()
+function B.place(ratio,r)
+ if r==nil then r=B.among() end
  if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
 end
--- The half in the middle, in one sentence for every place that gives the number of his level.
-function B.crowd()
- local r=B.among()
+-- The same at level 60, on a boss of a raid who stands alone (docs/MOTEUR.md), by the tree that holds most of the talents: how many
+-- raiders, the three shares of the fight simulated with what they had on them, then those of the whole preparation of a raid.
+B.raid={DRUID={[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
+ HUNTER={[1]={51,.73,.81,.86,.63,.73,.8},[2]={52,.78,.85,.9,.68,.75,.81},[3]={27,.63,.79,.88,.53,.68,.75}},
+ MAGE={[1]={86,.68,.78,.88,.54,.65,.71},[2]={50,.7,.77,.81,.61,.68,.73},[3]={26,.54,.61,.67,.48,.53,.64}},
+ PALADIN={[3]={89,.71,.8,.9,.56,.63,.71}},
+ PRIEST={[3]={58,.71,.8,.88,.63,.71,.83}},
+ ROGUE={[1]={48,.69,.79,.87,.56,.66,.74},[2]={51,.63,.76,.83,.51,.62,.69},[3]={86,.72,.79,.89,.6,.64,.76}},
+ SHAMAN={[1]={50,.7,.78,.85,.63,.71,.81},[2]={81,.66,.78,.89,.49,.61,.69}},
+ WARLOCK={[1]={87,.76,.86,.93,.71,.78,.87}},
+ WARRIOR={[1]={54,.58,.67,.83,.51,.58,.72},[2]={89,.58,.66,.75,.46,.53,.62}}}
+-- The bosses where they were read: Ancient of Decay and Chillhowl. The Well of Sorrow hurries who fights it, twice the strikes of
+-- anywhere else: 78 raiders in 100 pass the simulation there, 4 in 100 on the two others. The end of the number that names a boss.
+local LONE={[3344]=true,[3491]=true}
+function B.lone(boss) return boss and LONE[boss%10000] or false end
+function B.raiders(b)
+ local list=S.class and B.raid[S.class.key]
+ if not list or not b or b.at or not b.talents or B.on() then return nil end
+ local best,most
+ for j,tree in ipairs(DeltaSimData.talentTrees or {}) do
+  local n=0
+  for _,v in ipairs(tree.talents) do n=n+(tonumber(b.talents[v.key]) or 0) end
+  if not most or n>most then best,most=j,n end
+ end
+ return list[best]
+end
+-- The half in the middle, in one sentence for every place that gives the number of his level, or of his raid.
+function B.crowd(brief)
+ local on=B.on()
+ local fight=not on and S.sheet and S.sheet.autoRaid and S.context.current()
+ local r=on and B.among() or fight and fight.key=="raid" and B.raiders(S.sheet)
  local function times(v) return S.comma((string.format("%.1f",v):gsub("%.0$",""))) end
- return r and S.text("beta.real",S.text("folk."..B.who()),times(r[2]),times(r[4])) or nil
+ return r and S.text(on and "beta.real" or brief and "raid.brief" or "raid.real",S.text("folk."..B.who()),times(r[on and 2 or 5]),times(r[on and 4 or 7])) or nil
 end
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5
@@ -259,6 +287,8 @@ end
 -- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
 -- it is told on the page (Facts.lua), to half of itself.
 local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
+-- The damage a second of a weapon, as its tooltip tells it.
+local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.low and i.speed and (i.low+i.high)/2/i.speed or 0 end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
 -- weights of the class where no sum of steps can say.
 function B.tell(sheet,trial,slot,near)
@@ -305,6 +335,12 @@ function B.tell(sheet,trial,slot,near)
  if not out or dps<=0 then return end
  local more=silent(trial.gear[slot])-silent(sheet.gear[slot])
  out.delta,out.margin=out.delta+more,out.margin+.5*math.abs(more)
+ -- Who casts and spares his mana strikes in between: from never to as often as the real ones do.
+ local blows=own().blows and own().blows(S.live.level) or 0
+ if blows>0 then
+  local swings=.5*blows*(edge(trial.gear[16])-edge(sheet.gear[16]))
+  out.delta,out.margin=out.delta+swings,out.margin+math.abs(swings)
+ end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
  return out
 end

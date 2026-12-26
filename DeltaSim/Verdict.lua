@@ -669,6 +669,9 @@ function V.lines(item,verdict,expand,plain)
    if later.row.least then out[#out+1]=ink(T("tip.least"),F.dim) end
   end
  end
+ -- Whose answer it is. Two classes have a single role, and nothing to say.
+ local role=expand and S.roles.now
+ if role then out[#out+1]=ink(T("tip.role."..S.roles.why,role.name),S.roles.why=="first" and F.tone.same or F.dim) end
  if expand and verdict.delta then
   if verdict.context then
    out[#out+1]=ink(T("tip.context",S.context.label(verdict.context,true)),F.dim)

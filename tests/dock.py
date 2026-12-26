@@ -605,9 +605,9 @@ inside=1;CharacterFrame.ModeTabs.Tabs[6]:Hide();CharacterFrame.UpdateTabLayout()
 player();player()
 local _,_,low=mockRect(CharacterFrame.ModeTabs.Tabs[5]);local _,_,_,top=mockRect(b)
 assert(math.abs(low-6-top)<1e-6)
--- It says its name, opens DeltaSim, and closes it.
+-- It says its name and what it opens, opens DeltaSim, and closes it.
 local x,y=middle(b)
-point(x,y);assert(GameTooltip:body()=="DeltaSim");point(5,5);assert(GameTooltip:body()=="")
+point(x,y);assert(GameTooltip:body():gsub("\\194\\160"," ")==("DeltaSim\\n"..S.text("dock.what")):gsub("\\194\\160"," "),GameTooltip:body());point(5,5);assert(GameTooltip:body()=="")
 tap(x,y,"LeftButton");settle();assert(S.frame:IsVisible() and S.dock.active() and CharacterFrame:IsShown());placed("from the button")
 x,y=middle(b)
 tap(x,y,"LeftButton");assert(not S.frame:IsShown() and CharacterFrame:IsShown())
