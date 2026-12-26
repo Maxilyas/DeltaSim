@@ -80,6 +80,14 @@ local function look(name,role_,other)
  end end
 end
 look("DPS","retribution")
+-- With Shift, the sentence under the bar is not written a second time.
+local twice=0
+for turn=1,8 do for _,id in pairs(best("holy",42,turn,3)) do
+ GameTooltip:hover(mockItem(id));mockDrain(60000);GameTooltip:Hide()
+ local text=tip(id,true)
+ for _,key in ipairs({"fact.healsMore","fact.healsLonger"}) do local _,n=text:gsub(S.text(key),"");assert(n<=1,text);twice=twice+n end
+end end
+assert(twice>0,"no healer's exchange to read")
 assert(seen>=5,seen.." lines")
 ''',name="healers words")
     print("Another outfit is told in the words of what it is there for OK")

@@ -79,7 +79,7 @@ Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce va
 
 ## À faire dans le code
 
-- **La mémoire** : 73 Mo dans le vrai jeu, contre 14 à 23 dans le client simulé. Rien n’en souffre à l’écran, mais un joueur qui trie ses addons par mémoire le voit.
+- **La mémoire** : 73 Mo dans le vrai jeu. Dans le client simulé, le même personnage en garde 20, et 44 avec ce qui attend d’être ramassé. L’écart qui reste n’est pas expliqué. Rien n’en souffre à l’écran, mais un joueur qui trie ses addons par mémoire le voit.
 - **34 points de talents au niveau 42**, un de plus que prévu, sur le premier diagnostic. Le prochain dira si le joueur l’a payé (`bought`). La règle des points l’accepte déjà.
 - **Un sort retardé par les coups reçus**, dans la bêta : [il baisse le total, presque jamais le choix d’une pièce](docs/AVANT-60.md#ce-qui-reste-incertain). Pas prioritaire.
 - **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités. Le **Guerrier Protection** pourrait avoir ses combats : la rage des coups reçus est connue. Chacun aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).

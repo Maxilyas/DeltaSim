@@ -572,7 +572,11 @@ end
 local function detail(out,v,alone,told)
  local F=S.native
  local function quiet(text) out[#out+1]=ink(text,F.dim) end
- quiet(V.label(v)..(alone and "   ·   "..slots[v.slot] or ""))
+ -- Without a DPS, the line under the bar may have said it already. Which of two rings, of two trinkets or of two hands is still worth a line.
+ local label=V.label(v)
+ for _,line in ipairs(v.delta and {} or out) do if label and line:find(label,1,true) then label=nil end end
+ local place=alone and (label or v.slot>=11 and v.slot<=17 and v.slot~=15) and slots[v.slot]
+ if label or place then quiet((label or "")..(label and place and "   ·   " or "")..(place or "")) end
  if v.margin and v.samples then quiet(T("tip.margin",comma(string.format("%.1f",v.margin))).."   ·   "..T("tip.samples",v.samples)) end
  if v.percent and v.method=="simulation" and math.abs(v.percent)>=.05 then quiet(T("tip.percent",comma(string.format("%+.1f",v.percent)))) end
  local why=V.because(v)
