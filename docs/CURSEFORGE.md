@@ -8,7 +8,7 @@ Tout ce que la fiche demande, prêt à copier. La marche à suivre, clic par cli
 | --- | --- |
 | Game | World of Warcraft |
 | Name | `DeltaSim` |
-| Summary | `Shows on the item itself if a drop, a quest reward or a bag item is an upgrade, then where to find better. Nine classes, level 1 to 60.` |
+| Summary | `Is it better? Just hover it: better or worse, and by how much. All nine classes, level 1-60. Want more? A full gear and talent optimizer is inside.` |
 | Class | Addons |
 | Main category | Tooltip |
 | Additional categories | Bags & Inventory, Quests & Leveling, puis Combat si la liste le propose |
@@ -22,26 +22,29 @@ Tout ce que la fiche demande, prêt à copier. La marche à suivre, clic par cli
 | Game version | WoW Forever, 1.60.1, la seule en ligne |
 | Release type | Beta, jusqu’à décision contraire |
 
-Le résumé fait 135 caractères. Un autre projet Forever publié donne 150 comme limite ; CurseForge ne l’écrit nulle part.
+Le résumé fait 147 caractères. Un autre projet Forever publié donne 150 comme limite ; CurseForge ne l’écrit nulle part.
 
 ## Les images
 
-Huit images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l’onglet Images, dans cet ordre. Chacune pèse moins de 400 Ko : au-delà de 2 Mo, CurseForge les refuse, d’après un autre projet Forever. Le titre et la légende se copient en anglais.
+Neuf images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l’onglet Images, dans cet ordre : une idée par image, lisible même en vignette. Les quatre premières vendent l’infobulle, les quatre suivantes la fenêtre. Chacune pèse moins de 500 Ko : au-delà de 2 Mo, CurseForge les refuse, d’après un autre projet Forever. Le titre et la légende se copient en anglais.
 
 | Fichier | Title | Description | En français |
 | --- | --- | --- | --- |
-| [1-hover.jpg](curseforge/1-hover.jpg) | Just hover it | Better or worse, and by how much. In your bags, on a loot roll, on a quest reward. | Survole-le, c’est tout. Mieux ou moins bien, et de combien. Dans tes sacs, sur un jet de butin, sur une récompense de quête. |
-| [2-your-bags.jpg](curseforge/2-your-bags.jpg) | What you own that is better | Your bags, your loot and your bank, sorted: the gain, its margin and what changes. | Ce que tu as déjà de mieux. Tes sacs, ton butin et ta banque, triés : le gain, sa marge et ce qui change. |
-| [3-one-slot.jpg](curseforge/3-one-slot.jpg) | One slot, from easy to hard | Your item is at zero. Higher brings more, further right is harder to get. | Un emplacement, du facile au dur. Ta pièce est à zéro. Plus haut rapporte plus, plus à droite est plus dur à obtenir. |
-| [4-where-to-go.jpg](curseforge/4-where-to-go.jpg) | Where to go next | Places from the easiest to the hardest, based on the bosses you already killed. | Où aller ensuite. Les lieux du plus facile au plus dur, selon les boss que tu as déjà tués. |
-| [5-workshop.jpg](curseforge/5-workshop.jpg) | What if? | Any item, enchant, poison, talent or target on your trial character. Nothing changes in the game. | Et si ? N’importe quel objet, enchantement, poison, talent ou adversaire sur ton personnage d’essai. Rien ne change en jeu. |
-| [6-your-damage.jpg](curseforge/6-your-damage.jpg) | Where your damage comes from | The same character solo, in a dungeon and in a raid, and what each stat is worth. | D’où viennent tes dégâts. Le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. |
-| [7-leveling.jpg](curseforge/7-leveling.jpg) | On the road to 60 | Turn on “Guide me”: quest rewards side by side, and one small card for each new level. | Sur la route du niveau 60. Active « Accompagne-moi » : les récompenses de quête côte à côte, et une petite carte à chaque niveau. |
-| [8-nine-classes.jpg](curseforge/8-nine-classes.jpg) | All nine classes | Cat, bear, caster or healer: your role decides which stats count. | Les neuf classes. Chat, ours, lanceur de sorts ou soigneur : ton rôle décide des statistiques qui comptent. |
+| [1-hover.jpg](curseforge/1-hover.jpg) | Is it better? Just hover it. | One sentence, one bar, and by how much. That is the whole addon, if that is all you want. | C’est mieux ? Survole-le, c’est tout. Une phrase, une barre, et de combien. Tu peux t’arrêter là. |
+| [2-verdict.jpg](curseforge/2-verdict.jpg) | Better. Worse. Too close to call. | Green, red or amber: you know at a glance. The dark part of the bar is the margin of error. | Mieux, moins bien, trop proche. Vert, rouge ou ambre : tu sais d’un coup d’œil. La partie sombre de la barre est la marge d’erreur. |
+| [3-arrows.jpg](curseforge/3-arrows.jpg) | The green arrow finds it for you | In your bags, on the quest reward to take, on the item that is worth a roll. | La flèche verte le trouve pour toi. Dans tes sacs, sur la récompense à prendre, sur l’objet qui vaut un jet. |
+| [4-outfits.jpg](curseforge/4-outfits.jpg) | One item, all your outfits | Bad for your damage, best for your healing? One line for each outfit that you saved in the game. | Un objet, toutes tes tenues. Mauvais pour tes dégâts, le meilleur pour tes soins ? Une ligne pour chaque tenue enregistrée dans le jeu. |
+| [5-window.jpg](curseforge/5-window.jpg) | Want to go further? Type /dsim | Behind the tooltip, a complete gear and talent optimizer. Inside the game, nothing to copy. | Envie d’aller plus loin ? Tape /dsim. Derrière l’infobulle, un optimiseur complet de tenue et de talents, dans le jeu. |
+| [6-upgrades.jpg](curseforge/6-upgrades.jpg) | Every upgrade, from easy to hard | Your item is at zero. Higher brings more, further right is harder to get. | Chaque amélioration, du facile au dur. Ta pièce est à zéro. Plus haut rapporte plus, plus à droite est plus dur à obtenir. |
+| [7-map.jpg](curseforge/7-map.jpg) | Know where to go | Quests, dungeons, crafting, raids: the next stop that pays, based on the bosses you already killed. | Sache où aller. Quêtes, donjons, artisanat, raids : l’étape qui rapporte, selon les boss que tu as déjà tués. |
+| [8-talents.jpg](curseforge/8-talents.jpg) | Find your best talents | Tested on your own gear, in simulated fights: the points to remove, the points to add, the gain. | Trouve tes meilleurs talents. Testés sur ta tenue, dans des combats simulés : les points à retirer, ceux à mettre, le gain. |
+| [9-classes.jpg](curseforge/9-classes.jpg) | All nine classes, level 1 to 60 | DPS from level 10, in beta until 60. Tanks and healers read the stats that count for them. | Les neuf classes, du niveau 1 au 60. Un DPS dès le niveau 10, en bêta jusqu’au 60. Tanks et soigneurs lisent les statistiques qui comptent pour eux. |
 
-La description en contient six autres : l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, treize secondes, moins de 1 Mo, et quatre vues, `page-slot.jpg`, `page-level.jpg`, `page-map.jpg` et `page-workshop.jpg`. Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`.
+**La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche, à mettre en premier.
 
-Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`, avec les fenêtres, les textes et les nombres de l’addon. Le personnage est une démonstration, les icônes et les lettres remplacent celles du jeu, et chaque image le dit. CurseForge demande cette mention dès qu’une image peut tromper sur le contenu.
+La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, douze secondes, moins de 2 Mo, quatre images de la galerie, et deux en français dans [docs/curseforge/fr](curseforge/fr). Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`. L’ancienne description, tant qu’elle est en ligne, montre encore `page-slot.jpg`, `page-level.jpg`, `page-map.jpg` et `page-workshop.jpg` : les effacer une fois la nouvelle collée.
+
+**Comment elles sont faites.** `python tools/promo/promo.py gallery animation` les refait toutes, `film` fait la vidéo. Les fenêtres, les phrases et les nombres viennent de l’addon : il joue vraiment chaque comparaison montrée. Le personnage est une démonstration. Les icônes sont peintes pour DeltaSim, les lettres remplacent celles du jeu, le sac, la quête et le jet de butin sont des cadres dessinés. Le son de la vidéo est fabriqué par `tools/promo/sound.py`. Rien ne vient de Blizzard. Chaque image le dit : CurseForge demande cette mention dès qu’une image peut tromper sur le contenu.
 
 ## D’où viennent ces règles
 

@@ -2,7 +2,7 @@
 
     python tools/branding.py
 
-tools/showcase.py uses the same material for the animation and the pictures of the CurseForge page. Only original
+tools/promo uses the same colors for the animation and the pictures of the CurseForge page. Only original
 material: the stone of tools/forge, the mark below, the open font of the previews."""
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
