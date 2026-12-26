@@ -47,6 +47,14 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.38.0
+
+- Several outfits? The tooltip now answers for each one that you saved in the equipment manager of the game: one line, one arrow, one word. An item is compared with the one of that outfit, even if it waits in your bags or in your bank.
+- Nothing to set up: DeltaSim guesses what an outfit is for from its name, or from its pieces. "Settings", "Your outfits" corrects it in one click, or leaves one out.
+- Putting another outfit on changes your role everywhere: tooltips, goals, bags and quest rewards.
+- A blue arrow in your bags marks an item that is no gain for what you wear, but is one for another of your outfits. Do not sell it.
+- With no outfit saved, or a single one, nothing changes.
+
 ## Changelog · 0.37.0
 
 - Level 60: beside your raid DPS, what real players of your class and talents do. 1,116 raid fights were played again: each blow is right, and the player in the middle does two thirds of the number shown, which assumes every buff and no pause. Doing less than it is normal.

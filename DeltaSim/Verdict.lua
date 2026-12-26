@@ -260,7 +260,9 @@ end
 -- The sign of an answer, drawn by F.mark: the amber ones are told apart, "=" too close or equal, "±" a
 -- trade-off, "?" something is not counted or not confirmed.
 function V.badge(v)
- local face,word=V.answer(v)
+ return V.stone(V.answer(v))
+end
+function V.stone(face,word)
  if face~="same" then return face end
  return word==T("answer.check") and "check" or word==T("answer.mixed") and "mixed" or face
 end
@@ -584,11 +586,35 @@ local function detail(out,v,alone,told)
  for _,line in ipairs(v.mobs or {}) do quiet(line) end
  for _,line in ipairs(v.sets or {}) do out[#out+1]=line end
 end
+-- One line for each other outfit of the player (Wardrobe.lua): its picture and its name, an arrow and a word. The bar stays the one of
+-- what he wears. expand adds what this outfit has there, and what changes.
+local function short_(name,most)
+ local n=0
+ local cut=name:gsub("[%z\1-\127\194-\244][\128-\191]*",function(c) n=n+1;if n>most then return "" end end)
+ return n>most and cut.."…" or cut
+end
+function V.outfits(out,item,width,expand,plain)
+ local F=S.native
+ local all=S.wardrobe and (expand and S.wardrobe.answers(item) or S.wardrobe.brief(item)) or {}
+ for j,one in ipairs(all) do
+  local o=one.outfit
+  local mark=one.face~="none" and not plain and piece("mark_"..V.stone(one.face,one.word),12,12).." " or ""
+  local right=mark..ink(one.word,F.tone[one.face] or F.dim)
+  local left=(o.icon and not plain and "|T"..o.icon..":14:14:0:0:64:64:5:59:5:59|t " or "")..ink(short_(o.name,16),F.ink)
+  out[#out+1]=join(left,right,not plain and width)
+  if expand and one.row and one.row.facts then
+   local old=one.row.old and one.row.old.id
+   if old then out[#out+1]=ink(T("outfit.than",S.names.of(old)),F.dim) end
+   factLines(out,one.row,nil,false)
+  end
+ end
+ return #all
+end
 -- The tooltip. A thin line parts these from the text of the item. Then the best slot: its answer, its gauge and its
 -- precision. Then one line for the other slot.
 -- expand adds the reasons, the limits and the context. plain is the chat: words only.
 -- expand: true for everything (Shift), "stats" for the margin and what changes. Nil is the answer alone, its number and its bar: two
--- lines, a third one for a second ring. What it leaves out never makes the answer surer than it is.
+-- lines, a third one for a second ring, and one for each other outfit: the second value is where these start. What it leaves out never makes the answer surer than it is.
 function V.lines(item,verdict,expand,plain)
  local F=S.native
  local brief=not expand and not plain
@@ -616,7 +642,9 @@ function V.lines(item,verdict,expand,plain)
     if not seen then out[#out+1]=ink(slots[v.slot],F.ink).."   "..ink(text,F.dim) end
    end
   end
-  return out
+  local at=#out+1
+  V.outfits(out,item,WIDE,expand,plain)
+  return out,at
  end
  local order={first}
  for _,v in ipairs(rows) do if v~=first then order[#order+1]=v end end
@@ -655,9 +683,12 @@ function V.lines(item,verdict,expand,plain)
  -- A piece worth keeping for level 60 is not to be sold: the only thing said beside the answer.
  if brief then
   if later and later.keep then out[#out+1]=ink(T("sixty.keep"),F.gold) end
-  return out
+  local at=#out+1
+  V.outfits(out,item,width)
+  return out,at
  end
- local other=not later and S.roles.also(item,verdict)
+ local dressed=V.outfits(out,item,width,expand,plain)>0
+ local other=not dressed and not later and S.roles.also(item,verdict)
  if other then out[#out+1]=ink(T("roll.also",T("side."..other)),F.gold) end
  if later then
   local text,color=V.ahead(later,#rows>1)

@@ -1,0 +1,358 @@
+-- The outfits that the player keeps in the equipment manager of the game: one to strike, one to hold, one to heal (docs/TENUES.md).
+-- A piece is compared with the one of every outfit, for what that outfit is there for, beside the answer for what he wears.
+-- DeltaSim reads them. It never saves, changes or puts one on.
+local S,M,C,db=DeltaSim,DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
+local L,T=S.loot,S.text
+-- list: the outfits in the order of the game, each one with its role. stamp: another number each time that one of them changes.
+local W={list={},stamp=0}
+S.wardrobe=W
+-- In a tooltip that stays short. Shift shows them all.
+W.most=4
+local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+local function plain(v) return not (issecretvalue and issecretvalue(v)) end
+-- What the client answers, and nothing at all when it hides one part of it.
+local function ask(f,...)
+ if type(f)~="function" then return end
+ local out={pcall(f,...)}
+ if not out[1] then return end
+ for j=2,10 do if not plain(out[j]) then return end end
+ return unpack(out,2,10)
+end
+
+-- ---- what an outfit holds
+-- Where a piece is, in one number: worn, in a bag, in the bank. The client reads it this way (EquipmentManager_GetLocationData).
+local WORN,BAG,BANK=0x100000,0x200000,0x400000
+local function linkAt(at)
+ local function has(flag) return math.floor(at/flag)%2==1 end
+ local slot=at%WORN
+ if not has(BAG) then return (has(WORN) or has(BANK)) and ask(GetInventoryItemLink,"player",slot) or nil end
+ local bag=math.floor(slot/256)+(has(BANK) and (ITEM_INVENTORY_BANK_BAG_OFFSET or 5) or 0)
+ return ask(C_Container and C_Container.GetContainerItemLink,bag,slot%256)
+end
+-- The piece itself carries its enchant and its suffix. A bank that is closed does not answer: as it was when it was last seen.
+local function piece(id,at)
+ local link=type(at)=="number" and at>1 and linkAt(at)
+ local item=type(link)=="string" and L.parse(link)
+ if item and item.id==id then return item end
+ for _,list in ipairs({L.bags,L.bank}) do for _,v in ipairs(list) do if v.id==id then return v end end end
+ for _,seen in ipairs(S.state and S.state.bankSeen or {}) do
+  if C.LinkParts(seen.link)==id then return L.parse(seen.link) end
+ end
+end
+-- same: the places that this outfit leaves as they are, those that the player set aside and those whose piece is gone. The game
+-- too keeps there what is worn. vague: a piece that nobody can read, no answer for its place.
+local function build(id)
+ local name,icon,_,on,count,worn,_,lost=ask(C_EquipmentSet.GetEquipmentSetInfo,id)
+ if type(name)~="string" then return end
+ local ids,places,skip=ask(C_EquipmentSet.GetItemIDs,id),ask(C_EquipmentSet.GetItemLocations,id),ask(C_EquipmentSet.GetIgnoredSlots,id)
+ if type(ids)~="table" then return end
+ local o={id=id,name=name,icon=type(icon)=="number" and icon or nil,on=on==true,share=(count or 0)>0 and (worn or 0)/count or 0,lost=lost or 0,gear={},ench={},suffix={},same={},vague={}}
+ for _,slot in ipairs(M.slots) do
+  local held,at=ids[slot],type(places)=="table" and places[slot] or nil
+  if type(skip)=="table" and skip[slot] or at==1 or at==-1 or type(held)~="number" or held<0 then o.same[slot]=true
+  elseif held>0 and at~=0 then
+   local info=db.items[held]
+   local item=info and piece(held,at)
+   o.gear[slot]=held
+   if item then o.ench[slot],o.suffix[slot]=item.ench,item.suffix end
+   if not info or info.suffix and not o.suffix[slot] then o.vague[slot]=true end
+  end
+ end
+ return o
+end
+
+-- ---- what it is there for: the player says so, else its name does, else its pieces.
+local roles=S.roles.list
+-- The start of a word, without its accents. Several of them for two sides say nothing.
+local called={arms={"armes","arms"},fury={"fury","fureur","furie"},retribution={"ret ","retri","vindic"},holy={"holy","sacre"},shadow={"shadow","ombre"},smite={"smite","chati"},
+ disc={"disc"},elemental={"ele"},enhancement={"enh","ameli"},restoration={"resto","resta"},balance={"balance","equil","boom","moonk","selen"},cat={"cat","chat","felin"},
+ bear={"bear","ours"},frost={"frost","givre"},fire={"fire","feu"},arcane={"arcan"},affliction={"affli"},demonology={"demon"},destruction={"destr"}}
+local sides={hold={"tank","prot","def ","defen"},heal={"heal","soin","soign"},kill={"dps","degat","damage","solo","farm","quest","quete","level"}}
+-- Nobody fights in these.
+local idle={"pech","fish","montur","mount","ville","town","rp "}
+local letters={["à"]="a",["â"]="a",["ä"]="a",["ç"]="c",["é"]="e",["è"]="e",["ê"]="e",["ë"]="e",["î"]="i",["ï"]="i",["ô"]="o",["ö"]="o",["ù"]="u",["û"]="u",["ü"]="u",
+ ["À"]="a",["Â"]="a",["Ç"]="c",["É"]="e",["È"]="e",["Ê"]="e",["Î"]="i",["Ô"]="o",["Û"]="u"}
+local function words(name) return " "..name:gsub("\195[\128-\191]",letters):lower():gsub("[^%a\128-\255]+"," ").." " end
+local function says(text,list) for _,word in ipairs(list or {}) do if text:find(" "..word,1,true) then return true end end return false end
+-- A role by its key, a side by its word, false for no fight at all. Nil when the name says nothing, or two things.
+local function named(name)
+ local text=words(name)
+ if says(text,idle) then return false end
+ local role,side,many
+ for _,one in ipairs(roles or {}) do if says(text,called[one.key]) then many=role and role.side~=one.side or many;role=role or one end end
+ for word,list in pairs(sides) do if says(text,list) then many=many or side or role and role.side~=word;side=word end end
+ if many then return end
+ return role,side or role and role.side
+end
+-- Another role speaks for a moment. No fight of his level starts meanwhile: they are those of what he wears.
+local function under(role,run,...)
+ local now,quiet=S.roles.now,S.beta.quiet
+ S.roles.now,S.beta.quiet=role,GetTime()
+ local ok,a=pcall(run,...)
+ S.roles.now,S.beta.quiet=now,quiet
+ if not ok then error(a,0) end
+ return a
+end
+-- How much each role likes each outfit beside the others: a healer finds little on what strikes, and the other way round. Two sides that
+-- like it as much as each other say nothing. His own way speaks alone for its side: a Shaman who strikes keeps no outfit to throw lightning.
+local CLEAR=.03
+local function weigh(list)
+ local worn={gear=S.live.gear,suffix=S.live.suffix,same={}}
+ local all={worn};for _,o in ipairs(list) do all[#all+1]=o;o.likes={} end
+ for _,role in ipairs(roles) do
+  local sums,top=under(role,function()
+   local sums={}
+   for j,o in ipairs(all) do
+    sums[j]=0
+    for slot,id in pairs(o.gear) do if not o.same[slot] and slot<=18 then sums[j]=sums[j]+S.path.measure(id,o.suffix[slot],slot) end end
+   end
+   return sums
+  end),1e-9
+  for _,v in ipairs(sums) do top=math.max(top,v) end
+  for j,o in ipairs(all) do if o.likes then o.likes[role]=sums[j]/top end end
+ end
+end
+local function of(side,base,likes)
+ if base.side==side then return base end
+ local best
+ for _,role in ipairs(roles) do if role.side==side and (not best or likes and likes[role]>likes[best]) then best=role end end
+ return best
+end
+-- role: what it is there for, false when the player looks at it no more. how: who says so. sure: enough to change what DeltaSim plays.
+local function settle(list,base)
+ local kept=S.state and S.state.outfits or {}
+ local guess={}
+ for _,o in ipairs(list) do
+  local mine=kept[o.id]
+  local role,side=named(o.name)
+  o.how,o.side=nil,nil
+  if mine==false or mine==nil and role==false then o.role,o.how,o.sure=false,mine==false and "chosen" or "name",false
+  elseif not roles then o.role,o.how,o.sure=nil,nil,false
+  elseif mine and S.roles.find(mine) then o.role,o.how,o.sure=S.roles.find(mine),"chosen",true
+  elseif role then o.role,o.how,o.sure=role,"name",true
+  else o.side,guess[#guess+1]=side,o end
+ end
+ if #guess==0 then return end
+ weigh(list)
+ for _,o in ipairs(guess) do
+  local side,first,second=o.side,nil,0
+  if side then o.how=("name") else
+   local best={}
+   for role,v in pairs(o.likes) do if role==base or role.side~=base.side then best[role.side]=math.max(best[role.side] or 0,v) end end
+   for word,v in pairs(best) do if not first or v>best[first] then first=word end end
+   for word,v in pairs(best) do if word~=first then second=math.max(second,v) end end
+   if best[first]-second>CLEAR then side,o.how=first,"pieces" end
+  end
+  o.sure=side~=nil
+  o.role,o.how=of(side or base.side,base,o.likes),o.how or "talents"
+ end
+end
+
+-- ---- which ones, and which one he wears
+local function sign(o)
+ local t={o.id,o.name,tostring(o.on),o.lost}
+ for _,slot in ipairs(M.slots) do t[#t+1]=(o.same[slot] and "s" or o.gear[slot] or "")..":"..(o.suffix[slot] or "")..":"..(o.ench[slot] or "") end
+ return table.concat(t,"/")
+end
+-- The one that is on, whole. Else the last one, that he goes on improving piece by piece, unless he left it for most of another.
+local function worn(list,last)
+ local on,old,near
+ for _,o in ipairs(list) do
+  if o.on and (not on or o.id==last) then on=o end
+  if o.id==last then old=o end
+  if not near or o.share>near.share then near=o end
+ end
+ if on then return on end
+ if old and (old.share>=.5 or not near or near.share<.75) then return old end
+ return near and near.share>=.75 and near or old
+end
+function W.possible() return C_EquipmentSet~=nil and type(C_EquipmentSet.GetEquipmentSetIDs)=="function" end
+-- Read again when the character was, or when the client says that something moved. Never in a fight: what was known stays.
+function W.read()
+ if not S.live or not S.state or combat() or W.seen==S.live and not W.dirty then return end
+ local ids=W.possible() and ask(C_EquipmentSet.GetEquipmentSetIDs) or nil
+ W.seen,W.dirty=S.live,nil
+ local list,text={},{}
+ for _,id in ipairs(type(ids)=="table" and ids or {}) do
+  local o=build(id)
+  if o then list[#list+1],text[#text+1]=o,sign(o) end
+ end
+ text=table.concat(text,"|")
+ if text~=W.text then W.text,W.list,W.base=text,list,nil;W.stamp=W.stamp+1 end
+ -- The client may know nothing yet, just after the login: what the last session said waits for it.
+ if #list==0 then W.now=nil;return end
+ local state=S.state
+ local last=state.outfit and state.outfit.id
+ W.now=worn(W.list,last)
+ local id=W.now and W.now.id
+ -- Another outfit is a choice of the player, and the last choice wins.
+ if last and id and id~=last then W.changed=true end
+ if id then state.outfit={id=id,role=last==id and state.outfit.role or nil} else state.outfit=nil end
+end
+-- The role that it gives him, for Roles.lua. base: the one of his talents. Two ways to kill look alike on the pieces: only the name or the
+-- player tells one from the other.
+function W.plays(base)
+ if not S.state then return end
+ W.read()
+ local kept=S.state.outfit
+ if #W.list==0 then return kept and kept.role and S.roles.find(kept.role) or nil end
+ if W.base~=base then W.base=base;settle(W.list,base) end
+ local o=W.now
+ local role=o and o.sure and o.role and (o.how~="pieces" or o.role.side~=base.side) and o.role or nil
+ if W.changed then W.changed=nil;if role or o and o.sure then S.state.role=nil end end
+ if kept then kept.role=role and role.key or nil end
+ return role
+end
+-- The same for a class that has no role: nobody asked for it on the way.
+local function fresh()
+ if roles then W.plays(S.roles.base()) else
+  W.read()
+  if W.base==nil and #W.list>0 then W.base=true;settle(W.list) end
+ end
+end
+-- Those that the answer for the worn equipment does not speak of.
+function W.others()
+ fresh()
+ local out={}
+ for _,o in ipairs(W.list) do if o.role~=false and not (o==W.now and o.role==S.roles.now) then out[#out+1]=o end end
+ return out
+end
+-- The sheet of an outfit: his own, dressed with its pieces.
+function W.sheet(o)
+ if o.sheet and o.live==S.live then return o.sheet end
+ local b=L.baseline()
+ for _,slot in ipairs(M.slots) do
+  if not o.same[slot] then b.gear[slot],b.ench[slot],b.suffix[slot]=o.gear[slot],o.ench[slot],o.suffix[slot] end
+ end
+ if (db.items[b.gear[16]] or {}).hand==4 then b.gear[17],b.ench[17],b.suffix[17]=nil,nil,nil end
+ o.sheet,o.live=b,S.live
+ return b
+end
+-- An outfit for this side, when he has one: what a reward or a roll is compared with for a role that he does not play now (Roles.lua).
+function W.dressed(side)
+ for _,o in ipairs(W.others()) do if o.role and o.role.side==side then return W.sheet(o),o.role end end
+end
+
+-- ---- the answers
+-- One for each outfit: {outfit,mine} for a piece that it holds already, {outfit,face,word,row} else.
+local function judge(o,item)
+ local one={outfit=o}
+ for _,slot in ipairs(item.slots) do if o.gear[slot]==item.id and (o.suffix[slot] or 0)==(item.suffix or 0) then one.mine,one.face,one.word=true,"none",T("outfit.mine");return one end end
+ local plan=under(o.role or S.roles.now,S.facts.plan,W.sheet(o),item)
+ for j=#plan.rows,1,-1 do if o.vague[plan.rows[j].slot] then table.remove(plan.rows,j) end end
+ if #plan.rows==0 then return end
+ local v=S.verdict.item(item,{facts=plan},{},S.facts.required(item))
+ local row=v.rows[v.best or 1]
+ one.row=row
+ one.face=S.verdict.tone(row)
+ local face,word=S.verdict.answer(row)
+ if not row.facts then one.face,one.word="none",T(row.cause=="untrained" and "answer.untrained" or "outfit.out")
+ elseif one.face=="up" then one.word=T("outfit.gain") elseif one.face=="down" then one.word=T("answer.loss")
+ else one.word=face=="none" and row.tilt and T("answer.mixed") or word end
+ return one
+end
+local told={}
+function W.answers(item,known)
+ if not item or not S.live or item.info.suffix and not item.suffix then return {} end
+ if not combat() then
+  local list=W.others()
+  if told.live~=S.live or told.stamp~=W.stamp or told.role~=S.roles.now or told.base~=W.base then told={live=S.live,stamp=W.stamp,role=S.roles.now,base=W.base,by={}} end
+  if told.by[item.key]==nil and not known then
+   local out={}
+   for _,o in ipairs(list) do out[#out+1]=judge(o,item) end
+   told.by[item.key]=out
+  end
+ end
+ return told.by and told.by[item.key] or not known and {} or nil
+end
+-- Those of a tooltip that stays short: every gain first, in the order of the game.
+function W.brief(item)
+ local all=W.answers(item)
+ if #all<=W.most then return all end
+ local keep,out,n={},{},0
+ for pass=1,2 do for _,one in ipairs(all) do if n<W.most and not keep[one] and (pass==2 or one.face=="up") then keep[one]=true;n=n+1 end end end
+ for _,one in ipairs(all) do if keep[one] then out[#out+1]=one end end
+ return out
+end
+
+-- ---- the signs of the bags: they read what is known, and ask for the rest. One piece for each frame.
+local waiting,queue={},{}
+local worker=CreateFrame("Frame")
+local function work(self)
+ if combat() or #queue==0 then self:SetScript("OnUpdate",nil);if #queue==0 then S.bags.refresh() end;return end
+ local item=table.remove(queue);waiting[item.key]=nil
+ local ok,err=pcall(W.answers,item)
+ if not ok then W.lastError=err end
+end
+-- Is it better in another outfit? Nil until it was compared.
+function W.serves(item)
+ if combat() then return end
+ if #W.list==0 and W.seen==S.live and not W.dirty then return false end
+ local all=W.answers(item,true)
+ if not all then
+  if #W.others()==0 then return false end
+  if not waiting[item.key] then waiting[item.key]=true;queue[#queue+1]=item;worker:SetScript("OnUpdate",work) end
+  return
+ end
+ for _,one in ipairs(all) do if one.face=="up" then return true end end
+ return false
+end
+
+-- ---- the player decides
+-- role: a key, false to look at it no more, nil to let DeltaSim guess again.
+function W.choose(id,role)
+ if combat() or not S.state then return end
+ local kept=S.state.outfits or {}
+ kept[id]=role;S.state.outfits=next(kept)~=nil and kept or nil
+ W.base=nil
+ W.follow()
+end
+-- What the outfits say changed: the role with them, perhaps, and every tooltip on the screen.
+function W.follow()
+ if not S.live or combat() then return end
+ if S.roles.follow then S.roles.follow() end
+ S.auto.refresh();S.bags.refresh()
+end
+-- The page of the settings: one row for each outfit, or how to make the first one.
+local ROWS=6
+function W.settings(page)
+ fresh()
+ local out={}
+ if #W.list==0 then return {{kind="note",key=W.possible() and "outfitNone" or "outfitNever"}} end
+ local many=#W.list>ROWS
+ local size=many and ROWS-1 or ROWS
+ local from=many and (page or 0)*size%(math.ceil(#W.list/size)*size) or 0
+ for j=from+1,math.min(#W.list,from+size) do
+  local o=W.list[j]
+  local chosen=(S.state.outfits or {})[o.id]
+  local options={}
+  local function put(label,role,on,tip) options[#options+1]={label=label,on=on,tip=tip,run=function() W.choose(o.id,role) end} end
+  if roles then
+   put(T("set.guess"),nil,chosen==nil,T("outfit.auto"))
+   for _,role in ipairs(roles) do put(role.name,role.key,chosen==role.key,T("outfit.for",role.name)) end
+  else put(T("outfit.look"),nil,o.role~=false) end
+  put(T("outfit.hide"),false,o.role==false and (chosen==false or not roles),T("outfit.hideTip"))
+  local text=o.role==false and T("outfit.hidden") or o.role and T("outfit.how."..o.how,o.role.name) or T("outfit.kept")
+  out[#out+1]={kind="choice",key="outfit",title=o.name,text=text..(o==W.now and "  "..T("outfit.worn") or ""),options=options,fit=true}
+ end
+ if many then out[#out+1]={kind="choice",key="outfitMore",options={{label=T("outfit.next"),run=function() W.page=(W.page or 0)+1 end}}} end
+ return out
+end
+-- For the diagnostic (Checkup.lua): how many, and what was understood of each one. Never a name.
+function W.told()
+ if not W.possible() then return "none" end
+ local out={#W.list..""}
+ for _,o in ipairs(W.list) do
+  local pieces,same,vague=0,0,0
+  for _ in pairs(o.gear) do pieces=pieces+1 end;for _ in pairs(o.same) do same=same+1 end;for _ in pairs(o.vague) do vague=vague+1 end
+  out[#out+1]=(o.role and o.role.key or o.role==false and "aside" or "-")..":"..tostring(o.how)..":"..pieces.."+"..same.."-"..vague.."/"..o.lost..(o==W.now and "*" or "")
+ end
+ return table.concat(out," ")
+end
+
+local events=CreateFrame("Frame")
+for _,e in ipairs({"EQUIPMENT_SETS_CHANGED","EQUIPMENT_SWAP_FINISHED","BAG_UPDATE_DELAYED","PLAYER_REGEN_ENABLED"}) do pcall(events.RegisterEvent,events,e) end
+events:SetScript("OnEvent",function(_,e)
+ W.dirty=true
+ if e~="BAG_UPDATE_DELAYED" and e~="PLAYER_REGEN_ENABLED" then W.follow() end
+end)

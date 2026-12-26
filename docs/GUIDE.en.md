@@ -1,4 +1,4 @@
-# DeltaSim 0.37.0 • Player guide
+# DeltaSim 0.38.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -21,7 +21,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 | Where | What DeltaSim adds |
 | --- | --- |
 | When you hover an item | “Better than your axe”, the DPS you gain or lose, and the bar. **Shift** shows all the rest: the margin, the stats, the enchant that was used, the set bonuses and the limits |
-| On your bags and your bank | A green arrow on what is better, an amber sign on what deserves a look |
+| On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look |
 | On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
 | On a loot roll | The same arrow, on the item you roll for |
 | In combat | The tooltip keeps the answers it already has. Nothing is computed |
@@ -30,6 +30,17 @@ After an update, restart the game completely: `/reload` does not load the new im
 **For which role?** A small grey line says it under the first tooltips, then each time your role changes: “Role: Retribution”. Shift always says it, and where it comes from. As long as your talents name no role, it is the most common one of your class, the “default”: if you heal or tank, choose yours at the bottom of the window, or the answers are for somebody else. A Rogue and a Hunter have a single role: nothing is written.
 
 Two lines are enough for you? There is nothing to set. You want more without holding Shift: **Settings**, **Display**, **Length of the tooltips**.
+
+### Several outfits
+
+![One line for each outfit: damage, tank, healing](media/en/tenues.png)
+
+You strike alone, and tank or heal in dungeons? Save one outfit for each role in the character window, with the equipment manager of the game. Each tooltip then has a line for it: the item is compared with the one of that outfit, even if it sleeps in a bag.
+
+- **The bar and the DPS are for what you wear.** The other outfits have an arrow and a word. Shift says what the item replaces, and what changes.
+- **Put another outfit on** in the game, and all of DeltaSim changes role with you.
+- **The blue arrow** of a bag means: no gain for what you wear, but a gain in another outfit. Do not sell it.
+- **Its role is guessed** from its name (“Tank”, “Healing”, “Retribution”), or from its pieces. A mistake? **Settings**, **Your outfits**: one click corrects it, or leaves out a fishing outfit.
 
 ### Being guided
 

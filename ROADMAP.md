@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.37 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.38 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
 3. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -14,6 +14,14 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.38.0 · 26 décembre 2026 · Une ligne par tenue
+
+- **Tu joues plusieurs rôles ?** L’infobulle répond pour chaque tenue du gestionnaire d’équipement du jeu : une ligne, une flèche, un mot. Chaque pièce est comparée à celle de cette tenue, même restée dans un sac ou à la banque ([comment](docs/TENUES.md)).
+- **Rien à régler.** DeltaSim devine à quoi sert une tenue avec son nom, sinon avec ses pièces. **Réglages**, **Tes tenues** le corrige d’un clic, ou en ignore une.
+- **Changer de tenue change le rôle** dans tout l’addon : l’infobulle, les objectifs, les sacs, les récompenses.
+- **Une flèche bleue dans tes sacs** marque ce qui n’améliore pas ce que tu portes, mais une autre de tes tenues : à ne pas vendre.
+- Sans tenue enregistrée, ou avec une seule, rien ne change.
 
 ### 0.37.0 · 26 décembre 2026 · De vrais raids à côté du calcul
 
