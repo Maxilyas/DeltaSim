@@ -506,6 +506,7 @@ local T={
  ["raid.ratio.mid"]="Comme beaucoup de %s en raid : %d %% de la simulation",
  ["raid.ratio.low"]="En raid, 3 %s sur 4 font mieux : %d %% de la simulation",
  ["raid.among"]="%d vrais %s aux mêmes talents, sur les deux boss de raid qui se battent seuls, lus dans des rapports publics.\nLa zone verte est la moitié du milieu, le trait blanc le milieu. La simulation n’hésite jamais et ne s’écarte jamais : 4 joueurs sur 100 l’égalent.",
+ ["raid.brief"]="De vrais %s, en raid : la moitié fait entre %s et %s fois ce nombre.",
  ["raid.real"]="De vrais %s, en raid : la moitié fait entre %s et %s fois ce nombre, qui suppose toutes les améliorations et aucun temps mort.",
  ["beta.real"]="De vrais %s, en donjon : la moitié fait entre %s et %s fois ce nombre.",
  ["folk.PALADIN"]="Paladins",["folk.ROGUE"]="Voleurs",["folk.WARRIOR"]="Guerriers",["folk.MAGE"]="Mages",["folk.HUNTER"]="Chasseurs",["folk.SHAMAN"]="Chamans",["folk.DRUID"]="Druides",["folk.PRIEST"]="Prêtres",["folk.WARLOCK"]="Démonistes",

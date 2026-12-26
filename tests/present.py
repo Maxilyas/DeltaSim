@@ -245,6 +245,25 @@ r.snapshot.target.count=3;S.Draw();assert(not texts():find(folk,1,true));r.snaps
 S.context.apply("raid");mockDrain(60000);assert(S.beta.crowd() and S.beta.crowd():find("en raid",1,true))
 S.context.apply("solo");mockDrain(60000);assert(S.beta.crowd()==nil)
 ''',name="present dungeon")
+    # The note under the bars has four lines: the sentence is whole, or left to the tooltip of the number.
+    said=[]
+    for token,role in (("ROGUE",None),("MAGE","fire"),("WARLOCK",None),("SHAMAN","enhancement"),("PRIEST","shadow")):
+        vm=logbook.session(token,60,role)
+        said.append(token+" "+vm.execute('''
+local style
+for j=1,#DeltaSimPresets do
+ local z,q=M.copy(S.sheet),M.preset(j,true)
+ z.talents,z.options,z.needsTalents,z.fallback=q.talents,q.options,nil,nil
+ if not style and not M.build(z,DeltaSimDB).error then style=q end
+end
+for _,b in ipairs({S.sheet,S.live}) do b.talents,b.options,b.needsTalents,b.fallback=M.copy(style.talents),M.copy(style.options),nil,nil end
+S.context.apply("raid");real();press(T["real.view.sim"]);mockDrain(900000);S.Draw()
+local brief,all=S.beta.crowd(true),texts()
+assert(all:find(T["fight.from"],1,true))
+return brief and (all:find(brief,1,true) and "says it" or "leaves it to the tooltip") or "has no raiders"''',name="present note"))
+        logbook.drawn(vm,"note-"+token.lower())
+    assert said[0]=="ROGUE says it",said
+    print("The note of the fight: "+", ".join(said))
     print("A dungeon has no raiders beside it, a short fight no place among them, and a raid says it beside its DPS OK")
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in globals()]

@@ -586,6 +586,7 @@ local T={
  ["raid.ratio.mid"]="Like many raiding %s: %d%% of the simulation",
  ["raid.ratio.low"]="3 raiding %s out of 4 do better: %d%% of the simulation",
  ["raid.among"]="%d real %s with the same talents, on the two raid bosses who fight alone, read in public reports.\nThe green zone is the half in the middle, the white line the middle. The simulation never hesitates and never steps away: 4 players in 100 equal it.",
+ ["raid.brief"]="Real %s, in raids: half of them do between %s and %s times this number.",
  ["raid.real"]="Real %s, in raids: half of them do between %s and %s times this number, which assumes every buff and no pause.",
  ["beta.real"]="Real %s, in dungeons: half of them do %s to %s times this number.",
  ["folk.PALADIN"]="Paladins",["folk.ROGUE"]="Rogues",["folk.WARRIOR"]="Warriors",["folk.MAGE"]="Mages",["folk.HUNTER"]="Hunters",["folk.SHAMAN"]="Shamans",["folk.DRUID"]="Druids",["folk.PRIEST"]="Priests",["folk.WARLOCK"]="Warlocks",

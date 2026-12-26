@@ -309,9 +309,7 @@ local function note(c)
   local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or aside and "fight.noteAside" or "fight.note")
   text=c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
   -- What a class pays beside its mana, that no fight counts.
-  local real=S.beta.crowd()
-  text=S.mana and S.mana.toll and text.." "..T(S.mana.toll(S.sheet,c.targets)) or text
-  return real and c.targets==1 and text.." "..real or text
+  return S.mana and S.mana.toll and text.." "..T(S.mana.toll(S.sheet,c.targets)) or text
  end
  local text=T(far and "fight.noteSoloFar" or aside and "fight.noteSoloAside" or "fight.noteSolo")
  if not c.raidBuffs and not c.raidDebuffs then return text end
@@ -417,6 +415,9 @@ local function simulated(m,p)
  m.from,m.note=T("fight.from"),note(current)
  -- When the mana is nearly gone: from there on, the fight lives on what comes back.
  if r and r.dry then m.note=m.note.." "..T("fight.dry",length(floor(r.dry+.5))) end
+ -- What real raiders do of it, when the four lines of the note have room left: the tooltip of the number always says it.
+ local real=current.key=="raid" and current.targets==1 and S.beta.crowd(true)
+ if real and letters(m.note)+letters(real)<200 then m.note=m.note.." "..real end
  if r then m.total,m.rough,m.bars=r.dps,r.preview,sources(r)
  elseif S.busy and not S.comparing then m.empty={text=S.weighing and T("fight.coming") or T("fight.running",DeltaSimDB.iterations),label=T("home.stop"),run=stop,busy=true}
  else m.empty={text=T("fight.none"),label=T("fight.run"),run=function() if S.busy then S.stop() end;S.simulate(false,true,true) end} end
