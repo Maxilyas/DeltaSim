@@ -202,6 +202,10 @@ local function points()
  if road and road.steps[1] then
   local names=H.upcoming(road,free)
   line.text=T(#names>1 and "card.nexts" or "card.next",table.concat(names,", "))
+  -- With the beta on, what it adds to the DPS of this level (RoomTalents.lua). Only a clear gain: the fights leave out what comes back in
+  -- two minutes or more, and a zero would say that Adrenaline Rush is worth nothing.
+  local gain=#names==1 and S.workshop.rooms.talents.worth(road.steps[1].talent,road.have)
+  if gain and gain.delta>gain.margin then line.text=S.facts.cell(gain).text.."   ·   "..names[1] end
   line.spell,line.icon=road.steps[1].talent.spell,nil
   line.tip=T("card.nextTip",road.target.name)
  else
@@ -258,7 +262,9 @@ end
 local function coat(from,to,own)
  local c=S.tips and S.tips.coat(to,own)
  if not c or c.level<=from or S.tips.refused(c.id) then return end
- return {kind="coat",title=c.name,text=c.poison and c.gain or T("card.coat",c.gain),brief=c.short,icon=c.icon,product=c.id,tip=T("card.coatTip").."\n"..T("coat."..c.by),
+ local gain=S.tips.worth(c)
+ if gain and gain.delta<=gain.margin then gain=nil end
+ return {kind="coat",own=own,title=c.name,text=gain and S.facts.cell(gain).text.."   ·   "..c.gain or c.poison and c.gain or T("card.coat",c.gain),brief=c.short,icon=c.icon,product=c.id,tip=T("card.coatTip").."\n"..T("coat."..c.by),
   run=function() S.display.opening();S.essential.advise(own and "tip/own" or "tip/coat");S.open() end,refuse=function() S.tips.refuse(c.id) end}
 end
 -- The quest of the class that opens at these levels, when one of its rewards is better than what is worn today.
@@ -328,7 +334,7 @@ function H.refresh(lines,from,to)
  local list={}
  local function add(line) if line then list[#list+1]=line end end
  for _,old in ipairs(lines) do
-  if old.kind=="talent" then add(points()) elseif old.kind=="learn" then add(techniques(from,to)) else add(old) end
+  if old.kind=="talent" then add(points()) elseif old.kind=="learn" then add(techniques(from,to)) elseif old.kind=="coat" then add(coat(from,to,old.own)) else add(old) end
  end
  return list
 end

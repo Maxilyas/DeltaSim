@@ -2,7 +2,7 @@
 
 Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, et du Guerrier Armes. Le Guerrier Protection garde ses statistiques et ses points ([les neuf classes](CLASSES.md)). Du niveau 10 au niveau 59, Armes et Fureur ont [un DPS à leur niveau, en bêta](AVANT-60.md).
 
-Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
+Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
 
 ## Écarts mesurés
 
@@ -16,7 +16,7 @@ Un cas est un personnage complet, sa préparation et son combat. Chaque référe
 | Habitudes de jeu, races, consommables | 62 | 0,11 % | 0,27 % | 0,8 DPS |
 | Armes, bijoux et ensembles, avec leur combat entier | 28 | 0,11 % | 0,23 % | 1,4 DPS |
 | Talents, un par un | 90 | 0,09 % | 0,32 % | 0,6 DPS |
-| Chaque pièce qui a un effet, une par une | 218 | 0,11 % | 1,09 % | 2,1 DPS |
+| Chaque pièce qui a un effet, une par une | 233 | 0,12 % | 1,09 % | 1,4 DPS |
 
 Chaque changement qui vaut au moins 5 DPS a le bon signe. À une cible, l’écart moyen est de 0,12 % à deux armes, 0,10 % à deux mains, 0,20 % pour Armes. Le pire cas, Armes, meilleure tenue, 45 secondes, vient du hasard : avec 30 000 combats de chaque côté, il passe de 1,00 à 0,16 %.
 
@@ -99,7 +99,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 
 - **Aucun coup reçu.** Ni rage des dégâts subis, ni Enrager, Folie sanguinaire et Gore Drinker, qui ne servent que quand on est frappé. Un Guerrier qui tient sa cible a plus de rage qu’ici.
 - **La référence joue ses listes, pas un joueur.** Elle réagit en 150 à 350 ms. Une autre façon de jouer peut faire mieux ou moins bien.
-- **Annoncés comme non comptés** : 36 pièces, dont Nightfall, qui sert aux sorts des autres, et Ravager ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
+- **Annoncés comme non comptés** : 34 pièces, dont Nightfall, qui sert aux sorts des autres, et Ravager ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
 - **Les créatures invoquées** par un bijou restent des estimations communes à toutes les classes. L’infobulle le dit.
 - **Une créature, une bombe ou une boisson de bijou** part avec la toute dernière ligne de la liste, quand rien d’autre ne peut partir. Ce qui donne des statistiques part d’abord. Jusqu’à la 0.32, tout partait à l’engagement : en 30 secondes, le Dragonnet d’arcanite passait pour rapporter 43 DPS à un Guerrier Fureur à deux mains, WoWSims en mesure 11.
 - **Un seul explosif à la fois**, sans la charge de sapeur.

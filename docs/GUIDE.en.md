@@ -1,4 +1,4 @@
-# DeltaSim 0.34.0 • Player guide
+# DeltaSim 0.35.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -20,14 +20,24 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 | Where | What DeltaSim adds |
 | --- | --- |
-| When you hover an item | “Better than your axe”, the gain and its margin. **Shift** shows the enchant that was used, the set bonuses and the limits |
+| When you hover an item | “Better than your axe”, the DPS you gain or lose, and the bar. **Shift** shows all the rest: the margin, the stats, the enchant that was used, the set bonuses and the limits |
 | On your bags and your bank | A green arrow on what is better, an amber sign on what deserves a look |
-| On a quest reward | The items you can choose, side by side, or the single item against yours. A click on a card chooses it in the quest window, and you complete the quest yourself |
-| During a loot roll | The item, yours, the answer and the time left. You roll with the buttons of the game |
-| When you gain a level | A small card: what to equip, which points to spend, what to learn, the oil, the stone or the poison for your weapon, the quest of your class and the new dungeon within reach |
+| On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
+| On a loot roll | The same arrow, on the item you roll for |
+| In combat | The tooltip keeps the answers it already has. Nothing is computed |
 | When you enter a dungeon | One line in the chat: what it can still improve |
 
-Every alert can be turned off in **Settings**.
+Two lines are enough for you? There is nothing to set. You want more without holding Shift: **Settings**, **Display**, **Length of the tooltips**.
+
+### Being guided
+
+**Settings**, **Guide me**, or `/dsim guide on`. Three windows then open by themselves, and each one can be chosen alone:
+
+- **Quests**: the items you can choose, side by side, or the single item against yours. A click on a card chooses it in the quest window, and you complete the quest yourself.
+- **Loot**: the item, yours, the answer and the time left. You roll with the buttons of the game.
+- **Levels**: a small card with what to equip, which points to spend, what to learn, the oil, the stone or the poison for your weapon, the quest of your class and the new dungeon within reach.
+
+Without them, nothing is lost: `/dsim quest` opens the rewards in front of a quest, and a button “Level 27: what’s new” waits at the top of the Gear page.
 
 ## Read an answer
 
@@ -56,9 +66,9 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ![A level 27 Rogue](media/en/niveau-27.jpg)
 
-DeltaSim compares the stats of both items. From level 10 on, a beta adds [a DPS at your level](#a-dps-at-your-level-in-beta).
+From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in-beta). Before that, and for a tank or a healer, DeltaSim compares the stats of both items, on the same bar.
 
-- **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. On its right stands the difference that weighs the most, never a DPS.
+- **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. Without a DPS, the difference that weighs the most stands on its right.
 
 ![The bar: worse, better, uncertain](media/en/barre-38.png)
 
@@ -68,7 +78,7 @@ DeltaSim compares the stats of both items. From level 10 on, a beta adds [a DPS 
 
 ### A DPS at your level, in beta
 
-All nine classes have a DPS from level 10 on, in every role that deals damage. A Cat Druid waits for level 20, where he learns his form, and a Smite Priest has none. Click **My DPS (beta)** at the bottom of the Gear page. Every item then says how much DPS it adds or takes away, on the same bar, and your total stands at the bottom of the window.
+All nine classes have a DPS from level 10 on, in every role that deals damage. A Cat Druid waits for level 20, where he learns his form, and a Smite Priest has none. There is nothing to turn on: every item says how much DPS it adds or takes away, and your total stands at the bottom of the window.
 
 ![Worse, better, uncertain, in DPS](media/en/beta-infobulles.png)
 
@@ -76,13 +86,13 @@ All nine classes have a DPS from level 10 on, in every role that deals damage. A
 - **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina stays “uncertain”.
 - **It is an estimate**, the one of a fight played alone, without a pause. Real players were played again: half of them do 0.9 to 1.1 times that number as a Paladin, 0.8 to 1 times as a Hunter, 0.7 to 1 times as a Warrior, 0.7 to 0.9 times as a Rogue, 0.6 to 0.8 times in the other classes ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French).
 - **And you?** Combat page, **My real fights**: your DPS, the estimate, and a green bar for the half in the middle of the real players of your class. After one minute of fights, a sentence places you among them. The fight log adds them up.
-- **To turn it off**: Settings, **My fight**.
+- **To turn it off**: Settings, **My fight**. The stats then take its place again.
 
 ![Your DPS, the estimate, and the real players of your class](media/en/vrais-joueurs.jpg)
 
 On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 
-In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them.
+In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them. From level 10 on, each talent that can take a point says what this point adds to your DPS.
 
 ## Your class and your role
 

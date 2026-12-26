@@ -49,19 +49,21 @@ local function linkAt(bag,slot)
  local ok,link=pcall(get,bag,slot)
  if ok and type(link)=="string" and not (issecretvalue and issecretvalue(link)) then return link end
 end
-local function mark(button,face)
+-- anchor: the picture on a button that is wider than it.
+local function mark(button,face,anchor)
  local t=marks[button]
  if not face then if t then t:Hide() end;return end
  if not t then
   -- Above the border of the item, under the veil that a search puts over it.
   t=button:CreateTexture(nil,"OVERLAY",nil,3)
   t:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\native.tga")
-  t:SetSize(17,18);t:SetPoint("TOPRIGHT",button,"TOPRIGHT",4,4)
+  t:SetSize(17,18);t:SetPoint("TOPRIGHT",anchor or button,"TOPRIGHT",4,4)
   marks[button]=t
  end
  local p=DeltaSimNative["mark_"..face]
  t:SetTexCoord(p[1],p[2],p[3],p[4]);t:Show()
 end
+B.mark=mark
 -- What a slot holds now decides, not what the last scan saw there: a piece that moves takes its sign along.
 local function paint(list)
  local on=wanted()
@@ -87,6 +89,7 @@ local function later(self) self:SetScript("OnUpdate",nil);draw(shown()) end
 -- At most one drawing for each frame, and none while no bag is open.
 function B.refresh()
  S.announce()
+ if S.signs then S.signs.draw() end
  if not combat() and #shown()>0 then frame:SetScript("OnUpdate",later) end
 end
 function B.set(on)

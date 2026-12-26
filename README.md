@@ -1,13 +1,13 @@
 [![DeltaSim, l’addon qui dit si une pièce améliore ton personnage](docs/media/deltasim.gif)](docs/GUIDE.md)
 
 <p align="center">
-  <strong>0.34.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="docs/GUIDE.en.md">English guide</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
+  <strong>0.35.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="docs/GUIDE.en.md">English guide</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
 </p>
 
 **DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage, où trouver mieux, et ce que donnerait n’importe quelle tenue. Les neuf classes, du niveau 1 au niveau 60.
 
-- **Au survol d’un objet**, dans tes sacs, sur un butin ou une récompense de quête : mieux, moins bien ou incertain, sur une barre de couleur, dès le niveau 1. Au niveau 60, le gain de DPS et sa marge, calculés par de vrais combats simulés dans le jeu, pour tous les rôles qui font des dégâts sauf le Prêtre Châtiment. Lui, les tanks et les soigneurs comparent les statistiques, [selon le rôle que tu joues](docs/GUIDE.md#ta-classe-et-ton-rôle). Dès le niveau 10, ces mêmes rôles ont aussi un [DPS à leur niveau, en bêta](docs/GUIDE.md#un-dps-à-ton-niveau-en-bêta).
-- **À chaque niveau**, une petite carte : quoi mettre, quel talent placer, quoi apprendre, quel donjon est à ta portée.
+- **Au survol d’un objet**, deux lignes : mieux ou moins bien, de combien de DPS, et une barre de couleur. Dans tes sacs, sur un butin, devant une récompense de quête. **Tu n’as rien d’autre à faire.** Le nombre vient de combats simulés dans le jeu, à ton niveau, [dès le niveau 10](docs/GUIDE.md#un-dps-à-ton-niveau-en-bêta) et pour tous les rôles qui font des dégâts sauf le Prêtre Châtiment. Avant, et pour lui, les tanks et les soigneurs, ce sont [les statistiques de ton rôle](docs/GUIDE.md#ta-classe-et-ton-rôle) qui répondent.
+- **Rien ne s’ouvre tout seul.** Une flèche marque la récompense à prendre et ce qui est mieux dans tes sacs. Tu préfères être accompagné ? [Un seul bouton](docs/GUIDE.md#être-accompagné) ouvre une fenêtre devant une quête, un jet de butin et à chaque niveau.
 - **Dans tes vrais combats**, ton DPS lu dans le compteur du jeu, à tous les niveaux : technique par technique, arme par arme, niveau après niveau.
 - **Sur la carte des objectifs**, les lieux du plus facile au plus dur, selon ce que tu as déjà vaincu. Et la meilleure tenue de tout le jeu pour ton personnage.
 - **Dans l’Atelier**, tout ce que tu veux essayer : pièces, enchantements, talents, potions, adversaire, lieu. Chaque choix montre ce qu’il rapporte avant le clic.
@@ -31,7 +31,7 @@ DeltaSim n’équipe rien, n’achète rien et ne lance aucun jet de dés à ta 
 ### Premier essai
 
 1. Le plus simple : installe **DeltaSim** avec l’application CurseForge, depuis [sa fiche](https://www.curseforge.com/wow/addons/deltasim). Les versions suivantes arrivent toutes seules.
-2. À la main : ferme WoW, prends **DeltaSim-0.34.0.zip** dans les [versions publiées](https://github.com/Maxilyas/DeltaSim/releases) et décompresse-le dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+2. À la main : ferme WoW, prends **DeltaSim-0.35.0.zip** dans les [versions publiées](https://github.com/Maxilyas/DeltaSim/releases) et décompresse-le dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Connecte ton personnage et tape **`/dsim`** hors combat. Cinq étapes te font visiter.
 
 | Tu veux… | Commande |

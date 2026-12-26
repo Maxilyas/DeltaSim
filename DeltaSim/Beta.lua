@@ -1,5 +1,5 @@
 -- A DPS before level 60, in beta (docs/AVANT-60.md): the engine of the class plays at the level of the character, alone and face
--- to face with a creature of that level. Nothing happens until the player asks for it (DeltaSimDB.beta).
+-- to face with a creature of that level. On from the first day; the settings turn it off (DeltaSimDB.beta).
 -- It does not replace the comparison of statistics, it completes it. Facts.lua hands every exchange to B.tell, and the balance of
 -- Path.lua takes what the fights say in the place of the weights of the class for all that kills. What helps to hold on, an effect
 -- that nobody reads and an hour of practice keep their part in it.
@@ -56,7 +56,7 @@ local function reached()
 end
 local function kills() return not S.roles.now or S.roles.fights() end
 function B.possible() return reached() and kills() or false end
-local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta==true end
+local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta~=false end
 function B.on() return wanted() and B.possible() end
 -- Before the role of the character is known (Roles.lua).
 function B.level() return wanted() and reached() end
@@ -237,6 +237,7 @@ local function sign(b)
  for _,slot in ipairs(M.slots) do out[#out+1]=(b.gear[slot] or 0)..":"..(b.ench[slot] or 0)..":"..(b.suffix[slot] or 0) end
  for _,hand in ipairs({"mh","oh"}) do local q=b.poisons and b.poisons[hand];out[#out+1]=q and q.kind..q.rank or "" end
  for slot=16,17 do out[#out+1]=b.stones and b.stones[slot] or "" end
+ out[#out+1]=DeltaSimCharacter.TalentString(b.talents or {})
  return table.concat(out,",")
 end
 local function blur(margin,doubt,armed) return math.sqrt(margin^2+doubt^2+armed^2) end
@@ -370,6 +371,7 @@ local function show(last)
  if not fresh or not last and math.abs(clock()-drawn)<400 then return end
  fresh,drawn=nil,clock()
  if S.frame and S.frame:IsShown() then S.Draw() end
+ if S.reminders then S.reminders.update() end -- the card of a level tells the same numbers
 end
 local function tick()
  if combat() or not B.on() or not S.supported() then rest();return end
@@ -379,7 +381,7 @@ local function tick()
  if running and running.turn~=S.turn then running=nil end
  if not running then
   local job=next()
-  if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate() end
+  if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate();if S.reminders then S.reminders.update() end end
   if not job then rest();show(true);return end
   running={job=job,co=coroutine.create(play)};B.holding=true
  end

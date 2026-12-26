@@ -70,7 +70,7 @@ function Z.words()
   F.window(ui,out,out,w,TALL-2*out,T("tour."..s.key),T("tour.step",Z.step,#steps))
   -- Under each piece of a role that nothing fights for stands its item level too.
   local early=low() or s.key=="sheet" and S.facts.available()
-  local text=T("tour."..s.key..(early and S.texts["tour."..s.key.."Low"] and "Low" or "Text"))
+  local text=T("tour."..s.key..(S.beta.on() and S.texts["tour."..s.key.."Beta"] and "Beta" or early and S.texts["tour."..s.key.."Low"] and "Low" or "Text"))
   local hint=s.key=="answer" and S.beta.hint()
   if hint then text=text.."\n"..hint end
   -- One block for each idea, from the top.

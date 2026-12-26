@@ -47,6 +47,17 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.35.0
+
+- Hover an item, that is all. Two lines: better or worse, by how much DPS, and the bar. Shift shows the rest. A setting, "Length of the tooltips", keeps the stats on screen if you prefer them.
+- Your DPS is there from level 10, with nothing to turn on, and from level 20 for a Cat Druid. If you had turned it off, it stays off.
+- Nothing opens by itself any more. A green arrow marks the quest reward to take, when the quest is offered and when you hand it in, and the item worth a loot roll. What a new level brings waits behind a button at the top of the Gear page.
+- "Guide me": one switch in the Settings, or /dsim guide on, brings back the three windows for quests, loot rolls and levels. Each one can be chosen alone.
+- In combat, the tooltip shows the answer it already knows. It used to say nothing.
+- Your next talent point: in the trees, each talent says what one more point adds to your DPS. The level card says it too, and so do the oil or the poison for your weapon.
+- Mage and Warlock: in the workshop, their weapon had a tab meant for a Shaman, and opening it gave an error page. It is gone.
+- WoWSims Forever of 26 December (`a04b1478`): the haste rating of a Warlock quickens his demon too, up to 3.5% DPS with Shard of the Defiler for a Fire Demonologist. Quel'Shalla and Right Tusk of Umbrinoth have their proc rate, those of Teebu's Blazing Longsword and Stalvan's Reaper are corrected, and Scarlet Judge's Mace is added.
+
 ## Changelog · 0.34.0
 
 - My DPS (beta) for everybody: the Warlock, the Shadow Priest, the Elemental or Enhancement Shaman and the Balance or Cat Druid join the first five classes. From level 10 to 59, and from level 20 for a Cat, who learns his form there.

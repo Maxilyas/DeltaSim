@@ -1,6 +1,6 @@
 # Le Voleur, le Chasseur et le Paladin Vindicte
 
-Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
+Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
 
 | Fichier | Ce qu’il contient |
 | --- | --- |
@@ -20,7 +20,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Don d’Arthas** ajoute 8 dégâts à un coup physique direct, après ce qui multiplie l’attaquant, avant le critique et l’armure. Rien sur un sort ni sur un saignement.
 - **Un saignement, un poison ou une brûlure de pièce** peut rater, et une nouvelle application remet ses battements à zéro. Chacun peut être critique, sauf ceux de cinq effets. Cinq saignements rencontrent l’armure, entière ou au dixième (`E.wounds`, dans `Engine.lua`).
 - **La blessure qu’ouvre une arme** compte comme une technique de la main droite : elle peut rater et être esquivée. Après un coup blanc de cette main, elle relance une fois tout ce que porte l’arme, enchantement et huile compris. Six armes en ouvrent de plus profondes sous 25 % de vie.
-- **Une hâte qui commence ou finit** raccourcit ou étire ce qui reste du coup d’arme déjà en route, celui de chaque main et celui du familier (`sim/core/attack.go`, `rescaleSwing`). Un tir ne bouge pas : seul son temps de visée change. Le familier prend la hâte de son maître au battement suivant, un toutes les 5,25 secondes ; sa Frénésie l’accélère aussitôt.
+- **Une hâte qui commence ou finit** raccourcit ou étire ce qui reste du coup d’arme déjà en route, celui de chaque main et celui du familier (`sim/core/attack.go`, `rescaleSwing`). Un tir ne bouge pas : seul son temps de visée change. Le familier prend la hâte de son maître, cote de hâte comprise, au battement suivant, un toutes les 5,25 secondes ; sa Frénésie l’accélère aussitôt.
 - **Un lancer peut relancer le coup d’arme** (`sim/core/attack.go`, EV-0334). L’Huile d’immolation et le lasso d’Infernal Lasso font repartir de zéro le coup de la main droite, et de la moitié celui de la gauche. Une potion de mana, une grenade, une dynamite et Serpentbane Crown n’y touchent pas : la ligne de chaque sort le dit (`restarts`). Jusqu’à la 0.32, l’huile valait 19 DPS à tout le monde. En raid, elle en rapporte 7 à un Voleur Estropier et 2 au Chasseur en mêlée, et elle en coûte 5 à un Voleur à deux armes, 1 à 11 au Paladin.
 - **Un effet qui touche toujours** peut quand même être critique, aux seules chances de la classe (`critOnly`, dans `ManaEngine.lua`).
 - **Une amélioration** commence 10 ms après le coup qui la donne. La frappe de Furie-des-vents du même instant n’en profite pas. Felstriker fait exception : tout de suite, et 3,01 s.
@@ -253,18 +253,18 @@ Qui tire, Maîtrise des bêtes et Précision ensemble, en points de puissance d�
 - **Paladin à Horion sacré** : jusqu’à +0,5 % en raid. **Courroux descellé** contre quatre ennemis : +0,7 %.
 - **Chasseur en mêlée contre huit cibles** : la seconde Salve part dans 51 % des combats, et dans 58 % des 140 lus dans la référence.
 - **Familiers** : 0,19 % sur le total des dix-neuf familles, 0,44 % au pire. Contre trois ennemis, 0,16 % et 0,39 %, sans le Gorille, qui frappe exprès plus d’ennemis que dans la référence.
-- **Une pièce changée** : le sens est toujours le bon, l’ampleur à 2,3 DPS près. Chasseur en mêlée sans bijou, −14,6 contre −16,9 ; sans torse, −27,7 contre −29,6.
+- **Une pièce changée** : le sens est toujours le bon, l’ampleur à 2,3 DPS près. Chasseur en mêlée sans bijou, −14,7 contre −15,8 ; sans torse, −27,6 contre −29,6.
 - **Voleur** : 0,35 % au pire, les deux Combat en raid avec la meilleure tenue.
 - **Quarante personnages tirés au hasard**, pièces, enchantements, groupe, boissons et adversaire : 0,33 % en moyenne pour le Chasseur comme pour le Paladin. Deux Chasseurs dépassent 1 % : un hybride contre quatre ennemis, pour les pièges, et un Maîtrise des bêtes à court de mana, avec Golden Banana (`python tests/any_check.py HUNTER 40`).
 - **Un petit gain** : Deathbringer en main gauche avec Croisé donne +1,1 ± 0,6 DPS sur 8 000 combats, et −0,3 ± 2,4 dans la référence sur 2 000. Elle ne tranche pas. `python tests/loot_reference.py --offhand` refait la mesure.
 
 ## Les effets qui ne sont pas comptés
 
-DeltaSim répond alors « À vérifier », ou « Au moins » quand l’effet ne peut qu’ajouter. Au niveau 60, cela concerne 26 pièces du Voleur, 37 du Chasseur et 36 du Paladin, et quelques enchantements, dont Grand Crusader. WoWSims ne dit pas non plus ce qu’elles valent.
+DeltaSim répond alors « À vérifier », ou « Au moins » quand l’effet ne peut qu’ajouter. Au niveau 60, cela concerne 24 pièces du Voleur, 35 du Chasseur et 34 du Paladin, et quelques enchantements, dont Grand Crusader. WoWSims ne dit pas non plus ce qu’elles valent.
 
 | État | Voleur | Chasseur | Paladin | Ce qui manque |
 | --- | ---: | ---: | ---: | --- |
-| Fréquence à renseigner | 10, et Grand Crusader | 15 | 14 | La référence ne dit pas combien de fois l’effet se déclenche |
+| Fréquence à renseigner | 8, et Grand Crusader | 13 | 12 | La référence ne dit pas combien de fois l’effet se déclenche |
 | Dégâts à mesurer | 9 | 9 | 8 | Ceux de la créature qu’elle invoque |
 | Non simulé | 7 | 13 | 14 | La règle elle-même |
 
@@ -278,7 +278,7 @@ Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 392 effets, un par li
 
 ## Les pièces du Voleur, une par une
 
-Chaque pièce qui a un effet, chaque enchantement et chaque huile d’arme, chaque ensemble jusqu’à chacun de ses paliers : 760 changements, joués un par un dans WoWSims, à la place de ce que porte le profil. Trois façons de jouer, en raid pendant 180 secondes : Hémorragie et Marque de mort avec les talents et les épées d’un joueur, deux armes avec Débiter, et Estropier. `tests/rogue_wear_refs.json` garde les nombres, `python tests/rogue_check.py` les compare.
+Chaque pièce qui a un effet, chaque enchantement et chaque huile d’arme, chaque ensemble jusqu’à chacun de ses paliers : 796 changements, joués un par un dans WoWSims, à la place de ce que porte le profil. Trois façons de jouer, en raid pendant 180 secondes : Hémorragie et Marque de mort avec les talents et les épées d’un joueur, deux armes avec Débiter, et Estropier. `tests/rogue_wear_refs.json` garde les nombres, `python tests/rogue_check.py` les compare.
 
 Celles dont la règle surprend, avec Hémorragie, en DPS : le gain contre la pièce du profil, puis ce que l’effet fait lui-même. Jusqu’à la version 0.27.0, la plupart étaient fausses sans que la fenêtre prévienne.
 
@@ -304,7 +304,7 @@ Celles dont la règle surprend, avec Hémorragie, en DPS : le gain contre la pi�
 
 Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièces), Spider’s Kiss (2), Teachings of the Furbolgs (2), Wildheart Raiment (5) et Bonescythe Armor (4 et 8).
 
-**L’écart.** 300 combats par changement dans DeltaSim, 800 à 3 000 dans WoWSims. Le combat entier est à 0,27 % en moyenne, 0,94 % au pire, et aucun gain de plus de 5 DPS n’a le mauvais signe. L’effet de chaque pièce que WoWSims joue est à 0,08 DPS en moyenne, 0,75 au pire (Ironfoe en main droite, deux armes).
+**L’écart.** 300 combats par changement dans DeltaSim, 800 à 8 000 dans WoWSims. Le combat entier est à 0,30 % en moyenne, 0,94 % au pire, et aucun gain de plus de 5 DPS n’a le mauvais signe. L’effet de chaque pièce que WoWSims joue est à 0,09 DPS en moyenne, 0,75 au pire (Ironfoe en main droite, deux armes).
 
 **Ce que WoWSims ne joue pas, et que DeltaSim compte.** L’effet de douze armes trop faibles pour le niveau 60, dont Sliverblade, Darkwater Talwar et Iron Knuckles : leur fréquence et leurs dégâts viennent des données du jeu, au plus 5 DPS. Rien ne les confirme.
 
@@ -312,14 +312,14 @@ Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièc
 
 ## Les pièces du Chasseur et du Paladin
 
-Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 461 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même.
+Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 487 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même. 300 combats par pièce dans DeltaSim, 1 500 pour la mêlée, 2 000 dans WoWSims.
 
 | | Pièces | Combat entier, écart moyen | Au pire | Leur effet, écart moyen |
 | --- | ---: | ---: | ---: | ---: |
-| Paladin Vindicte | 189 | 0,34 % | 1,06 % | 0,15 DPS |
-| Chasseur en mêlée | 144 | 0,39 % | 0,90 % | 0,07 DPS |
-| Chasseur hybride | 48 | 0,12 % | 0,50 % | 0,15 DPS |
-| Chasseur Précision | 80 | 0,28 % | 1,27 % | 0,06 DPS |
+| Paladin Vindicte | 199 | 0,30 % | 1,10 % | 0,18 DPS |
+| Chasseur en mêlée | 153 | 0,26 % | 0,83 % | 0,05 DPS |
+| Chasseur hybride | 48 | 0,19 % | 0,38 % | 0,20 DPS |
+| Chasseur Précision | 87 | 0,15 % | 1,27 % | 0,06 DPS |
 
 Celles qui valent le détour, avec leur gain contre la pièce du profil. Jusqu’à la version 0.30.0, la fenêtre répondait « À vérifier ».
 

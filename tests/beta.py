@@ -24,7 +24,7 @@ LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
 function lines(id,shift)
  local item=S.loot.parse(mockItem(id))
- return (table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""))
+ return (table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift or "stats"),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""))
 end
 -- Pieces that this character could wear, one after another, in any place.
 function pieces(most,salt)
@@ -236,6 +236,40 @@ S.essentialModel().action.run();S.Draw();assert(S.sheet.gear[16]==19552 and S.sh
 return string.format("%+.1f DPS (%+.1f)",e.worth.delta,gain)""")
         if told:print('%s level 40, two weapons in the wrong hands: %s, tried in one click, and nothing once they are right OK'%(name,told))
 
+def points(name,level):
+    """In the trees of the way to 60, what the next point of a talent adds: the number that fights of its own give, and only where a point
+    can go today. Nothing without the beta."""
+    import display,ui
+    vm=session(name,level,False);ui.bind(vm)
+    if ui.FONTS:vm.globals().mockWidth=ui.game_width
+    vm.execute("""if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.lab("talents");R=S.workshop.rooms.talents;R.view="trees";S.Draw();trees=DeltaSimData.talentTrees
+function each(fn) for _,tr in ipairs(trees) do for _,v in ipairs(tr.talents) do fn(v) end end end
+each(function(v) assert(R.worth(v,S.live.talents)==nil,v.key) end)
+B.set(true);for i=1,12 do S.Draw();settle() end""")
+    told=vm.execute("""
+local base,n,most=L.baseline(),0,{}
+local alone=DeltaSimEngine.Run(M.build(base,DeltaSimDB),4000,11).dps
+each(function(v)
+ local gain,z=R.worth(v,S.live.talents),M.copy(base)
+ local free=M.rank(z,v,1)
+ assert((gain~=nil)==free,v.key.." has a number and no point to take, or the other way round")
+ if free then assert(gain,"nothing yet for "..v.key);n=n+1;most[#most+1]={v=v,z=z,gain=gain} end
+end)
+table.sort(most,function(a,b) return a.gain.delta>b.gain.delta end)
+local out={}
+for j=1,math.min(4,#most) do
+ local q=most[j]
+ local own=DeltaSimEngine.Run(M.build(q.z,DeltaSimDB),4000,11).dps-alone
+ assert(math.abs(own-q.gain.delta)<=q.gain.margin+.004*alone,string.format("%s: %.2f +- %.2f, and %.2f in fights of its own",q.v.key,q.gain.delta,q.gain.margin,own))
+ out[j]=string.format("%s %+.1f (%+.1f)",q.v.name,q.gain.delta,own)
+end
+S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+return n.." points to choose from, "..table.concat(out,", ")""")
+    commands=display.checked_layout(vm,'points')
+    if ui.FONTS:ui.draw(None,'points of '+name,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry=True)
+    print('%s level %d, the next talent point: %s OK'%(name,level,told))
+
 def drawn():
     """The open window shows these numbers by itself: nobody clicks, nobody moves the mouse."""
     vm=session('ROGUE',40,False)
@@ -252,6 +286,29 @@ local text=assert(read(),"no number yet")
 assert(screen[text],text.." is known and nobody drew it")
 assert(times<40,times.." drawings")
 return "ROGUE level 40: "..text.." on the open window, in "..times.." drawings, without a click OK" """))
+
+def card():
+    """The card of a level tells the same numbers, once they are known: the point to place and the oil that opens. A talent whose use the
+    fights leave out keeps its name alone."""
+    for name,code,shown,silent in (('WARLOCK','2550031300020135',2,None),('ROGUE','-320033021201232105',0,'AdrenalineRush')):
+        LEARNED[name][39]=code
+        vm=session(name,39);LEARNED[name].pop(39)
+        vm.globals().shown,vm.globals().silent=shown,silent
+        print(vm.execute("""
+free=1;C_ClassTalents={HasUnspentTalentPoints=function() return free>0,free,0 end}
+for _,b in ipairs(S.companion.builds()) do if not S.roles.now or b.role==S.roles.now.key then S.companion.choose(b);break end end
+S.frame:Hide();for i=1,200 do advance() end
+mockLevel=40;mockEvent("PLAYER_LEVEL_UP",40);for i=1,4000 do advance() end
+local out,n={},0
+for _,line in ipairs(S.reminders.lines) do
+ if line.kind=="talent" or line.kind=="coat" then out[#out+1]=line.title..": "..line.text end
+ local told=line.text and line.text:match("≈ %+([%d,]+) DPS")
+ if told then n=n+1;assert(told~="0,0",line.text) end
+end
+local first=S.companion.road().steps[1].talent.key
+assert(n==shown,n.." numbers: "..table.concat(out," / "))
+assert(silent==nil or first==silent,first)
+return S.class.key.." level 40, on the card: "..table.concat(out," / ").." OK" """))
 
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
@@ -419,11 +476,11 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","coats","hands","drawn","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("switch","honest","coats","hands","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
     each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
-     hands=[('ROGUE',),('WARRIOR',)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
+     hands=[('ROGUE',),('WARRIOR',)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

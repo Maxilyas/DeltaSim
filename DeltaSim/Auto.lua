@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.34.0"
+A.build="0.35.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -113,8 +113,17 @@ function needsPrecision(r)
  end
  return false
 end
+-- Two lines, and the way to the others under the first tooltips: until Shift was pressed on one of them, or fifteen times.
+local HINTS=15
 local function paintText(v,r)
- return S.verdict.lines(v,S.verdict.of(v,r),DeltaSimDB.detailed or IsShiftKeyDown and IsShiftKeyDown())
+ local d=DeltaSimDB
+ local whole=d.detailed or IsShiftKeyDown and IsShiftKeyDown() or d.tips
+ local verdict=S.verdict.of(v,r)
+ local lines=S.verdict.lines(v,verdict,whole)
+ local known=verdict.rows[1] and (verdict.rows[1].delta or verdict.rows[1].facts)
+ if known and whole==true and not d.detailed then d.hinted=HINTS
+ elseif known and not whole and (d.hinted or 0)<HINTS then lines[#lines+1]="|cff"..S.native.dim..S.text("tip.shift").."|r" end
+ return lines
 end
 local function lineAt(t,n)
  if t.GetLeftLine then return t:GetLeftLine(n) end
@@ -167,7 +176,7 @@ local function notify(key,r,clear)
  end
 end
 function A.refresh()
- if not enabled() or combat() then return end
+ if not enabled() then return end
  for t,w in pairs(watching) do
   local k=w.item.key
   local r=cache[k] or (job and not job.ahead and job.item.key==k and job.result.best and job.result)
@@ -193,8 +202,10 @@ local function unknown(t,link)
  t:AddLine(text,1,1,1,false)
  unread[t]={link=link,index=index,line=lineAt(t,index)}
 end
+-- In a fight nothing is computed: an answer that is known already still shows.
 local function onItem(t,data)
- if combat() or not allowed(t) or (not enabled() and not (S.state and S.state.wishes)) then return end
+ local fighting=combat()
+ if not allowed(t) or (not enabled() and not (S.state and S.state.wishes)) then return end
  local owner=t.GetOwner and t:GetOwner()
  if owner and owner.deltaSimButton then return end
  local info=t.GetProcessingTooltipInfo and t:GetProcessingTooltipInfo()
@@ -208,6 +219,7 @@ local function onItem(t,data)
     (t==AtlasLootTooltip or info and info.getterName=="GetItemByID") then link="item:"..data.id end
  if not usable(link) or type(link)~="string" then return end
  local v=L.parse(link,title)
+ if fighting and not (v and enabled() and cache[v.key] and S.live and not S.stale) then return end
  if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
  if not enabled() then
@@ -235,6 +247,8 @@ local function onItem(t,data)
   w.lines[j]=lineAt(t,w.index[j])
  end
  watching[t]=w
+ if (DeltaSimDB.hinted or 0)<HINTS then DeltaSimDB.hinted=(DeltaSimDB.hinted or 0)+1 end
+ if fighting then return end
  if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end
   wake()

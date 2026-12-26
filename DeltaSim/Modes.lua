@@ -16,6 +16,26 @@ function D.init(saved,fresh)
   for _,state in pairs(saved.characters or {}) do state.display,state.sanctuary,state.plannerMemo=nil,nil,nil end
  end
 end
+-- Until 0.34 three windows opened by themselves, and the DPS before level 60 had to be asked for. Said once to who knew them.
+function D.since(saved,fresh)
+ if saved.simple then return end
+ saved.simple=1
+ if fresh then return end
+ local function tell() notice(T("display.simple")) end
+ if C_Timer and C_Timer.After then C_Timer.After(6,tell) else tell() end
+end
+-- "Accompagne-moi": the rewards of a quest, a loot roll and a new level each open their window.
+local escorts={"questPopup","lootPopup","reminders"}
+function D.guided() for _,k in ipairs(escorts) do if DeltaSimDB[k]~=true then return false end end return true end
+function D.guide(on)
+ if (DeltaSimDB.lootPopup==true)~=on then S.loot.togglePopup() end
+ for _,k in ipairs(escorts) do DeltaSimDB[k]=on end
+ S.quests.draw();S.reminders.draw()
+end
+function D.command(arg)
+ if arg=="on" or arg=="off" then D.guide(arg=="on") else D.guide(not D.guided()) end
+ notice(T(D.guided() and "guide.on" or "guide.off"))
+end
 function D.tell() if D.news then D.news=nil;notice(T("display.notice")) end end
 function D.opening()
  D.tell();S.tour.opening()
@@ -29,7 +49,7 @@ D.words={bag="sacs",bags="sacs",loot="butin",bank="banque",quest="quetes",quests
  gear="essentiel",equipment="essentiel",character="personnage",goal="objectifs",goals="objectifs",upgrades="ameliorations",fight="combat",fights="bilan",review="bilan",log="bilan",progress="progression",history="progression",settings="reglages",options="reglages",
  workshop="atelier",pieces="pieces",items="pieces",enchant="enchants",favorites="favoris",favourites="favoris",wishlist="favoris",models="modeles",builds="modeles",buffs="preparation",prep="preparation",
  diag="diagnostic",checkup="diagnostic",report="diagnostic",bug="diagnostic",souci="diagnostic",
- target="boss",enemy="boss",outfit="tenue",best="tenue",outfits="tenues",sets="tenues",weights="poids"}
+ target="boss",enemy="boss",outfit="tenue",best="tenue",outfits="tenues",sets="tenues",weights="poids",assist="guide",accompagne="guide",accompagnement="guide"}
 function D.route(cmd)
  local page,room=pages[cmd],rooms[cmd]
  if not page and not room then return false end

@@ -15,7 +15,8 @@ local function read(f,...)
  for i=2,table.maxn(r) do if not plain(r[i]) then return end end
  return unpack(r,2,table.maxn(r))
 end
-local function wanted() return DeltaSimDB and DeltaSimDB.questPopup~=false end
+-- The window opens for who asked for it. Without it the answers are in the tooltips, and a sign stands on the reward to take (Signs.lua).
+local function wanted() return DeltaSimDB and DeltaSimDB.questPopup==true end
 
 -- Counted differences by number. Both lists start from the same worn equipment.
 local function numbers(e)
@@ -202,7 +203,7 @@ function Q.state()
 end
 -- With nothing to choose, only a piece of equipment is worth a window.
 local function shown()
- return Q.active and not Q.closed and wanted() and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() and not (Q.aside and S.frame and S.frame:IsShown())
+ return Q.active and not Q.closed and (wanted() or Q.asked) and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() and not (Q.aside and S.frame and S.frame:IsShown())
 end
 -- The button of the game behind one of these rewards, while its window waits for a choice (QuestInfo.lua, QuestFrame.lua).
 -- None for a quest that is only offered, nor when another addon stands in place of that window.
@@ -220,6 +221,7 @@ function Q.selectable(e) return button(e)~=nil end
 -- What the game holds as chosen, whichever window was clicked.
 function Q.chosen(e) return button(e)~=nil and QuestInfoFrame.itemChoice==e.index end
 function Q.draw()
+ if S.signs then S.signs.quest() end
  if not S.paintQuest then return end
  if not shown() then S.paintQuest(nil);return end
  S.paintQuest(Q.entries)
@@ -268,13 +270,15 @@ local function collect()
  if Q.single then gather("reward",read(GetNumQuestRewards) or 0,true) end
  Q.entries=list;Q.loading=loading;Q.gear=gear
 end
+-- The window, or the signs alone, wait for these comparisons.
+local function working() return shown() or Q.active and not Q.closed and S.signs.wanted() and #Q.entries>0 and not combat() end
 local elapsed,waited=0,0
 local function tick(self,dt)
  elapsed=elapsed+dt
  if elapsed<.12 then return end
  waited=waited+elapsed;elapsed=0
  -- Closed, switched off or in combat: nothing left to do until something wakes it again.
- if not shown() then self:SetScript("OnUpdate",nil);Q.draw();return end
+ if not working() then self:SetScript("OnUpdate",nil);Q.draw();return end
  if Q.loading and waited<20 then collect() end
  if not Q.gear and not Q.loading then self:SetScript("OnUpdate",nil);return end
  local e,n=pending()
@@ -287,7 +291,7 @@ local function tick(self,dt)
 end
 local function wake() elapsed=.12;frame:SetScript("OnUpdate",tick) end
 function Q.close()
- Q.active,Q.closed,Q.loading,Q.single,Q.offered,Q.aside,Q.marked=nil,nil,nil,nil,nil,nil,nil
+ Q.active,Q.closed,Q.asked,Q.loading,Q.single,Q.offered,Q.aside,Q.marked=nil,nil,nil,nil,nil,nil,nil,nil
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.entries={}
  S.auto.improve("quest",nil)
@@ -368,8 +372,10 @@ function Q.back()
 end
 function Q.command(arg)
  if arg=="on" or arg=="off" then DeltaSimDB.questPopup=arg=="on" end
- if arg=="" and Q.active and wanted() then Q.closed,Q.aside=nil,nil;wake() end
- print("|cffffd100DeltaSim|r "..T(wanted() and "quest.on" or "quest.off"))
+ if arg=="off" then Q.asked=nil end
+ -- In front of a quest, the command opens its window this once.
+ if arg=="" and Q.active then Q.asked,Q.closed,Q.aside=true,nil,nil;wake() end
+ if arg~="" or not Q.active then print("|cffffd100DeltaSim|r "..T(wanted() and "quest.on" or "quest.off")) end
  Q.draw()
 end
 -- Money in words: icons would need the client's own formatter.

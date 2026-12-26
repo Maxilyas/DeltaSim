@@ -1,6 +1,6 @@
 -- The Warlock: affliction, demonology, destruction, and the demon that fights beside him. The clock is in
 -- CasterEngine.lua; the numbers are here, in the layout of Casters.lua, from the spell rows of WoWSims Forever
--- 4226019690c510b59e35680e867ee602dab5374a (MIT). The lists of priorities are those of ui/specs/warlock/dps/builds, with
+-- a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT). The lists of priorities are those of ui/specs/warlock/dps/builds, with
 -- the choices of the player as conditions. docs/DEMONISTE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="WARLOCK" or not class.combat then return end
@@ -156,8 +156,8 @@ local company={
  demoShadow={demon="Succubus",gift="Imp",stone=13603,shadow=.91,fire=.10},
  destruction={demon="Succubus",gift="Succubus",stone=13701,shadow=.35,fire=.67},
  early={demon="Imp",gift="none",stone=13603,shadow=.8,fire=.3}}
-D.uses,D.imbues={},{}
-for name,one in pairs(company) do D.uses[name]={shadow=one.shadow,fire=one.fire};D.imbues[name]=one.stone end
+D.uses,D.scrolls={},{}
+for name,one in pairs(company) do D.uses[name]={shadow=one.shadow,fire=one.fire};D.scrolls[name]=one.stone end
 -- The demon that he leads, by the number of its creature. Nothing while none is out (UI.lua).
 local creatures={[416]="Imp",[1860]="Voidwalker",[1863]="Succubus",[417]="Felhunter"}
 function D.beside()
@@ -300,6 +300,11 @@ function D.finish(p,b)
   p.castSpeed=p.castSpeed/1.01^quick*(1+quick/100)
   p.cast=100*(p.castSpeed-1)
  end
+ -- The pace of the blows of his demon is the one of his own blows, that of its casts the one of his casts: a stone or a piece that only
+ -- quickens spells leaves its blows alone (core/pet.go, dynamicMeleeSpeedInheritance). A rating of haste goes whole to both
+ -- (warlock/pets.go, petStatInheritance; EV-0302).
+ local out=p.demon and C.demons[p.demon]
+ p.hasteMult=out and out.swing and (p.race:find("Skyborne") and 1.02 or 1)*1.01^(p.stats.speed or 0)*(1+(p.stats.haste or 0)/1000) or nil
  -- His own curse takes the place of the one that the raid would keep (warlock.go, NewWarlock). Nobody curses one creature of his level.
  p.hexes=not p.options.noCurse and p.level>=60
  if p.hexes then p.target.curseOfElements=nil end
@@ -336,11 +341,7 @@ function D.companion(c,f,own,k,his)
  local wise=p.buffs.judgementOfWisdom and X.wisdom
  local held=enc.curseOfElements and 1.10 or 1 -- the curse, when somebody else keeps it
  local doubled=1 -- The Black Book
- -- The pace of his blows is the one of his master's blows: an enchant that quickens both counts, a stone or a piece that
- -- only quickens spells does not (core/pet.go, dynamicMeleeSpeedInheritance).
- local race=(p.race:find("Skyborne") and 1.02 or 1)*1.01^(p.stats.speed or 0)
- -- A rating of haste stays with him.
- local pace=p.castSpeed/(1+(p.stats.haste or 0)/1000)
+ local blows=p.hasteMult or 1
 
  local power,sp,hit,crit,speed,swift,flow,wits=0,0,0,0,1,1,0,0
  own.wits=function(points) wits=wits+points end
@@ -354,9 +355,9 @@ function D.companion(c,f,own,k,his)
   local _,chance,hits,quick=sheet()
   local x=max(k.spellPower("shadow"),k.spellPower("fire"))
   power,sp,crit,hit=model.power+.17*x,.10*x+knowledge,chance,hits
-  speed=pace*quick/p.castSpeed
+  speed=quick
   flow=(p.intellect+wits)*model.flow/5
-  local s=race*(f.berserk and f.berserk.on and 1.1 or 1)
+  local s=blows*(f.berserk and f.berserk.on and 1.1 or 1)
   if s~=swift then
    -- The blow under way comes sooner, or later.
    if swing and times[swing]<huge then times[swing]=now()+(times[swing]-now())*swift/s end
@@ -506,7 +507,7 @@ function D.companion(c,f,own,k,his)
  -- A new fight: it is sent at `from`, and walks to the target if it strikes with its hands.
  function(from)
   wits,mana,credited,short,doubled=0,full,floor(from*10+1e-6)*.1,false,1
-  swift=race
+  swift=blows
   inherit()
   times[beat],since[beat]=BEAT*roll("heartbeat"),0
   there,back=from+(f.distance-4)/8,0

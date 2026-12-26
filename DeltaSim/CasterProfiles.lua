@@ -125,7 +125,7 @@ function M.prepareRaid(b,enable)
  if not enable then return end
  b.consumes=M.copy(M.food)
  if M.stoneFits(db.items[b.gear[16]],db.consumes[20750]) then b.stones[16]=20750 end
- local scroll=D.imbues and D.imbues[D.style(b)]
+ local scroll=D.scrolls and D.scrolls[D.style(b)]
  if scroll then b.consumes[scroll]=true end
 end
 function M.preset(j,raid,race)

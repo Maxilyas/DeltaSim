@@ -383,7 +383,7 @@ local gone={displayDefault=true,sanctuary=true}
 local exact=old.saved.durationVariation==0 and ({[15]=true,[30]=true,[45]=true})[old.saved.duration]
 if exact then assert(new.saved.durationVariation==5);gone.durationVariation=true end
 for k,v in pairs(old.saved) do if k~="characters" and not gone[k] then local d=difference(v,new.saved[k],k);assert(not d,d) end end
-for k in pairs(new.saved) do assert(old.saved[k]~=nil or k=="window" or k=="goalsAuto" or k=="lengths",k) end
+for k in pairs(new.saved) do assert(old.saved[k]~=nil or k=="window" or k=="goalsAuto" or k=="lengths" or ({simple=1,hinted=1,tips=1,beta=1,questPopup=1,lootPopup=1,reminders=1})[k],k) end
 assert(new.saved.window==24 and new.saved.displayDefault==nil and new.saved.sanctuary==nil)
 assert(state.display==nil and state.sanctuary==nil and state.plannerMemo==nil and S.state.wishes[8250])
 -- Said once: neither when the window opens again nor at the next login.
@@ -813,12 +813,16 @@ local function flip(title,get)
  assert(row(title).on==was,title);press(title);assert(get()==not was and row(title).on==not was,title)
  press(title);assert(get()==was and S.same(all,d),title..": "..tostring(difference(all,d)))
 end
-for _,k in ipairs({"lootPopup","questPopup","reminders"}) do assert(d[k]~=false);d[k]=true end
-press("Réglages");assert(S.essentialModel().page==4 and seen("Quand DeltaSim doit-il te prévenir ?"))
-flip("Au moment d’un jet de butin",function() return d.lootPopup~=false end)
-flip("Devant une récompense de quête",function() return d.questPopup~=false end)
-flip("À la montée de niveau",function() return d.reminders~=false end)
-d.bagMarks=true;flip("Dans les sacs",function() return d.bagMarks~=false end)
+local windows={"lootPopup","questPopup","reminders"}
+for _,k in ipairs(windows) do d[k]=true end
+press("Réglages");assert(S.essentialModel().page==4 and seen("Que doit dire DeltaSim, et quand ?"))
+-- One switch for the three windows that open by themselves, and each one alone.
+flip("Accompagne-moi",function() return d.lootPopup==true and d.questPopup==true and d.reminders==true end)
+for _,q in ipairs({{"Butin","lootPopup"},{"Quêtes","questPopup"},{"Niveaux","reminders"}}) do
+ press(q[1]);for _,k in ipairs(windows) do assert((d[k]==true)==(k~=q[2]),k) end
+ assert(not row("Accompagne-moi").on);press(q[1]);assert(row("Accompagne-moi").on)
+end
+d.bagMarks=true;flip("Flèches sur les objets",function() return d.bagMarks~=false end)
 local on=d.lootAuto
 press("Dans les infobulles");assert(d.lootAuto==not on);press("Dans les infobulles");assert(d.lootAuto==on);mockDrain(60000)
 -- The fights are those of /dsim contexte. The player's own encounter comes back.
@@ -835,7 +839,7 @@ press("Affichage")
 d.docked,d.tracker=true,true
 flip("Accrocher à la fenêtre du personnage",function() return S.dock.wanted() end)
 flip("Objectif à l’écran",function() return d.tracker~=false end)
-press("Infobulles détaillées");assert(d.detailed==true);press("Infobulles détaillées");assert(not d.detailed)
+press("Complète");assert(d.detailed==true);press("Courte");assert(not d.detailed and not d.tips);press("Avec les stats");assert(not d.detailed and d.tips=="stats")
 for _,q in ipairs({{"80 %",.8},{"130 %",1.3},{"100 %",1}}) do press(q[1]);assert(d.windowScale==q[2]) end
 press("Calcul")
 press("1000");assert(d.iterations==1000);press("500");assert(d.iterations==500);press("200");assert(d.iterations==200)

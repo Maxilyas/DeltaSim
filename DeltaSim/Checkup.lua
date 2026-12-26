@@ -67,7 +67,7 @@ local function errors()
  local out={}
  for _,part in ipairs({{"Widgets",S.lastDrawError},{"Auto",S.auto.lastError},{"Tooltip",S.auto.lastTipError},{"Guess",S.auto.lastGuessError},{"Bags",S.bags.lastError},{"Goals",S.goals.error},{"Bench",S.bench.error},{"Beta",S.beta.lastError},
   {"Outfit",S.planner.lastError},{"Fight",S.fight.lastError},{"Companion",S.companion.lastError},{"Reminders",S.reminders.error or S.reminderError},{"Tracker",S.tracker.lastError or S.trackerError},
-  {"Dock",S.dockError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Checkup",K.lastError}}) do
+  {"Dock",S.dockError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Signs",S.signs.lastError},{"Checkup",K.lastError}}) do
   if part[2] then out[#out+1]={part[1],tostring(part[2])} end
  end
  return out

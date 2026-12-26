@@ -363,10 +363,11 @@ function D.fight(c,f,own,k)
  local lent,beatAt,pulse=1,0,0
  if pet then
   -- The swing before attack power, then two seconds of the pet's attack power: its own and a tenth of
-  -- its owner's, kept from the summon (hunter/pets.go).
+  -- its owner's, kept from the summon (hunter/pets.go). What only his blows have against this kind of creature counts beside
+  -- the higher of the two (VersusInheritance; EV-0336).
   local howled=83 -- the attack power of Furious Howl
   local base=2*.7*K.creature
-  local power=2*(.3*K.creature+.1*max(p.ap,p.rap)/14)
+  local power=2*(.3*K.creature+.1*max(p.ap,p.rap+(p.slays or 0))/14)
   -- Command: the pet of an Orc deals a twentieth more, not his hawks (core/racials.go).
   local collar=(p.equipment[13]==18355 or p.equipment[14]==18355) and 1.02 or 1
   local family=(p.petBonus or 1)*(p.race=="Orc" and 1.05 or 1)*collar*1.25*(1+pet.bonus/100)*(1+.01*(T.focusedFire or 0))*(1+.03*(T.unleashedFury or 0))/(T.loneWolf and 1.15 or 1)
@@ -374,9 +375,10 @@ function D.fight(c,f,own,k)
   local magicMult=family/(1+pet.bonus/100)
   local lost=(low and k.dulled(5*diff) or diff)+(diff==3 and 1.8 or 0) -- from the critical strikes of a wound or a poison
   local frenzyChance=.20*(T.frenzy or 0)
-  -- Its owner lends it his melee haste, which Rapid Fire raises for every style and Quick Strikes for the melee one. It takes what he has at
-  -- the next beat, one every 5.25 s from an instant drawn with the fight, and keeps it until another one (core/pet.go,
-  -- TriggerDelayedPetInheritance). Its own Frenzy and Trickster's Dance quicken it at once.
+  -- Its owner lends it his melee haste, his rating included (hunter/pets.go, makeStatInheritance; EV-0302), which Rapid Fire raises for
+  -- every style and Quick Strikes for the melee one. It takes what he has at the next beat, one every 5.25 s from an instant drawn with
+  -- the fight, and keeps it until another one (core/pet.go, TriggerDelayedPetInheritance). Its own Frenzy and Trickster's Dance
+  -- quicken it at once.
   local BEAT=5.25
   local function lends(t) return p.hasteMult*f.speed*(rapidUntil>t and 1.4 or 1)*(melee and quickUntil>t and 1.3 or 1) end
   local function speed(t) return lent*catSpeed*f.pack*(frenzy>t and 1.30 or 1)*(dance>t and 1.30 or 1) end

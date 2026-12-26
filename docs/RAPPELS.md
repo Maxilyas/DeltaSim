@@ -1,6 +1,6 @@
 # La carte de niveau
 
-À la montée de niveau, une petite carte dit ce que le niveau apporte, dans l’ordre où l’on s’en sert. À la connexion, une ligne dans le chat compte les pièces oubliées. Rien n’est équipé, placé ni appris à la place du joueur.
+Une petite carte dit ce qu’un niveau apporte, dans l’ordre où l’on s’en sert. **Elle ne s’ouvre pas toute seule** : un bouton « Niveau 27 : du nouveau » l’attend en haut de la page Équipement, jusqu’à ce qu’elle soit lue (`R.news`). Avec **Réglages › Accompagne-moi**, `/dsim guide on` ou `/dsim oublis on`, elle vient d’elle-même à la montée de niveau, et une ligne dans le chat compte les pièces oubliées à la connexion. Rien n’est équipé, placé ni appris à la place du joueur.
 
 ![La carte du niveau 23](media/carte-23.png)
 
@@ -15,13 +15,14 @@
 | **Nouveau lieu** | Un donjon entre à portée : jamais visité, avec au moins une pièce utile. Un seul, celui qui en donne le plus | La page Objectifs, sur ce lieu |
 
 - **Silence** quand rien n’est nouveau. Une ligne disparaît aussi quand le client ne répond pas.
+- **Avec [la bêta](AVANT-60.md)**, le point à placer et ce qui se met sur l’arme disent leur DPS : « ≈ +29 DPS · Wrack ». Le nombre arrive quelques secondes après la carte, et seulement quand le gain est net : un talent que les combats laissent de côté garde son nom seul.
 - **La croix d’une ligne** écarte une pièce, une huile, un poison, une quête ou un lieu pour ce personnage. `/dsim oublis tout` les fait revenir.
-- **« Ne plus me le dire »**, en bas de la carte, l’éteint. Elle revient avec `/dsim oublis on` ou Réglages, Alertes.
+- **« Ne plus me le dire »**, en bas d’une carte venue d’elle-même, l’éteint. Elle revient avec `/dsim oublis on` ou Réglages, Alertes.
 - **Pendant les cinq étapes** de la première ouverture, la carte attend son tour.
 - **Une ligne qui ouvre la fenêtre** écarte la carte : elle cacherait le personnage, là où la page montre ce qui change. Elle revient quand la fenêtre se ferme, avec les lignes qui restent.
 - **Une carte laissée ouverte** garde ses niveaux : la suivante les couvre aussi.
 - **Un point placé, une technique apprise** quittent la carte dès que le personnage est relu.
-- **Elle s’ouvre deux secondes après le niveau**, ou après le combat. Plusieurs niveaux donnent une seule carte.
+- **Elle est prête deux secondes après le niveau**, ou après le combat. Plusieurs niveaux donnent une seule carte.
 - **Au niveau 60**, elle attend la simulation des sacs et ne garde que les gains nets, marge comprise. Le nouveau lieu n’est nommé que si la page Objectifs a déjà ses réponses.
 - **`/dsim oublis`** la rouvre, avec toutes les pièces oubliées.
 

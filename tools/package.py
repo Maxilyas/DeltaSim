@@ -149,7 +149,7 @@ CASTERS=dict(
         f"Avec le [moteur du Chaman]({ref}/sim/shaman) et la [liste de priorités]({code}/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples."),
     DRUID=([23,61,6,23],'DRUIDE.md',dict(balance='Équilibre'),
         f"Avec le [moteur du Druide]({ref}/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : {len(ways)} cas, {fr(mean(abs(x['error']) for x in ways))} % d’écart moyen."),
-    WARLOCK=([75,81,30,75],'DEMONISTE.md',dict(aff_wrack='Affliction, Wrack',sm_ruin='Affliction et Destruction',demo_fire_brand='Démonologie, Feu',demo_shadow_brand='Démonologie, Ombre',destro='Destruction'),
+    WARLOCK=([75,85,30,75],'DEMONISTE.md',dict(aff_wrack='Affliction, Wrack',sm_ruin='Affliction et Destruction',demo_fire_brand='Démonologie, Feu',demo_shadow_brand='Démonologie, Ombre',destro='Destruction'),
         f"Avec le [moteur du Démoniste]({ref}/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction."))
 cast={t:{k:[x for x in v if x['token']==t] for k,v in spells.items()} for t in CASTERS}
 assert list(CASTERS)==list(caster_names) and all([len(v) for v in cast[t].values()]==one[0] for t,one in CASTERS.items()),{t:[len(v) for v in cast[t].values()] for t in CASTERS}

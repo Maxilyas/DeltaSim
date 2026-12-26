@@ -186,7 +186,9 @@ local direct=E.Run(S.profile(),DeltaSimDB.iterations,S.seed)
 assert(S.results and S.results.dps==direct.dps)
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 local paused=n
-tip:hover(ring);assert(tip:body()=="")
+-- What was answered before the fight still shows. The rest waits for its end.
+tip:hover(ring);assert(tip:body():find("DPS",1,true))
+tip:hover(mockItem(12590));assert(tip:body()=="")
 mockStep()
 assert(n==paused and not S.busy)
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain()

@@ -44,7 +44,7 @@ function D.played(p,casts,fights)
  end
 end
 -- The scroll that the page of each build puts on its staff: Precision, Greater Flame, Greater Frost.
-D.imbues={arcane=277502,arcaneFire=277502,fire=277500,frostfire=277500,frost=277501,frostMana=277501}
+D.scrolls={arcane=277502,arcaneFire=277502,fire=277500,frostfire=277500,frost=277501,frostMana=277501}
 -- A Mage empties its mana fast: an Innervate comes at forty percent.
 D.innervateAt=function(full) return .4*full end
 -- The share of the damage that each school makes, list by list: what a piece for one school is worth.

@@ -1,4 +1,4 @@
-# DeltaSim 0.34.0 • Guide de jeu
+# DeltaSim 0.35.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -18,14 +18,24 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 
 | Où | Ce que DeltaSim ajoute |
 | --- | --- |
-| Au survol d’un objet | « Mieux que ta hache », le gain et sa marge. **Maj** montre l’enchantement utilisé, les bonus d’ensemble et les limites |
+| Au survol d’un objet | « Mieux que ta hache », le DPS gagné ou perdu, et la barre. **Maj** montre tout le reste : la marge, les statistiques, l’enchantement utilisé, les bonus d’ensemble et les limites |
 | Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, un signe ambre sur ce qui mérite un regard |
-| Devant une récompense de quête | Les objets au choix, comparés côte à côte, ou le seul objet comparé au tien. Un clic sur une carte la choisit dans la fenêtre du jeu, et tu termines la quête toi-même |
-| Pendant un jet de butin | L’objet, ta pièce, la réponse et le temps restant. Le jet se fait avec les boutons du jeu |
-| À la montée de niveau | Une petite carte : quoi mettre, quoi placer, quoi apprendre, l’huile, la pierre ou le poison de ton arme, la quête de ta classe et le nouveau donjon à ta portée |
+| Sur les récompenses d’une quête | La même flèche, sur celle à prendre, quand tu acceptes la quête comme quand tu la rends |
+| Sur un jet de butin | La même flèche, sur l’objet mis aux dés |
+| En combat | L’infobulle garde les réponses déjà connues. Rien n’est calculé |
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |
 
-Chaque alerte se coupe dans **Réglages**.
+Deux lignes te suffisent ? Tu n’as rien à régler. Tu en veux plus sans appuyer sur Maj : **Réglages**, **Affichage**, **Longueur des infobulles**.
+
+### Être accompagné
+
+**Réglages**, **Accompagne-moi**, ou `/dsim guide on`. Trois fenêtres s’ouvrent alors d’elles-mêmes, et chacune peut être choisie seule :
+
+- **Quêtes** : les objets au choix, comparés côte à côte, ou le seul objet comparé au tien. Un clic sur une carte la choisit dans la fenêtre du jeu, et tu termines la quête toi-même.
+- **Butin** : l’objet, ta pièce, la réponse et le temps restant. Le jet se fait avec les boutons du jeu.
+- **Niveaux** : une petite carte, avec quoi mettre, quoi placer, quoi apprendre, l’huile, la pierre ou le poison de ton arme, la quête de ta classe et le nouveau donjon à ta portée.
+
+Sans elles, rien n’est perdu : `/dsim quetes` ouvre les récompenses devant une quête, et un bouton « Niveau 27 : du nouveau » attend en haut de la page Équipement.
 
 ## Lire une réponse
 
@@ -54,9 +64,9 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 ![Un Voleur de niveau 27](media/niveau-27.jpg)
 
-DeltaSim compare les statistiques des deux pièces. Dès le niveau 10, une bêta y ajoute [un DPS à ton niveau](#un-dps-à-ton-niveau-en-bêta).
+Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau-en-bêta). Avant, et pour un tank ou un soigneur, DeltaSim compare les statistiques des deux pièces, avec la même barre.
 
-- **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. À droite se lit l’écart qui pèse le plus, jamais un DPS.
+- **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. Sans DPS, à droite se lit l’écart qui pèse le plus.
 
 ![La barre : moins bien, mieux, incertain](media/barre-38.png)
 
@@ -66,7 +76,7 @@ DeltaSim compare les statistiques des deux pièces. Dès le niveau 10, une bêta
 
 ### Un DPS à ton niveau, en bêta
 
-Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des dégâts. Un Druide Chat attend le niveau 20, où il apprend sa forme, et un Prêtre Châtiment n’en a pas. Clique sur **Mon DPS (bêta)**, en bas de la page Équipement. Chaque pièce dit alors combien de DPS elle t’ajoute ou te retire, avec la même barre, et ton total se lit en bas de la fenêtre.
+Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des dégâts. Un Druide Chat attend le niveau 20, où il apprend sa forme, et un Prêtre Châtiment n’en a pas. Il n’y a rien à allumer : chaque pièce dit combien de DPS elle t’ajoute ou te retire, et ton total se lit en bas de la fenêtre.
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
@@ -74,13 +84,13 @@ Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des d�
 - **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
 - **C’est une estimation**, celle d’un combat joué seul, sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,9 et 1,1 fois ce nombre en Paladin, 0,8 et 1 fois en Chasseur, 0,7 et 1 fois en Guerrier, 0,7 et 0,9 fois en Voleur, 0,6 et 0,8 fois dans les autres classes ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
 - **Et toi ?** Page Combat, **Mes vrais combats** : ton DPS, l’estimation, et une barre verte pour la moitié du milieu des vrais joueurs de ta classe. Au bout d’une minute de combats, une phrase te situe parmi eux. Le carnet les additionne.
-- **Pour l’éteindre** : Réglages, **Mon combat**.
+- **Pour l’éteindre** : Réglages, **Mon combat**. Les statistiques reprennent alors leur place.
 
 ![Ton DPS, l’estimation, et les vrais joueurs de ta classe](media/vrais-joueurs.jpg)
 
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 
-Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres montrent les prochains points, dans un ordre proposé, et la carte de niveau les rappelle.
+Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres montrent les prochains points, dans un ordre proposé, et la carte de niveau les rappelle. Dès le niveau 10, chaque talent où un point peut aller dit ce que ce point ajoute à ton DPS.
 
 ## Ta classe et ton rôle
 

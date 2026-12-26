@@ -335,7 +335,7 @@ function L.select(item)
  if not item then return end
  S.message=nil
  L.pick=item
- if item.roll and not item.roll.closed and DeltaSimDB.lootPopup~=false then L.active=item.roll end
+ if item.roll and not item.roll.closed and DeltaSimDB.lootPopup==true then L.active=item.roll end
  if not item.result or item.result.interrupted or (item.result.preview and S.comparing~=item) then
   L.calculate(item,60)
  else L.draw() end
@@ -441,7 +441,7 @@ local function extend()
  S.auto.improve("roll",item,n)
 end
 local function choose()
- if combat() or not DeltaSimDB or DeltaSimDB.lootPopup==false then
+ if combat() or not DeltaSimDB or DeltaSimDB.lootPopup~=true then
   L.active=nil;extend();L.draw();return
  end
  local list,index=L.available()
@@ -470,7 +470,7 @@ function L.dismiss()
  choose()
 end
 function L.togglePopup()
- DeltaSimDB.lootPopup=DeltaSimDB.lootPopup==false
+ DeltaSimDB.lootPopup=DeltaSimDB.lootPopup~=true
  if not DeltaSimDB.lootPopup and L.active and L.pick~=L.active.item then stopItem(L.active.item) end
  choose()
 end
@@ -506,6 +506,7 @@ update=function(self,dt)
  if changed or (L.active and not L.active.item.result and not S.busy) or (not L.active and L.resume) then choose() end
  L.resume=nil
  extend()
+ S.signs.rolls()
  if #L.rolls==0 then self:SetScript("OnUpdate",nil) end
 end
 local function scanLoot()

@@ -37,7 +37,8 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | **La progression** | |
 | `progression` | Les écarts de statistiques des niveaux 1 à 59, le passage au niveau 60, aucun combat simulé avant |
 | `leveling`, `reminders` | La carte de niveau, l’entrée d’un donjon, les compétences d’armes, la voie des talents, les pièces à porter |
-| `quests`, `rolls` | Les récompenses de quête et les jets de butin |
+| `quests`, `rolls` | Les récompenses de quête et les jets de butin, dans leur fenêtre |
+| `simple` | Ce que voit un joueur qui vient d’installer l’addon : l’infobulle de deux lignes avec son DPS, la flèche sur la récompense à prendre et sur un jet de butin, rien qui s’ouvre tout seul, « Accompagne-moi » |
 | `classes` | Les rôles sans combat, à cinq niveaux : aucun DPS, aucun mot d’une autre classe |
 | `experts` | Les conseils attendus pour chaque classe (`tests/experts/`) |
 | `bar` | Avant le niveau 60, la barre : l’échange montré par un joueur le 23 décembre, ce qui doit être net, ce qui doit rester incertain, et un échantillon contre les combats du niveau 60 (`tools/tilt.py`) |
@@ -115,7 +116,7 @@ La base seule, assez pour toutes les suites, à la révision de `DeltaSim/Catalo
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/wowsims/forever.git .ref/forever
-git -C .ref/forever checkout 4226019690c510b59e35680e867ee602dab5374a
+git -C .ref/forever checkout a04b1478e8bd6305b8d318d51195fcb369f7fe2c
 ```
 
 Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les bancs d’essai et affiche toutes les commandes (Linux, macOS ou WSL, avec Git, Go et Python).

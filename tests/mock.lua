@@ -65,11 +65,20 @@ end
 -- comes from 0.23 and had chosen the nine tabs of that time: it must behave like any other. A test
 -- that sets it gives the addon the exact file it prepared, or none for a first install.
 function mockEvent(e,...)
+ local loaded=e=="ADDON_LOADED" and ...=="DeltaSim" and not mockSimple
+ if loaded and DeltaSimDB then DeltaSimDB.simple=1 end
  if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockSavedAsIs then
   DeltaSimDB=DeltaSimDB or {}
   if DeltaSimDB.displayDefault==nil then DeltaSimDB.displayDefault,DeltaSimDB.sanctuary="expert","told" end
  end
  for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
+ -- Most tests read the windows that open by themselves, the statistics of a tooltip and the levels without a DPS. What a new player has
+ -- is the subject of tests/simple.py: it sets mockSimple. The pictures show his tooltips: mockBrief.
+ if loaded then
+  for _,k in ipairs({"questPopup","lootPopup","reminders"}) do if DeltaSimDB[k]==nil then DeltaSimDB[k]=true end end
+  if DeltaSimDB.beta==nil then DeltaSimDB.beta=false end
+  DeltaSimDB.tips,DeltaSimDB.hinted=DeltaSimDB.tips or not mockBrief and "stats" or nil,99
+ end
  -- The search of the goals page would add thousands of fights to every other test.
  if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockGoals and DeltaSimDB.goalsAuto==nil then DeltaSimDB.goalsAuto=false end
  -- The guided tour covers the page: only its own test starts it.

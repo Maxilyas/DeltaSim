@@ -1,4 +1,4 @@
--- Generated from wowsims/forever 4226019690c510b59e35680e867ee602dab5374a (MIT), tools/areas.py
+-- Generated from wowsims/forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT), tools/areas.py
 -- Areas ("biomes") are the AreaType numbers of proto/common.proto: 1 ForestGrassland, 2 Mountainous, 3 Snowy, 4 Desert, 5 Swamp, 6 Wasteland, 7 Haunted, 8 Cavernous, 9 Volcanic, 10 StrongholdsCities, 11 Day, 12 Night, 13 Water, 14 Spring, 15 Summer, 16 Autumn, 17 Winter.
 DeltaSimAreas={
 -- Every area of a zone, by AreaTable id. kind: 1 dungeon, 2 raid, 3 battleground. parent: the zone around it.

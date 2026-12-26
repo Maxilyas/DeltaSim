@@ -1,13 +1,13 @@
-# DeltaSim 0.34.0 • Comparaisons avec WoWSims Forever
+# DeltaSim 0.35.0 • Comparaisons avec WoWSims Forever
 
-DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a), le simulateur de la communauté, à la révision `4226019690c510b59e35680e867ee602dab5374a`. Ce rapport compare les deux moteurs sur les mêmes personnages et les mêmes combats. Il est écrit par `tools/package.py` à partir des fichiers de résultats de `tests/`. Tout est joué hors jeu, sous Lua 5.1 : aucune de ces valeurs n’est une mesure sur le client.
+DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c), le simulateur de la communauté, à la révision `a04b1478e8bd6305b8d318d51195fcb369f7fe2c`. Ce rapport compare les deux moteurs sur les mêmes personnages et les mêmes combats. Il est écrit par `tools/package.py` à partir des fichiers de résultats de `tests/`. Tout est joué hors jeu, sous Lua 5.1 : aucune de ces valeurs n’est une mesure sur le client.
 
 ## En bref
 
 | Classe | Cas à une cible | Écart absolu moyen | Objectif de travail | Cas à plusieurs cibles | Écart absolu moyen |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,12 % | 0,30 % | 14 | 0,14 % |
-| Chasseur | 35 | 0,21 % | 0,50 % | 25 | 0,24 % |
+| Chasseur | 35 | 0,21 % | 0,50 % | 25 | 0,23 % |
 | Paladin | 14 | 0,24 % | 0,50 % | 10 | 0,34 % |
 | Mage | 72 | 0,18 % | 0,50 % | 30 | 0,17 % |
 | Prêtre Ombre | 35 | 0,13 % | 0,50 % | 5 | 0,04 % |
@@ -34,7 +34,7 @@ Les objectifs de travail à une cible sont atteints, avec peu de marge. Une moye
 
 | Rotation | Équipement | Durée | Buffs | Écart |
 | --- | --- | ---: | --- | ---: |
-| Survie mêlée | Pré-raid | 45 s | Oui | +0,63 % |
+| Survie mêlée | Pré-raid | 45 s | Oui | +0,56 % |
 | Fureur, arme à deux mains | Pré-raid | 45 s | Oui | +0,53 % |
 | Horion sacré | Pré-raid | 45 s | Oui | +0,50 % |
 | Armes | Phase 1 | 45 s | Non | -0,49 % |
@@ -48,10 +48,10 @@ Quand une seule pièce change :
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
 | Armes | Arme remplacée | +10,07 | +12,32 | -2,26 |
-| Survie mêlée | Bijou retiré | -14,65 | -16,85 | +2,20 |
 | Fureur, deux armes | Arme gauche remplacée | +13,60 | +11,53 | +2,07 |
-| Survie mêlée | Torse retiré | -27,56 | -29,61 | +2,05 |
+| Survie mêlée | Torse retiré | -27,56 | -29,56 | +2,00 |
 | Fureur, arme à deux mains | Arme remplacée | +19,40 | +20,95 | -1,56 |
+| Précision | Arme remplacée | +19,55 | +18,12 | +1,43 |
 
 ### Durée variable
 
@@ -59,7 +59,7 @@ Les mêmes 95 cas avec une durée tirée à ± 5 secondes, comme l’addon le fa
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les changements de pièce | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Chasseur | 35 | 0,23 % | 0,44 % | 0,81 DPS | 1,64 DPS |
+| Chasseur | 35 | 0,23 % | 0,44 % | 0,84 DPS | 1,64 DPS |
 | Paladin | 14 | 0,19 % | 0,60 % | 1,09 DPS | 1,74 DPS |
 | Guerrier | 46 | 0,19 % | 0,53 % | 1,07 DPS | 2,82 DPS |
 
@@ -70,7 +70,7 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur le gain |
 | --- | ---: | ---: | ---: | ---: |
 | Voleur | 14 | 0,14 % | 0,23 % | 1,19 DPS |
-| Chasseur | 25 | 0,24 % | 0,57 % | 1,32 DPS |
+| Chasseur | 25 | 0,23 % | 0,57 % | 1,24 DPS |
 | Paladin | 10 | 0,34 % | 0,68 % | 1,25 DPS |
 | Guerrier | 15 | 0,13 % | 0,31 % | 2,01 DPS |
 
@@ -115,12 +115,12 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Survie distance | 4 | 606,74 | 605,97 | +0,13 % | +78,47 | +78,59 |
 | Survie distance | 5 | 624,54 | 622,93 | +0,26 % | +96,27 | +95,56 |
 | Survie distance | 8 | 678,26 | 676,72 | +0,23 % | +149,99 | +149,35 |
-| Survie mêlée | 1 | 604,28 | 604,89 | -0,10 % | +0,00 | +0,00 |
-| Survie mêlée | 2 | 605,55 | 607,23 | -0,28 % | +1,27 | +2,34 |
-| Survie mêlée | 3 | 619,40 | 619,50 | -0,02 % | +15,13 | +14,61 |
-| Survie mêlée | 4 | 631,21 | 630,76 | +0,07 % | +26,94 | +25,87 |
-| Survie mêlée | 5 | 663,05 | 664,53 | -0,22 % | +58,77 | +59,64 |
-| Survie mêlée | 8 | 729,73 | 728,31 | +0,19 % | +125,45 | +123,42 |
+| Survie mêlée | 1 | 604,49 | 604,63 | -0,02 % | +0,00 | +0,00 |
+| Survie mêlée | 2 | 605,76 | 607,61 | -0,30 % | +1,26 | +2,98 |
+| Survie mêlée | 3 | 619,61 | 619,56 | +0,01 % | +15,12 | +14,93 |
+| Survie mêlée | 4 | 631,42 | 631,18 | +0,04 % | +26,93 | +26,56 |
+| Survie mêlée | 5 | 663,23 | 664,13 | -0,14 % | +58,74 | +59,50 |
+| Survie mêlée | 8 | 729,91 | 729,45 | +0,06 % | +125,42 | +124,83 |
 | Survie hybride | 1 | 630,10 | 628,93 | +0,19 % | +0,00 | +0,00 |
 | Survie hybride | 2 | 669,22 | 667,80 | +0,21 % | +39,12 | +38,87 |
 | Survie hybride | 3 | 715,95 | 713,55 | +0,34 % | +85,85 | +84,61 |
@@ -160,11 +160,11 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 
 ## Chasseur, Paladin et Guerrier
 
-Avec les moteurs [Chasseur](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/hunter), [Paladin](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/paladin) et [Guerrier](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/warrior) et leurs rotations d’origine. Un humain de niveau 60 face à une cible de niveau 63, 3 731 d’armure, affaiblie par le raid, sans consommables. Durée fixe.
+Avec les moteurs [Chasseur](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/hunter), [Paladin](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/paladin) et [Guerrier](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/warrior) et leurs rotations d’origine. Un humain de niveau 60 face à une cible de niveau 63, 3 731 d’armure, affaiblie par le raid, sans consommables. Durée fixe.
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les changements de pièce |
 | --- | ---: | ---: | ---: | ---: |
-| Chasseur | 35 | 0,21 % | 0,63 % | 0,80 DPS |
+| Chasseur | 35 | 0,21 % | 0,56 % | 0,76 DPS |
 | Paladin | 14 | 0,24 % | 0,50 % | 0,50 DPS |
 | Guerrier | 46 | 0,17 % | 0,53 % | 0,77 DPS |
 
@@ -185,9 +185,9 @@ La tenue pré-raid avec buffs, sur 180 secondes. Une seule pièce change, et gar
 | Survie distance | Arme remplacée | +20,97 | +22,00 | -1,03 |
 | Survie distance | Bijou retiré | -10,04 | -9,67 | -0,37 |
 | Survie distance | Torse retiré | -32,16 | -32,00 | -0,16 |
-| Survie mêlée | Arme remplacée | +6,96 | +7,23 | -0,27 |
-| Survie mêlée | Bijou retiré | -14,65 | -16,85 | +2,20 |
-| Survie mêlée | Torse retiré | -27,56 | -29,61 | +2,05 |
+| Survie mêlée | Arme remplacée | +6,72 | +7,49 | -0,76 |
+| Survie mêlée | Bijou retiré | -14,65 | -15,79 | +1,14 |
+| Survie mêlée | Torse retiré | -27,56 | -29,56 | +2,00 |
 | Survie hybride | Arme remplacée | +9,97 | +10,44 | -0,47 |
 | Survie hybride | Bijou retiré | -15,56 | -15,85 | +0,28 |
 | Survie hybride | Torse retiré | -39,15 | -37,78 | -1,37 |
@@ -242,13 +242,13 @@ La tenue pré-raid avec buffs, sur 180 secondes. Une seule pièce change, et gar
 | Survie distance | Arme remplacée | 180 s | Oui | 548,24 | 549,37 | -0,21 % |
 | Survie distance | Bijou retiré | 180 s | Oui | 517,23 | 517,70 | -0,09 % |
 | Survie distance | Torse retiré | 180 s | Oui | 495,11 | 495,37 | -0,05 % |
-| Survie mêlée | Pré-raid | 180 s | Non | 430,27 | 431,51 | -0,29 % |
-| Survie mêlée | Pré-raid | 180 s | Oui | 603,18 | 604,89 | -0,28 % |
+| Survie mêlée | Pré-raid | 180 s | Non | 430,43 | 431,46 | -0,24 % |
+| Survie mêlée | Pré-raid | 180 s | Oui | 603,41 | 604,63 | -0,20 % |
 | Survie mêlée | Phase 1 | 180 s | Oui | 701,27 | 702,13 | -0,12 % |
-| Survie mêlée | Pré-raid | 45 s | Oui | 868,76 | 863,31 | +0,63 % |
+| Survie mêlée | Pré-raid | 45 s | Oui | 869,09 | 864,23 | +0,56 % |
 | Survie mêlée | Arme remplacée | 180 s | Oui | 610,13 | 612,12 | -0,32 % |
-| Survie mêlée | Bijou retiré | 180 s | Oui | 588,52 | 588,04 | +0,08 % |
-| Survie mêlée | Torse retiré | 180 s | Oui | 575,61 | 575,28 | +0,06 % |
+| Survie mêlée | Bijou retiré | 180 s | Oui | 588,76 | 588,84 | -0,01 % |
+| Survie mêlée | Torse retiré | 180 s | Oui | 575,84 | 575,07 | +0,13 % |
 | Survie hybride | Pré-raid | 180 s | Non | 421,12 | 420,59 | +0,13 % |
 | Survie hybride | Pré-raid | 180 s | Oui | 628,36 | 628,93 | -0,09 % |
 | Survie hybride | Phase 1 | 180 s | Oui | 795,10 | 797,42 | -0,29 % |
@@ -349,7 +349,7 @@ Pour chacune : la tenue d’avant les raids et celle de raid, seul, en raid ou a
 
 ## Mage
 
-Avec le [moteur du Mage](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/mage) et ses listes de priorités : six spécialisations, six peuples.
+Avec le [moteur du Mage](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/mage) et ses listes de priorités : six spécialisations, six peuples.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -363,7 +363,7 @@ Avec le [moteur du Mage](https://github.com/wowsims/forever/tree/4226019690c510b
 
 ## Prêtre Ombre
 
-Avec le [moteur du Prêtre](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`.
+Avec le [moteur du Prêtre](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -371,7 +371,7 @@ Avec le [moteur du Prêtre](https://github.com/wowsims/forever/tree/4226019690c5
 
 ## Chaman Élémentaire
 
-Avec le [moteur du Chaman](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/shaman) et la [liste de priorités](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples.
+Avec le [moteur du Chaman](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/shaman) et la [liste de priorités](https://github.com/wowsims/forever/blob/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -381,7 +381,7 @@ Avec le [moteur du Chaman](https://github.com/wowsims/forever/tree/4226019690c51
 
 ## Druide Équilibre
 
-Avec le [moteur du Druide](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : 36 cas, 0,08 % d’écart moyen.
+Avec le [moteur du Druide](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : 36 cas, 0,08 % d’écart moyen.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -389,15 +389,15 @@ Avec le [moteur du Druide](https://github.com/wowsims/forever/tree/4226019690c51
 
 ## Démoniste
 
-Avec le [moteur du Démoniste](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction.
+Avec le [moteur du Démoniste](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Toutes** | 0,13 % | 0,51 % | 0,51 DPS | 3,62 DPS | 0,13 % | 0,13 % |
+| **Toutes** | 0,13 % | 0,51 % | 0,49 DPS | 3,62 DPS | 0,13 % | 0,13 % |
 | Affliction, Wrack | 0,08 % | 0,26 % | 0,28 DPS | 0,88 DPS | 0,10 % | 0,09 % |
-| Affliction et Destruction | 0,11 % | 0,37 % | 0,47 DPS | 1,78 DPS | 0,16 % | 0,11 % |
-| Démonologie, Feu | 0,10 % | 0,19 % | 0,26 DPS | 0,71 DPS | 0,17 % | 0,09 % |
-| Démonologie, Ombre | 0,21 % | 0,51 % | 0,97 DPS | 3,62 DPS | 0,09 % | 0,20 % |
+| Affliction et Destruction | 0,11 % | 0,37 % | 0,48 DPS | 1,78 DPS | 0,16 % | 0,11 % |
+| Démonologie, Feu | 0,10 % | 0,19 % | 0,24 DPS | 0,71 DPS | 0,17 % | 0,09 % |
+| Démonologie, Ombre | 0,21 % | 0,51 % | 0,87 DPS | 3,62 DPS | 0,09 % | 0,20 % |
 | Destruction | 0,15 % | 0,34 % | 0,74 DPS | 1,70 DPS | 0,15 % | 0,15 % |
 
 ## Chaman Amélioration
@@ -476,7 +476,7 @@ Avec la seule liste de priorités de sa page, qui suit les talents, l’idole et
 
 ## Voleur
 
-Avec le [moteur du Voleur](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/rogue) et sa [rotation par défaut](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/ui/specs/rogue/dps/apls/default.apl.json). Sur 28 profils, l’écart absolu moyen est de **0,12 %**, le maximum de **0,35 %** et l’écart signé moyen de -0,00 %.
+Avec le [moteur du Voleur](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/rogue) et sa [rotation par défaut](https://github.com/wowsims/forever/blob/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/rogue/dps/apls/default.apl.json). Sur 28 profils, l’écart absolu moyen est de **0,12 %**, le maximum de **0,35 %** et l’écart signé moyen de -0,00 %.
 
 | Profil | WoWSims sans raid | DeltaSim sans raid | Écart | WoWSims raid | DeltaSim raid | Écart |
 |---|---:|---:|---:|---:|---:|---:|
@@ -496,7 +496,7 @@ Avec le [moteur du Voleur](https://github.com/wowsims/forever/tree/4226019690c51
 | Death Mark + SnD · BiS | 784,16 | 782,80 | -0,17 % | 1273,27 | 1270,84 | -0,19 % |
 
 - Voleur humain de niveau 60, de dos face à une cible de niveau 63, 3 731 d’armure, 180 ± 5 secondes. Dans les deux séries, la cible subit Fracasser armure, Malédiction de témérité, Malédiction des éléments et Don d’Arthas, et les deux armes portent Poison instantané VI et Poison mortel IV, répartis selon le profil. La série « raid » ajoute les améliorations, les consommables et deux pierres à aiguiser.
-- Les douze premiers profils suivent les [ensembles publiés](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/ui/specs/rogue/dps/presets.ts). Les deux variantes Death Mark + SnD associent les talents avec Débiter aux équipements Hemorrhage, et ont été jouées dans les deux moteurs.
+- Les douze premiers profils suivent les [ensembles publiés](https://github.com/wowsims/forever/blob/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/rogue/dps/presets.ts). Les deux variantes Death Mark + SnD associent les talents avec Débiter aux équipements Hemorrhage, et ont été jouées dans les deux moteurs.
 - Onze caractéristiques sont vérifiées sur chaque profil, à 0,00001 près.
 
 ### Une pièce ou un ensemble à la fois
@@ -532,7 +532,7 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 | Deathbringer + Felstriker | 1041,81 | 1045,64 | -0,37 % |
 | Thunderfury | 1027,80 | 1028,07 | -0,03 % |
 
-**Ensembles**, 1 000 combats. Deux pièces de Devilsaur donnent 2 % de toucher, quatre de Darkmantle rendent [20 points d’énergie](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/sim/common/forever/items_sets.go#L530-L581), six ajoutent 40 de puissance d’attaque.
+**Ensembles**, 1 000 combats. Deux pièces de Devilsaur donnent 2 % de toucher, quatre de Darkmantle rendent [20 points d’énergie](https://github.com/wowsims/forever/blob/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/common/forever/items_sets.go#L530-L581), six ajoutent 40 de puissance d’attaque.
 
 | Pièces portées | Toucher | PA | Regains d’énergie DeltaSim | WoWSims | DPS DeltaSim | DPS WoWSims |
 |---|---:|---:|---:|---:|---:|---:|
@@ -551,7 +551,7 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 | Imperial Red Mantle | Draconien | -17,18 | -16,89 |
 | Wanderer’s Cloak of Power | Générique | +2,20 | +2,20 |
 
-**Le nuage de Chained Essence of Eranikus**, 1 000 combats de 180 secondes. Neuf pulsations de 140 dégâts de Nature, doublées contre un Troll ([modèle](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/sim/common/forever/items_trinkets.go#L408-L441)). Le DPS du nuage seul :
+**Le nuage de Chained Essence of Eranikus**, 1 000 combats de 180 secondes. Neuf pulsations de 140 dégâts de Nature, doublées contre un Troll ([modèle](https://github.com/wowsims/forever/blob/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/common/forever/items_trinkets.go#L408-L441)). Le DPS du nuage seul :
 
 | Cible | DeltaSim | WoWSims |
 |---|---:|---:|
@@ -564,13 +564,13 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 
 | État de l’effet | Objets | Enchantements |
 |---|---:|---:|
-| Modélisé | 55 | 2 |
+| Modélisé | 57 | 2 |
 | Hors rotation : soin, défense, contrôle, tir | 299 | 9 |
-| Fréquence à renseigner | 10 | 1 |
+| Fréquence à renseigner | 8 | 1 |
 | Dégâts de l’invocation à mesurer | 9 | 0 |
 | Non simulé | 7 | 0 |
 
-**26 objets et 1 enchantement** sont encore annoncés « À vérifier » dans l’addon ([ce qu’il manque](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés)). Un effet modélisé n’est pas toujours comparé seul à la référence : quatorze le sont (`tests/c3_reference.py`).
+**24 objets et 1 enchantement** sont encore annoncés « À vérifier » dans l’addon ([ce qu’il manque](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés)). Un effet modélisé n’est pas toujours comparé seul à la référence : quatorze le sont (`tests/c3_reference.py`).
 
 ## Limites
 

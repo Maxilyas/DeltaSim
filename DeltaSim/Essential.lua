@@ -450,6 +450,9 @@ local function equipment(v)
   end}
  end
  v.title=T("page.gear")
+ -- What the last level brought, for who does not have the card by itself (Reminders.lua).
+ local level=S.reminders.news()
+ if level then v.back={label=T("card.news",level),tip=T("card.newsTip"),run=S.reminders.read,wide=176} end
  local text,face=sentence(v,v.hold)
  -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.
  text=text:find("[.…]$") and text or text.."."
@@ -796,10 +799,12 @@ local pages={}
 pages[1]=function()
  local d=DeltaSimDB
  local list={
-  {kind="switch",key="loot",on=d.lootPopup~=false,run=L.togglePopup},
-  {kind="switch",key="quest",on=d.questPopup~=false,run=function() d.questPopup=d.questPopup==false;S.quests.draw() end},
-  {kind="switch",key="level",on=d.reminders~=false,run=function() d.reminders=d.reminders==false;S.reminders.draw() end},
   {kind="switch",key="auto",on=d.lootAuto and true or false,run=function() S.auto.set(not d.lootAuto) end},
+  {kind="switch",key="guide",on=S.display.guided(),run=function() S.display.guide(not S.display.guided()) end},
+  {kind="choice",key="guides",options={
+   {label=T("set.quest"),on=d.questPopup==true,run=function() d.questPopup=d.questPopup~=true;S.quests.draw() end},
+   {label=T("set.loot"),on=d.lootPopup==true,run=L.togglePopup},
+   {label=T("set.level"),on=d.reminders==true,run=function() d.reminders=d.reminders~=true;S.reminders.draw() end}}},
  }
  if S.bags then list[#list+1]={kind="switch",key="bags",on=d.bagMarks~=false,run=function() S.bags.set(d.bagMarks==false) end} end
  if S.engine then list[#list+1]={kind="switch",key="worth",on=d.sheetWorth~=false,run=function() d.sheetWorth=d.sheetWorth==false;S.dock.tag() end} end
@@ -837,7 +842,9 @@ pages[3]=function()
  local list={{kind="choice",key="size",options=options}}
  if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
  list[#list+1]={kind="choice",key="tour",options={{label=T("set.see"),run=S.tour.start}}}
- list[#list+1]={kind="switch",key="detail",on=d.detailed and true or false,run=function() d.detailed=not d.detailed or nil;S.auto.refresh() end}
+ local function long(all,tips) return function() d.detailed,d.tips=all,tips;S.auto.refresh() end end
+ list[#list+1]={kind="choice",key="detail",options={{label=T("set.short"),on=not d.detailed and not d.tips,run=long()},
+  {label=T("set.stats"),on=not d.detailed and d.tips=="stats",run=long(nil,"stats")},{label=T("set.whole"),on=d.detailed and true or false,run=long(true)}}}
  if S.tracker then list[#list+1]={kind="switch",key="tracker",on=d.tracker~=false,run=function() S.tracker.set(d.tracker==false) end} end
  -- The texts of this session are already written: the choice waits for the next one, and says so in its own words.
  local G=S.language

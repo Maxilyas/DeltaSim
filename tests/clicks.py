@@ -14,8 +14,11 @@ EVENTS=('dress();mockEvent("PLAYER_EQUIPMENT_CHANGED")','fill();mockEvent("BAG_U
     'mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")','mockEvent("QUEST_TURNED_IN",77,1,1)','mockEvent("ENCOUNTER_END",1,"General Drakkisath",1,5,1)','mockEvent("PLAYER_LOGOUT")','grow()')
 WORDS=("","up","combat","reglages","atelier","modeles","preparation","boss","tenues","tenue","enchants","favoris","progression","bilan","sacs","butin","banque","verdict","oublis","quete","perf",
     "contexte solo","contexte raid","run","fresh","debug","reset","read","role","stats","points","ep","dps","favori 17068","poison mh ip6","auto")
-def play(token,level,seed,steps,wear,role=None,beta=False):
+def play(token,level,seed,steps,wear,role=None,beta=False,fresh=None):
     vm=display.session(token,first=True,level=level);g=vm.globals()
+    # What a new player has: the short tooltip, the DPS of his level, nothing that opens by itself. One in two.
+    fresh=seed%2==0 if fresh is None else fresh
+    g.mockSimple=fresh or None
     draw=random.Random(seed)
     g.chance,g.pick=lambda p:draw.random()<p,lambda n:draw.randint(1,n)
     g.token,g.wear,g.mockRole=token,wear,role
@@ -37,7 +40,7 @@ def play(token,level,seed,steps,wear,role=None,beta=False):
         except Exception as e:wrong=str(e)
         assert not wrong,'%s %d, draw %d, step %d: %s\n   before: %s'%(token,level,seed,n,wrong,' | '.join(done[-8:]))
     kept=vm.eval('DeltaSim.logbook.count()')
-    print('%s level %d%s, %s: %d steps%s, no page lost, no error OK'%(token+(' '+role if role else ''),level,' with the beta' if beta else '',wear,steps,', %d fights kept'%kept if kept else ''))
+    print('%s level %d%s, %s: %d steps%s, no page lost, no error OK'%(token+(' '+role if role else ''),level,' with the beta' if beta else ' as installed' if fresh else '',wear,steps,', %d fights kept'%kept if kept else ''))
 
 CLASSES=("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 if __name__=="__main__":
@@ -47,6 +50,8 @@ if __name__=="__main__":
         import parallel
         parallel.run("clicks",[("play",(token,60,j,300,("outfit","anything")[j%2])) for j,token in enumerate(CLASSES)]+
             [("play",(token,9+6*j,100+j,300,("anything","little","unknown","nothing")[j%4])) for j,token in enumerate(CLASSES)]+
+            # As installed, while leveling: the DPS of the level is there from the start.
+            [("play",(token,12+5*j,300+j,300,"anything",None,False,True)) for j,token in enumerate(CLASSES)]+
             # A role that has an engine of its own.
             [("play",("DRUID",60,208,300,"outfit","cat"))])
     print("Clicks anywhere OK")

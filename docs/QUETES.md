@@ -1,10 +1,21 @@
 # Récompenses de quête et jets de butin
 
-Une petite fenêtre compare les récompenses à côté du donneur de quête, une autre l’objet mis aux dés. Un clic du joueur sur une carte coche cette récompense dans la fenêtre du jeu. Rien n’est accepté, terminé ni pris à sa place, et aucun jet n’est lancé. `tests/scenarios.py` interdit les fonctions correspondantes dans les sources, et le client simulé échoue si l’une d’elles est appelée.
+Une flèche marque la récompense à prendre et l’objet qui vaut un jet, sur les fenêtres du jeu. L’infobulle dit de combien. Rien ne s’ouvre tout seul. Pour qui le demande, une petite fenêtre compare aussi les récompenses à côté du donneur de quête, une autre l’objet mis aux dés. Un clic du joueur sur une carte coche cette récompense dans la fenêtre du jeu. Rien n’est accepté, terminé ni pris à sa place, et aucun jet n’est lancé. `tests/scenarios.py` interdit les fonctions correspondantes dans les sources, et le client simulé échoue si l’une d’elles est appelée.
 
 ![Trois pièces supérieures, et la meilleure](media/quete-27.png)
 
+## La flèche sur les fenêtres du jeu
+
+`Signs.lua` pose le signe des sacs (`Bags.lua`) sur l’image d’une récompense et d’un objet mis aux dés. Le même réglage les allume tous : **Réglages › Alertes › Flèches sur les objets**.
+
+- **Un choix ne porte qu’une flèche**, sur la pièce à prendre. Deux pièces meilleures dont aucune ne se détache portent le signe ambre toutes les deux. Rien tant que la réponse n’est pas prête.
+- **Un seul objet** porte le signe qu’il aurait dans les sacs. Ce qui est moins bien n’en porte pas.
+- Les mêmes boutons servent à une quête proposée et à une quête à rendre (`QuestInfoFrame.rewardsFrame.RewardButtons`). La fenêtre d’un jet donne le numéro de son jet (`GroupLootFrame1` à `4`, `rollID`). Sans eux, aucun signe et aucune erreur.
+- Les signes partent en combat, et quand la fenêtre se ferme : le jeu réemploie ses boutons.
+
 ## La fenêtre de quête
+
+Elle s’ouvre d’elle-même avec **Réglages › Accompagne-moi**, `/dsim guide on` ou `/dsim quetes on`. `/dsim quetes` l’ouvre une fois, devant une quête.
 
 La base de référence compte 1 239 quêtes qui donnent de l’équipement, dont 673 plusieurs pièces. Le choix est définitif.
 
@@ -72,7 +83,7 @@ La carte de niveau garde 60 combats, avec leur marge. `python tests/quests.py` e
 
 ## Limites
 
-- La fenêtre de quête a été vue en jeu le 21 décembre 2026, avec un Voleur de niveau 60. Une récompense unique et la fenêtre de butin n’ont pas été confirmées.
+- La fenêtre de quête a été vue en jeu le 21 décembre 2026, avec un Voleur de niveau 60. Une récompense unique, la fenêtre de butin et les flèches sur les fenêtres du jeu n’ont pas été confirmées.
 - Le journal de quêtes n’ouvre pas la fenêtre. L’infobulle y donne la comparaison de chaque objet.
 - Devant un vrai choix, les objets donnés en plus ne sont pas dans la fenêtre.
 - La base ne distingue pas les objets au choix des objets donnés ensemble. Seul le client le sait.

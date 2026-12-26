@@ -858,7 +858,7 @@ for id,i in pairs(DeltaSimCatalog.items) do
   if groups then
    n=n+1;local seen=0 for _,g in ipairs(groups) do seen=seen+#g.facts end;assert(seen==#one.facts)
    -- With Shift. The short tooltip keeps the sides for who has to choose, and what counts for everybody.
-   local body,short=table.concat(V.lines(item,v,true),"\\n"),table.concat(V.lines(item,v),"\\n")
+   local body,short=table.concat(V.lines(item,v,true),"\\n"),table.concat(V.lines(item,v,"stats"),"\\n")
    assert(body:find("Pour tuer",1,true) and body:find("Pour tenir",1,true));for _,fact in ipairs(one.facts) do assert(body:find(S.facts.text(fact),1,true)) end
    assert((short:find("Pour tuer",1,true)~=nil)==(one.open=="mixed"),short)
    for _,fact in ipairs(one.facts) do if fact.delta and not fact.neutral then assert(short:find(S.facts.cell(fact).text,1,true),short) end end

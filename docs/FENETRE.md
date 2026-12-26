@@ -53,6 +53,8 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 ## Le verdict
 
+**L’infobulle dit deux lignes** : la réponse avec son nombre, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur. Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé.
+
 Une réponse est une table. La fenêtre, les infobulles, les petites fenêtres et la phrase pour la discussion la lisent toutes. `V.item` et `V.row` (`Verdict.lua`) la construisent à partir d’un plan de comparaison (`L.plan`), sans rien calculer : une ligne par emplacement possible, des nombres bruts, et un champ inconnu absent, jamais à zéro.
 
 | `status` | Quand | Un nombre |

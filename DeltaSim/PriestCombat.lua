@@ -1,5 +1,5 @@
 -- The Shadow Priest: its numbers, its talents and its list of priorities. The clock is in CasterEngine.lua, what every
--- caster shares in Casters.lua. The numbers are those of WoWSims Forever 4226019690c510b59e35680e867ee602dab5374a (MIT);
+-- caster shares in Casters.lua. The numbers are those of WoWSims Forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT);
 -- tests/priest.py compares them with the spell rows of that revision. docs/PRETRE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="PRIEST" or not class.combat then return end

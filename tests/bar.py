@@ -24,7 +24,7 @@ function ask(id,slot,suffix)
 end
 function lines(id,suffix,shift)
  local item=S.loot.parse(suffix and "item:"..id.."::::::"..suffix..":1:38" or mockItem(id))
- return table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r","")
+ return table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift or "stats"),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r","")
 end
 '''
 PALADIN="16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,10=4833,11=2933"

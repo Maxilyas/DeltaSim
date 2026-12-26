@@ -797,6 +797,28 @@ assert(not I.cost(assert(row("Agility")).enchant))
 ''')
     print("Workshop: reagents from the client, prices from Auctionator, nothing invented OK")
 
+def tabs():
+    """Every tab of every place, for eleven roles that fight, at level 60 and with the DPS of level 40: the page is drawn, and a tab
+    of another class never shows. A Mage and a Warlock had the one of the Shaman, and it broke (0.34)."""
+    sys.path.insert(0,"tools")
+    import advice
+    roles=(("ROGUE",None),("HUNTER",None),("PALADIN","retribution"),("WARRIOR","fury"),("MAGE","frost"),("WARLOCK","affliction"),("PRIEST","shadow"),("SHAMAN","elemental"),("SHAMAN","enhancement"),("DRUID","balance"),("DRUID","cat"))
+    total=0
+    for token,role in roles:
+        for level in (60,40):
+            vm=advice.session(token,role,level)
+            total+=vm.execute('''
+if level<60 then S.beta.set(true) end
+local P,n=S.workshop.rooms.pieces,0
+SlashCmdList.DELTASIM("atelier")
+for _,slot in ipairs(M.slots) do for _,aspect in ipairs({"item","enchant","suffix","poison","imbue","stone"}) do
+ P.pick(slot,aspect);S.Draw();for i=1,3 do advance() end
+ assert(not S.lastDrawError and S.essential.page==5,S.class.key.." "..slot.." "..aspect..": "..tostring(S.lastDrawError));n=n+1
+ assert(P.aspect~="imbue" or S.class.key=="SHAMAN",S.class.key.." has the tab of a Shaman");assert(P.aspect~="poison" or S.class.key=="ROGUE")
+end end
+return n''')
+    print("Tabs: %d pages, every place and every tab of the roles that fight OK"%total)
+
 def texts():
     """Outfits as text: out and back, the export of the site, and what is refused."""
     for token in ("ROGUE","HUNTER","PALADIN","WARRIOR"):
@@ -846,7 +868,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,estimates,trials,undo_is_instant,interruptions,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,two_lists,costs,idle,whole,places,texts,rooms]
+ALL=[numbers,estimates,trials,undo_is_instant,interruptions,tabs,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,two_lists,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     import parallel
     names=[f.__name__ for f in ALL]

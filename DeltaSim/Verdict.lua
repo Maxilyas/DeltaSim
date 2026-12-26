@@ -587,8 +587,13 @@ end
 -- The tooltip. A thin line parts these from the text of the item. Then the best slot: its answer, its gauge and its
 -- precision. Then one line for the other slot.
 -- expand adds the reasons, the limits and the context. plain is the chat: words only.
+-- expand: true for everything (Shift), "stats" for the margin and what changes. Nil is the answer alone, its number and its bar: two
+-- lines, a third one for a second ring. What it leaves out never makes the answer surer than it is.
 function V.lines(item,verdict,expand,plain)
  local F=S.native
+ local brief=not expand and not plain
+ local stats=expand=="stats"
+ if stats then expand=nil end
  local out,rows={},verdict.rows
  local head=plain and ink("DeltaSim",F.gold).."   " or V.sign.." "
  local favorite=verdict.favorite and "   "..ink(T("tip.favorite"),F.gold) or ""
@@ -638,15 +643,20 @@ function V.lines(item,verdict,expand,plain)
   out[#out+1]=join(left..(j==1 and not gauged and favorite or ""),right,not plain and width)
   if gauged then
    if not plain then out[#out+1]=V.gauge(v,width) end
-   local note=v.delta and precision(v,verdict.context) or V.unsure(v)
+   local note=not brief and (v.delta and precision(v,verdict.context) or V.unsure(v)) or nil
    if note then out[#out+1]=ink(note,F.dim)..favorite elseif favorite~="" then out[#out+1]=favorite:gsub("^ +","") end
-   if v.least then out[#out+1]=ink(T("tip.least"),F.dim) end
-   if v.partial and v.delta then out[#out+1]=ink(T("tip.partial"),F.tone.same) end
+   if v.least and not brief then out[#out+1]=ink(T("tip.least"),F.dim) end
+   if v.partial and v.delta and not brief then out[#out+1]=ink(T("tip.partial"),F.tone.same) end
   end
-  if v.facts then factLines(out,v,leads[v],expand or plain) end
+  if v.facts and not brief then factLines(out,v,leads[v],expand or plain) end
   if expand and (v.delta or v.facts) then detail(out,v,#rows<2,told) end
  end
  local later=verdict.ahead
+ -- A piece worth keeping for level 60 is not to be sold: the only thing said beside the answer.
+ if brief then
+  if later and later.keep then out[#out+1]=ink(T("sixty.keep"),F.gold) end
+  return out
+ end
  local other=not later and S.roles.also(item,verdict)
  if other then out[#out+1]=ink(T("roll.also",T("side."..other)),F.gold) end
  if later then

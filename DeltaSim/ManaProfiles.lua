@@ -341,7 +341,7 @@ function M.build(b,settings)
   if missed then warn(T("warn.set",db.setNames[id] or T("warn.anySet"))) end
  end
  if (p.sets[2101] or 0)>=4 and p.target.mob==1 then add({ap=36,rap=36}) end
- if (p.sets[2106] or 0)>=4 and p.target.mob==8 then add({ap=36}) end
+ if (p.sets[2106] or 0)>=4 and p.target.mob==8 then add({ap=36});p.slays=hunter and 36 or nil end
  if (p.sets[261] or 0)>=2 and p.target.mob==6 then both({ap=30}) end
  for k,on in pairs(b.buffs) do if on then
   local a=db.buffs[k];if k~="trueshotAura" or not has.trueshotAura then add(a) end
@@ -358,7 +358,8 @@ function M.build(b,settings)
    elseif a.kind==5 and a.damage and ((id~=13180 and id~=22151) or p.target.mob==8) then
     if a.stun and p.target.level>=63 then warn(T("warn.stun",a.name)) else p.bomb=a end
    elseif a.kind~=6 and a.kind~=12 and not M.brew(id,a) then give(a.stats) end
-   if a.mobs then add(a.mobs[p.target.mob]) end
+   local prey=a.mobs and a.mobs[p.target.mob]
+   if prey then add(prey);if hunter then p.slays=(p.slays or 0)+(prey.ap or 0) end end
    for _,z in ipairs(a.zone or {}) do for _,zone in ipairs(z.zoneIds) do if zone==p.target.zone then add(z.stats) end end end
   end
  end
