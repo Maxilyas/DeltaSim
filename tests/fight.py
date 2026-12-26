@@ -420,7 +420,7 @@ assert(#widths==1 and widths[1]==(140-2)*.5,#widths);S.stop();S.Draw();widths={}
 set.SetWidth=old
 -- Notes: true for the fight and the preparation.
 local function note(key) S.context.write(DeltaSimDB,key);S.changed();return F.model().note end
-assert(note("raid")=="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter.")
+assert(note("raid")=="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter. "..S.beta.crowd(true) and S.beta.crowd(true):find("De vrais Voleurs, en raid",1,true),note("raid"))
 assert(note("solo")=="Le monstre est seul et te fait face : il pare, il bloque et il te frappe. Le calcul suppose qu’il ne bouge pas. Il compte aussi 9 améliorations de groupe et les affaiblissements de raid.",note("solo"))
 S.sheet.buffs={battleShout=true};assert(note("solo"):find("Il compte aussi 1 amélioration de groupe et les",1,true),note("solo"))
 S.sheet.buffs={};assert(note("solo"):find("ne bouge pas. Il compte aussi les affaiblissements de raid.",1,true))
