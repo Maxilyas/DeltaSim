@@ -5,8 +5,11 @@ import display,ui
 
 # The sheet never equips, buys, rolls, sends or reads the combat log.
 FORBIDDEN=("EquipItemByName","EquipCursorItem","PickupContainerItem","UseContainerItem","PickupInventoryItem","UseInventoryItem",
-    "AutoEquipCursorItem","C_EquipmentSet","RollOnLoot","ConfirmLootRoll","BuyMerchantItem","PlaceAuctionBid","PlaceBid","SellCursorItem",
+    "AutoEquipCursorItem","RollOnLoot","ConfirmLootRoll","BuyMerchantItem","PlaceAuctionBid","PlaceBid","SellCursorItem",
     "DeleteCursorItem","GetQuestReward","CompleteQuest","AcceptQuest","DeclineQuest","ConfirmAcceptQuest","CloseQuest","SendAddonMessage","SendChatMessage","COMBAT_LOG_EVENT","CombatLogGetCurrentEventInfo")
+
+# The outfits of the game are read (Wardrobe.lua), never put on, saved, changed or deleted.
+OUTFITS={"GetEquipmentSetIDs","GetEquipmentSetInfo","GetItemIDs","GetItemLocations","GetIgnoredSlots"}
 
 def static_scan():
     files=["DeltaSim/"+f for f in ui.read("DeltaSim/DeltaSim.toc").splitlines() if f.endswith(".lua")]
@@ -15,6 +18,12 @@ def static_scan():
         source=ui.read(f)
         for name in FORBIDDEN:
             assert not re.search(r"\b"+re.escape(name),source),(f,name)
+        code=re.sub(r"--[^\n]*","",source)
+        assert "EquipmentManager_" not in code,(f,"EquipmentManager_")
+        # By its whole name each time: no other name for it, no function chosen while the game runs.
+        for rest in re.findall(r"\bC_EquipmentSet\b(.{0,40})",code):
+            reads=re.match(r"\.(\w+)",rest)
+            assert reads and reads.group(1) in OUTFITS or rest.startswith("~=nil"),(f,"C_EquipmentSet"+rest)
     review=ui.read("DeltaSim/Review.lua")
     # Only the documented, read-only meter calls.
     used=set(re.findall(r"api\.(\w+)",review))
