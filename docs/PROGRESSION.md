@@ -79,7 +79,7 @@ Aucun nombre ne résume une pièce avant le niveau 60, sauf dans [la bêta](AVAN
 
 ## Au niveau 60, dès le niveau 50
 
-Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50, l’infobulle ajoute une ligne : « Au niveau 60 : +14 DPS, à 5 près ».
+Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50, l’infobulle ajoute une ligne quand la pièce est nettement meilleure au niveau 60 : « Garde cette pièce pour le niveau 60 ». Avec Maj, elle en donne le nombre : « Au niveau 60 : +14 DPS, à 5 près ».
 
 - **L’hypothèse est nommée** avec Maj, sous le « ? » de la réponse et dans la fenêtre : l’équipement porté aujourd’hui, les talents de la destination, aucune préparation, le combat réglé dans DeltaSim. Sans destination, ce sont les talents connus les plus proches des siens, et c’est écrit.
 - **Les combats sont ceux du niveau 60.** `tests/leveling.py` compare chaque réponse, combat par combat, à celle d’un personnage de niveau 60 avec le même équipement et les mêmes talents : même écart, même marge, au dernier chiffre.

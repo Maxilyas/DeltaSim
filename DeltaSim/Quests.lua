@@ -203,7 +203,7 @@ function Q.state()
 end
 -- With nothing to choose, only a piece of equipment is worth a window.
 local function shown()
- return Q.active and not Q.closed and wanted() and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() and not (Q.aside and S.frame and S.frame:IsShown())
+ return Q.active and not Q.closed and (wanted() or Q.asked) and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() and not (Q.aside and S.frame and S.frame:IsShown())
 end
 -- The button of the game behind one of these rewards, while its window waits for a choice (QuestInfo.lua, QuestFrame.lua).
 -- None for a quest that is only offered, nor when another addon stands in place of that window.
@@ -291,7 +291,7 @@ local function tick(self,dt)
 end
 local function wake() elapsed=.12;frame:SetScript("OnUpdate",tick) end
 function Q.close()
- Q.active,Q.closed,Q.loading,Q.single,Q.offered,Q.aside,Q.marked=nil,nil,nil,nil,nil,nil,nil
+ Q.active,Q.closed,Q.asked,Q.loading,Q.single,Q.offered,Q.aside,Q.marked=nil,nil,nil,nil,nil,nil,nil,nil
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.entries={}
  S.auto.improve("quest",nil)
@@ -372,8 +372,10 @@ function Q.back()
 end
 function Q.command(arg)
  if arg=="on" or arg=="off" then DeltaSimDB.questPopup=arg=="on" end
- if arg=="" and Q.active then Q.closed,Q.aside=nil,nil;wake() end
- print("|cffffd100DeltaSim|r "..T(wanted() and "quest.on" or "quest.off"))
+ if arg=="off" then Q.asked=nil end
+ -- In front of a quest, the command opens its window this once.
+ if arg=="" and Q.active then Q.asked,Q.closed,Q.aside=true,nil,nil;wake() end
+ if arg~="" or not Q.active then print("|cffffd100DeltaSim|r "..T(wanted() and "quest.on" or "quest.off")) end
  Q.draw()
 end
 -- Money in words: icons would need the client's own formatter.

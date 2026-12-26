@@ -1,12 +1,12 @@
 # Un DPS avant le niveau 60
 
-Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Deux exceptions : un Druide Chat attend le niveau 20, où il apprend sa forme, et le Prêtre Châtiment n’en a pas. C’est une **bêta**, éteinte au départ : le bouton « Mon DPS (bêta) », en bas de la page Équipement, l’allume ; **Réglages › Mon combat** l’éteint. Un tank, un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
+Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Deux exceptions : un Druide Chat attend le niveau 20, où il apprend sa forme, et le Prêtre Châtiment n’en a pas. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank, un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
 ## Ce que le joueur voit
 
-- **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier, et le conseil qui s’affiche quand les sacs n’ont rien de mieux. Sa marge est sous la barre.
+- **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier, et le conseil qui s’affiche quand les sacs n’ont rien de mieux. L’infobulle s’arrête à la barre, qui montre la marge ; avec Maj, la marge a son nombre et la bêta est nommée.
 - **Sans nouvelle pièce non plus, il ne se tait pas** : l’huile, la pierre ou les poisons qui manquent à son arme, et deux armes dans la mauvaise main, disent ce qu’ils rapporteraient ([lesquels](PROGRESSION.md)). Un Voleur de niveau 40 aux lames nues y gagne 17 DPS sur 132.
 - **Son prochain point de talent** : dans les arbres, chaque talent où un point peut aller aujourd’hui dit ce que ce point ajouterait, sur sa route ou non (`R.worth`, `RoomTalents.lua`). Un talent qui ne rapporte rien dans ce combat ne porte aucun nombre : il peut servir ailleurs.
 - **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).

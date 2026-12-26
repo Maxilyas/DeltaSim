@@ -4,9 +4,9 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.34 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.35 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Allumer d’office la bêta d’avant le niveau 60**, quand elle aura servi en jeu sans surprise.
+3. **Le meilleur ordre des talents**, mesuré du niveau 10 au niveau 60. Aujourd’hui, l’ordre proposé suit l’arbre.
 4. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
@@ -16,6 +16,15 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.35.0 · 26 décembre 2026 · L’infobulle d’abord
+
+- **Survole un objet, c’est tout.** Deux lignes : mieux ou moins bien, de combien de DPS, et la barre. Maj montre le reste. Un réglage, **Longueur des infobulles**, garde les statistiques à l’écran pour qui les préfère.
+- **Ton DPS est là dès le niveau 10**, sans rien allumer, et dès le niveau 20 pour un Druide Chat. Si tu l’avais allumé puis éteint, ton choix est gardé.
+- **Plus rien ne s’ouvre tout seul.** Une flèche verte marque la récompense de quête à prendre, à l’offre comme au rendu, et l’objet qui vaut un jet de butin ([comment](docs/QUETES.md#la-flèche-sur-les-fenêtres-du-jeu)). Les nouveautés d’un niveau attendent dans un bouton, en haut de la page Équipement.
+- **« Accompagne-moi »** : un seul bouton des Réglages, ou `/dsim guide on`, fait revenir les trois fenêtres de quête, de butin et de niveau. Chacune peut être choisie seule.
+- **En combat**, l’infobulle montre la réponse qu’elle connaît déjà. Elle ne disait rien.
+- **Ton prochain point de talent** : dans les arbres, chaque talent dit ce qu’un point de plus ajoute à ton DPS. La carte de niveau dit le sien, et celui de l’huile ou du poison de ton arme.
+@REF@
 ### 0.34.0 · 24 décembre 2026 · Les neuf classes ont leur DPS dès le niveau 10
 
 - **Mon DPS (bêta) pour tout le monde** : le Démoniste, le Prêtre Ombre, le Chaman Élémentaire ou Amélioration et le Druide Équilibre ou Chat rejoignent les cinq premières classes. Du niveau 10 au niveau 59, et dès le niveau 20 pour un Chat, qui y apprend sa forme ([ce que chacun joue](docs/AVANT-60.md#le-combat-joué)).

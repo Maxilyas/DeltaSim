@@ -127,7 +127,10 @@ turnIn({{id=4768}});settle(200);assert(signs()=="-",signs());leave()
 -- In a fight the signs leave with the rest.
 turnIn({{id=118},{id=720}});settle(200);assert(signs()=="- up");mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");S.signs.draw();assert(signs()=="- -",signs())
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");leave()
--- The switch of the arrows, and the command that opens the window all the same.
+-- The command opens the window for this quest only.
+turnIn({{id=118},{id=720}});settle(200);SlashCmdList.DELTASIM("quetes");settle(30);assert(opened() and signs()=="- up");leave()
+turnIn({{id=118},{id=720}});settle(200);assert(not opened());leave()
+-- The switch of the arrows.
 DeltaSimDB.bagMarks=false;turnIn({{id=118},{id=720}});settle(200);assert(signs()=="- -");DeltaSimDB.bagMarks=nil
 assert(not S.signs.lastError,S.signs.lastError);leave()
 local G=S.signs.offer
