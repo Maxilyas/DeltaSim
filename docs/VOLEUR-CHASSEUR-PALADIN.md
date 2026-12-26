@@ -278,7 +278,7 @@ Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 392 effets, un par li
 
 ## Les pièces du Voleur, une par une
 
-Chaque pièce qui a un effet, chaque enchantement et chaque huile d’arme, chaque ensemble jusqu’à chacun de ses paliers : 760 changements, joués un par un dans WoWSims, à la place de ce que porte le profil. Trois façons de jouer, en raid pendant 180 secondes : Hémorragie et Marque de mort avec les talents et les épées d’un joueur, deux armes avec Débiter, et Estropier. `tests/rogue_wear_refs.json` garde les nombres, `python tests/rogue_check.py` les compare.
+Chaque pièce qui a un effet, chaque enchantement et chaque huile d’arme, chaque ensemble jusqu’à chacun de ses paliers : 796 changements, joués un par un dans WoWSims, à la place de ce que porte le profil. Trois façons de jouer, en raid pendant 180 secondes : Hémorragie et Marque de mort avec les talents et les épées d’un joueur, deux armes avec Débiter, et Estropier. `tests/rogue_wear_refs.json` garde les nombres, `python tests/rogue_check.py` les compare.
 
 Celles dont la règle surprend, avec Hémorragie, en DPS : le gain contre la pièce du profil, puis ce que l’effet fait lui-même. Jusqu’à la version 0.27.0, la plupart étaient fausses sans que la fenêtre prévienne.
 
@@ -304,7 +304,7 @@ Celles dont la règle surprend, avec Hémorragie, en DPS : le gain contre la pi�
 
 Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièces), Spider’s Kiss (2), Teachings of the Furbolgs (2), Wildheart Raiment (5) et Bonescythe Armor (4 et 8).
 
-**L’écart.** 300 combats par changement dans DeltaSim, 800 à 3 000 dans WoWSims. Le combat entier est à 0,27 % en moyenne, 0,94 % au pire, et aucun gain de plus de 5 DPS n’a le mauvais signe. L’effet de chaque pièce que WoWSims joue est à 0,08 DPS en moyenne, 0,75 au pire (Ironfoe en main droite, deux armes).
+**L’écart.** 300 combats par changement dans DeltaSim, 800 à 8 000 dans WoWSims. Le combat entier est à 0,30 % en moyenne, 0,94 % au pire, et aucun gain de plus de 5 DPS n’a le mauvais signe. L’effet de chaque pièce que WoWSims joue est à 0,09 DPS en moyenne, 0,75 au pire (Ironfoe en main droite, deux armes).
 
 **Ce que WoWSims ne joue pas, et que DeltaSim compte.** L’effet de douze armes trop faibles pour le niveau 60, dont Sliverblade, Darkwater Talwar et Iron Knuckles : leur fréquence et leurs dégâts viennent des données du jeu, au plus 5 DPS. Rien ne les confirme.
 
@@ -312,14 +312,14 @@ Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièc
 
 ## Les pièces du Chasseur et du Paladin
 
-Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 461 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même.
+Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 487 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même. 300 combats par pièce dans DeltaSim, 1 500 pour la mêlée, 2 000 dans WoWSims.
 
 | | Pièces | Combat entier, écart moyen | Au pire | Leur effet, écart moyen |
 | --- | ---: | ---: | ---: | ---: |
-| Paladin Vindicte | 189 | 0,34 % | 1,06 % | 0,15 DPS |
-| Chasseur en mêlée | 144 | 0,39 % | 0,90 % | 0,07 DPS |
-| Chasseur hybride | 48 | 0,12 % | 0,50 % | 0,15 DPS |
-| Chasseur Précision | 80 | 0,28 % | 1,27 % | 0,06 DPS |
+| Paladin Vindicte | 199 | 0,30 % | 1,10 % | 0,18 DPS |
+| Chasseur en mêlée | 153 | 0,26 % | 0,83 % | 0,05 DPS |
+| Chasseur hybride | 48 | 0,19 % | 0,38 % | 0,20 DPS |
+| Chasseur Précision | 87 | 0,15 % | 1,27 % | 0,06 DPS |
 
 Celles qui valent le détour, avec leur gain contre la pièce du profil. Jusqu’à la version 0.30.0, la fenêtre répondait « À vérifier ».
 
