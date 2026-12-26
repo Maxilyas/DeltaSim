@@ -6,7 +6,7 @@ Sans date. L’ordre peut changer avec les retours des joueurs.
 
 1. **Confirmer la 0.36 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **La bêta plus juste** : le sort que les coups reçus retardent, les coups d’arme du Chaman Élémentaire et le Bouclier de foudre du Chaman Amélioration.
+3. **La bêta du Chaman** : les coups d’arme de l’Élémentaire avant le niveau 35, le Bouclier de foudre d’Amélioration.
 4. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
