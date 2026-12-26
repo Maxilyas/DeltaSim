@@ -133,10 +133,10 @@ end
 R.guess=guess
 -- The choice of the player, else the destination of the talents, else the talents learned, else the usual one. A class
 -- that fights has no page for its destination at level 60: one kept from the lower levels says nothing any more.
-function R.read()
+-- Between the choice and the talents, the outfit that he wears (Wardrobe.lua): who levels to strike puts another one on to heal.
+function R.base()
  local state,live=S.state or {},S.live or {}
- local role=state.role and R.find(state.role)
- if role then return role,"chosen" end
+ local role
  local road=type(state.road)=="table" and (live.level~=60 or not class.engine or live.fallback or state.road.at==60) and state.road or nil
  role=road and (R.find(road.role) or type(road.code)=="string" and guess(C.ParseTalentString(road.code)))
  if role then return role,"road" end
@@ -144,6 +144,15 @@ function R.read()
  role=(not live.fallback or live.level==60) and guess(live.talents)
  if role then return role,live.fallback and "first" or "talents" end
  return R.find(class.first),"first"
+end
+function R.read()
+ local base,why=R.base()
+ -- Read first: another outfit undoes the last choice.
+ local worn=S.wardrobe and S.wardrobe.plays(base)
+ local role=S.state and S.state.role and R.find(S.state.role)
+ if role then return role,"chosen" end
+ if worn then return worn,"outfit" end
+ return base,why
 end
 -- Under one point, about one statistic more or less, the weights are not precise enough to decide.
 R.least=1
@@ -439,8 +448,10 @@ function R.other(item)
  local before=S.facts.total(base)
  for _,role in ipairs(list) do
   if not seen[role.side] then
-   R.now=role
-   local ok,gain=pcall(serves,item,base,before)
+   -- An outfit that he keeps for this side: the piece is read against it, not against what he strikes with.
+   local mine,plays=S.wardrobe.dressed(role.side)
+   R.now=plays or role
+   local ok,gain=pcall(function() return serves(item,mine or base,mine and S.facts.total(mine) or before) end)
    R.now=own
    if not ok then error(gain,0) end
    if gain then return role.side,gain end

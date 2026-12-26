@@ -53,7 +53,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 ## Le verdict
 
-**L’infobulle dit deux lignes** : la réponse avec son nombre, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur. Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé.
+**L’infobulle dit deux lignes** : la réponse avec son nombre, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement ; [chaque autre tenue](TENUES.md) a la sienne ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur. Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé.
 
 **Une petite ligne grise suit les premières infobulles** (`hint`, `Auto.lua`). Elle apprend une chose à la fois, puis se tait :
 

@@ -1,4 +1,4 @@
-# DeltaSim 0.37.0 • Guide de jeu
+# DeltaSim 0.38.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -19,7 +19,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | Où | Ce que DeltaSim ajoute |
 | --- | --- |
 | Au survol d’un objet | « Mieux que ta hache », le DPS gagné ou perdu, et la barre. **Maj** montre tout le reste : la marge, les statistiques, l’enchantement utilisé, les bonus d’ensemble et les limites |
-| Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, un signe ambre sur ce qui mérite un regard |
+| Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, une bleue sur ce qui améliore [une autre de tes tenues](#plusieurs-tenues), un signe ambre sur ce qui mérite un regard |
 | Sur les récompenses d’une quête | La même flèche, sur celle à prendre, quand tu acceptes la quête comme quand tu la rends |
 | Sur un jet de butin | La même flèche, sur l’objet mis aux dés |
 | En combat | L’infobulle garde les réponses déjà connues. Rien n’est calculé |
@@ -28,6 +28,17 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 **Pour quel rôle ?** Une petite ligne grise le dit sous les premières infobulles, puis chaque fois que ton rôle change : « Rôle : Vindicte ». Maj le dit toujours, avec d’où il vient. Tant que tes talents ne nomment aucun rôle, c’est le plus courant de ta classe, « par défaut » : si tu soignes ou si tu protèges, choisis le tien en bas de la fenêtre, sinon les réponses sont pour quelqu’un d’autre. Un Voleur et un Chasseur n’ont qu’un rôle : rien n’est écrit.
 
 Deux lignes te suffisent ? Tu n’as rien à régler. Tu en veux plus sans appuyer sur Maj : **Réglages**, **Affichage**, **Longueur des infobulles**.
+
+### Plusieurs tenues
+
+![Une ligne par tenue : dégâts, tank, soins](media/tenues.png)
+
+Tu frappes en solo, et tu protèges ou tu soignes en donjon ? Enregistre une tenue pour chaque rôle dans la fenêtre du personnage, avec le gestionnaire d’équipement du jeu. Chaque infobulle y répond d’une ligne : la pièce est comparée à celle de cette tenue, même si elle dort dans un sac.
+
+- **La barre et le DPS sont pour ce que tu portes.** Les autres tenues ont une flèche et un mot. Maj dit à la place de quoi, et ce qui change.
+- **Change de tenue** dans le jeu, et tout DeltaSim change de rôle avec toi.
+- **La flèche bleue** d’un sac veut dire : pas mieux pour ce que tu portes, mais mieux dans une autre tenue. Ne la vends pas.
+- **Son rôle est deviné** avec son nom (« Tank », « Soins », « Vindicte »), sinon avec ses pièces. Une erreur ? **Réglages**, **Tes tenues** : un clic la corrige, ou ignore une tenue de pêche.
 
 ### Être accompagné
 

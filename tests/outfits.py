@@ -1,0 +1,332 @@
+"""Several outfits for one character (Wardrobe.lua, docs/TENUES.md): the ones of the equipment manager of the game, what each one is
+for, one line for each of them in a tooltip, and the role that follows the outfit that is put on.
+
+    python tests/outfits.py            everything, or the names of functions
+    python tests/outfits.py --draw     the page of the settings as well, in apercus/"""
+import sys
+import classes,display,quests,ui
+
+# The equipment manager as the client answers it: a number for where each piece is, the places set aside, the pieces that are gone.
+# Whatever would save, change or put on an outfit is an error.
+CLIENT='''
+outfits,bankHeld={},{}
+hiddenValue=setmetatable({},{__index=function() error("a hidden value was read") end})
+function issecretvalue(v) return v==hiddenValue end
+C_EquipmentSet={}
+for name in ("AssignSpecToEquipmentSet ClearIgnoredSlotsForSave CreateEquipmentSet DeleteEquipmentSet IgnoreSlotForSave ModifyEquipmentSet PickupEquipmentSet SaveEquipmentSet UnassignEquipmentSetSpec UnignoreSlotForSave UseEquipmentSet"):gmatch("%S+") do
+ C_EquipmentSet[name]=function() error(name.." called by the addon") end
+end
+local function find(id) for _,o in ipairs(outfits) do if o.id==id then return o end end error("no outfit "..tostring(id)) end
+local function number(link) return link and tonumber(link:match("item:(%d+)")) end
+local function place(slot,id,taken)
+ if number(GetInventoryItemLink("player",slot))==id then return 0x100000+slot end
+ for bag,list in pairs(mockBags) do for n,link in pairs(list) do if number(link)==id and not taken[bag.."/"..n] then taken[bag.."/"..n]=true;return 0x300000+bag*256+n end end end
+ for n,held in ipairs(bankHeld) do if held==id then return 0x700000+n end end
+ return -1
+end
+local function read(o)
+ local where,taken={},{}
+ for slot,id in pairs(o.gear) do where[slot]=place(slot,id,taken) end
+ return where
+end
+asked=0
+function C_EquipmentSet.GetEquipmentSetIDs() asked=asked+1;local t={};for _,o in ipairs(outfits) do t[#t+1]=o.id end;return t end
+function C_EquipmentSet.GetEquipmentSetInfo(id)
+ local o=find(id)
+ local all,on,bags,lost=0,0,0,0
+ for slot,at in pairs(read(o)) do if not (o.skip or {})[slot] then all=all+1;if at==-1 then lost=lost+1 elseif at<0x200000 then on=on+1 else bags=bags+1 end end end
+ local skipped=0;for _ in pairs(o.skip or {}) do skipped=skipped+1 end
+ return o.secret and hiddenValue or o.name,o.icon or 132938,id,on==all,all,on,bags,lost,skipped
+end
+function C_EquipmentSet.GetItemIDs(id) local o,t=find(id),{};for slot=1,19 do t[slot]=(o.skip or {})[slot] and -1 or o.gear[slot] or 0 end;return t end
+function C_EquipmentSet.GetItemLocations(id) local o=find(id);local t=read(o);for slot=1,19 do if (o.skip or {})[slot] then t[slot]=1 elseif not o.gear[slot] then t[slot]=0 end end;return t end
+function C_EquipmentSet.GetIgnoredSlots(id) local o,t=find(id),{};for slot=1,19 do t[slot]=(o.skip or {})[slot] or false end;return t end
+-- The best pieces for a role at a level, or nearly. turn moves the choice down the list. kept: the main hand and the shield.
+function best(role,level,turn,hand,shield)
+ local db,M,now,out=DeltaSimCatalog,DeltaSimProfiles,S.roles.now,{}
+ S.roles.now=S.roles.list and assert(S.roles.find(role),role) or nil
+ for _,slot in ipairs(M.slots) do
+  local list={}
+  for id,i in pairs(db.items) do
+   local at=DeltaSimLevels[id] or i.ilvl or 99
+   if DeltaSimSources.items[id] and M.fits(i,slot) and i.q<=3 and i.q>=2 and not i.suffix and i.phase==1 and (i.faction or 1)==1 and at<=level and at>=level-12 and not i.effects
+      and not (level<40 and DeltaSimHeavyArmor[id]==((S.class.key=="WARRIOR" or S.class.key=="PALADIN") and 4 or 3))
+      and (slot~=16 or not hand or (i.hand==4)==(hand==4)) and (slot~=17 or shield and i.wt=="Shield" or not shield and i.wt~="Shield") and M.canEquip(out,slot,id) then list[#list+1]={id=id,v=S.path.measure(id,nil,slot)} end
+  end
+  table.sort(list,function(a,b) if a.v~=b.v then return a.v>b.v end return a.id<b.id end)
+  if list[1] and not (slot==17 and (db.items[out[16]] or {}).hand==4) then out[slot]=list[math.min(#list,turn or 1)].id end
+ end
+ S.roles.now=now
+ return out
+end
+-- What the worn equipment says of a piece, at once.
+function main(id) local item=S.loot.parse(mockItem(id));local v=S.verdict.of(item,(S.loot.plan(item)));return S.verdict.tone(v.rows[v.best]) end
+function copy(t) local o={};for k,v in pairs(t) do o[k]=v end;return o end
+-- Everything that no outfit wears now is in the bags.
+function pack(extra)
+ local need,bag={},{}
+ for _,o in ipairs(outfits) do
+  local held={};for _,id in pairs(o.gear) do if not (o.gone or {})[id] then held[id]=(held[id] or 0)+1 end end
+  for id,n in pairs(held) do need[id]=math.max(need[id] or 0,n) end
+ end
+ for _,id in pairs(worn) do if need[id] then need[id]=need[id]-1 end end
+ for id,n in pairs(need) do for i=1,n do bag[#bag+1]=mockItem(id) end end
+ for _,id in ipairs(extra or {}) do bag[#bag+1]=mockItem(id) end
+ mockBags[0]=bag
+end
+-- What a click of the player on an outfit does, piece by piece.
+function wear(o,extra)
+ for slot=1,18 do
+  local id=o.gear[slot]
+  if not (o.skip or {})[slot] and worn[slot]~=id then worn[slot]=id;pack(extra);mockEvent("PLAYER_EQUIPMENT_CHANGED",slot) end
+ end
+ pack(extra)
+ mockEvent("EQUIPMENT_SWAP_FINISHED",true,o.id);mockEvent("BAG_UPDATE_DELAYED");mockDrain(100000)
+end
+function saved(list) outfits=list;pack();mockEvent("EQUIPMENT_SETS_CHANGED");mockDrain(100000) end
+function bare(text) return (text:gsub("|T.-|t",""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""):gsub("^ +","")) end
+-- The lines of the tooltip of a piece. how: nil for the two lines, true for everything.
+function tip(id,how) local item=S.loot.parse(mockItem(id));local t={};for j,line in ipairs(S.verdict.lines(item,S.verdict.current(item),how)) do t[j]=bare(line) end;return table.concat(t,"\\n") end
+function line(id,name,how) for text in (tip(id,how).."\\n"):gmatch("(.-)\\n") do if text:find(name,1,true)==1 then return text end end end
+function answer(id,name) local item=S.loot.parse(mockItem(id));for _,one in ipairs(S.wardrobe.answers(item)) do if one.outfit.name==name then return one end end end
+function known(id) for _,o in ipairs(S.wardrobe.list) do if o.id==id then return o end end end
+function role(id) local o=known(id);return o.role and o.role.key or tostring(o.role),o.how end
+'''
+START='start();R=S.roles;W=S.wardrobe;S.state.talentString=learn("%s",level);reread();'
+def session(token,level,role=None,saved=None):
+    vm=classes.session(token,level,saved)
+    vm.execute(CLIENT,name="outfits client")
+    vm.execute(START%role if role else 'start();R=S.roles;W=S.wardrobe;reread();')
+    return vm
+def paladin():
+    """A Paladin who levels to strike, holds and heals in dungeons: three outfits, three lines, and the role of the one that he puts on."""
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+assert(R.now.key=="retribution" and R.why=="talents")
+strike,hold,heal={id=0,name="Vindicte",gear=best("retribution",36,1,4)},{id=1,name="Mon Tank",gear=best("tank",36,1,1,true)},{id=2,name="Soins donjon",gear=best("holy",36,1,1,true)}
+worn=copy(strike.gear);saved({strike,hold,heal});reread()
+assert(role(0)=="retribution" and role(1)=="tank" and role(2)=="holy",W.told())
+for _,o in ipairs(W.list) do assert(o.how=="name" and o.sure) end
+assert(W.now.id==0 and R.now.key=="retribution" and R.why=="outfit" and #W.others()==2)
+-- One sign for each word, the same as in the window: "?" to check, "±" uncertain, "=" too close.
+local seen={}
+for _,o in ipairs({hold,heal}) do for _,q in ipairs({"tank","holy","retribution"}) do for turn=1,5 do for _,id in pairs(best(q,38,turn,1)) do
+ local one=answer(id,o.name)
+ if one and one.face=="same" then local n=S.verdict.stone(one.face,one.word);assert(n==S.verdict.badge(one.row),one.word.." "..n);seen[n]=true end
+end end end end
+assert(seen.mixed)
+-- A better shield: for the tank, never for who holds a two-handed weapon.
+local shield=best("tank",38,1,1,true)[17];assert(shield~=hold.gear[17])
+local t=tip(shield)
+assert(line(shield,"Mon Tank"):find("Mieux",1,true),t);assert(not line(shield,"Vindicte"),t)
+-- Each one is read against its own piece: the same answer as when it is worn.
+local two={}
+for _,id in ipairs({shield,best("holy",38,1,1,true)[1],best("retribution",38,1,4)[7],best("tank",38,2,1,true)[5],best("holy",38,3,1,true)[16]}) do two[#two+1]={id,answer(id,"Mon Tank"),answer(id,"Soins donjon")} end
+wear(hold)
+assert(R.now.key=="tank" and R.why=="outfit" and W.now.id==1,tostring(R.now.key).." "..W.told())
+for _,q in ipairs(two) do if not q[2].mine then assert(main(q[1])==q[2].face,q[1].." "..q[2].face) end end
+assert(line(shield,"Vindicte"):find("Pas pour elle",1,true),tip(shield))
+wear(heal);assert(R.now.key=="holy")
+for _,q in ipairs(two) do if not q[3].mine then assert(main(q[1])==q[3].face,q[1].." "..q[3].face) end end
+-- A piece that one of them holds says so, and nothing else of it.
+assert(line(hold.gear[5],"Mon Tank"):find("Déjà dedans",1,true),tip(hold.gear[5]))
+-- He clicks on a role: his choice, until he puts another outfit on.
+R.choose("retribution");assert(R.now.key=="retribution" and R.why=="chosen" and #W.others()==3)
+reread();assert(R.now.key=="retribution")
+wear(strike);assert(R.now.key=="retribution" and R.why=="outfit" and not S.state.role)
+-- He replaces two pieces and does not save the outfit again: it is still this one.
+worn[5],worn[7]=best("retribution",38,2,4)[5],best("retribution",38,2,4)[7];pack();mockEvent("PLAYER_EQUIPMENT_CHANGED",5);reread()
+assert(not W.now.on and W.now.id==0 and R.now.key=="retribution" and #W.others()==2)
+-- The next session: before the client knows the outfits, the role is the one of yesterday.
+wear(hold);assert(S.state.outfit.role=="tank")
+local kept=outfits;outfits={};mockEvent("EQUIPMENT_SETS_CHANGED");W.seen=nil;assert(R.sync()==false and R.now.key=="tank" and #W.others()==0)
+saved(kept);assert(R.now.key=="tank" and W.now.id==1)
+assert(S.checkup.text():find("outfits=3 retribution:name:",1,true) and not S.checkup.text():find("Soins",1,true))
+''',name="outfits PALADIN")
+    print("A Paladin with three outfits: one line each, against its own piece, the same answer as once it is worn; the role follows OK")
+def pieces():
+    """Names that say nothing: what an outfit is made of says what it is for. Outfits that look alike change nothing."""
+    for token,talents,made in (("WARRIOR","arms",(("arms",4,False),("tank",1,True))),("PALADIN","retribution",(("retribution",4,False),("tank",1,True),("holy",1,True))),
+      ("DRUID","restoration",(("restoration",1,False),("cat",4,False),("bear",4,False))),("PRIEST","shadow",(("shadow",1,False),("holy",1,False))),
+      ("SHAMAN","enhancement",(("enhancement",1,True),("restoration",1,True)))):
+        for level in (24,38,52):
+            vm=session(token,level,talents)
+            vm.execute("made,sideOf={},{};for j,q in ipairs(%s) do made[j]={id=j,name='Tenue '..j,gear=best(q[1],level-2,2,q[2],q[3])};sideOf[j]=R.find(q[1]).side end"%("{"+",".join('{"%s",%d,%s}'%(r,h,str(s).lower()) for r,h,s in made)+"}"))
+            vm.execute('''
+worn=copy(made[1].gear);saved(made);reread()
+for j,o in ipairs(W.list) do assert(o.role.side==sideOf[j],token.." "..level.." "..j.." "..W.told()) end
+-- The one of his talents stays his own way: the pieces only name a side.
+assert(R.now.side==sideOf[1] and (R.now.side~=R.base().side or R.now==R.base()),R.now.key)
+for j,o in ipairs(made) do wear(o);assert(R.now.side==sideOf[j],token.." "..level.." "..j.." "..R.now.key.." "..W.told()) end
+wear(made[1]);assert(R.now.side==sideOf[1])
+-- Twice the same outfit: nobody can say, the talents do.
+local same={{id=7,name="A",gear=copy(made[1].gear)},{id=8,name="B",gear=copy(made[1].gear)}}
+saved(same);reread();assert(role(7)==R.base().key and role(8)==R.base().key and select(2,role(7))=="talents",W.told())
+''',name="pieces %s %d"%(token,level))
+    print("Without a name that speaks, the pieces tell who strikes, holds or heals: five classes, three levels; two alike say nothing OK")
+def names_():
+    """The words that the player may write, in both languages, with their accents."""
+    vm=session("DRUID",30,"cat")
+    vm.execute('''
+local gear=best("cat",28,1,4);worn=copy(gear)
+local list,want={},{["Farouche - chat"]="cat",["OURS"]="bear",["Équilibre"]="balance",["Resto"]="restoration",["Heal"]="restoration",["Tank"]="bear",["dps"]="cat",["Pêche"]="false",["Level up"]="cat",["Bear tank"]="bear"}
+local n=0
+for name in pairs(want) do list[#list+1]={id=n,name=name,gear=copy(gear)};n=n+1 end
+saved(list);reread()
+for _,o in ipairs(W.list) do local got=o.role and o.role.key or tostring(o.role);assert(got==want[o.name] and o.how=="name",o.name.." "..got) end
+-- Two sides at once: the name says nothing.
+saved({{id=0,name="Tank et heal",gear=gear},{id=1,name="Défaut",gear=gear}});assert(select(2,role(0))=="talents" and select(2,role(1))=="talents",W.told())
+''',name="names DRUID")
+    print("The names of the outfits: French, English, accents, a fishing outfit that nobody asks for OK")
+def kept():
+    """The places that an outfit leaves alone, a piece that was sold, one in the bank, a suffix that nobody can read."""
+    vm=session("WARRIOR",38,"arms")
+    vm.execute('''
+strike,hold={id=3,name="Armes",gear=best("arms",36,1,4)},{id=5,name="Tank",gear=best("tank",36,1,1,true)}
+local neck=hold.gear[2]
+hold.skip={[15]=true};worn=copy(strike.gear);saved({strike,hold});reread()
+local o=known(5);assert(o.same[15] and not o.gear[15] and not o.same[5])
+-- His own cloak stays on with this outfit: it is the one that a new cloak is read against.
+assert(W.sheet(o).gear[15]==strike.gear[15] and W.sheet(o).gear[5]==hold.gear[5] and W.sheet(o).gear[16]==hold.gear[16])
+assert(L.baseline().gear[5]==strike.gear[5])
+-- Sold: the game would leave there what he wears.
+hold.gone={[neck]=true};pack();mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1];assert(o.same[2] and o.lost==1 and W.sheet(o).gear[2]==strike.gear[2],W.told())
+-- In the bank, closed: the client gives no link. The piece is still known by its number.
+hold.gone=nil;bankHeld={hold.gear[5]};hold.gone={[hold.gear[5]]=true};pack();mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1]
+assert(not o.same[5] and o.gear[5]==hold.gear[5] and not o.vague[5])
+-- A piece with a random suffix that nobody can read: no line for its place, the others answer.
+local green;for id,i in pairs(DeltaSimCatalog.items) do if i.suffix and DeltaSimProfiles.fits(i,5) and (not green or id<green) then green=id end end
+hold.gear[5]=green;hold.gone={[green]=true};bankHeld={green};pack();mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1];assert(o.vague[5])
+local chest,head=best("tank",38,1,1,true)[5],best("tank",38,1,1,true)[1];assert(not answer(chest,"Tank") and answer(head,"Tank"),"vague")
+-- An enchant of the piece that leaves goes to the one that comes, on this outfit too.
+hold.gear[5]=best("tank",36,1,1,true)[5];hold.gone=nil;bankHeld={};pack();local link=mockItem
+mockItem=link;for n,text in ipairs(mockBags[0]) do if text:find("item:"..hold.gear[5]..":") then mockBags[0][n]=text:gsub("(item:%d+:)%d*","%11891") end end
+mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1];assert(o.ench[5]==1891,tostring(o.ench[5]))
+local item=L.parse(mockItem(chest));local row=S.facts.plan(W.sheet(o),item).rows[1];assert(row.ench==1891,tostring(row.ench))
+-- The client hides one value: this outfit does not exist, the others do.
+hold.secret=true;mockEvent("EQUIPMENT_SETS_CHANGED");assert(#W.others()==0 and #W.list==1);hold.secret=nil
+''',name="kept WARRIOR")
+    print("Places left alone, pieces sold, in the bank or unreadable, enchants, a value that the client hides OK")
+def quiet():
+    """Without an outfit nothing changes, in a fight nothing is computed, and no fight starts for an outfit in the bags."""
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+strike,hold={id=3,name="DPS",gear=best("retribution",36,1,4)},{id=5,name="Tank",gear=best("tank",36,1,1,true)}
+worn=copy(strike.gear);pack({});reread()
+local ids={};for _,id in pairs(best("retribution",38,2,4)) do ids[#ids+1]=id end;for _,id in pairs(best("tank",38,2,1,true)) do ids[#ids+1]=id end;table.sort(ids)
+local function all(how) local t={};for _,id in ipairs(ids) do t[#t+1]=tip(id,how) end;return table.concat(t,"\\n--\\n") end
+local short,long=all(),all(true)
+local held=C_EquipmentSet;C_EquipmentSet=nil;W.dirty=true;assert(all()==short and all(true)==long and not W.possible());C_EquipmentSet=held;W.dirty=true
+assert(all()==short and all(true)==long)
+-- One outfit, the one that he wears: the same words.
+saved({strike});reread();assert(all()==short)
+-- With two, the first lines are the same and one comes after them.
+saved({strike,hold});local text=all()
+for j,id in ipairs(ids) do local a=tip(id);local lines=select(2,a:gsub("\\n",""));assert(line(id,"Tank"),a) end
+assert(#text>#short)
+-- In a fight: what is known shows, the rest waits, and the client is not asked.
+reread();local first=ids[1];tip(first);local n=asked
+mockCombat=true;assert(line(first,"Tank") and not line(ids[2],"Tank") and #W.answers(L.parse(mockItem(ids[2])))==0 and asked==n);mockCombat=false
+assert(line(ids[2],"Tank"))
+''',name="quiet PALADIN")
+    # The DPS of his level: a fight for what he wears, none for what waits in the bags, and the same number with or without outfits.
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+strike,hold={id=3,name="DPS",gear=best("retribution",36,1,4)},{id=5,name="Tank",gear=best("tank",36,1,1,true)}
+DeltaSimDB.beta=true;worn=copy(strike.gear);pack({});reread();mockDrain(400000)
+local chest=best("retribution",38,2,4)[5];assert(chest~=strike.gear[5])
+local function played() local item=L.parse(mockItem(chest));for turn=1,4 do L.plan(item);mockDrain(400000) end;return L.plan(item).facts.rows[1].list.fights end
+local one=assert(played());saved({strike,hold});mockDrain(400000);local two=assert(played())
+assert(one.delta==two.delta and one.margin==two.margin,one.delta.." "..two.delta)
+wear(hold);mockDrain(400000);assert(R.now.key=="tank" and not S.beta.on())
+local n=engineCalls;local other=answer(chest,"DPS");mockDrain(400000);assert(other.face and not other.row.facts.fights and engineCalls==n,engineCalls-n.." fights")
+''',name="beta PALADIN")
+    print("No outfit, no difference; nothing in combat; no fight for an outfit in the bags, the same DPS for the one that is worn OK")
+def decide():
+    """The page of the settings: his word is the last one, an outfit that he ignores is gone, ten of them hold on two pages."""
+    vm=session("SHAMAN",38,"enhancement")
+    vm.execute('''
+strike,heal={id=0,name="A",gear=best("enhancement",36,1,1,true)},{id=1,name="B",gear=best("restoration",36,1,1,true)}
+worn=copy(strike.gear);saved({strike,heal});reread();open()
+local function page() S.Draw();assert(not S.lastDrawError,S.lastDrawError);return S.essentialModel().settings.rows end
+local function press_(row,label) for _,q in ipairs(row.options) do if q.label==label then q.run();return end end error("no "..label) end
+E.navigate(4);E.settings=6
+local rows=page();assert(#rows==2 and rows[1].title=="A" and rows[1].text:find("d’après ses pièces",1,true) and rows[1].text:find("Tu la portes",1,true),rows[1].text)
+assert(#rows[1].options==5)
+press_(rows[2],"Élémentaire");rows=page();assert(role(1)=="elemental" and rows[2].text=="Élémentaire, ton choix." and S.state.outfits[1]=="elemental")
+-- Two ways to strike: his word tells one from the other, and the engine of the class follows.
+wear(heal);assert(R.now.key=="elemental" and R.why=="outfit")
+press_(page()[2],"Ignorer");assert(role(1)=="false" and R.now.key=="enhancement" and #W.others()==1,W.told())
+wear(strike);assert(#W.others()==0 and not tip(heal.gear[5]):find("B",1,true))
+press_(page()[2],"Auto");assert(role(1)=="restoration" and S.state.outfits==nil and #W.others()==1,W.told())
+-- Ten outfits, the most that the game keeps.
+local old=best("restoration",26,1,1,true)
+local many={};for j=0,9 do many[j+1]={id=j,name="Une tenue au nom très long "..j,gear=copy(j%2==0 and strike.gear or old)} end
+saved(many);rows=page();assert(#rows==6 and rows[6].options[1].label=="Suivantes")
+local seen={};for turn=1,3 do rows=page();for _,row in ipairs(rows) do seen[row.title]=true end;press_(rows[#rows],"Suivantes") end
+for _,o in ipairs(many) do assert(seen[o.name],o.name) end
+local item
+for turn=1,6 do for _,id in pairs(best("restoration",38,turn,1,true)) do local one=answer(id,many[2].name);if one.face=="up" and (not item or id<item.id) then item=L.parse(mockItem(id)) end end end
+assert(item,"nothing better");assert(#W.answers(item)==9 and #W.brief(item)==4,#W.answers(item).." "..#W.brief(item).." "..W.told())
+-- What is better for one of them is never the line that is left out.
+for _,one in ipairs(W.brief(item)) do assert(one.face=="up",one.outfit.name.." "..one.face) end
+saved({});rows=page();assert(#rows==1 and rows[1].kind=="note" and rows[1].title=="Aucune tenue enregistrée")
+''',name="decide SHAMAN")
+    if ui.FONTS:
+        vm=session("PALADIN",38,"retribution")
+        vm.execute('''strike,hold,heal={id=0,name="Vindicte",gear=best("retribution",36,1,4)},{id=1,name="Mon Tank",gear=best("tank",36,1,1,true)},{id=2,name="Soins",gear=best("holy",36,1,1,true)}
+worn=copy(strike.gear);saved({strike,hold,heal});reread();open();E.navigate(4);E.settings=6;S.Draw()''')
+        quests.bind(vm);ui.draw(None,"reglages-tenues",strict=True,dry='--draw' not in sys.argv)
+        vm.execute("saved({});S.Draw()");quests.bind(vm);ui.draw(None,"reglages-sans-tenue",strict=True,dry='--draw' not in sys.argv)
+    print("The page of the outfits: a role by hand, one that is ignored, ten on two pages, none yet; every text in its box OK")
+def bags():
+    """The bags: a blue arrow on what helps another outfit. A reward and a roll speak of the outfit, not of what he strikes with."""
+    vm=session("WARRIOR",38,"arms")
+    vm.execute('''
+strike,hold={id=3,name="Armes",gear=best("arms",36,1,4)},{id=5,name="Tank",gear=best("tank",36,1,1,true)}
+worn=copy(strike.gear);saved({strike,hold});reread()
+local shield,own=best("tank",38,1,1,true)[17],strike.gear[5]
+local item=L.parse(mockItem(shield))
+assert(W.serves(item)==nil,"asked for");for i=1,20 do advance() end;assert(W.serves(item)==true and S.bags.face(item)=="other")
+-- The same arrow as for a gain, in blue. The next piece of this slot has its own colour again.
+local t={};for _,name in ipairs({"SetTexture","SetSize","SetPoint","SetTexCoord","Show","Hide"}) do t[name]=function() end end
+function t:SetDesaturated(on) self.grey=on end;function t:SetVertexColor(r,g,b) self.tint={r,g,b} end
+local slot={CreateTexture=function() return t end};S.bags.mark(slot,"up");assert(t.grey==nil and not t.tint)
+S.bags.mark(slot,"other");assert(t.grey==true and t.tint[1]<.5 and t.tint[3]==1);S.bags.mark(slot,"up");assert(t.grey==false and t.tint[1]==1 and t.tint[2]==1)
+-- One that the tank has already is worth no arrow, and neither is a better sword for who strikes: that one is green.
+local held=L.parse(mockItem(hold.gear[17]));W.serves(held);for i=1,20 do advance() end;assert(W.serves(held)==false and S.bags.face(held)~="other")
+-- Its own shield is better than none, and worse than the one of his outfit: a reward says nothing any more.
+local worse=best("tank",30,1,1,true)[17];assert(worse~=shield and worse~=hold.gear[17])
+assert(R.other(L.parse(mockItem(shield)))=="hold" and R.other(L.parse(mockItem(worse)))==nil,tostring((R.other(L.parse(mockItem(worse))))))
+outfits={};mockEvent("EQUIPMENT_SETS_CHANGED");assert(R.other(L.parse(mockItem(worse)))=="hold")
+assert(not S.bags.lastError and not W.lastError,tostring(S.bags.lastError or W.lastError))
+''',name="bags WARRIOR")
+    print("The bags: a blue arrow for another outfit, a reward read against the outfit that it would join OK")
+def others():
+    """A Rogue has no role: one line for each outfit all the same. And at level 60, where fights answer for what is worn."""
+    vm=session("ROGUE",38)
+    vm.execute('''
+local a,b=best(nil,36,1,1),best(nil,28,1,1)
+worn=copy(a);saved({{id=0,name="Une",gear=a},{id=1,name="Vieille",gear=b},{id=2,name="Pêche",gear=b}});reread()
+assert(#W.others()==1 and R.now==nil)
+local chest=best(nil,34,1,1)[5];assert(line(chest,"Vieille"),tip(chest))
+open();E.navigate(4);E.settings=6;S.Draw();assert(not S.lastDrawError,S.lastDrawError);local rows=S.essentialModel().settings.rows
+assert(#rows==3 and #rows[1].options==2 and rows[3].text=="Ignorée : aucune ligne dans les infobulles.")
+rows[2].options[2].run();assert(#W.others()==0);S.essentialModel().settings.rows[2].options[1].run();assert(#W.others()==1)
+''',name="others ROGUE")
+    vm=session("WARRIOR",60,"arms")
+    vm.execute('''
+strike,hold={id=3,name="Armes",gear=best("arms",58,1,4)},{id=5,name="Tank",gear=best("tank",50,1,1,true)}
+worn=copy(strike.gear);saved({strike,hold});reread();mockDrain(400000)
+assert(R.now.key=="arms" and S.engine)
+local shield=best("tank",60,1,1,true)[17];assert(line(shield,"Tank") and line(shield,"Tank"):find("Mieux",1,true),#W.others().." "..W.told().." "..tip(shield))
+local n=engineCalls;answer(best("tank",60,2,1,true)[5],"Tank");assert(engineCalls==n)
+wear(hold);mockDrain(400000);assert(R.now.key=="tank" and not S.engine and line(best("arms",60,2,4)[5],"Armes"),R.now.key)
+wear(strike);mockDrain(400000);assert(R.now.key=="arms" and S.engine)
+''',name="others WARRIOR 60")
+    print("A Rogue without roles, a Warrior of level 60: the same line, and no fight for it OK")
+
+if __name__=='__main__':
+    names=[a for a in sys.argv[1:] if a in globals()]
+    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,quiet,decide,bags,others):test()
+    print("Several outfits OK")

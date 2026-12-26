@@ -1,0 +1,60 @@
+# Plusieurs tenues
+
+Un Paladin frappe en solo, protège et soigne en donjon. La même hache est un gain pour l’une de ces tenues et rien pour les autres. `Wardrobe.lua` lit les tenues du **gestionnaire d’équipement du jeu** et répond pour chacune, d’une ligne.
+
+![Une ligne par tenue](media/tenues.png)
+
+## Ce que le joueur voit
+
+- **Dans l’infobulle.** D’abord la réponse pour ce qu’il porte, avec sa barre et son DPS. Puis une ligne par autre tenue : son image, son nom, une flèche, un mot. Quatre au plus, les gains d’abord. Maj les montre toutes, avec la pièce remplacée et ce qui change.
+- **Dans les sacs, sur une récompense et sur un jet de butin.** Une flèche bleue : pas mieux pour ce qu’il porte, mieux dans une autre tenue.
+- **Partout ailleurs**, le rôle suit la tenue portée.
+- **Dans Réglages, Tes tenues** : à quoi sert chacune, et un clic pour corriger ou ignorer.
+
+![À quoi sert chaque tenue](media/tenues-reglages.jpg)
+
+Sans tenue enregistrée, ou avec la seule qu’il porte, rien ne change.
+
+## Pourquoi un mot, et pas un nombre
+
+Le DPS d’une tenue restée dans un sac demanderait ses propres combats, donc autant d’attente à chaque survol que de tenues. Un tank et un soigneur n’ont de toute façon pas de DPS à comparer. Ces lignes viennent des statistiques, avec les mêmes seuils que [le verdict avant le niveau 60](CLASSES.md#les-poids-de-chaque-classe-avant-le-niveau-60) : « Incertain » et « À vérifier » restent des réponses. Le nombre arrive dès qu’il porte la tenue.
+
+Une même réponse pour tous les rôles, « bon pour toi », a été écartée : elle mélange ce qui sert à tuer et ce qui sert à tenir.
+
+## À quoi sert une tenue
+
+`settle` retient, dans l’ordre :
+
+1. **Le choix du joueur** (`state.outfits`), un rôle ou « Ignorer ».
+2. **Son nom**, en français ou en anglais : un rôle (« Vindicte », « Resto »), un côté (« Tank », « Soins », « DPS », « Solo »). Une tenue de pêche, de monture ou de ville est ignorée. Un nom qui dit deux choses ne dit rien.
+3. **Ses pièces**, comparées entre toutes les tenues : ce que chaque rôle trouve dans l’une plutôt que dans l’autre. Il faut 3 points d’écart sur 100, sinon elles ne disent rien.
+4. **Ses talents**, faute de mieux. La page le dit : « À toi de le dire ».
+
+Les pièces distinguent frapper, tenir et soigner. Elles ne distinguent pas deux façons de frapper, Armes et Fureur par exemple : seuls le nom ou le joueur le font.
+
+**La tenue portée** est celle que le jeu dit complète. Remplacer une pièce ne la quitte pas : la dernière reste tant que la moitié de ses pièces est portée, ou qu’aucune autre n’est portée aux trois quarts. **Le dernier geste gagne** : choisir un rôle passe avant la tenue, puis changer de tenue efface ce choix.
+
+## Ce qui reste comparé à la pièce portée
+
+- Un emplacement que la tenue laisse de côté : le jeu aussi y garde ce qui est porté.
+- Une pièce vendue ou détruite.
+
+Une pièce à suffixe que personne ne peut lire, à la banque par exemple, ne donne aucune ligne pour son emplacement. Une banque fermée répond avec ce qui y a été vu la dernière fois.
+
+## Règles
+
+- DeltaSim ne crée, ne change et n’équipe jamais une tenue.
+- Aucun combat ne part pour une autre tenue (`under`, `B.quiet`) : [le moteur n’a qu’une source de hasard](ATELIER.md#doù-viennent-les-nombres-dune-liste).
+- Rien n’est lu ni compté en combat. Les réponses déjà connues restent.
+- Les sacs demandent une pièce par image. Une réponse coûte moins d’une milliseconde pour deux tenues, dans le client simulé.
+- Le [diagnostic](DIAGNOSTIC.md) dit combien de tenues, leur rôle et leurs manques, jamais leur nom.
+
+## Ce que le client doit répondre
+
+Lu dans le code de l’interface du client, jamais exécuté en jeu. `tests/outfits.py` en imite les réponses.
+
+- `C_EquipmentSet.GetEquipmentSetIDs`, `GetEquipmentSetInfo`, `GetItemIDs`, `GetItemLocations`, `GetIgnoredSlots`, dix tenues au plus.
+- Un lieu est un nombre : 0 vide, 1 laissé de côté, -1 perdu, sinon `0x100000` pour le personnage, `0x200000` pour un sac, `0x400000` pour la banque, puis le sac et la place.
+- `EQUIPMENT_SETS_CHANGED` et `EQUIPMENT_SWAP_FINISHED`.
+
+Le client de Forever montre l’onglet de ces tenues sans condition de niveau. S’il ne le faisait pas pendant la montée de niveau, l’addon n’afficherait aucune ligne de plus, et la page des réglages dirait qu’aucune tenue n’est enregistrée.

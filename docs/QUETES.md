@@ -9,6 +9,7 @@ Une flèche marque la récompense à prendre et l’objet qui vaut un jet, sur l
 `Signs.lua` pose le signe des sacs (`Bags.lua`) sur l’image d’une récompense et d’un objet mis aux dés. Le même réglage les allume tous : **Réglages › Alertes › Flèches sur les objets**.
 
 - **Un choix ne porte qu’une flèche**, sur la pièce à prendre. Deux pièces meilleures dont aucune ne se détache portent le signe ambre toutes les deux. Rien tant que la réponse n’est pas prête.
+- **Une flèche bleue** marque ce qui n’est mieux que dans [une autre tenue](TENUES.md).
 - **Un seul objet** porte le signe qu’il aurait dans les sacs. Ce qui est moins bien n’en porte pas.
 - Les mêmes boutons servent à une quête proposée et à une quête à rendre (`QuestInfoFrame.rewardsFrame.RewardButtons`). La fenêtre d’un jet donne le numéro de son jet (`GroupLootFrame1` à `4`, `rollID`). Sans eux, aucun signe et aucune erreur.
 - Les signes partent en combat, et quand la fenêtre se ferme : le jeu réemploie ses boutons.
