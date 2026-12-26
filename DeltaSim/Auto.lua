@@ -113,16 +113,44 @@ function needsPrecision(r)
  end
  return false
 end
--- Two lines, and the way to the others under the first tooltips: until Shift was pressed on one of them, or fifteen times.
+-- Two lines, and a small one under the first tooltips. The role they answer for, fifteen times for each role of a character: the
+-- same piece is not worth the same to a healer. How to see the rest, until Shift was pressed on one of them. Then, for who never
+-- opened the window (the tour still waits), that there is one.
 local HINTS=15
+local function told()
+ local now,s=S.roles.now,S.state
+ if not now or not s then return end
+ if type(s.told)~="table" or s.told.role~=now.key then s.told={role=now.key,n=0} end
+ return s.told,now
+end
+local function hint(whole)
+ local d,words=DeltaSimDB,{}
+ local t,role=told()
+ local first=S.roles.why=="first"
+ -- From the tenth level on, a role that no talent names is a doubt: it is said as long as it lasts.
+ if t and (t.n<HINTS or first and S.live and (S.live.level or 0)>=10) then words[1]=S.text(first and "tip.roleFirst" or "tip.role",role.name) end
+ local n=d.hinted or 0
+ if whole then n=2*HINTS end
+ if n<HINTS then words[#words+1]=S.text("tip.shift") elseif n<2*HINTS and d.tour then words[#words+1]=S.text("tip.window") end
+ return words[1] and "|cff"..S.native.dim..table.concat(words,"   ·   ").."|r"
+end
+local function hinted()
+ local d,t=DeltaSimDB,told()
+ if (d.hinted or 0)<(d.tour and 2 or 1)*HINTS then d.hinted=(d.hinted or 0)+1 end
+ if t and t.n<HINTS then t.n=t.n+1 end
+end
 local function paintText(v,r)
  local d=DeltaSimDB
  local whole=d.detailed or IsShiftKeyDown and IsShiftKeyDown() or d.tips
  local verdict=S.verdict.of(v,r)
  local lines=S.verdict.lines(v,verdict,whole)
  local known=verdict.rows[1] and (verdict.rows[1].delta or verdict.rows[1].facts)
- if known and whole==true and not d.detailed then d.hinted=HINTS
- elseif known and not whole and (d.hinted or 0)<HINTS then lines[#lines+1]="|cff"..S.native.dim..S.text("tip.shift").."|r" end
+ if known and whole==true then
+  -- Everything was read, the role too.
+  local t=told()
+  if t then t.n=HINTS end
+  if not d.detailed then d.hinted=math.max(d.hinted or 0,HINTS) end
+ elseif known then lines[#lines+1]=hint(whole) end
  return lines
 end
 local function lineAt(t,n)
@@ -247,7 +275,7 @@ local function onItem(t,data)
   w.lines[j]=lineAt(t,w.index[j])
  end
  watching[t]=w
- if (DeltaSimDB.hinted or 0)<HINTS then DeltaSimDB.hinted=(DeltaSimDB.hinted or 0)+1 end
+ hinted()
  if fighting then return end
  if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end

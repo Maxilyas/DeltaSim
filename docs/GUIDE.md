@@ -25,6 +25,8 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | En combat | L’infobulle garde les réponses déjà connues. Rien n’est calculé |
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |
 
+**Pour quel rôle ?** Une petite ligne grise le dit sous les premières infobulles, puis chaque fois que ton rôle change : « Rôle : Vindicte ». Maj le dit toujours, avec d’où il vient. Tant que tes talents ne nomment aucun rôle, c’est le plus courant de ta classe, « par défaut » : si tu soignes ou si tu protèges, choisis le tien en bas de la fenêtre, sinon les réponses sont pour quelqu’un d’autre. Un Voleur et un Chasseur n’ont qu’un rôle : rien n’est écrit.
+
 Deux lignes te suffisent ? Tu n’as rien à régler. Tu en veux plus sans appuyer sur Maj : **Réglages**, **Affichage**, **Longueur des infobulles**.
 
 ### Être accompagné
@@ -112,7 +114,7 @@ Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide 
 
 ## La fenêtre
 
-Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables. Au niveau 60, avec une classe simulée, le DPS de ta tenue est aussi écrit sous ton niveau, sur la fiche du personnage : un clic ouvre DeltaSim.
+Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables. Quand ton rôle a un DPS, celui de ta tenue est aussi écrit sous ton niveau, sur la fiche du personnage : un clic ouvre DeltaSim.
 
 ### Essayer une pièce, puis revenir à la tienne
 

@@ -183,11 +183,15 @@ local T={
  ["display.version"]="DeltaSim %s",
  ["display.simple"]="Du nouveau : l’infobulle d’un objet répond en deux lignes, avec ton DPS dès le niveau 10 si ton rôle fait des dégâts. Les fenêtres de quête, de butin et de niveau ne s’ouvrent plus toutes seules. Pour les retrouver : /dsim guide on.",
  ["guide.on"]="DeltaSim t’accompagne : récompenses de quête, jets de butin et niveaux ouvrent leur fenêtre.",["guide.off"]="Plus rien ne s’ouvre tout seul. Les réponses restent dans les infobulles.",
- ["tip.shift"]="Maj : le détail",["card.news"]="Niveau %d : du nouveau",["card.newsTip"]="Points à placer, techniques, ce qui va sur ton arme, nouveau lieu.",
+ ["tip.shift"]="Maj : le détail",["tip.window"]="/dsim : objectifs, talents, combat",["tip.role"]="Rôle : %s",["tip.roleFirst"]="Rôle par défaut : %s",
+ ["tip.role.chosen"]="Rôle : %s, ton choix",["tip.role.road"]="Rôle : %s, où mènent tes talents",["tip.role.talents"]="Rôle : %s, d’après tes talents",
+ ["tip.role.first"]="Rôle par défaut : %s, faute de talents. Pour en changer : /dsim",
+ ["display.hello"]="Survole un objet : son infobulle dit s’il est mieux que le tien. Pour tout le reste, clique sur le bouton DeltaSim de la fenêtre du personnage, ou tape /dsim.",
+ ["card.news"]="Niveau %d : du nouveau",["card.newsTip"]="Points à placer, techniques, ce qui va sur ton arme, nouveau lieu.",
  ["display.notice"]="Tout est maintenant dans une seule fenêtre. Le mode expert est devenu l’Atelier. Ta fiche et tes tenues gardées ne changent pas.",
 
  -- Character window.
- ["dock.name"]="DeltaSim",
+ ["dock.name"]="DeltaSim",["dock.what"]="Ce que tes sacs ont de mieux, où trouver la suite, tes talents et ton combat.",
  ["dock.worth"]="Ce que vaut l’équipement que tu portes, dans le combat que tu as choisi. Clique pour ouvrir DeltaSim.",
  ["dock.try"]="Essai",
  ["dock.tryTip"]="À l’essai. Rien n’est équipé en jeu.",

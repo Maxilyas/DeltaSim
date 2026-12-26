@@ -202,8 +202,75 @@ local text,n=read(2041);assert(not text:find("DPS",1,true) and n<=3,text)
 return "Level 8: "..text.." OK"
 '''))
 
+def character(token,level,role=None,saved=None,tour=False):
+    """One of the nine classes, with the talents of a known build of this role, or none that anybody can read."""
+    vm=display.session(token,first=saved is None,level=level,saved=saved)
+    if tour:vm.globals().mockTour=True
+    vm.execute(progression.SETUP);vm.execute(quests.QUEST,name="quest setup");vm.execute(COMMON,name="tests/simple.py")
+    vm.execute(LOGIN)
+    if role:vm.execute('''for _,b in ipairs(S.class.builds) do if b.role=="%s" then S.state.talentString=b.code;break end end;S.read(true);settle()'''%role)
+    return vm
+
+def role():
+    """The role that the answer is for: under the first tooltips, with Shift always, again when it changes, and said to be a default."""
+    ask='''
+-- A chest of plate, leather or cloth that everybody can wear: none here, so a necklace and a ring.
+local id
+for _,try in ipairs({20426,12103,2933,1980,720}) do local text=read(try);if text:find("^Mieux") or text:find("^Plus tard") or text:find(" / #",1,true) then id=try;break end end
+assert(id,"no piece answers");DeltaSimDB.hinted=nil;S.state.told=nil
+local function count(words,n) local k=0;for i=1,n do if read(id):find(words,1,true) then k=k+1 end end;return k end
+'''
+    vm=character("PALADIN",8)
+    print(vm.execute(ask+'''
+local text=read(id);assert(text:find("Rôle par défaut : Vindicte · Maj : le détail",1,true),text)
+local n=count("Rôle",40);assert(n>=8 and n<=15,n)
+local whole=read(id,true);assert(whole:find("Rôle par défaut : Vindicte, faute de talents. Pour en changer : /dsim",1,true),whole)
+-- He heals: his choice is heard, and said again a few times.
+S.roles.choose("holy");settle();text=read(id);assert(text:find("Rôle : Sacré",1,true) and not text:find("défaut",1,true) and not text:find("Maj",1,true),text)
+whole=read(id,true);assert(whole:find("Rôle : Sacré, ton choix",1,true),whole)
+-- Shift said it: not again.
+assert(not read(id):find("Rôle",1,true))
+-- The setting that always shows the stats has no other line to learn, but the role is said there too.
+DeltaSimDB.tips="stats";S.roles.choose("tank");settle();text=read(id);assert(text:find("Rôle : Protection",1,true) and not text:find("Maj",1,true),text)
+assert(not S.auto.lastTipError,S.auto.lastTipError)
+return "Role: a default, then a choice OK"
+'''))
+    # From the tenth level on, no talent to read is a doubt that lasts.
+    vm=character("PALADIN",27)
+    print(vm.execute(ask+'''
+assert(S.roles.why=="first");assert(count("Rôle par défaut : Vindicte",40)==40);return "Role: said as long as nothing names it OK"
+'''))
+    for token,wanted,name in (("PALADIN","holy","Sacré"),("PRIEST","shadow","Ombre"),("DRUID","bear","Ours"),("SHAMAN","elemental","Élémentaire"),("WARRIOR","fury","Fureur"),("MAGE","fire","Feu"),("WARLOCK","destruction","Destruction")):
+        vm=character(token,27,wanted)
+        vm.globals().wanted=name
+        print(vm.execute(ask+'''
+assert(S.roles.why=="talents",tostring(S.roles.why));local text=read(id);assert(text:find("Rôle : "..wanted.." · Maj",1,true),text)
+local whole=read(id,true);assert(whole:find("Rôle : "..wanted..", d’après tes talents",1,true),whole);return S.class.key.." "..wanted.." OK"
+'''))
+    # A class with a single role has nothing to say.
+    vm=session();vm.execute(LOGIN)
+    print(vm.execute(ask+'''assert(not read(id):find("Rôle",1,true) and not read(id,true):find("Rôle",1,true));return "A single role: nothing said OK"'''))
+
+def newcomer():
+    """The first login says where the answer is and where the rest is, once. Then the tooltip does, until the window was opened."""
+    vm=character("ROGUE",27,tour=True)
+    print(vm.execute('''
+local function hello() local n=0;for _,l in ipairs(printed) do if l:find("Survole un objet",1,true) then n=n+1;assert(l:find("fenêtre du personnage",1,true) and l:find("/dsim",1,true),l) end end;return n end
+assert(hello()==1,hello());assert(DeltaSimDB.tour)
+local shift,window=0,0
+for i=1,60 do local t=read(720);if t:find("Maj : le détail",1,true) then shift=shift+1 end;if t:find("/dsim : objectifs",1,true) then window=window+1 end end
+assert(shift>=8 and shift<=15 and window>=8 and window<=15,shift.." "..window)
+-- Shift teaches the first one, the second one follows at once.
+DeltaSimDB.hinted=nil;read(720,true);assert(read(720):find("/dsim : objectifs",1,true))
+-- The window was seen: nothing more to learn.
+SlashCmdList.DELTASIM("");settle();assert(S.tour.step==1);S.tour.stop();S.frame:Hide();settle();assert(not read(720):find("/dsim",1,true),read(720))
+return "A new player: told once in the chat, then under the tooltips until the window opens OK"
+'''))
+    vm=character("ROGUE",27,saved="{version=1,window=24,simple=1,characters={}}")
+    vm.execute('''for _,l in ipairs(printed) do assert(not l:find("Survole un objet",1,true) and not l:find("Du nouveau",1,true),l) end''')
+
 if __name__=="__main__":
     import parallel
-    names=("tooltip","fight","rewards","rolls","level","guide","below_ten")
+    names=("tooltip","fight","rewards","rolls","level","guide","below_ten","role","newcomer")
     parallel.run("simple",[(n,()) for n in names if n in sys.argv[1:] or not set(names)&set(sys.argv[1:])])
     print("The tooltip first OK")

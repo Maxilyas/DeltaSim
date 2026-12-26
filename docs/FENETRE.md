@@ -27,7 +27,7 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 
 ### Sous le niveau du personnage
 
-Au niveau 60, pour une classe qui combat, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. Le nombre est le dernier total de la tenue portée (`S.worth`), gardé avec l’équipement, les talents, le combat et la version qui l’ont donné : il se tait dès que l’un d’eux change. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.
+Quand quelque chose combat pour le personnage, au niveau 60 ou dans la bêta, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. Le nombre est le dernier total de la tenue portée (`S.worth`), gardé avec l’équipement, les talents, le combat et la version qui l’ont donné : il se tait dès que l’un d’eux change. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.
 
 ## Ce qui est à l’essai
 
@@ -54,6 +54,14 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 ## Le verdict
 
 **L’infobulle dit deux lignes** : la réponse avec son nombre, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur. Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé.
+
+**Une petite ligne grise suit les premières infobulles** (`hint`, `Auto.lua`). Elle apprend une chose à la fois, puis se tait :
+
+- le rôle pour lequel la réponse vaut, quinze fois par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
+- « Maj : le détail », quinze fois ou jusqu’au premier appui ;
+- « /dsim : objectifs, talents, combat », quinze fois, seulement tant que la fenêtre n’a jamais été ouverte (`DeltaSimDB.tour`).
+
+À la première connexion après l’installation, une phrase dans le chat dit où est la réponse et comment ouvrir le reste (`D.since`, `Modes.lua`). Le bouton DeltaSim de la fenêtre du personnage, présent à tous les niveaux, dit ce qu’il ouvre.
 
 Une réponse est une table. La fenêtre, les infobulles, les petites fenêtres et la phrase pour la discussion la lisent toutes. `V.item` et `V.row` (`Verdict.lua`) la construisent à partir d’un plan de comparaison (`L.plan`), sans rien calculer : une ligne par emplacement possible, des nombres bruts, et un champ inconnu absent, jamais à zéro.
 

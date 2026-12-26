@@ -277,11 +277,15 @@ local T={
  ["display.version"]="DeltaSim %s",
  ["display.simple"]="New: the tooltip of an item answers in two lines, with your DPS from level 10 if your role deals damage. The quest, loot and level windows no longer open by themselves. To have them back: /dsim guide on.",
  ["guide.on"]="DeltaSim goes with you: quest rewards, loot rolls and new levels open their window.",["guide.off"]="Nothing opens by itself any more. The answers stay in the tooltips.",
- ["tip.shift"]="Shift: the details",["card.news"]="Level %d: what’s new",["card.newsTip"]="Points to spend, abilities, what goes on your weapon, a new place.",
+ ["tip.shift"]="Shift: the details",["tip.window"]="/dsim: goals, talents, fight",["tip.role"]="Role: %s",["tip.roleFirst"]="Default role: %s",
+ ["tip.role.chosen"]="Role: %s, your choice",["tip.role.road"]="Role: %s, where your talents lead",["tip.role.talents"]="Role: %s, from your talents",
+ ["tip.role.first"]="Default role: %s, for lack of talents. To change it: /dsim",
+ ["display.hello"]="Hover an item: its tooltip says whether it beats yours. For everything else, click the DeltaSim button of the character window, or type /dsim.",
+ ["card.news"]="Level %d: what’s new",["card.newsTip"]="Points to spend, abilities, what goes on your weapon, a new place.",
  ["display.notice"]="Everything is now in one window. Expert mode became the Workshop. Your sheet and your saved outfits did not change.",
 
  -- Character window.
- ["dock.name"]="DeltaSim",
+ ["dock.name"]="DeltaSim",["dock.what"]="What your bags hold that is better, where to find more, your talents and your fight.",
  ["dock.worth"]="What the gear you wear is worth, in the fight you chose. Click to open DeltaSim.",
  ["dock.try"]="Trial",
  ["dock.tryTip"]="On trial. Nothing is equipped in the game.",

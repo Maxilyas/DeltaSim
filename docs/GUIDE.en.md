@@ -27,6 +27,8 @@ After an update, restart the game completely: `/reload` does not load the new im
 | In combat | The tooltip keeps the answers it already has. Nothing is computed |
 | When you enter a dungeon | One line in the chat: what it can still improve |
 
+**For which role?** A small grey line says it under the first tooltips, then each time your role changes: “Role: Retribution”. Shift always says it, and where it comes from. As long as your talents name no role, it is the most common one of your class, the “default”: if you heal or tank, choose yours at the bottom of the window, or the answers are for somebody else. A Rogue and a Hunter have a single role: nothing is written.
+
 Two lines are enough for you? There is nothing to set. You want more without holding Shift: **Settings**, **Display**, **Length of the tooltips**.
 
 ### Being guided
@@ -114,7 +116,7 @@ Without simulated fights, a **Role** page takes the place of **Combat**. A Druid
 
 ## The window
 
-Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable. At level 60, with a simulated class, the DPS of your gear is also written under your level on the character sheet: a click opens DeltaSim.
+Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable. When your role has a DPS, the one of your gear is also written under your level on the character sheet: a click opens DeltaSim.
 
 ### Try an item, then go back to yours
 
