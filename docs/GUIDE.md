@@ -38,7 +38,9 @@ Tu frappes en solo, et tu protèges ou tu soignes en donjon ? Enregistre une ten
 - **La barre et le DPS sont pour ce que tu portes.** Les autres tenues ont une flèche et un mot. Maj dit à la place de quoi, et ce qui change.
 - **Change de tenue** dans le jeu, et tout DeltaSim change de rôle avec toi.
 - **La flèche bleue** d’un sac veut dire : pas mieux pour ce que tu portes, mais mieux dans une autre tenue. Ne la vends pas.
-- **Son rôle est deviné** avec son nom (« Tank », « Soins », « Vindicte »), sinon avec ses pièces. Une erreur ? **Réglages**, **Tes tenues** : un clic la corrige, ou ignore une tenue de pêche.
+- **Rien à régler** : une tenue enregistrée, renommée ou supprimée dans le jeu l’est aussi ici. Son rôle est deviné avec son nom (« Tank », « Soins », « Vindicte »), sinon avec ses pièces.
+- **Une tenue de pêche, de monture ou de ville est ignorée**, même sans nom qui le dise.
+- **Une erreur ?** **Réglages**, **Tes tenues** : un clic corrige un rôle, ignore une tenue ou la ramène.
 
 ### Être accompagné
 

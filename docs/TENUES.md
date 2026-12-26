@@ -25,12 +25,20 @@ Une même réponse pour tous les rôles, « bon pour toi », a été écartée :
 
 `settle` retient, dans l’ordre :
 
-1. **Le choix du joueur** (`state.outfits`), un rôle ou « Ignorer ».
-2. **Son nom**, en français ou en anglais : un rôle (« Vindicte », « Resto »), un côté (« Tank », « Soins », « DPS », « Solo »). Une tenue de pêche, de monture ou de ville est ignorée. Un nom qui dit deux choses ne dit rien.
-3. **Ses pièces**, comparées entre toutes les tenues : ce que chaque rôle trouve dans l’une plutôt que dans l’autre. Il faut 3 points d’écart sur 100, sinon elles ne disent rien.
+1. **Le choix du joueur** (`state.outfits`), un rôle ou « Ignorer ». Il est oublié avec la tenue : le jeu redonne son numéro à une autre.
+2. **Son nom**, en français ou en anglais : un rôle (« Vindicte », « Resto »), un côté (« Tank », « Soins », « DPS », « Solo »). Un nom qui dit deux choses ne dit rien.
+3. **Ses pièces**, comparées entre toutes les tenues : ce que chaque rôle trouve dans l’une plutôt que dans l’autre. Il faut 3 points d’écart sur 100. Sinon, le côté qui trouve le moins dans les autres tenues l’emporte : un soigneur à bouclier n’est pas un tank.
 4. **Ses talents**, faute de mieux. La page le dit : « À toi de le dire ».
 
 Les pièces distinguent frapper, tenir et soigner. Elles ne distinguent pas deux façons de frapper, Armes et Fureur par exemple : seuls le nom ou le joueur le font.
+
+**Une tenue où personne ne se bat n’a aucune ligne** et ne change aucun rôle : un soigneur qui pêche reste un soigneur. Elle se reconnaît, quel que soit son nom :
+
+- à son nom : pêche, monture, ville, RP ;
+- à un outil : une canne à pêche dans la main, d’après le genre que donne le client, ou la carotte d’un cavalier ;
+- à sa faiblesse : moins de la moitié de ce que vaut une autre de ses tenues, pour chaque rôle. Seulement si toutes ses pièces sont connues.
+
+La page des réglages dit pourquoi, et un clic sur un rôle la ramène.
 
 **La tenue portée** est celle que le jeu dit complète. Remplacer une pièce ne la quitte pas : la dernière reste tant que la moitié de ses pièces est portée, ou qu’aucune autre n’est portée aux trois quarts. **Le dernier geste gagne** : choisir un rôle passe avant la tenue, puis changer de tenue efface ce choix.
 
@@ -57,4 +65,4 @@ Lu dans le code de l’interface du client, jamais exécuté en jeu. `tests/outf
 - Un lieu est un nombre : 0 vide, 1 laissé de côté, -1 perdu, sinon `0x100000` pour le personnage, `0x200000` pour un sac, `0x400000` pour la banque, puis le sac et la place.
 - `EQUIPMENT_SETS_CHANGED` et `EQUIPMENT_SWAP_FINISHED`.
 
-Le client de Forever montre l’onglet de ces tenues sans condition de niveau. S’il ne le faisait pas pendant la montée de niveau, l’addon n’afficherait aucune ligne de plus, et la page des réglages dirait qu’aucune tenue n’est enregistrée.
+L’onglet de ces tenues marche sur Forever, vu en jeu par l’auteur. Le code du client le grise tant que le joueur n’a aucune tenue et que le jeu ne lui ouvre pas la recherche de donjon (`C_LFGInfo.CanPlayerUseLFD`) : le niveau où il s’ouvre reste à relever. Avant, l’addon n’affiche aucune ligne de plus, et la page des réglages dit qu’aucune tenue n’est enregistrée.

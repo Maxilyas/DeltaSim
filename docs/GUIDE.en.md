@@ -40,7 +40,9 @@ You strike alone, and tank or heal in dungeons? Save one outfit for each role in
 - **The bar and the DPS are for what you wear.** The other outfits have an arrow and a word. Shift says what the item replaces, and what changes.
 - **Put another outfit on** in the game, and all of DeltaSim changes role with you.
 - **The blue arrow** of a bag means: no gain for what you wear, but a gain in another outfit. Do not sell it.
-- **Its role is guessed** from its name (“Tank”, “Healing”, “Retribution”), or from its pieces. A mistake? **Settings**, **Your outfits**: one click corrects it, or leaves out a fishing outfit.
+- **Nothing to set up**: an outfit saved, renamed or deleted in the game is so here too. Its role is guessed from its name (“Tank”, “Healing”, “Retribution”), or from its pieces.
+- **An outfit for fishing, riding or the town is ignored**, even when its name does not say so.
+- **A mistake?** **Settings**, **Your outfits**: one click corrects a role, leaves an outfit out or brings it back.
 
 ### Being guided
 

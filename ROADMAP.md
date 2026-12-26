@@ -18,7 +18,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 ### 0.38.0 · 26 décembre 2026 · Une ligne par tenue
 
 - **Tu joues plusieurs rôles ?** L’infobulle répond pour chaque tenue du gestionnaire d’équipement du jeu : une ligne, une flèche, un mot. Chaque pièce est comparée à celle de cette tenue, même restée dans un sac ou à la banque ([comment](docs/TENUES.md)).
-- **Rien à régler.** DeltaSim devine à quoi sert une tenue avec son nom, sinon avec ses pièces. **Réglages**, **Tes tenues** le corrige d’un clic, ou en ignore une.
+- **Rien à régler.** DeltaSim devine à quoi sert une tenue avec son nom, sinon avec ses pièces. Une tenue de pêche, de monture ou de ville est ignorée. **Réglages**, **Tes tenues** corrige une erreur d’un clic.
 - **Changer de tenue change le rôle** dans tout l’addon : l’infobulle, les objectifs, les sacs, les récompenses.
 - **Une flèche bleue dans tes sacs** marque ce qui n’améliore pas ce que tu portes, mais une autre de tes tenues : à ne pas vendre.
 - Sans tenue enregistrée, ou avec une seule, rien ne change.

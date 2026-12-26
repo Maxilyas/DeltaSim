@@ -139,9 +139,11 @@ worn[5],worn[7]=best("retribution",38,2,4)[5],best("retribution",38,2,4)[7];pack
 assert(not W.now.on and W.now.id==0 and R.now.key=="retribution" and #W.others()==2)
 -- The next session: before the client knows the outfits, the role is the one of yesterday.
 wear(hold);assert(S.state.outfit.role=="tank")
-local kept=outfits;outfits={};mockEvent("EQUIPMENT_SETS_CHANGED");W.seen=nil;assert(R.sync()==false and R.now.key=="tank" and #W.others()==0)
+local kept=outfits;W.had=nil;outfits={};mockEvent("EQUIPMENT_SETS_CHANGED");W.seen=nil;assert(R.sync()==false and R.now.key=="tank" and #W.others()==0)
 saved(kept);assert(R.now.key=="tank" and W.now.id==1)
 assert(S.checkup.text():find("outfits=3 retribution:name:",1,true) and not S.checkup.text():find("Soins",1,true))
+-- He deletes them all: nothing is left of the last one, his talents speak again.
+saved({});assert(not S.state.outfit and R.now.key=="retribution" and R.why=="talents",R.now.key.." "..R.why)
 ''',name="outfits PALADIN")
     print("A Paladin with three outfits: one line each, against its own piece, the same answer as once it is worn; the role follows OK")
 def pieces():
@@ -163,6 +165,10 @@ wear(made[1]);assert(R.now.side==sideOf[1])
 local same={{id=7,name="A",gear=copy(made[1].gear)},{id=8,name="B",gear=copy(made[1].gear)}}
 saved(same);reread();assert(role(7)==R.base().key and role(8)==R.base().key and select(2,role(7))=="talents",W.told())
 ''',name="pieces %s %d"%(token,level))
+    # At this level the healer in mail has the best shield of the two: it takes more than the number of armor to say who holds.
+    vm=session("PALADIN",58,"retribution")
+    vm.execute('''worn=best("retribution",56,1,4);saved({{id=0,name="1",gear=copy(worn)},{id=1,name="2",gear=best("holy",56,1,1,true)}});reread()
+assert(role(0)=="retribution" and role(1)=="holy",W.told())''',name="pieces PALADIN 58")
     print("Without a name that speaks, the pieces tell who strikes, holds or heals: five classes, three levels; two alike say nothing OK")
 def names_():
     """The words that the player may write, in both languages, with their accents."""
@@ -216,6 +222,7 @@ worn=copy(strike.gear);pack({});reread()
 local ids={};for _,id in pairs(best("retribution",38,2,4)) do ids[#ids+1]=id end;for _,id in pairs(best("tank",38,2,1,true)) do ids[#ids+1]=id end;table.sort(ids)
 local function all(how) local t={};for _,id in ipairs(ids) do t[#t+1]=tip(id,how) end;return table.concat(t,"\\n--\\n") end
 local short,long=all(),all(true)
+assert(#W.answers({id=1,slots={5},key="1/0"})==0,"a piece that nobody knows")
 local held=C_EquipmentSet;C_EquipmentSet=nil;W.dirty=true;assert(all()==short and all(true)==long and not W.possible());C_EquipmentSet=held;W.dirty=true
 assert(all()==short and all(true)==long)
 -- One outfit, the one that he wears: the same words.
@@ -302,6 +309,36 @@ outfits={};mockEvent("EQUIPMENT_SETS_CHANGED");assert(R.other(L.parse(mockItem(w
 assert(not S.bags.lastError and not W.lastError,tostring(S.bags.lastError or W.lastError))
 ''',name="bags WARRIOR")
     print("The bags: a blue arrow for another outfit, a reward read against the outfit that it would join OK")
+def idle():
+    """What nobody fights in: a fishing pole, a carrot, clothes for the town, whatever their name. And they change no role."""
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+local ROD,CARROT=6256,11122
+C_Item=C_Item or {};local instant=C_Item.GetItemInfoInstant
+C_Item.GetItemInfoInstant=function(id) if id==ROD then return id,"","","INVTYPE_2HWEAPON",1,2,20 end if instant then return instant(id) end end
+strike,heal={id=0,name="Tenue 1",gear=best("retribution",36,1,4)},{id=1,name="Tenue 2",gear=best("holy",36,1,1,true)}
+fish,ride,town={id=2,name="Tenue 3",gear=copy(heal.gear)},{id=3,name="Tenue 4",gear=copy(strike.gear)},{id=4,name="Tenue 5",gear={[5]=strike.gear[5],[8]=strike.gear[8]}}
+fish.gear[16],fish.gear[17]=ROD,nil;ride.gear[13]=CARROT
+worn=copy(strike.gear);saved({strike,heal,fish,ride,town});reread()
+assert(role(0)=="retribution" and role(1)=="holy" and #W.others()==1,W.told())
+for id,how in pairs({[2]="tool",[3]="tool",[4]="weak"}) do assert(role(id)=="false" and select(2,role(id))==how,W.told()) end
+-- He heals, then he fishes: he is still a healer. What he holds is a pole, and his healing outfit has its own line.
+wear(heal);assert(R.now.key=="holy" and R.why=="outfit" and W.now.id==1 and not W.aside)
+local mace=best("holy",38,2,1,true)[16];assert(not line(mace,"Tenue 2"))
+wear(fish);assert(R.now.key=="holy" and W.now.id==1 and W.aside and line(mace,"Tenue 2"),W.told())
+open();E.navigate(4);E.settings=6;S.Draw();local rows=S.essentialModel().settings.rows
+assert(rows[3].text=="Ignorée : elle sert à pêcher ou à voyager.  Tu la portes." and rows[5].text=="Ignorée : trop faible pour se battre." and not rows[2].text:find("Tu la portes",1,true),rows[3].text)
+wear(strike);assert(R.now.key=="retribution" and not W.aside)
+-- One click brings one back.
+W.choose(4,"tank");assert(role(4)=="tank" and #W.others()==2);W.choose(4,nil);assert(role(4)=="false")
+-- The game gives the number of a deleted outfit to the next one: what he said of the first is forgotten.
+W.choose(1,false);assert(#W.others()==0 and S.state.outfits[1]==false)
+saved({strike,fish,ride,town});assert(S.state.outfits==nil)
+saved({strike,heal,fish,ride,town});assert(role(1)=="holy" and #W.others()==1,W.told())
+-- An outfit named for a side is looked at, however old it is.
+town.name="Tank";saved({strike,heal,fish,ride,town});assert(role(4)=="tank")
+''',name="idle PALADIN")
+    print("Fishing, riding, clothes for the town: no line, no role, one click to bring them back; a number used again starts afresh OK")
 def others():
     """A Rogue has no role: one line for each outfit all the same. And at level 60, where fights answer for what is worn."""
     vm=session("ROGUE",38)
@@ -311,8 +348,10 @@ worn=copy(a);saved({{id=0,name="Une",gear=a},{id=1,name="Vieille",gear=b},{id=2,
 assert(#W.others()==1 and R.now==nil)
 local chest=best(nil,34,1,1)[5];assert(line(chest,"Vieille"),tip(chest))
 open();E.navigate(4);E.settings=6;S.Draw();assert(not S.lastDrawError,S.lastDrawError);local rows=S.essentialModel().settings.rows
-assert(#rows==3 and #rows[1].options==2 and rows[3].text=="Ignorée : aucune ligne dans les infobulles.")
-rows[2].options[2].run();assert(#W.others()==0);S.essentialModel().settings.rows[2].options[1].run();assert(#W.others()==1)
+assert(#rows==3 and #rows[1].options==3 and rows[3].text=="Ignorée, d’après son nom.",rows[3].text)
+rows[2].options[3].run();assert(#W.others()==0);S.essentialModel().settings.rows[2].options[1].run();assert(#W.others()==1)
+-- Brought back by hand, then left to its name again.
+S.essentialModel().settings.rows[3].options[2].run();assert(#W.others()==2);S.essentialModel().settings.rows[3].options[1].run();assert(#W.others()==1)
 ''',name="others ROGUE")
     vm=session("WARRIOR",60,"arms")
     vm.execute('''
@@ -328,5 +367,5 @@ wear(strike);mockDrain(400000);assert(R.now.key=="arms" and S.engine)
 
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in globals()]
-    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,quiet,decide,bags,others):test()
+    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,quiet,decide,bags,idle,others):test()
     print("Several outfits OK")

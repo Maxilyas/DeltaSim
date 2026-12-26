@@ -50,7 +50,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 ## Changelog · 0.38.0
 
 - Several outfits? The tooltip now answers for each one that you saved in the equipment manager of the game: one line, one arrow, one word. An item is compared with the one of that outfit, even if it waits in your bags or in your bank.
-- Nothing to set up: DeltaSim guesses what an outfit is for from its name, or from its pieces. "Settings", "Your outfits" corrects it in one click, or leaves one out.
+- Nothing to set up: DeltaSim guesses what an outfit is for from its name, or from its pieces. An outfit for fishing, riding or the town is ignored. "Settings", "Your outfits" corrects a mistake in one click.
 - Putting another outfit on changes your role everywhere: tooltips, goals, bags and quest rewards.
 - A blue arrow in your bags marks an item that is no gain for what you wear, but is one for another of your outfits. Do not sell it.
 - With no outfit saved, or a single one, nothing changes.
