@@ -62,9 +62,10 @@ function D.choose(b,i)
 end
 -- An outfit kept before this engine has its own talents.
 function D.migrate(b,live)
- if not b or b.dpsVersion then return end
- if not (b.talents and next(b.talents)) then b.talents,b.fallback=M.copy(live.talents),live.fallback end
- b.options=b.options or {};b.dpsVersion=1;M.raidMode(b,true)
+ M.migrate(b,live,function()
+  if not (b.talents and next(b.talents)) then b.talents,b.fallback=M.copy(live.talents),live.fallback end
+  b.options=b.options or {}
+ end)
 end
 local live=M.live
 function M.live(state)

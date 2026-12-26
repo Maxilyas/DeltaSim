@@ -109,11 +109,10 @@ local function worn()
 end
 -- Poisons, stones and oils, by the number of the enchantment.
 local function coats()
- if type(GetWeaponEnchantInfo)~="function" then return "" end
- local ok,main,_,_,id,off,_,_,other=pcall(GetWeaponEnchantInfo)
+ local ok,main,off=pcall(C.TemporaryEnchants)
  if not ok then return "" end
- local function one(on,v) return plain(on) and short(plain(v)) or "" end
- local a,b=one(main,id),one(off,other)
+ local function one(v) return v and v>0 and short(v) or "" end
+ local a,b=one(main),one(off)
  return (a..b=="") and "" or a.."/"..b
 end
 local function sheet()

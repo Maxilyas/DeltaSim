@@ -57,8 +57,9 @@ local function build(id)
  local o={id=id,name=name,icon=type(icon)=="number" and icon or nil,on=on==true,share=(count or 0)>0 and (worn or 0)/count or 0,count=count,wears=worn or 0,lost=lost or 0,gear={},ench={},suffix={},same={},vague={}}
  for _,slot in ipairs(M.slots) do
   local held,at=ids[slot],type(places)=="table" and places[slot] or nil
-  if type(skip)=="table" and skip[slot] or at==1 or at==-1 or type(held)~="number" or held<0 then o.same[slot]=true
-  elseif held>0 and at~=0 then
+  -- An empty place is said by its location, whatever number comes with it.
+  if type(skip)=="table" and skip[slot] or at~=0 and (at==1 or at==-1 or type(held)~="number" or held<0) then o.same[slot]=true
+  elseif at~=0 and held>0 then
    local info=db.items[held]
    local item=info and piece(held,at)
    o.gear[slot]=held
@@ -236,7 +237,7 @@ function W.read()
  -- some were seen, none means that the player deleted them.
  if #list==0 then
   W.now=nil
-  if W.had or GetTime()-born>60 then state.outfit=nil end
+  if W.had or GetTime()-born>60 then state.outfit,state.outfits=nil end
   return
  end
  W.had,W.moved=true,true

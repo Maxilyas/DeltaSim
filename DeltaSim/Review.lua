@@ -83,11 +83,19 @@ local function fetch(id,seconds)
   end
  end
 end
+-- The meter of the game is an option that the player can turn off: it is there, and may have nothing to say (Blizzard_DamageMeter).
+function R.off()
+ local ok,on=pcall(C_CVar and C_CVar.GetCVarBool or function() end,"damageMeterEnabled")
+ if not ok or issecretvalue and issecretvalue(on) or on~=false then return end
+ -- Where it is, in the words of this client.
+ local where=type(OPTIONS)=="string" and OPTIONS or T("review.options")
+ return type(ADVANCED_OPTIONS_LABEL)=="string" and where..", "..ADVANCED_OPTIONS_LABEL or where
+end
 local function readMeter(manual)
  local api=C_DamageMeter
  if not api or query(api.IsDamageMeterAvailable)==false then return nil,T("review.noMeter") end
  local sessions=query(api.GetAvailableCombatSessions)
- if not sessions then return nil,T("review.noSession") end
+ if not sessions then return nil,R.off() and T("review.meterOff",R.off()) or T("review.noSession") end
  local candidates,hidden={}
  for _,s in ipairs(sessions) do
   local id=safe(s) and number(s.sessionID)
@@ -140,7 +148,7 @@ local function readMeter(manual)
    return r,hidden
   end
  end
- return nil,hidden or T("review.noDamage")
+ return nil,hidden or R.off() and T("review.meterOff",R.off()) or T("review.noDamage")
 end
 function R.import(manual)
  if not S.state then return end

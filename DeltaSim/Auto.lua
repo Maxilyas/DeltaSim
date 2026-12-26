@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.38.1"
+A.build="0.38.2"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -132,21 +132,27 @@ local function told()
  if type(s.told)~="table" or s.told.role~=now.key then s.told={role=now.key,n=0} end
  return s.told,now
 end
-local function hint(whole)
+-- The game fills a tooltip again five times a second under a mouse that rests: one piece counts once, and keeps its line until another.
+local counted={}
+local function hint(whole,key)
  local d,words=DeltaSimDB,{}
  local t,role=told()
+ local mine=counted.key==key and counted.role==(role and role.key) and counted or {}
  local first=S.roles.why=="first"
  -- From the tenth level on, a role that no talent names is a doubt: it is said as long as it lasts.
- if t and (t.n<HINTS or first and S.live and (S.live.level or 0)>=10) then words[1]=S.text(first and "tip.roleFirst" or "tip.role",role.name) end
- local n=d.hinted or 0
+ if t and (t.n-(mine.told or 0)<HINTS or first and S.live and (S.live.level or 0)>=10) then words[1]=S.text(first and "tip.roleFirst" or "tip.role",role.name) end
+ local n=(d.hinted or 0)-(mine.hinted or 0)
  if whole then n=2*HINTS end
  if n<HINTS then words[#words+1]=S.text("tip.shift") elseif n<2*HINTS and d.tour then words[#words+1]=S.text("tip.window") end
  return words[1] and "|cff"..S.native.dim..table.concat(words,"   ·   ").."|r"
 end
-local function hinted()
- local d,t=DeltaSimDB,told()
- if (d.hinted or 0)<(d.tour and 2 or 1)*HINTS then d.hinted=(d.hinted or 0)+1 end
- if t and t.n<HINTS then t.n=t.n+1 end
+local function hinted(key)
+ local d,t,role=DeltaSimDB,told()
+ role=role and role.key
+ if counted.key==key and counted.role==role then return end
+ counted={key=key,role=role}
+ if (d.hinted or 0)<(d.tour and 2 or 1)*HINTS then d.hinted,counted.hinted=(d.hinted or 0)+1,1 end
+ if t and t.n<HINTS then t.n,counted.told=t.n+1,1 end
 end
 local function paintText(v,r)
  local d=DeltaSimDB
@@ -159,9 +165,10 @@ local function paintText(v,r)
   local t=told()
   if t then t.n=HINTS end
   if not d.detailed then d.hinted=math.max(d.hinted or 0,HINTS) end
+  counted.told,counted.hinted=nil,nil
  elseif known then
   -- Under the bar that it speaks of, above the lines of the other outfits.
-  local text=hint(whole)
+  local text=hint(whole,v.key)
   if text then table.insert(lines,at or #lines+1,text) end
   if lonely(v.key) then lines[#lines+1]="|cff"..S.native.dim..S.text("tip.outfits").."|r" end
  end
@@ -225,6 +232,15 @@ function A.refresh()
   if not pcall(replace,t,w,r,false) then watching[t]=nil end
  end
 end
+-- A tooltip on the screen that has no answer yet. The one of the mouse first, then a link of the chat, that the game never fills again.
+local function attend()
+ for t,w in pairs(watching) do
+  if not cache[w.item.key] and (not focus or t==GameTooltip) then
+   local ok,valid=pcall(current,t,w)
+   if ok and valid then focus={item=w.item,t=t,delay=.08} end
+  end
+ end
+end
 -- One piece is read again, wherever it is shown (Beta.lua): its own fights are over.
 function A.renew(key)
  if not enabled() or not cache[key] then return end
@@ -239,7 +255,7 @@ local function unknown(t,link)
  local text=S.text("fact.unknown").."|r"
  text=S.verdict.sign.." |cff"..S.native.dim..text
  local last=unread[t]
- if last and last.link==link and lineAt(t,last.index)==last.line and last.line:GetText()==text then return end
+ if last and last.link==link and t:NumLines()>=last.index and lineAt(t,last.index)==last.line and last.line:GetText()==text then return end
  local index=t:NumLines()+1
  t:AddLine(text,1,1,1,false)
  unread[t]={link=link,index=index,line=lineAt(t,index)}
@@ -253,8 +269,9 @@ local function onItem(t,data)
  local info=t.GetProcessingTooltipInfo and t:GetProcessingTooltipInfo()
  if info and (info.append or info.excludeLines) then return end
  if info and info.getterName=="GetInventoryItem" then
-  local slot=info.getterArgs and info.getterArgs[2]
-  if not usable(slot) or type(slot)~="number" or slot<=19 then return end
+  -- What he wears has no answer. What another player wears does (Blizzard_InspectUI).
+  local unit,slot=info.getterArgs and info.getterArgs[1],info.getterArgs and info.getterArgs[2]
+  if not usable(unit) or not usable(slot) or type(slot)~="number" or slot<=19 and unit=="player" then return end
  end
  local link,title=itemLink(t,data,info)
  if usable(link) and not link and data and usable(data.id) and type(data.id)=="number" and
@@ -289,7 +306,7 @@ local function onItem(t,data)
   w.lines[j]=lineAt(t,w.index[j])
  end
  watching[t]=w
- hinted()
+ hinted(v.key)
  if fighting then return end
  if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end
@@ -421,7 +438,7 @@ local function estimate()
   local step,n=Q.next(model,first,first,nil,only)
   if not step then break end
   Q.measure(model,step,n,fights)
-  if clock()-(gauge.drawn or 0)>=250 then gauge.drawn=clock();redraw() end
+  if math.abs(clock()-(gauge.drawn or 0))>=250 then gauge.drawn=clock();redraw() end
   rest()
  end
 end
@@ -538,7 +555,7 @@ local function work(dt)
   local ok,valid=false,false
   if w then ok,valid=pcall(current,focus.t,w) end
   local saved=cache[focus.item.key]
-  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved) and not ahead(focus.item,true)) then focus=nil
+  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved) and not ahead(focus.item,true)) then focus=nil;attend()
   else
    local r=saved and S.companion and S.companion.value(focus.item) or saved
    if r and focus.refine~=needsPrecision(r) then
@@ -675,11 +692,7 @@ function A.reset()
  job=nil;gauge=nil;guesses={};focus=nil;asked={};context=nil;cache={};extra={};A.done=0;A.lastError=nil
  if enabled() then
   notify(nil,nil)
-  if not combat() then
-   for t,w in pairs(watching) do
-    if not focus or t==GameTooltip then focus={item=w.item,t=t,delay=.08} end
-   end
-  end
+  if not combat() then attend() end
   delay=.25;A.collect()
  end
  if S.bags then S.bags.refresh() end
@@ -721,7 +734,7 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
  if event=="PLAYER_LOGOUT" then saveMemo();if S.companion then S.companion.save() end;return end
  if not A.started then return end
  if event=="PLAYER_REGEN_DISABLED" then
-  sleep();job=nil;gauge=nil;focus=nil;asked={};scan=nil;watching={}
+  sleep();job=nil;gauge=nil;focus=nil;asked={};scan=nil
  elseif event=="BANKFRAME_OPENED" then
   L.bankOpen=true;requestScan()
  elseif event=="BANKFRAME_CLOSED" then
@@ -731,6 +744,7 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
  elseif event=="ITEM_DATA_LOAD_RESULT" then
   if ok and usable(id) and ((L.waiting and L.waiting[id]) or (L.bankWaiting and L.bankWaiting[id])) then requestScan(true) end
  elseif event=="BAG_UPDATE_DELAYED" or event=="PLAYER_REGEN_ENABLED" or L.bankOpen then
+  if event=="PLAYER_REGEN_ENABLED" and enabled() then attend() end
   requestScan()
  end
 end)

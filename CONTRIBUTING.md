@@ -48,7 +48,7 @@ python tools/suites.py dock rolls     # deux contrôles, pour voir que tout marc
 
 ### Les règles
 
-- **Jamais plus affirmatif que le verdict.** Un écart dans sa marge n’est ni un oui ni un non. Avant le niveau 60, un DPS calculé n’existe que dans [la bêta](docs/AVANT-60.md), éteinte au départ, et il dit qu’il en vient.
+- **Jamais plus affirmatif que le verdict.** Un écart dans sa marge n’est ni un oui ni un non. Avant le niveau 60, un DPS calculé n’existe que dans [la bêta](docs/AVANT-60.md), allumée d’office, et il dit qu’il en vient.
 - **Rien n’est fait à la place du joueur** : ni équiper, ni acheter, ni vendre, ni lancer un jet, ni envoyer un message. `tests/scenarios.py` refuse ces fonctions.
 - **Aucun coefficient ajusté** pour faire passer un test. Une correction qui dégrade une moyenne parce qu’elle retire une compensation se garde, et s’écrit.
 - **Le moteur n’a qu’une source de hasard.** Une série n’est jamais entamée pendant une autre ([pourquoi](docs/ATELIER.md#doù-viennent-les-nombres-dune-liste)).
@@ -64,6 +64,8 @@ python tools/suites.py dock rolls     # deux contrôles, pour voir que tout marc
 - **À court de mana**, une rotation bascule pour quelques points. Mesure cette sensibilité avant de conclure ([exemple](docs/VOLEUR-CHASSEUR-PALADIN.md#règles-à-ne-pas-reperdre)).
 - **Un fichier `*_results.json` plus ancien que le moteur** fausse le rapport : refais-le avec `--save`.
 - **Un sort qui ne fait pas de dégâts lui-même**, comme un piège, n’a pas de nombre de lancers dans les références. Compte-les avec `TRACE_SEEDS`.
+- **`next(talents)==nil` ne dit pas « illisible ».** Avant le niveau 60, `live.bare` est un arbre sans point, `live.unreadable` et `live.fallback` des talents que personne n’a lus. Les confondre a donné 51 talents à un joueur du niveau 10.
+- **Une fiche gardée suit le joueur** tant qu’elle est restée égale à ce qui avait été lu (`state.imported`). N’y écris jamais une lecture vide : la suivante ressemblerait à un choix du joueur.
 - **Ne change ni de branche ni de fichier pendant qu’une mesure tourne** : elle chargerait un autre état. Essaie ton idée dans une copie du dossier.
 
 ## Livrer une version

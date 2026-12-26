@@ -661,9 +661,9 @@ H.choose(H.builds()[7]);room();road=H.road();assert(road.extra==3 and #road.step
     vm.execute('''
 -- A respec: nothing placed, every point free. The same destination starts again from its first point.
 DeltaSimDB.characters["Mock-1"].talentString=nil;free=19;mockEvent("PLAYER_TALENT_UPDATE");settle();room()
-road=H.road();assert(S.live.unreadable and road.have and next(road.have)==nil and road.spent==0 and #road.steps==51 and seen("19 points à placer"))
+road=H.road();assert(S.live.bare and not S.live.unreadable and road.have and next(road.have)==nil and road.spent==0 and #road.steps==51 and seen("19 points à placer"))
 -- Unreadable talents: the whole destination is shown, no next point is invented, only the count is told.
-free=2;settle();room();road=H.road();assert(not road.have and #road.steps==0 and seen("Tes talents ne se lisent pas"))
+free=2;S.read();settle();room();road=H.road();assert(S.live.unreadable and not road.have and #road.steps==0 and seen("Tes talents ne se lisent pas"))
 levelUp(29);settle();assert(has("2 points de talent") and not texts():find("prochain",1,true),texts());R.close()
 -- A code of another version of the game is no destination.
 S.state.road={code="99999999999999",name="Ancienne"};assert(not H.target() and H.lost());room();S.workshop.rooms.talents.view="trees";S.Draw();assert(seen("n’existe plus"))
@@ -684,10 +684,10 @@ press("Oublier");assert(not S.state.road and not H.target());room()
     saved=display.logout(vm)
     again=session(30,GEAR,saved=saved)
     again.execute('start();assert(H.target().name=="Estropier" and H.target().code==DeltaSimPresets[1].code)')
-    # Below level 10 a Hunter has no talent, whatever model stands in for unreadable ones.
+    # Below level 10 a Hunter has no talent, and no build of 51 points stands in for them.
     vm=session(9,token="HUNTER")
     vm.execute('''
-start();assert(S.live.fallback and next(H.learned())==nil);H.choose(H.builds()[3]);assert(#H.road().steps==51);open();room();assert(seen("Vers Maîtrise des bêtes"))
+start();assert(S.live.bare and not S.live.fallback and next(S.live.talents)==nil and next(H.learned())==nil);H.choose(H.builds()[3]);assert(#H.road().steps==51);open();room();assert(seen("Vers Maîtrise des bêtes"))
 free=1;levelUp(10);settle();assert(has("1 point de talent") and texts():find("\\nLe prochain : ",1,true),texts())
 ''')
     window(vm,"voie-chasseur")

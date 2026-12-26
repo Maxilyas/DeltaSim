@@ -140,9 +140,18 @@ function R.base()
  local road=type(state.road)=="table" and (live.level~=60 or not class.engine or live.fallback or state.road.at==60) and state.road or nil
  role=road and (R.find(road.role) or type(road.code)=="string" and guess(C.ParseTalentString(road.code)))
  if role then return role,"road" end
+ role=not live.fallback and guess(live.talents)
+ if role then
+  if not state.talentString then state.known=role.key end -- read in the game, not typed
+  return role,"talents"
+ end
+ -- Nothing to read for a moment: the client that has just started, the trainer who takes the points back. The last talents still
+ -- say who he is; another role would make his sheet again, without the piece that he tries.
+ role=(live.fallback or not next(live.talents or {})) and R.find(state.known)
+ if role then return role,"talents" end
  -- Talents that could not be read are only stand-ins: they name the role of the fights, not that of a lower level.
- role=(not live.fallback or live.level==60) and guess(live.talents)
- if role then return role,live.fallback and "first" or "talents" end
+ role=live.level==60 and guess(live.talents)
+ if role then return role,"first" end
  return R.find(class.first),"first"
 end
 function R.read()

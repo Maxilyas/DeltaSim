@@ -465,6 +465,10 @@ local function one(choices,rewards,event) given=rewards or {};turnIn(choices or 
 one({{id=720}});assert(visibleQuest() and has("Ta récompense") and has("Mieux que tes gants") and has("Mains, à la place de tes gants") and has("À porter") and has("Tu la reçois en rendant la quête."),texts());leave()
 one(nil,{{id=720}});assert(visibleQuest() and has("Mieux que tes gants") and Q.entries[1].given);leave()
 one(nil,{{id=720}},"QUEST_DETAIL");assert(visibleQuest());leave()
+-- Started by an item or by a place: the game puts it in its list and closes it, no window shows. Nothing is read there.
+offer,given={},{{id=720}};mockEvent("QUEST_DETAIL",11122);settle();assert(not Q.active and not visibleQuest())
+QuestGetAutoAccept,QuestIsFromAreaTrigger=function() return true end,function() return true end;mockEvent("QUEST_DETAIL",0);settle();assert(not Q.active)
+QuestIsFromAreaTrigger=function() return false end;one(nil,{{id=720}},"QUEST_DETAIL");assert(visibleQuest());leave();QuestGetAutoAccept,QuestIsFromAreaTrigger=nil,nil
 one(nil,{{id=1978},{id=118},{id=776}});assert(visibleQuest() and #Q.entries==2 and has("Tes récompenses"),texts());leave()
 -- Not better: said plainly, with what a merchant gives.
 prices[2167]=1520;one(nil,{{id=2167}});assert(has("Incertain, des gains et des pertes") and has("Tu la reçois en rendant la quête. Prix au marchand : 15 pa 20 pc."),texts());leave()

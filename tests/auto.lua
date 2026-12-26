@@ -153,6 +153,8 @@ mockDrain()
 assert(tip:body()=="" and tip:NumLines()==2)
 tip:hover(mockItem(19019),"GetInventoryItem",{"player",16})
 assert(tip:body()=="")
+-- What another player wears is a piece like any other, in his window as by its link.
+tip:hover(weapon,"GetInventoryItem",{"target",16});assert(tip:body()==predicted,tip:body())
 tip.owner.deltaSimButton=true;tip:hover(weapon);assert(tip:body()=="");tip.owner.deltaSimButton=nil
 tip.forbidden=true;tip:hover(weapon);assert(tip:body()=="");tip.forbidden=nil
 local shopping=mockExternalTip();shopping:hover(ring);assert(shopping:body()=="")

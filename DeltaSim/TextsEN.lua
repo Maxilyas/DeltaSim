@@ -262,7 +262,7 @@ local T={
  -- The meter of the game.
  ["review.fight"]="Fight",["review.session"]="Blizzard session",["review.manual"]="Typed by hand",["review.both"]="%d min %d sec",
  ["review.unreadable"]="Your last fight cannot be read. You can type it.",
- ["review.noMeter"]="The Blizzard damage meter is not available.",["review.noSession"]="No session can be read out of combat.",["review.nothingNew"]="No new finished session.",
+ ["review.noMeter"]="The Blizzard damage meter is not available.",["review.options"]="Options",["review.meterOff"]="The damage meter is off: %s.",["review.noSession"]="No session can be read out of combat.",["review.nothingNew"]="No new finished session.",
  ["review.otherLength"]="The meter differs in length. Read it by hand.",["review.noDamage"]="No damage of yours to read. Type your DPS.",
  ["review.fighting"]="The meter is only read out of combat.",["review.protected"]="Protected data, or a meter of another kind.",
  ["review.wrong"]="Type a DPS, and a length from 10 to 1,200 sec.",["review.none"]="Read a fight or type a DPS.",["review.length"]="Fights of 10 to 1,200 sec can be simulated.",
@@ -740,7 +740,7 @@ local T={
  ["check.gear.good"]="%d items worn, all read",["check.gear.bad"]="%d items that the game has not given yet: come back in a moment",
  ["check.talents.good"]="%d talent points read",["check.talents.bad"]="Your talents cannot be read: choose a build in the workshop",
  ["check.ranks.good"]="Abilities: %d ranks known out of %d",["check.ranks.bad"]="The game does not say which abilities you know",
- ["check.meter.good"]="The game’s damage meter answers",["check.meter.bad"]="The game’s damage meter does not answer",
+ ["check.meter.good"]="The game’s damage meter answers",["check.meter.bad"]="The game’s damage meter does not answer",["check.meterOff.bad"]="The game’s damage meter is off: %s",
  ["check.blows.good"]="Your blows are heard in fights",["check.blows.wait"]="Your blows: kill a creature, then come back here",
  ["check.errors.good"]="No error",["check.errors.bad"]="%d errors kept, written in the text",
  ["set.loot"]="Loot",

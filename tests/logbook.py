@@ -166,6 +166,10 @@ battle{target=boar,seconds=10,casts={1752},swings={[0]=4,[1]=3},spells=own,pet={
 local r=Log.read(S.state.log.rows[4]);assert(r.total==354 and r.spells[0]==150 and r.pet[0]==70 and r.pet[17253]==44 and r.petCasts[17253]==2 and not r.casts[17253],S.state.log.rows[4])
 local rows=Rv.techniques(S.state.reviews[1]);assert(#rows==4 and rows[1].times==7 and rows[3].pet and rows[3].id==0 and not rows[3].times and rows[4].each==22)
 real();assert(texts():find(T["real.ofPet"]:format(T["review.swings"]),1,true),texts())
+-- The coats of his weapons through the function of today, without the old one: the same sheet, nothing written twice.
+GetWeaponEnchantInfo=nil;C_PaperDollInfo={GetTemporaryEnchantmentInfo=function(slot) return slot==16 and {enchantID=323} or nil end}
+battle{target=boar,seconds=10,casts={1752},swings={[0]=4},spells=dealt{[6603]=150}}
+assert(Log.read(S.state.log.rows[5]).sheet==r.sheet and S.state.log.sheets[r.sheet]:find("323/",1,true));table.remove(S.state.log.rows)
 table.remove(S.state.log.rows);Log.known=nil
 ''')
     # Nobody's name, no realm, no identifier, no date.

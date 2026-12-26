@@ -16,7 +16,7 @@ Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaq
 
 ## Le combat joué
 
-Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle porte l’armure de son niveau. Qui frappe l’a de face : elle pare, elle bloque, et elle frappe toutes les deux secondes ; un coup que le joueur pare fait partir le sien plus tôt. Le familier d’un Chasseur la retient. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Ni amélioration de groupe, ni consommable.
+Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle porte l’armure de son niveau. Qui frappe l’a de face : elle pare, elle bloque, et elle frappe toutes les deux secondes ; un coup que le joueur pare fait partir le sien plus tôt. Le familier d’un Chasseur la retient. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Sans un seul point placé, un arbre vide ; avec des talents que personne ne peut lire, aucun nombre. Ni amélioration de groupe, ni consommable.
 
 | Classe | Ce qu’il joue | Ce qu’il laisse de côté |
 | --- | --- | --- |

@@ -50,6 +50,18 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.38.2
+
+- Corrections only. Four independent reviews compared the addon with the real interface code of the game.
+- Changing talents: after a reset at your trainer, or in a second specialization, the page could keep the old ones, and every number with them. It now follows at once.
+- Level 10 with the first point not placed yet: Warriors, Paladins and Hunters were counted with the 51 talents of a raider, the other classes had no DPS. An empty tree is now a tree like any other.
+- Below level 60, after an update from 0.27 or 0.28, Warlocks, Priests, Shamans and Druids carried the buffs of a whole raid on their sheet: up to 80% too much DPS. They leave by themselves.
+- A Hunter's pet, and the type of your target, are recognized in every language.
+- A fishing pole takes both hands: no shield is "better than an empty slot" beside it any more.
+- Tooltips: the answer also comes when one was already open at the end of a fight, and on the gear of a player you inspect.
+- Windows: the DPS stays clear of the buttons of the 3D character, the right tab is lit from the first opening, and loot rolls with a gamepad have their arrow.
+- "Something wrong?" tells you when the damage meter of the game is off, and where to turn it on. A damaged saved file mends itself.
+
 ## Changelog · 0.38.1
 
 - An outfit is as old as the day you saved it. If you found better since, in a bag or on you, the tooltip says "You own better" instead of "Better", and the blue arrow stays for what is really of use.

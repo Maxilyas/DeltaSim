@@ -40,6 +40,9 @@ function C_EquipmentSet.GetEquipmentSetInfo(id)
 end
 function C_EquipmentSet.GetItemIDs(id) local o,t=find(id),{};for slot=1,19 do t[slot]=(o.skip or {})[slot] and -1 or o.gear[slot] or 0 end;return t end
 function C_EquipmentSet.GetItemLocations(id) local o=find(id);local t=read(o);for slot=1,19 do if (o.skip or {})[slot] then t[slot]=1 elseif not o.gear[slot] then t[slot]=0 end end;return t end
+-- The number of an empty place is not documented: 0, or nothing. Its location says that it is empty.
+hollow=false
+do local ids=C_EquipmentSet.GetItemIDs;function C_EquipmentSet.GetItemIDs(id) local t=ids(id);if hollow then for slot=1,19 do if t[slot]==0 then t[slot]=nil end end end;return t end end
 function C_EquipmentSet.GetIgnoredSlots(id) local o,t=find(id),{};for slot=1,19 do t[slot]=(o.skip or {})[slot] or false end;return t end
 -- The best pieces for a role at a level, or nearly. turn moves the choice down the list. kept: the main hand and the shield.
 function best(role,level,turn,hand,shield)
@@ -145,6 +148,8 @@ saved(kept);assert(R.now.key=="tank" and W.now.id==1)
 assert(S.checkup.text():find("outfits=3 retribution:name:",1,true) and not S.checkup.text():find("Soins",1,true))
 -- He deletes them all: nothing is left of the last one, his talents speak again.
 saved({});assert(not S.state.outfit and R.now.key=="retribution" and R.why=="talents",R.now.key.." "..R.why)
+-- His only outfit was set aside, then deleted: the next one, with the same number, starts afresh.
+saved({hold});W.choose(1,false);assert(S.state.outfits[1]==false);saved({});assert(S.state.outfits==nil);saved({hold});assert(role(1)=="tank",W.told())
 ''',name="outfits PALADIN")
     print("A Paladin with three outfits: one line each, against its own piece, the same answer as once it is worn; the role follows OK")
 def pieces():
@@ -330,6 +335,7 @@ wear(fish);assert(R.now.key=="holy" and W.now.id==1 and W.aside and line(mace,"T
 open();E.navigate(4);E.settings=6;S.Draw();local rows=S.essentialModel().settings.rows
 assert(rows[3].text=="Ignorée : elle sert à pêcher ou à voyager.  Tu la portes." and rows[5].text=="Ignorée : trop faible pour se battre." and not rows[2].text:find("Tu la portes",1,true),rows[3].text)
 wear(strike);assert(R.now.key=="retribution" and not W.aside)
+hollow=true;saved({strike,heal,fish,ride,town});assert(role(4)=="false" and select(2,role(4))=="weak" and role(1)=="holy",W.told());hollow=false
 -- One click brings one back.
 W.choose(4,"tank");assert(role(4)=="tank" and #W.others()==2);W.choose(4,nil);assert(role(4)=="false")
 -- The game gives the number of a deleted outfit to the next one: what he said of the first is forgotten.

@@ -243,7 +243,8 @@ local base,model,version
 local function around(sheet)
  if version==S.version and base==sheet then return model or nil end
  local p=M.build(sheet,DeltaSimDB)
- if p.error or sheet.needsTalents or S.live.unreadable then model=false
+ -- Below level 60 a stand-in build of 51 points is the character of nobody: no number is drawn from it.
+ if p.error or sheet.needsTalents or sheet.fallback or S.live.unreadable then model=false
  else
   model=Q.model(p)
   -- What one point of attack power is worth to this character, or one of spell damage for who casts: the measure that stands between the

@@ -437,6 +437,8 @@ for who,was in pairs(old.saved.characters) do
   local now=DeltaSimProfiles.copy(state[k]) or false
   -- The sheet says which engine it is for since a class can have a role that does not fight.
   if k=="sheet" then assert(who~="Mock-1" or now.engine=="mana");now.engine=nil end
+  -- Read again once, the second version of a sheet holds nothing else that is new (M.migrate).
+  for _,b in ipairs(k=="sheet" and {now} or k=="saved" and now or {}) do if who=="Mock-1" then assert(b.dpsVersion==2,k);b.dpsVersion=1 end end
   local d=difference(now,was[k] or false,k);assert(not d,who..": "..tostring(d))
  end
  assert(state.role==nil)

@@ -348,6 +348,11 @@ end)
 local c=game("Frame","CharacterFrame",UIParent,338,424)
 c:SetToplevel(true);c:EnableMouse(true)
 st[c].shown=false
+local function picture(on) local t={shown=on};function t:Show() self.shown=true end;function t:SetShown(v) self.shown=v and true or false end;return t end
+function hooksecurefunc(t,name,fn)
+ if type(t)=="string" then t,name,fn=_G,t,name end
+ local old=t[name];inside=inside+1;t[name]=function(...) local r={old(...)};foreign(fn,...);return unpack(r) end;inside=inside-1
+end
 local function pane(name,w) local f=game("Frame","CharacterFrame"..name,c,w,1);c[name]=f;return f end
 pane("LeftPaneHost",398):SetPoint("TOPLEFT",c,"TOPLEFT",0,-20);c.LeftPaneHost:SetPoint("BOTTOMLEFT",c,"BOTTOMLEFT",0,0)
 pane("RightPaneHost",233):SetPoint("TOPLEFT",c.LeftPaneHost,"TOPRIGHT",0,0);c.RightPaneHost:SetPoint("BOTTOMLEFT",c.LeftPaneHost,"BOTTOMRIGHT",0,0)
@@ -357,8 +362,11 @@ c.ModeTabs=game("Frame","CharacterFrameModeTabs",c,64,384);c.ModeTabs:SetPoint("
 c.ModeTabs.Tabs={}
 for i=1,6 do
  local tab=game("Frame","CharacterFrameModeTab"..i,c.ModeTabs,64,62);tab:EnableMouse(true)
+ tab.frameName=({"PaperDollFrame","ReputationFrame","SkillsFrame"})[i];tab.SelectedTexture=picture(i==1)
  c.ModeTabs.Tabs[i]=tab
 end
+c.RightPaneHost.StoneBg=picture(true)
+c.SetPortraitToSpecIcon=native(function() emblem="spec" end)
 c.UpdateTabLayout=native(function()
  local last
  for _,tab in ipairs(c.ModeTabs.Tabs) do
@@ -377,6 +385,8 @@ for _,name in ipairs(CHARACTERFRAME_SUBFRAMES) do
  if name~="PaperDollFrame" then st[f].shown=false end
 end
 local info=game("Frame","PaperDollLevelInfo",PaperDollFrame,220,20);info:SetPoint("CENTER",c.LeftPaneHost,"TOP",0,-20);info:SetFrameStrata("HIGH");info:SetFrameLevel(520)
+-- The buttons that turn the model, shown at each opening: five of 32 units, one over the other by 6, and nothing in the first 4 of each edge.
+local turn=game("Frame","PaperDollModelControls",PaperDollFrame,136,32);turn:SetPoint("TOP",c.LeftPaneHost,"TOP",0,-40)
 local items=game("Frame","PaperDollItemsFrame",PaperDollFrame);items:SetAllPoints(PaperDollFrame);items:SetFrameLevel(100)
 local set=game("Frame","GearManagerPopupFrame",PaperDollFrame,525,495);set:SetPoint("TOPLEFT",PaperDollFrame,"TOPRIGHT",0,5);set:SetFrameLevel(50);set:EnableMouse(true);st[set].shown=false
 local ids={Head=1,Neck=2,Shoulder=3,Shirt=4,Chest=5,Waist=6,Legs=7,Feet=8,Wrist=9,Hands=10,Finger0=11,Finger1=12,Trinket0=13,Trinket1=14,Back=15,MainHand=16,SecondaryHand=17,Ranged=18,Tabard=19}
@@ -428,7 +438,13 @@ for _,name in ipairs({"MainHand","SecondaryHand","Ranged"}) do
  if last then f:SetPoint("TOPLEFT",last,"TOPRIGHT",6,0) else f:SetPoint("BOTTOM",c.LeftPaneHost,"BOTTOM",-60,30) end
  f.popoutButton:SetPoint("BOTTOM",f,"TOP",0,5);last=f
 end
-c.RefreshDisplay=native(function() c:SetSize(c.rightPaneCollapsed and 398 or 631,484) end)
+-- The stone, the emblem and the lit tab are those of the page that ToggleCharacter named.
+c.RefreshDisplay=native(function()
+ c:SetSize(c.rightPaneCollapsed and 398 or 631,484)
+ local on=c.activeSubframe=="PaperDollFrame"
+ c.RightPaneHost.StoneBg:SetShown(on);emblem=on and "spec" or "face"
+ for _,tab in ipairs(c.ModeTabs.Tabs) do tab.SelectedTexture:SetShown(tab.frameName~=nil and tab.frameName==c.activeSubframe) end
+end)
 c.ToggleRightPane=native(function() c.rightPaneCollapsed=not c.rightPaneCollapsed;c.RightPaneHost:SetShown(not c.rightPaneCollapsed);c.RefreshDisplay();arrange() end)
 -- What an addon makes the game write keeps its mark. The game that reads it is not trusted any more, and the health of the
 -- player is hidden from such a caller (UnitHealth, SecretReturns): an error in CharacterFrame.lua, OnShow.
@@ -952,9 +968,10 @@ given={dps=923.6,margin=1.24,n=200,fight="Raid"}
 player();local b=assert(tag());assert(b:IsVisible() and b.word.text=="924 DPS   ·   Raid",b.word.text)
 -- Under the line of the game, inside the window, on no slot and no button.
 local l,r,d,t=mockRect(b);local a,c,e,g=mockRect(PaperDollLevelInfo);local wl,wr=mockRect(CharacterFrame)
-assert(t<=e+1.001 and math.abs((l+r)/2-(a+c)/2)<.01 and l>wl and r<wr)
+assert(t<=e+3.001 and math.abs((l+r)/2-(a+c)/2)<.01 and l>wl and r<wr)
 for _,slot in ipairs(DeltaSimProfiles.slots) do local _,f=sign(slot);assert(apart(b,f),slot) end
 assert(apart(b,CharacterFrame.RightPaneToggleButton) and apart(b,CharacterFrame.CloseButton))
+local _,_,_,turn=mockRect(PaperDollModelControls);assert(d>=turn-4 and t<=(e+g)/2-6,"over the buttons of the model or the letters of the level")
 point(middle(b));assert(GameTooltip:body():find("± 1,2",1,true) and GameTooltip:body():find("200 combats",1,true),GameTooltip:body());point(5,5)
 -- Not settled yet: it looks like it.
 given={dps=1204,n=24,rough=true};S.dock.tag();assert(b.word.text=="≈ 1 204 DPS",b.word.text)
@@ -993,6 +1010,23 @@ S.live.gear[13]=nil;S.version=S.version+1;assert(not S.worth());S.frame:Hide()
     vm=client();run(vm,'getmetatable(DeltaSim.worth).__call=function() return {dps=900} end;mockCombat=true;player();assert(#mockState[PaperDollLevelInfo].children==0);player();mockCombat=false;player();assert(#mockState[PaperDollLevelInfo].children==1)')
     vm=client();run(vm,'getmetatable(DeltaSim.worth).__call=function() return {dps=900} end;PaperDollLevelInfo=nil;player();assert(badge() and not DeltaSim.dockError);dsim();assert(DeltaSim.dock.active())')
     print("Worth: under the level, with a number only, away with its page, a click opens DeltaSim OK")
+
+def first():
+    """/dsim before the player ever pressed the key of his character: the window of the game looks as it does with it."""
+    vm=client()
+    run(vm,'''
+local c=CharacterFrame
+local function whole(what)
+ local lit={};for i,tab in ipairs(c.ModeTabs.Tabs) do if tab.SelectedTexture.shown then lit[#lit+1]=i end end
+ assert(c.RightPaneHost.StoneBg.shown and emblem=="spec" and table.concat(lit," ")=="1",what..": "..tostring(c.RightPaneHost.StoneBg.shown).." "..tostring(emblem).." tab "..table.concat(lit," "))
+end
+dsim();assert(S.dock.active() and c.activeSubframe==nil);whole("opened by DeltaSim")
+secure=true;ToggleCharacter("PaperDollFrame",true);secure=false;whole("a click on its tab")
+secure=true;ToggleCharacter("ReputationFrame",true);secure=false
+assert(not c.RightPaneHost.StoneBg.shown and emblem=="face" and c.ModeTabs.Tabs[2].SelectedTexture.shown and not c.ModeTabs.Tabs[1].SelectedTexture.shown,"another page keeps its own look")
+player();whole("back to the equipment");player();player();whole("opened by its key");clean()
+''')
+    print("Opened by DeltaSim before its own key: the same stone, emblem and tab as with it, nothing written on the frames of the game OK")
 
 def reading():
     """A number that settles under a mouse that does not move: the client sends no OnEnter, the tooltip stays and follows."""
@@ -1282,5 +1316,5 @@ placed("picture")
 
 if __name__=="__main__":
     import parallel
-    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","worth","reading","drawing","fighting","drawings","beside","layers","relog","picture")])
+    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","worth","first","reading","drawing","fighting","drawings","beside","layers","relog","picture")])
     print("Character window OK")

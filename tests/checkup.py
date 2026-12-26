@@ -54,6 +54,22 @@ S.state.reviews={{at=1,dps=71,total=1420,duration=20,label="Quidam",source="1",s
     assert said['role']=='affliction, engine caster, beta on' and re.search(r'int:\d+/\d+',said['sheet']) and 'Succubus' in said['pet'],said
     print('The text of a player: %d parts, %d signs, nobody named OK'%(len(said),len(text)))
 
+def signs():
+    """What is not read is not called good: talents that a known build replaces, a damage meter that the player turned off."""
+    vm=session('MAGE','frost',30);marks=lambda:{m['text']:m['good'] for m in vm.eval('S.checkup.marks()').values()}
+    vm.execute('C_CVar={GetCVarBool=function(name) if name=="damageMeterEnabled" then return on end end};on=true')
+    good=marks();meter=vm.eval('S.text("check.meter.good")');assert good.get(meter) is True and read(vm.eval('S.checkup.text()'))['meter'].startswith('yes, sess')
+    vm.execute('on=false;OPTIONS="Optionen";ADVANCED_OPTIONS_LABEL="Erweitert"');off=marks()
+    assert meter not in off and off[vm.eval('S.text("check.meterOff.bad","Optionen, Erweitert")')] is False,off
+    assert read(vm.eval('S.checkup.text()'))['meter'].startswith('yes off, sess')
+    vm.execute('C_DamageMeter.GetAvailableCombatSessions=function() return {} end;S.review.import(true)')
+    assert vm.eval('S.review.error')==vm.eval('S.text("review.meterOff","Optionen, Erweitert")'),vm.eval('S.review.error')
+    vm.execute('on=true;S.review.import(true)');assert vm.eval('S.review.error')==vm.eval('S.text("review.noDamage")')
+    bad=vm.eval('S.text("check.talents.bad")')
+    vm.execute('S.live.unreadable,S.live.fallback=nil,true');assert marks().get(bad) is False
+    vm.execute('S.live.fallback,S.live.talents,S.live.bare=nil,{},true');assert bad not in marks() and marks()[vm.eval('S.text("check.talents.good",0)')] is True
+    print('Talents that a known build replaces, an empty tree, a damage meter turned off: each has its line OK')
+
 def silent():
     """A client that has nothing, hides everything or refuses everything still gives a text, and the page stays up."""
     for what,client in (('absent','C_DamageMeter,C_EventUtils,C_AddOnProfiler,C_AddOns,GetPhysicalScreenSize,GetBuildInfo,C_SpellBook,IsSpellKnown=nil'),
@@ -108,7 +124,7 @@ def names():
     assert said==asked,('python tests/checkup.py names --names',set(said)^set(asked))
     print('What the addon asks of the client: %d functions, all in the list OK'%len(said))
 
-PARTS=('told','silent','page','names')
+PARTS=('told','signs','silent','page','names')
 if __name__=='__main__':
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
