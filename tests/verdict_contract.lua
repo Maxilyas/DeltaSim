@@ -122,7 +122,7 @@ for _,x in ipairs(examples) do
   end
  end
  -- The short tooltip: a thin line, the answer about the piece worn, a gauge, how sure it is.
- local lines=V.lines(x.item,v,false)
+ local lines=V.lines(x.item,v,"stats")
  local read={}
  for _,line in ipairs(lines) do if words(line)~="" then read[#read+1]=words(line) end end
  read=table.concat(read," / ")
@@ -181,13 +181,13 @@ do
  local level=S.live.level
  S.live.level=27;assert(#V.lines(x.item,V.item(x.item,nil,env),false)==2);S.live.level=level
  -- The kind of fight ends the line of the precision.
- local text=table.concat(V.lines(x.item,V.item(x.item,x.plan,{method="simulation",unit="DPS",context={key="dungeon",warnings={}}}),false),"\n")
+ local text=table.concat(V.lines(x.item,V.item(x.item,x.plan,{method="simulation",unit="DPS",context={key="dungeon",warnings={}}}),"stats"),"\n")
  assert(text:find("À 3 DPS près, en donjon",1,true),text)
  -- Rounding never brings a gain down to its margin, nor lifts one out of it.
  for _,q in ipairs({{10.4,10.3,"+10,4","10,3"},{12.6,12.4,"+13","12"},{12.4,12.6,"+12","13",true},{99.7,3.2,"+100","3"},{38.4,16.2,"+38","16"},{3.46,14.2,"+3,5","14",true},{25,.02,"+25","0,1"}}) do
   local plan={n=200,dps=1000,notes={},rows={{slot=16,old=17068,index=2,delta=q[1],margin=q[2],dps=1000+q[1]}}}
   plan.best=plan.rows[1]
-  local out=table.concat(V.lines(x.item,V.item(x.item,plan,env),false),"\n")
+  local out=table.concat(V.lines(x.item,V.item(x.item,plan,env),"stats"),"\n")
   assert(out:find(q[3].." DPS",1,true) and out:find("À "..q[4].." DPS près",1,true) and (out:find("Trop proche",1,true)~=nil)==(q[5]==true),out)
  end
 end

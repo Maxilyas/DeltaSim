@@ -105,6 +105,7 @@ Search.lua
 Quests.lua
 Companion.lua
 Reminders.lua
+Signs.lua
 NativeAtlas.lua
 Native.lua
 Widgets.lua

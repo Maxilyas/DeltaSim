@@ -24,7 +24,7 @@ LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
 function lines(id,shift)
  local item=S.loot.parse(mockItem(id))
- return (table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""))
+ return (table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift or "stats"),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""))
 end
 -- Pieces that this character could wear, one after another, in any place.
 function pieces(most,salt)

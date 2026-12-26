@@ -132,7 +132,7 @@ local function frame(ui,v,X,Y)
   F.help(ui,hx,Y+15,18,help)
  end
  F.button(ui,X+WIDE-38,Y+11,26,26,"×",function() S.frame:Hide() end,"red",T("set.close"))
- if v.back then F.button(ui,X+14,Y+12,142,28,v.back.label,v.back.run,"dark",nil,13) end
+ if v.back then F.button(ui,X+14,Y+12,v.back.wide or 142,28,v.back.label,v.back.run,v.back.wide and "red" or "dark",v.back.tip,13) end
  if v.more then F.button(ui,X+WIDE-188,Y+12,142,28,v.more.label,v.more.run,"dark",v.more.tip,13) end
  F.text(ui,X+WIDE-190,Y+TALL+9,172,18,T("display.version",S.auto.build),dim,11,"RIGHT")
 end

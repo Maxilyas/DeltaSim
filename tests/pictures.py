@@ -71,7 +71,7 @@ function GetLocale() return "enUS" end
 function UnitName()return "Elara" end
 '''
 PREFIX="en-" if "--english" in sys.argv else ""
-def client():return ENGLISH if PREFIX else FRENCH
+def client():return "mockBrief=true;"+(ENGLISH if PREFIX else FRENCH)
 def said(french,english):return english if PREFIX else french
 def show(vm,name):
     name=PREFIX+name
@@ -278,7 +278,11 @@ mockEvent('SKILL_LINES_CHANGED');mockEvent('PLAYER_REGEN_ENABLED');mockEvent('BA
     pieces=(7721,870,10574)
     for id in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(60000);GameTooltip:Hide()"%id)
     ingame.sheet(PREFIX+"beta-infobulles",[[ingame.shot(vm,id) for id in pieces]]);print("apercus/"+PREFIX+"beta-infobulles.png")
+    ingame.sheet(PREFIX+"beta-detail",[[ingame.shot(vm,7721,True)]]);print("apercus/"+PREFIX+"beta-detail.png")
     vm.execute("E.navigate(1);S.Draw();mockDrain(60000)");show(vm,"beta-equipement")
+    # A level later, for who has no card by itself: its button at the head of the window. Then what the addon says, and when.
+    vm.execute("local R=S.reminders;DeltaSimDB.reminders=nil;R.active,R.to,R.lines,R.rows=true,40,{{}},{};S.Draw()");show(vm,"nouveau-niveau")
+    vm.execute("S.reminders.active=nil;E.navigate(4);E.settings=1;S.Draw()");show(vm,"reglages-alertes");vm.execute("E.settings=3;S.Draw()");show(vm,"reglages-affichage")
     vm.execute("E.navigate(3);S.Draw();mockDrain(60000)");show(vm,"beta-combat")
     # The same name for every rank, as in the client: his own spells and those of the estimate share a line.
     names=said("Attaque auto|Sceau d’autorité|Jugement d’autorité|Frappe sacrée|Sceau de piété|Jugement de piété","Auto Attack|Seal of Command|Judgement of Command|Holy Strike|Seal of Righteousness|Judgement of Righteousness").split("|")

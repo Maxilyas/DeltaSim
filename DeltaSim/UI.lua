@@ -572,7 +572,7 @@ local function init()
  local d=DeltaSimDB
  RS.language.speak()
  if not fresh then RS.language.renew(d) elseif RS.language.key~="fr" then d.spoken=RS.language.key end
- RS.display.init(d,fresh)
+ RS.display.init(d,fresh);RS.display.since(d,fresh)
  d.budget=d.budget==3 and 3 or d.budget==8 and 8 or 5
  d.iterations=math.max(10,math.min(10000,math.floor(tonumber(d.iterations) or 200)))
  d.duration=math.max(10,math.min(1200,tonumber(d.duration) or 180))
@@ -657,6 +657,7 @@ SlashCmdList.DELTASIM=function(msg)
  RS.display.tell()
  if cmd=="contexte" then RS.context.command(arg);redraw();return end
  if cmd=="oubli" or cmd=="oublis" then RS.reminders.command(arg);return end
+ if cmd=="guide" then RS.display.command(arg);return end
  if cmd=="quete" or cmd=="quetes" then RS.quests.command(arg);return end
  if cmd=="perf" then
   -- What the addon costs right now, as the client measures it.

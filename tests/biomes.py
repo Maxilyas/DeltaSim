@@ -301,7 +301,7 @@ local v=S.verdict.current(item)
 assert(v.method=="facts")
 local text=table.concat(S.verdict.lines(item,v,true),"\\n")
 assert(text:find("8 dégâts des sorts dans les bastions et les cités, 4 ailleurs",1,true) and not text:find("(actif)",1,true),text)
-assert(not table.concat(S.verdict.lines(item,v),"\\n"):find("bastions",1,true))
+assert(not table.concat(S.verdict.lines(item,v,"stats"),"\\n"):find("bastions",1,true))
 ''',name='leveling')
     print('Leveling: the biome is told with the details, and never counted OK')
 

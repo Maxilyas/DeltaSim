@@ -1,5 +1,5 @@
 -- A DPS before level 60, in beta (docs/AVANT-60.md): the engine of the class plays at the level of the character, alone and face
--- to face with a creature of that level. Nothing happens until the player asks for it (DeltaSimDB.beta).
+-- to face with a creature of that level. On from the first day; the settings turn it off (DeltaSimDB.beta).
 -- It does not replace the comparison of statistics, it completes it. Facts.lua hands every exchange to B.tell, and the balance of
 -- Path.lua takes what the fights say in the place of the weights of the class for all that kills. What helps to hold on, an effect
 -- that nobody reads and an hour of practice keep their part in it.
@@ -56,7 +56,7 @@ local function reached()
 end
 local function kills() return not S.roles.now or S.roles.fights() end
 function B.possible() return reached() and kills() or false end
-local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta==true end
+local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta~=false end
 function B.on() return wanted() and B.possible() end
 -- Before the role of the character is known (Roles.lua).
 function B.level() return wanted() and reached() end

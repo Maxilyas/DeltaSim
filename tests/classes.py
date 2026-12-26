@@ -1116,7 +1116,7 @@ local function read_(id)
  S.Draw();assert(S.essentialModel().selected.id==id and not S.lastDrawError,S.lastDrawError)
  local item=S.loot.parse(mockItem(id))
  local shown=false;for _,c in pairs(S.layout()) do if type(c.text)=="string" and c.text:find(word,1,true) then shown=true end end
- return shown,table.concat(S.verdict.lines(item,S.verdict.current(item)),string.char(10)):find(word,1,true)~=nil
+ return shown,table.concat(S.verdict.lines(item,S.verdict.current(item),"stats"),string.char(10)):find(word,1,true)~=nil
 end
 local page,tip=read_(6689);assert(page and tip,tostring(page).." "..tostring(tip))
 page,tip=read_(2549);assert(not page and not tip,tostring(page).." "..tostring(tip))

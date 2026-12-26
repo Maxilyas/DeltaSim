@@ -8,7 +8,8 @@ S.reminders=R
 local frame,worker=CreateFrame("Frame"),CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
-local function wanted() return DeltaSimDB and DeltaSimDB.reminders~=false end
+-- The card comes by itself for who asked for it. For the others it is ready all the same: a button at the head of the window opens it.
+local function wanted() return DeltaSimDB and DeltaSimDB.reminders==true end
 local function say(text) print("|cffffd100DeltaSim|r "..text) end
 
 -- What the bank held when it was last open, as plain links. Below level 60 only.
@@ -139,8 +140,11 @@ end
 -- Never over the five steps of the first opening (Tour.lua).
 local function visible()
  local touring=S.tour and S.tour.step and S.frame and S.frame:IsShown()
- return R.active and #R.rows+#R.lines>0 and wanted() and not combat() and not touring and not (R.aside and S.frame and S.frame:IsShown())
+ return R.active and #R.rows+#R.lines>0 and (wanted() or R.asked) and not combat() and not touring and not (R.aside and S.frame and S.frame:IsShown())
 end
+-- What a level brought, told by nobody yet: the level, or nil.
+function R.news() return R.active and not R.asked and not wanted() and #R.rows+#R.lines>0 and not combat() and (R.to or S.live and S.live.level) or nil end
+function R.read() R.asked=true;R.aside=nil;R.draw();S.Draw() end
 function R.draw() if S.paintReminder then S.paintReminder(visible() and R.rows or nil) end end
 function R.counts()
  local new=0
@@ -150,7 +154,7 @@ end
 local function finish(rows,mode)
  R.rows=rows
  -- A card that came by itself carries the button that stops it.
- if mode=="level" then R.came=true elseif mode=="ask" then R.came=nil end
+ if mode=="level" then R.came,R.asked=true,nil elseif mode=="ask" then R.came,R.asked=nil,true end
  local total,new=R.counts()
  if mode=="login" then
   if total>0 then say(T(total>1 and "remind.logins" or "remind.login",total)) end
@@ -167,6 +171,7 @@ local function finish(rows,mode)
    R.lines=lines
    R.active=#R.rows+#lines>0 or nil
    R.draw()
+   if R.news() and S.frame and S.frame:IsShown() then S.Draw() end
   end)
   return
  end
@@ -225,13 +230,13 @@ local function tick(self,dt)
 end
 -- Every comparison of the bags is finished.
 function R.idle()
- if not wanted() or not S.live or combat() then return end
+ if not S.live or combat() then return end
  local due=R.due
  if due and due.idle and S.live.level>=60 then R.due=nil;R.greeted=true;R.run("level",due.from)
  elseif R.refresh and R.active then R.refresh=nil;R.run("refresh",R.from)
- elseif not due and not R.greeted then R.greeted=true;R.run("login") end
+ elseif not due and not R.greeted then R.greeted=true;if wanted() then R.run("login") end end
 end
-function R.close() R.active,R.aside=nil,nil;R.draw() end
+function R.close() R.active,R.aside,R.asked=nil,nil,nil;R.draw() end
 -- A line that opens the window: the card would hide the character on which the page shows what changes. It steps aside, and
 -- comes back when the window closes, for its other lines.
 function R.follow(line)
@@ -266,11 +271,11 @@ end
 function R.command(arg)
  if arg=="on" or arg=="off" then
   DeltaSimDB.reminders=arg=="on"
+  if arg=="off" then R.active,R.asked=nil,nil end
   say(T(wanted() and "remind.on" or "remind.off"));R.draw()
   return
  end
  if (arg=="tout" or arg=="all") and S.state then S.state.reminded,S.state.refused=nil,nil end
- if not wanted() then say(T("remind.off"));return end
  if not F.available() then
   -- Level 60 answers come from the automatic comparisons. Without them, silence would read as "nothing".
   if not DeltaSimDB.lootAuto then say(T("remind.needAuto"));return end
@@ -295,7 +300,7 @@ frame:SetScript("OnEvent",function(self,event,level)
  if not S.supported() or not DeltaSimDB then return end
  if event=="LEARNED_SPELL_IN_SKILL_LINE" then R.update();return end
  if event=="PLAYER_LEVEL_UP" then
-  if not wanted() or type(level)~="number" or issecretvalue and issecretvalue(level) then return end
+  if type(level)~="number" or issecretvalue and issecretvalue(level) then return end
   -- Several levels can arrive before the end of one fight.
   -- A card still open was not read yet: it covers its levels too.
   local from=R.due and R.due.from or R.active and R.came and R.from or level-1
