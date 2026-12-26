@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler,HTTPServer
 from pathlib import Path
 from zipfile import ZipFile
 root=Path(__file__).resolve().parents[1]
-os.chdir(root);sys.path.insert(0,str(root/'tools'))
+os.chdir(root);sys.path[:0]=[str(root/'tools'),str(root/'tools/promo')]
 import archive,curseforge as cf,proof
 
 VERSION=archive.version()
@@ -125,8 +125,8 @@ def the_page():
     # The fields to copy.
     summary=re.search(r'\| Summary \| `(.*?)` \|',fields)[1];assert len(summary)<=150,len(summary)
     assert picture(root/'docs/media/deltasim.png')==(400,400)
-    rows=re.findall(r'\| \[(\d-[\w-]+)\.jpg\]\(curseforge/\1\.jpg\) \| (.*?) \| (.*?) \|',fields);import showcase
-    assert [(a,b,c) for a,b,c in rows]==[q[:3] for q in showcase.GALLERY] and all(picture(root/'docs/curseforge'/(a+'.jpg'))==(1920,1080) for a,_,_ in rows),rows
+    rows=re.findall(r'\| \[(\d-[\w-]+)\.jpg\]\(curseforge/\1\.jpg\) \| (.*?) \| (.*?) \|',fields);import promo
+    assert [(a,b,c) for a,b,c in rows]==[q[:3] for q in promo.GALLERY] and all(picture(root/'docs/curseforge'/(a+'.jpg'))==(1920,1080) for a,_,_ in rows),rows
     print('Page:',len(images),'pictures in the text,',len(rows),'in the gallery, summary of',len(summary),'letters, largest gap with WoWSims %.2f %% OK'%max(gaps.values()))
 
 def the_workflow():

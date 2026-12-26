@@ -18,7 +18,7 @@ Il l’est depuis le 22 décembre 2026. Tout le monde peut lire le code et son h
 1. Ouvre la [création de projet](https://authors.curseforge.com/#/projects/create/choose-game) et choisis **World of Warcraft**.
 2. Recopie [les champs](CURSEFORGE.md#les-champs). Le logo est `docs/media/deltasim.png`. Licence : **MIT License**.
 3. Description : garde l’éditeur **WYSIWYG**, ouvre sa vue du code HTML et colle tout [page.html](curseforge/page.html). Sur GitHub, le bouton **Copy raw file** copie le fichier entier.
-4. Onglet **Images** : les huit images, dans l’ordre, [titres et légendes](CURSEFORGE.md#les-images) compris.
+4. Onglet **Images** : la vidéo de YouTube si tu l’as mise en ligne, puis les neuf images, dans l’ordre, [titres et légendes](CURSEFORGE.md#les-images) compris.
 
 Un modérateur regarde la fiche dès qu’elle a un fichier. GitHub l’envoie à l’étape 4. S’il se fait refuser tant que la fiche n’est pas approuvée, envoie-le une fois à la main : onglet **Files**, **Upload file**, avec le ZIP de la page **Releases** de GitHub.
 
@@ -61,24 +61,29 @@ Dans le même onglet **Variables** :
 | La corriger | Fusionne une version avec un nouveau numéro. Un numéro ne sert qu’une fois |
 | Relancer après une panne | Ouvre le travail rouge : **Re-run jobs**, **Re-run failed jobs** |
 
-## 7. Tes captures en jeu
+## 7. Changer la fiche plus tard
 
-Les images actuelles sont dessinées hors jeu. Avec les vraies icônes, elles attireront davantage. Donne tes captures à Claude avec le nom du fichier : il refait l’image, titre compris.
+L’envoi automatique ne porte que le fichier de l’addon. Le résumé, la description et les images se changent à la main, dans la console des auteurs :
+
+1. **Résumé** : le champ Summary, à recopier depuis [les champs](CURSEFORGE.md#les-champs).
+2. **Description** : ouvre la vue du code HTML, efface tout, colle [page.html](curseforge/page.html).
+3. **Vidéo** : mets-la sur YouTube, puis donne son adresse à l’onglet **Images**.
+4. **Images** : efface les anciennes, envoie les nouvelles dans l’ordre.
+
+## 8. Tes captures en jeu
+
+Les images et la vidéo sont dessinées hors du jeu. Une vraie capture prouve ce qu’elles promettent : une ou deux suffisent, ajoutées à la suite. Donne-les à Claude, il les cadre et les titre.
 
 - Plein écran, 1920 × 1080 au moins, en PNG. Un client en anglais, puisque les joueurs lisent l’anglais d’abord.
 - Attends la fin des calculs : plus de « … » là où tu montres.
 - **Aucun nom de joueur.** Réduis la discussion, quitte le groupe, éloigne-toi des autres, puis recadre sur les fenêtres de DeltaSim. Ton nom est écrit en haut de la fenêtre du personnage : coupe-le.
 - **Alt + Z** cache aussi DeltaSim. Il ne sert donc à rien ici.
 
-| Fichier | Page | Ce qu’il faut voir |
-| --- | --- | --- |
-| `1-hover` | Tes sacs ouverts | Les flèches vertes sur tes pièces, et l’infobulle d’une pièce bleue qui est mieux |
-| `2-your-bags` | Équipement, **Mes sacs** | Trois pièces mieux que les tiennes au moins, la première choisie |
-| `3-one-slot` | Équipement, un emplacement | Un emplacement avec des pièces faciles, moyennes et difficiles. Une bleue choisie |
-| `4-where-to-go` | Objectifs | La carte, tous les nombres arrivés, le lieu conseillé en bas |
-| `5-workshop` | Atelier, **Pièces** | Ton arme principale, et une autre pièce à l’essai pour que la barre du bas soit dorée |
-| `6-your-damage` | Combat | **Donjon** choisi, les techniques et leurs icônes |
-| `7-leveling` | Un personnage qui monte | Une quête à plusieurs récompenses (`/dsim quetes` rouvre la fenêtre) et la carte d’un niveau (`/dsim oublis`) |
-| `8-nine-classes` | Rôle | Un Druide, un Prêtre ou un Chaman, à n’importe quel niveau |
+Par ordre d’utilité :
 
-Une vidéo de quinze secondes remplacerait l’animation : le survol, l’emplacement, **Essayer**, la carte. Mêmes précautions pour les noms.
+| Ce qu’il faut voir | Où |
+| --- | --- |
+| L’infobulle d’une pièce bleue qui est mieux, et les flèches vertes | Tes sacs ouverts |
+| La flèche sur la récompense à prendre | Une quête à plusieurs récompenses |
+| Un emplacement avec des pièces faciles, moyennes et difficiles | Équipement, un emplacement |
+| La carte, tous les nombres arrivés | Objectifs |
