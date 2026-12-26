@@ -79,8 +79,14 @@ DeltaSimDB.tips="stats";local stats,k=read(720);assert(k>m and stats:find("bêta
 DeltaSimDB.tips,DeltaSimDB.detailed=nil,true;local all=select(2,read(720));assert(all>=n);DeltaSimDB.detailed=nil
 -- A player who never presses Shift reads the hint on his first pieces only.
 DeltaSimDB.hinted=nil;local told=0
-for i=1,40 do if read(720):find("Maj",1,true) then told=told+1 end end
-assert(told>=8 and told<=15,told)
+for i=1,40 do if read(i%2==0 and 720 or 776):find("Maj",1,true) then told=told+1 end end
+assert(told==15,told)
+-- The game fills the tooltip again five times a second while the mouse rests: that is still one piece, and its line stays.
+DeltaSimDB.hinted=14;read(776)
+DeltaSimDB.hinted=14;for i=1,60 do assert(read(720):find("Maj",1,true),i) end
+assert(DeltaSimDB.hinted==15,DeltaSimDB.hinted);assert(not read(776):find("Maj",1,true))
+-- Shift on a piece that was just counted: its line leaves for good.
+DeltaSimDB.hinted=nil;read(720);read(720,true);assert(not read(720):find("Maj",1,true))
 -- Without the DPS, the same two lines with what counts for him.
 S.beta.set(false);settle();local plain=read(720);assert(plain:find("^Mieux que tes gants") and not plain:find("DPS",1,true) and plain:find(" / #",1,true),plain)
 return "Tooltip: "..gain.." OK"
@@ -96,8 +102,14 @@ GameTooltip:hover(mockItem(720));assert(GameTooltip:body():find("DPS",1,true),"k
 IsShiftKeyDown=function() return true end;mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);local long=GameTooltip:body()
 IsShiftKeyDown=function() return false end;mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0)
 assert(#long>#GameTooltip:body() and long:find("bêta",1,true),long)
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
+-- A link of the chat is filled once by the game: what was still computing when the fight started is computed after it.
+ItemRefTooltip:hover(mockItem(2941),"GetHyperlink");local wait=ItemRefTooltip:body()
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");for i=1,40 do advance() end;assert(ItemRefTooltip:body()==wait and not wait:find("DPS",1,true),wait)
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle();for i=1,200 do advance() end;assert(ItemRefTooltip:body():find("DPS",1,true) or ItemRefTooltip:body():find("niveau",1,true),ItemRefTooltip:body());ItemRefTooltip:Hide()
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");calls=engineCalls
 GameTooltip:hover(mockItem(1978,0,0));for i=1,40 do advance() end
-GameTooltip:hover(mockItem(2941));for i=1,40 do advance() end;assert(GameTooltip:body()=="",GameTooltip:body())
+GameTooltip:hover(mockItem(2942));for i=1,40 do advance() end;assert(GameTooltip:body()=="",GameTooltip:body())
 assert(engineCalls==calls,"fights computed during a fight")
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
 assert(read(720):gsub(" / Maj.*","")==before:gsub(" / Maj.*",""))
@@ -122,6 +134,10 @@ leave();assert(signs()=="- - -" or #QuestInfoFrame.rewardsFrame.RewardButtons==0
 turnIn({{id=118},{id=720},{id=4768}},"QUEST_DETAIL");settle(200);assert(not opened() and signs()=="- up -",signs());leave()
 -- A single reward: the sign it would have in the bags.
 turnIn({{id=720}});settle(200);assert(signs()=="up",signs());leave()
+-- A currency given with it has the number of the piece, and is none (QuestInfo.lua).
+turnIn({{id=720}});do local list=QuestInfoFrame.rewardsFrame.RewardButtons;for _,b in ipairs(list) do b.objectType="item" end
+ list[#list+1]=pictured({type="choice",objectType="currency",Icon={},GetID=function() return 1 end,IsVisible=function() return true end}) end
+settle(200);S.signs.draw();assert(signs()=="up -",signs());leave()
 -- What is worse, or already worn, has none.
 turnIn({{id=4768}});settle(200);assert(signs()=="-",signs());leave()
 -- In a fight the signs leave with the rest.
@@ -146,6 +162,10 @@ for i=1,4 do local f=CreateFrame("Frame","GroupLootFrame"..i);f:Hide();f.IconFra
 local function roll(i,id,n) mockStart(id,mockItem(n),60);local f=_G["GroupLootFrame"..i];f.rollID=id;f:Show() end
 roll(1,11,720);roll(2,12,118);for i=1,600 do advance() end
 assert(not opened() and sign(GroupLootFrame1.IconFrame)=="up" and not sign(GroupLootFrame2.IconFrame))
+-- Who plays with a gamepad has one list of rolls in place of the four windows (GroupLootFrame.lua).
+do local row,pad=CreateFrame("Frame"),CreateFrame("Frame");row.IconFrame,row.rollID=pictured({}),11
+ pad.ScrollBox={ForEachFrame=function(_,run) run(row) end};GamepadGroupLootRollFrame=pad;for i=1,120 do advance() end
+ assert(sign(row.IconFrame)=="up");pad:Hide();for i=1,120 do advance() end;assert(not sign(row.IconFrame));GamepadGroupLootRollFrame=nil end
 -- The roll ends, and its window serves another piece.
 mockEnd(11);GroupLootFrame1:Hide();for i=1,120 do advance() end;assert(not sign(GroupLootFrame1.IconFrame))
 roll(1,13,4768);for i=1,600 do advance() end;assert(not sign(GroupLootFrame1.IconFrame));mockEnd(12);mockEnd(13)
@@ -215,15 +235,18 @@ def role():
     """The role that the answer is for: under the first tooltips, with Shift always, again when it changes, and said to be a default."""
     ask='''
 -- A chest of plate, leather or cloth that everybody can wear: none here, so a necklace and a ring.
-local id
-for _,try in ipairs({20426,12103,2933,1980,720}) do local text=read(try);if text:find("^Mieux") or text:find("^Plus tard") or text:find(" / #",1,true) then id=try;break end end
-assert(id,"no piece answers");DeltaSimDB.hinted=nil;S.state.told=nil
-local function count(words,n) local k=0;for i=1,n do if read(id):find(words,1,true) then k=k+1 end end;return k end
+local ids={}
+for _,try in ipairs({20426,12103,2933,1980,720}) do local text=read(try);if text:find("^Mieux") or text:find("^Plus tard") or text:find(" / #",1,true) then ids[#ids+1]=try end end
+local id,other=ids[1],ids[2]
+assert(other,"no two pieces answer");DeltaSimDB.hinted=nil;S.state.told=nil
+-- Two pieces in turn: the same one again is one piece, whatever the number of times that the game fills its tooltip.
+local function count(words,n) local k=0;for i=1,n do if read(i%2==1 and id or other):find(words,1,true) then k=k+1 end end;return k end
 '''
     vm=character("PALADIN",8)
     print(vm.execute(ask+'''
 local text=read(id);assert(text:find("Rôle par défaut : Vindicte · Maj : le détail",1,true),text)
-local n=count("Rôle",40);assert(n>=8 and n<=15,n)
+read(id);read(id);assert(S.state.told.n==1,S.state.told.n)
+local n=count("Rôle",40);assert(n==15,n)
 local whole=read(id,true);assert(whole:find("Rôle par défaut : Vindicte, faute de talents. Pour en changer : /dsim",1,true),whole)
 -- He heals: his choice is heard, and said again a few times.
 S.roles.choose("holy");settle();text=read(id);assert(text:find("Rôle : Sacré",1,true) and not text:find("défaut",1,true) and not text:find("Maj",1,true),text)
@@ -258,8 +281,8 @@ def newcomer():
 local function hello() local n=0;for _,l in ipairs(printed) do if l:find("Survole un objet",1,true) then n=n+1;assert(l:find("fenêtre du personnage",1,true) and l:find("/dsim",1,true),l) end end;return n end
 assert(hello()==1,hello());assert(DeltaSimDB.tour)
 local shift,window=0,0
-for i=1,60 do local t=read(720);if t:find("Maj : le détail",1,true) then shift=shift+1 end;if t:find("/dsim : objectifs",1,true) then window=window+1 end end
-assert(shift>=8 and shift<=15 and window>=8 and window<=15,shift.." "..window)
+for i=1,60 do local t=read(i%2==0 and 720 or 776);if t:find("Maj : le détail",1,true) then shift=shift+1 end;if t:find("/dsim : objectifs",1,true) then window=window+1 end end
+assert(shift==15 and window==15,shift.." "..window)
 -- Shift teaches the first one, the second one follows at once.
 DeltaSimDB.hinted=nil;read(720,true);assert(read(720):find("/dsim : objectifs",1,true))
 -- The window was seen: nothing more to learn.

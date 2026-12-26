@@ -160,7 +160,7 @@ SlashCmdList.DELTASIM("");mockDrain()
 assert(R.now.key=="fury" and S.engine=="rage" and S.unit=="DPS" and not S.ep and S.mana.warrior and S.live.race=="Tauren")
 -- The sheet is made again with a whole preparation, the kept outfit keeps its talents.
 assert(S.sheet.autoRaid and S.sheet.buffs.windfuryTotem and S.sheet.gear[3]==x.gear[3] and S.sheet.dpsVersion==1)
-assert(S.state.saved[1].dpsVersion==1 and S.state.saved[1].talents.mortalStrike==1 and not S.live.fallback)
+assert(S.state.saved[1].dpsVersion==2 and S.state.saved[1].talents.mortalStrike==1 and not S.live.fallback)
 S.seed=234;S.stop();S.simulate(false,true);finish()
 assert(S.results.dps>400 and S.results.abilities.Bloodthirst and S.results.abilities["Heroic Strike"] and not S.results.abilities["Mortal Strike"])
 """)

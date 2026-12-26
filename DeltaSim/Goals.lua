@@ -1257,7 +1257,7 @@ local function rest() G.awake=nil;worker:SetScript("OnUpdate",nil) end
 -- the search goes on afterwards from what is finished.
 function G.preempt() G.running,G.holding,G.yielded,G.over=nil,nil,nil,nil end
 function G.stop() G.preempt();rest();if S.worth then S.worth.wake() end end
-local function tick()
+local function turn()
  if #asking>0 and not combat() and (not S.live or S.stale) then
   if not S.read() then asking={};G.stop() end
   return
@@ -1293,6 +1293,10 @@ local function tick()
   G.error=tostring(why);G.quiet=true;G.stop();redraw();reply();return
  end
  G.over=G.running~=nil and coroutine.status(G.running)=="dead" or nil
+end
+local function tick()
+ local ok,why=pcall(turn)
+ if not ok then G.error=tostring(why);G.preempt();rest() end
 end
 -- Called after each drawing of a page that shows goals. Costs little when the answers are current.
 function G.wake()

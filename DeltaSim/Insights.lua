@@ -254,6 +254,8 @@ function I.preset(n)
  I.scenario(DeltaSimDB,n)
  S.changed(T("ui.scenario",T("scenario."..I.presets[n][1]))..(placed and " "..S.text("biome.removed") or ""))
 end
+-- What the target is, by the number that the client gives after its name, the same in every language. The names are for a client without it.
+local numbers={[1]=1,[2]=3,[3]=2,[4]=4,[5]=5,[6]=8,[7]=6,[9]=7}
 local types={Beast=1,["Bête"]=1,Demon=2,["Démon"]=2,Dragonkin=3,Draconien=3,Elemental=4,["Élémentaire"]=4,Giant=5,["Géant"]=5,Humanoid=6,["Humanoïde"]=6,Mechanical=7,["Mécanique"]=7,Undead=8,["Mort-vivant"]=8}
 function I.target()
  local d=DeltaSimDB
@@ -265,7 +267,9 @@ function I.target()
  local level=entry and entry[2] or read(UnitLevel,"target")
  if level==-1 then level=63 end
  if not level or level<60 or level>63 then return end
- local mob=entry and entry[3] or types[read(UnitCreatureType,"target")]
+ local ok,name,number=pcall(UnitCreatureType or function() end,"target")
+ local secret=issecretvalue or function() end
+ local mob=entry and entry[3] or ok and (not secret(number) and numbers[number or 0] or not secret(name) and types[name or 0]) or nil
  local armor=entry and entry[4] or d.manualArmor or d.target.armor
  local t=d.target
  local boss=entry and id or nil

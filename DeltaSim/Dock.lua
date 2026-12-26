@@ -311,8 +311,9 @@ local function tag()
  if not worth then
   if not v or combat() or not S.supported() then return end
   worth=S.area(host)
-  worth:SetSize(100,18);worth:SetPoint("TOP",host,"BOTTOM",0,1);worth:RegisterForClicks("LeftButtonUp")
-  worth.back=piece(worth,"plate",0,100,18)
+  -- Between the letters of that line and the buttons that turn the model: 24 units, the empty edge of the buttons included.
+  worth:SetSize(100,16);worth:SetPoint("TOP",host,"BOTTOM",0,3);worth:RegisterForClicks("LeftButtonUp")
+  worth.back=piece(worth,"plate",0,100,16)
   local z=worth:CreateTexture(nil,"ARTWORK",nil,1)
   z:SetTexture(ART.."mark.tga");z:SetVertexColor(1,.82,.10);z:SetSize(12,12);z:SetPoint("LEFT",worth,"LEFT",7,0)
   worth.word=worth:CreateFontString(nil,"OVERLAY")
@@ -323,7 +324,7 @@ local function tag()
  if not v then return end
  local text=((v.rough or v.beta) and "≈ " or "")..S.whole(v.dps).." DPS"..(v.fight and "   ·   "..v.fight or "")
  local wide=math.ceil(S.native.width(text,12))+30
- worth:SetSize(wide,18);worth.back:SetSize(wide,18)
+ worth:SetSize(wide,16);worth.back:SetSize(wide,16)
  worth.word:SetText(text)
  if v.rough then worth.word:SetTextColor(.72,.68,.61) else worth.word:SetTextColor(1,1,1) end
  local real=S.beta.crowd()
@@ -349,6 +350,19 @@ local function hidden()
 end
 
 -- ---- taking hold, letting go
+-- Opened by ShowUIPanel before the player ever pressed its key, the window does not know which page it shows: no stone behind its small
+-- tabs, no side tab lit, the face of the player for its emblem (CharacterFrame.lua, RefreshDisplay). They are drawn after the
+-- game, on its pictures only: nothing is written on its frames.
+local function finish()
+ local c=CharacterFrame
+ if c.activeSubframe~=nil or not PaperDollFrame:IsShown() then return end
+ local stone=c.RightPaneHost and c.RightPaneHost.StoneBg
+ if stone then stone:Show() end
+ local tab=c.ModeTabs and c.ModeTabs.Tabs and c.ModeTabs.Tabs[1]
+ if tab and tab.SelectedTexture then tab.SelectedTexture:Show() end
+ if c.SetPortraitToSpecIcon then c:SetPortraitToSpecIcon() end
+end
+local finished
 local function hang()
  local c,p=CharacterFrame,PaperDollFrame
  if not c or not p or not ShowUIPanel or not HideUIPanel then return false end
@@ -363,6 +377,9 @@ local function hang()
   -- with an error on a value that addons may not read, again at each change of health. ShowUIPanel goes through the
   -- secure delegate of the game and writes nothing.
   if c:IsShown() or not p:IsShown() or crowded() or not hopeful() then seen=nil;return false end
+  if c.activeSubframe==nil and not finished and type(hooksecurefunc)=="function" and type(c.RefreshDisplay)=="function" then
+   finished=true;hooksecurefunc(c,"RefreshDisplay",function() pcall(finish) end)
+  end
   opened=true;ShowUIPanel(c)
   if not p:IsVisible() then return false end
  end

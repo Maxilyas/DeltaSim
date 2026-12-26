@@ -4,7 +4,7 @@ Aucun contrôle du projet ne s’exécute dans le jeu : le client de test est si
 
 ## Ce que voit le joueur
 
-**Réglages**, puis **Un souci ?**, ou `/dsim diagnostic`. Six lignes disent ce que le jeu donne à DeltaSim : les pièces portées, les talents, les techniques connues, le compteur de dégâts, les coups entendus en combat, les erreurs gardées. Dessous, une case à copier, et l’adresse des [demandes](https://github.com/Maxilyas/DeltaSim/issues). Rien ne part tout seul.
+**Réglages**, puis **Un souci ?**, ou `/dsim diagnostic`. Six lignes disent ce que le jeu donne à DeltaSim : les pièces portées, les talents, les techniques connues, le compteur de dégâts, les coups entendus en combat, les erreurs gardées. Des talents remplacés par un modèle ne passent pas pour lus, et un compteur éteint dit où l’allumer. Dessous, une case à copier, et l’adresse des [demandes](https://github.com/Maxilyas/DeltaSim/issues). Rien ne part tout seul.
 
 ## Ce que dit le texte
 
@@ -21,7 +21,7 @@ Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, pui
 | `auras`, `oils` | Ce qui a été lu des améliorations, des consommables et des armes |
 | `sheet` | Le personnage que DeltaSim construit, puis celui du jeu : `int:100/100`. Un écart sans amélioration sur lui est un défaut du personnage nu, ou d’une pièce |
 | `wear` | Ce que répond le jeu quand on lui demande si une pièce peut être portée |
-| `meter`, `fights`, `last` | Le compteur de dégâts, les combats gardés, ce que le dernier a laissé |
+| `meter`, `fights`, `last` | Le compteur de dégâts (`off` : éteint dans les options du jeu), les combats gardés, ce que le dernier a laissé |
 | `heard` | Combien de fois chaque événement est arrivé, et la forme du premier |
 | `absent` | Les fonctions et les événements que ce client n’a pas |
 | `dps`, `memory`, `time`, `work` | Le total du moment, la mémoire, les temps par image que mesure le client, les pièces en attente |

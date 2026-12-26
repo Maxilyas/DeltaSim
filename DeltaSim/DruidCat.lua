@@ -83,9 +83,10 @@ function D.choose(b,i)
  b.fallback=nil;b.needsTalents=nil;b.dpsVersion=1
 end
 function D.migrate(b,live)
- if not b or b.dpsVersion then return end
- if not (b.talents and next(b.talents)) then b.talents,b.fallback=M.copy(live.talents),live.fallback end
- b.options={style=D.style(b.talents)};b.dpsVersion=1;M.raidMode(b,true)
+ M.migrate(b,live,function()
+  if not (b.talents and next(b.talents)) then b.talents,b.fallback=M.copy(live.talents),live.fallback end
+  b.options={style=D.style(b.talents)}
+ end)
 end
 D.books={bookBite=31018}
 local function knows(id)

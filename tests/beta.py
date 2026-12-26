@@ -442,14 +442,18 @@ return string.format("WARLOCK level %d: %.0f DPS with an Imp, %.0f with a Succub
     vm=session('HUNTER',40)
     print(vm.execute('''
 local family
-function UnitCreatureFamily(unit) return unit=="pet" and family or nil end
-local function pet(name) family=name;mockEvent("UNIT_PET","player");return S.sheet.options.pet end
+local number
+function UnitCreatureFamily(unit) if unit=="pet" and family then return family,number end end
+local function pet(name,id) family,number=name,id;mockEvent("UNIT_PET","player");return S.sheet.options.pet end
 local before=S.sheet.options.pet
 local one,two=before=="Boar" and "Bear" or "Boar",before=="Cat" and "Wolf" or "Cat"
 assert(pet(nil)==before and pet(one)==one and pet(nil)==one and pet(two)==two)
 S.sheet.options.pet="Raptor";S.changed();assert(pet(one)=="Raptor","he chose it")
 S.sheet.options.pet=one;S.changed();assert(pet(two)==two,"he is back to the one that he leads")
 S.read(true);assert(S.sheet.options.pet==two and S.sheet.beast==nil)
+-- The number of a family is the same in every language; its name, here in German and with small words, is only for want of it.
+assert(pet("Raubvogel",26)=="BirdOfPrey" and pet("Wildschwein",5)=="Boar" and pet("Crocolisk",6)=="Crocilisk" and pet("Bird of Prey")=="BirdOfPrey" and pet("Félin",2)=="Cat")
+assert(pet("Teufelsjäger",15)=="Cat" and pet("Félin",2)=="Cat","a family that he cannot lead changes nothing")
 return "HUNTER: the beast at his side, until he chooses another one OK"'''))
 
 def hunter():
@@ -503,11 +507,121 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
+# A talent tree that the player fills and empties in front of his trainer, as the client gives it: the active set, its nodes, the free points.
+TREE=r'''
+now=9;function UnitLevel() return now end
+free,active,silent,sets=0,501,false,{[501]={},[502]={}}
+C_ClassTalents={GetActiveConfigID=function() return active end,HasUnspentTalentPoints=function() if silent then return end return free>0,free,0 end}
+nodes,byNode={},{}
+for j,t in ipairs(DeltaSimData.talentTrees) do for i,v in ipairs(t.talents) do nodes[#nodes+1]=j*100+i;byNode[j*100+i]=v end end
+C_Traits={GetConfigInfo=function(id) return {treeIDs={900}} end,GetTreeNodes=function() return nodes end,
+ GetNodeInfo=function(id,n) local r=sets[id][n] or 0;return {activeRank=r,ranksPurchased=r,activeEntry={entryID=n}} end,
+ GetEntryInfo=function(_,e) return {definitionID=byNode[e].def} end,GetDefinitionInfo=function() return {} end}
+C_SpecializationInfo=nil;GetTalentInfo=function() end
+function fill(tree,n) local own={};for i,v in ipairs(DeltaSimData.talentTrees[tree].talents) do local r=math.min(v.max,n);if r>0 then own[tree*100+i]=r;n=n-r end end;sets[active]=own end
+function told(...) for _,e in ipairs({...}) do mockEvent(e,e=="PLAYER_LEVEL_UP" and now or active) end;settle() end
+function same(what)
+ local read,sheet=DeltaSimCharacter.TalentString(S.live.talents),DeltaSimCharacter.TalentString(S.sheet.talents)
+ assert(read==sheet,what..": he has "..read..", the page counts "..sheet);return M.points(S.sheet.talents)
+end
+'''
+def tree(name):
+    """Talents placed, taken back, placed elsewhere, in one specialization then in another: the page always counts those of the player.
+    A tree without a point is a tree like another, below level 60: neither a stand-in build of 51 points, nor « pick your talents »."""
+    which={'PALADIN':3,'ROGUE':1,'WARRIOR':2,'MAGE':3,'HUNTER':1,'PRIEST':3,'WARLOCK':1,'SHAMAN':1,'SHAMAN.enhancement':2,'DRUID':1,'DRUID.cat':2}[name]
+    vm=advice.session(name.split('.')[0],ROLE[name],9,'Alliance')
+    vm.execute(LUA,name='tests/beta.py');vm.execute(TREE)
+    g=vm.globals();g.mine,g.name=which,name
+    print(vm.execute('''
+local other=mine%3+1
+DeltaSimDB.beta=nil -- as he installs it: the estimate is there without asking
+local function start() S.state.role,S.state.road=nil,nil end
+local function dps() assert(not S.profile().error,S.profile().error);return assert(B.total(),"no DPS") end
+-- Level 10: the level is there, its point is not placed. Then it is. A Druid is a cat from level 20 only.
+now=name=="DRUID.cat" and 20 or 10;free=now-9;told("PLAYER_LEVEL_UP","PLAYER_TALENT_UPDATE")
+assert(S.live.bare and not S.live.fallback and not S.live.unreadable and not S.sheet.needsTalents and same("no point placed")==0)
+assert(next(S.companion.learned())==nil)
+for _,said in ipairs(S.live.warnings) do assert(said~=S.text("warn.talents") and not said:find(S.text("warn.model",""):sub(1,12),1,true),said) end
+if wantRole then S.state.role=wantRole;S.read();settle() end
+local before=dps()
+fill(mine,1);free=now-10;told("TRAIT_CONFIG_UPDATED");assert(same("its first point")==1 and not S.live.bare)
+local after=dps();assert(math.abs(after/before-1)<.12,name..": "..before.." without a point, "..after.." with one")
+-- Level 40: 31 points, all taken back, then placed in another tree, said by one event.
+start();now=40;fill(mine,31);S.read(true);settle();assert(same("31 points")==31)
+sets[501]={};free=31;told("TRAIT_CONFIG_UPDATED","PLAYER_TALENT_UPDATE");assert(same("all taken back")==0 and not S.sheet.needsTalents)
+fill(other,31);free=0;told("TRAIT_CONFIG_UPDATED");assert(same("placed again")==31)
+-- The same with a client that never says how many points are free: the page keeps the last ones, then follows.
+silent=true;sets[501]={};told("TRAIT_CONFIG_UPDATED","PLAYER_TALENT_UPDATE");S.read();S.read();settle();assert(M.points(S.sheet.talents)==31)
+fill(mine,31);told("PLAYER_TALENT_UPDATE");assert(same("placed again, without a count")==31);silent=false
+-- A second specialization, still empty, then filled; back to the first, and again. Only the event of the client that says so is heard.
+active=502;free=31;told("ACTIVE_COMBAT_CONFIG_CHANGED");assert(same("a new specialization")==0)
+fill(other,31);free=0;told("TRAIT_CONFIG_UPDATED");local second=DeltaSimCharacter.TalentString(S.sheet.talents);same("the second one")
+active=501;told("ACTIVE_TALENT_GROUP_CHANGED");same("the first one");assert(DeltaSimCharacter.TalentString(S.sheet.talents)~=second)
+active=502;told("ACTIVE_COMBAT_CONFIG_CHANGED");same("the second one again");assert(DeltaSimCharacter.TalentString(S.sheet.talents)==second)
+-- The three trees of the account are asked for by nobody while the client says which set is played.
+C_Traits.GetConfigIDByTreeID=function() error("the trees of the account") end;C_Traits.GetConfigIDBySystemID=C_Traits.GetConfigIDByTreeID
+sets[502]={};free=31;told("TRAIT_CONFIG_UPDATED");assert(same("emptied")==0);fill(other,31);free=0;told("TRAIT_CONFIG_UPDATED");same("filled again")
+-- An old name for the active set: the one of the active group.
+C_ClassTalents.GetActiveConfigID=nil;C_SpecializationInfo={GetActiveSpecGroup=function() return 2 end,GetCombatConfigIDForSpecGroup=function(group) return ({501,502})[group] end}
+S.read(true);assert(DeltaSimCharacter.TalentString(S.live.talents)==second)
+-- Talents that he tries on the page are his: another reading does not take them away.
+local tried=M.copy(S.sheet.talents);tried[next(tried)]=nil;S.sheet.talents=tried;S.changed();S.read()
+assert(DeltaSimCharacter.TalentString(S.sheet.talents)==DeltaSimCharacter.TalentString(tried))
+S.read(true);same("back to my character")
+return string.format("%s: %.1f DPS without a point, %.1f with one; talents taken back, placed elsewhere, second specialization OK",name,before,after)'''))
+
+def pole():
+    """A fishing pole takes both hands, and the catalog does not know it: no shield and no second blade is « better than an empty slot »."""
+    vm=session('WARRIOR',24,worn='16=1484,5=2041')
+    print(vm.execute('''
+C_Item=C_Item or {};local real=C_Item.GetItemInfoInstant or GetItemInfoInstant
+C_Item.GetItemInfoInstant=function(id) if id==6256 then return id,"","","INVTYPE_2HWEAPON",1,2,20 elseif real then return real(id) end end
+local T=S.text("error.twoHands")
+assert(not db.items[6256] and lines(5443,true):find(T,1,true),"the shield beside a staff")
+local function wear(id) worn39[16]=id;mockBags[0]={mockItem(5443)};told=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);mockEvent("BAG_UPDATE_DELAYED");settle();S.loot.scanBags(true);settle() end
+wear(6256);assert(S.live.gear[16]==6256 and lines(5443,true):find(T,1,true),lines(5443,true))
+assert(S.bags.face(S.loot.bags[1])~="up","no arrow on the shield")
+local ok,why=M.canEquip({[16]=6256},17,5443);assert(not ok and why==T)
+-- A weapon that the catalog ignores and that takes one hand, or a client that does not answer: the hand is free.
+C_Item.GetItemInfoInstant=function(id) if id==6256 then return id,"","","INVTYPE_WEAPON",1,2,7 end end
+assert(M.canEquip({[16]=6256},17,5443));C_Item.GetItemInfoInstant=function() error("refused") end;assert(M.canEquip({[16]=6256},17,5443))
+return "WARRIOR: a shield beside a fishing pole is refused like beside a staff OK"'''))
+
+def kept(name):
+    """A sheet of a version before the fights of its class, below level 60: read again, it says what a new character says. The blessings
+    of a raid that 0.29 to 0.38.1 put on it leave, once; those that the player asks for stay."""
+    vm=session(name,38 if name=='PALADIN' else 30)
+    print(vm.execute('''
+local function count(t) local n=0;for _ in pairs(t or {}) do n=n+1 end;return n end
+local function total() local p=M.build(S.sheet,DeltaSimDB);assert(not p.error,p.error);return DeltaSimEngine.Run(p,400,3).dps end
+local z,fresh=S.sheet,total();local buffs=count(z.buffs)
+-- From before: no version at all, statistics only.
+z.dpsVersion=nil;S.read();assert(S.sheet==z and z.dpsVersion==2 and count(z.buffs)==buffs and total()==fresh,total().." for "..fresh)
+-- Then through one of the versions that prepared a raid.
+M.raidMode(z,true);z.autoRaid=true;z.consumes,z.stones,z.dpsVersion={},{},1;S.changed();local raised=total();assert(raised~=fresh and count(z.buffs)>buffs,raised.." for "..fresh)
+S.read();assert(count(z.buffs)==buffs and not z.autoRaid and total()==fresh,total().." for "..fresh)
+-- The raid that he asks for himself, on the page of his preparation.
+M.prepareRaid(z,true,S.state);S.changed();S.read();assert(z.autoRaid and count(z.buffs)>buffs and count(z.consumes)>0)
+return string.format("%s: %.1f DPS from an old sheet as from a new one, %.1f with the raid that was put on it OK",B.who(),fresh,raised)'''))
+
+def trial():
+    """A Shaman or a Druid of level 60 who heals: his sheet of 0.28 was for statistics, and the piece that he tries stays on it."""
+    for token,role in (('SHAMAN','restoration'),('DRUID','bear')):
+        vm=advice.session(token,role,60,'Alliance')
+        vm.execute(LUA,name='tests/beta.py')
+        vm.execute('''
+assert(S.engine==nil and S.roles.now.key==wantRole,tostring(S.roles.now and S.roles.now.key))
+local z=S.sheet;z.engine,z.dpsVersion,z.autoRaid=nil,nil,nil
+local id;for _,q in ipairs(pieces(40,3)) do if q.slot==5 or q.slot==1 or q.slot==9 then id=q break end end
+id=assert(id);assert(M.equip(z,id.slot,id.item.id));local worn=S.live.gear[id.slot];assert(worn~=id.item.id)
+S.changed();S.read();assert(S.sheet==z and z.gear[id.slot]==id.item.id,"the piece on trial is gone")''')
+    print("A piece on trial of a healer and of a tank stays after an update OK")
+
+PARTS=("kept","trial","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
+    each=dict(tree=[(name,) for name in ROLE],kept=[(name,) for name in ROLE if name!='ROGUE' and name!='WARRIOR'],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
      hands=[('ROGUE',),('WARRIOR',)],blows=[(20,),(40,)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

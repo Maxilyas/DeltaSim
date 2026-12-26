@@ -91,6 +91,12 @@ mockEvent("PLAYER_TARGET_CHANGED")
 assert(d.target.mob==3 and d.target.armor==3731)
 boss=123456;mockEvent("PLAYER_TARGET_CHANGED")
 assert(d.target.mob==2 and d.target.armor==2641 and d.target.level==62)
+-- The number that the client gives after the name: the same in every language, and not the order of the reference.
+for number,mob in pairs({[1]=1,[2]=3,[3]=2,[4]=4,[5]=5,[6]=8,[7]=6,[9]=7}) do
+ function UnitCreatureType()return "Wildtier",number end
+ mockEvent("PLAYER_TARGET_CHANGED");assert(d.target.mob==mob,number)
+end
+function UnitCreatureType()return "Demon" end
 -- The threshold where special attacks stop missing is named when a piece loses it.
 local a={target={level=63},mh={skill=0},hit=8};local z=M.copy(a);z.hit=6.5
 assert(E.SpecialMiss(a,"mh")==0 and math.abs(E.SpecialMiss(z,"mh")-1.5)<.00001)

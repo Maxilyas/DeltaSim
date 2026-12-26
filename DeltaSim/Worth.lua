@@ -118,7 +118,7 @@ local function series(p,n)
  local upto=math.min(n,(acc.n or 0)+6)
  return S.makeSeries({kept.play},upto,nil,nil,nil,nil,{acc}),upto
 end
-local function tick(_,dt)
+local function turn(dt)
  -- After a login the game has other things to do, unless the player is already looking.
  if delay then delay=delay-(dt or 0);if delay>0 and not (S.frame and S.frame:IsShown()) then return end;delay=nil end
  if combat() or not allowed() or not S.supported() then rest();return end
@@ -159,6 +159,11 @@ local function tick(_,dt)
  end
  local r=res[1]
  if r.iterations==12 or r.iterations==24 or r.iterations%60==0 or r.iterations>=W.firm then learn(r.dps,r.stdev,r.iterations) end
+end
+-- An error stops the work until something changes, and the diagnostic names it: never one more at every frame.
+local function tick(_,dt)
+ local ok,why=pcall(turn,dt)
+ if not ok then W.lastError=tostring(why);rest() end
 end
 function wake(wait)
  if combat() or not allowed() then return end

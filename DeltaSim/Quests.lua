@@ -389,6 +389,14 @@ function Q.money(value)
 end
 for _,event in ipairs({"QUEST_DETAIL","QUEST_COMPLETE","QUEST_PROGRESS","QUEST_GREETING","QUEST_FINISHED","QUEST_ITEM_UPDATE",
  "ITEM_DATA_LOAD_RESULT","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ADDON_ACTION_FORBIDDEN","ADDON_ACTION_BLOCKED"}) do frame:RegisterEvent(event) end
+-- A quest that an item or a place starts: the game puts it in the list of objectives and closes it at once, without its window
+-- (QuestFrame.lua). There is nothing to read until the player opens it there.
+local function elsewhere(item)
+ if type(item)=="number" and item~=0 then return true end
+ if type(QuestGetAutoAccept)~="function" or type(QuestIsFromAreaTrigger)~="function" then return false end
+ local ok,place=pcall(function() return QuestGetAutoAccept() and QuestIsFromAreaTrigger() end)
+ return ok and place and true or false
+end
 frame:SetScript("OnEvent",function(_,event,who)
  if event=="ADDON_ACTION_FORBIDDEN" or event=="ADDON_ACTION_BLOCKED" then
   -- The client would not hand the quest in after a choice made here: the player clicks the reward in its window, which
@@ -397,6 +405,7 @@ frame:SetScript("OnEvent",function(_,event,who)
   DeltaSimDB.questClick=false
   print("|cffffd100DeltaSim|r "..T("quest.refused"))
   Q.draw()
+ elseif event=="QUEST_DETAIL" and elsewhere(who) then Q.close()
  elseif event=="QUEST_DETAIL" or event=="QUEST_COMPLETE" then start(event=="QUEST_DETAIL")
  elseif event=="QUEST_FINISHED" or event=="QUEST_PROGRESS" or event=="QUEST_GREETING" then Q.close()
  elseif not Q.active then return

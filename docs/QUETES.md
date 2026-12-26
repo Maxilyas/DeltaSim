@@ -35,7 +35,7 @@ Les signatures viennent du code d’interface de Forever 1.60.1 (71542), famille
 
 | Appel | Usage |
 | --- | --- |
-| `QUEST_DETAIL`, `QUEST_COMPLETE` | Ouvrir. `QUEST_FINISHED`, `QUEST_PROGRESS` et `QUEST_GREETING` ferment |
+| `QUEST_DETAIL`, `QUEST_COMPLETE` | Ouvrir. Une quête reçue d’un objet ou d’un lieu n’a pas de donneur, et n’ouvre rien. `QUEST_FINISHED`, `QUEST_PROGRESS` et `QUEST_GREETING` ferment |
 | `C_QuestLog.ShouldShowQuestRewards` | À l’offre, ne pas révéler une récompense que le jeu cache |
 | `GetQuestItemInfoLootType` | Écarter une monnaie parmi les choix |
 | `GetQuestItemInfo`, `GetQuestItemLink` | Nom, quantité, identifiant, lien, et si ce personnage peut utiliser l’objet |

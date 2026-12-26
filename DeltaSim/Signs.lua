@@ -35,7 +35,7 @@ local function quest()
  local signs=G.offer(d,faces,#Q.entries)
  for i,e in ipairs(Q.entries) do
   for _,b in ipairs(signs[i] and buttons() or {}) do
-   if b.type==(e.given and "reward" or "choice") and b:GetID()==e.index and b:IsVisible() then S.bags.mark(b,signs[i],b.Icon);drawn[b]=true end
+   if b.type==(e.given and "reward" or "choice") and b.objectType~="currency" and b:GetID()==e.index and b:IsVisible() then S.bags.mark(b,signs[i],b.Icon);drawn[b]=true end
   end
  end
 end
@@ -43,20 +43,21 @@ function G.quest()
  local ok,err=pcall(quest)
  if not ok then G.lastError=err end
 end
--- Four windows of the game at most, each with the number of its roll (GroupLootFrame.lua).
+-- Four windows of the game at most, each with the number of its roll, or one list of them for who plays with a gamepad (GroupLootFrame.lua).
 local rolls={}
+local function shake(f)
+ if type(f)~="table" or not f.rollID or not f.IconFrame or not f:IsShown() then return end
+ for _,r in ipairs(S.loot.rolls) do
+  local face=r.id==f.rollID and r.item and S.bags.face(r.item)
+  if face then S.bags.mark(f.IconFrame,face);rolls[f.IconFrame]=true end
+ end
+end
 local function roll()
  clear(rolls)
  if not G.wanted() then return end
- for i=1,4 do
-  local f=_G["GroupLootFrame"..i]
-  if type(f)=="table" and f.rollID and f.IconFrame and f:IsShown() then
-   for _,r in ipairs(S.loot.rolls) do
-    local face=r.id==f.rollID and r.item and S.bags.face(r.item)
-    if face then S.bags.mark(f.IconFrame,face);rolls[f.IconFrame]=true end
-   end
-  end
- end
+ for i=1,4 do shake(_G["GroupLootFrame"..i]) end
+ local pad=GamepadGroupLootRollFrame
+ if type(pad)=="table" and pad.ScrollBox and pad:IsShown() then pad.ScrollBox:ForEachFrame(shake) end
 end
 function G.rolls()
  local ok,err=pcall(roll)

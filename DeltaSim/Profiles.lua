@@ -41,6 +41,21 @@ function M.raidMode(b,enable)
  b.consumes=M.copy(enable and M.food or {})
  b.stones=enable and {[16]=18262,[17]=18262} or {}
 end
+-- A sheet kept before the fights of its class, read again: take(b) gives it the talents that it lacks. A raid is prepared behind
+-- the player at level 60 only (UI.lua, characterSheet). From 0.29 to 0.38.1 this very step prepared one below it too, blessings
+-- without a drink nor an oil: the second version of a sheet has lost them.
+function M.migrate(b,live,take)
+ if not b or b.dpsVersion==2 then return end
+ local young,first=(live.level or 60)<60,not b.dpsVersion
+ if first then take(b) end
+ if first and not young then M.raidMode(b,true)
+ elseif young and (first or b.autoRaid and next(b.buffs or {}) and not next(b.consumes or {}) and not next(b.stones or {}) and S.same(b.buffs,M.raid)) then
+  -- What was read of him, as for a new character.
+  for _,k in ipairs({"buffs","consumes","stones","poisons"}) do b[k]=M.copy(live[k] or {}) end
+  b.kept,b.autoRaid=nil,nil
+ end
+ b.dpsVersion=2
+end
 function M.preset(index,raid,race)
  local x=DeltaSimPresets[index]
  local ip,dp={kind="IP",rank=6},{kind="DP",rank=4}
@@ -59,7 +74,9 @@ function M.live(settings,prev)
  local p=C.Read(settings)
  local b={name=UnitName("player") or T("sheet.current"),race=M.people(p.race) or "Human",gear=p.equipment,ench=p.allEnchants,suffix=p.suffix,pendingLinks=p.pendingLinks,
   talents=p.talents,poisons=p.poisons,level=p.level,options={useVanishGarrote=settings.useVanishGarrote},warnings={}}
- if not p.sources.talents then b.unreadable=true;b.warnings[1]=T("warn.talents") end
+ if not p.sources.talents then
+  if (p.level or 60)<60 and C.untouched(p.level) then b.bare=true else b.unreadable=true;b.warnings[1]=T("warn.talents") end
+ end
  if p.secrets>0 then b.warnings[#b.warnings+1]=T("warn.hidden") end
  if p.talentPoints>0 and p.talentPoints<51 and p.level==60 then b.warnings[#b.warnings+1]=T("warn.points",p.talentPoints) end
  if not next(p.poisons) then b.warnings[#b.warnings+1]=T("warn.poison") end
@@ -250,9 +267,17 @@ function M.limit(id,i)
  return math.max(most,worn)
 end
 function M.forget() allowed={} end
+-- A weapon that the catalog does not know, a fishing pole first: the client says at once that it takes both hands.
+local function unknownWide(id)
+ local ask=C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+ if not id or db.items[id] or type(ask)~="function" then return false end
+ local ok,_,_,_,where,_,class,kind=pcall(ask,id)
+ return ok and (where=="INVTYPE_2HWEAPON" or class==2 and kind==20)
+end
 function M.canEquip(gear,s,id)
  local i=db.items[id]
  if id and not M.fits(i,s) then return false,T("error.slot") end
+ if s==17 and id and unknownWide(gear[16]) then return false,T("error.twoHands") end
  if i then
   local n=0
   for j,other in pairs(gear) do if j~=s then

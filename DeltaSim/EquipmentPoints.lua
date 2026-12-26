@@ -52,7 +52,8 @@ function M.live(state)
  if not class.engine then
   if b.race=="Scourge" then b.race="Undead" end
   local talents=C.Talents(state)
-  b.talents,b.unreadable=talents or {},not talents or nil
+  b.bare=not talents and (b.level or 60)<60 and C.untouched(b.level) or nil
+  b.talents,b.unreadable=talents or {},not talents and not b.bare or nil
  end
  return b
 end

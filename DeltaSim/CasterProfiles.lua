@@ -139,11 +139,12 @@ function M.live(state,found)
  local b=plain.live(state)
  if b.race=="Scourge" then b.race="Undead" end
  local talents=C.Talents(state)
- b.talents,b.unreadable=talents or {},not talents or nil
+ b.bare=not talents and (b.level or 60)<60 and C.untouched(b.level) or nil
+ b.talents,b.unreadable=talents or {},not talents and not b.bare or nil
  b.dpsVersion=1
  -- The mark of the stand-in that ManaProfiles.lua just put says nothing of a role without a fight.
  if class.fights then b.fallback=nil end
- if next(b.talents) and M.validTalents(b.talents) then D.auto(b)
+ if b.bare or next(b.talents) and M.validTalents(b.talents) then D.auto(b)
  elseif b.level==60 then
   -- Talents that nobody could read: a known build stands in, of the role that the player chose, else of the usual one. A role
   -- without a fight has none.
@@ -158,9 +159,7 @@ function M.live(state,found)
  return b
 end
 function D.migrate(b,live)
- if not b or b.dpsVersion then return end
- b.talents=M.copy(live.talents);b.options=M.copy(live.options);b.fallback=live.fallback
- b.dpsVersion=1;M.raidMode(b,true)
+ M.migrate(b,live,function() b.talents=M.copy(live.talents);b.options=M.copy(live.options);b.fallback=live.fallback end)
 end
 
 -- ---- what is counted. A caster never swings: "chance on hit" does nothing for it, in the reference as in the game.

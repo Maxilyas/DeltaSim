@@ -170,12 +170,12 @@ end
 local function characterSheet(live,state)
  local z=M.copy(live)
  z.warnings=nil;z.pendingLinks=nil;z.name=live.name
- z.unreadable,z.beast=nil,nil
+ z.unreadable,z.beast,z.bare=nil,nil,nil
  z.engine=RS.roles and RS.roles.now and RS.engine or nil
  if not RS.engine then return z end
  -- Raid preparation is the default of a level-60 sheet only. A leveling sheet keeps what was read.
  if live.level==60 then M.prepareRaid(z,true,state) end
- if live.unreadable or not next(live.talents) then z.needsTalents=true end
+ if live.unreadable or not next(live.talents) and not live.bare then z.needsTalents=true end
  return z
 end
 local function synchronize(sheet,before,after)
@@ -195,7 +195,7 @@ local function synchronize(sheet,before,after)
  if after.beast and sheet.options and (not before.pet or sheet.options.pet==before.pet) then
   sheet.options.pet,sheet.options.petSpeed=after.beast,after.options.petSpeed
  end
- if not after.unreadable and next(after.talents) and (sheet.needsTalents or same(before.talents,sheet.talents)) then
+ if not after.unreadable and (after.bare or next(after.talents)) and (sheet.needsTalents or same(before.talents,sheet.talents)) then
   if not after.fallback or sheet.fallback then
    sheet.talents=M.copy(after.talents);sheet.needsTalents=nil;sheet.fallback=after.fallback
    if RS.mana and not same(before.talents,after.talents) then sheet.options=M.copy(after.options) end
@@ -214,15 +214,33 @@ end
 -- The beast or the demon that fights beside him (ManaProfiles.lua, WarlockCombat.lua). Nothing while it is away: the last one that was
 -- seen still counts.
 local function company() return RS.mana and RS.mana.beside and RS.mana.beside() or nil end
+-- A saved file cut short or edited by hand: a sheet without its three tables of pieces is made again from the character, an outfit
+-- that the player kept only needs its pieces, and the other tables come back empty. Every command reads the character first: with a sheet that cannot be read, not even /dsim reset was left.
+local function mend(state)
+ local function whole(b,kept)
+  if type(b)~="table" or type(b.gear)~="table" then return end
+  for _,k in ipairs({"ench","suffix"}) do if type(b[k])~="table" then if kept then b[k]={} else return end end end
+  for _,k in ipairs({"talents","options","poisons","buffs","consumes","stones"}) do if b[k]~=nil and type(b[k])~="table" then b[k]=nil end end
+  for _,k in ipairs({"talents","poisons","buffs","consumes","stones"}) do b[k]=b[k] or {} end
+  return b
+ end
+ state.sheet,state.imported=whole(state.sheet),whole(state.imported)
+ if state.saved~=nil then
+  local list={};for _,b in ipairs(type(state.saved)=="table" and state.saved or {}) do list[#list+1]=whole(b,true) end
+  state.saved=list
+ end
+ if type(state.talentString)~="string" then state.talentString=nil end
+end
 function RS.read(reset)
  if combat() then RS.message=RS.text("ui.readLater");return false end
  if not RS.supported() then say(RS.unable());return false end
  local saved=DeltaSimDB
  local key=RS.characterKey()
- saved.characters=saved.characters or {}
- saved.characters[key]=saved.characters[key] or {}
+ if type(saved.characters)~="table" then saved.characters={} end
+ if type(saved.characters[key])~="table" then saved.characters[key]={} end
  local state=saved.characters[key]
  RS.state=state
+ mend(state)
  if RS.mana and not (RS.roles and RS.roles.now) then
   RS.ep=state.useEP and RS.class.ep or nil
   RS.unit=RS.ep and "EP" or "DPS"
@@ -279,7 +297,12 @@ function RS.read(reset)
  elseif state.imported then
   synchronize(state.sheet,state.imported,live)
  end
- state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents),
+ -- The talents that the sheet follows. While the trainer has taken them all back, or in a second specialization that is still empty,
+ -- nothing is read or a known build stands in: the sheet keeps the last ones, and so does this, or the new ones would look like a
+ -- change of the player on his sheet and never reach it.
+ local before=not reset and state.imported and state.imported.talents
+ local lapse=before and next(before) and not state.sheet.fallback and not state.sheet.needsTalents and not live.bare and (live.unreadable or live.fallback or not next(live.talents))
+ state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(lapse and before or live.talents),
   pet=RS.mana and RS.mana.beside and (live.beast or state.imported and state.imported.pet or live.options and live.options.pet) or nil}
  RS.company=company() or RS.company
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
@@ -597,7 +620,8 @@ events:RegisterEvent("UNIT_INVENTORY_CHANGED")
 events:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 events:RegisterEvent("PLAYER_TALENT_UPDATE")
 -- A point placed in the trees of this client is confirmed by these two (Blizzard_ClassTalentsFrame.lua).
-for _,e in ipairs({"TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED"}) do pcall(events.RegisterEvent,events,e) end
+-- Another specialization: the talent window listens to the first, the character sheet to the second, and either can come after PLAYER_TALENT_UPDATE.
+for _,e in ipairs({"TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED","ACTIVE_COMBAT_CONFIG_CHANGED","ACTIVE_TALENT_GROUP_CHANGED"}) do pcall(events.RegisterEvent,events,e) end
 events:RegisterEvent("PLAYER_LEVEL_UP")
 pcall(events.RegisterEvent,events,"UNIT_PET")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -623,7 +647,7 @@ events:SetScript("OnEvent",function(self,e,name)
   if C_Timer and C_Timer.After then C_Timer.After(1,look) else look() end
   return
  end
- if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" then
+ if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" or e=="ACTIVE_COMBAT_CONFIG_CHANGED" or e=="ACTIVE_TALENT_GROUP_CHANGED" then
   if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();renew() end
   if RS.reminders then RS.reminders.update() end
   return

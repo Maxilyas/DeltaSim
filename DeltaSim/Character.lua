@@ -180,24 +180,12 @@ local function readTalentsTraits()
 			bySpell[t.spell] = t
 		end
 	end
-	local configs = {}
-	if C_Traits.GetConfigIDByTreeID then
-		for treeID=1187,1189 do configs[#configs+1]=call(C_Traits.GetConfigIDByTreeID,treeID) end
-	end
-	if C_ClassTalents and C_ClassTalents.GetActiveConfigID then
-		configs[#configs + 1] = call(C_ClassTalents.GetActiveConfigID)
-	end
-	if #configs==0 and C_Traits.GetConfigIDBySystemID then
-		for systemID = 1, 64 do
-			local id = call(C_Traits.GetConfigIDBySystemID, systemID)
-			if id then configs[#configs + 1] = id end
-		end
-	end
-	local best,bestCount,seen={},0,{}
-	for _, configID in ipairs(configs) do
-		local info = not seen[configID] and call(C_Traits.GetConfigInfo, configID)
-		seen[configID]=true
-		local found, count = {}, 0
+	local seen = {}
+	local function read(configID)
+		if not configID or seen[configID] then return nil end
+		seen[configID] = true
+		local info = call(C_Traits.GetConfigInfo, configID)
+		local found = {}
 		for _, treeID in ipairs(info and info.treeIDs or {}) do
 			for _, nodeID in ipairs(call(C_Traits.GetTreeNodes, treeID) or {}) do
 				local node = call(C_Traits.GetNodeInfo, configID, nodeID)
@@ -209,24 +197,51 @@ local function readTalentsTraits()
 					local t = (entry and byDef[entry.definitionID]) or (def and bySpell[def.spellID])
 					if t then
 						found[t.key] = math.min(rank, t.max)
-						count = count + 1
 					end
 				end
 			end
 		end
-		if count > 0 then
-			for key,v in pairs(found) do
-				if not best[key] then bestCount=bestCount+1;best[key]=v end
-			end
-		end
+		if next(found) then return found, "C_Traits" end
 	end
-	if bestCount>0 then return best, "C_Traits" end
+	-- The set of talents he plays, as the talent window and the character sheet of the client ask for it: the active one, else the
+	-- one of his active specialization. Two specializations are never mixed.
+	local found = read(call(C_ClassTalents and C_ClassTalents.GetActiveConfigID))
+	if found then return found, "C_Traits" end
+	local special = C_SpecializationInfo
+	local group = call(special and special.GetActiveSpecGroup)
+	found = group and read(call(special.GetCombatConfigIDForSpecGroup, group))
+	if found then return found, "C_Traits" end
+	-- A client that answers neither: whatever sets of nodes it knows, together. On this one, 1187 to 1189 are the trees of the
+	-- account (LegacyConstantsDocumentation.lua) and hold no talent.
+	if next(seen) then return nil end
+	local all = {}
+	local function join(configID) for key, v in pairs(read(configID) or {}) do all[key] = all[key] or v end end
+	for treeID = 1187, C_Traits.GetConfigIDByTreeID and 1189 or 0 do join(call(C_Traits.GetConfigIDByTreeID, treeID)) end
+	for systemID = 1, C_Traits.GetConfigIDBySystemID and not next(seen) and 64 or 0 do join(call(C_Traits.GetConfigIDBySystemID, systemID)) end
+	if next(all) then return all, "C_Traits" end
 	return nil
+end
+-- Points left to place. The client gives two numbers, for the class and for the specialization: this game has one kind of
+-- point, so the larger one is the count (ClassTalentsDocumentation.lua). Nil when it does not say.
+function C.unspent()
+	local any, first, second = call(C_ClassTalents and C_ClassTalents.HasUnspentTalentPoints)
+	if isSecret(any) or isSecret(first) or isSecret(second) then return nil end
+	if any == false then return 0 end
+	if any ~= true then return nil end
+	local n = math.max(type(first) == "number" and first or 0, type(second) == "number" and second or 0)
+	return n > 0 and n or nil
+end
+-- No talent was read: is it that none is placed? Only the points still free tell an empty tree from an unreadable one.
+function C.untouched(level)
+	if (level or 60) < 10 then return true end
+	local free = C.unspent()
+	return free and free > 0 and free >= (level or 60) - 9 or false
 end
 -- Trees of professions and loadouts send the same event: only another set of talents is worth a new reading.
 function C.talentsChanged(live)
 	local now = readTalentsTraits() or {}
-	if live.fallback and not next(now) then return false end
+	-- Talents that nobody could read, and that turn out to be a tree without a point. At level 60 a known build stands in for both.
+	if (live.fallback or live.unreadable) and not next(now) then return (live.level or 60) < 60 and C.untouched(live.level) end
 	for key, rank in pairs(now) do if live.talents[key] ~= rank then return true end end
 	for key in pairs(live.talents) do if not now[key] then return true end end
 	return false

@@ -194,11 +194,18 @@ local function pace(b)
  for _,rate in ipairs(PACES) do if math.abs(quick/rate-1)<.012 then return rate~=1 and rate or nil end end
 end
 -- The beast at his side, by its family: what a Hunter hears of when he calls another one (UI.lua). Nothing while it is away.
+-- The number of the family is the same in every language, and the client gives it after its name (UnitDocumentation.lua).
+local NUMBERS={[1]="Wolf",[2]="Cat",[3]="Spider",[4]="Bear",[5]="Boar",[6]="Crocilisk",[7]="CarrionBird",[8]="Crab",[9]="Gorilla",[11]="Raptor",[12]="Tallstrider",[20]="Scorpid",[21]="Turtle",
+ [24]="Bat",[25]="Hyena",[26]="BirdOfPrey",[27]="WindSerpent",[45]="CoreHound",[50]="Fox"}
 local function beast()
  if not hunter or not UnitCreatureFamily then return end
- local ok,name=pcall(UnitCreatureFamily,"pet")
- if not ok or issecretvalue and issecretvalue(name) or not name then return end
- for k,v in pairs(class.families) do if name==v.name or name==k:gsub("(%l)(%u)","%1 %2") then return k end end
+ local ok,name,number=pcall(UnitCreatureFamily,"pet")
+ if not ok then return end
+ local secret=issecretvalue or function() end
+ local known=not secret(number) and NUMBERS[number or 0]
+ if known and class.families[known] then return known end
+ if secret(name) or type(name)~="string" then return end
+ for k,v in pairs(class.families) do if name==v.name or name:lower()==k:gsub("(%l)(%u)","%1 %2"):lower() then return k end end
 end
 if hunter then D.beside=beast end
 function M.live(state)
@@ -208,6 +215,9 @@ function M.live(state)
   b.talents=r.talents
   local x=class.builds[D.detect(b.talents)]
   b.options={style=x.style,pet=x.pet}
+ elseif not next(r.talents or {}) and (b.level or 60)<60 and C.untouched(b.level) then
+  -- No point placed yet: that is a tree like another, not an unreadable one.
+  b.talents,b.bare={},true;D.auto(b)
  else
   D.choose(b,1);b.fallback=true
  end
@@ -220,13 +230,11 @@ function M.live(state)
  return b
 end
 function D.migrate(b,live)
- if not b or b.dpsVersion then return end
- b.talents=M.copy(live.talents);b.options=M.copy(live.options);b.fallback=live.fallback
- b.dpsVersion=1;M.raidMode(b,true)
+ M.migrate(b,live,function() b.talents=M.copy(live.talents);b.options=M.copy(live.options);b.fallback=live.fallback end)
 end
 -- Until 0.26.1 every sheet of a Paladin was for his fights, and none said so. The raid that it was prepared for tells it,
--- or the lack of the mark that his sheets carry since they fight.
-if class.roles and class.engine=="mana" then function D.older(b) return b.autoRaid~=nil or not b.dpsVersion end end
+-- or the lack of the mark that his sheets carry since they fight. No other class ever fought without saying so.
+if class.key=="PALADIN" then function D.older(b) return b.autoRaid~=nil or not b.dpsVersion end end
 function M.rateKey(id,enchant)
  if points() then return end
  if enchant then return id==7940 and "e7940" or nil end

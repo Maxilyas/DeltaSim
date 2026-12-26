@@ -168,7 +168,7 @@ local T={
  -- The meter of the game.
  ["review.fight"]="Combat",["review.session"]="Session Blizzard",["review.manual"]="Saisie manuelle",["review.both"]="%d min %d",
  ["review.unreadable"]="Dernier combat illisible : données protégées ou absentes. Tu peux saisir ton DPS.",
- ["review.noMeter"]="Compteur Blizzard indisponible.",["review.noSession"]="Aucune session accessible hors combat.",["review.nothingNew"]="Aucune nouvelle session terminée.",
+ ["review.noMeter"]="Compteur Blizzard indisponible.",["review.options"]="Options",["review.meterOff"]="Compteur de dégâts éteint : %s.",["review.noSession"]="Aucune session accessible hors combat.",["review.nothingNew"]="Aucune nouvelle session terminée.",
  ["review.otherLength"]="La durée du compteur diffère du combat. Importe-le manuellement.",["review.noDamage"]="Aucun dégât personnel lisible. Tu peux saisir ton DPS.",
  ["review.fighting"]="Le compteur se lit hors combat uniquement.",["review.protected"]="Données protégées ou compteur incompatible.",
  ["review.wrong"]="Un DPS positif, une durée de 10 à 1 200 s.",["review.none"]="Importe un combat ou saisis un DPS.",["review.length"]="Durée hors simulation (10 à 1 200 s).",
@@ -665,7 +665,7 @@ local T={
  ["check.gear.good"]="%d pièces portées, toutes lues",["check.gear.bad"]="%d pièces que le jeu n’a pas encore données : reviens dans un instant",
  ["check.talents.good"]="%d points de talents lus",["check.talents.bad"]="Tes talents ne se lisent pas : choisis une voie dans l’Atelier",
  ["check.ranks.good"]="Techniques : %d rangs connus sur %d",["check.ranks.bad"]="Le jeu ne dit pas quelles techniques tu connais",
- ["check.meter.good"]="Le compteur de dégâts du jeu répond",["check.meter.bad"]="Le compteur de dégâts du jeu ne répond pas",
+ ["check.meter.good"]="Le compteur de dégâts du jeu répond",["check.meter.bad"]="Le compteur de dégâts du jeu ne répond pas",["check.meterOff.bad"]="Le compteur de dégâts du jeu est éteint : %s",
  ["check.blows.good"]="Tes coups sont entendus en combat",["check.blows.wait"]="Tes coups : tue une créature, puis reviens ici",
  ["check.errors.good"]="Aucune erreur",["check.errors.bad"]="%d erreurs gardées, écrites dans le texte",
  ["set.loot"]="Butin",

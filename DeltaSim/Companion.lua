@@ -93,23 +93,14 @@ function H.edit(talent,d)
 end
 
 -- ---- where the character stands on it
--- Points left to place. The client gives two numbers, for the class and for the specialization: this
--- game has one kind of point, so the larger one is the count (ClassTalentsDocumentation.lua).
-function H.unspent()
- local any,first,second=ask(C_ClassTalents and C_ClassTalents.HasUnspentTalentPoints)
- if any==false then return 0 end
- if any~=true then return nil end
- local n=math.max(type(first)=="number" and first or 0,type(second)=="number" and second or 0)
- return n>0 and n or nil
-end
--- The talents already learned, nil when they cannot be read. An empty tree reads like an unreadable
--- one: only the points still free tell them apart.
+-- Points left to place, nil when the client does not say (Character.lua).
+H.unspent=C.unspent
+-- The talents already learned, nil when they cannot be read. A stand-in build is none of them.
 function H.learned()
  local live=S.live
  if not live then return end
  if not live.unreadable and not live.fallback then return live.talents end
- local free=H.unspent()
- if free and free>0 and free>=(live.level or 60)-9 or (live.level or 60)<10 then return {} end
+ if C.untouched(live.level) then return {} end
 end
 -- From the points learned to the destination, one after the other: the main tree first, each tree from
 -- its top, every step a legal tree. What the player climbs down for, the talent at the foot, comes the day it opens, at

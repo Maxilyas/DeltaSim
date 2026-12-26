@@ -65,7 +65,7 @@ local function nameless(text)
 end
 local function errors()
  local out={}
- for _,part in ipairs({{"Widgets",S.lastDrawError},{"Auto",S.auto.lastError},{"Tooltip",S.auto.lastTipError},{"Guess",S.auto.lastGuessError},{"Bags",S.bags.lastError},{"Goals",S.goals.error},{"Bench",S.bench.error},{"Beta",S.beta.lastError},
+ for _,part in ipairs({{"Widgets",S.lastDrawError},{"Auto",S.auto.lastError},{"Tooltip",S.auto.lastTipError},{"Guess",S.auto.lastGuessError},{"Bags",S.bags.lastError},{"Goals",S.goals.error},{"Bench",S.bench.error},{"Beta",S.beta.lastError},{"Worth",S.worth.lastError},
   {"Outfit",S.planner.lastError},{"Fight",S.fight.lastError},{"Companion",S.companion.lastError},{"Reminders",S.reminders.error or S.reminderError},{"Tracker",S.tracker.lastError or S.trackerError},
   {"Dock",S.dockError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Signs",S.signs.lastError},{"Wardrobe",S.wardrobe.lastError},{"Checkup",K.lastError}}) do
   if part[2] then out[#out+1]={part[1],tostring(part[2])} end
@@ -74,28 +74,29 @@ local function errors()
 end
 K.errors=errors
 -- The functions of the client that the addon asks, all of them (tests/client_api.py keeps this list whole).
-K.names=[[C_AddOnProfiler.GetAddOnMetric C_ClassTalents.GetActiveConfigID C_ClassTalents.HasUnspentTalentPoints C_Container.ContainerIDToInventoryID
-C_Container.GetContainerItemID C_Container.GetContainerItemInfo C_Container.GetContainerItemLink C_Container.GetContainerNumSlots
-C_DamageMeter.GetAvailableCombatSessions C_DamageMeter.GetCombatSessionFromID C_DamageMeter.GetCombatSessionSourceFromID
-C_DamageMeter.IsDamageMeterAvailable C_EquipmentSet.GetEquipmentSetIDs C_EquipmentSet.GetEquipmentSetInfo C_EquipmentSet.GetIgnoredSlots
-C_EquipmentSet.GetItemIDs C_EquipmentSet.GetItemLocations C_EventUtils.IsEventValid C_Item.GetItemIconByID C_Item.GetItemInfo C_Item.GetItemInfoInstant
-C_Item.GetItemLinkByGUID C_Item.GetItemNameByID C_Item.GetItemQualityColor C_Item.GetItemSetInfo C_Item.GetItemUniquenessByID
-C_Item.IsItemDataCachedByID C_Item.RequestLoadItemDataByID C_Map.GetAreaInfo C_PaperDollInfo.GetTemporaryEnchantmentInfo C_PlayerInfo.CanUseItem
-C_QuestLog.GetQuestTagInfo C_QuestLog.GetTitleForQuestID C_QuestLog.IsOnQuest C_QuestLog.RequestLoadQuestByID C_QuestLog.ShouldShowQuestRewards
-C_Reputation.GetFactionDataByID C_SkillInfo.GetSkillLineInfoByID C_SpecializationInfo.GetTalentInfo C_Spell.GetSpellName C_Spell.GetSpellSubtext
+K.names=[[C_AddOnProfiler.GetAddOnMetric C_CVar.GetCVarBool C_ClassTalents.GetActiveConfigID C_ClassTalents.HasUnspentTalentPoints
+C_Container.ContainerIDToInventoryID C_Container.GetContainerItemID C_Container.GetContainerItemInfo C_Container.GetContainerItemLink
+C_Container.GetContainerNumSlots C_DamageMeter.GetAvailableCombatSessions C_DamageMeter.GetCombatSessionFromID
+C_DamageMeter.GetCombatSessionSourceFromID C_DamageMeter.IsDamageMeterAvailable C_EquipmentSet.GetEquipmentSetIDs C_EquipmentSet.GetEquipmentSetInfo
+C_EquipmentSet.GetIgnoredSlots C_EquipmentSet.GetItemIDs C_EquipmentSet.GetItemLocations C_EventUtils.IsEventValid C_Item.GetItemIconByID
+C_Item.GetItemInfo C_Item.GetItemInfoInstant C_Item.GetItemLinkByGUID C_Item.GetItemNameByID C_Item.GetItemQualityColor C_Item.GetItemSetInfo
+C_Item.GetItemUniquenessByID C_Item.IsItemDataCachedByID C_Item.RequestLoadItemDataByID C_Map.GetAreaInfo C_PaperDollInfo.GetTemporaryEnchantmentInfo
+C_PlayerInfo.CanUseItem C_QuestLog.GetQuestTagInfo C_QuestLog.GetTitleForQuestID C_QuestLog.IsOnQuest C_QuestLog.RequestLoadQuestByID
+C_QuestLog.ShouldShowQuestRewards C_Reputation.GetFactionDataByID C_SkillInfo.GetSkillLineInfoByID C_SpecializationInfo.GetActiveSpecGroup
+C_SpecializationInfo.GetCombatConfigIDForSpecGroup C_SpecializationInfo.GetTalentInfo C_Spell.GetSpellName C_Spell.GetSpellSubtext
 C_Spell.GetSpellTexture C_SpellBook.GetCurrentLevelSpells C_SpellBook.IsSpellKnown C_Timer.After C_TooltipInfo.GetHyperlink
 C_TooltipInfo.GetInventoryItem C_TradeSkillUI.GetRecipeSchematic C_Traits.GetConfigIDBySystemID C_Traits.GetConfigIDByTreeID C_Traits.GetConfigInfo
 C_Traits.GetDefinitionInfo C_Traits.GetEntryInfo C_Traits.GetNodeInfo C_Traits.GetTreeNodes C_UnitAuras.GetAuraDataByIndex
 C_UnitAuras.GetBuffDataByIndex C_UnitAuras.GetPlayerAuraBySpellID CanDualWield CanInspect CreateFrame GetAchievementInfo GetActiveLootRollIDs
 GetAddOnMemoryUsage GetArmorPenetration GetAverageItemLevel GetBindingFromClick GetCategoryNumAchievements GetCombatRatingBonus GetCritChance
-GetCritChanceFromStat GetCursorInfo GetCursorPosition GetExpertise GetHitModifier GetInventoryItemID GetInventoryItemLink GetLocale
-GetLootRollItemLink GetLootRollTimeLeft GetLootSlotLink GetMeleeHaste GetMoney GetNumGroupMembers GetNumLootItems GetNumQuestChoices
-GetNumQuestRewards GetOffhandHitModifier GetProfessionInfo GetProfessions GetQuestID GetQuestItemInfo GetQuestItemInfoLootType GetQuestItemLink
-GetQuestLogItemLink GetRangedCritChance GetRangedHitModifier GetShapeshiftFormID GetSpellBonusDamage GetSpellCritChance GetSpellHitModifier
-GetSpellInfo GetStatistic GetStatisticsCategoryList GetSubZoneText GetTime GetUIPanel HandleModifiedItemClick InCombatLockdown InRepairMode IsInGroup
-IsModifiedClick IsModifierKeyDown IsShiftKeyDown IsSpellKnown UnitAffectingCombat UnitAttackPower UnitAttackSpeed UnitCanAttack UnitCastingInfo
-UnitChannelInfo UnitClass UnitClassification UnitCreatureType UnitDamage UnitExists UnitFactionGroup UnitGUID UnitIsDeadOrGhost UnitIsPlayer UnitLevel
-UnitName UnitPlayerControlled UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
+GetCritChanceFromStat GetCursorInfo GetCursorPosition GetExpertise GetHitModifier GetInventoryItemID GetInventoryItemLink GetLocale GetLootRollItemLink
+GetLootRollTimeLeft GetLootSlotLink GetMeleeHaste GetMoney GetNumGroupMembers GetNumLootItems GetNumQuestChoices GetNumQuestRewards
+GetOffhandHitModifier GetProfessionInfo GetProfessions GetQuestID GetQuestItemInfo GetQuestItemInfoLootType GetQuestItemLink GetQuestLogItemLink
+GetRangedCritChance GetRangedHitModifier GetShapeshiftFormID GetSpellBonusDamage GetSpellCritChance GetSpellHitModifier GetSpellInfo GetStatistic
+GetStatisticsCategoryList GetSubZoneText GetTime GetUIPanel HandleModifiedItemClick InCombatLockdown InRepairMode IsInGroup IsModifiedClick
+IsModifierKeyDown IsShiftKeyDown IsSpellKnown UnitAffectingCombat UnitAttackPower UnitAttackSpeed UnitCanAttack UnitCastingInfo UnitChannelInfo
+UnitClass UnitClassification UnitCreatureType UnitDamage UnitExists UnitFactionGroup UnitGUID UnitIsDeadOrGhost UnitIsPlayer UnitLevel UnitName
+UnitPlayerControlled UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
 -- Other addons that draw on the same windows, or give prices.
 local others={"Auctionator","Baganator","Bagnon","AdiBags","BetterBags","ArkInventory","ElvUI","Pawn","Zygor","RestedXP","Questie","Leatrix_Plus","DejaCharacterStats","Details","WeakAuras","OPie","ConsolePort"}
 local function sheet(out)
@@ -151,7 +152,7 @@ function K.text()
  local numbers={};sheet(numbers);add("sheet",table.concat(numbers," "))
  add("wear",ask("C_PlayerInfo.CanUseItem",live.gear and live.gear[16] or 2092)..", plate "..ask("C_PlayerInfo.CanUseItem",12640))
  -- The meter, then what the last fight left.
- add("meter",ask("C_DamageMeter.IsDamageMeterAvailable")..", sessions "..ask("C_DamageMeter.GetAvailableCombatSessions"))
+ add("meter",ask("C_DamageMeter.IsDamageMeterAvailable")..(S.review.off() and " off" or "")..", sessions "..ask("C_DamageMeter.GetAvailableCombatSessions"))
  local last
  for _,r in ipairs(state.reviews or {}) do if r.source and not last then last=r end end
  add("fights",#(state.reviews or {})..", log "..(S.logbook.on() and "on" or "off").." "..S.logbook.count())
@@ -211,12 +212,12 @@ function K.marks()
  for _ in pairs(live.pendingLinks or {}) do late=late+1 end
  if late>0 then mark("gear",false,late) else mark("gear",true,n) end
  local points=M.points(live.talents or {})
- if (live.level or 0)>=10 then mark("talents",not live.unreadable and points>0,points) end
+ if (live.level or 0)>=10 then mark("talents",not live.unreadable and not live.fallback and (points>0 or live.bare==true),points) end
  local known,all=S.beta.ranks()
  mark("ranks",known>0,known,all)
  local meter=find("C_DamageMeter.IsDamageMeterAvailable")
  local ok,has=pcall(meter or function() end)
- mark("meter",ok and not hidden(has) and has==true)
+ if ok and not hidden(has) and has==true and S.review.off() then mark("meterOff",false,S.review.off()) else mark("meter",ok and not hidden(has) and has==true) end
  mark("blows",(heard.PLAYER_SWING or heard.UNIT_SPELLCAST_SUCCEEDED) and true or nil)
  local wrong=#errors()
  if wrong>0 then mark("errors",false,wrong) else mark("errors",true) end

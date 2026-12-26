@@ -224,7 +224,7 @@ if __name__=='__main__':
     unexpected=[n for n,_ in missing if n not in OPTIONAL]
     unexpected+=[n+' ('+f+')' for n,f in names().items() if n not in documented and n not in words]
     # The client refuses to listen to an event that it does not have, and the file stops there.
-    unexpected+=[n+' ('+f+')' for n,f in events.items() if n not in declared and not n.startswith('ANCHOR_')]
+    unexpected+=[n+' ('+f+')' for n,f in events.items() if n not in declared and not n.startswith(('ANCHOR_','INVTYPE_'))]
     if unexpected:raise SystemExit('Unknown to this client: '+', '.join(unexpected))
     widgets()
     fields()

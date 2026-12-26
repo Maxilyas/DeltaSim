@@ -15,6 +15,20 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.38.2 · 26 décembre 2026 · Quatre relectures
+
+Aucune fonction nouvelle. Quatre relecteurs indépendants ont confronté l’addon au vrai code de l’interface du jeu ; chaque défaut a été reproduit avant d’être corrigé, et a maintenant son contrôle.
+
+- **Changer de talents** : après une remise à zéro chez le maître, ou dans une seconde spécialisation, la page pouvait garder les anciens jusqu’à « Reprendre mes talents », et tous les nombres avec. Elle suit maintenant tout de suite.
+- **Niveau 10, premier point pas encore placé** : le Guerrier, le Paladin et le Chasseur étaient calculés avec les 51 talents d’un raid, les autres n’avaient aucun DPS. Un arbre vide est maintenant un arbre comme un autre.
+- **Avant le niveau 60, après une mise à jour depuis la 0.27 ou la 0.28**, le Démoniste, le Prêtre, le Chaman et le Druide portaient les améliorations d’un raid entier sur leur fiche : jusqu’à 80 % de DPS en trop. Elles partent toutes seules.
+- **Le familier d’un Chasseur** est reconnu dans toutes les langues, et le type de la cible aussi.
+- **Une canne à pêche occupe les deux mains** : plus aucun bouclier n’est « mieux qu’un emplacement vide » à côté d’elle.
+- **L’infobulle** : la réponse arrive aussi quand elle était déjà ouverte à la fin d’un combat, et sur les pièces d’un joueur inspecté. Les petites lignes d’aide ne comptent plus dix fois la même pièce.
+- **Les fenêtres** : le DPS ne touche plus les boutons du personnage en 3D, le bon onglet est allumé dès la première ouverture, une quête reçue d’un objet ou d’un lieu ne lance plus de lecture, une récompense en monnaie n’a plus de flèche, et les jets de butin à la manette ont la leur.
+- **Tes tenues** : supprimer la seule tenue oublie aussi son rôle.
+- **« Un souci ? »** dit quand le compteur de dégâts du jeu est éteint, et où l’allumer. Une fiche abîmée se répare au lieu de bloquer toutes les commandes.
+
 ### 0.38.1 · 26 décembre 2026 · Les tenues qui ont vieilli
 
 - **Une tenue date du jour où tu l’as enregistrée.** Si tu as trouvé mieux depuis, dans un sac ou sur toi, l’infobulle dit « Tu as mieux » au lieu de « Mieux », et la flèche bleue reste pour ce qui sert vraiment.
