@@ -607,6 +607,8 @@ function V.outfits(out,item,width,expand,plain)
    if old then out[#out+1]=ink(T("outfit.than",S.names.of(old)),F.dim) end
    factLines(out,one.row,nil,false)
   end
+  local stale=expand and S.wardrobe.stale(o)
+  if stale then out[#out+1]=ink(stale,F.dim) end
  end
  return #all
 end

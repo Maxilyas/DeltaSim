@@ -54,7 +54,7 @@ local function build(id)
  if type(name)~="string" then return end
  local ids,places,skip=ask(C_EquipmentSet.GetItemIDs,id),ask(C_EquipmentSet.GetItemLocations,id),ask(C_EquipmentSet.GetIgnoredSlots,id)
  if type(ids)~="table" then return end
- local o={id=id,name=name,icon=type(icon)=="number" and icon or nil,on=on==true,share=(count or 0)>0 and (worn or 0)/count or 0,lost=lost or 0,gear={},ench={},suffix={},same={},vague={}}
+ local o={id=id,name=name,icon=type(icon)=="number" and icon or nil,on=on==true,share=(count or 0)>0 and (worn or 0)/count or 0,count=count,wears=worn or 0,lost=lost or 0,gear={},ench={},suffix={},same={},vague={}}
  for _,slot in ipairs(M.slots) do
   local held,at=ids[slot],type(places)=="table" and places[slot] or nil
   if type(skip)=="table" and skip[slot] or at==1 or at==-1 or type(held)~="number" or held<0 then o.same[slot]=true
@@ -158,6 +158,14 @@ local function of(side,base,likes)
 end
 -- role: what it is there for, false for no line at all. how: who says so, the player, its name, a tool that it holds, or what it is worth.
 -- sure: enough to change what DeltaSim plays.
+-- What the game would say: some of its pieces are gone, or he wears others in their place. It is for him to save it again.
+function W.stale(o)
+ if o.role==false or not o.count then return end
+ if (o.lost or 0)>0 then return T(o.lost==1 and "outfit.lostOne" or "outfit.lost",o.lost) end
+ if o~=W.now or W.aside or o.on then return end
+ local n=o.count-o.wears
+ if n>0 then return T(n==1 and "outfit.changedOne" or "outfit.changed",n) end
+end
 local function settle(list,base)
  local kept=S.state and S.state.outfits or {}
  local guess={}
@@ -210,6 +218,7 @@ local function worn(list,last)
 end
 local born
 function W.possible() return C_EquipmentSet~=nil and type(C_EquipmentSet.GetEquipmentSetIDs)=="function" end
+function W.none() return W.possible() and #W.list==0 and W.seen~=nil end
 -- Read again when the character was, or when the client says that something moved. Never in a fight: what was known stays.
 function W.read()
  if not S.live or not S.state or combat() or W.seen==S.live and not W.dirty then return end
@@ -299,6 +308,42 @@ function W.dressed(side)
 end
 
 -- ---- the answers
+-- An outfit is as old as the day it was saved in the game. Since then he may have found better for it: a piece of a bag, or one that he
+-- wears now, takes its place first. Is there still a slot where this one is a gain? In a hand, only what is held the same way counts.
+local function useful(o,item)
+ local role=o.role or S.roles.now
+ local function gains(b)
+  local plan=under(role,S.facts.plan,b,item)
+  local rows,top,down=S.verdict.item(item,{facts=plan},{}).rows,nil,{}
+  for j,row in ipairs(rows) do
+   local face=S.verdict.tone(row)
+   if face=="up" and (not top or row.best) then top=plan.rows[j].slot elseif face=="down" then down[plan.rows[j].slot]=true end
+  end
+  return top,down
+ end
+ local sheet=W.sheet(o)
+ local slot=gains(sheet)
+ local level=S.live.level or 60
+ local function try(p)
+  if not slot or not p.info or p.id==item.id or p.info.suffix and not p.suffix or (slot==16 or slot==17) and p.info.hand~=item.info.hand then return end
+  -- What he cannot put on yet is nothing better. A weapon that nobody taught him answers nothing by itself (Facts.lua).
+  if (S.facts.required(p) or 0)>level then return end
+  local fits=false
+  for _,k in ipairs(item.slots) do if sheet.gear[k]==p.id then return end end
+  for _,k in ipairs(p.slots) do fits=fits or k==slot end
+  if not fits then return end
+  local b=M.copy(sheet);for _,key in ipairs({"gear","ench","suffix"}) do b[key]=M.copy(sheet[key]) end
+  b.gear[slot],b.ench[slot],b.suffix[slot]=p.id,p.ench,p.suffix
+  local still,down=gains(b)
+  if down[slot] then sheet,slot=b,still end
+ end
+ for _,k in ipairs(item.slots) do
+  local id=S.live.gear[k]
+  if id then try({id=id,info=db.items[id],slots=(k==16 or k==17) and {k} or item.slots,suffix=S.live.suffix[k],ench=S.live.ench[k]}) end
+ end
+ for _,p in ipairs(L.bags) do try(p) end
+ return slot~=nil
+end
 -- One for each outfit: {outfit,mine} for a piece that it holds already, {outfit,face,word,row} else.
 local function judge(o,item)
  local one={outfit=o}
@@ -312,16 +357,26 @@ local function judge(o,item)
  one.face=S.verdict.tone(row)
  local face,word=S.verdict.answer(row)
  if not row.facts then one.face,one.word="none",T(row.cause=="untrained" and "answer.untrained" or "outfit.out")
+ elseif one.face=="up" and not useful(o,item) then one.face,one.word,one.owned="none",T("outfit.owned"),true
  elseif one.face=="up" then one.word=T("outfit.gain") elseif one.face=="down" then one.word=T("answer.loss")
  else one.word=face=="none" and row.tilt and T("answer.mixed") or word end
  return one
 end
 local told={}
+-- What he carries, in one text: a piece that comes or goes changes what is a gain, a potion does not.
+local carried={}
+local function luggage()
+ if carried.list~=L.bags then
+  local t={};for j,p in ipairs(L.bags) do t[j]=p.key end
+  table.sort(t);carried.list,carried.text=L.bags,table.concat(t," ")
+ end
+ return carried.text
+end
 function W.answers(item,known)
  if not item or not item.info or not S.live or item.info.suffix and not item.suffix then return {} end
  if not combat() then
   local list=W.others()
-  if told.live~=S.live or told.stamp~=W.stamp or told.role~=S.roles.now or told.base~=W.base then told={live=S.live,stamp=W.stamp,role=S.roles.now,base=W.base,by={}} end
+  if told.live~=S.live or told.stamp~=W.stamp or told.role~=S.roles.now or told.base~=W.base or told.bags~=luggage() then told={live=S.live,stamp=W.stamp,role=S.roles.now,base=W.base,bags=luggage(),by={}} end
   if told.by[item.key]==nil and not known then
    local out={}
    for _,o in ipairs(list) do out[#out+1]=judge(o,item) end
@@ -341,7 +396,7 @@ function W.brief(item)
 end
 
 -- ---- the signs of the bags: they read what is known, and ask for the rest. One piece for each frame.
-local waiting,queue={},{}
+local waiting,queue,last={},{},{}
 local worker=CreateFrame("Frame")
 local function work(self)
  if combat() or #queue==0 then self:SetScript("OnUpdate",nil);if #queue==0 then S.bags.refresh() end;return end
@@ -349,7 +404,7 @@ local function work(self)
  local ok,err=pcall(W.answers,item)
  if not ok then W.lastError=err end
 end
--- Is it better in another outfit? Nil until it was compared.
+-- Is it better in another outfit? Nil until it was compared, and the last answer while it is compared again: the arrow does not blink.
 function W.serves(item)
  if combat() then return end
  if #W.list==0 and W.seen==S.live and not W.dirty then return false end
@@ -357,10 +412,12 @@ function W.serves(item)
  if not all then
   if #W.others()==0 then return false end
   if not waiting[item.key] then waiting[item.key]=true;queue[#queue+1]=item;worker:SetScript("OnUpdate",work) end
-  return
+  return last[item.key]
  end
- for _,one in ipairs(all) do if one.face=="up" then return true end end
- return false
+ local up=false
+ for _,one in ipairs(all) do up=up or one.face=="up" end
+ last[item.key]=up or nil
+ return up
 end
 
 -- ---- the player decides
@@ -398,7 +455,11 @@ function W.settings(page)
   else put(T("outfit.look"),true,chosen==true,T("outfit.kept")) end
   put(T("outfit.hide"),false,chosen==false,T("outfit.hideTip"))
   local text=o.role==false and T("outfit.idle."..o.how) or o.role and T("outfit.how."..o.how,o.role.name) or T("outfit.kept")
-  out[#out+1]={kind="choice",key="outfit",title=o.name,text=text..((o.on or o==W.now and not W.aside) and "  "..T("outfit.worn") or ""),options=options,fit=true}
+  local on=(o.on or o==W.now and not W.aside) and T("outfit.worn")
+  local old=W.stale(o)
+  -- Two lines at most: who says so gives way to what there is to do.
+  if old then text=(o.role and o.role.name..". " or "")..old elseif on then text=text.."  "..on end
+  out[#out+1]={kind="choice",key="outfit",title=o.name,text=text,options=options,fit=true}
  end
  if many then out[#out+1]={kind="choice",key="outfitMore",options={{label=T("outfit.next"),run=function() W.page=(W.page or 0)+1 end}}} end
  return out

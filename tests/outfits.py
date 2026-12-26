@@ -71,8 +71,9 @@ function pack(extra)
  end
  for _,id in pairs(worn) do if need[id] then need[id]=need[id]-1 end end
  for id,n in pairs(need) do for i=1,n do bag[#bag+1]=mockItem(id) end end
- for _,id in ipairs(extra or {}) do bag[#bag+1]=mockItem(id) end
- mockBags[0]=bag
+ -- Sixteen places a bag: what else he found has its own.
+ local more={};for _,id in ipairs(extra or {}) do more[#more+1]=mockItem(id) end
+ mockBags[0],mockBags[1]=bag,more
 end
 -- What a click of the player on an outfit does, piece by piece.
 function wear(o,extra)
@@ -339,6 +340,81 @@ saved({strike,heal,fish,ride,town});assert(role(1)=="holy" and #W.others()==1,W.
 town.name="Tank";saved({strike,heal,fish,ride,town});assert(role(4)=="tank")
 ''',name="idle PALADIN")
     print("Fishing, riding, clothes for the town: no line, no role, one click to bring them back; a number used again starts afresh OK")
+def aged():
+    """An outfit saved long ago: what he found since then counts, the page and Shift tell when to save it again. And who has none learns of them."""
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+strike,hold={id=3,name="DPS",gear=best("retribution",36,1,4)},{id=5,name="Tank",gear=best("tank",24,1,1,true)}
+local good,fair=best("tank",38,1,1,true),best("tank",32,1,1,true)
+worn=copy(strike.gear);saved({strike,hold});reread()
+-- Better than what the outfit holds: a gain, until something better still waits in a bag.
+local tried=0
+for _,slot in ipairs({1,5,7,16,17}) do
+ local new,old=good[slot],fair[slot]
+ if new~=old and answer(old,"Tank").face=="up" then
+  pack({new});mockEvent("BAG_UPDATE_DELAYED");mockDrain(20000);W.dirty=true
+  local one,two=answer(old,"Tank"),answer(new,"Tank")
+  R.choose("tank");local b=L.baseline();b.gear[slot],b.ench[slot],b.suffix[slot]=new,nil,nil;if slot==16 or slot==17 then b.gear[16]=slot==16 and new or hold.gear[16];b.gear[17]=slot==17 and new or hold.gear[17] end
+  local v=S.verdict.item(L.parse(mockItem(old)),{facts=S.facts.plan(b,L.parse(mockItem(old)))},{});local worse=S.verdict.tone(v.rows[1])=="down";R.choose(nil)
+  assert(two.face=="up",slot.." "..two.word)
+  if worse then assert(one.owned and one.word=="Tu as mieux" and one.face=="none" and W.serves(L.parse(mockItem(old)))==false,slot.." "..one.word.." "..old.." "..new.." "..tostring(S.facts.required(L.parse(mockItem(new)))).." "..tostring(hold.gear[slot]));tried=tried+1 else assert(one.face=="up",slot.." "..one.word) end
+  pack();mockEvent("BAG_UPDATE_DELAYED");mockDrain(20000);assert(answer(old,"Tank").face=="up","back")
+ end
+end
+assert(tried>=2,tried)
+-- A two-hander of the bags takes nothing from a sword that goes with a shield.
+local swords=0
+for _,at in ipairs({38,36,34,32,30,28}) do for turn=1,4 do
+ local sword=best("tank",at,turn,1,true)[16];pack();mockEvent("BAG_UPDATE_DELAYED");mockDrain(20000)
+ if answer(sword,"Tank").face=="up" then swords=swords+1;pack({best("retribution",38,1,4)[16]});mockEvent("BAG_UPDATE_DELAYED");mockDrain(20000);assert(answer(sword,"Tank").face=="up",answer(sword,"Tank").word) end
+end end
+assert(swords>0,"no sword")
+-- Two rings: one better in the bag leaves room for another gain, two of them do not.
+local rings={};for _,at in ipairs({38,36,34,32,30}) do for turn=1,3 do local id=best("tank",at,turn,1,true)[11];if id then rings[id]=true end end end
+local list={};for id in pairs(rings) do list[#list+1]={id=id,v=(function() local now=S.roles.now;S.roles.now=R.find("tank");local v=S.path.measure(id,nil,11);S.roles.now=now;return v end)()} end
+table.sort(list,function(a,b) return a.v>b.v end)
+if #list>=3 and answer(list[#list].id,"Tank").face=="up" then
+ pack({list[1].id});mockEvent("BAG_UPDATE_DELAYED");mockDrain(20000);assert(answer(list[#list].id,"Tank").face=="up","one ring")
+ pack({list[1].id,list[2].id});mockEvent("BAG_UPDATE_DELAYED");mockDrain(20000);assert(answer(list[#list].id,"Tank").owned,"two rings");two=true
+end
+-- Two pieces were sold, another one was replaced.
+hold.gone={[hold.gear[5]]=true,[hold.gear[7]]=true};pack();mockEvent("EQUIPMENT_SETS_CHANGED")
+open();E.navigate(4);E.settings=6;S.Draw();assert(not S.lastDrawError,S.lastDrawError);local rows=S.essentialModel().settings.rows
+assert(rows[2].text=="Protection. 2 pièces manquent : réenregistre-la." and rows[1].text:find("Tu la portes",1,true),rows[2].text)
+assert(line(good[1],"2 pièces manquent",true) and not line(good[1],"2 pièces manquent"),tip(good[1],true))
+hold.gone=nil;worn[5]=good[5];pack();mockEvent("PLAYER_EQUIPMENT_CHANGED",5);reread()
+rows=S.essentialModel().settings.rows;assert(rows[1].text:find("1 pièce a changé",1,true) and not rows[2].text:find("pièce",1,true),rows[1].text)
+''',name="aged PALADIN")
+    if ui.FONTS:
+        vm.execute("hold.gone={[hold.gear[5]]=true,[hold.gear[7]]=true};pack();mockEvent('EQUIPMENT_SETS_CHANGED');S.Draw()")
+        quests.bind(vm);ui.draw(None,"reglages-tenues-vieilles",strict=True,dry='--draw' not in sys.argv)
+    rings=vm.eval("two or false")
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+-- A better mace of his bag, that nobody taught him to use, is nothing better than this axe.
+local axe,mace,missing=9383,6327
+local strike,hold={id=3,name="DPS",gear=best("retribution",24,1,4)},{id=5,name="Tank",gear=best("tank",24,1,1,true)}
+worn=copy(hold.gear);saved({strike,hold});C_PlayerInfo=nil
+C_SkillInfo={GetSkillLineInfoByID=function(id) if id~=missing then return {name="Arme",rank=190,maxRank=190,modifier=0} end end}
+local function carry(list) mockEvent("SKILL_LINES_CHANGED");mockDrain(20000);pack(list);mockEvent("BAG_UPDATE_DELAYED");mockDrain(20000);reread() end
+carry();assert(answer(axe,"DPS").face=="up");carry({mace});assert(answer(axe,"DPS").owned,answer(axe,"DPS").word)
+carry();missing=160;carry({mace});assert(answer(axe,"DPS").face=="up",answer(axe,"DPS").word)
+''',name="untaught PALADIN")
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+worn=best("retribution",36,1,4);pack({});reread();DeltaSimDB.hinted=99;S.state.told={role="holy",n=99}
+local ids,turn={},0;for _,id in pairs(best("retribution",38,2,4)) do ids[#ids+1]=id end;table.sort(ids);assert(#ids>=12)
+local function said()
+ turn=turn%#ids+1;local link=mockItem(ids[turn])
+ GameTooltip:hover(link);mockDrain(60000);GameTooltip:Hide();GameTooltip:hover(link);local text=GameTooltip:body();mockDrain(60000);assert(GameTooltip:body()==text,"it moved");GameTooltip:Hide()
+ return text:find("Plusieurs rôles ?",1,true)~=nil
+end
+assert(not said() and not DeltaSimDB.outfits,"his talents speak");R.choose("holy");S.state.told={role="holy",n=99}
+local n=0;for turn=1,12 do if said() then n=n+1 end end;assert(n==8,n)
+DeltaSimDB.outfits=nil;assert(said() or said() or said(),"again");saved({{id=1,name="Soins",gear=copy(worn)}});R.choose("retribution")
+for turn=1,3 do assert(not said(),W.told()) end
+''',name="hint PALADIN")
+    print("An old outfit: what he found since counts, when to save it again; a role chosen by hand tells of the outfits, eight times%s OK"%(", rings" if rings else ""))
 def others():
     """A Rogue has no role: one line for each outfit all the same. And at level 60, where fights answer for what is worn."""
     vm=session("ROGUE",38)
@@ -367,5 +443,5 @@ wear(strike);mockDrain(400000);assert(R.now.key=="arms" and S.engine)
 
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in globals()]
-    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,quiet,decide,bags,idle,others):test()
+    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,quiet,decide,bags,idle,aged,others):test()
     print("Several outfits OK")

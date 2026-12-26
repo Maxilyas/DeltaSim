@@ -47,6 +47,12 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.38.1
+
+- An outfit is as old as the day you saved it. If you found better since, in a bag or on you, the tooltip says "You own better" instead of "Better", and the blue arrow stays for what is really of use.
+- Shift, and "Settings", "Your outfits", say how many pieces of an outfit are gone or changed, so that you know when to save it again in the game.
+- You change your role by hand and never saved an outfit? A small line suggests it on eight items, then keeps quiet.
+
 ## Changelog · 0.38.0
 
 - Several outfits? The tooltip now answers for each one that you saved in the equipment manager of the game: one line, one arrow, one word. An item is compared with the one of that outfit, even if it waits in your bags or in your bank.
