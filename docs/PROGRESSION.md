@@ -39,9 +39,35 @@ Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur v
 
 - **Sans choix encore**, la page nomme la destination la plus proche des talents du joueur, et chacune porte un bouton « Choisir ». La ligne « À placer » de la carte de niveau arrive là.
 - **Coche verte** : ce talent est au bon rang. **1, 2, 3** : les prochains talents. **Ambre** : des points qui mènent ailleurs.
-- L’ordre suit les règles des arbres : l’arbre principal d’abord, de haut en bas, chaque étape étant un arbre permis. Le talent du pied de l’arbre passe devant dès qu’il s’ouvre, et celui qu’il demande avant lui : Attaques circulaires au niveau 30, Frappe mortelle au niveau 40. **L’ordre est une proposition, il n’est pas mesuré**, et la fenêtre l’écrit.
-- **Une voie faite pour monter de niveau** passe en premier avant le niveau 60 : les spés connues sont celles d’un raid. Le Prêtre en a une, « Ombre, pour monter de niveau » : la baguette, Spirit Tap, Fouet mental au niveau 22, la Forme d’Ombre au 42. Celle du Paladin finit sur les talents du raid et n’en change que l’ordre : le Sceau d’autorité au niveau 20 au lieu de 24. Elle prend alors la place de la spé de raid dans la liste. Le Chaman en a trois, une par rôle : Frappe-tempête au niveau 25 au lieu de 32. Le Mage aussi : la baguette et les projectiles gratuits d’abord ([pourquoi](MAGE.md#avant-le-niveau-60)). Le Chasseur en a une, « Maîtrise des bêtes, pour monter de niveau » : Summon Hawk au niveau 25 au lieu de 32. Le Voleur aussi, « Combat, pour monter de niveau » : Riposte au niveau 20, les deux armes au 30, Poussée d’adrénaline au 40 ([pourquoi](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60)). La sienne est dans `tools/generate.py`. Le Démoniste en a trois : Corruption instantanée au niveau 14, Conflagration au 25 ([pourquoi](DEMONISTE.md#avant-le-niveau-60)). Une voie est écrite à la main dans `tools/gear_modules.py` (`roads`), avec son ordre. Une autre classe en reçoit une de la même façon.
+- L’ordre suit les règles des arbres : l’arbre principal d’abord, de haut en bas, chaque étape étant un arbre permis. Le talent du pied de l’arbre passe devant dès qu’il s’ouvre, et celui qu’il demande avant lui : Attaques circulaires au niveau 30, Frappe mortelle au niveau 40. Cet ordre-là est une proposition, il n’est pas mesuré, et la fenêtre l’écrit.
+- **Une voie faite pour monter de niveau** passe en premier avant le niveau 60 : les spés connues sont celles d’un raid. Le Prêtre en a une, « Ombre, pour monter de niveau » : la baguette, Spirit Tap, Fouet mental au niveau 22, la Forme d’Ombre au 42. Celle du Paladin finit sur les talents du raid et n’en change que l’ordre : le Sceau d’autorité au niveau 20 au lieu de 24. Elle prend alors la place de la spé de raid dans la liste. Le Chaman en a trois, une par rôle : Frappe-tempête au niveau 25 au lieu de 32. Le Mage aussi : la baguette et les projectiles gratuits d’abord ([pourquoi](MAGE.md#avant-le-niveau-60)). Le Chasseur en a une, « Maîtrise des bêtes, pour monter de niveau » : Summon Hawk au niveau 25 au lieu de 32. Le Voleur aussi, « Combat, pour monter de niveau » : Riposte au niveau 20, les deux armes au 30, Poussée d’adrénaline au 40 ([pourquoi](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60)). La sienne est dans `tools/generate.py`. Le Démoniste en a trois : Corruption instantanée au niveau 14, Conflagration au 25 ([pourquoi](DEMONISTE.md#avant-le-niveau-60)). Le Guerrier et le Druide en ont trois, le Chasseur Précision la sienne : les talents du raid, dans [un ordre mesuré](#lordre-mesuré). Une voie est écrite dans `tools/gear_modules.py` (`roads`), avec son ordre.
 - Rien n’est placé en jeu. Des talents remis à zéro repartent du premier point. Des talents illisibles donnent la destination entière, sans prochain point. Un code qui ne va plus dans les arbres n’est plus une destination.
+
+### L’ordre mesuré
+
+Pour qui fait des dégâts, chaque voie faite pour monter de niveau a été comparée à d’autres ordres des mêmes talents, du niveau 10 au niveau 59, dans les combats de [la bêta](AVANT-60.md). La fenêtre dit alors « Ordre mesuré (bêta), à 2 % près le meilleur trouvé ». Tanks, soigneurs, spés de raid et voies composées par le joueur gardent « une proposition ». Des points placés ailleurs aussi : ce n’est plus l’ordre qui a été mesuré.
+
+**La mesure** (`tools/roads.py`). Une créature prend sa vie divisée par le DPS du jour, vingt secondes avec l’ordre de départ, puis douze secondes de marche et l’eau que la marche n’a pas rendue. Un niveau pèse autant de créatures qu’il en demande. L’outil déplace un talent, ou une partie de ses points, et garde ce qui va plus vite avec l’eau comme sans elle, revérifié sur un autre tirage.
+
+**Ce que ces combats ne voient pas** : un talent qui soigne, qui fait courir, qui touche plusieurs ennemis, ou qui revient en deux minutes et plus. Il reste au plus près de sa place : Attaques circulaires et Souhait mortel au niveau 30, Sniper Shot et la forme de sélénien au 40.
+
+Neuf voies ont changé. Le temps gagné du niveau 10 au 59, sur l’ordre de la 0.35, et le niveau où le DPS gagne ou perd le plus :
+
+| Voie | Temps gagné | Sans boire | Au mieux | Au pire |
+| --- | ---: | ---: | ---: | ---: |
+| Druide Équilibre | 4,1 % | 2,3 % | +10 % au 50 | 0 |
+| Mage Arcanes | 2,2 % | 2,0 % | +7,5 % au 18 | 0 |
+| Chasseur Précision | 1,9 % | 1,3 % | +7 % au 21 | 0 |
+| Mage Feu | 1,1 % | 1,4 % | +11 % au 55 | 0 |
+| Druide Chat et ours | 1,0 % | 1,0 % | +19 % au 40 | 0 |
+| Druide Chat | 0,9 % | 0,9 % | +11 % au 26 | 0 |
+| Guerrier Fureur, deux armes | 0,7 % | 0,7 % | +7 % au 31 | -1,1 % au 49 |
+| Guerrier Armes | 0,4 % | 0,4 % | +7 % au 37 | -1,6 % au 46 |
+| Guerrier Fureur, arme à deux mains | 0,3 % | 0,3 % | +6 % au 25 | 0 |
+
+**Les autres n’ont pas bougé** : l’outil n’y trouve pas un demi pour cent des deux façons, ou ce qu’il trouve ne se défend pas. Pour le Prêtre Ombre, il gagne 1,5 % en repoussant la baguette, dont ces combats comptent mal les premiers niveaux.
+
+**Ce qu’il faut en attendre** : peu. Bien placer ses points fait gagner quelques heures au mieux, moins que la pièce suivante. Un sort retardé par les coups reçus n’est pas compté, ni une mort, ni un groupe.
 
 ## Quelles pièces proposer
 

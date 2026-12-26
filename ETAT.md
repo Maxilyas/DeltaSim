@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.35.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.36.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -69,7 +69,7 @@ Puis, le plus utile :
 Les neuf classes l’ont, allumé d’office : [ce qu’il joue, ce qui le prouve, ce qui reste incertain](docs/AVANT-60.md). La suite :
 
 1. **Le voir en jeu** : la première ligne de la liste ci-dessus.
-2. **Mesurer l’ordre des talents**, du niveau 10 au niveau 60, au lieu de proposer celui de l’arbre.
+2. **Compter le sort retardé par les coups reçus**, puis refaire [l’ordre des talents](docs/PROGRESSION.md#lordre-mesuré) des classes qui incantent.
 
 Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce vaudra [au niveau 60](docs/PROGRESSION.md#au-niveau-60-dès-le-niveau-50).
 

@@ -53,7 +53,7 @@ def road(name,order):
         word,n=step.split('=');assert ranks.get(word,0)<int(n)<=known[word]['maxPoints'],(name,step)
         ranks[word]=int(n)
     assert sum(ranks.values())==51,(name,sum(ranks.values()))
-    return dict(name='ROGUE.'+name,order=' '.join(step[0].upper()+step[1:] for step in order.split()),
+    return dict(name='ROGUE.'+name,measured=True,order=' '.join(step[0].upper()+step[1:] for step in order.split()),
         code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-'))
 output('Presets.lua',['DeltaSimPresets = {']+[lua(p)+',' for p in presets]+['}','DeltaSimPrereqs = '+lua(req),
     'if DeltaSimClasses then DeltaSimClasses.modules.ROGUE.roads='+lua([road(*r) for r in ROADS])+' end'])

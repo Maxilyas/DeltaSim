@@ -165,9 +165,11 @@ function H.road()
  if cache.key==key then return cache.road end
  local road={target=target,have=have,steps={},extra=0,spent=0}
  if have then
-  local order
-  for _,p in ipairs(S.class.roads or {}) do if p.code==target.code then order=p.order end end
-  road.steps,road.extra=H.steps(target.talents,have,order)
+  local way
+  for _,p in ipairs(S.class.roads or {}) do if p.code==target.code then way=p end end
+  road.steps,road.extra=H.steps(target.talents,have,way and way.order)
+  -- What tools/roads.py measured is this order from its first point, not what is left of it after points placed elsewhere.
+  road.measured=way and way.measured and road.extra==0
   road.spent=M.points(have)
  end
  road.right=road.spent-road.extra
@@ -207,7 +209,7 @@ local function points()
   local gain=#names==1 and S.workshop.rooms.talents.worth(road.steps[1].talent,road.have)
   if gain and gain.delta>gain.margin then line.text=S.facts.cell(gain).text.."   ·   "..names[1] end
   line.spell,line.icon=road.steps[1].talent.spell,nil
-  line.tip=T("card.nextTip",road.target.name)
+  line.tip=T("card.nextTip",road.target.name,T(road.measured and "road.measured" or "road.order"))
  else
   -- No destination, or talents that cannot be read. At level 60 the workshop measures them instead.
   local sixty=S.engine and S.live.level>=60

@@ -20,7 +20,11 @@ classes={
     # The raid build takes the talents of a tree from top to bottom: Summon Hawk would wait for level 32. It opens at 25, two
     # hawks that strike for eighteen seconds each, then Bestial Wrath at 40. Marksmanship after that: critical strikes, Careful Aim.
     roads=[('beastRoad',None,'deadlyAspects=5 focusedFire=2 enduranceTraining=3 unleashedFury=5 summonHawk=1 bestialSwiftness=1 ferocity=5 intimidation=1 bestialDiscipline=2 '
-     'frenzy=5 bestialWrath=1 lethalAttacks=5 carefulAim=5 rapidKilling=2 efficiency=3 trueshotAura=1 mortalShots=4')])
+     'frenzy=5 bestialWrath=1 lethalAttacks=5 carefulAim=5 rapidKilling=2 efficiency=3 trueshotAura=1 mortalShots=4'),
+     # The raid build, Sniper Shot still at 40: Careful Aim before the stings, and Ranged Weapon Specialization before Improved
+     # Arcane Shot, which waits for the end. 1.9 % of the time from level 10 to 60, 1.3 without the water.
+     ('marksmanRoad',None,'lethalAttacks=5 carefulAim=5 improvedStings=3 efficiency=2 trueshotAura=1 rapidKilling=2 mortalShots=2 rapidRecuperation=2 efficiency=5 '
+      'rangedWeaponSpecialization=5 sniperShot=1 deadlyAspects=5 focusedFire=2 mortalShots=5 improvedArcaneShot=5 improvedTracking=5')])
 }
 names=dict(Strength='str',Agility='agi',Intellect='int',SpellDamage='sp',HolyDamage='holy',SpellPiercing='pierce',
     Spirit='spi',AttackPower='ap',RangedAttackPower='rap',HitRating='hr',CritRating='cr',HasteRating='haste',
@@ -278,7 +282,19 @@ PLAIN={
     ('fury2h',('warrior/dps/presets.ts','Fury2HTalents'),dict(pre='warrior/dps/gear_sets/prebis_fury_2h.gear.json',bis='warrior/dps/gear_sets/bis_fury_2h.gear.json'))]),
   dict(key='tank',spec='warrior/protection',tree=3,weights=[('balanced','warrior/protection/presets.ts','PreBiSBalancedEpWeights'),('threat','warrior/protection/presets.ts','PreBiSOffensiveEpWeights')],
    builds=[('balanced',('warrior/protection/presets.ts','BalancedTalents'),dict(pre='warrior/protection/gear_sets/prebis_balanced.gear.json',bis='warrior/protection/gear_sets/bis_balanced.gear.json')),
-    ('threat',('warrior/protection/presets.ts','OffensiveTalents'),dict(pre='warrior/protection/gear_sets/prebis_offensive.gear.json',bis='warrior/protection/gear_sets/bis_offensive.gear.json'))])]),
+    ('threat',('warrior/protection/presets.ts','OffensiveTalents'),dict(pre='warrior/protection/gear_sets/prebis_offensive.gear.json',bis='warrior/protection/gear_sets/bis_offensive.gear.json'))])],
+  # The three raid builds, in a measured order (docs/GUERRIER.md). Sweeping Strikes and Death Wish stay at level 30, Mortal Strike
+  # and Bloodthirst at 40: the fights see one creature and leave out what comes back in three minutes. Between them, Improved
+  # Slam comes at 35 instead of 39, and Enrage before the last point of Furious Precision.
+  roads=[('armsRoad','arms','improvedHeroicStrike=3 improvedRend=3 improvedOverpower=2 improvedTacticalMastery=3 angerManagement=1 deepWounds=3 spearingStrike=1 '
+   'twohandedWeaponSpecialization=3 impale=1 sweepingStrikes=1 impale=2 bloodthrill=2 weaponmaster=1 improvedSlam=1 weaponmaster=5 mortalStrike=1 cruelty=5 unbridledWrath=5 enrage=5 '
+   'recklessSwings=1 improvedSlam=2 improvedExecute=2 improvedBloodrage=1'),
+   ('furyRoad','fury','cruelty=5 unbridledWrath=5 enrage=3 furiousPrecision=2 recklessSwings=1 improvedExecute=2 dualWieldSpecialization=2 deathWish=1 dualWieldSpecialization=5 '
+   'improvedBerserkerRage=2 improvedWhirlwind=2 flurry=2 bloodthirst=1 flurry=3 improvedHeroicStrike=3 improvedRend=3 improvedTacticalMastery=3 improvedOverpower=2 angerManagement=1 '
+   'deepWounds=3 impale=2 furiousPrecision=3 spearingStrike=1'),
+   ('fury2hRoad','fury','cruelty=5 unbridledWrath=5 enrage=5 recklessSwings=1 improvedExecute=2 bloodCraze=2 deathWish=1 bloodCraze=3 improvedBerserkerRage=2 goreDrinker=1 '
+   'improvedWhirlwind=2 flurry=3 bloodthirst=1 improvedHeroicStrike=3 improvedRend=3 improvedTacticalMastery=3 improvedOverpower=2 angerManagement=1 deepWounds=3 '
+   'twohandedWeaponSpecialization=3 impale=2')]),
  # The four outfits of the first role are those of the fights stored with the tests (tests/combat_refs.json). They stay
  # first and in this order: ManaProfiles.lua finds his two rotations by their place.
  'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',fights=('retribution',),styles=dict(retribution='unsealed_wrath',shock='holy_shock'),pet='PetNone',roles=[
@@ -344,10 +360,10 @@ PLAIN={
   # 28, Combustion at 49; for Arcane each talent the day it opens, Arcane Blast at 20, Arcane Wrath at 25, Arcane Power at 40.
   roads=[('frostRoad','frost','wandSpecialization=2 improvedChanneling=3 missileBarrage=2 improvedFrostbolt=5 precision=2 frostbite=3 iceLance=1 frostChanneling=3 precision=3 shatter=3 '
    'iceBlock=1 iceShards=1 fingersOfFrost=2 coldSnap=1 iceShards=3 wintersChill=5 iceBarrier=1 arcaneConcentration=5 improvedConeOfCold=3 iceShards=5 improvedBlizzard=3'),
-   ('fireRoad','fire','wandSpecialization=2 improvedChanneling=3 missileBarrage=2 accelerant=5 precision=2 ignite=5 pyroblast=1 burningSoul=3 impact=1 masterOfElements=3 heatingUp=1 impact=2 '
-   'criticalMass=3 blastWave=1 impact=3 firePower=3 improvedScorch=2 combustion=1 arcaneConcentration=5 precision=3 improvedScorch=3 incineration=4'),
-   ('arcaneRoad','arcane','wandSpecialization=2 improvedChanneling=3 missileBarrage=2 arcaneConcentration=3 arcaneBlast=1 arcaneConcentration=5 arcaneImpact=2 arcaneWrath=1 arcaneMeditation=3 '
-   'arcaneImpact=3 presenceOfMind=1 arcaneMind=5 arcaneInstability=3 improvedChanneling=4 arcanePower=1 improvedChanneling=5 accelerant=5 incineration=5 precision=3 arcaneSubtlety=2 burningSoul=3 arcaneResilience=1')]),
+   ('fireRoad','fire','wandSpecialization=2 improvedChanneling=3 missileBarrage=2 accelerant=5 precision=2 ignite=5 pyroblast=1 burningSoul=3 impact=1 heatingUp=1 masterOfElements=3 impact=2 '
+   'criticalMass=3 blastWave=1 impact=3 firePower=3 improvedScorch=3 combustion=1 incineration=4 arcaneConcentration=5 precision=3'),
+   ('arcaneRoad','arcane','wandSpecialization=2 improvedChanneling=3 missileBarrage=2 arcaneSubtlety=2 arcaneConcentration=1 arcaneBlast=1 arcaneConcentration=4 arcaneImpact=1 arcaneWrath=1 '
+   'arcaneConcentration=5 arcaneMeditation=3 arcaneImpact=3 presenceOfMind=1 arcaneMind=5 arcaneInstability=2 arcanePower=1 arcaneInstability=3 improvedChanneling=5 precision=3 accelerant=5 incineration=5 burningSoul=3 arcaneResilience=1')]),
  'Warlock':dict(color='A898DA',first='affliction',engine='caster',roles=[
   dict(key='affliction',spec='warlock/dps',tree=1,also=['HP5'],schools=['shadow'],weights=[],
    builds=[('wrack',('warlock/dps/builds/aff_wrack.build.json',),dict(pre='warlock/dps/gear_sets/aff_wrack_preraid.gear.json',bis='warlock/dps/gear_sets/aff_wrack.gear.json')),('ruin',('warlock/dps/builds/sm_ruin.build.json',),dict(pre='warlock/dps/gear_sets/aff_wrack_preraid.gear.json',bis='warlock/dps/gear_sets/sm_ruin.gear.json'))]),
@@ -375,7 +391,17 @@ PLAIN={
    builds=[('cat',('druid/feralcat/presets.ts','CatTalents'),dict(bis='druid/feralcat/gear_sets/cat.gear.siml')),('hybrid',('druid/feralcat/presets.ts','HybridTalents'),dict(bis='druid/feralcat/gear_sets/hybrid.gear.siml'))]),
   dict(key='bear',spec='druid/feralbear',tree=2,weights=[('bear','druid/feralbear/ep.ts','BearEp')],forms=True,
    builds=[('bear',('druid/feralbear/presets.ts','BearTalents'),dict(bis='druid/feralbear/gear_sets/bear.gear.siml'))]),
-  dict(key='restoration',spec='druid/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[])]),
+  dict(key='restoration',spec='druid/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[])],
+  # The three raid builds, in a measured order (docs/DRUIDE.md). Balance: Nature's Reach and Insect Swarm before five points of
+  # Genesis, Eclipse before Nature's Grace, Moonkin Form still at 40. The cat, from level 20: Sharpened Claws and Savage Fury
+  # before Shredding Attacks.
+  roads=[('balanceRoad','balance','starlightWrath=5 naturesReach=2 moonglow=3 moonAndStars=2 naturesMajesty=2 naturesSplendor=1 insectSwarm=1 vengeance=5 eclipse=3 naturesGrace=1 '
+   'genesis=5 moonkinForm=1 heartOfTheWild=5 naturalist=5 reflection=3 dreamstate=2 naturesFocus=5'),
+   ('catRoad','cat','ferocity=5 furor=3 feralSwiftness=2 savageFury=2 sharpenedClaws=2 feralCharge=1 predatoryStrikes=3 bloodFrenzy=2 leaderOfThePack=1 naturalInstinct=2 '
+   'shreddingAttacks=3 rendAndTear=3 predatoryDiscipline=1 shiftingPower=1 rendAndTear=5 heartOfTheWild=5 naturalist=5 genesis=5 naturesMajesty=2 naturesReach=1'),
+   ('hybridRoad','cat','ferocity=5 feralSwiftness=2 feralInstinct=3 savageFury=2 sharpenedClaws=2 feralCharge=1 predatoryStrikes=3 predatoryDiscipline=1 thickHide=1 '
+   'leaderOfThePack=1 thickHide=3 naturalInstinct=2 rendAndTear=4 lacerate=1 shiftingPower=1 rendAndTear=5 primalBite=1 heartOfTheWild=5 naturalist=5 genesis=5 '
+   'naturesMajesty=1 naturesReach=2')]),
 }
 # What tools/warrior_bench.go measured with the sets of a class (RS_SETS=1), in the words of Gear.lua.
 SETS=dict(StatStrength='str',StatAgility='agi',StatStamina='sta',StatAttackPower='ap',StatSpellDamage='sp',StatHitRating='hr',StatCritRating='cr',StatExpertiseRating='er',
@@ -443,7 +469,8 @@ def roads(key,c):
             word,n=step.split('=');assert ranks.get(word,0)<int(n)<=most[word],(name,step)
             ranks[word]=int(n)
         assert sum(ranks.values())==51,(name,sum(ranks.values()))
-        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
+        # measured: tools/roads.py found no order that saves more than two per cent of the time. Its fights are those of who strikes.
+        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),**({} if role and role not in c.get('fights',(role,)) else {'measured':True}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
     return ['module.roads='+lua(out)] if out else []
 def plain(key,c):
     token=key.upper()

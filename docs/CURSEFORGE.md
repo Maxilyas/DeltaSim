@@ -47,6 +47,13 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.36.0
+
+- Where the next talent point goes: from level 10 to 59, the order of the builds made for leveling was compared with others in the fights of the beta. The Talents page and the level card now say whether an order is measured or only suggested.
+- Nine orders changed: 4% less time for a Balance Druid, 2% for an Arcane Mage and a Marksmanship Hunter, 1% or less for a Fire Mage, a Cat Druid and a Warrior. The others were already within 2% of the best one found.
+- Warrior, Druid and Marksmanship Hunter have their own build for leveling. It ends on the talents of the raid: nothing to undo at level 60.
+- If you follow one of these builds, only your next points change.
+
 ## Changelog · 0.35.0
 
 - Hover an item, that is all. Two lines: better or worse, by how much DPS, and the bar. Shift shows the rest. A setting, "Length of the tooltips", keeps the stats on screen if you prefer them.
