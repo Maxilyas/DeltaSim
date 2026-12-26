@@ -49,9 +49,10 @@ local basis={
  -- of Wrath and two of his judgements.
  PALADIN={str=2,agi=.9,ap=1,sp=2.2,holy=1.9,int=.3,sta=.7,spi=.5,mp5=2,rhit=2,mh=14,armorValue=.05,effect=1,slow={.55,4},
   rates={cr=1.4,hr=2,er=2.8},quiet={armorValue=true,spi=true},{20,sp=1.7,holy=1.4},{38,int=1},{40,agi=1.2,sp=2,holy=1.8}},
- -- He heals with mana first: a point of Intellect is fifteen mana, and Spirit gives half as much between two spells, less
- -- above fifty points. Alone, he kills with the same spells as everybody.
- ["PALADIN.holy"]={heal=1,int=1,spi=.6,mp5=1.3,sp=.3,holy=.15,{36,spi=.4}},
+ -- What mana is worth to the four healers comes from tools/healer.py: the middle between a healer who never lacks any and one
+ -- who empties his, fight after fight. Each of the two is as true as the other: W.tilt asks both. Flash of Light spares the
+ -- mana of a Paladin more than the spells of the others spare theirs. Alone, he kills with the same spells as everybody.
+ ["PALADIN.holy"]={heal=1,int=1,spi=.4,mp5=1.1,sp=.3,holy=.15,{30,int=1.4,spi=.5,mp5=1.6},{40,int=1.6,spi=.6,mp5=1.8},{50,int=2,spi=.8,mp5=2.3}},
  -- A third for how long he lives, a third for the healing he asks for, a third for his threat, that Holy damage makes. The
  -- share of life in a point of Stamina shrinks with the levels, not the blows that a point of defense turns away.
  ["PALADIN.tank"]={sta=1,str=.25,agi=.3,ap=.08,sp=.3,holy=.3,armorValue=.04,def=.3,dodge=.13,parry=.1,block=.15,blockv=1,hp5=.3,rhit=.3,mh=1.2,
@@ -82,10 +83,10 @@ local basis={
  -- rates: against the usual spell below. A point of spell damage adds more to Wrath, for its size, than to a Fireball: one
  -- more hit in a hundred is worth half as many points.
  ["DRUID.balance"]={sp=1,arcane=.4,nature=.6,int=.4,spi=.2,rates={cr=.5,hr=.5,haste=.5}},
- -- In a dungeon the mana ends before the time does. A point of Intelligence is fifteen mana, one hundredth of what a
- -- healer of level 30 has, and a point of healing adds two thousandths to his spells. Spirit brings mana back between two
- -- spells, and as much healing as points each time that a Rejuvenation ends (Bloom). He kills with his spells too.
- ["DRUID.restoration"]={heal=1,int=1.2,spi=1,mp5=1.2,sp=.25},
+ -- A point of Intelligence is fifteen mana, one hundredth of what a healer of level 30 has, and a point of healing adds two
+ -- thousandths to his spells (tools/healer.py). Spirit brings mana back between two spells, and as much healing as points each
+ -- time that a Rejuvenation ends (Bloom). He kills with his spells too.
+ ["DRUID.restoration"]={heal=1,int=2.3,spi=1,mp5=2.6,sp=.25,{40,int=2.6,mp5=3}},
  -- docs/CLASSES.md, « Le Chaman avant le niveau 60 »: where each number comes from. He strikes with one weapon. Talents
  -- that everybody takes change what a point brings: at level 17 one of Intellect is one of attack power (Mental
  -- Dexterity), at 35 some spell damage too (Mental Quickness), and Flurry makes a critical strike worth more. His shocks
@@ -97,16 +98,15 @@ local basis={
  ["SHAMAN.elemental"]={sp=1,nature=.9,fire=.2,int=.4,spi=.3,mp5=1.2,mh=.5,armorValue=.003,rates={cr=.55,haste=.65},quiet={armorValue=true},{35,mh=0},{40,int=.5,rates={cr=.85,haste=.65}}},
  -- The mana ends before the dungeon does. Half of what Spirit brings goes on during a fight (Mindfulness), and three
  -- globes of Water Shield give back a share of the whole pool. He kills with his spells too.
- ["SHAMAN.restoration"]={heal=1,int=1,spi=1,mp5=2,sp=.25,armorValue=.003,quiet={armorValue=true}},
+ ["SHAMAN.restoration"]={heal=1,int=1.8,spi=1,mp5=2.1,sp=.25,armorValue=.003,quiet={armorValue=true}},
  -- A fight of a Priest lasts twenty seconds, fifteen of them with the wand: a point of its damage per second adds fifteen
  -- damage and more, a point of spell damage two. That stops with Shadowform, at level 40, for who takes it. Spirit Tap
- -- doubles the Spirit after each kill, so that a point of it saves more drinking than a point of Intellect. A healer who
- -- levels runs out of mana before running out of time: a point of Intellect or Spirit heals as much, over a dungeon, as one
- -- to six points of healing. The wand only serves a healer alone.
+ -- doubles the Spirit after each kill, so that a point of it saves more drinking than a point of Intellect. For a healer,
+ -- tools/healer.py says what a point of Intellect is worth. The wand only serves him alone.
  ["PRIEST.shadow"]={sp=1,shadow=1,int=.5,spi=.7,mp5=1,bow=7,{40,bow=1}},
  ["PRIEST.smite"]={sp=1,shadow=.5,int=.5,spi=.7,mp5=1,bow=7},
- ["PRIEST.disc"]={heal=1,int=1,spi=1,mp5=2,bow=5,{40,bow=3}},
- ["PRIEST.holy"]={heal=1,int=1,spi=1,mp5=2,bow=5,{40,bow=3}},
+ ["PRIEST.disc"]={heal=1,int=2.2,spi=1,mp5=2.5,bow=5,{40,int=2.6,mp5=3,bow=3}},
+ ["PRIEST.holy"]={heal=1,int=2.2,spi=1,mp5=2.5,bow=5,{40,int=2.6,mp5=3,bow=3}},
  -- docs/MAGE.md, « Avant le niveau 60 »: where each number comes from. The wand ends his first fights, less and less from
  -- level 20 on, when three spells kill. Some of his damage is Arcane, the free missiles of Missile Barrage: his school is
  -- worth nine tenths. Spirit works while he walks and drinks, sixteen times faster during Evocation: alone it saves more
@@ -293,6 +293,9 @@ end
 -- can be wrong by this share of itself. It was measured: 2 700 exchanges of pieces, played in the fights of level 60 for the
 -- eighteen ways to fight that have some (tools/tilt.py, docs/PROGRESSION.md). What helps to hold on is worth nothing or
 -- twice as much to who kills: that is for the player to say. Mana too depends on his fights. Hit stops counting at a cap.
+-- For a healer, mana is worth nearly nothing when he never lacks it, and twice the middle when he empties it (tools/healer.py).
+-- Intellect, Spirit and mana go wrong together then: DRY is said of their sum.
+local DRY,dry=.8,{int=true,spi=true,mp5=true,mana=true}
 local doubts={str=.2,agi=.2,ap=.2,rap=.2,feral=.2,phys=.2,sp=.2,heal=.2,mh=.2,oh=.2,bow=.2,arcane=.3,fire=.3,frost=.3,holy=.3,nature=.3,shadow=.3,
  cr=.4,crit=.4,rcrit=.4,sc=.4,er=.4,exp=.4,haste=.4,speed=.4,rspeed=.4,cast=.4,hr=.8,hit=.8,rhit=.8,sh=.8,int=.6,spi=.6,mp5=.6,mana=.6}
 local function doubt(word,side)
@@ -320,13 +323,15 @@ function W.rate(power) local w,one=W.weights();return math.max(1e-6,power*one/ma
 function W.tilt(row,id,base)
  local w,one=W.weights()
  -- less and more: what can only lower the balance, or raise it. open: how wrong the weights can be. rest: what no statistic says.
- local gap,open,rest,less,more,stats=0,0,0,0,0,0
+ local gap,open,rest,less,more,stats,flow=0,0,0,0,0,0,0
+ local heals=S.roles.now and S.roles.now.side=="heal"
  local signs={}
  local fights=row.list.fights
  local function put(word,delta,side,none)
   -- The fights counted already what Intellect gives to the blows and to the spells: it is mana that is left.
   local v=delta*(fights and side=="mana" and mere[word] or w[word] or none or .1*one)/one
-  gap=gap+v;stats=stats+v;open=open+(v*doubt(word,side))^2
+  gap=gap+v;stats=stats+v
+  if heals and dry[word] then flow=flow+v else open=open+(v*doubt(word,side))^2 end
   return v
  end
  local function aside(v) if v<0 then less=less-v else more=more+v end end
@@ -378,7 +383,7 @@ function W.tilt(row,id,base)
   end
  end
  -- One weight is too high when another is too low: together they go wrong by less than their sum.
- open=1.25*math.sqrt(open)
+ open=math.sqrt(1.5625*open+(DRY*flow)^2)
  -- When every number goes the same way, how much each is worth does not change the answer: a fifth of it stays, at the least.
  if signs.up~=signs.down then open=math.min(open,.8*math.abs(stats)) end
  local low,high=gap-open-rest-less,gap+open+rest+more
@@ -464,13 +469,13 @@ function W.sides(list)
    out[side]=(out[side]==nil or out[side]==way) and way or "both"
   end
  end
- return out[W.job()],out.hold
+ return out[W.job()],out.hold,out.mana
 end
 -- The facts of a trade-off that has both sides, what the player is there for first. Nil otherwise.
 function W.parted(row)
  if row.open~="mixed" and not row.weighed or not row.facts then return end
- local kill,hold=W.sides(row.facts)
- if not (kill and hold) then return end
+ local kill,hold,flow=W.sides(row.facts)
+ if not (kill and (hold or flow and W.job()=="heal")) then return end
  local groups={}
  for _,name in ipairs(W.ways()) do
   local list={}

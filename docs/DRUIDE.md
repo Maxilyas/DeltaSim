@@ -225,8 +225,8 @@ Ses quatre rôles ont chacun leur ligne dans `Path.lua` (`DRUID.cat`, `DRUID.bea
 | Chat avant le niveau 20 | 1 dégât/s : 14. Agilité 0,6 | C’est un ours qui se bat, et l’Agilité ne lui donne pas de puissance |
 | Ours | 1 d’Endurance vaut 2,2 de Force, 10 d’armure et 2 de défense, puis 5,5 d’armure et 1 de défense à partir du niveau 40 | L’ours compte 2,8 fois l’armure des pièces, 4,6 fois à partir du niveau 40 (EV-0037), et Peau épaisse ajoute 3 d’armure par point de défense (`sim/druid/talents_feral_combat.go`) |
 | Équilibre | 1 dégât des sorts vaut 1,7 de Nature, 2,5 des Arcanes ou d’Intelligence | Colère fait l’essentiel des coups. Un pour cent de toucher y vaut deux fois moins qu’à une Boule de feu |
-| Restauration | 1 soin vaut 0,8 d’Intelligence ou de mana, 1 d’Esprit, 4 dégâts des sorts | Dans un donjon la mana manque avant le temps. L’Esprit rend de la mana et, avec le talent Bloom, soigne à la fin d’une Récupération (EV-0274) |
+| Restauration | 1 d’Intelligence vaut 2,3 soins, puis 2,6 au niveau 40, 1 d’Esprit 1, 1 mana par 5 s 2,6, puis 3, et 4 dégâts des sorts 1 | [Le calcul](PROGRESSION.md#ce-que-vaut-la-mana-dun-soigneur). L’Esprit rend de la mana et, avec le talent Bloom, soigne à la fin d’une Récupération (EV-0274) |
 
 **Ses trois voies de talents** finissent sur les talents du raid, dans [un ordre mesuré](PROGRESSION.md#lordre-mesuré). Équilibre : Nature’s Reach dès le niveau 15 et Essaim d’insectes au 25, les cinq points de Genesis juste avant la forme de sélénien. Le chat, à partir du niveau 20 : Furie sauvage et Griffes aiguisées avant Attaques lacérantes, le Chef de la meute au 30.
 
-Deux nombres sont supposés : le critique par point d’Agilité avant le niveau 60, une droite entre les deux bouts que donne Classic, et la part de la mana dans la valeur d’un soigneur, trois dixièmes. `tests/experts/DRUID.json` garde 37 choix attendus, des niveaux 12 à 59.
+Un nombre est supposé : le critique par point d’Agilité avant le niveau 60, une droite entre les deux bouts que donne Classic. `tests/experts/DRUID.json` garde 37 choix attendus, des niveaux 12 à 59.

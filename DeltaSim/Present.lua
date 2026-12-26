@@ -34,8 +34,9 @@ function N.read()
  local list,hidden=carried()
  if not list then return nil end
  local own=casts[S.class.key] or {}
- local out={buffs={},consumes={},stones={},help=0,drunk=0,weaker=0,hidden=hidden}
+ local out={buffs={},consumes={},stones={},help=0,drunk=0,weaker=0,hidden=hidden,spells={}}
  for _,a in ipairs(list) do
+  out.spells[#out.spells+1]=a.spell
   local key=A.buffs[a.spell] or A.weaker[a.spell]
   local item=A.drinks[a.spell] or A.meals[a.spell] and dish(A.meals[a.spell],a.amount)
   if key and db.buffs[key] and not (a.own and own[key]) and not out.buffs[key] then

@@ -225,8 +225,14 @@ function V.sides(v)
  if v.open~="mixed" then return end
  if v.hands then return T(v.hands=="object" and "fact.handsObject" or "fact.hands") end
  if v.swap then return T("fact.swap."..v.swap) end
- local job,hold=S.path.sides(v.facts)
+ local job,hold,flow=S.path.sides(v.facts)
  local heals=S.path.job()=="heal"
+ -- Three points of armor are no reason beside twelve of Intellect: the side that weighs the most gives its name.
+ if heals and flow and flow~="both" and job and job~="both" and flow~=job then
+  local much={hold=0,mana=0}
+  for _,fact in ipairs(v.facts) do local side=S.path.side(fact);if much[side] then much[side]=much[side]+math.abs(fact.weight or 0) end end
+  if hold==nil or hold==job or hold=="both" or much.mana>=much.hold then return T(job=="gain" and "fact.healsMore" or "fact.healsLonger") end
+ end
  if job=="gain" and hold=="loss" then return T(heals and "fact.heals" or "fact.kill") end
  if job=="loss" and hold=="gain" then return T(heals and "fact.holds" or "fact.hold") end
 end
@@ -566,7 +572,11 @@ end
 local function detail(out,v,alone,told)
  local F=S.native
  local function quiet(text) out[#out+1]=ink(text,F.dim) end
- quiet(V.label(v)..(alone and "   ·   "..slots[v.slot] or ""))
+ -- Without a DPS, the line under the bar may have said it already. Which of two rings, of two trinkets or of two hands is still worth a line.
+ local label=V.label(v)
+ for _,line in ipairs(v.delta and {} or out) do if label and line:find(label,1,true) then label=nil end end
+ local place=alone and (label or v.slot>=11 and v.slot<=17 and v.slot~=15) and slots[v.slot]
+ if label or place then quiet((label or "")..(label and place and "   ·   " or "")..(place or "")) end
  if v.margin and v.samples then quiet(T("tip.margin",comma(string.format("%.1f",v.margin))).."   ·   "..T("tip.samples",v.samples)) end
  if v.percent and v.method=="simulation" and math.abs(v.percent)>=.05 then quiet(T("tip.percent",comma(string.format("%+.1f",v.percent)))) end
  local why=V.because(v)
@@ -605,7 +615,8 @@ function V.outfits(out,item,width,expand,plain)
   if expand and one.row and one.row.facts then
    local old=one.row.old and one.row.old.id
    if old then out[#out+1]=ink(T("outfit.than",S.names.of(old)),F.dim) end
-   factLines(out,one.row,nil,false)
+   -- With the words of what this outfit is there for: attack power heals nobody.
+   S.wardrobe.under(o.role or S.roles.now,factLines,out,one.row,nil,false)
   end
   local stale=expand and S.wardrobe.stale(o)
   if stale then out[#out+1]=ink(stale,F.dim) end

@@ -176,6 +176,19 @@ local NEXT=3
 -- With the beta on, what the next point of a talent adds to the DPS of his level, from fights of its own (Beta.lua). Every talent that can
 -- take a point today has its number, on the way or not: {delta, margin}, false until it is known, nil for those that wait.
 local opened
+-- He takes a point away from his build, or moves one: what these talents would do today instead of his, once they need no more points
+-- than he has. A build for level 60 waits. Nil without a question, false until it is known.
+local tried
+local function trial(road)
+ if not S.beta.on() or not road or not road.have or road.extra==0 or M.points(road.target.talents)>M.points(road.have)+(H.unspent() or 0) then return end
+ local key=S.version.."|"..C.TalentString(road.have).."|"..road.target.code
+ if not tried or tried.key~=key then
+  local z=M.copy(S.loot.baseline());z.talents=M.copy(road.target.talents)
+  tried={key=key,sheet=z}
+ end
+ return S.beta.tell(S.loot.baseline(),tried.sheet,16,"talent/plan") or false
+end
+R.trial=trial
 local function worth(v,have)
  if not S.beta.on() then return end
  local key=S.version.."|"..C.TalentString(have)
@@ -260,7 +273,11 @@ local function band(ui,X,y,w,road)
  elseif road.done then text=T("road.done")
  else text=T("road.next",table.concat(H.upcoming(road,8),", ")) end
  F.text(ui,X+14,y+26,room,18,F.fit(text,13,room),"E4DCCB",13)
- if road.have and not road.done then F.text(ui,X+14,y+44,room,18,T(road.measured and "road.measured" or "road.order")..(S.beta.on() and " "..T("road.points") or ""),F.dim,12) end
+ local gain=trial(road)
+ if gain~=nil then
+  local clear=gain and math.abs(gain.delta)>gain.margin
+  F.text(ui,X+14,y+44,room,18,T("road.trial",gain and S.facts.text(gain) or "…"),clear and F.tone[gain.delta>0 and "up" or "down"] or F.dim,13)
+ elseif road.have and not road.done then F.text(ui,X+14,y+44,room,18,T(road.measured and "road.measured" or "road.order")..(S.beta.on() and " "..T("road.points") or ""),F.dim,12) end
 end
 local function destinations(ui,X,Y,w,h,road)
  local list,have=H.builds(),H.learned()

@@ -743,8 +743,8 @@ function row(id,slot) local b=S.loot.baseline();return S.facts.row(b,S.facts.tot
 function fact(r,key) for _,f in ipairs(r.list) do if f.key==key then return f end end end
 -- The four rewards of the class quest are given at level 30, on both sides: their item level says 35.
 for _,id in ipairs({280604,280605,280607,280696}) do assert(W.reach(id)==30 and DeltaSimCatalog.items[id].ilvl==40,id) end
--- Intellect strikes for who turns it into attack power, and serves the spells of the two others.
-for role,side in pairs({enhancement="kill",elemental="kill",restoration="heal"}) do assert(R.find(role).sides.int==side,role) end
+-- Intellect strikes for who turns it into attack power, serves the spells of who throws lightning, and is the mana of who heals.
+for role,side in pairs({enhancement="kill",elemental="kill",restoration="mana"}) do assert(R.find(role).sides.int==side,role) end
 assert(R.find("enhancement").two and not R.blow(R.find("enhancement"),17) and R.find("restoration").count.sp)
 -- Without its shield a two-hander leaves him less armor: a loss for who strikes, a grey number for who casts.
 local shield,heavy=6694,7717
@@ -994,7 +994,7 @@ for _,role in ipairs(R.list) do
  local text="";for _,g in ipairs(k.groups) do text=text..g.word..": "..g.text.."\\n" end
  seen[role.key]=text;assert(not text:find("%%",1,true),text)
 end
-assert(seen.holy:find("Pour soigner: Soins, Intelligence, critique, hâte",1,true) and seen.holy:find("Pour tuer: Dégâts des sorts, dégâts du Sacré",1,true) and seen.holy:find("mana / 5 s",1,true),seen.holy)
+assert(seen.holy:find("Pour soigner: Soins, critique, hâte",1,true) and seen.holy:find("Pour la mana: Intelligence",1,true) and seen.holy:find("Pour tuer: Dégâts des sorts, dégâts du Sacré",1,true) and seen.holy:find("mana / 5 s",1,true),seen.holy)
 assert(seen.tank:find("Pour tenir: Endurance, armure, défense, esquive, parade, blocage",1,true) and seen.tank:find("dégâts des sorts",1,true),seen.tank)
 assert(seen.retribution:find("Pour tuer: Dégâts de l’arme, Force, Agilité, puissance d’attaque, dégâts des sorts, dégâts du Sacré",1,true),seen.retribution)
 -- A shield is no wrong piece for who holds a two-hander: it says what stands in its way.

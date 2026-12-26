@@ -655,7 +655,7 @@ local road=H.road();assert(road.right==13 and road.extra==0 and #road.steps==38,
 levelUp(28);settle();assert(has("3 points de talent") and texts():find("\\nLes prochains : ",1,true) and area("Vers ta destination « Combat, attaque pernicieuse »"),texts());R.close()
 local step=H.road().steps[1]
 -- Points that lead elsewhere are counted and shown, and the way still ends with fifty-one points.
-H.choose(H.builds()[7]);room();road=H.road();assert(road.extra==3 and #road.steps==51-13 and seen("3 points mènent ailleurs") and seen("ailleurs"))
+H.choose(H.builds()[7]);room();road=H.road();assert(road.extra==3 and #road.steps==51-13 and seen("3 points hors plan") and seen("hors plan"))
 ''')
     window(vm,"voie-ailleurs")
     vm.execute('''

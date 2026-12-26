@@ -1,4 +1,4 @@
-# DeltaSim 0.38.2 • Player guide
+# DeltaSim 0.38.3 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -90,6 +90,7 @@ From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in
 
 - An uncertain answer sorts its differences into **To kill** and **To survive**: that one is yours to make.
 - Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such. If it is really worth the trip, the page of the slot shows it, marked “To learn”, from a weapon master.
+- **For a healer**, an item that heals more but gives less mana is only “better” if it is whether you end your fights with mana or without. Otherwise the bar stays amber and says “Heals more, but less mana”: if you run dry, keep the mana.
 - **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
 
 ### A DPS at your level, in beta

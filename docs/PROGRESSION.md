@@ -38,7 +38,8 @@ Avant le niveau 60, la recherche ne demande aucun combat : elle se fait à l’e
 Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur veut arriver : une spé connue, une tenue gardée, un code de WoWSims, ou une voie qu’il compose en cliquant sur les talents. Le choix est gardé pour ce personnage.
 
 - **Sans choix encore**, la page nomme la destination la plus proche des talents du joueur, et chacune porte un bouton « Choisir ». La ligne « À placer » de la carte de niveau arrive là.
-- **Coche verte** : ce talent est au bon rang. **1, 2, 3** : les prochains talents. **Ambre** : des points qui mènent ailleurs.
+- **Coche verte** : ce talent est au bon rang. **1, 2, 3** : les prochains talents. **Ambre, « hors plan »** : un talent appris en jeu qui n’est pas dans la destination.
+- **Un point retiré ou déplacé pour voir** : avec [la bêta](AVANT-60.md), la page dit ce que ces talents feraient aujourd’hui à la place de ceux du joueur, en DPS et avec sa marge (`trial`, `RoomTalents.lua`). Seulement si la destination ne demande pas plus de points qu’il n’en a : celle du niveau 60 attend.
 - L’ordre suit les règles des arbres : l’arbre principal d’abord, de haut en bas, chaque étape étant un arbre permis. Le talent du pied de l’arbre passe devant dès qu’il s’ouvre, et celui qu’il demande avant lui : Attaques circulaires au niveau 30, Frappe mortelle au niveau 40. Cet ordre-là est une proposition, il n’est pas mesuré, et la fenêtre l’écrit.
 - **Une voie faite pour monter de niveau** passe en premier avant le niveau 60 : les spés connues sont celles d’un raid. Le Prêtre en a une, « Ombre, pour monter de niveau » : la baguette, Spirit Tap, Fouet mental au niveau 22, la Forme d’Ombre au 42. Celle du Paladin finit sur les talents du raid et n’en change que l’ordre : le Sceau d’autorité au niveau 20 au lieu de 24. Elle prend alors la place de la spé de raid dans la liste. Le Chaman en a trois, une par rôle : Frappe-tempête au niveau 25 au lieu de 32. Le Mage aussi : la baguette et les projectiles gratuits d’abord ([pourquoi](MAGE.md#avant-le-niveau-60)). Le Chasseur en a une, « Maîtrise des bêtes, pour monter de niveau » : Summon Hawk au niveau 25 au lieu de 32. Le Voleur aussi, « Combat, pour monter de niveau » : Riposte au niveau 20, les deux armes au 30, Poussée d’adrénaline au 40 ([pourquoi](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60)). La sienne est dans `tools/generate.py`. Le Démoniste en a trois : Corruption instantanée au niveau 14, Conflagration au 25 ([pourquoi](DEMONISTE.md#avant-le-niveau-60)). Le Guerrier et le Druide en ont trois, le Chasseur Précision la sienne : les talents du raid, dans [un ordre mesuré](#lordre-mesuré). Une voie est écrite dans `tools/gear_modules.py` (`roads`), avec son ordre.
 - Rien n’est placé en jeu. Des talents remis à zéro repartent du premier point. Un arbre vide n’est pas un arbre illisible : le nombre de points encore libres, que le jeu donne, fait la différence (`C.untouched`). Des talents illisibles donnent la destination entière, sans prochain point. Un code qui ne va plus dans les arbres n’est plus une destination.
@@ -132,11 +133,12 @@ Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infob
 | Dégâts d’une seule école | 30 % |
 | Critique, hâte, expertise | 40 % |
 | Intelligence, Esprit, mana | 60 % |
+| Les mêmes pour un soigneur, comptés ensemble | [80 %](#ce-que-vaut-la-mana-dun-soigneur) |
 | Toucher, qui ne sert plus passé un plafond | 80 % |
 | Endurance et armure de qui est là pour tuer : c’est à lui de dire ce qu’elles valent | 100 % |
 | Un tank, dont aucun combat ne mesure les poids | 40 % pour tenir, 60 % pour le reste |
 
-- **Les marges s’ajoutent** comme des erreurs indépendantes, et le total est élargi d’un quart. Quand tous les écarts vont dans le même sens, le poids de chacun ne change pas la réponse.
+- **Les marges s’ajoutent** comme des erreurs indépendantes, et le total est élargi d’un quart, sauf la mana d’un soigneur. Quand tous les écarts vont dans le même sens, le poids de chacun ne change pas la réponse.
 - **Ce qu’aucune statistique ne dit** a sa propre marge : la vitesse de l’arme, un effet compté pour une partie, et tout ce que rapporterait un effet que personne ne lit.
 - **Une maîtrise qui repart de 1** ne peut que coûter : la barre dit « incertain » quand la première heure annule le gain.
 - **Lâcher une arme à deux mains** pour une arme à une main coûte aussi les talents et les coups qui la demandent, trois dixièmes de ce qu’elle frappe au plus.
@@ -145,6 +147,21 @@ Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infob
 - **Plusieurs récompenses supérieures** : l’une est « Meilleur choix » quand elle apporte au moins plus que les autres au mieux, quel que soit leur emplacement.
 
 **Mesuré.** `tools/tilt.py` habille des personnages de niveau 59 au hasard, change une pièce, et rejoue l’échange dans les combats du niveau 60, seul contre une cible. Sur 3 908 échanges et dix-huit façons de se battre, la réponse est nette 56 fois sur cent, et les combats la contredisent 1,6 fois sur cent, de plus de 0,3 % du DPS. La plupart du temps, le personnage manque de mana à la fin d’un combat de quarante secondes. En vingt secondes, plus près d’une vraie montée de niveau, c’est 0,9 fois sur cent, sur 2 601 échanges. Rien de tel n’a été mesuré pour les tanks ni les soigneurs : leur marge est plus large.
+
+### Ce que vaut la mana d’un soigneur
+
+Deux soigneurs habillés pareil n’en font pas la même chose. L’un finit ses combats avec de la mana : l’Intelligence ne lui donne qu’un peu de critique. L’autre la vide : chaque point lui rend un bout de sort de plus. `tools/healer.py` calcule les deux avec les sorts de son niveau, sur un combat de 90 secondes :
+
+| Un point d’Intelligence, en points de soin | Niveau 20 | 40 | 60 |
+| --- | ---: | ---: | ---: |
+| Paladin | 0,05 à 1,9 | 0,09 à 3,1 | 0,16 à 5,0 |
+| Prêtre | 0,10 à 4,3 | 0,13 à 5,1 | 0,22 à 7,1 |
+| Druide | 0,11 à 4,8 | 0,13 à 5,1 | 0,23 à 7,9 |
+| Chaman | 0,09 à 3,6 | 0,09 à 3,6 | 0,16 à 5,3 |
+
+Un addon qui n’écrit qu’un nombre donne en général le second. DeltaSim garde le milieu pour ranger les pièces, et sa marge couvre presque toute la fourchette : l’Intelligence, l’Esprit et la mana se trompent ensemble, dans le même sens, donc leur marge se compte sur leur somme. La réponse n’est nette que si elle vaut pour les deux soigneurs. Sinon, « Soigne plus, mais moins de mana », ou « Plus de mana, mais soigne moins » (`V.sides`, `tests/healers.py`).
+
+L’Intelligence d’un soigneur est donc rangée sous « Pour la mana », et non sous « Pour soigner ».
 
 ## Pour tuer, pour tenir
 

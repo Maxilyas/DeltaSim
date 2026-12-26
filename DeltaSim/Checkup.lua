@@ -103,25 +103,35 @@ local function sheet(out)
  local p=S.profile and S.profile() or {}
  local t=p.stats or {}
  -- The character that DeltaSim builds from his level, his people and his pieces, beside the one of the client. Help on him explains a gap.
+ -- index: which value answers, or "sum" for a power that comes in three parts, what he is, what helps him, what weakens him.
  local function pair(name,own,path,index,...)
   local f=find(path)
   if not own or type(f)~="function" then return end
   local got={pcall(f,...)}
-  local v=got[1] and got[index+1]
+  local v=got[1] and got[index=="sum" and 2 or index+1]
+  for j=3,index=="sum" and got[1] and 4 or 0 do if not hidden(v) and not hidden(got[j]) and type(v)=="number" and type(got[j])=="number" then v=v+got[j] end end
   out[#out+1]=name..":"..short(own).."/"..short(v)
  end
  pair("agi",p.agility,"UnitStat",2,"player",2)
  pair("str",p.strength,"UnitStat",2,"player",1)
  pair("int",p.intellect,"UnitStat",2,"player",4)
  pair("spi",p.spirit,"UnitStat",2,"player",5)
- pair("ap",p.ap,"UnitAttackPower",1,"player")
- pair("rap",p.rap~=0 and p.rap or nil,"UnitRangedAttackPower",1,"player")
+ pair("ap",p.ap,"UnitAttackPower","sum","player")
+ pair("rap",S.class.key=="HUNTER" and p.rap or nil,"UnitRangedAttackPower","sum","player")
  pair("crit",p.crit,"GetCritChance",1)
  pair("spellcrit",p.spellCrit,"GetSpellCritChance",1,6)
  pair("sp",p.sp and p.sp+(p.shadow or 0),"GetSpellBonusDamage",1,6)
  pair("hit",p.hit,"GetHitModifier",1)
  pair("mana",p.mana,"UnitPowerMax",1,"player",0)
  return p,t
+end
+-- The heaviest armor of his class asks for a level, and so does each piece: one that he could wear today, nil before level 40.
+local function plate()
+ local kind=({WARRIOR=4,PALADIN=4,HUNTER=3,SHAMAN=3})[S.class.key or ""]
+ local level,least=S.live and S.live.level or 60,nil
+ if not kind or level<40 then return end
+ for id,heavy in pairs(DeltaSimHeavyArmor) do if heavy==kind and (DeltaSimLevels[id] or 99)<=level and (not least or id<least) then least=id end end
+ return least
 end
 -- The whole text, on one line: "name=value; name=value".
 function K.text()
@@ -138,7 +148,7 @@ function K.text()
  for _,slot in ipairs(M.slots) do if live.gear and live.gear[slot] then gear[#gear+1]=slot..":"..live.gear[slot] end end
  for _ in pairs(live.pendingLinks or {}) do late=late+1 end
  add("gear",table.concat(gear," ")..(late>0 and " waiting "..late or ""))
- add("talents",C.TalentString(live.talents or {}).." ("..M.points(live.talents or {})..(live.unreadable and ", unreadable" or live.fallback and ", supposed" or "")..")")
+ add("talents",C.TalentString(live.talents or {}).." ("..M.points(live.talents or {})..(live.unreadable and ", unreadable" or live.fallback and ", supposed" or "")..(C.bought and C.bought~=M.points(live.talents or {}) and ", bought "..C.bought or "")..", free "..tostring(C.unspent())..")")
  add("skills",S.facts.skills())
  local known,all,missing=S.beta.ranks()
  add("ranks",known.."/"..all..(#missing>0 and " missing "..table.concat(missing," ",1,min(12,#missing)) or ""))
@@ -147,10 +157,11 @@ function K.text()
   add("pet",ask("UnitGUID","pet")..", family "..ask("UnitCreatureFamily","pet")..", speed "..ask("UnitAttackSpeed","pet")..", read "..tostring(S.mana and S.mana.beside and S.mana.beside() or "-"))
  end
  local seen=S.present.read()
- add("auras",seen and ("help "..seen.help..", drunk "..seen.drunk..(seen.hidden and ", some hidden" or "")) or "none read")
+ add("auras",seen and ("help "..seen.help..", drunk "..seen.drunk..(seen.hidden and ", some hidden" or "")..(#seen.spells>0 and ", spells "..table.concat(seen.spells," ",1,min(24,#seen.spells)) or "")) or "none read")
  add("oils",told(pcall(C.TemporaryEnchants)))
  local numbers={};sheet(numbers);add("sheet",table.concat(numbers," "))
- add("wear",ask("C_PlayerInfo.CanUseItem",live.gear and live.gear[16] or 2092)..", plate "..ask("C_PlayerInfo.CanUseItem",12640))
+ local heavy=plate()
+ add("wear",ask("C_PlayerInfo.CanUseItem",live.gear and live.gear[16] or 2092)..(heavy and ", heaviest "..ask("C_PlayerInfo.CanUseItem",heavy) or ""))
  -- The meter, then what the last fight left.
  add("meter",ask("C_DamageMeter.IsDamageMeterAvailable")..(S.review.off() and " off" or "")..", sessions "..ask("C_DamageMeter.GetAvailableCombatSessions"))
  local last
