@@ -32,10 +32,10 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 
 ## Écarts mesurés
 
-Façon par façon, dans [VALIDATION.md](../VALIDATION.md#démoniste) : moins de 0,2 % en moyenne à une cible, 0,5 % au pire. 1 000 combats de DeltaSim par cas, 4 000 de WoWSims. Les statistiques de la fiche sont égales au dernier chiffre sur les 261 cas.
+Façon par façon, dans [VALIDATION.md](../VALIDATION.md#démoniste) : moins de 0,2 % en moyenne à une cible, 0,5 % au pire. 1 000 combats de DeltaSim par cas, 4 000 de WoWSims. Les statistiques de la fiche sont égales au dernier chiffre sur les 265 cas.
 
 - **Les cas** : la tenue d’avant les raids et celle de raid de sa page, seul, en raid et avec tous les consommables, cinq peuples, 45, 180 et 300 secondes. Affliction et Destruction porte avant les raids la tenue de la liste avec Wrack.
-- **Une pièce changée** (un bijou, un bâton, un enchantement ou un ensemble entier) : 60 cas, 0,5 DPS d’erreur en moyenne, 3,6 au plus. Les 52 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs.
+- **Une pièce changée** (un bijou, un bâton, un enchantement ou un ensemble entier) : 66 cas, 0,5 DPS d’erreur en moyenne, 3,6 au plus. Les 56 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs.
 - **Les choix du joueur** : quatorze démons, sacrifices et malédictions, comparés de la même façon, à 0,7 DPS au plus. C’est là qu’une erreur s’est montrée : Maître démonologue ne donne aucun dégât avec le Marcheur du Vide ni avec le Chasseur corrompu.
 - **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 934 DPS contre 944 pour la tenue de raid de WoWSims en Affliction, 970 contre 958 et 963 contre 962 en Démonologie de Feu et d’Ombre, 917 contre 912 en Destruction. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
 
