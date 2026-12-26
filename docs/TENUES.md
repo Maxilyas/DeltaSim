@@ -42,6 +42,13 @@ La page des réglages dit pourquoi, et un clic sur un rôle la ramène.
 
 **La tenue portée** est celle que le jeu dit complète. Remplacer une pièce ne la quitte pas : la dernière reste tant que la moitié de ses pièces est portée, ou qu’aucune autre n’est portée aux trois quarts. **Le dernier geste gagne** : choisir un rôle passe avant la tenue, puis changer de tenue efface ce choix.
 
+## Une tenue date du jour où elle a été enregistrée
+
+Le jeu ne la met pas à jour quand le joueur change une pièce. En montée de niveau, elle vieillit en quelques heures.
+
+- **Un gain doit battre tout ce qu’il possède** (`useful`). Avant d’écrire « Mieux », chaque pièce de ses sacs et ce qu’il porte prennent la place de celle de la tenue, si elles la battent. S’il ne reste aucun emplacement à améliorer, la ligne dit « Tu as mieux » et le sac ne porte pas de flèche. Deux anneaux ont deux emplacements à remplir. Une arme n’est comparée qu’à une arme tenue pareil : l’épée à deux mains d’une autre tenue n’enlève rien à celle qui va avec un bouclier. La banque ne compte pas.
+- **Quand la réenregistrer** (`W.stale`) : des pièces manquent, ou il en porte d’autres à leur place. Maj et la page des réglages le disent.
+
 ## Ce qui reste comparé à la pièce portée
 
 - Un emplacement que la tenue laisse de côté : le jeu aussi y garde ce qui est porté.
@@ -54,7 +61,7 @@ Une pièce à suffixe que personne ne peut lire, à la banque par exemple, ne do
 - DeltaSim ne crée, ne change et n’équipe jamais une tenue.
 - Aucun combat ne part pour une autre tenue (`under`, `B.quiet`) : [le moteur n’a qu’une source de hasard](ATELIER.md#doù-viennent-les-nombres-dune-liste).
 - Rien n’est lu ni compté en combat. Les réponses déjà connues restent.
-- Les sacs demandent une pièce par image. Une réponse coûte moins d’une milliseconde pour deux tenues, dans le client simulé.
+- Les sacs demandent une pièce par image. Dans le client simulé, avec trois tenues et 117 pièces dans les sacs, une réponse coûte 1,7 ms en moyenne et 19 ms au pire. Elle est ensuite gardée jusqu’à ce que les sacs ou la tenue changent.
 - Le [diagnostic](DIAGNOSTIC.md) dit combien de tenues, leur rôle et leurs manques, jamais leur nom.
 
 ## Ce que le client doit répondre

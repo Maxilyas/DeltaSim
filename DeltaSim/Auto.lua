@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.38.0"
+A.build="0.38.1"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -117,6 +117,15 @@ end
 -- same piece is not worth the same to a healer. How to see the rest, until Shift was pressed on one of them. Then, for who never
 -- opened the window (the tour still waits), that there is one.
 local HINTS=15
+-- Who changes his role by hand keeps no outfit in the game, or does not know that each one would have its line (Wardrobe.lua).
+-- Told on eight pieces, counted once each: the line stays while the answer of the same piece is drawn again.
+local OUTFITS,tallied=8,nil
+local function lonely(key)
+ local d=DeltaSimDB
+ if S.roles.why~="chosen" or not S.wardrobe.none() or tallied~=key and (d.outfits or 0)>=OUTFITS then return false end
+ if tallied~=key then tallied,d.outfits=key,(d.outfits or 0)+1 end
+ return true
+end
 local function told()
  local now,s=S.roles.now,S.state
  if not now or not s then return end
@@ -154,6 +163,7 @@ local function paintText(v,r)
   -- Under the bar that it speaks of, above the lines of the other outfits.
   local text=hint(whole)
   if text then table.insert(lines,at or #lines+1,text) end
+  if lonely(v.key) then lines[#lines+1]="|cff"..S.native.dim..S.text("tip.outfits").."|r" end
  end
  return lines
 end

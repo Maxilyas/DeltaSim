@@ -15,6 +15,12 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.38.1 · 26 décembre 2026 · Les tenues qui ont vieilli
+
+- **Une tenue date du jour où tu l’as enregistrée.** Si tu as trouvé mieux depuis, dans un sac ou sur toi, l’infobulle dit « Tu as mieux » au lieu de « Mieux », et la flèche bleue reste pour ce qui sert vraiment.
+- **Quand la réenregistrer.** Maj et **Réglages**, **Tes tenues** disent combien de pièces manquent ou ont changé.
+- **Tu changes de rôle à la main, sans tenue enregistrée ?** Une petite ligne le propose, sur huit objets, puis se tait.
+
 ### 0.38.0 · 26 décembre 2026 · Une ligne par tenue
 
 - **Tu joues plusieurs rôles ?** L’infobulle répond pour chaque tenue du gestionnaire d’équipement du jeu : une ligne, une flèche, un mot. Chaque pièce est comparée à celle de cette tenue, même restée dans un sac ou à la banque ([comment](docs/TENUES.md)).

@@ -1,4 +1,4 @@
-# DeltaSim 0.38.0 • Guide de jeu
+# DeltaSim 0.38.1 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -39,6 +39,7 @@ Tu frappes en solo, et tu protèges ou tu soignes en donjon ? Enregistre une ten
 - **Change de tenue** dans le jeu, et tout DeltaSim change de rôle avec toi.
 - **La flèche bleue** d’un sac veut dire : pas mieux pour ce que tu portes, mais mieux dans une autre tenue. Ne la vends pas.
 - **Rien à régler** : une tenue enregistrée, renommée ou supprimée dans le jeu l’est aussi ici. Son rôle est deviné avec son nom (« Tank », « Soins », « Vindicte »), sinon avec ses pièces.
+- **« Tu as mieux »** : la pièce bat celle de cette tenue, mais tu en portes ou tu en transportes une meilleure pour ce rôle. Le jeu ne met pas tes tenues à jour : **Tes tenues** dit quand en réenregistrer une.
 - **Une tenue de pêche, de monture ou de ville est ignorée**, même sans nom qui le dise.
 - **Une erreur ?** **Réglages**, **Tes tenues** : un clic corrige un rôle, ignore une tenue ou la ramène.
 

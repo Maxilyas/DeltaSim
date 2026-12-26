@@ -1,4 +1,4 @@
-# DeltaSim 0.38.0 • Player guide
+# DeltaSim 0.38.1 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -41,6 +41,7 @@ You strike alone, and tank or heal in dungeons? Save one outfit for each role in
 - **Put another outfit on** in the game, and all of DeltaSim changes role with you.
 - **The blue arrow** of a bag means: no gain for what you wear, but a gain in another outfit. Do not sell it.
 - **Nothing to set up**: an outfit saved, renamed or deleted in the game is so here too. Its role is guessed from its name (“Tank”, “Healing”, “Retribution”), or from its pieces.
+- **“You own better”**: the item beats the one of that outfit, but you wear or carry a better one for this role. The game does not update your outfits: **Your outfits** says when to save one again.
 - **An outfit for fishing, riding or the town is ignored**, even when its name does not say so.
 - **A mistake?** **Settings**, **Your outfits**: one click corrects a role, leaves an outfit out or brings it back.
 

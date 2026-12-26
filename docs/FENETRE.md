@@ -59,6 +59,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 - le rôle pour lequel la réponse vaut, quinze fois par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
 - « Maj : le détail », quinze fois ou jusqu’au premier appui ;
+- « Plusieurs rôles ? Enregistre une tenue pour chacun dans le jeu », sur huit pièces, à qui a choisi son rôle à la main sans avoir [de tenue](TENUES.md) (`lonely`, `DeltaSimDB.outfits`) ;
 - « /dsim : objectifs, talents, combat », quinze fois, seulement tant que la fenêtre n’a jamais été ouverte (`DeltaSimDB.tour`).
 
 À la première connexion après l’installation, une phrase dans le chat dit où est la réponse et comment ouvrir le reste (`D.since`, `Modes.lua`). Le bouton DeltaSim de la fenêtre du personnage, présent à tous les niveaux, dit ce qu’il ouvre.
