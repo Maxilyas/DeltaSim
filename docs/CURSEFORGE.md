@@ -30,22 +30,29 @@ Huit images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l
 
 | Fichier | Title | Description | En français |
 | --- | --- | --- | --- |
-| [1-need-or-pass.jpg](curseforge/1-need-or-pass.jpg) | Need or pass? | The answer shows during the roll, in your bags and on any item you hover. | Besoin ou passer ? La réponse s’affiche pendant le jet, dans tes sacs et au survol de n’importe quel objet. |
+| [1-hover.jpg](curseforge/1-hover.jpg) | Just hover it | Better or worse, and by how much. In your bags, on a loot roll, on a quest reward. | Survole-le, c’est tout. Mieux ou moins bien, et de combien. Dans tes sacs, sur un jet de butin, sur une récompense de quête. |
 | [2-your-bags.jpg](curseforge/2-your-bags.jpg) | What you own that is better | Your bags, your loot and your bank, sorted: the gain, its margin and what changes. | Ce que tu as déjà de mieux. Tes sacs, ton butin et ta banque, triés : le gain, sa marge et ce qui change. |
 | [3-one-slot.jpg](curseforge/3-one-slot.jpg) | One slot, from easy to hard | Your item is at zero. Higher brings more, further right is harder to get. | Un emplacement, du facile au dur. Ta pièce est à zéro. Plus haut rapporte plus, plus à droite est plus dur à obtenir. |
 | [4-where-to-go.jpg](curseforge/4-where-to-go.jpg) | Where to go next | Places from the easiest to the hardest, based on the bosses you already killed. | Où aller ensuite. Les lieux du plus facile au plus dur, selon les boss que tu as déjà tués. |
 | [5-workshop.jpg](curseforge/5-workshop.jpg) | What if? | Any item, enchant, poison, talent or target on your trial character. Nothing changes in the game. | Et si ? N’importe quel objet, enchantement, poison, talent ou adversaire sur ton personnage d’essai. Rien ne change en jeu. |
 | [6-your-damage.jpg](curseforge/6-your-damage.jpg) | Where your damage comes from | The same character solo, in a dungeon and in a raid, and what each stat is worth. | D’où viennent tes dégâts. Le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. |
-| [7-leveling.jpg](curseforge/7-leveling.jpg) | On the road to 60 | Quest rewards side by side, and one small card for each new level. | Sur la route du niveau 60. Les récompenses de quête côte à côte, et une petite carte à chaque niveau. |
+| [7-leveling.jpg](curseforge/7-leveling.jpg) | On the road to 60 | Turn on “Guide me”: quest rewards side by side, and one small card for each new level. | Sur la route du niveau 60. Active « Accompagne-moi » : les récompenses de quête côte à côte, et une petite carte à chaque niveau. |
 | [8-nine-classes.jpg](curseforge/8-nine-classes.jpg) | All nine classes | Cat, bear, caster or healer: your role decides which stats count. | Les neuf classes. Chat, ours, lanceur de sorts ou soigneur : ton rôle décide des statistiques qui comptent. |
 
-La description en contient six autres : l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, quinze secondes, moins de 1 Mo, et quatre vues, `page-slot.jpg`, `page-level.jpg`, `page-map.jpg` et `page-workshop.jpg`. Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`.
+La description en contient six autres : l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, treize secondes, moins de 1 Mo, et quatre vues, `page-slot.jpg`, `page-level.jpg`, `page-map.jpg` et `page-workshop.jpg`. Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`.
 
 Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`, avec les fenêtres, les textes et les nombres de l’addon. Le personnage est une démonstration, les icônes et les lettres remplacent celles du jeu, et chaque image le dit. CurseForge demande cette mention dès qu’une image peut tromper sur le contenu.
 
 ## D’où viennent ces règles
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
+
+## Changelog · 0.36.0
+
+- Where the next talent point goes: from level 10 to 59, the order of the builds made for leveling was compared with others in the fights of the beta. The Talents page and the level card now say whether an order is measured or only suggested.
+- Nine orders changed: 4% less time for a Balance Druid, 2% for an Arcane Mage and a Marksmanship Hunter, 1% or less for a Fire Mage, a Cat Druid and a Warrior. The others were already within 2% of the best one found.
+- Warrior, Druid and Marksmanship Hunter have their own build for leveling. It ends on the talents of the raid: nothing to undo at level 60.
+- If you follow one of these builds, only your next points change.
 
 ## Changelog · 0.35.0
 

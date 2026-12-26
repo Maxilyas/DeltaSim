@@ -4,9 +4,9 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.35 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.36 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Le meilleur ordre des talents**, mesuré du niveau 10 au niveau 60. Aujourd’hui, l’ordre proposé suit l’arbre.
+3. **La bêta du Chaman** : les coups d’arme de l’Élémentaire avant le niveau 35, le Bouclier de foudre d’Amélioration.
 4. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
@@ -15,6 +15,13 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.36.0 · 26 décembre 2026 · L’ordre des talents, mesuré
+
+- **Où placer le prochain point** : du niveau 10 au 59, l’ordre des voies faites pour monter de niveau a été comparé à d’autres dans les combats de la bêta. La page Talents et la carte de niveau disent maintenant s’il est mesuré ou seulement proposé ([comment](docs/PROGRESSION.md#lordre-mesuré)).
+- **Neuf ordres ont changé** : 4 % de temps en moins pour le Druide Équilibre, 2 % pour le Mage Arcanes et le Chasseur Précision, 1 % ou moins pour le Mage Feu, le Druide Chat et le Guerrier. Les autres étaient déjà à moins de 2 % du meilleur trouvé.
+- **Le Guerrier, le Druide et le Chasseur Précision** ont leur voie pour monter de niveau. Elle finit sur les talents du raid : rien à défaire au niveau 60.
+- Si tu suis une de ces voies, seuls tes prochains points changent. Rien n’est à reprendre.
 
 ### 0.35.0 · 26 décembre 2026 · L’infobulle d’abord
 

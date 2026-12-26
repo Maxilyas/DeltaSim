@@ -260,7 +260,7 @@ local function band(ui,X,y,w,road)
  elseif road.done then text=T("road.done")
  else text=T("road.next",table.concat(H.upcoming(road,8),", ")) end
  F.text(ui,X+14,y+26,room,18,F.fit(text,13,room),"E4DCCB",13)
- if road.have and not road.done then F.text(ui,X+14,y+44,room,18,T(S.beta.on() and "road.points" or "road.order"),F.dim,12) end
+ if road.have and not road.done then F.text(ui,X+14,y+44,room,18,T(road.measured and "road.measured" or "road.order")..(S.beta.on() and " "..T("road.points") or ""),F.dim,12) end
 end
 local function destinations(ui,X,Y,w,h,road)
  local list,have=H.builds(),H.learned()

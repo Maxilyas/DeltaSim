@@ -63,6 +63,18 @@ def session(level,gear="{}",bags="{}",token="ROGUE",saved=None,before=""):
     vm.execute(CLIENT,name="leveling client")
     vm.execute("worn=%s;mockBags[0]=%s;%s"%(gear,bags,before))
     return vm
+# The ways to level of each class (tools/gear_modules.py, tools/generate.py): a talent, its level, and whether the fights below level 60 measured
+# the order.
+WAYS=dict(
+    WARRIOR=dict(armsRoad=('sweepingStrikes',30,'measured'),furyRoad=('deathWish',30,'measured'),fury2hRoad=('bloodthirst',40,'measured')),
+    PALADIN=dict(retributionRoad=('sealOfCommand',20,'measured'),holyRoad=('healingLight',15,'proposed')),
+    PRIEST=dict(shadowRoad=('shadowform',42,'measured')),
+    MAGE=dict(frostRoad=('iceLance',27,'measured'),fireRoad=('ignite',24,'measured'),arcaneRoad=('arcaneWrath',25,'measured')),
+    WARLOCK=dict(afflictionRoad=('siphonLife',30,'measured'),demonologyRoad=('demonicPact',40,'measured'),destructionRoad=('conflagrate',25,'measured')),
+    SHAMAN=dict(enhancementRoad=('stormstrike',25,'measured'),elementalRoad=('callOfThunder',30,'measured'),restorationRoad=('riptide',40,'proposed')),
+    DRUID=dict(balanceRoad=('moonkinForm',40,'measured'),catRoad=('leaderOfThePack',30,'measured'),hybridRoad=('leaderOfThePack',30,'measured')),
+    ROGUE=dict(combatRoad=('AdrenalineRush',40,'measured')),
+    HUNTER=dict(beastRoad=('bestialWrath',40,'measured'),marksmanRoad=('sniperShot',40,'measured')))
 def dry():return '--draw' not in sys.argv
 def picture(vm,name):
     """The card, with every text inside its box."""
@@ -581,6 +593,33 @@ assert(#steps==51 and extra==0 and at.summonHawk1==25 and at.bestialWrath1==40)
 H.choose(b);assert(not S.path.strikes())
 local n=#H.builds();S.live.level=60;assert(#H.builds()==n-1)
 ''')
+    # Every way of every class: legal at each step, first on the list in the place of the raid build that it ends on, and the
+    # talent that names it on the day it opens. The order is said measured where tools/roads.py measured it, for who strikes.
+    for token,ways in WAYS.items():
+        vm=session(27,token=token)
+        vm.globals().ways=vm.table_from({name:'%s %d %s'%row for name,row in ways.items()})
+        vm.execute('''
+start()
+local list,left=H.builds(),0
+for name in pairs(ways) do left=left+1 end
+assert(left==#S.class.roads,left.." "..#S.class.roads)
+for i,own in ipairs(S.class.roads) do
+ local b=list[i];assert(b.code==own.code and b.name==S.texts["build."..own.name] and b.name:find("pour monter de niveau",1,true),own.name)
+ local key,level,mark=ways[own.name:match("%.(.*)")]:match("(%S+) (%S+) (%S+)")
+ local now,at={},{}
+ local steps,extra=H.steps(b.talents,{},own.order)
+ for j,s in ipairs(steps) do
+  now[s.talent.key]=(now[s.talent.key] or 0)+1;at[s.talent.key]=at[s.talent.key] or j+9
+  assert(now[s.talent.key]==s.rank and M.validTalents(now),s.talent.name)
+ end
+ assert(#steps==51 and extra==0 and at[key]==tonumber(level),own.name.." "..key.." "..tostring(at[key]))
+ -- Nothing the order names is left for the rule to place.
+ local last={};for word,n in own.order:gmatch("(%a+)=(%d+)") do last[word]=tonumber(n) end
+ for word,n in pairs(b.talents) do assert(last[word]==n,own.name.." "..word) end
+ assert((own.measured or false)==(mark=="measured"),own.name)
+ free=18;H.choose(b);assert(#H.road().steps==51 and (H.road().measured or false)==(mark=="measured"),own.name)
+end
+''')
     vm=session(27,GEAR,"{}",before='DeltaSimDB={talentString="0053-32"};free=3')
     vm.execute('''
 start();open();room()
@@ -593,6 +632,21 @@ assert(count("Choisir")>=5 and count("la plus proche de tes talents")<=1,count("
     vm.execute('''
 press("Combat, attaque pernicieuse");room()
 assert(S.state.road.code==DeltaSimPresets[3].code and seen("Vers Combat, attaque pernicieuse") and seen("Ensuite : ") and seen("L’ordre est une proposition, il n’est pas mesuré.") and seen("3 points à placer"))
+-- With the beta on, what a talent answers is said after it. A way that was measured says so, until a point goes elsewhere.
+S.beta.set(true);S.Draw();assert(seen("L’ordre est une proposition, il n’est pas mesuré. Sur un talent : le DPS d’un point de plus."));S.beta.set(false);S.Draw()
+do
+ local kept,learned=S.state.road,H.learned
+ H.choose(H.builds()[1]);room();assert(H.road().extra==0 and H.road().measured and seen("Ordre mesuré (bêta), à 2 % près le meilleur trouvé."))
+ local other={Opportunity=1};for k,n in pairs(learned()) do other[k]=n end
+ H.learned=function() return other end;room();assert(H.road().extra==1 and not H.road().measured and seen("il n’est pas mesuré"))
+ H.learned=learned;S.state.road=kept;room()
+end
+''')
+    # The longest line under the trees: measured, with the beta on.
+    vm.execute("kept=S.state.road;H.choose(H.builds()[1]);S.beta.set(true);room()")
+    window(vm,"voie-mesuree")
+    vm.execute("S.beta.set(false);S.state.road=kept;kept=nil;room()")
+    vm.execute('''
 local road=H.road();assert(road.right==13 and road.extra==0 and #road.steps==38,road.right.." "..road.extra.." "..#road.steps)
 ''')
     window(vm,"voie")

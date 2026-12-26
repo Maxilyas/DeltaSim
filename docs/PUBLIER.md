@@ -72,7 +72,7 @@ Les images actuelles sont dessinées hors jeu. Avec les vraies icônes, elles at
 
 | Fichier | Page | Ce qu’il faut voir |
 | --- | --- | --- |
-| `1-need-or-pass` | Un jet de butin en donjon | La fenêtre Butin avec sa réponse, sur une pièce bleue. À côté, l’infobulle d’une pièce de tes sacs. Pas de cadres de groupe |
+| `1-hover` | Tes sacs ouverts | Les flèches vertes sur tes pièces, et l’infobulle d’une pièce bleue qui est mieux |
 | `2-your-bags` | Équipement, **Mes sacs** | Trois pièces mieux que les tiennes au moins, la première choisie |
 | `3-one-slot` | Équipement, un emplacement | Un emplacement avec des pièces faciles, moyennes et difficiles. Une bleue choisie |
 | `4-where-to-go` | Objectifs | La carte, tous les nombres arrivés, le lieu conseillé en bas |
@@ -81,4 +81,4 @@ Les images actuelles sont dessinées hors jeu. Avec les vraies icônes, elles at
 | `7-leveling` | Un personnage qui monte | Une quête à plusieurs récompenses (`/dsim quetes` rouvre la fenêtre) et la carte d’un niveau (`/dsim oublis`) |
 | `8-nine-classes` | Rôle | Un Druide, un Prêtre ou un Chaman, à n’importe quel niveau |
 
-Une vidéo de quinze secondes remplacerait l’animation : le jet, le survol, l’emplacement, **Essayer**, la carte. Mêmes précautions pour les noms.
+Une vidéo de quinze secondes remplacerait l’animation : le survol, l’emplacement, **Essayer**, la carte. Mêmes précautions pour les noms.
