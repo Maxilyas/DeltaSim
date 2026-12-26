@@ -1,4 +1,4 @@
-# DeltaSim 0.36.0 • Guide de jeu
+# DeltaSim 0.37.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -205,6 +205,8 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 | Donjon | Un boss de niveau 62, environ 45 secondes |
 | Raid | Un boss de niveau 63, 3 minutes |
 | Autre | Tes propres réglages, faits dans **Adversaire** |
+
+**Ton DPS en raid est un sommet.** Il suppose toutes les améliorations du groupe et aucun temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,5 et 0,8 fois ce nombre, et DeltaSim écrit à côté les bornes de ton rôle. Faire moins que lui est normal. Pour choisir une pièce, c’est l’écart entre les deux qui compte. Sur Ancient of Decay et Chillhowl, **Mes vrais combats** te place parmi eux ([ce qui a été vérifié](MOTEUR.md#de-vrais-raids)).
 
 **Peut-on s’y fier ?** Les règles de combat sont vérifiées contre WoWSims, le simulateur de référence de la communauté : quelques dixièmes de pour cent d’écart en moyenne selon la classe, détaillés dans [VALIDATION.md](../VALIDATION.md). La simulation suppose un joueur qui enchaîne bien ses techniques, toujours au contact, sans déplacement ni mort. Le DPS affiché est donc un maximum raisonnable. L’**écart** entre deux pièces, lui, est ce que DeltaSim mesure le mieux : les deux tenues jouent le même combat.
 

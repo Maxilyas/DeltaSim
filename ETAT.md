@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.36.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.37.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -41,7 +41,7 @@ Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des 
 
 Ce que la 0.31 en a changé, la barre du verdict surtout, et toute la bêta n’ont encore été vus par personne.
 
-De vrais combats des neuf classes, des niveaux 10 à 58, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, aucun ne l’a été : WoWSims s’appuie déjà sur ces journaux.
+De vrais combats des neuf classes, des niveaux 10 à 58, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, 1 116 combats de vrais raids [l’ont été aussi](docs/MOTEUR.md#de-vrais-raids).
 
 ## À essayer en jeu
 
@@ -52,7 +52,7 @@ La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle
 Puis, le plus utile :
 
 1. **L’infobulle de deux lignes et son DPS**, dans n’importe quelle classe dès le niveau 10 : une arme, une pièce, un anneau. Combien de secondes avant le premier nombre ? Le jeu ralentit-il ? Tuer trois créatures seul, puis lire « Mes vrais combats » : à combien de pour cent de l’estimation, et où, parmi les vrais joueurs de la classe ? L’éteindre dans les réglages : tout redevient-il comme avant ? Un Chaman ou un Druide qui change de rôle : le DPS suit-il ? Un Démoniste sans son démon, puis avec : lequel est joué ?
-2. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ?
+2. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ? Au niveau 60, contre Ancient of Decay ou Chillhowl, la barre verte des vrais joueurs apparaît-elle ? Le numéro que le jeu donne à ces boss est déduit de celui des rapports.
 3. **La barre avant le niveau 60**, dans une infobulle, sur la page Équipement, un jet de butin et une récompense : la couleur arrive-t-elle au bon côté du repère, la phrase tient-elle sur une ligne ? Maj montre-t-elle le reste ? Cliquer sur une ligne de la carte de niveau, fermer la fenêtre : la carte revient-elle ?
 4. **Une première installation** (déplacer le fichier de réglages de DeltaSim suffit) : la phrase du chat se voit-elle parmi celles du jeu ? La ligne grise du rôle élargit-elle l’infobulle ? Le bouton de la fenêtre du personnage est-il bien sous les onglets ?
 5. **La flèche sur les fenêtres du jeu** : une quête à plusieurs récompenses, proposée puis rendue, et un jet de butin. Est-elle sur la bonne image, au bon coin, et part-elle avec la fenêtre ? Gagner un niveau : le bouton « du nouveau » est-il en haut de la page Équipement ?

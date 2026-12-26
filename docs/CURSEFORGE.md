@@ -47,6 +47,14 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.37.0
+
+- Level 60: beside your raid DPS, what real players of your class and talents do. 1,116 raid fights were played again: each blow is right, and the player in the middle does two thirds of the number shown, which assumes every buff and no pause. Doing less than it is normal.
+- "My real fights" places you among them on Ancient of Decay and Chillhowl, the two raid bosses where the comparison is fair.
+- The first tooltips say for which role they answer, and Shift always does. A first install tells where the rest of the addon is.
+- "As I am right now" reads the Intellect of Headmaster's Charge on you, and no longer takes the Dark Inspiration of a Shadow Priest for the lasting help of somebody else.
+- Elemental Shaman below level 35: a stronger weapon counts a little.
+
 ## Changelog · 0.36.0
 
 - Where the next talent point goes: from level 10 to 59, the order of the builds made for leveling was compared with others in the fights of the beta. The Talents page and the level card now say whether an order is measured or only suggested.

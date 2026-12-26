@@ -132,6 +132,7 @@ local function readMeter(manual)
    r.casts,r.swings,r.petCasts=ctx and ctx.casts or nil,ctx and ctx.swings or nil,ctx and ctx.petCasts or nil
    r.outcome=ctx and ctx.outcome or nil
    r.boss=ctx and ctx.boss and true or nil
+   r.raid=r.boss and ctx.lone or nil
    r.source=signature
    latest=max(latest or 0,id)
    if manual or not S.state.noReview then store(r) end
@@ -208,7 +209,7 @@ function R.compare()
 end
 local frame=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_SUCCEEDED","PLAYER_SWING","PLAYER_TARGET_CHANGED","DAMAGE_METER_RESET"}) do pcall(frame.RegisterEvent,frame,e) end
-local boss
+local boss,lone
 local book=function() return S.logbook end -- it comes after this file
 local OPENING=3
 -- What he carries as the fight begins. The client can hide it while he fights: it is read again at the end then.
@@ -235,7 +236,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  if not S.state or S.state.noReview and not book().on() then return end
  if event=="PLAYER_REGEN_DISABLED" then
   serial=serial+1
-  pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,name=facing()}
+  pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing()}
   for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1 end end
   before={}
   carried(pending);against(pending)
@@ -246,11 +247,11 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  elseif event=="PLAYER_TARGET_CHANGED" then
   if pending and not pending.elapsed then pending.name=pending.name or facing();against(pending);book().target(pending) end
  elseif event=="ENCOUNTER_START" then
-  boss=safe(b)
-  if pending then pending.boss=boss end
+  boss,lone=safe(b),S.beta.lone(number(a)) or nil
+  if pending then pending.boss,pending.lone=boss,lone end
  elseif event=="ENCOUNTER_END" then
   if pending then pending.outcome=number(e) end
-  boss=nil
+  boss,lone=nil
  elseif event=="UNIT_SPELLCAST_SUCCEEDED" then
   local who=safe(a)
   if pending and not pending.elapsed and (who=="player" or who=="pet") then
@@ -398,11 +399,16 @@ local function report(ui,F,T,r,X,Y,w,h)
  -- The sentence first, then the two numbers behind it.
  -- Before level 60 the estimate is on trial as much as the player.
  local place,real
- if ratio and S.beta.on() then place,real=S.beta.place(ratio) end
+ -- At level 60, only the bosses where raiders were read have some to stand among, simulated as theirs were: alone, seen from behind.
+ local beta=S.beta.on()
+ local snap=r.raid and r.snapshot
+ local foe=snap and snap.target
+ if ratio and beta then place,real=S.beta.place(ratio)
+ elseif ratio and foe and foe.level==63 and (foe.count or 1)==1 and not foe.front then place,real=S.beta.place(ratio,S.beta.raiders(snap.sheet) or false) end
  -- One short fight is luck for a good part: he has his place among them once a minute was counted.
  local sure=place and r.duration>=60
  local function hundred(v) return math.floor(v*100+.5) end
- local text=sure and T("beta.ratio."..place,T("folk."..S.beta.who()),hundred(ratio)) or ratio and S.beta.on() and T("beta.ratio",hundred(ratio)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,T("folk."..(beta and S.beta.who() or S.class.key)),hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  local line,size=F.snug(text,16,w-40,13)
  F.text(ui,X+20,Y+10,w-40,28,line,ratio and F.gold or F.ink,size)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
@@ -426,7 +432,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   F.fill(ui,X+141+at(2),y+5,at(4)-at(2),12,"5FA86B")
   F.fill(ui,X+140+at(3),y+5,2,12,"FFFFFF")
   F.text(ui,X+w-110,y,90,22,whole(real[2]*r.model).."–"..whole(real[4]*r.model),F.dim,13,"RIGHT")
-  ui.hit(X+16,y,w-36,24,nil,folk.."\n"..T("beta.among",real[1],T("folk."..S.beta.who())))
+  ui.hit(X+16,y,w-36,24,nil,folk.."\n"..T(beta and "beta.among" or "raid.among",real[1],T("folk."..(beta and S.beta.who() or S.class.key))))
  end
  if r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end
  local rows=techniques(r)

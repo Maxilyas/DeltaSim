@@ -31,7 +31,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `forge`, `explain`, `api` | Les textures, les explications d’une réponse, ce que lisent les autres addons |
 | `scenarios` | Ce que l’addon ne fait jamais, puis la recherche d’une tenue, les cibles multiples et les vrais combats |
 | `stage` | Une classe à deux moteurs : un seul en place à la fois, chacun comme s’il était seul, et le rôle qui appelle le bon |
-| `present` | « Comme en ce moment » : les auras du joueur deviennent sa préparation, celles que le jeu cache aussi, et un vrai combat se compare avec ce qu’il portait |
+| `present` | « Comme en ce moment » : les auras du joueur deviennent sa préparation, celles que le jeu cache aussi, et un vrai combat se compare avec ce qu’il portait. Au niveau 60, la place parmi de vrais raids, sur deux boss seulement |
 | `logbook` | Le vrai DPS à tous les niveaux, le carnet de combats : rien sans l’avoir demandé, aucun nom, les mêmes nombres relus par `tools/measures.py` |
 | `checkup` | Le diagnostic : le texte à copier dit tout ce qu’il doit dire et ne nomme personne, même quand le client n’a rien, cache tout ou refuse tout. La liste des fonctions demandées au client est entière. `--draw` dessine la page |
 | **La progression** | |
@@ -128,6 +128,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/generate.py`, `tools/rotation.py` | `Catalog.lua`, `Presets.lua`, `Rotation.lua` |
 | `tools/rogue_ranks.py` | `RogueRanks.lua` : ce que les premiers rangs du Voleur ont de plus que `Data.lua`, qu’il vérifie en passant. `--check` ne fait que le dire |
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
+| `tools/raids.py` | Rien : il rejoue de vrais raids et donne la table `B.raid`, à recopier dans `Beta.lua`. Il demande une clé Warcraft Logs |
 | `tools/roads.py` | Rien : il mesure l’ordre des talents d’une voie et cherche mieux. L’ordre s’écrit ensuite dans `gear_modules.py` ou `generate.py` |
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |

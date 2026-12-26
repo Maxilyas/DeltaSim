@@ -309,7 +309,9 @@ local function note(c)
   local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or aside and "fight.noteAside" or "fight.note")
   text=c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
   -- What a class pays beside its mana, that no fight counts.
-  return S.mana and S.mana.toll and text.." "..T(S.mana.toll(S.sheet,c.targets)) or text
+  local real=S.beta.crowd()
+  text=S.mana and S.mana.toll and text.." "..T(S.mana.toll(S.sheet,c.targets)) or text
+  return real and c.targets==1 and text.." "..real or text
  end
  local text=T(far and "fight.noteSoloFar" or aside and "fight.noteSoloAside" or "fight.noteSolo")
  if not c.raidBuffs and not c.raidDebuffs then return text end

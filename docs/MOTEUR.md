@@ -231,6 +231,23 @@ L’écart de chaque classe est dans [VALIDATION.md](../VALIDATION.md#en-bref), 
 - **Le hasard pèse encore dans ces nombres.** Avec 1 000 combats de chaque côté, il explique à lui seul 0,1 à 0,4 % d’écart selon la classe. Pour savoir si un écart est vrai, rejouer le cas avec dix fois plus de combats des deux côtés et trois graines.
 - **Un écart se cherche technique par technique** : d’abord le nombre de lancers, puis l’instant de chacun, puis les dégâts d’un lancer. Une règle juste peut en cacher une fausse : trois erreurs du Chasseur se compensaient ([ses règles](VOLEUR-CHASSEUR-PALADIN.md#règles-à-ne-pas-reperdre)).
 
+## De vrais raids
+
+WoWSims dit si les règles sont bien recopiées. De vrais combats disent si le nombre ressemble à ce que fait un joueur : 1 116 combats de raid de décembre 2026, lus dans les rapports publics de Warcraft Logs, puis rejoués avec la tenue, les talents, les améliorations et la durée de chaque joueur (`tools/raids.py`).
+
+- **Deux boss seulement**, Ancient of Decay et Chillhowl : une seule cible, et rien qui change la cadence du joueur. Well of Sorrow se bat seul aussi, mais double les coups de ses adversaires : 78 joueurs sur 100 y dépassent la simulation, 4 sur 100 chez les deux autres. Il est laissé de côté, ici comme à l’écran.
+- **La fiche est juste.** Chez sept joueurs sur dix, la Force, l’Agilité, l’Intelligence et l’Esprit tombent au point près. Beaucoup des autres portent une pièce à suffixe, un plat ou un totem que le rapport ne nomme pas.
+- **Les coups sont justes.** Sur 94 techniques et 100 000 coups directs, la moitié tombe à moins de 4 % du jeu, neuf sur dix à moins de 13 %. Les plus grands écarts viennent des familiers du Chasseur, et de coups que le joueur donne autrement : une Éviscération à un point de combo, par exemple.
+- **La cadence fait l’écart.** Avec ce qu’il avait sur lui, le joueur du milieu fait 0,78 fois le DPS simulé : il lance moins souvent, s’écarte, hésite. L’écart change avec le rôle, de 0,61 en Givre à 0,86 en Affliction.
+- **Face au DPS affiché en raid**, qui suppose toute la préparation, le milieu descend entre 0,53 et 0,78 selon le rôle.
+
+L’addon s’en sert de deux façons (`B.raid`, `B.raiders` et `B.lone`, dans `Beta.lua`), pour les 18 rôles qui ont au moins 20 combats :
+
+- **Mes vrais combats** place le joueur parmi les vrais, avec la barre verte de [la bêta](AVANT-60.md) : sur ces deux boss, une seule cible, et un combat d’une minute au moins pour la phrase. Les autres boss gardent la seule simulation.
+- **Le DPS de raid** porte une phrase : ce que fait la moitié des vrais joueurs du même rôle.
+
+Ce que ces combats ne disent pas : un rapport tait le plat mangé, le peuple et les totems des voisins. L’outil les déduit des statistiques du joueur. Et ceux qui publient leurs combats jouent peut-être mieux que les autres.
+
 ## Vérifier
 
 ~~~sh

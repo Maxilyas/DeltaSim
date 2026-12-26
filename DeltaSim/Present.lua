@@ -6,7 +6,7 @@ local A,T=DeltaSimAuras,S.text
 local N={}
 S.present=N
 -- What a class casts itself in the simulated fights: its own aura is no help from somebody else.
-local casts={WARRIOR={battleShout=true,battleShout2=true},HUNTER={trueshotAura=true},DRUID={leaderOfThePack=true,moonkinAura=true},
+local casts={WARRIOR={battleShout=true,battleShout2=true},HUNTER={trueshotAura=true},DRUID={leaderOfThePack=true,moonkinAura=true},PRIEST={darkInspiration=true},
  SHAMAN={strengthOfEarthTotem=true,strengthOfEarthTotem2=true,graceOfAirTotem=true,graceOfAirTotem2=true,windfuryTotem=true,flametongueTotem=true,manaSpringTotem=true}}
 local function plain(v) return v~=nil and not (issecretvalue and issecretvalue(v)) end
 -- Every buff of the player: a list of { spell, amount, own }, and whether the client kept one for itself. Nil without an answer.
