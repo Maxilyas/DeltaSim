@@ -118,6 +118,9 @@ function D.stand(c,f,own,k,K,s)
  ---- his own state
  local gcd,seal,sealUntil,judgeReady,swiftReady,strikeReady,shieldReady,bulwarkReady,exorcismReady,opened
  local queued,queuedAt
+ local castUntil=0 -- nothing is avoided while something is cast, an explosive (gcd.go)
+ local blast,blasts,blastReady
+ own.bomb=function(play,a) blast,blasts=play,a end
  local shieldUntil,charges,redoubt,stored,owed -- Holy Shield and its charges, the blows of Redoubt, the swings of Reckoning
  local hands=1 -- what quickens the running swing
 
@@ -250,7 +253,7 @@ function D.stand(c,f,own,k,K,s)
   struck(t)
   missed()
  end
- own.foe=F.fight(x,{roll=roll,schedule=schedule,moved=moved,now=now,targets=k.targets,crowd=k.crowd,met=met,missed=missed,busy=function() return false end})
+ own.foe=F.fight(x,{roll=roll,schedule=schedule,moved=moved,now=now,targets=k.targets,crowd=k.crowd,met=met,missed=missed,busy=function() return castUntil>now() end})
  own.parried=own.foe.parried
 
  ---- his spells
@@ -266,8 +269,19 @@ function D.stand(c,f,own,k,K,s)
  end
  local wall={absorb=p.maxHealth,dur=8,under=1}
  local walls=record("Templar's Bulwark")
- -- What goes by itself, beside the global cooldown, before all the rest (autocast_other_cooldowns).
+ -- What goes by itself, beside the global cooldown, before all the rest (autocast_other_cooldowns): once that one is over, but for an
+ -- explosive, which goes while it runs, when it leaves room for the throw (major_cooldown.go). True when he throws one.
  local function presses(t)
+  if gcd>t then
+   local cast=blast and blastReady<=t and (blasts.cast or 0)
+   if cast and (gcd-t>=cast-1e-9 or cast>1) then
+    castUntil=t+cast
+    blastReady=castUntil+max(1,blasts.cd or 60)
+    at(blast,castUntil,blast)
+    return true
+   end
+   return
+  end
   if T.templarsBulwark and bulwarkReady<=t and spend(bulwarkCost) then
    walls.casts=walls.casts+1
    bulwarkReady=t+300-30*rank"sacredDuty"
@@ -355,6 +369,7 @@ function D.stand(c,f,own,k,K,s)
  local function act(t)
   -- His pieces go first, at the very start of the fight (ManaEngine.lua, starters).
   if not opened then opened=true;k.look(t+1e-9);return end
+  if castUntil>t then k.look(castUntil);return end
   local react=.15+.2*roll("look")
   if queued and t>=queuedAt then
    local one=queued
@@ -367,7 +382,7 @@ function D.stand(c,f,own,k,K,s)
   local more
   repeat
    more=false
-   presses(t)
+   if presses(t) then k.look(castUntil);return end
    local live=sealUntil>t
    if live and judgeReady<=t and judgement(t) then more=true
    elseif live and judgeReady>t and judgeReady-t<=QUEUE and f.mana>=costs.judge then queued,queuedAt="judge",judgeReady
@@ -396,6 +411,8 @@ function D.stand(c,f,own,k,K,s)
  own.casts=function(t,seconds)
   if gcd>t+1e-8 then return false,gcd-1e-9 end
   gcd=t+seconds/p.castHaste
+  castUntil,queued=gcd,nil
+  k.look(gcd)
   return true,gcd
  end
 
@@ -405,8 +422,8 @@ function D.stand(c,f,own,k,K,s)
  local early=min(p.mana,p.mana-furyCost+18.5*p.mp5/5+(13.5+5*min(1,f.castingRegen))*spirit)
  local function begin()
   s.open();forget()
-  gcd,judgeReady,swiftReady,strikeReady,shieldReady,bulwarkReady,exorcismReady,opened=0,0,0,0,0,0,(p.target.mob==8 or p.target.mob==2) and costs.exorcism<huge and 0 or huge,nil
-  queued,queuedAt,shieldUntil,charges,redoubt,stored,owed,pending,restReady,storeReady=nil,0,0,0,0,0,0,0,0,0
+  gcd,judgeReady,swiftReady,strikeReady,shieldReady,bulwarkReady,blastReady,exorcismReady,opened=0,0,0,0,0,0,0,(p.target.mob==8 or p.target.mob==2) and costs.exorcism<huge and 0 or huge,nil
+  queued,queuedAt,castUntil,shieldUntil,charges,redoubt,stored,owed,pending,restReady,storeReady=nil,0,0,0,0,0,0,0,0,0,0
   flat,fed=0,0
   local mana=early
   seal,sealUntil=nil,0

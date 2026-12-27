@@ -122,7 +122,8 @@ function E.NewFight(c)
  local shadowReady,windReady,tortureEnd,tortureStacks=0,0,0,0
  -- What the class adds: scale(school, mode, name) its damage multiplier, onCrit, onCast, extra (an extra main-hand
  -- attack), distance() to the target, paced(t) when a buff changed the attack speed. For a tank (Foe.lua): foe, what strikes him,
- -- parried() when it parries him, hallows, the records of his Holy damage, adds(n) threat, fed(n) mana that is threat, over() at the end.
+ -- parried() when it parries him, hallows, the records of his Holy damage, adds(n) threat, fed(n) mana that is threat, bomb(blast, def)
+ -- to throw his explosive himself, over() at the end.
  local own={}
  local spellProcs
  -- What the target takes more from every physical blow, what a buff adds to the critical strikes of spells, the two trinkets
@@ -996,13 +997,18 @@ function E.NewFight(c)
   local a=p.bomb
   local hit=attack(a.name,a.plain and "plain" or "spell","Fire")
   local others=a.name.." adds"
-  local function bomb()
+  local function blast()
    if a.restarts then own.restart(t) end
    for i=1,targets() do
     -- The other targets share a second stream: reinforcements never shift the rolls of the main one.
     local src=i>1 and others or a.name
     hit(a.damage*(1+(a.spread or 0)*(roll(src.." damage")-.5)),i>1 and not a.plain and -f.marked or nil,roll(src))
    end
+  end
+  -- Who holds throws it with a look of his list, and nothing protects him meanwhile.
+  if own.bomb then own.bomb(blast,a);return end
+  local function bomb()
+   blast()
    at("bomb",t+max(1,a.cd or 60)+(a.cast or 0),bomb)
   end
   starters[#starters+1]={"bomb",a.cast or 0,bomb}
