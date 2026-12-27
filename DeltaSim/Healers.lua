@@ -29,7 +29,10 @@ function D.turn(heals)
  heals=heals or nil
  if D.heals==heals then return false end
  D.heals=heals
+ local food,raid,b=M.food,M.raid,S.state and S.state.sheet
  for _,q in ipairs(sides) do local owner,word=q[1],q[2];q[3],owner[word]=owner[word],q[3] end
+ -- A preparation that nobody touched becomes the one of this role.
+ if b and S.same(b.consumes,food) and S.same(b.buffs,raid) then M.prepareRaid(b,true) end
  return true
 end
 

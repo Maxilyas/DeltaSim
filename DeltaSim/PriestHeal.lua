@@ -241,7 +241,7 @@ function H.fight(c,f,own,k)
   for i=1,people do weak[i]=0 end
   k.regen()
   plan=plan or count()
-  beside.spell,beside.lasts=plan.heal,plan.lasts
+  beside.spell,beside.lasts=plan.heal,floor(plan.lasts+.5)
  end
 end
 

@@ -21,7 +21,12 @@ end
 function R.other() end
 function R.also() end
 -- An outfit kept for the other engine of the class: its pieces can be worn, its talents and its habits are not for this one.
-function R.foreign(o) return class~=nil and class.engines~=nil and o.engine~=nil and o.engine~=S.engine end
+-- The same for one that heals beside one that hurts, when one engine plays both (Healers.lua): its talents say which.
+function R.foreign(o)
+ if not class or o.engine==nil then return false elseif class.engines then return o.engine~=S.engine end
+ local role=R.now and R.guess(o.talents)
+ return role~=nil and (role.side=="heal")~=(R.now.side=="heal")
+end
 -- The time between two blows that an enchant or a stone adds its damage to. A paw takes it at every blow, one second for a
 -- cat, two and a half for a bear, whatever the weapon (sim/druid/forms.go, imbue_test.go).
 function R.pace(i)
@@ -169,10 +174,15 @@ R.least=1
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
 -- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
 function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
--- Does it play this role before level 60 too? Not a tank yet: nothing says what strikes him there (Foe.lua).
-function R.early(role) return R.fights(role) and (role or R.now).side~="hold" end
+-- Does it play this role before level 60 too? Not a tank yet: nothing says what strikes him there (Foe.lua). Nor a healer: his spells of these
+-- levels are not written yet (PriestHeal.lua).
+function R.early(role) return R.fights(role) and (role or R.now).side=="kill" end
 -- Is it the engine in place that plays it? A class with two engines only fights with one of them at a time (Stage.lua).
-function R.plays(role) return R.fights(role) and (not class.engines or class.engines[(role or R.now).key]==class.engine) end
+-- A build that heals is not measured beside those that hurt.
+function R.plays(role)
+ role=R.find((role or R.now).key)
+ return R.fights(role) and (not class.engines or class.engines[role.key]==class.engine) and (role.side=="heal")==(R.now.side=="heal")
+end
 function R.sync()
  local role,why=R.read()
  local state=S.state or {}

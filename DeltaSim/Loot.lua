@@ -241,9 +241,10 @@ function L.beside(a,b,n)
  end
  return out
 end
--- The techniques behind a gap, the biggest first. Both sides fight with the same luck. They are damage: they explain nothing else.
+-- The techniques behind a gap, the biggest first. Both sides fight with the same luck. They are damage, or the heals of a healer: they
+-- explain nothing else.
 function L.causes(a,b)
- if S.measure or not a.abilities or not b.abilities then return end
+ if S.measure and S.measure~="heal" or not a.abilities or not b.abilities then return end
  local list={}
  local before,after=S.sources(a.abilities),S.sources(b.abilities)
  for name,v in pairs(after) do list[#list+1]={name,v.dps-(before[name] and before[name].dps or 0)} end
