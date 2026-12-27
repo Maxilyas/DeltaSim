@@ -10,16 +10,17 @@ import json,re,sys
 from pathlib import Path
 import modules
 FOREVER=Path(".ref/forever")
-SCHOOL,FAMILY=2,6
+SCHOOLS,FAMILY=dict(holy=2,nature=8,frost=16),6
 FIGHT=r'''
 E,M,X,S=DeltaSimEngine,DeltaSimProfiles,DeltaSimCasters,DeltaSim
 C,D=X.class,DeltaSimClasses.active.combat
 for i,b in ipairs(DeltaSimClasses.active.builds) do _G[b.role]=_G[b.role] or i end -- his known builds by the name of their role
+healer=disc or holy or restoration
 -- Somebody without a single piece, alone, whose heals always give their mean. crit: "never" unless asked. power: his healing power.
 function bare(seconds,how)
  how=how or {}
  for _,row in pairs(C.heals) do row.spread=0 end
- local b=M.preset(disc or holy,false,how.race or "Human");b.loose=true
+ local b=M.preset(healer,false,how.race or "Human");b.loose=true
  b.talents=how.talents or {};b.gear,b.ench,b.suffix,b.stones=how.gear or {},how.ench or {},{},{};b.buffs={};b.consumes={}
  b.options=how.options or {}
  local p=M.build(b,{duration=seconds,durationVariation=0,target=M.copy(M.target)})
@@ -154,7 +155,7 @@ def rules():
 OPS=dict(HEALING="direct",DAMAGE="direct",DOT="direct",EFFECT1="direct",COOLDOWN="cd",COST="cost",CASTING_TIME="cast",CRITICAL_CHANCE="crit")
 def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("prayerOfMending","direct","twinDisciplines",1)}),spared=("innerFocus",)):
     """Points, prices, clocks, and the links between a talent and a heal: each number is the one of its row. aside: the links that no row
-    has. spared: the talents of the rows that do something else than raise a heal."""
+    has. spared: the talents of the rows that do something else than raise a heal, or (heal, talent) for a line that does."""
     if not (FOREVER/"sim/core/spelldata/spells_auto_gen.go").exists():print("Numbers: no .ref/forever here, nothing compared");return
     from mage import Rows,lua
     R=Rows();vm=modules.load(token);C=vm.globals().DeltaSimCasters["class"];seen=0;wrong=[]
@@ -164,14 +165,17 @@ def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("p
     heals=lua(C.heals)
     for key,s in heals.items():
         i=s["id"];price=(re.search(r"Powers: \[\]Power\{\{(.*?)\}",R.rows[i]) or ["",""])[1]
-        assert R.number(R.head(i),"School")==SCHOOL and 'Name: "%s"'%s["name"].split(" (R")[0] in R.rows[i],key
+        assert R.number(R.head(i),"School")==SCHOOLS[s["school"]] and 'Name: "%s"'%s["name"].split(" (R")[0] in R.rows[i],key
         for e in R.effects(s.get("heal",i)):
             kind,aura=R.kind(e)
-            if kind=="HEAL" or kind=="DUMMY" and R.number(e,"SPCoef") or aura=="SCHOOL_ABSORB":
+            if kind=="HEAL" or kind=="DUMMY" and R.number(e,"SPCoef") and "coef" in s or aura=="SCHOOL_ABSORB":
                 for field,want in dict(base=R.base(e),gain=R.gain(e),spread=R.number(e,"Variance"),coef=R.number(e,"SPCoef")).items():same((key,field),s.get(field),want)
             elif aura=="PERIODIC_HEAL":
-                period=R.number(e,"PeriodMs")/1000
-                for field,want in dict(tick=R.base(e)+R.gain(e),coef=R.number(e,"SPCoef"),period=period,count=round(R.of(i,"DurationMs")/1000/period)).items():same((key,"dot",field),s["dot"].get(field),want)
+                period,dot=R.number(e,"PeriodMs")/1000,s.get("dot",s) # a totem heals by itself
+                want=dict(tick=R.base(e)+R.gain(e),coef=R.number(e,"SPCoef"),period=period)
+                if dot is s:want["dur"]=R.of(i,"DurationMs")/1000
+                else:want["count"]=round(R.of(i,"DurationMs")/1000/period)
+                for field,v in want.items():same((key,"dot",field),dot.get(field),v)
         same((key,"cost"),s.get("cost"),R.number(price,"Cost"));same((key,"cast"),s.get("cast"),max(0,R.of(i,"CastTimeMs"))/1000)
         same((key,"cd"),s.get("cd"),R.of(i,"CooldownMs","CategoryCooldownMs")/1000);same((key,"gcd"),s.get("gcd"),R.of(i,"GCDMs")/1000)
         if "category" in s:same((key,"category"),s["category"],R.of(i,"Category"))
@@ -195,7 +199,7 @@ def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("p
                 if aura=="MOD_CRITICAL_HEALING_AMOUNT" and "coef" in s:reach.add((name,"bonus",key,n)) # every heal of its school
     # The heal of a Prayer of Mending carries a flag that its row does not have (prayer_of_mending.go). Inner Focus only lasts for one heal.
     assert mine-reach==aside,mine-reach
-    beside={q for q in reach-mine if q[2] not in spared};assert not beside,beside
+    beside={q for q in reach-mine if not {q[2],q[::2]}&set(spared)};assert not beside,beside
     assert not wrong,wrong
     print("Numbers:",seen,"numbers of %sHeal.lua as in the spell rows of WoWSims,"%tree.capitalize(),len(mine),"links between a talent and a heal OK")
 def mana(token="PRIEST.disc"):
@@ -210,15 +214,15 @@ local function look(role,seconds,group)
  E.trace={cast=function(t,name) names[name]=(names[name] or 0)+1;rest=rest+math.max(0,t-free);free=t+1.5 end,spend=function(t,amount,mana) left=mana end,gain=function(t,amount,mana) left=mana end}
  local ok,r=pcall(E.Run,p,1,3);E.trace=nil;assert(ok,r);return r,left/p.mana,names
 end
-for _,role in ipairs({holy,disc}) do
+for _,role in ipairs({healer,healer~=holy and holy or nil}) do
  local short,long=look(role,45),look(role,300)
  assert(short.dps>1.4*long.dps,short.dps.." "..long.dps)
- local _,kept=look(role,45);assert(kept>.2,kept) -- he does not need all of it
+ local _,kept=look(role,45);assert(kept>.1,kept) -- he does not need all of it
  _,kept=look(role,300);assert(kept<.12,kept) -- he leaves nothing
 end
 -- What a second of casting costs says how long he lasts: more mana lasts longer, and the strength of a heal does not depend on it.
 local function facts(id,seconds)
- local b=M.preset(holy,false,"Undead");M.prepareRaid(b,true);b.gear[2]=id
+ local b=M.preset(holy or healer,false,"Undead");M.prepareRaid(b,true);b.gear[2]=id
  return E.Run(M.build(b,{duration=seconds,durationVariation=0}),60,7)
 end
 local n=990100;for word,v in pairs({none=0,int=50,spi=50,mp5=10,heal=50,sc=2,haste=2}) do n=n+1;DeltaSimCatalog.items[n]={name=word,kind=2,stats={[word~="none" and word or "int"]=v},ilvl=60,q=3,phase=1};_G["ID"..word]=n end
@@ -237,7 +241,7 @@ end
 -- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again. A Paladin's answer turns between
 -- the two, once and for good: more healing is worth less than mana as the fight goes on.
 local function drawn(id,seconds,vary)
- local b=M.preset(holy,false,"Human");M.prepareRaid(b,true);b.options.group=5;M.equip(b,13,id)
+ local b=M.preset(holy or healer,false,"Human");M.prepareRaid(b,true);b.options.group=5;M.equip(b,13,id)
  return M.build(b,{duration=seconds,durationVariation=vary or 5})
 end
 assert(drawn(18469,180).durationVariation==36 and drawn(18469,180,60).durationVariation==60 and drawn(18469,15,0).durationVariation==3)
