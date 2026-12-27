@@ -9,11 +9,12 @@ DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/
 | Voleur | 28 | 0,12 % | 0,30 % | 14 | 0,14 % |
 | Chasseur | 35 | 0,21 % | 0,50 % | 25 | 0,23 % |
 | Paladin | 14 | 0,24 % | 0,50 % | 10 | 0,34 % |
-| Mage | 72 | 0,18 % | 0,50 % | 30 | 0,17 % |
+| Mage | 72 | 0,18 % | 0,50 % | 30 | 0,18 % |
 | Prêtre Ombre | 35 | 0,13 % | 0,50 % | 5 | 0,04 % |
+| Prêtre Châtiment | 35 | 0,13 % | 0,50 % | 5 | 0,19 % |
 | Chaman Élémentaire | 28 | 0,11 % | 0,50 % | 10 | 0,13 % |
 | Druide Équilibre | 23 | 0,12 % | 0,50 % | 5 | 0,08 % |
-| Démoniste | 75 | 0,13 % | 0,50 % | 25 | 0,13 % |
+| Démoniste | 75 | 0,13 % | 0,50 % | 25 | 0,14 % |
 | Chaman Amélioration | 28 | 0,12 % | 0,30 % | 20 | 0,09 % |
 | Druide Chat | 50 | 0,08 % | 0,30 % | 20 | 0,06 % |
 | Guerrier | 46 | 0,17 % | 0,50 % | 15 | 0,13 % |
@@ -26,7 +27,7 @@ Les objectifs de travail à une cible sont atteints, avec peu de marge. Une moye
 - DeltaSim joue 1 000 combats par cas. WoWSims aussi, sauf pour le Guerrier (5 000) et les classes qui lancent des sorts (4 000 à 10 000). Le Chaman Amélioration et le Druide Chat en ont 3 000, contre 4 000 à 10 000. Le hasard seul explique 0,1 à 0,4 % d’écart.
 - Chaque cas a sa propre graine, tirée de son nom. Une seule pour tous ferait bouger tous les écarts ensemble ([pourquoi](docs/MOTEUR.md#écart-avec-wowsims)).
 - « Pré-raid » et « Phase 1 » sont les tenues que publie WoWSims. « Buffs » : les améliorations d’un raid.
-- Les règles de chaque classe, et ce qui n’est pas expliqué : [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Guerrier](docs/GUERRIER.md), [Mage](docs/MAGE.md), [Prêtre Ombre](docs/PRETRE.md), [Chaman Élémentaire](docs/CHAMAN.md), [Druide Équilibre](docs/DRUIDE.md), [Démoniste](docs/DEMONISTE.md), [Chaman Amélioration](docs/CHAMAN.md#le-chaman-amélioration), [Druide Chat](docs/DRUIDE.md#le-chat).
+- Les règles de chaque classe, et ce qui n’est pas expliqué : [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Guerrier](docs/GUERRIER.md), [Mage](docs/MAGE.md), [Prêtre Ombre](docs/PRETRE.md), [Prêtre Châtiment](docs/PRETRE.md#le-châtiment), [Chaman Élémentaire](docs/CHAMAN.md), [Druide Équilibre](docs/DRUIDE.md), [Démoniste](docs/DEMONISTE.md), [Chaman Amélioration](docs/CHAMAN.md#le-chaman-amélioration), [Druide Chat](docs/DRUIDE.md#le-chat).
 
 ### Les cas les moins bons
 
@@ -353,11 +354,11 @@ Avec le [moteur du Mage](https://github.com/wowsims/forever/tree/a04b1478e8bd630
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Toutes** | 0,18 % | 0,55 % | 0,70 DPS | 3,05 DPS | 0,17 % | 0,20 % |
-| Arcanes | 0,15 % | 0,27 % | 0,90 DPS | 2,18 DPS | 0,15 % | 0,19 % |
-| Arcanes et Feu | 0,17 % | 0,31 % | — | — | 0,21 % | 0,15 % |
-| Feu | 0,14 % | 0,26 % | 0,93 DPS | 2,37 DPS | 0,17 % | 0,19 % |
-| Givrefeu | 0,17 % | 0,37 % | 0,63 DPS | 1,02 DPS | 0,12 % | 0,19 % |
+| **Toutes** | 0,18 % | 0,55 % | 0,70 DPS | 3,05 DPS | 0,18 % | 0,20 % |
+| Arcanes | 0,15 % | 0,27 % | 0,90 DPS | 2,18 DPS | 0,07 % | 0,19 % |
+| Arcanes et Feu | 0,17 % | 0,31 % | — | — | 0,33 % | 0,15 % |
+| Feu | 0,14 % | 0,26 % | 0,93 DPS | 2,37 DPS | 0,20 % | 0,19 % |
+| Givrefeu | 0,17 % | 0,37 % | 0,63 DPS | 1,02 DPS | 0,10 % | 0,19 % |
 | Givre | 0,12 % | 0,21 % | 0,60 DPS | 3,05 DPS | 0,17 % | 0,16 % |
 | Givre, économe en mana | 0,32 % | 0,55 % | — | — | 0,21 % | 0,32 % |
 
@@ -368,6 +369,14 @@ Avec le [moteur du Prêtre](https://github.com/wowsims/forever/tree/a04b1478e8bd
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ombre | 0,13 % | 0,40 % | 0,49 DPS | 6,32 DPS | 0,04 % | 0,12 % |
+
+## Prêtre Châtiment
+
+WoWSims a publié des talents et une tenue pour lui jusqu’au 26 novembre 2026, jamais de liste de priorités. Celle d’ici ([`tools/kept/smite.siml`](tools/kept/smite.siml)) a été cherchée dans son moteur, et les deux moteurs la jouent. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/smite.py`.
+
+| Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Châtiment | 0,13 % | 0,55 % | 0,34 DPS | 2,93 DPS | 0,19 % | 0,12 % |
 
 ## Chaman Élémentaire
 
@@ -393,12 +402,12 @@ Avec le [moteur du Démoniste](https://github.com/wowsims/forever/tree/a04b1478e
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Toutes** | 0,13 % | 0,51 % | 0,49 DPS | 3,62 DPS | 0,13 % | 0,13 % |
+| **Toutes** | 0,13 % | 0,51 % | 0,49 DPS | 3,62 DPS | 0,14 % | 0,13 % |
 | Affliction, Wrack | 0,08 % | 0,26 % | 0,28 DPS | 0,88 DPS | 0,10 % | 0,09 % |
 | Affliction et Destruction | 0,11 % | 0,37 % | 0,48 DPS | 1,78 DPS | 0,16 % | 0,11 % |
-| Démonologie, Feu | 0,10 % | 0,19 % | 0,24 DPS | 0,71 DPS | 0,17 % | 0,09 % |
-| Démonologie, Ombre | 0,21 % | 0,51 % | 0,87 DPS | 3,62 DPS | 0,09 % | 0,20 % |
-| Destruction | 0,15 % | 0,34 % | 0,74 DPS | 1,70 DPS | 0,15 % | 0,15 % |
+| Démonologie, Feu | 0,10 % | 0,19 % | 0,24 DPS | 0,71 DPS | 0,15 % | 0,09 % |
+| Démonologie, Ombre | 0,21 % | 0,51 % | 0,87 DPS | 3,62 DPS | 0,10 % | 0,20 % |
+| Destruction | 0,15 % | 0,34 % | 0,74 DPS | 1,70 DPS | 0,17 % | 0,15 % |
 
 ## Chaman Amélioration
 
