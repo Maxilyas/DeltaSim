@@ -98,7 +98,7 @@ local function factual(item,plan,required)
   local function remark(text) add(v.warnings,text);v.remarks[text]=true end
   if row.error then refuse(v,row.code or "equip",row.error)
   else
-   v.facts,v.direction,v.open,v.mate,v.hands,v.swap=row.list,row.direction,row.open,row.mate,row.hands,row.swap
+   v.facts,v.direction,v.open,v.mate,v.hands,v.swap,v.unshielded=row.list,row.direction,row.open,row.mate,row.hands,row.swap,row.unshielded
    -- The effect of a piece that has nothing else, in one sentence (Path.lua).
    v.tells=S.texts["relic."..item.id]
    -- What an effect is worth, when somebody measured it, instead of the bare word that there is one (Facts.lua). trait: one
@@ -204,7 +204,7 @@ function V.env()
  local method,unit,blocked=S.method()
  -- A plan that carries item facts answers below level 60. Until it exists, the item waits.
  if S.facts.available() then blocked=nil end
- return {method=method,unit=unit,unavailable=blocked,context=S.context.current(),profile=S.ep and S.ep.profile().name or nil}
+ return {method=method,unit=unit,unavailable=blocked,context=S.context.current(),profile=S.ep and S.ep.profile().description or nil}
 end
 -- V.of reads exactly the plan it is given, nil meaning that nothing is known yet.
 function V.of(item,r,env)
@@ -228,6 +228,7 @@ end
 function V.sides(v)
  if v.open~="mixed" then return end
  if v.hands then return T(v.hands=="object" and "fact.handsObject" or "fact.hands") end
+ if v.unshielded then return T("fact.unshielded") end
  if v.swap then return T("fact.swap."..v.swap) end
  local job,hold,flow=S.path.sides(v.facts)
  local heals=S.path.job()=="heal"
@@ -333,6 +334,12 @@ function V.because(v)
  if not out then return end
  for j,c in ipairs(out) do out[j]=c.name.." "..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
  return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
+end
+-- What stands beside a number: an effect that nobody counts, or the hand of the shield (Roles.lua), said as it is.
+function V.beside(v)
+ local key=v.least and "tip.least" or v.partial and v.delta and "tip.partial"
+ local note=v.warnings[1]
+ return key and ((note==T("fact.hands") or note==T("fact.unshielded")) and note or T(key)) or nil
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)

@@ -175,7 +175,7 @@ assert(M.enchant(S.live,10) and M.enchant(S.live,16),"fixture enchants")
 -- The worn enchant goes on the candidate, so it never shows up as a difference.
 local gloves=verdictOf(720)
 local row=gloves.rows[1]
-assert(row.enchantId==1887 and row.status=="partial" and row.open==nil and row.direction=="loss" and row.weighed and V.label(row)=="Ce qu’elle coûte l’emporte" and V.answer(row)=="down")
+assert(row.enchantId==1887 and row.status=="partial" and row.open==nil and row.direction=="loss" and row.weighed and V.label(row)=="Plus de pertes que de gains" and V.answer(row)=="down")
 local expected={str=8-5,agi=-6,sta=7-6,armorValue=DeltaSimArmor[720]-DeltaSimArmor[1978]}
 for _,fact in ipairs(row.facts) do assert(expected[fact.key]==fact.delta,fact.key);expected[fact.key]=nil end
 assert(not next(expected))
@@ -406,7 +406,7 @@ local up=0
 for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_item" and r.direction=="gain" then up=up+1 end end
 honest()
 -- A class that has roles holds them there: the sentence keeps the other half.
-if S.roles.now then assert(v.page==1 and v.value==nil and v.roles and #v.contexts==#S.roles.list and screen():find("Je compare les statistiques. En vert et en rouge",1,true))
+if S.roles.now then assert(v.page==1 and v.value==nil and v.roles and #v.contexts==#S.roles.list and screen():find("DeltaSim compare les statistiques. En vert et en rouge",1,true))
 else assert(v.page==1 and v.value==nil and not v.contexts and shows("DeltaSim compare les statistiques de tes pièces.")) end
 if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
@@ -434,7 +434,7 @@ else
  function IsShiftKeyDown() return true end;local body=tooltip(e.link);IsShiftKeyDown=nil
  for _,row in ipairs(now.selected.rows) do
   for j,cell in ipairs(row.view.cells) do
-   assert(cell.tip:find("^%S+ au lieu de %S+$") or mockTold(body,(cell.tip:gsub("%s+%(%d[%d,]* à %d[%d,]*%)$",""))) or mockTold(body,cell.text),cell.tip.." not on the tooltip "..body)
+   assert(cell.tip:find("^%S+, et non %S+$") or mockTold(body,(cell.tip:gsub("%s+%(%d[%d,]* à %d[%d,]*%)$",""))) or mockTold(body,cell.text),cell.tip.." not on the tooltip "..body)
    assert(cell.tone=="neutral" or mockTold(short,cell.text),cell.text.." not on the short tooltip "..short)
   end
  end

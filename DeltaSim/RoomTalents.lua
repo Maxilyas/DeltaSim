@@ -94,7 +94,8 @@ function R.show(key)
 end
 function R.enter() R.models,R.races,R.best,R.view=nil,nil,nil,nil end
 function R.leave() S.search.stop() end
-function R.hint() if R.best and not walking() then return T("seek.hint") end end
+local hints={best="seek.hint",models="talent.modelsHint",races="talent.racesHint"}
+function R.hint() local key=not walking() and hints[current_view()];return key and T(key) end
 
 -- ---- drawing
 local CELL,ICON=60,36

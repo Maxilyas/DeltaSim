@@ -355,14 +355,15 @@ local function capital(text) return (text:gsub("^\195\160","\195\128"):gsub("^%l
 local function under(p,v,o)
  local F=S.native
  local note,share=sure(v,o.context,o.expand,o.plain)
- -- What points leave out: two sentences, in the detail only.
- if o.expand and v.delta and not v.margin then p:say(T("reason.score"),F.dim);note=nil end
+ -- What points leave out is said at the end, in the detail only.
+ if o.expand and v.delta and not v.margin then note=nil end
  if o.expand and o.alone and twin(v.slot) then note=slots[v.slot]..(note and " · "..note or "") end
  if note then
   p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),share and ink(share,F.tone[V.tone(v)]) or nil)
  elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
- if v.least then p:say(T("tip.least"),F.dim) end
- if v.partial and v.delta and not (o.expand and v.warnings[1]) then p:say(T("tip.partial"),F.tone.same) end
+ -- The detail gives this one with the others.
+ local beside=V.beside(v)
+ if beside and not (o.expand and beside==v.warnings[1]) then p:say(beside,v.least and F.dim or F.tone.same) end
 end
 local function enchantIcon(id)
  for _,e in ipairs(M.enchants(id)) do if e.icon then return e.icon end end
@@ -379,7 +380,12 @@ local function detail(p,v,o,second)
  causes(p,v)
  for _,line in ipairs(v.sets or {}) do once(line,F.ink) end
  for _,line in ipairs(v.mobs or {}) do once(line,F.dim) end
- for _,line in ipairs(after) do once(line,F.dim) end
+ for _,line in ipairs(after) do
+  -- A sum of points is a table: what changes, in its colour, then what it is worth at the end of the line.
+  local what,worth
+  if v.delta and not v.margin and not said[line] then what,worth=line:match("^([%+%-][%d.,]+[%s%%].-)%s%s+·%s%s+(.+)$") end
+  if what then said[line]=true;p:pair(cell(tight(what),what:find("^%+") and F.tone.up or F.tone.down),ink(tight(worth),F.dim)) else once(line,F.dim) end
+ end
  -- The enchant that the number keeps: its picture and its name. The one that is lost keeps its sentence.
  local charm=v.enchantId and not v.lost and not p.plain and enchantIcon(v.enchantId)
  if charm then once(picture(charm,16)..ink(v.enchant,F.dim)) else once(V.charm(v),v.lost and F.tone.same or F.dim) end
@@ -516,8 +522,8 @@ function V.lines(item,verdict,expand,plain,room,tail)
   return done()
  end
  local dressed=others()>0
- local other=not dressed and not later and S.roles.also(item,verdict)
- if other then p:say(T("roll.also",T("side."..other)),F.gold) end
+ local other=not dressed and not later and select(2,S.roles.also(item,verdict))
+ if other then p:say(T("roll.also",other),F.gold) end
  if later then
   if expand then p:rule() end
   local text,color=V.ahead(later,#rows>1)
@@ -526,10 +532,14 @@ function V.lines(item,verdict,expand,plain,room,tail)
   if expand then
    for _,line in ipairs(V.supposed(later)) do p:say(line,F.dim) end
    if later.row.samples then p:say(T("tip.samples",later.row.samples),F.dim) end
-   if later.row.least then p:say(T("tip.least"),F.dim) end
+   if later.row.least then p:say(V.beside(later.row),F.dim) end
   end
  end
  return done(expand and V.foot(p,verdict,first))
+end
+-- What the points are for, in the words of the settings: "Points : pour soigner surtout une personne". Nil when the role says it all.
+local function aim(text)
+ return text~="" and T("tip.profile",(text:gsub("%.$",""):gsub("^%u",string.lower))) or nil
 end
 -- Which fight this is, and whose answer: the last lines, in grey.
 function V.foot(p,verdict,first)
@@ -537,11 +547,13 @@ function V.foot(p,verdict,first)
  local role=S.roles.now
  -- The place of the fights stands under the bar. The chat has no bar.
  local fought=verdict.delta and verdict.context
- local from=not (fought and first.margin and not p.plain) and verdict.delta and (verdict.context and S.context.label(verdict.context,true) or verdict.profile and T("tip.profile",verdict.profile)) or
+ local from=not (fought and first.margin and not p.plain) and verdict.delta and (verdict.context and S.context.label(verdict.context,true) or verdict.profile and aim(verdict.profile)) or
   first.facts and (p.plain and T(first.facts.fights and "tip.footBeta" or "fact.limit") or not first.facts.fights and T("tip.facts")) or nil
+ local points=verdict.delta and not verdict.context
  local limits=fought and fought.warnings or {}
- if not (role or from or limits[1]) then return end
+ if not (role or from or points or limits[1]) then return end
  p:rule()
+ if points then p:say(T("reason.score"),F.dim) end
  if from then p:say(from,F.dim) end
  for _,text in ipairs(limits) do p:say(text,F.tone.same) end
  -- Two classes have a single role, and nothing to say.
@@ -566,6 +578,7 @@ local function card(p,v,o)
   if v.delta or v.tilt then p:gauge(v);under(p,v,way) end
   if v.facts then facts(p,v,lead,true) end
   detail(p,v,way)
+  if v.delta and not v.margin then p:say(T("reason.score"),F.dim) end
  else
   -- What the piece changes on the sheet is known before its fights.
   for _,text in ipairs(told(p,v)) do p:say(text,F.dim) end

@@ -63,7 +63,7 @@ Without them, nothing is lost: `/dsim quest` opens the rewards in front of a que
 
 | Sign | Word | What it means |
 | --- | --- | --- |
-| Green arrow | Upgrade | The gain is larger than its margin of error |
+| Green arrow | Better | The gain is larger than its margin of error |
 | Red arrow | Worse | The loss is larger than its margin of error |
 | Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
 | Amber “?” | Check it | One effect of the item is not counted |
@@ -154,7 +154,7 @@ The row at the top shows each item you wear and, below it, what you can gain the
 
 Below, the best of what you own, in your bags, your recent loot and your open bank.
 
-**Without a new item.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, the best enchant for each item that has none, with its gain and its price, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item. With **My DPS (beta)**, each one says how much DPS it brings, and DeltaSim warns you when your two weapons are in the wrong hands.
+**With what you already wear.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, the best enchant for each item that has none, with its gain and its price, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item. With **My DPS (beta)**, each one says how much DPS it brings, and DeltaSim warns you when your two weapons are in the wrong hands.
 
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 
@@ -225,7 +225,7 @@ This choice, at the bottom of the window, sets the length of the fight and its t
 | Raid | A level 63 boss, 3 minutes |
 | Custom | Your own settings, made in **Target** |
 
-**Your raid DPS is a summit.** It assumes every buff of the group and no pause. Real players were played again: half of them do between 0.5 and 0.8 times this number, and DeltaSim writes the bounds of your role beside it. Doing less is normal. To choose an item, the gap between the two is what counts. On Ancient of Decay and Chillhowl, **My real fights** places you among them.
+**Your raid DPS is a summit.** It assumes every buff of the group and no pause. Real players were played again: half of them do between 0.5 and 0.8 times this number, and DeltaSim writes beside it what that makes with your gear. Doing less is normal. To choose an item, the gap between the two is what counts. On Ancient of Decay and Chillhowl, **My real fights** places you among them.
 
 **Can you trust it?** The rules of combat are checked against WoWSims, the reference simulator of the community: a few tenths of a percent apart on average, depending on the class, with details in [VALIDATION.md](../VALIDATION.md) (in French). The simulation assumes a player who chains abilities well, always in contact, without moving or dying. The displayed DPS is a reasonable maximum. The **gap** between two items is what DeltaSim measures best: both outfits play the same fight.
 

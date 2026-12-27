@@ -295,7 +295,7 @@ press(T["real.sure"]);assert(#S.state.reviews==0 and not R.confirm)
 draw();assert(texts():find(T["real.title"],1,true))
 -- The same page goes back to the simulation, and the switch stops the reading.
 press(T["real.after"]);assert(S.state.noReview);press(T["real.after"]);assert(not S.state.noReview)
-press(T["real.view.sim"]);assert(not S.essential.real and seen(T["fight.from"]))
+press(T["fight.title"]);assert(not S.essential.real and seen(T["fight.from"]))
 assert(meter.inCombat==0 and misuse==0)
 type=rawtype
 echo(kind,"Review: out of combat only, own data only, protected values, duplicates, mismatched length, manual entry, ten rows, simulation and erase OK")

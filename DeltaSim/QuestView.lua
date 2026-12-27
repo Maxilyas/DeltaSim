@@ -61,7 +61,10 @@ function P.result(ui,x,y,w,row,alone,instead)
  if not number and tone==F.dim then F.text(ui,x,y+10,w,40,word,tone,26,"RIGHT");return end
  if not alone then F.text(ui,x,y-1,w,22,word,tone,16,"RIGHT") end
  local at=y+(alone and 10 or 20)
- if number then F.text(ui,x,at,w,40,number,tone,alone and 34 or 30,"RIGHT")
+ if number then
+  local unit=math.ceil(F.width(row.unit,12))+6
+  F.text(ui,x,at,w-unit,40,number,tone,alone and 34 or 30,"RIGHT")
+  F.text(ui,x+w-unit,at+(alone and 15 or 13),unit,20,row.unit,F.dim,12,"RIGHT")
  else F.mark(ui,V.badge(row),x+w-(alone and 24 or 19),at+20,alone and 44 or 36) end
 end
 -- A piece and what it replaces. A long name takes two smaller lines instead of losing its end.
@@ -420,7 +423,7 @@ local function level(ui,rows)
  local y=OUT+TOP
  for j=1,math.min(#rows,FIRST) do owned(ui,rows[j],X,y,wide,j==1);y=y+ROW end
  for j,line in ipairs(R.lines) do bring(ui,line,X,y,wide,R.lines[j-1]);y=y+ROW end
- local more=#rows-FIRST
+ local more=math.max(0,#rows-FIRST)+#R.others
  local stops=R.came and not R.asked
  F.text(ui,X,h-OUT-39,stops and wide-150 or wide,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("card.foot"),F.dim,13,not R.came and "CENTER" or nil)
  if stops then stop(ui,X+wide-138,h-OUT-39) end
@@ -456,7 +459,7 @@ local function reminders(ui,rows)
   hover(ui,e,X,y,wide-36,LINE-6,function() R.open(e) end)
   F.button(ui,X+wide-32,y+17,22,22,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
  end
- local more=#rows-shown
+ local more=#rows-shown+#R.others
  if R.came and not R.asked then
   F.text(ui,X,h-OUT-39,wide-150,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("remind.foot"),F.dim,14)
   stop(ui,X+wide-138,h-OUT-39)

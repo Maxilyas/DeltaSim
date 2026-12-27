@@ -390,7 +390,7 @@ S.state.talentString=learn("cat",60);dress(60);reread();open()
 assert(S.engine=="mana" and S.mana==S.class.combat and S.mana.key=="DRUID.cat" and S.unit=="DPS" and not S.ep and not S.facts.available() and R.now.key=="cat",tostring(S.engine))
 S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=100
 -- What a sentence must never say to a cat, whatever the page.
-local never={"poison","Voleur","Chasseur","Paladin","%f[%a]Mage%f[%A]","familier","Sceau","Débiter","Embuscade","Attaque pernicieuse","Marque de mort","Je ne simule pas","à distance","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
+local never={"poison","Voleur","Chasseur","Paladin","%f[%a]Mage%f[%A]","familier","Sceau","Débiter","Embuscade","Attaque pernicieuse","Marque de mort","DeltaSim ne simule pas","à distance","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
 local seen={}
 function screen(where)
  S.Draw();assert(not S.lastDrawError,where..": "..tostring(S.lastDrawError));mockDrain(200000);S.Draw();assert(not S.lastDrawError,where..": "..tostring(S.lastDrawError))
