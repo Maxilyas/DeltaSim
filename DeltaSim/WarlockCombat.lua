@@ -143,8 +143,16 @@ D.ranks=DeltaSimCasterRanks
 D.taught={siphonLife=true,wrack=true,conflagrate=true,shadowburn=true,incinerate=true} -- the talents that teach a spell of their name
 function D.value(T) return {hit=V(T,"suppression"),arms=V(T,"suppression"),sta=V(T,"demonicEmbrace"),mana=V(T,"felVitality",2)} end
 -- One list serves the three trees there: the logs show the same spells in each of them (docs/AVANT-60.md).
+-- At 60 it follows the talents that carry each list, rather than the published build that is the closest: a list with Wrack that has no Wrack
+-- loses a tenth of its damage. The list of Shadow and Flame plays every other mix the best (docs/DEMONISTE.md).
 local follow=D.style
-function D.style(b) if b.at and b.at<60 and not b.fallback and not (b.options and b.options.style) then return "early" end return follow(b) end
+function D.style(b)
+ if b.options and b.options.style then return b.options.style end
+ if b.at and b.at<60 and not b.fallback then return "early" end
+ local T,near=b.talents or {},follow(b)
+ if T.demonicBrand then return T.demonicEnergies and T.improvedImp and "demoFire" or "demoShadow" end
+ return T.wrack and "wrack" or near=="ruin" and DeltaSimProfiles.points(T,1)>29 and near or "destruction"
+end
 
 -- ---- what the character has with him. By list: the demon that is out, the one that he sacrificed when he can, the stone
 -- on his weapon, and the share of the damage that each school makes: what a piece for one school is worth (docs/DEMONISTE.md).
@@ -171,12 +179,12 @@ local function beside()
  return led
 end
 -- The demon out and the demon gone (warlock.go, resolveSacrifice): the talent alone leaves him alone, Demonic Pact lets him call
--- another one.
+-- another one. Without it he keeps his demon, that brings more than its sacrifice: only the list with Wrack gives his Imp away.
 function D.demons(T,style,o)
  local one=company[style] or company.ruin
  -- Below level 60 the one that is with him, else the Imp, that half of the real Warlocks lead; nobody is sacrificed by itself (docs/AVANT-60.md).
  if style=="early" then one={demon=beside() or company.early.demon,gift=company.early.gift} end
- local out,gift=o.demon or one.demon,T.demonicSacrifice and (o.gift or one.gift) or nil
+ local out,gift=o.demon or one.demon,T.demonicSacrifice and (o.gift or (T.demonicPact or style=="wrack") and one.gift) or nil
  if gift=="none" then gift=nil end
  if gift and not T.demonicPact then out=nil elseif gift==out then gift=nil end
  return out,gift
@@ -234,7 +242,7 @@ function D.habits(b,flag,words)
  if style~="wrack" or (DeltaSimDB.target.count or 1)>1 then add("noDoom",true,603) end
  if T.amplifyCurse then add("noAmplify",true,18288) end
  add("noCorruption",true,11672)
- if T.siphonLife and (style=="wrack" or style=="ruin") then add("noSiphon",true,18881) end
+ if T.siphonLife then add("noSiphon",true,18881) end
  if style=="ruin" or style=="demoFire" then add("noImmolate",true,11668) end
  if T.demonicBrand and style=="demoShadow" then add("noBrand",true,1293695) end
  if style=="demoFire" and T.decimation then add("noSoul",true,17924) end
@@ -937,7 +945,9 @@ function D.fight(c,f,own,k)
  local running
  local curses=p.hexes
  local function hexed(i) return now()<cursedTo[i] end
- local function up(q,one,i) return q[i or 1].left>0 or running~=nil and running==one and one.aim==(i or 1) end
+ local back -- the instant of a look that is already past (pack)
+ local function lasts(d) return d.left>0 or back~=nil and d.gone>back end
+ local function up(q,one,i) return lasts(q[i or 1]) or running~=nil and running==one and one.aim==(i or 1) end
  local function rest(q,one,i)
   if running and running==one and one.aim==(i or 1) then return q.count*q.period end
   local d=q[i or 1]
@@ -1074,6 +1084,7 @@ function D.fight(c,f,own,k)
    if doom.left==0 and agony.left==0 and remain>24 then one,when=go(S.baneOfAgony,mode);if one then return one,when end end
    if burning and not up(burn,S.immolate) and remain>15 then one,when=go(S.immolate,mode);if one then return one,when end end
    if rotten and not up(rot,S.corruption) and remain>18 then one,when=go(S.corruption,mode);if one then return one,when end end
+   if siphon and not up(siphon,S.siphonLife) and remain>30 then one,when=go(S.siphonLife,mode);if one then return one,when end end
   end
   if closing(remain) then
    if burst(mode,ephemeral) then return true end
@@ -1100,6 +1111,7 @@ function D.fight(c,f,own,k)
    if brands() then one,when=go(S.searingPain,mode);if one then return one,when end end
    if doom.left==0 and agony.left==0 and remain>24 then one,when=go(S.baneOfAgony,mode);if one then return one,when end end
    if rotten and not up(rot,S.corruption) and remain>18 then one,when=go(S.corruption,mode);if one then return one,when end end
+   if siphon and not up(siphon,S.siphonLife) and remain>30 then one,when=go(S.siphonLife,mode);if one then return one,when end end
   end
   if closing(remain) then
    if burst(mode,analyzer) then return true end
@@ -1131,6 +1143,7 @@ function D.fight(c,f,own,k)
    if bare then one,when=go(S.baneOfAgony,mode);if one then return one,when end end
    if not up(burn,S.immolate) and remain>15 then one,when=go(S.immolate,mode);if one then return one,when end end
    if rotten and not up(rot,S.corruption) and remain>18 then one,when=go(S.corruption,mode);if one then return one,when end end
+   if siphon and not up(siphon,S.siphonLife) and remain>30 then one,when=go(S.siphonLife,mode);if one then return one,when end end
    if S.conflagrate and burn.left>0 then one,when=go(S.conflagrate,mode);if one then return one,when end end
    if S.shadowburn and shards>0 then one,when=go(S.shadowburn,mode);if one then return one,when end end
   end
@@ -1164,19 +1177,21 @@ function D.fight(c,f,own,k)
   return true
  end
  local function after(i) return i<targets() and i+1 or 1 end
- local function baned(i) return agony[i].left>0 or doom[i].left>0 or havoc==i end
+ local function baned(i) return lasts(agony[i]) or lasts(doom[i]) or havoc==i end
  local function allBaned() for i=1,targets() do if not baned(i) then return false end end;return true end
  local function allHexed() local t=now();for i=1,targets() do if t>=cursedTo[i] then return false end end;return true end
  local function whole(q,one)
-  for i=1,targets() do if q[i].left==0 and not (running and running==one and one.aim==i) then return false end end
+  for i=1,targets() do if not up(q,one,i) then return false end end
   return true
  end
  local close=5.0001 -- where a blast around him reaches them
  local function within() return targets()>=3 and f.distance<=close and strolling<=now() end
  -- From three enemies on, he walks up to them, fifteen yards at seven yards a second.
+ local function distant() return targets()>=3 and f.distance>close and strolling<=now() end
  local function stroll()
-  if targets()>=3 and f.distance>close and strolling<=now() and not k.casting() then strolling=now()+floor((f.distance-5)/7*1000)/1000;f.distance=5 end
+  if distant() and not k.casting() then strolling=now()+floor((f.distance-5)/7*1000)/1000;f.distance=5 end
  end
+ local function played(q) return q==rot and rotten or q==burn and burning or q==siphon end
  -- The part that four of the lists share: the curse on each, then a Bane, then the other effects in their order. Gives the
  -- spell, or true when he turned.
  -- how: spells and effects in order, amplified (Amplify Curse has its place), wander (the last turn asks for nothing more).
@@ -1195,17 +1210,17 @@ function D.fight(c,f,own,k)
   local held=true
   for i=1,#how,2 do
    local spell_,q=S[how[i]],how[i+1]
-   local worth=remain>q.count*q.period and not near and (q==rot and rotten or q==burn and burning)
+   local worth=played(q) and remain>q.count*q.period and not near
    if worth and not up(q,spell_,aim) then one,when=go(spell_,mode,aim);if one then return one,when end end
    local mine=up(q,spell_,aim)
    if mine and worth and held and (hexed(aim) or not curses) and (agony[aim].left>0 or doom[aim].left>0 or not few) and not whole(q,spell_) and turn(how[i],after(aim)) then return true end
-   held=held and (mine or q==rot and not rotten or q==burn and not burning)
+   held=held and (mine or not played(q))
   end
   if aim==1 then return end
   local done=(not curses or allHexed()) and (not few or allBaned())
   for i=1,#how,2 do
    local q=how[i+1]
-   if done and not how.wander and remain>q.count*q.period and not near and (q==rot and rotten or q==burn and burning) then done=whole(q,S[how[i]]) end
+   if done and not how.wander and played(q) and remain>q.count*q.period and not near then done=whole(q,S[how[i]]) end
   end
   if done and turn("main",1) then return true end
  end
@@ -1311,6 +1326,8 @@ function D.fight(c,f,own,k)
     if one and one~=true then return one,when end
    end
    if one~=true then
+    -- After a cast the spell in waiting leaves with his first step: what uses no turn stays for later (core/apl.go, queuedSpellDue).
+    if mode==AFTER and distant() then return end
     if mode~=AFTER then
      if mode~=BEFORE then stroll();near=within() end
      if doomed and remain>60 then one,when=go(S.baneOfDoom,mode,1);if one then return one,when end end
@@ -1324,7 +1341,7 @@ function D.fight(c,f,own,k)
      if one and one~=true then return one,when end
      if one~=true then
       if mode==BUSY then return end
-      if mode~=AFTER and how.havoc then
+      if mode~=AFTER and how.fiery then
        if S.conflagrate and burn[aim].left>0 then one,when=go(S.conflagrate,mode,aim);if one then return one,when end end
        if S.shadowburn and shards>0 then one,when=go(S.shadowburn,mode,aim);if one then return one,when end end
       end
@@ -1341,7 +1358,7 @@ function D.fight(c,f,own,k)
       if main~=S.searingPain and castTime(main)+fly(main)>remain then one,when=go(S.searingPain,mode,aim);if one then return one,when end end
       if castTime(S.searingPain)>remain then one,when=go(S.deathCoil,mode,aim);if one then return one,when end end
       if share()<how.thirst and remain>60 then one,when=go(S.lifeTap,mode);if one then return one,when end end
-      if how.havoc and rest(burn,S.immolate,aim)<castTime(main)-SAME then one,when=go(S.immolate,mode,aim);if one then return one,when end end
+      if how.fiery and rest(burn,S.immolate,aim)<castTime(main)-SAME then one,when=go(S.immolate,mode,aim);if one then return one,when end end
       one,when=go(main,mode,aim);if one then return one,when end
       return go(S.lifeTap,mode)
      end
@@ -1353,22 +1370,26 @@ function D.fight(c,f,own,k)
  local function pack(mode,how)
   look(mode)
   if (mode==AFTER or mode==FREE) and others() then return true end
-  -- These lists walk: whoever plays one goes on looking while an instant holds him, and turns as he looks (core/apl.go,
-  -- looksThroughGCD).
+  -- These lists walk: whoever plays one goes on looking while an instant holds him, four times a second, and turns as he looks
+  -- (core/apl.go, looksThroughGCD). An effect that ended a moment ago was still there at the first of these looks.
   if mode==FREE then
-   for _=1,4 do
-    local from=aim
+   local last=(react()-.15)*1.25 -- how long ago the last one was
+   for i=3,0,-1 do
+    back=now()-.25*i-last
     forget();pass(BUSY,how)
-    if aim==from then break end
    end
+   back=nil
    forget()
   end
   return pass(mode,how)
  end
  local ways={demoFire={"immolate",burn,"corruption",rot,extra=ephemeral,soul=true,main=S.searingPain,thirst=.35},
   demoShadow={"corruption",rot,"immolate",burn,extra=analyzer,reveal=true,main=S.shadowBolt,thirst=.30},
-  destruction={"immolate",burn,"corruption",rot,amplified=true,havoc=mirrored and true,extra=heart,main=filler,thirst=.35}}
- for name,how in pairs(ways) do packs[name]=function(mode) return pack(mode,how) end end
+  destruction={"immolate",burn,"corruption",rot,amplified=true,fiery=true,havoc=mirrored and true,extra=heart,main=filler,thirst=.35}}
+ for name,how in pairs(ways) do
+  if siphon then how[5],how[6]="siphonLife",siphon end
+  packs[name]=function(mode) return pack(mode,how) end
+ end
 
  -- ---- below level 60: what real Warlocks cast at one creature (docs/AVANT-60.md). Bane of Agony and Corruption open nine fights out of ten,
  -- then Siphon Life for who has it and Immolate; Shadow Bolts follow, and the wand ends it. An effect that has no time left to pay for its

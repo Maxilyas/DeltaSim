@@ -211,6 +211,9 @@ end
 local whole=510+13.2+.714*400
 for count,n in pairs({[1]=1,[2]=2,[3]=3,[8]=3}) do local list=jumps(count);assert(#list==n,#list);for i,v in ipairs(list) do near(v,whole*.7^(i-1),"jump "..i) end end
 for i,v in ipairs(jumps(3,{[502]=3})) do near(v,whole*(.7*1.05)^(i-1),"jump "..i.." of the set") end
+-- Without Lightning Mastery a single target gets it as long as the mana pays for Lightning Bolts until the end.
+local function chains(mana) return #only(play(bare("elemental",120,{talents={lightningMastery=false},options=without(bolts,"noChain"),change=function(p) p.mana=mana end})).cast,"Chain Lightning") end
+assert(chains(1e7)==15 and chains(3000)<8 and chains(3000)>0,chains(3000))
 ''',
 # ---- Flame Shock
 "Flame Shock":r'''

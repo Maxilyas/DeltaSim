@@ -16,13 +16,13 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 
 ## Ce qui est simulé
 
-- **Les cinq listes** : Affliction avec Wrack, Affliction et Destruction, Démonologie de Feu, Démonologie d’Ombre, Destruction. La liste suit les talents, ou le choix du joueur dans l’Atelier parmi celles que ses talents permettent.
-- **Les fléaux** : Corruption, Siphon de vie, Bane of Agony, Bane of Doom, la brûlure d’Immolation, Wrack. Chaque battement lit la puissance et les améliorations de son instant, et peut être critique. Une liste relance un fléau quand il finit, ou quand il vaut encore plus que son meilleur sort simple.
+- **Les cinq listes** : Affliction avec Wrack, Affliction et Destruction, Démonologie de Feu, Démonologie d’Ombre, Destruction. La liste suit les talents, ou le choix du joueur dans l’Atelier parmi celles que ses talents permettent : Wrack et la marque démoniaque portent les leurs, Destruction joue tous les autres mélanges, sauf quand l’Affliction domine.
+- **Les fléaux** : Corruption, Siphon de vie, Bane of Agony, Bane of Doom, la brûlure d’Immolation, Wrack. Chaque battement lit la puissance et les améliorations de son instant, et peut être critique. Une liste relance un fléau quand il finit, ou quand il vaut encore plus que son meilleur sort simple. Siphon de vie suit Corruption dans toutes les listes pour qui l’a pris : +1,9 % en moyenne là où la page de WoWSims n’en parle pas.
 - **Une malédiction** : celle des éléments. Un seul Bane à la fois par ennemi.
 - **Connexion**, l’Esprit qui s’y ajoute, le talent, la part qu’en reçoit le démon.
 - **Les fragments d’âme** : 32 au départ, comme sur la page. Feu de l’âme et Brûlure de l’ombre en prennent un, Ombre et flammes en rend.
 - **Le démon** : Diablotin, Succube, Marcheur du Vide ou Chasseur corrompu. Il frappe, lance Éclair de feu ou Fouet de la douleur, dépense sa propre mana, attend quand elle manque, et porte la Marque démoniaque.
-- **Le démon sacrifié** : Ombre pour le Diablotin, Feu pour la Succube, mana pour le Marcheur du Vide. Sans Demonic Pact, il n’en reste aucun à côté de lui.
+- **Le démon sacrifié** : Ombre pour le Diablotin, Feu pour la Succube, mana pour le Marcheur du Vide. Sans Demonic Pact, il n’en reste aucun à côté de lui : DeltaSim garde alors le démon, qui vaut 7,6 % de plus en moyenne que son sacrifice, sauf avec Wrack, dont la page sacrifie le Diablotin.
 - **Les talents** qui changent un sort, un fléau ou le démon, dont Crépuscule, Ombre et flammes, Trait de l’ombre amélioré, Décimation, Maître démonologue, Lien spirituel, Connaissance démoniaque, Siphon d’âme.
 - **La pierre sur l’arme**, de sort ou de feu, à côté de l’huile. Celle qu’il fabrique est dans Préparation, Consommables.
 - **Les pièces** : tout ce que lit déjà le Mage, et ses propres ensembles (champs de bataille, Zul’Gurub, Ahn’Qiraj, Fléau, Demonheart), The Black Book, le Charme de destruction de Hazza’rah.
@@ -78,6 +78,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces. `tests/warlock.py` 
 **Les listes**
 
 - **Une décision est prise à la fin de chaque sort**, avant que son effet se voie. Une liste qui demande « est-il en train de lancer ce sort ? » en tient compte (`sim/core/apl.go`).
+- **À partir de trois ennemis, il marche d’abord vers eux** : les bijoux et Eureka! attendent ce premier pas. Un fléau fini depuis moins d’une demi-seconde pendant une recharge compte encore pour présent au regard précédent (`sim/core/apl.go`, `looksThroughGCD`).
 - **Une amélioration se voit après 150 à 350 millisecondes** pour les listes qui demandent le temps de réaction.
 - **Plusieurs cibles** : trois listes marchent vers les ennemis, et regardent encore pendant la recharge globale. Celle de l’Affliction et Destruction pose chaque fléau sur tous avant de passer au suivant, tant qu’il vaut plus que son meilleur sort simple (`sim/core/apl_actions_casting.go`, `strictMultidot`).
 - **Un objet qui frappe à dix ou quinze mètres** ne sert pas à vingt : Briquet de Smokey, Gourde de Tonnebière, Cape de feu (`sim/core/spelldata/resolve_spell.go`).

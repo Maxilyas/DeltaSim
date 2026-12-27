@@ -382,7 +382,7 @@ function D.fight(c,f,own,k)
   local one,at
   local rest=f.duration-now()
   local enemies=k.targets()
-  if useStorm and (enemies>=5 or enemies==4 and useMoonfire and useSwarm and not bare(moonfires) and not bare(swarms)) then one,at=go(storm);if one then return one,at end end
+  if useStorm and (enemies>=5 or enemies==4 and not (useMoonfire and bare(moonfires)) and not (useSwarm and bare(swarms))) then one,at=go(storm);if one then return one,at end end
   if useMoonfire and rest<=last then one,at=go(moonfire);if one then aim=1;return one,at end end
   if rest>8 then
    local on=useMoonfire and bare(moonfires)

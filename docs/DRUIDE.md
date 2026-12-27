@@ -25,7 +25,7 @@ D’ici aux mesures à faire en jeu, tout parle d’Équilibre. Le Chat a les m�
 - **Les talents** : tous ceux qui changent un sort, la mana ou une statistique. Rapidité de la nature ne sert que hors de la forme de sélénien. Augure de clarté ne demande plus de talent.
 - **La mana** : Esprit et règle des cinq secondes, Reflection, Innervation, Jugement de sagesse, totems, potions et runes.
 - **Les pièces** : cinq idoles, le collier Pristine Enchanted South Seas Kelp, les ensembles qui changent un sort ou rendent de la mana, et tout ce que `Casters.lua` sait des bijoux, des bâtons et des enchantements.
-- **Plusieurs cibles** : Ouragan sur tous à partir de cinq ennemis, ou de quatre qui ont déjà les deux sorts qui durent.
+- **Plusieurs cibles** : Ouragan sur tous à partir de cinq ennemis, ou de quatre qui ont déjà ceux des deux sorts qui durent qu’il connaît.
 - **La préparation** : la fiche du niveau 60 et le bouton « Raid complet » mettent les améliorations d’un raid, et ce que sa page boit, mange et lance. Sa liste boit une potion de mana sous 80 % et une potion de dégâts des sorts au-dessus : les deux tiennent côte à côte.
 
 ## Écarts mesurés
