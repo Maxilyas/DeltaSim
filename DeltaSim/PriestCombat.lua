@@ -429,13 +429,20 @@ function D.fight(c,f,own,k)
   own.done=function(one) if surely.on and (one==S.smite or one==S.smiteLow or one==S.mindBlast or one==S.shadowWordDeath) then shed(surely) end end
   local remain
   local function spare(one,each) return one and left()-one.cost>=each*remain end
+  -- Inner Focus pays for the plague, the dearest one, or for a Mind Blast without it, once the running cast is over.
+  local dear=usePlague and S.devouringPlague or S.mindBlast
+  local function calmly()
+   if not S.innerFocus or focused then return end
+   local a,b=ready(S.innerFocus),ready(dear)
+   return a and b and max(a,b)
+  end
   own.list=function(mode)
    if mode==BUSY then return end
    local one,at
    if mode~=BEFORE then
     if follow then
      follow=false
-     one,at=go(S.devouringPlague);if one then return one,at end
+     one,at=go(dear);if one then return one,at end
     end
     if S.darkSacrifice and k.full()-left()>=A.darkSacrifice.mana[1]*spells.darkSacrifice.dur/spells.darkSacrifice.every+k.spirit() then one,at=go(S.darkSacrifice);if one then return one,at end end
     if others() then return true end
@@ -450,12 +457,12 @@ function D.fight(c,f,own,k)
    if remain>=6 then for i=2,min(5,foes) do if pains[i].left==0 then one,at=go(S.shadowWordPain);if one then aim=i;return one,at end end end end
    if foes>=5 then one,at=go(S.holyNovaLow);if one then return one,at end end
    if usePlague and plague.left==0 and remain>=9 then
-    -- Inner Focus pays for the dearest one, once the running cast is over.
-    local calmly=S.innerFocus and not focused and ready(S.devouringPlague) and ready(S.innerFocus)
-    if calmly and mode==BEFORE then return end
-    if calmly then return S.innerFocus,max(calmly,ready(S.devouringPlague)) end
+    at=dear==S.devouringPlague and calmly()
+    if at then return mode~=BEFORE and S.innerFocus or nil,at end
     if spare(S.devouringPlague,15) then one,at=go(S.devouringPlague);if one then return one,at end end
    end
+   at=dear==S.mindBlast and calmly()
+   if at then return mode~=BEFORE and S.innerFocus or nil,at end
    if spare(S.mindBlast,15) then one,at=go(S.mindBlast);if one then return one,at end end
    one,at=go(S.starshards);if one then return one,at end
    if useDeath and spare(S.shadowWordDeath,15) then one,at=go(S.shadowWordDeath);if one then return one,at end end

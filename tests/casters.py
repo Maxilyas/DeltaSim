@@ -20,7 +20,7 @@ CLASSES={"MAGE":("mage",dict(arcane="arcane",arcane_fire="arcaneFire",fire="fire
  "WARLOCK":("warlock",dict(sm_ruin="ruin",aff_wrack="wrack",demo_fire_brand="demoFire",demo_shadow_brand="demoShadow",destro="destruction"))}
 # How many fights of WoWSims stand behind each case, then behind each change of gear (tools/refresh.py).
 TRIALS={"MAGE":(4000,4000),"PRIEST":(10000,10000),"PRIEST.smite":(10000,10000),"SHAMAN":(4000,8000),"DRUID":(4000,4000),"WARLOCK":(4000,4000)}
-WAYS={"PRIEST":dict(noDeath=True,noPlague=True,embrace=True,flay=2)}
+WAYS={"PRIEST":dict(noDeath=True,noPlague=True,embrace=True,flay=2),"PRIEST.smite":dict(noDeath=True,noPlague=True,penance=True)}
 # The habit that a player gives up when the lines of the list that cast this spell are left out (RS_WAYS of the runner).
 # Then another rank of a spell, and an Innervate given to somebody else.
 HABITS={"DRUID":{"-9835":{"noMoonfire":True},"-24977":{"noSwarm":True},"-9876":{"noStarfire":True},"-29166":{"innervate":"never"},"-17402":{"noHurricane":True},"9876>25298":{"bookStarfire":True},"gift":{"innervate":"gift"}}}
