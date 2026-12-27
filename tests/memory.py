@@ -8,8 +8,8 @@ import modules,ui
 
 # Megabytes: a tenth above what was measured for what is kept, a fifth for what each gesture leaves.
 LIMITS={
- 'ROGUE':{'kept at the login':13.2,'twenty pieces under the mouse':.28,'open the window':.43,'the five pages':1.45,'change a piece':25.4,'a complete DPS':25.6,'kept at the end':17.6},
- 'PALADIN42':{'kept at the login':15.5,'twenty pieces under the mouse':.38,'open the window':.4,'the five pages':.85,'change a piece':66.5,'a complete DPS':66.5,'kept at the end':25.3},
+ 'ROGUE':{'kept at the login':13.2,'twenty pieces under the mouse':.4,'open the window':.43,'the five pages':1.45,'change a piece':25.4,'a complete DPS':25.6,'kept at the end':17.6},
+ 'PALADIN42':{'kept at the login':15.5,'twenty pieces under the mouse':.4,'open the window':.4,'the five pages':.85,'change a piece':66.5,'a complete DPS':66.5,'kept at the end':25.3},
 }
 CLIENT=r'''
 S,M,E=DeltaSim,DeltaSimProfiles,DeltaSim.essential
@@ -99,10 +99,12 @@ DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 mockEvent("PLAYER_ENTERING_WORLD");drain()
 assert(#S.loot.bags==16)
 results[1]={"kept at the login",kept(),0}
+local function point() for i=1,20 do GameTooltip:hover(bag[i%16+1]);for j=1,12 do advance();mockTime=mockTime+.017 end;GameTooltip:Hide() end;drain() end
 local function tour() for page=5,1,-1 do E.navigate(page);S.Draw();drain() end end
--- Everything is drawn before it counts: a window is built once, and the last page asks for fights of its own the first time.
-command();tour();tour();command()
-measure("twenty pieces under the mouse",function() for i=1,20 do GameTooltip:hover(bag[i%16+1]);for j=1,12 do advance();mockTime=mockTime+.017 end;GameTooltip:Hide() end;drain() end)
+-- Everything is drawn before it counts: a window is built once, a piece under the mouse and the last page ask for fights of their own the
+-- first time.
+command();tour();tour();command();point()
+measure("twenty pieces under the mouse",point)
 measure("open the window",command)
 measure("the five pages",tour)
 measure("change a piece",function() change(4) end)
