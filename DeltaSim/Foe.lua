@@ -189,9 +189,14 @@ function F.fight(x,f)
  -- blows, and a tenth of its luck: two pieces are told apart in as many fights less.
  local function expected(low)
   local left=1-miss
-  local function part(n) n=min(left,n);left=left-n;return n end
-  part(dodge);part(parry)
-  local blocked,critical,crushing=part(block),part(crit),part(crush)
+  left=left-min(left,dodge)
+  left=left-min(left,parry)
+  local blocked=min(left,block)
+  left=left-blocked
+  local critical=min(left,crit)
+  left=left-critical
+  local crushing=min(left,crush)
+  left=left-crushing
   local mean,out=low+span/2,0
   for i=1,x.inspired>0 and 2 or 1 do
    local let=i==1 and bare or quick

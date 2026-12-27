@@ -113,7 +113,7 @@ function D.stand(c,K,f)
   return (109.0704225+23.8591549*roll("revenge damage")+.25*f.power()+f.flat())*c.revenge-f.flat()
  end,nil,function() revAt,opUntil=snap(now()+5),now() end,true)
  local revenge,slams=record("Revenge"),record("Shield Slam")
- local slammed=0 -- those of the fights before
+ local slammed=slams.hits+slams.crits -- those of the fights before
  -- Thunder Clap: four targets, on the table of spells, against their armor. A fifth less speed (thunder_clap.go).
  local clap=record("Thunder Clap")
  K.spellbook(11581,function() return clapAt end,1.5,nil,function()
@@ -138,11 +138,12 @@ function D.stand(c,K,f)
   end
  end)
  -- Shield Block: 75 % more for seven seconds or two blocks, beside the global cooldown (shield_block.go).
+ local function lower() ends=nil;if blocks>0 then blocks=0;foe.shield(0) end end
  K.simple(2565,"Shield Block",function() return blockAt end,nil,nil,function()
   local t=now()
   blockAt,blocks=snap(t+5),2
   foe.shield(75)
-  if ends then ends.t=snap(t+7);f.moved() else ends=schedule(t+7,function() ends=nil;if blocks>0 then blocks=0;foe.shield(0) end end) end
+  if ends then ends.t=snap(t+7);f.moved() else ends=schedule(t+7,lower) end
  end)
 
  -- ---- his list (ui/specs/warrior/protection/apls/default.apl.json), read as those of WarriorRotation.lua are. 0 stands for worn

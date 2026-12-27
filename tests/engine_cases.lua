@@ -10,7 +10,9 @@ if class.key=="PALADIN" then while not presets[known].style do known=known-1 end
 if DeltaSimCasters and class.fights and not class.engines then while not class.fights[presets[known].role] do known=known-1 end end
 -- One engine of two only plays the builds of its own roles, wherever they are in the list (DeltaSim/Stage.lua).
 local own={}
-for j=1,known do if not class.engines or class.engines[presets[j].role]==class.engine then own[#own+1]=j end end
+-- The role that the tests put in place (tests/modules.py) only plays its own builds, and wears what answers a blow.
+local role=not class.engines and DeltaSim.roles.now or nil
+for j=1,known do if (not role or presets[j].role==role.key) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"
 local X=(not class.engines or class.engine=="caster") and DeltaSimCasters or nil -- a class that casts keeps the effects of its pieces in a table of its own
 -- The builds of the roles that its engine does not play come last.
@@ -101,6 +103,7 @@ for id in pairs(DeltaSimItems.items) do if db.items[id] and not X then effects[#
 -- The Warrior never had it in his list.
 if not X and class.key~="WARRIOR" and db.items[15873] and not DeltaSimItems.items[15873] then effects[#effects+1]=15873 end
 for _,list in ipairs(X and {X.procs,X.uses,X.low} or {}) do for id in pairs(list) do if db.items[id] then effects[#effects+1]=id end end end
+if role then for id in pairs(DeltaSimFoe.pieces) do if db.items[id] and not DeltaSimItems.items[id] then effects[#effects+1]=id end end end
 table.sort(effects)
 local all={}
 for id in pairs(db.items) do all[#all+1]=id end
@@ -220,6 +223,7 @@ function C.random(k)
   for _,name in ipairs({"overpower","rend","hamstring","dance"}) do if maybe(.12) then o[name]=false end end
   for _,name in ipairs({"recklessness","shoutRank7","heroicRank9"}) do if maybe(.25) then o[name]=true end end
   if maybe(.4) then o.sunder=pick({"none","keep"}) end
+  if role then o.aim=pick({"hold","threat","damage"}) end
   -- Talents of all kinds: a build with some points taken away, others added without a look at the tree.
   b.loose=true
   for _=1,range(0,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
@@ -230,6 +234,7 @@ function C.random(k)
  local d={duration=range(8,120),durationVariation=pick({0,0,3,5}),rates={}}
  local t=M.copy(M.target)
  d.target=t
+ if role then t.front=maybe(.2) end
  t.level=pick({63,63,63,62,61,60});t.mob=u()<.6 and range(1,8) or nil;t.family=u()<.3 and range(1,14) or nil
  t.armor=pick({3731,3731,4500,2000,0});t.snowy=maybe(.2);t.bleeding=maybe(.2)
  if maybe(.2) then t.sunder=nil;t.exposeArmor=maybe(.5) end
