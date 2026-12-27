@@ -10,7 +10,9 @@ if class.key=="PALADIN" then while not presets[known].style do known=known-1 end
 if DeltaSimCasters and class.fights and not class.engines then while not class.fights[presets[known].role] do known=known-1 end end
 -- One engine of two only plays the builds of its own roles, wherever they are in the list (DeltaSim/Stage.lua).
 local own={}
-for j=1,known do if not class.engines or class.engines[presets[j].role]==class.engine then own[#own+1]=j end end
+-- So for one role of two that share an engine, by the word after the class: "PRIEST.smite", and the first one without it.
+local role=not class.engines and DeltaSimClasses.active.key=="PRIEST" and (way~="" and way or "shadow")
+for j=1,known do if role and presets[j].role==role or not role and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"
 local X=(not class.engines or class.engine=="caster") and DeltaSimCasters or nil -- a class that casts keeps the effects of its pieces in a table of its own
 -- The builds of the roles that its engine does not play come last.
@@ -179,6 +181,7 @@ function C.random(k)
  elseif class.key=="PRIEST" then
   for _,name in ipairs({"noDeath","noPlague","noFocus","embrace"}) do if maybe(.2) then o[name]=true end end
   if maybe(.3) then o.flay=2 end
+  if role=="smite" and maybe(.3) then o.penance=true end
   -- Talents of all kinds, as for the Warrior: a build with some points taken away, others added without a look at the tree.
   b.loose=true
   for _=1,range(0,6) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end

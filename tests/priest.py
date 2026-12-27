@@ -566,7 +566,7 @@ def numbers():
                 for field,want in dict(tick=R.base(e)+R.gain(e),coef=R.number(e,"SPCoef"),period=period,count=round(R.of(i,"DurationMs")/1000/period)).items():same((key,"dot",field),d.get(field),want)
         same((key,"cost"),s.get("cost"),R.number(price,"Cost"));same((key,"cast"),s.get("cast"),max(0,R.of(i,"CastTimeMs"))/1000)
         same((key,"cd"),s.get("cd"),R.of(i,"CooldownMs","CategoryCooldownMs")/1000);same((key,"gcd"),s.get("gcd"),R.of(i,"GCDMs")/1000)
-        if "dur" in s:same((key,"dur"),s["dur"],R.of(i,"DurationMs")/1000)
+        if "dur" in s:same((key,"dur"),s["dur"],R.of(402261 if key=="penance" else i,"DurationMs")/1000) # Penance hands its bolts to a channel of its own
         assert "school" in s and (key=="innerFocus" or R.number(R.head(i),"School")==SCHOOLS[s["school"]]),key
     # ---- talents: the points of each rank, then the spells that each effect names, by its mask or by its school
     have=lua(C.talents);mine={(k,f,t) for k,s in spells.items() for f,ts in s.get("talents",{}).items() for t in ts};reach=set()
@@ -584,7 +584,7 @@ def numbers():
     assert not mine-reach,mine-reach
     # What the rows name beside: buffs that the engine wears for a time, the shots of a wand, spells that cost nothing or hurt nobody.
     idle={"darkSacrifice","innerFocus"}
-    beside={q for q in reach-mine if q[2] not in ("innerFocus","powerInfusion","wandSpecialization") and q[0] not in idle and not (q[0]=="vampiricEmbrace" and q[1] in ("direct","bonus"))}
+    beside={q for q in reach-mine if q[2] not in ("innerFocus","powerInfusion","wandSpecialization") and q[0] not in idle and not (q[0] in ("vampiricEmbrace","penance") and q[1] in ("direct","bonus"))}
     assert not beside,beside
     # ---- auras and sets
     for key,a in lua(C.auras).items():

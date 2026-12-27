@@ -60,7 +60,7 @@ def fights():
     for level in (24,37,52):add('plain',level,18,options=dict(noPlague=True,noBlast=True));add('plain',level,19,options=dict(noPain=True))
     for above in (-5,-3,-1,1,2,3):add('creature',35,20+above,above=above);add('creature',25,30+above,above=above,seconds=40)
     add('ranks',34,40,missing=[8105,2767,17311]);add('ranks',50,41,missing=[10893,10945,17313,14819]);add('ranks',26,42,missing=[992,8103,15407])
-    # With Smite: nobody levels so in the public reports, the talents are those that the addon advises.
+    # With Smite: the talents that the addon advises.
     smite=dict(tree='smite',role='smite')
     for level in (10,20,30,40,50):
         for seed in range(1,5):add('alone',level,seed,**smite)

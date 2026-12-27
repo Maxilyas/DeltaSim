@@ -18,7 +18,8 @@ WARLOCK={
 PRIEST={
  shadow={"spiritTap",5,"improvedShadowWordPain",2,"wandSpecialization",2,"shadowReach",2,"shadowFocus",1,"mindFlay",1,"improvedMindFlay",2,"improvedMindBlast",2,"vampiricEmbrace",1,"shadowWeaving",3,"shadowFocus",1,"devouringContagion",2,"silence",1,
   "darkInspiration",2,"darkness",5,"shadowform",1,"improvedMindBlast",3,"shadowFocus",3,"twinDisciplines",5,"mentalStrength",5,"mentalAgility",3},
- -- Nobody levels with Smite in those reports: the order that the addon advises, then what is left.
+ -- Those reports name a few who take the talents of Smite, Discipline first, and nobody has read their fights: the order that the addon
+ -- advises, then what is left.
  smite={"powerInLight",5,"twinDisciplines",5,"wandSpecialization",2,"holyPrecision",3,"mentalStrength",5,"penance",1,"holySpecialization",5,"divineFury",5,"meditation",3,"mentalAgility",3,"innerFocus",1,"twilightFocus",3,"holyNova",1,"spellWarding",1,"searingLight",2,"shadowFocus",3,"silentResolve",3}},
 SHAMAN={
  elemental={"concussion",5,"elementalAlacrity",3,"callOfFlame",2,"elementalFocus",1,"convection",4,"eyeOfTheStorm",3,"trialByFire",2,"callOfThunder",1,"lightningOverload",3,"convection",1,"elementalFury",5,"lightningMastery",1,"callOfFlame",1,

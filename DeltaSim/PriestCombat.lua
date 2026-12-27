@@ -478,8 +478,8 @@ function D.fight(c,f,own,k)
 
  -- ---- below level 60: what real Shadow Priests cast at one creature (docs/AVANT-60.md). Shadow Word: Pain opens, then Devouring Plague and
  -- Mind Blast; Mind Flay comes between, Smite before it is learned, and the wand ends it. An effect that has no time left to pay for its cast
- -- is not renewed. What comes back in three minutes stays aside. No real one levels with Smite: he has the same list, with Penance and Holy Fire
- -- before a Smite that never leaves its place to Mind Flay.
+ -- is not renewed. What comes back in three minutes stays aside. No fight of one who levels with Smite was ever read: he has the same list, with
+ -- Penance and Holy Fire before a Smite that never leaves its place to Mind Flay.
  if young then
   if not smites then
    -- Smite hurts more a creature that Shadow Word: Pain gnaws.
