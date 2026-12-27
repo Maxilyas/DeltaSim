@@ -384,7 +384,7 @@ local function play(job)
   Q.measure(m,job.step,job.n,function(jobs,n,kept)
    local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)
    while true do
-    local ok,res=advance(job.budget or 2)
+    local ok,res=advance(job.budget)
     if not ok then error(res,0) end
     if res then return end
     coroutine.yield()
@@ -397,7 +397,7 @@ local function play(job)
   if (m.own.n or 0)<job.n then jobs[2],kept[2]=m.play,m.own end
   local advance=S.makeSeries(jobs,job.n,nil,nil,nil,nil,kept)
   while true do
-   local ok,res=advance(job.budget or 2)
+   local ok,res=advance(job.budget)
    if not ok then error(res,0) end
    if res then break end
    coroutine.yield()
@@ -430,7 +430,7 @@ local function tick()
   if not job then rest();show(true);return end
   running={job=job,co=coroutine.create(play)};B.holding=true
  end
- running.job.budget=S.frame and S.frame:IsShown() and DeltaSimDB.budget or 2
+ running.job.budget=S.auto.pace()
  local ok,why=coroutine.resume(running.co,running.job)
  if not ok then B.lastError=tostring(why);rest();return end
  running.turn=S.turn
