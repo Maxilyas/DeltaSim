@@ -97,7 +97,9 @@ if S.class and S.class.combat then
   ["Lacerating Strikes"]=1310536,["Summon Hawk"]=1293527,Hawk=1293527,Bite=17261,Claw=3009,
   ["Holy Strike"]=10333,["Seal of Command"]=20920,["Seal of Righteousness"]=20293,
   ["Judgement of Command"]=20968,["Judgement of Righteousness"]=20286,["Holy Shock"]=20930,
-  ["Hammer of Wrath"]=24239,Consecration=20924,Exorcism=10314,Windfury=8512
+  ["Hammer of Wrath"]=24239,Consecration=20924,Exorcism=10314,Windfury=8512,
+  ["Holy Shield"]=1239570,["Seal of Fury"]=20423,["Judgement of Fury"]=20414,Shieldsworn=1328544,["Templar's Bulwark"]=1311015,
+  ["Eye for an Eye"]=9799,Reckoning=20177,["Retribution Aura"]=10301,Thorns=9910
  }
  if S.class.combat.warrior then icons={
   Bloodthirst=23894,["Mortal Strike"]=21553,Whirlwind=1680,["Heroic Strike"]=11567,Cleave=20569,Execute=20662,Overpower=11585,Slam=11605,

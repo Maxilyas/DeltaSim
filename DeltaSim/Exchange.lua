@@ -107,7 +107,7 @@ for key,names in pairs(groups) do for name in names:gmatch("%a+") do part[name]=
 local number={strengthOfEarthTotem=1,graceOfAirTotem=1,battleShout=1,greaterBlessingOfMight=1,greaterBlessingOfWisdom=1,manaTideTotems=1,darkInspiration=5,innervates=1,powerInfusions=1,
  atieshMage=1,atieshWarlock=1,atieshDruid=1,atieshPriest=1,stoneskinTotem=1}
 local weakens={sunder="sunderArmor",exposeArmor="exposeArmor",curseOfRecklessness="curseOfRecklessness",faerieFire="faerieFire",curseOfElements="curseOfElements",giftOfArthas="giftOfArthas",
- insectSwarm="insectSwarm",curseOfWeakness="curseOfWeakness",vindication="vindication"}
+ insectSwarm="insectSwarm",curseOfWeakness="curseOfWeakness",vindication="vindication",shout="demoralizingShout"}
 -- The cat of a Hunter, by its attack speed (ManaProfiles.lua).
 local tamed={[.74]="SlowerAttackIII",[.8]="SlowerAttackII",[1.17]="FasterAttackI",[1.25]="FasterAttackII",[1.33]="FasterAttackIII",[1.43]="FasterAttackIV",[1.54]="FasterAttackV",[1.67]="FasterAttackVI",[2]="FasterAttackVII"}
 -- What the page of each class asks besides: its word for the class, the options, the distance and the reaction (presets.ts,

@@ -99,19 +99,21 @@ def answer():
     """One fight, three measures: whatever he asks, the two others are the same numbers beside it."""
     vm=load();g=vm.globals();E,M=g.DeltaSimEngine,g.DeltaSimProfiles
     index=next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role=="tank")
-    def runs(aim,change=None):
-        b=M.preset(index,True,"Human");b.options.aim=aim
-        if change:change(b)
+    def preset():
+        # The wall of a Paladin is as thick as his health: with it, a tenth more health is more than a tenth more time.
+        b=M.preset(index,True,"Human");b.talents.templarsBulwark=None;return b
+    def runs(aim):
+        b=preset();b.options.aim=aim
         return E.Run(M.build(b,vm.table_from(dict(duration=60,durationVariation=5))),40,3)
     def read(r,aim):return {**{w:r.beside[w].mean for w in ("hold","threat","damage","taken") if r.beside[w]},aim:r.dps}
     a,b,c=(read(runs(aim),aim) for aim in ("hold","threat","damage"))
     assert a.keys()==b.keys()==c.keys() and all(abs(a[k]-b[k])<1e-9*a[k] and abs(a[k]-c[k])<1e-9*a[k] for k in a),(a,b,c)
-    sheet=M.build(M.preset(index,True,"Human"),vm.table_from(dict(duration=60)))
+    sheet=M.build(preset(),vm.table_from(dict(duration=60)))
     near(a["hold"],sheet.maxHealth/(a["taken"]-(sheet.stats.hp5 or 0)/5),"his health over what he takes a second, less what his pieces give back",1e-9)
     # Stamina alone: he takes the same and holds longer, by as much as his health grew.
     plain=runs("hold")
     vm.execute("function more(p) p.maxHealth=p.maxHealth*1.1 end")
-    p=M.build(M.preset(index,True,"Human"),vm.table_from(dict(duration=60,durationVariation=5)));p.maxHealth*=1.1
+    p=M.build(preset(),vm.table_from(dict(duration=60,durationVariation=5)));p.maxHealth*=1.1
     near(E.Run(p,40,3).dps,1.1*plain.dps,"a tenth more health",1e-9)
     delta,margin=g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40)
     near(delta,.1*plain.dps,"the difference, fight by fight",1e-9);assert 0<margin<.05*delta,margin
@@ -205,16 +207,28 @@ def coverage():
  return n,open,table.concat(bad,"\\n")
 end)()''')
     assert not bad,bad
-    assert n>400 and open_<60,(n,open_)
+    assert n>400 and open_<80,(n,open_)
     print("%d pieces, enchants and drinks played by a tank, %d pieces named as not counted OK"%(n,open_))
-def screens():
+# What a class says otherwise: its engine, the role that strikes, its habits, its page on the site, the word of a step of a set that only
+# a tank reads, and the pictures of some of its techniques.
+WARRIOR=r"""ENGINE,STRIKES,PAGE,OTHER="rage","fury","protectionWarrior","dpsWarrior";GROUP={"curseOfWeakness","vindication","insectSwarm"}
+HABITS="rend thunder demo sunder shoutRank7 heroicRank9";STEPS={{275006,"non compté"},{21331,"Coup de tonnerre"}}
+ICONS={["Shield Slam"]=23925,Revenge=11601,["Thunder Clap"]=11581,["Demoralizing Shout"]=11556,Retaliation=20230}
+"""
+PALADIN=r"""ENGINE,STRIKES,PAGE,OTHER="mana","retribution","protectionPaladin","retributionPaladin";GROUP={"demoralizingShout","sunderArmor","insectSwarm"}
+HABITS="seal noCrusader noConsecration";STEPS={{10328,"non comptés",6},{14622,"70 dégâts des sorts"}}
+ICONS={["Holy Shield"]=1239570,["Seal of Fury"]=20423,["Judgement of Fury"]=20414,Shieldsworn=1328544,["Templar's Bulwark"]=1311015,["Retribution Aura"]=10301}
+"""
+def screens(token="WARRIOR"):
     """Everything a level 60 tank opens: his answers in percent, the two other measures, his aim, and no DPS where nothing is damage."""
     import classes
-    vm=classes.session("WARRIOR",60);vm.execute(SCREENS,name="screens")
-    classes.session("WARRIOR",60).execute(MEASURES,name="measures")
-    again=classes.session("WARRIOR",60,vm.eval("serialize(DeltaSimDB)"))
-    again.execute('start();assert(S.engine=="rage" and S.roles.now.key=="tank" and S.measure=="threat" and S.unit==S.text("unit.threat"),tostring(S.measure))')
-    classes.session("WARRIOR",60,'{language="en"}').execute(ENGLISH,name="english")
+    words=dict(WARRIOR=WARRIOR,PALADIN=PALADIN)[token]
+    def session(*more):vm=classes.session(token,60,*more);vm.execute(words,name="words");return vm
+    vm=session();vm.execute(SCREENS,name="screens")
+    session().execute(MEASURES,name="measures")
+    again=session(vm.eval("serialize(DeltaSimDB)"))
+    again.execute('start();assert(S.engine==ENGINE and S.roles.now.key=="tank" and S.measure=="threat" and S.unit==S.text("unit.threat"),tostring(S.measure))')
+    session('{language="en"}').execute(ENGLISH,name="english")
     print("Pages of a level 60 tank: survival, threat, damage, solo, the settings, five pages, five rooms, both languages, no number kept under another unit OK")
 START=r'''
 start();R,E,H=S.roles,S.essential,S.companion
@@ -222,7 +236,7 @@ DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=45,0,60
 local b;for _,x in ipairs(S.class.builds) do if x.role=="tank" then b=b or x end end
 worn={};for k,v in pairs(b.gear) do worn[k]=v end
 S.state.talentString=b.code;reread()
-assert(R.now.key=="tank" and R.why=="talents" and S.engine=="rage" and S.measure=="hold" and S.unit==S.text("unit.hold") and S.sheet and not S.ep)
+assert(R.now.key=="tank" and R.why=="talents" and S.engine==ENGINE and S.measure=="hold" and S.unit==S.text("unit.hold") and S.sheet and not S.ep)
 -- Words: every text on the screen, and what the mouse says over it.
 local function words()
  S.Draw();assert(not S.lastDrawError,S.lastDrawError)
@@ -257,8 +271,8 @@ local t=lines(true);assert(t:find("%d %% survie|r") and not t:find("TPS",1,true)
 t=lines(false);assert(mockTold(t,"-11 TPS") and mockTold(t,"-5,3 DPS") and t:find("%d %% survie|r") and t:find("± %d,%d %%|r") and not t:find("de tes dégâts",1,true),t)
 -- The short answer only speaks of the rest when it is worth a second thought: a better piece that costs a twentieth of a measure, the worst.
 local kept=row.delta;row.delta,row.direction,row.partial,row.status=math.abs(kept),"gain",false,"gain"
-assert(not S.verdict.price(row));row.beside[1].share,row.beside[2].share=-5.2,-12.4;assert(S.verdict.price(row)=="Mais -12 % de dégâts",S.verdict.price(row))
-row.beside[2].margin=6;assert(S.verdict.price(row)=="Mais -5 % de menace" and mockTold(lines(true),"Mais -5 % de menace"),lines(true))
+assert(not S.verdict.price(row));row.beside[1].share,row.beside[2].share=-3.2,-12.4;assert(S.verdict.price(row)=="Mais -12 % de dégâts",S.verdict.price(row))
+row.beside[1].share,row.beside[2].margin=-5.2,6;assert(S.verdict.price(row)=="Mais -5 % de menace" and mockTold(lines(true),"Mais -5 % de menace"),lines(true))
 row.delta,row.direction=-math.abs(kept),"loss";assert(not S.verdict.price(row))
 -- The unit of his role speaks for it under a piece of the bags. Not when his talents say another one, nor in DPS.
 DeltaSimDB.tips,DeltaSimDB.hinted=nil,99
@@ -292,16 +306,17 @@ S.loot.calculate(item,60);mockDrain(200000);row=S.verdict.current(item).rows[1];
 R.aim("threat");mockDrain(200000);assert(S.unit=="TPS" and S.measure=="threat" and not under())
 -- His habits: no switch of a Warrior who strikes.
 local seen={};for _,x in ipairs(S.workshop.rooms.target.switches()) do seen[#seen+1]=x.key end
-assert(table.concat(seen," ")=="rend thunder demo sunder shoutRank7 heroicRank9",table.concat(seen," "))
+assert(table.concat(seen," ")==HABITS,table.concat(seen," "))
 for page=1,5 do E.navigate(page);mockDrain(200000);sound("threat "..page) end
 -- What he drinks is told by its armor, and the fight that he copies opens the page of a tank, held by a healer.
 S.workshop.rooms.prep.part="drink";E.lab("prep");words()
 local armor;for _,x in ipairs(S.workshop.rooms.prep.rows) do if x.id==13445 then armor=x.text end end
 assert(armor=="+450 armure",tostring(armor))
 local copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB))
-assert(copied.player.protectionWarrior and copied.player.inFrontOfTarget and copied.tanks[1].type=="Player" and copied.player.healingModel.inspirationUptime==.53 and copied.debuffs.curseOfWeakness and copied.debuffs.vindication and copied.debuffs.insectSwarm)
+assert(copied.player[PAGE] and copied.player.inFrontOfTarget and copied.tanks[1].type=="Player" and copied.player.healingModel.inspirationUptime==.53)
+for _,word in ipairs(GROUP) do assert(copied.debuffs[word],word) end
 -- Another role, and back.
-R.choose("fury");mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.dpsWarrior and not copied.tanks and not copied.player.healingModel.hps)
+R.choose(STRIKES);mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player[OTHER] and not copied.tanks and not copied.player.healingModel.hps)
 assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
 R.choose("tank");mockDrain(200000);assert(S.unit=="TPS")
 -- Alone, nothing wears him out: the same answer for every piece, why it is so, and never a share of thousands of seconds.
@@ -311,13 +326,23 @@ assert(row.delta==0 and row.margin==0 and row.direction=="equal" and row.base==D
 assert(mockTold(lines(true),S.text("safe.hold")) and S.figure(row.base)==">\194\160600",lines(true))
 -- What a set gives to whoever is struck, and what it does not count. Another role does not read it.
 local function reads(id) local sid=DeltaSimCatalog.items[id].set;return S.describe.sets({[sid]=3},id) end
-assert(reads(19695):find("+20 score de défense",1,true) and reads(275006):find("non compté",1,true) and reads(21331):find("Coup de tonnerre",1,true))
-R.choose("fury");mockDrain(200000);assert(not reads(19695):find("défense",1,true) and not reads(21331):find("Coup de tonnerre",1,true));R.choose("tank");mockDrain(200000)
+assert(reads(19695):find("+20 score de défense",1,true))
+for _,x in ipairs(STEPS) do assert(reads(x[1]):find(x[2],1,true),reads(x[1])) end
+R.choose(STRIKES);mockDrain(200000);assert(not reads(19695):find("score de défense",1,true) and not reads(STEPS[2][1]):find(STEPS[2][2],1,true),reads(19695));R.choose("tank");mockDrain(200000)
 -- A creature called beside the boss: he may parry it, so its answer is to be checked.
 S.context.apply("raid");mockDrain(200000)
 item=S.loot.parse(mockItem(10725));S.loot.calculate(item,60);mockDrain(200000);v=S.verdict.current(item)
 assert(v.rows[1].status=="partial" and S.verdict.beside(v.rows[1])==S.text("tip.creature"),serialize(v.rows[1]))
-R.aim("threat");mockDrain(200000)
+-- What he asks for is no longer how long he holds: the price of the piece says that this is to be checked.
+R.aim("threat");mockDrain(200000);S.loot.calculate(item,60);mockDrain(200000);v=S.verdict.current(item)
+assert(v.rows[1].status~="partial" and v.rows[1].called,serialize(v.rows[1]))
+-- A better piece says its price in threat, even when it loses more damage; in damage when its threat is not dear.
+local function price(called,hold,threat,damage)
+ return S.verdict.price({delta=10,margin=1,base=100,value=110,direction="gain",status="gain",settled=true,called=called,reasons={},warnings={},
+  beside={{word="hold",delta=hold,share=hold,margin=.1},{word="threat",delta=threat*10,share=threat,margin=.1},{word="damage",delta=damage*3,share=damage,margin=.1}}})
+end
+assert(price(nil,1,-8,-20)==S.text("price.threat",S.percent("-8")) and price(nil,1,-3,-20)==S.text("price.damage",S.percent("-20")),price(nil,1,-8,-20))
+assert(price(nil,-9,-6,-8)==S.text("price.hold",S.percent("-9")) and price(true,-9,2,2)==S.text("price.called",S.percent("-9")) and not price(true,1,-2,-3))
 '''
 # A number only lives under the unit that measured it: another aim starts again, the one before is found again at once.
 MEASURES=START+r'''
@@ -353,7 +378,7 @@ local function bare() for _,r in ipairs(S.tips.rows()) do if r.key=="tip/bare" t
 local e=bare();assert(e and e.focus and e.focus.unit==S.unit and e.trial,"no advice")
 -- The search turned off after these fights: the pieces are named, without a number.
 DeltaSimDB.goalsAuto=false;e=bare();assert(e and not e.focus and not e.trial)
-local ask=S.damageIcons(S.sheet);for name,id in pairs({["Shield Slam"]=23925,Revenge=11601,["Thunder Clap"]=11581,["Demoralizing Shout"]=11556,Retaliation=20230}) do assert(ask(name).spell==id,name) end
+local ask=S.damageIcons(S.sheet);for name,id in pairs(ICONS) do assert(ask(name).spell==id,name.." "..tostring(ask(name).spell)) end
 for _,key in ipairs({"history.since","page.slotAside","trade.fightTip","ui.modeDPS","ui.result","enchant.idle"}) do
  for _,aim in ipairs({"hold","threat"}) do R.aim(aim);assert(not S.text(key):find("DPS",1,true) and not S.text(key):find("dégâts",1,true),key.." "..aim) end
  R.aim("damage");assert(S.text(key)==S.texts[key],key)

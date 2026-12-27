@@ -384,6 +384,7 @@ function E.NewFight(c)
   local loss=dulled(behind)
   local physical=not school or school=="Physical"
   local direct=not pet and not periodic
+  local heard=direct and not (own.hushed and own.hushed[name]) -- a tank's answers and the blows of his seal wake nothing
   local swings=mode=="white" or name=="Raptor Strike" -- it takes the place of the next swing
   local base=(shot or pet) and p.rangedHit or mode=="oh" and p.hit+(p.grip or 0) or p.hit
   local meleeMiss=5+gap*(gap>10 and .2 or .1)+(white and p.oh and not pet and 19 or 0)
@@ -491,7 +492,7 @@ function E.NewFight(c)
     amount=amount*(pet and bite or armor)
    else amount=amount*taken*frail end -- Spell 1311680 uses mask 126, including Holy.
    r.dmg=r.dmg+amount
-   if direct and not casting then
+   if heard and not casting then
     if delivery then delivered() end
     if ascend and not white then stack(ascend,1) end
     if spell and spellProcs then
@@ -627,7 +628,9 @@ function E.NewFight(c)
   local a=q.def
   if a.kind=="damage" then return damageEffect(q)
   elseif a.kind=="armor" then
-   return function() weaken(a.spell,a.amount,a.category,a.dur,a.amount*(a.stacks or 1)) end
+   -- Puncture Armor is a blow of its own: the boss who parries one from a tank strikes sooner.
+   local lands=own.foe and wounds.strikes[a.spell] and attack(q.name,"special")
+   return function(u) if not lands or lands(nil,0,u)>0 then weaken(a.spell,a.amount,a.category,a.dur,a.amount*(a.stacks or 1)) end end
   elseif a.kind=="mana" then
    local amount=a.amount*(enc.family==4 and 3 or 1)
    return function() fill(amount) end
@@ -960,7 +963,8 @@ function E.NewFight(c)
     local goes,when=own.casts(t,a.cast)
     if goes then at(a,when,play) else at(key,when,use);return end
    elseif play then play() end
-   if a.cd and a.cd>0 then at(key,t+a.cd,use) end
+   -- What a tank presses is chosen while he fights, never at the last instant.
+   if a.cd and a.cd>0 and not (own.foe and t+a.cd>=f.duration) then at(key,t+a.cd,use) end
   end
   starters[#starters+1]={key,start,use,a.cast and own.casts and 1e-9}
  end
@@ -1020,6 +1024,11 @@ function E.NewFight(c)
   crowd=crowd,now=function() return t end,
   -- A spell that lands without hurting, as a trap that burns, wakes what hears a spell.
   lands=function() if spellProcs then casting=true;spellProcs(t,true);casting=nil end end,
+  -- The same, for the trinket that counts what lands too.
+  hears=function()
+   if ascend then stack(ascend,1) end
+   if spellProcs then casting=true;spellProcs(t,true);casting=nil end
+  end,
   channel=function(till) if till then channelEnd=till end return channelEnd end,
   recuperate=function(from,till)
    if recuperateUntil<=t then recuperateFrom=from end

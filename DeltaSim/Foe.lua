@@ -236,6 +236,8 @@ end
 -- In words, what a number of pieces gives to a tank and to nobody else. Nil when it is nothing, or only statistics.
 function F.step(id,n)
  local T=DeltaSim.text
+ -- The Darksoul gives its bonus to a blacksmith alone (item_sets_auto_gen.go). Whoever wears it is taken for one, and told.
+ if id==444 and n==3 then return T("bonus.444.3") end
  local one=F.setProcs[id]==true and DeltaSimItems.sets[id].bonuses[n]
  if one and one.procs[1].kind~="energy" then return T("bonus."..id.."."..n) end
  for _,word in ipairs({"sets","setStats","setVersus","setProcs"}) do
@@ -246,13 +248,14 @@ function F.step(id,n)
 end
 -- A creature that a piece calls strikes beside him, and the reference lets the boss parry it: the next blow comes sooner (sim/core/pet.go).
 -- Nobody has seen it in game, and it decides how long he holds: it is said.
+function F.called(id)
+ local x=DeltaSimItems.items[id]
+ return x and (x.onUse and x.onUse.custom=="guardian" or x.procs and x.procs[1] and x.procs[1].kind=="whelp") or false
+end
 function F.calls(p)
- local I,T=DeltaSimItems.items,DeltaSim.text
+ local T=DeltaSim.text
  for _,id in pairs(p.equipment or {}) do
-  local x=I[id]
-  if x and (x.onUse and x.onUse.custom=="guardian" or x.procs and x.procs[1] and x.procs[1].kind=="whelp") then
-   p.warnings[#p.warnings+1]=T("warn.about",DeltaSimCatalog.items[id].name,T("warn.creature"))
-  end
+  if F.called(id) then p.warnings[#p.warnings+1]=T("warn.about",DeltaSimCatalog.items[id].name,T("warn.creature")) end
  end
 end
 -- ---- what a class exposes once a tank of it fights (docs/CLASSES.md). Only at level 60 for now: below it nothing fights for him (Roles.lua, R.early).

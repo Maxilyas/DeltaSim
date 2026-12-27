@@ -96,6 +96,7 @@ end
 local COST={fury=454,shield=240,seal=200,bulwark=110}
 -- A press is remembered during the last 0.4 s of a cooldown (spell_queueing.go). A trigger acts 10 ms later (aura_helpers.go).
 local QUEUE,LATER,STRIKE=.4,.01,.010001
+local SCROLLS=19343
 -- s holds what PaladinCombat.lua shares with him.
 function D.stand(c,f,own,k,K,s)
  local p,x=c.profile,c.creature
@@ -115,7 +116,9 @@ function D.stand(c,f,own,k,K,s)
  local flat,fed=0,0 -- threat that is no damage, and mana that is threat
  own.adds=function(n) flat=flat+n end
  own.fed=function(n) fed=fed+n end
- local quickCast=max(1,1.5/p.castHaste)
+ -- The trinket that quickens his casts too shortens their global cooldown: no other one does (forever/stat_bonus_cds_auto_gen.go).
+ local quickCast,usual=max(1,1.5/p.castHaste),max(1,1.5/p.castHaste)
+ local scrolls=((p.equipment[13]==SCROLLS or p.equipment[14]==SCROLLS) and DeltaSimItems.items[SCROLLS] or {}).onUse
 
  ---- his own state
  local gcd,seal,sealUntil,judgeReady,swiftReady,strikeReady,shieldReady,bulwarkReady,exorcismReady,opened
@@ -258,6 +261,13 @@ function D.stand(c,f,own,k,K,s)
  end
  own.foe=F.fight(x,{roll=roll,schedule=schedule,moved=moved,now=now,targets=k.targets,crowd=k.crowd,met=met,missed=missed,busy=function() return castUntil>now() end})
  own.parried=own.foe.parried
+ if scrolls then
+  local apply=own.foe.apply
+  own.foe.apply=function(st,n)
+   if st==scrolls.stats then quickCast=n>0 and max(1,1.5/p.castHaste/(1+st.haste/100)) or usual end
+   apply(st,n)
+  end
+ end
 
  ---- his spells
  local function judgement(t,swift)
@@ -301,9 +311,10 @@ function D.stand(c,f,own,k,K,s)
  function play.ground(t)
   if not spend(costs.ground) then return end
   s.ground(t)
-  -- The ground lands on each enemy as a spell of its own: that wakes the Judgement of Wisdom, its ticks do not (consecration.go).
+  -- The ground lands on each enemy as a spell of its own: that wakes the Judgement of Wisdom and his pieces, its ticks do not
+  -- (consecration.go).
   local lost=max(0,resisted()-s.precise/100-(p.stats.holyHit or 0)/100)
-  for _=1,k.targets() do if roll("ground lands")>=lost then wise() end end
+  for _=1,k.targets() do if roll("ground lands")>=lost then wise();k.hears() end end
   return quickCast
  end
  function play.shock(t)
@@ -433,7 +444,7 @@ function D.stand(c,f,own,k,K,s)
   seal,sealUntil=nil,0
   if s.crusader then mana=mana-sealCost.crusader;seal,sealUntil="crusader",28.5 end
   f.mana=min(p.mana,mana+1.5*(p.mp5/5+min(1,f.castingRegen)*spirit))
-  hands=p.hasteMult*f.speed
+  hands,quickCast=p.hasteMult*f.speed,usual
   own.foe.start()
   -- The boss is there: he strikes with his first reaction (attack.go).
   at("main",roll("first swing")*(.15+.2*roll("look")),swing)

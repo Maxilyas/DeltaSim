@@ -113,6 +113,7 @@ function D.fight(c,f,own,k)
  -- What Conviction does not give to two of them, and the one of the ranged table that a shield can still stop (EV-0249).
  own.lost={["Judgement of Righteousness"]=-conviction,["Hammer of Wrath"]=-conviction,["Judgement of Fury"]=-conviction}
  own.blocked={["Hammer of Wrath"]=true}
+ if K then own.hushed={["Seal of Fury"]=true,["Seal of Righteousness"]=true,Shieldsworn=true} end
  own.scale=function(school,mode)
   if school=="Holy" then return holyMult end
   if not school or school=="Physical" then return physicalMult end
