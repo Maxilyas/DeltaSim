@@ -41,6 +41,11 @@ def channel(q,hit):
     """The seconds between two hits, their number, then the hit itself, another spell that the row names or that goes by its rank."""
     e=hurts(hit);every=next(e['every'] for e in q['effects'] if e['every'])
     assert e['width']==0 and (hit['level'],hit['last'])==(q['level'],q['last']),q['id'];return every/1000,q['lasts']/every,e['points'],e['gain'],e['share']
+def bolts(q):
+    """The same, after a first one that leaves as the channel starts. The spell names its bolt and its channel (sim/priest/penance.go), and only the bolt
+    says the last level that adds to it."""
+    bolt,_,beat=map(int,re.search(r'RefIDs: \[\]int32\{([\d, ]+)\}',data[slice(*place[q['id']])])[1].split(','));bolt,beat=spell(bolt),spell(beat)
+    q['last']=bolt['last'];return channel(dict(beat,level=q['level'],last=q['last']),bolt)
 def missiles(q,_):return channel(q,spell(hurts(q,'A_PERIODIC_TRIGGER_SPELL')['fires']))
 def area(name):return lambda q,j:channel(q,spell(ladder(name)[j]))
 def none(q):return ()
@@ -57,7 +62,8 @@ CLASSES={'MAGE':('Mage','sim/mage',[
  ('firebolt','Firebolt',blow),('lashOfPain','LashOfPain',blow),('immolate','Immolate',burn),('corruption','Corruption',lasts),('baneOfAgony','BaneOfAgony',lasts),('siphonLife','SiphonLife',lasts),('wrack','Wrack',lasts),
  ('lifeTap','LifeTap',gives),('bloodPact','BloodPact',gives)]),
  'PRIEST':('Priest','sim/priest',[
- ('mindBlast','MindBlast',blow),('shadowWordDeath','ShadowWordDeath',blow),('smite','Smite',blow),('shadowWordPain','ShadowWordPain',lasts),('devouringPlague','DevouringPlague',lasts),('mindFlay','MindFlay',lasts),
+ ('mindBlast','MindBlast',blow),('shadowWordDeath','ShadowWordDeath',blow),('smite','Smite',blow),('holyFire','HolyFire',burn),('shadowWordPain','ShadowWordPain',lasts),('devouringPlague','DevouringPlague',lasts),('mindFlay','MindFlay',lasts),
+ ('starshards','Starshards',lasts),('penance','Penance',bolts),
  ('vampiricEmbrace','VampiricEmbrace',none),('powerWordFortitude','PowerWordFortitude',gives),('divineSpirit','DivineSpirit',gives)]),
  'SHAMAN':('Shaman','sim/shaman',[
  ('lightningBolt','LightningBolt',blow),('chainLightning','ChainLightning',blow),('overload','lightningBoltOverloadRanks',blow),('chainOverload','chainLightningOverloadRanks',blow),('earthShock','EarthShock',blow),('searingAttack','SearingTotemTriggered',blow),
@@ -65,7 +71,8 @@ CLASSES={'MAGE':('Mage','sim/mage',[
  'DRUID':('Druid','sim/druid',[
  ('wrath','Wrath',blow),('starfire','Starfire',blow),('moonfire','Moonfire',burn),('insectSwarm','InsectSwarm',lasts),('markOfTheWild','MarkOfTheWild',blesses)])}
 SAYS={stands:'how many seconds it stands',blesses:'what it adds to each statistic',lasts:'what only leaves something: the same, nothing for the hit, and what a level adds to a tick when it adds any',blow:'the seconds of its cast, its points, what a level adds, how far it rolls, its share of the spell power',burn:'the same, then a tick of what it leaves: its points, its share, how many',
- missiles:'a channel: the seconds between two hits, how many, then the points of one, what a level adds, its share',none:'nothing more',gives:'what it gives, and what a level adds to that when it adds any'}
+ missiles:'a channel: the seconds between two hits, how many, then the points of one, what a level adds, its share',
+ bolts:'a channel: the seconds between two bolts, how many after the one that leaves as it starts, then the points of one, what a level adds, its share',none:'nothing more',gives:'what it gives, and what a level adds to that when it adds any'}
 SCHOOLS=dict(enumerate(('arcane','fire','frost','holy','nature','shadow'),1)) # proto/common.proto, SpellSchool; none is a blow
 def wands():
     by={}

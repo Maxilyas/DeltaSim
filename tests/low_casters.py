@@ -17,7 +17,7 @@ CLASSES=('WARLOCK','PRIEST','SHAMAN','DRUID')
 def refs(token):return Path('tests/low_%s_refs.json'%token.lower())
 WORDS=dict(
  WARLOCK=dict(styles=('wrack','ruin','demoFire','demoShadow','destruction','early'),roles=('affliction','demonology','destruction'),flags=('noAgony','noCorruption','noImmolate','noSiphon','noConflagrate','noShadowburn','noBrand','noCurse','noDoom','noAmplify','cooldowns')),
- PRIEST=dict(styles=('shadow',),roles=('shadow',),flags=('noPain','noPlague','noBlast','noDeath','embrace','noFocus','cooldowns')),
+ PRIEST=dict(styles=('shadow','smite'),roles=('shadow','smite'),flags=('noPain','noPlague','noBlast','noDeath','noFire','penance','embrace','noFocus','cooldowns')),
  SHAMAN=dict(styles=('elemental',),roles=('elemental',),flags=('noFlame','noChain','noEarth','noFireTotem','noSpring','noGroupTotems','noLowRank','noMastery','noNova','noWater','noTide','cooldowns')),
  DRUID=dict(styles=('balance',),roles=('balance',),flags=('noMoonfire','noSwarm','noStarfire','noHurricane','cooldowns')))
 def load(token,jit=False):

@@ -17,7 +17,9 @@ WARLOCK={
  destruction={"bane",5,"aftermath",5,"ruin",5,"shadowburn",1,"conflagrate",1,"agonizingFlames",3,"fireAndBrimstone",3,"baneOfHavoc",1,"cataclysm",1,"shadowAndFlame",5,"incinerate",1,"improvedCorruption",5,"suppression",5,"improvedLifeTap",2,"improvedShadowBolt",5}},
 PRIEST={
  shadow={"spiritTap",5,"improvedShadowWordPain",2,"wandSpecialization",2,"shadowReach",2,"shadowFocus",1,"mindFlay",1,"improvedMindFlay",2,"improvedMindBlast",2,"vampiricEmbrace",1,"shadowWeaving",3,"shadowFocus",1,"devouringContagion",2,"silence",1,
-  "darkInspiration",2,"darkness",5,"shadowform",1,"improvedMindBlast",3,"shadowFocus",3,"twinDisciplines",5,"mentalStrength",5,"mentalAgility",3}},
+  "darkInspiration",2,"darkness",5,"shadowform",1,"improvedMindBlast",3,"shadowFocus",3,"twinDisciplines",5,"mentalStrength",5,"mentalAgility",3},
+ -- Nobody levels with Smite in those reports: the order that the addon advises, then what is left.
+ smite={"powerInLight",5,"twinDisciplines",5,"wandSpecialization",2,"holyPrecision",3,"mentalStrength",5,"penance",1,"holySpecialization",5,"divineFury",5,"meditation",3,"mentalAgility",3,"innerFocus",1,"twilightFocus",3,"holyNova",1,"spellWarding",1,"searingLight",2,"shadowFocus",3,"silentResolve",3}},
 SHAMAN={
  elemental={"concussion",5,"elementalAlacrity",3,"callOfFlame",2,"elementalFocus",1,"convection",4,"eyeOfTheStorm",3,"trialByFire",2,"callOfThunder",1,"lightningOverload",3,"convection",1,"elementalFury",5,"lightningMastery",1,"callOfFlame",1,
   "reverberation",3,"tidalFocus",5,"ancestralKnowledge",5,"reverberation",2,"mindfulness",3}},
@@ -42,7 +44,7 @@ function L.road(tree,level)
  end end
 end
 -- The school that a tree looks for on a piece, when it does not have the name of one.
-local school=({WARLOCK={affliction="shadow",demonology="shadow",destruction="fire"},PRIEST={shadow="shadow"},SHAMAN={elemental="nature"},DRUID={balance="arcane"}})[class.key] or {}
+local school=({WARLOCK={affliction="shadow",demonology="shadow",destruction="fire"},PRIEST={shadow="shadow",smite="holy"},SHAMAN={elemental="nature"},DRUID={balance="arcane"}})[class.key] or {}
 local function score(i,tree)
  local s=i.stats
  return (s.sp or 0)+.9*(s[school[tree] or tree] or 0)+.35*(s.int or 0)+.2*(s.spi or 0)+.1*(s.sta or 0)+.6*(s.cr or 0)+.6*(s.hr or 0)+.5*(s.mp5 or 0)+.5*(s.haste or 0)

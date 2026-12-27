@@ -104,7 +104,8 @@ for _,id in ipairs({14154,17596,17608,17620,18608,19345,19594,19958,19990,23288,
 -- Below level 60 his spells have the last rank that he learned (PriestRanks.lua), and so has what he casts on himself before a fight: the
 -- prayers of level 60 are a blessing of one person each there.
 D.ranks=DeltaSimCasterRanks
-D.taught={mindFlay=true,vampiricEmbrace=true} -- the talents that teach a spell of their name
+D.taught={mindFlay=true,vampiricEmbrace=true,penance=true} -- the talents that teach a spell of their name
+D.fires={penance="penanceBolt"}
 function D.gives(p,name)
  local known=D.known(p,C.spells)
  local one=name=="powerWordFortitude" and known.powerWordFortitude or name=="prayerOfSpirit" and known.divineSpirit
@@ -115,13 +116,13 @@ end
 -- water and the food, takes the least time with eight to twelve, and with none in the form (docs/AVANT-60.md).
 local function ending(level,T) return T.shadowform and 0 or level<30 and 8 or 5 end
 -- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he casts or does without.
-local shown={noPain="shadowWordPain",noPlague="devouringPlague",noBlast="mindBlast",noDeath="shadowWordDeath",embrace="vampiricEmbrace"}
+local shown={noPain="shadowWordPain",noPlague="devouringPlague",noBlast="mindBlast",noDeath="shadowWordDeath",noFire="holyFire",embrace="vampiricEmbrace",penance="penance"}
 function D.played(p,casts,fights)
  if p.bow then p.options.finishing=(casts[5019] or 0)*p.bow.speed/p.castSpeed/fights end
  for key,word in pairs(shown) do
   local n=0
   for _,row in ipairs(D.ranks[word]) do n=n+(casts[row[1]] or 0) end
-  p.options[key]=(n<.5*fights)==(key~="embrace")
+  p.options[key]=(n<.5*fights)==(key:find("^no")~=nil)
  end
 end
 function D.value(T)
@@ -136,6 +137,7 @@ function D.finish(p,b)
   -- Devouring Contagion halves its price: half of those who have it cast it, one in four of the others.
   if p.options.noDeath==nil then p.options.noDeath=true end
   if p.options.noPlague==nil then p.options.noPlague=not p.talents.devouringContagion end
+  if p.options.penance==nil then p.options.penance=true end
  end
  if b.race=="Dwarf" then p.spellHit=p.spellHit+1 end
  p.guidance=V(p.talents,"spiritualGuidance")/100
@@ -158,7 +160,7 @@ function D.style(b)
 end
 D.uses={shadow={shadow=1},smite={holy=.5,shadow=.5}}
 D.hurts={shadow=true}
--- An elixir of the Light says nothing to a Shadow Priest.
+-- What adds damage to the Light alone, as an enchant of gloves, says nothing to a Shadow Priest.
 local drink=D.drink
 function D.drink(id,row)
  local sheet=DeltaSim.sheet
@@ -261,7 +263,7 @@ function D.fight(c,f,own,k)
   local one=S[key]
   if not one then return {left=0,start=function() end,ends=function() return 0 end} end
   local d=one.row.dot
-  one.leaves=not one.row.base
+  one.leaves=(one.row.base or 0)==0 -- Holy Fire strikes before it burns
   return k.burn(d.period,d.count+(longer or 0),{name=one.leaves and one.name or one.name.." burn",stream=i and one.name.." adds" or nil,critMult=one.critMult,crit=function() return one.critStatic end,
    tick=function() return i and k.targets()<i and 0 or (d.tick+d.coef*k.spellPower(one.school))*one.mult*k.ticks()*scale() end})
  end
@@ -401,11 +403,11 @@ function D.fight(c,f,own,k)
 
  -- ---- the Smite Priest (tools/kept/smite.siml, docs/PRETRE.md). Every dear spell is worth about the same for its mana, and a low rank of
  -- Smite much more: he casts them while enough is left for that one until the end.
+ local flame
  if smites then
   f.after=1e-8 -- his casts and his pains beat on the same clock, 1.5 s: a tick goes before the choice of the same instant, as below level 60
   -- No enemy resists a part of what is Holy: piercing gives it nothing. Smite and Penance hurt more an enemy that Shadow Word: Pain or
   -- Holy Fire gnaws, the first one here, and of the Light only they hear Revelation.
-  local flame
   local lit=1+V(T,"powerInLight")/100
   local function shine() return bright*((pain.left>0 or flame.left>0) and lit or 1) end
   local function gleam() return bright end
@@ -476,14 +478,17 @@ function D.fight(c,f,own,k)
 
  -- ---- below level 60: what real Shadow Priests cast at one creature (docs/AVANT-60.md). Shadow Word: Pain opens, then Devouring Plague and
  -- Mind Blast; Mind Flay comes between, Smite before it is learned, and the wand ends it. An effect that has no time left to pay for its cast
- -- is not renewed. What comes back in three minutes stays aside.
+ -- is not renewed. What comes back in three minutes stays aside. No real one levels with Smite: he has the same list, with Penance and Holy Fire
+ -- before a Smite that never leaves its place to Mind Flay.
  if young then
-  -- Smite hurts more a creature that Shadow Word: Pain gnaws.
-  local lit=1+V(T,"powerInLight")/100
-  spell("smite",{scale=function() return pain.left>0 and lit or 1 end})
+  if not smites then
+   -- Smite hurts more a creature that Shadow Word: Pain gnaws.
+   local lit=1+V(T,"powerInLight")/100
+   spell("smite",{scale=function() return pain.left>0 and lit or 1 end})
+  end
   local wand=k.wand(1+V(T,"wandSpecialization")/100)
   local finishing=wand and o.finishing or 0
-  local least={pain=9,plague=12}
+  local least={pain=9,plague=12,fire=9}
   own.list=function(mode)
    if mode==BUSY then return end
    if mode~=BEFORE then
@@ -498,7 +503,12 @@ function D.fight(c,f,own,k)
    if not o.noBlast then one,at=go(S.mindBlast);if one then return one,at end end
    if useDeath then one,at=go(S.shadowWordDeath);if one then return one,at end end
    if S.vampiricEmbrace then one,at=go(S.vampiricEmbrace);if one then return one,at end end
-   one,at=go(S.mindFlay or S.smite);if one then return one,at end
+   if smites then
+    one,at=go(S.starshards);if one then return one,at end
+    if o.penance then one,at=go(S.penance);if one then return one,at end end
+    if not o.noFire and flame.left==0 and k.casting()~=S.holyFire and remain>least.fire then one,at=go(S.holyFire);if one then return one,at end end
+   end
+   one,at=go(not smites and S.mindFlay or S.smite);if one then return one,at end
    return go(wand)
   end
  end
