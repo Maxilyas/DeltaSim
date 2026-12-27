@@ -9,7 +9,13 @@ import classes,display,quests,ui
 # The equipment manager as the client answers it: a number for where each piece is, the places set aside, the pieces that are gone.
 # Whatever would save, change or put on an outfit is an error.
 CLIENT='''
-outfits,bankHeld={},{}
+-- bankHeld: links in the first tab of the bank. Closed, the client calls these pieces lost (seen in the game, client 1.60.1).
+outfits,bankHeld,bankOpen={},{},false
+function bank(open,list)
+ if list then bankHeld=list end
+ mockBags[6]=open and bankHeld or nil;bankOpen=open
+ mockEvent(open and "BANKFRAME_OPENED" or "BANKFRAME_CLOSED");mockDrain(60000)
+end
 hiddenValue=setmetatable({},{__index=function() error("a hidden value was read") end})
 function issecretvalue(v) return v==hiddenValue end
 C_EquipmentSet={}
@@ -18,15 +24,16 @@ for name in ("AssignSpecToEquipmentSet ClearIgnoredSlotsForSave CreateEquipmentS
 end
 local function find(id) for _,o in ipairs(outfits) do if o.id==id then return o end end error("no outfit "..tostring(id)) end
 local function number(link) return link and tonumber(link:match("item:(%d+)")) end
-local function place(slot,id,taken)
- if number(GetInventoryItemLink("player",slot))==id then return 0x100000+slot end
- for bag,list in pairs(mockBags) do for n,link in pairs(list) do if number(link)==id and not taken[bag.."/"..n] then taken[bag.."/"..n]=true;return 0x300000+bag*256+n end end end
- for n,held in ipairs(bankHeld) do if held==id then return 0x700000+n end end
+twin={} -- by outfit: a piece that is not the one that he wears, though it has the same number
+local function place(slot,id,taken,other)
+ if number(GetInventoryItemLink("player",slot))==id and not other then return 0x100000+slot end
+ for bag,list in pairs(mockBags) do for n,link in pairs(bag<5 and list or {}) do if number(link)==id and not taken[bag.."/"..n] then taken[bag.."/"..n]=true;return 0x300000+bag*256+n end end end
+ for n,held in ipairs(bankOpen and bankHeld or {}) do if number(held)==id and not taken["6/"..n] then taken["6/"..n]=true;return 0x700000+256+n end end
  return -1
 end
 local function read(o)
  local where,taken={},{}
- for slot,id in pairs(o.gear) do where[slot]=place(slot,id,taken) end
+ for slot,id in pairs(o.gear) do where[slot]=place(slot,id,taken,twin[o]==id) end
  return where
 end
 asked=0
@@ -203,15 +210,16 @@ assert(W.sheet(o).gear[15]==strike.gear[15] and W.sheet(o).gear[5]==hold.gear[5]
 assert(L.baseline().gear[5]==strike.gear[5])
 -- Sold: the game would leave there what he wears.
 hold.gone={[neck]=true};pack();mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1];assert(o.same[2] and o.lost==1 and W.sheet(o).gear[2]==strike.gear[2],W.told())
--- In the bank, closed: the client gives no link. The piece is still known by its number.
-hold.gone=nil;bankHeld={hold.gear[5]};hold.gone={[hold.gear[5]]=true};pack();mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1]
-assert(not o.same[5] and o.gear[5]==hold.gear[5] and not o.vague[5])
+-- In the bank, then the bank closes.
+hold.gone=nil;hold.gone={[hold.gear[5]]=true};pack();bank(true,{mockItem(hold.gear[5])});o=(W.others())[1]
+assert(not o.same[5] and o.gear[5]==hold.gear[5] and not o.vague[5] and o.away==1,W.told())
+bank(false);mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1];assert(o.gear[5]==hold.gear[5] and o.lost==0 and o.away==1,W.told())
 -- A piece with a random suffix that nobody can read: no line for its place, the others answer.
 local green;for id,i in pairs(DeltaSimCatalog.items) do if i.suffix and DeltaSimProfiles.fits(i,5) and (not green or id<green) then green=id end end
-hold.gear[5]=green;hold.gone={[green]=true};bankHeld={green};pack();mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1];assert(o.vague[5])
+hold.gear[5]=green;hold.gone={[green]=true};pack();bank(true,{mockItem(green)});o=(W.others())[1];assert(o.vague[5],W.told())
 local chest,head=best("tank",38,1,1,true)[5],best("tank",38,1,1,true)[1];assert(not answer(chest,"Tank") and answer(head,"Tank"),"vague")
 -- An enchant of the piece that leaves goes to the one that comes, on this outfit too.
-hold.gear[5]=best("tank",36,1,1,true)[5];hold.gone=nil;bankHeld={};pack();local link=mockItem
+hold.gear[5]=best("tank",36,1,1,true)[5];hold.gone=nil;bank(false,{});pack();local link=mockItem
 mockItem=link;for n,text in ipairs(mockBags[0]) do if text:find("item:"..hold.gear[5]..":") then mockBags[0][n]=text:gsub("(item:%d+:)%d*","%11891") end end
 mockEvent("EQUIPMENT_SETS_CHANGED");o=(W.others())[1];assert(o.ench[5]==1891,tostring(o.ench[5]))
 local item=L.parse(mockItem(chest));local row=S.facts.plan(W.sheet(o),item).rows[1];assert(row.ench==1891,tostring(row.ench))
@@ -219,6 +227,49 @@ local item=L.parse(mockItem(chest));local row=S.facts.plan(W.sheet(o),item).rows
 hold.secret=true;mockEvent("EQUIPMENT_SETS_CHANGED");assert(#W.others()==0 and #W.list==1);hold.secret=nil
 ''',name="kept WARRIOR")
     print("Places left alone, pieces sold, in the bank or unreadable, enchants, a value that the client hides OK")
+def banked():
+    """An outfit whose pieces wait in the bank: the client calls them lost once it is closed. None of them is a gain for its own outfit, and
+    nobody is told to save it again. Seen on a Paladin whose two outfits hold the same leggings under two suffixes."""
+    vm=session("PALADIN",42,"retribution")
+    vm.execute('''
+strike,heal={id=0,name="DPS",gear=best("retribution",40,1,4)},{id=1,name="HEAL",gear=best("holy",40,2,1,true)}
+-- The leggings of the two outfits: the same number, another suffix. Mail, with a suffix for each.
+local legs,eagle,knight=7455,12718,12755
+strike.gear[7],heal.gear[7]=legs,legs
+worn=copy(strike.gear);local link=mockItem
+local plain=GetInventoryItemLink
+function GetInventoryItemLink(unit,slot) if slot==7 and worn[7]==legs then return link(legs,0,knight) end return plain(unit,slot) end
+local far={};heal.gone={}
+for slot,id in pairs(heal.gear) do if id~=strike.gear[slot] or slot==7 then far[#far+1]=slot==7 and link(legs,0,eagle) or link(id);if slot~=7 then heal.gone[id]=true end end end
+-- The client tells one pair of leggings from the other: those that he wears are not those of this outfit.
+twin={[heal]=legs}
+saved({strike,heal});reread()
+-- The first login after the update, the bank closed: nothing is known of these pieces, they are gone as far as anyone can tell.
+local o=known(1);local n=#far;assert(o.lost==n and o.away==0,W.told().." "..n)
+-- One visit is enough, whatever the bags do.
+bank(true,far);o=known(1);assert(o.lost==0 and o.away==n and not next(o.vague),W.told())
+assert(o.gear[7]==legs and o.suffix[7]==eagle and known(0).suffix[7]==knight)
+local stamp=W.stamp
+local function check(when)
+ for _,text in ipairs(far) do
+  local item=L.parse(text);local all=W.answers(item);local said
+  for _,one in ipairs(all) do if one.outfit.name=="HEAL" then said=one end end
+  assert(said and said.word==T("outfit.mine"),when..": "..text.." "..tostring(said and said.word).." "..W.told())
+ end
+ o=known(1);assert(not W.stale(o) and o.lost==0 and o.away==n,when..": "..W.told())
+end
+T=S.text
+check("open");bank(false);check("closed");assert(W.stamp==stamp,"an answer changed with the door of the bank")
+-- The page of the settings says where they are, and the diagnostic too.
+local rows=W.settings();local text=rows[2].text;assert(text:find(T("outfit.away",n),1,true),text);assert(W.told():find("/0b"..n,1,true),W.told())
+-- After a logout the memory stays.
+W.text,W.seen=nil,nil;mockEvent("EQUIPMENT_SETS_CHANGED");check("again")
+-- One of them is sold: at the next visit it is gone, the others stay.
+local sold=table.remove(far,1);n=#far;bank(true,far);bank(false);o=known(1);assert(o.lost==1 and o.away==n,W.told());assert(W.stale(o)==T("outfit.lostOne"))
+-- He deletes the outfit: nothing is kept of it.
+saved({strike});assert(not S.state.banked)
+''',name="banked PALADIN")
+    print("An outfit in the bank: whole once it was seen there, bank open or closed, until a piece is sold OK")
 def quiet():
     """Without an outfit nothing changes, in a fight nothing is computed, and no fight starts for an outfit in the bags."""
     vm=session("PALADIN",38,"retribution")
@@ -449,5 +500,5 @@ wear(strike);mockDrain(400000);assert(R.now.key=="arms" and S.engine)
 
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in globals()]
-    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,quiet,decide,bags,idle,aged,others):test()
+    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,banked,quiet,decide,bags,idle,aged,others):test()
     print("Several outfits OK")

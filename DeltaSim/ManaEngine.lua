@@ -85,9 +85,9 @@ function E.NewFight(c)
  -- The creature in front of a Hunter (p.target.front) looks at the pet that holds it, or at him when he has none. And it never blocks a
  -- shot: none of 70,000 in real fights, where WoWSims has its bosses stop one in twenty (docs/AVANT-60.md).
  local archer,bait=D.hunter,baits(p)
- -- What comes back in two minutes or more, a talent, a power of his people or a trinket: who fights one creature after the other seldom has
- -- it. options.cooldowns says whether a Hunter plays it. Before level 60, in front of the target, he does not unless it says so.
- local long=not D.hunter or p.options.cooldowns
+ -- What comes back in two minutes or more, a talent, a power of his people or a worn piece: who fights one creature after the other seldom
+ -- has it. options.cooldowns says whether it is played. Before level 60, in front of the target, it is not unless it says so.
+ local long=p.options.cooldowns
  if long==nil then long=not (level<60 and p.target.front) end
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end

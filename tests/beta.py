@@ -630,6 +630,32 @@ id=assert(id);assert(M.equip(z,id.slot,id.item.id));local worn=S.live.gear[id.sl
 S.changed();S.read();assert(S.sheet==z and z.gear[id.slot]==id.item.id,"the piece on trial is gone")''')
     print("A piece on trial of a healer and of a tank stays after an update OK")
 
+def rare(name,level):
+    """A power that comes back in two minutes or more is not played below level 60, by any engine, and the tooltip says so. A Paladin had a
+    helm at +23 DPS for a ball of fire thrown every five minutes."""
+    vm=session(name,level)
+    print(vm.eval('''(function()
+local list,n={},0
+for id,i in pairs(DeltaSimCatalog.items) do if B.rare(id) and (DeltaSimLevels[id] or 99)<=60 then for _,slot in ipairs(M.slots) do if M.fits(i,slot) then list[#list+1]={id=id,slot=slot};break end end end end
+table.sort(list,function(a,b) return a.id<b.id end)
+local function dps(one)
+ local b=S.loot.baseline();b.gear[one.slot],b.ench[one.slot],b.suffix[one.slot]=one.id,nil,nil
+ local p=M.build(b,DeltaSimDB);if p.error then return end
+ return string.format("%%.10g",DeltaSimEngine.Run(p,20,7).dps)
+end
+for _,one in ipairs(list) do
+ local with=dps(one)
+ local effect,uses=DeltaSimItems.items[one.id],DeltaSimCasters and DeltaSimCasters.uses or {}
+ local a,b=effect and effect.onUse,uses[one.id]
+ if effect then effect.onUse=nil end;uses[one.id]=nil
+ local without=dps(one)
+ if effect then effect.onUse=a end;uses[one.id]=b
+ assert(with==without,one.id.." "..tostring(with).." "..tostring(without));if with then n=n+1 end
+end
+assert(n>=8,n)
+return S.class.key.." "..tostring(S.roles.now and S.roles.now.key or "").." %d: "..n.." pieces with a power of two minutes or more, none of them played OK"
+end)()'''%level))
+
 def spread(name,level,beta):
     """The list of a hand is read a few milliseconds for each image, and says in the end what one single reading says."""
     def play(slow):
@@ -678,11 +704,12 @@ return table.concat(out,"\n")""")
     assert a==b,[p for p in zip(a.split("\n"),b.split("\n")) if p[0]!=p[1]][:3]
     print("%s %d: a list read over several images ends like one read at once, %s, %d lines OK"%(name,level,"with its fights" if beta else "statistics",len(a.split("\n"))))
 
-PARTS=("spread","kept","trial","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("rare","spread","kept","trial","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
     each=dict(tree=[(name,) for name in ROLE],kept=[(name,) for name in ROLE if name!='ROGUE' and name!='WARRIOR'],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
+     rare=[(name,42) for name in ROLE],
      spread=[(name,level,beta) for name,level in (('PALADIN',38),('ROGUE',30)) for beta in (False,True)],hands=[('ROGUE',),('WARRIOR',)],blows=[(20,),(40,)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

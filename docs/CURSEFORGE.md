@@ -54,6 +54,9 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 
 - Corrections only, from the second try in the game.
 - The arrows on your bags now show in Bagnon, BetterBags and ElvUI too. Until now they only showed on the bags of the game. Nothing to set up.
+- Outfits: the pieces of an outfit that waits in your bank were taken for lost, so they showed as "Better" for the very outfit they belong to. They now say "Already in it", with the bank open or closed. Open your bank once after this update. If the settings told you to save such an outfit again, don't: nothing is missing.
+- Paladin below level 60: an item with a power to use every two minutes or more was used in every fight. Helm of Fire showed about +23 DPS for a ball of fire every five minutes. It is not counted any more, as for the other classes, and Shift says so.
+- "Not in the database" no longer shows on a weapon or an armor that your class can never wear.
 - Workshop: opening the list of a weapon could freeze the game for a tenth of a second, sometimes more. It is now read over several images, what is on screen first.
 - "Something wrong?": the text to copy tells how many slots and arrows it sees in your bags, and how long the game takes to weigh the addons.
 

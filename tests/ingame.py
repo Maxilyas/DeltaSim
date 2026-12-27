@@ -7,7 +7,7 @@ repeat what Bagnon 12.1.20, BetterBags (branch of December 2026) and ElvUI do wi
 Add --zip <archive> to test a release. Pictures go to apercus/ingame-*.png."""
 import sys
 from lupa.lua51 import LuaRuntime
-import display,progression,ui
+import classes,display,progression,ui
 
 # The client writes on its frames, an addon must not: a write, a script or a call that would store a value
 # from outside the client stops the test.
@@ -336,6 +336,17 @@ closeBank();mockEvent("BANKFRAME_CLOSED");mockDrain(60000);assert(agree()==7 and
 """)
     print("Bank signs%s: every page, together with the bags, gone when it closes OK"%(", client 1.60.2" if coming else ""))
 
+def untaught():
+    """What a class can never learn says nothing: the game writes it in red. What nobody knows says that it is unread."""
+    # Class and kind for the client, then who may be told that the catalog does not have it.
+    kinds={"dagger":(2,15,"ROGUE MAGE"),"two-handed sword":(2,8,"PALADIN"),"staff":(2,10,"MAGE"),"mail":(4,3,"PALADIN"),"plate":(4,4,"PALADIN"),"leather":(4,2,"PALADIN ROGUE"),"cloth":(4,1,"PALADIN ROGUE MAGE"),"libram":(4,7,"PALADIN"),"shield":(4,6,"PALADIN"),"ring":(4,0,"PALADIN ROGUE MAGE")}
+    for token in ("PALADIN","ROGUE","MAGE"):
+        vm=classes.session(token,42)
+        for name,(group,kind,who) in kinds.items():
+            told=vm.eval('''(function() C_Item=C_Item or {};C_Item.GetItemInfoInstant=function(id) return id,"","","INVTYPE_CHEST",1,%d,%d end;return tostring(DeltaSim.facts.taught("item:9999999")) end)()'''%(group,kind))
+            assert told==("true" if token in who.split() else "false"),"%s, %s: %s"%(token,name,told)
+        assert vm.eval('(function() C_Item.GetItemInfoInstant=function() error("refused") end;return DeltaSim.facts.taught("item:1")==nil end)()')
+    print("A dagger for a Paladin, plate for a Rogue: no word about the database OK")
 def bag_addons():
     """The same signs on the slots of Bagnon, BetterBags and ElvUI, and none on what is not in the player's own bags."""
     for kind in ("bagnon","betterbags","elvui"):
@@ -770,5 +781,5 @@ mockBags[0]={mockItem(1935),mockItem(720),mockItem(252447),mockItem(8250),mockIt
 
 if __name__=="__main__":
     import parallel
-    parallel.run("ingame",[("bank",(True,))]+[(n,()) for n in ("level_sixty","bank","bag_addons","leveling","points","other_addons","tooltips","tracker","tracker_reads","tracker_fight")])
+    parallel.run("ingame",[("bank",(True,))]+[(n,()) for n in ("level_sixty","bank","bag_addons","untaught","leveling","points","other_addons","tooltips","tracker","tracker_reads","tracker_fight")])
     print("In the game: tooltips, bags and tracker OK")

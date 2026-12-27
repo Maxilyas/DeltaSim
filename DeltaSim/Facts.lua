@@ -239,6 +239,29 @@ function F.equippable(link)
  if not ok or type(where)~="string" or (issecretvalue and issecretvalue(where)) then return false end
  return where:find("^INVTYPE_")~=nil and not ignored[where]
 end
+-- A dagger for a Paladin, plate for a Rogue: the catalog of a class leaves out what it can never learn, and the game writes it in red. Only
+-- a kind that no piece of the catalog has is refused, by the number of the client. Nil when it does not say.
+local heaviest={MAGE=1,PRIEST=1,WARLOCK=1,ROGUE=2,DRUID=2,HUNTER=3,SHAMAN=3}
+local relics={[7]="PALADIN",[8]="DRUID",[9]="SHAMAN"}
+-- Enum.ItemWeaponSubclass, by the words of the catalog. What fires is left aside: the catalog has it for whoever shoots.
+local arms={[0]="Axe",[1]="Axe2",[4]="Mace",[5]="Mace2",[6]="Polearm2",[7]="Sword",[8]="Sword2",[10]="Staff2",[13]="Fist",[15]="Dagger"}
+local kinds
+function F.taught(link)
+ local instant=C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+ if type(instant)~="function" then return end
+ local ok,_,_,_,_,_,class,kind=pcall(instant,link)
+ if not ok or issecretvalue and (issecretvalue(class) or issecretvalue(kind)) or type(kind)~="number" then return end
+ local me=S.class and S.class.key
+ if class==4 then
+  if relics[kind] then return relics[kind]==me end
+  if kind==6 then return me=="WARRIOR" or me=="PALADIN" or me=="SHAMAN" end
+  return kind>4 or kind<=(heaviest[me] or 4)
+ end
+ local name=class==2 and arms[kind]
+ if not name then return end
+ if not kinds then kinds={};for _,i in pairs(DeltaSimCatalog.items) do if i.wt then kinds[i.wt..(i.hand==4 and "2" or "")]=true end end end
+ return kinds[name]==true
+end
 -- A weapon in the off hand needs Dual Wield, learned while leveling. Nil when the client does not say.
 function F.dual()
  if type(CanDualWield)~="function" then return nil end

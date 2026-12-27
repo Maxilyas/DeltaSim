@@ -54,7 +54,16 @@ Le jeu ne la met pas à jour quand le joueur change une pièce. En montée de ni
 - Un emplacement que la tenue laisse de côté : le jeu aussi y garde ce qui est porté.
 - Une pièce vendue ou détruite.
 
-Une pièce à suffixe que personne ne peut lire, à la banque par exemple, ne donne aucune ligne pour son emplacement. Une banque fermée répond avec ce qui y a été vu la dernière fois.
+Une pièce à suffixe que personne ne peut lire ne donne aucune ligne pour son emplacement.
+
+## Une tenue rangée à la banque
+
+Banque fermée, le jeu dit perdue chaque pièce qui s’y trouve : c’est ce qu’il a répondu en jeu, pour dix pièces d’une tenue de soin. DeltaSim retient donc, pour chaque tenue, ce qu’il y a vu banque ouverte (`state.banked`, sinon les pièces vues à la banque, `state.bankSeen`).
+
+- La pièce reste celle de la tenue : l’infobulle dit « Déjà dedans », banque ouverte ou fermée, et la page des réglages compte « 10 pièces à la banque ».
+- Personne n’est invité à réenregistrer la tenue : il perdrait ces pièces.
+- La mémoire est relue à chaque ouverture. Ce qui n’y est plus est perdu pour de bon, et la mémoire d’une tenue effacée part avec elle.
+- Tant que la banque n’a pas été ouverte une fois avec DeltaSim, rien ne distingue une pièce rangée d’une pièce vendue.
 
 ## Règles
 
@@ -66,10 +75,10 @@ Une pièce à suffixe que personne ne peut lire, à la banque par exemple, ne do
 
 ## Ce que le client doit répondre
 
-Lu dans le code de l’interface du client, jamais exécuté en jeu. `tests/outfits.py` en imite les réponses.
+Lu dans le code de l’interface du client, puis confirmé en jeu par le diagnostic d’un joueur pour deux tenues, dont une à la banque. `tests/outfits.py` en imite les réponses.
 
 - `C_EquipmentSet.GetEquipmentSetIDs`, `GetEquipmentSetInfo`, `GetItemIDs`, `GetItemLocations`, `GetIgnoredSlots`, dix tenues au plus.
-- Un lieu est un nombre : 0 vide, 1 laissé de côté, -1 perdu, sinon `0x100000` pour le personnage, `0x200000` pour un sac, `0x400000` pour la banque, puis le sac et la place.
+- Un lieu est un nombre : 0 vide, 1 laissé de côté, -1 perdu ou dans une banque fermée, sinon `0x100000` pour le personnage, `0x200000` pour un sac, `0x400000` pour la banque, puis le sac et la place.
 - `EQUIPMENT_SETS_CHANGED` et `EQUIPMENT_SWAP_FINISHED`.
 
 L’onglet de ces tenues marche sur Forever, vu en jeu par l’auteur. Le code du client le grise tant que le joueur n’a aucune tenue et que le jeu ne lui ouvre pas la recherche de donjon (`C_LFGInfo.CanPlayerUseLFD`) : le niveau où il s’ouvre reste à relever. Avant, l’addon n’affiche aucune ligne de plus, et la page des réglages dit qu’aucune tenue n’est enregistrée.
