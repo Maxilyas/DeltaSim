@@ -34,13 +34,22 @@ function L.invalidate()
  if S.reminders then S.reminders.invalidate() end
  if L.active and S.paintRoll then S.paintRoll(nil) end
 end
+-- The places of a piece: {16,17} for a sword, nil when it has none. The same few lists serve them all, and nobody writes in them.
+local places={}
+function L.slots(i)
+ local first,second
+ for _,s in ipairs(M.slots) do if M.fits(i,s) then if first then second=s else first=s end end end
+ if not first then return end
+ local key=first*20+(second or 0)
+ places[key]=places[key] or {first,second}
+ return places[key]
+end
 function L.parse(link,title)
  local id,enchant,suffix=C.LinkParts(link,title)
  local i=db.items[id]
  if not i then return end
- local slots={}
- for _,s in ipairs(M.slots) do if M.fits(i,s) then slots[#slots+1]=s end end
- if #slots==0 then return end
+ local slots=L.slots(i)
+ if not slots then return end
  -- Links keep their actual enchant for WoW. The simulation always uses the worn slot.
  local key=id.."/"..(suffix or 0)
  return {id=id,icon=i.icon,link=link,ench=enchant,suffix=suffix,slots=slots,info=i,
@@ -188,7 +197,9 @@ end
 L.mobNotes=mobNotes
 -- Build exactly one replacement from worn gear. Also used by the single-item
 -- planner, including when a filter only shows one of two possible slots.
--- The sheet with this one piece replaced, before any profile is built.
+-- The sheet with this one piece replaced, before any profile is built. Only what a piece can move is its own, the rest is that of b:
+-- a search builds a thousand of them.
+local moved={"gear","ench","suffix","poisons","stones"}
 function L.trial(b,item,slot)
  local old=b.gear[slot]
  local worn=db.items[old]
@@ -197,7 +208,9 @@ function L.trial(b,item,slot)
  if worn and worn.suffix and not b.suffix[slot] then return nil,T("error.wornSuffix"),"worn_suffix" end
  if b.pendingLinks and b.pendingLinks[slot] then return nil,T("error.enchantWait"),"enchant_pending" end
  if enchant and not M.enchant(b,slot) then return nil,T("part.enchant"),"enchant_unknown" end
- local z=M.copy(b)
+ local z={}
+ for k,v in pairs(b) do z[k]=v end
+ for _,k in ipairs(moved) do z[k]=M.copy(b[k]) end
  local keep,lost=L.enchant(b,item,slot)
  local err,code=swap(z,item,slot,keep)
  if err then return nil,err,code end

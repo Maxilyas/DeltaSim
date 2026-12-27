@@ -70,6 +70,8 @@ local function score(row)
  local note,floor=S.ep.note(ref,p)
  finish(row,{n=0,delta=p.score-ref.score,base=ref.score,dps=p.score,note=note,floor=floor})
 end
+-- The estimate being read: hundreds of lines, one after the other.
+local spare={}
 -- id names the list. The rows of the same list on the same sheet keep their numbers. ground: what these numbers
 -- depend on, when it is less than the whole sheet (History.lua).
 function B.show(id,rows,ground)
@@ -97,7 +99,7 @@ function B.show(id,rows,ground)
   for _,row in ipairs(rows) do byKey[row.key]=row end
   for _,one in ipairs(read.list) do
    one.row=byKey[one.row.key] or one.row
-   local v=S.guess.value(model,one.terms)
+   local v=S.guess.value(model,one.terms,nil,spare)
    if v then one.row.guess={delta=v.delta,margin=v.margin} end
   end
  end
@@ -186,12 +188,12 @@ local function estimate(stage)
  local bar=-math.huge
  if stage==2 then
   local known={}
-  for _,one in ipairs(list) do local v=Q.value(model,one.terms);if v then known[#known+1]=v.delta-v.margin end end
+  for _,one in ipairs(list) do local v=Q.value(model,one.terms,nil,spare);if v then known[#known+1]=v.delta-v.margin end end
   table.sort(known,function(a,b) return a>b end)
   bar=known[12] or bar
  end
  for _,one in ipairs(list) do
-  local value=stage==2 and Q.value(model,one.terms,true)
+  local value=stage==2 and Q.value(model,one.terms,true,spare)
   local wanted=stage~=2 or value.delta+value.margin+Q.most()*Q.dps(model)>=bar
   for _,t in ipairs(one.terms) do if wanted and (stage>1 or not t.step.light) then only[t.step]=true end end
  end
@@ -203,7 +205,7 @@ local function estimate(stage)
  end
  local news
  for _,one in ipairs(list) do
-  local v=(not one.row.guess or one.row.guess.old) and Q.value(model,one.terms)
+  local v=(not one.row.guess or one.row.guess.old) and Q.value(model,one.terms,nil,spare)
   if v then one.row.guess,news={delta=v.delta,margin=v.margin},true end
  end
  B.guessed=stage

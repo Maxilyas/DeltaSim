@@ -173,10 +173,16 @@ function W.weights()
  local kind=not role and "strike" or role.side=="kill" and (role.caster and "cast" or "strike") or role.side
  local row=role and basis[key.."."..role.key] or basis[W.strikes() and key.."."..W.strikes() or kind=="strike" and key or kind]
  local learned=S.live and not S.live.fallback and not S.live.unreadable and S.live.talents or {}
- local sign=key..(role and role.key or W.strikes() or "")..level
- for word in pairs(row.talents or {}) do sign=sign.."/"..(learned[word] or 0) end
- for word in pairs(row.types or {}) do sign=sign.."/"..(learned[word] or 0) end
- if known==sign then return scale,first end
+ -- Asked for each statistic of each piece: the same row, the same level and the same talents give the same weights.
+ local way=role or W.strikes()
+ if known and known.row==row and known.way==way and known.level==level then
+  local new
+  for word,n in pairs(known.ranks) do if (learned[word] or 0)~=n then new=true;break end end
+  if not new then return scale,first end
+ end
+ local ranks={}
+ for word in pairs(row.talents or {}) do ranks[word]=learned[word] or 0 end
+ for word in pairs(row.types or {}) do ranks[word]=learned[word] or 0 end
  -- A row has its weights by the name of the statistic, {20,...} for what changes from that level on, and these marks:
  -- rates, what a hundredth of the blows is worth beside the usual one, word by word; quiet, the numbers written in grey that
  -- still order two close pieces; effect and slow, for the weapons (W.extra); talents, what each rank of a talent adds to a
@@ -199,7 +205,7 @@ function W.weights()
  for _,v in pairs({w.str or 0,w.agi or 0,w.sp or 0,w.heal or 0,w.sta or 0}) do main=math.max(main,v) end
  for word,share in pairs({sta=.27,hp=.027,int=.1,spi=.1,mp5=.6,hp5=.4,mana=.005}) do w[word]=w[word] or share*main end
  for word,rating in pairs(percent) do w[word]=w[word] or (w[rating] or 0)*(rated[rating] or 12)*(mark.rates[word] or 1) end
- known,scale,first=sign,w,main
+ known,scale,first={row=row,way=way,level=level,ranks=ranks},w,main
  return w,main
 end
 -- Does this class look at a number that its role does not count?
@@ -274,18 +280,21 @@ function W.errand(r,slot,suffix)
  local up,down=W.balance(r.list)
  return up-down+W.extra(r.id,slot,true)-W.extra(r.old,slot,true)>=math.max(1,W.measure(r.old,suffix,slot)/7)
 end
--- The same measure for a whole piece, in one place of the character: which ones are worth comparing first. Only what the
--- role counts: ten points of Intellect do not make a ring for a Warrior. A one-handed weapon strikes with the main hand
--- unless the place says otherwise.
+-- Only what the role counts: ten points of Intellect do not make a ring for a Warrior.
+local function gather(v,stats,w,role,by)
+ for word,n in pairs(stats or {}) do if not role or role.count[word] or quiet[word] then v=v+(w[word] or 0)*n*(by or 1) end end
+ return v
+end
+-- The same measure for a whole piece, in one place of the character: which ones are worth comparing first. A one-handed weapon
+-- strikes with the main hand unless the place says otherwise.
 function W.measure(id,suffix,slot)
  local i,w,one=db.items[id],W.weights()
  if not i then return 0 end
- local v,role=0,S.roles.now
- local function add(stats,by) for word,n in pairs(stats or {}) do if not role or role.count[word] or quiet[word] then v=v+(w[word] or 0)*n*(by or 1) end end end
- add(i.stats)
+ local role=S.roles.now
+ local v=gather(0,i.stats,w,role)
  if role and (role.count.armorValue or quiet.armorValue) then v=v+(w.armorValue or 0)*(DeltaSimArmor[id] or 0) end
  local s=i.suffix and db.suffixes[suffix]
- if s then add(s.stats,(i.points or 0)/10000);add(s.extra) end
+ if s then v=gather(gather(v,s.stats,w,role,(i.points or 0)/10000),s.extra,w,role) end
  if i.low and i.speed and i.speed>0 then v=v+(w[i.ranged and "bow" or (slot==17 or i.hand==3) and "oh" or "mh"] or 0)*(i.low+i.high)/2/i.speed end
  return v/one+W.extra(id,slot)
 end

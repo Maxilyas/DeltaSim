@@ -50,6 +50,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | **Les calculs** | |
 | `engine --class ROGUE`, puis les huit autres et `SHAMAN.enhancement` | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
 | `low_rogue` | Le Voleur à tout niveau : 112 combats de WoWSims aux niveaux 1 à 59, le niveau 60 intact au dernier chiffre, aucune erreur avec n’importe quels talents et n’importe quelles armes |
+| `memory` | Ce que l’addon garde, puis ce que laissent les gestes de tous les jours : survoler des pièces, ouvrir la fenêtre, tourner les pages, changer une pièce, un DPS complet. Un Voleur de niveau 60 et un Paladin de niveau 42, les combats à part, jamais une durée. `--table` donne les nombres sans juger |
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |

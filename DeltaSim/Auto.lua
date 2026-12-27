@@ -49,6 +49,16 @@ local function redraw()
  if S.tracker then S.tracker.draw() end
  if S.frame and S.frame:IsShown() and S.essential and S.essential.watching() then S.Draw() end
 end
+-- An answer without a fight takes an instant: the bags have thirty of them at once. They are drawn four times a second, and with the
+-- last one.
+local painted=0
+local function drawAnswer()
+ for _,v in ipairs(queue) do if not cache[v.key] then
+  if math.abs(clock()-painted)<250 then return end
+  break
+ end end
+ painted=clock();redraw()
+end
 function A.cached(key) return enabled() and cache[key] or nil end
 function A.collect()
  if enabled() then dirty=true;calm=false;wake() end
@@ -504,7 +514,11 @@ local function start(v,refine,later)
  end
  local r,jobs=L.plan(v)
  if S.ep and jobs then S.ep.scoreLoot(r,jobs);jobs=nil end
- if not jobs or #jobs==1 then A.publish(v,r);redraw();return end
+ if not jobs or #jobs==1 then
+  A.publish(v,r)
+  if groups[v.key] then drawAnswer() else redraw() end
+  return
+ end
  local function preview(results,n)
   L.score(r,results,n,60)
   notify(v.key,r)

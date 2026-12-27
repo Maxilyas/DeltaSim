@@ -387,7 +387,10 @@ local function series(p,n,fresh)
  end
  -- The worn equipment has fights already, played before the window opened (Worth.lua).
  local known=not fresh and RS.worth and RS.worth.fights(p,n)
- return {profile=M.copy(p),n=n,acc=known and M.copy(known) or {},fresh=fresh}
+ -- A series marks the profile that it plays: this one is its own, its tables are those of p, that nobody writes once it is built.
+ local own={}
+ for k,v in pairs(p) do own[k]=v end
+ return {profile=own,n=n,acc=known and M.copy(known) or {},fresh=fresh}
 end
 local function remember(entry,result)
  entry.result=result

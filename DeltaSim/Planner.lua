@@ -19,6 +19,10 @@ function P.fitsPhase(item,cap)
  cap=cap or P.phase
  return item and (cap==0 or release.phases[item.phase] and item.phase<=cap)
 end
+local function score(t,scale)
+ if not t then return 0 end
+ return ((t.agi or 0)*1.8+(t.str or 0)+(t.ap or 0)+(t.hr or 0)*1.6+(t.cr or 0)*1.35+(t.er or 0)*1.4+(t.haste or 0)*1.5+(t.arp or 0)*.3+(t.phys or 0)*6)*(scale or 1)
+end
 -- A cheap ordering for the shortlist only. Scores never become displayed DPS.
 function P.priority(v,sets,slot)
  if S.ep then return S.ep.priority(v,slot) end
@@ -26,12 +30,8 @@ function P.priority(v,sets,slot)
  if S.mana and S.mana.priority then return S.mana.priority(v)+(v.info.set and sets[v.info.set] and 40 or 0) end
  if S.mana then return S.class.ep.priority(v,slot)+(v.info.effects and 35 or 0)+(v.info.set and sets[v.info.set] and 40 or 0) end
  local i=v.info
- local function score(t,scale)
-  local q=t or {}
-  return ((q.agi or 0)*1.8+(q.str or 0)+(q.ap or 0)+(q.hr or 0)*1.6+(q.cr or 0)*1.35+(q.er or 0)*1.4+(q.haste or 0)*1.5+(q.arp or 0)*.3+(q.phys or 0)*6)*(scale or 1)
- end
  local value=score(i.stats)+score(i.mobs and i.mobs[DeltaSimDB.target.mob])
- M.areaStats(i,M.areas(DeltaSimDB.target),function(stats) value=value+score(stats) end)
+ if i.areas then M.areaStats(i,M.areas(DeltaSimDB.target),function(stats) value=value+score(stats) end) end
  local suffix=db.suffixes[v.suffix]
  if suffix then value=value+score(suffix.stats,(i.points or 0)/10000)+score(suffix.extra) end
  if i.speed and i.speed>0 and i.low then value=value+6*(i.low+i.high)/i.speed end
