@@ -114,7 +114,7 @@ local function sorted(rows)
  local at={}
  for j,row in ipairs(rows) do
   local v=click(row)
-  local n=v and math.abs(v.delta)>=.05*S.grain and v.delta or 0
+  local n=v and math.abs(v.delta)>=.05 and v.delta or 0
   at[row]={on=active(row) and 1 or 0,n=n,j=j}
  end
  table.sort(rows,function(x,y)

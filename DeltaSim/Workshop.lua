@@ -143,7 +143,7 @@ W.LINE=46
 function W.explain(v)
  if not v or v.same then return "" end
  local text=whole(v.delta).." "..S.unit
- if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.grain<1 and S.tenth(v.margin) or S.comma(string.format("%.1f",v.margin))) end
+ if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.written(string.format("%.1f",v.margin))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
  local why=S.verdict.because(v)
  return text..(why and "\n"..why or "")..(v.more and "\n"..v.more or "")..(v.note and "\n"..v.note or "")
@@ -183,7 +183,7 @@ end
 function W.scale(rows)
  local full=0
  for _,row in ipairs(rows) do local v=row.value;if v and (v.n>=S.bench.first or S.ep) or not v and row.guess then full=math.max(full,math.abs((v or row.guess).delta)) end end
- return math.max(S.grain,full*1.05)
+ return math.max(1,full*1.05)
 end
 -- right is where the numbers end. Dimmed, a number still waits for more fights. guess is what the row is estimated at
 -- before them: grey as well, with its sign of "about", and no word of better or worse.
@@ -201,7 +201,7 @@ end
 function W.note(v)
  if not v then return "…",F.dim end
  local rough=v.n>0 and v.n<S.bench.firm
- if math.abs(v.delta)<.05*S.grain then return "=",F.dim,rough end
+ if math.abs(v.delta)<.05 then return "=",F.dim,rough end
  return (rough and "≈" or "")..whole(v.delta),rough and F.dim or F.tone[S.bench.face(v)],rough
 end
 -- The answer of a search: a sign, what to do and what it brings, then how sure it is. without: nothing worth a change

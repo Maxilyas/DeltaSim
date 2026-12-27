@@ -237,7 +237,10 @@ function L.beside(a,b,n)
  local out
  for _,word in ipairs(a.beside and S.mana.aims or {}) do
   local x,y=a.beside[word],b.beside[word]
-  if x and y then out=out or {};out[#out+1]={word=word};out[#out].delta,out[#out].margin=S.pairedDiff(x.samples,y.samples,n) end
+  if x and y then
+   local delta,margin=S.pairedDiff(x.samples,y.samples,n,1,word)
+   out=out or {};out[#out+1]={word=word,delta=delta,margin=margin,share=word=="hold" and delta or 100*delta/math.max(.01,x.mean)}
+  end
  end
  return out
 end

@@ -313,7 +313,7 @@ local function clear(v)
  if check(v) then return false end
  if v.facts then return true end
  if not S.engine and v.delta<S.roles.least then return false end
- return v.delta>=.05*S.grain and (not v.margin or v.delta>v.margin)
+ return v.delta>=.05 and (not v.margin or v.delta>v.margin)
 end
 -- A gap just inside its margin: a few more fights usually settle it.
 local function doubtful(v) return v.n<200 and v.delta<=v.margin and v.delta>.6*v.margin end
@@ -628,7 +628,7 @@ local function appraise(work)
     if g then
      if row.blind[slot] then g.delta,g.margin=g.delta+row.excess,math.sqrt(g.margin^2+row.unsure^2) end
      local limit=row.limit[slot]
-     g.slot,g.base,g.dps,g.note,g.floor=slot,base,base+g.delta,limit[1],limit[2]
+     g.slot,g.base,g.dps,g.note,g.floor=slot,base,S.after(base,g.delta),limit[1],limit[2]
      row.values[slot]=g
     elseif v and v.guess then row.values[slot]=nil end
    end
@@ -657,7 +657,7 @@ local function measure(work,row,slot,n,fresh)
   end
   v.delta,v.margin=blend(g,delta,margin)
  end
- v.base,v.dps=base,base+v.delta
+ v.base,v.dps=base,S.after(base,v.delta)
  row.values[slot],row.aside=v,nil
  work.memory.values[row.key]=row.values
  if row.blind[slot] and not fresh then appraise(work) else best(row) end
@@ -733,7 +733,7 @@ local function reckon(work,t)
   work.new=work.new or {}
   local delta,margin,ref=against(work,work.new,built,{},G.firm,true)
   local worn=ref.dps
-  value={n=G.firm,delta=delta,margin=margin,base=worn,dps=worn+delta}
+  value={n=G.firm,delta=delta,margin=margin,base=worn,dps=S.after(worn,delta)}
  end
  work.memory.bundles=work.memory.bundles or {}
  work.memory.bundles[aimKey(t)]=value
@@ -755,7 +755,7 @@ end
 -- What is left to do for the best of these pieces: {row, slot}. It stops when the leader has its number and nobody
 -- else is worth a fight. slot looks at one place of the character only.
 local function contest(work,rows,slot)
- local dps=Q.dps(work.model)
+ local dps=S.scale(Q.dps(work.model))
  local lead,at
  -- A ring or a trinket stands once for each place it can take: the right piece in the wrong one is a loss too.
  local function each(fn)
@@ -785,7 +785,7 @@ local function contest(work,rows,slot)
  end
  if pick then return pick,where,quick() end
  if not lead or weight(lead)<=0 then return end
- local cap,worst=4*quick(),math.max(.3,G.nearly*dps)
+ local cap,worst=4*quick(),math.max(.3*S.grain,G.nearly*dps)
  -- A number read on new fights is final: it never goes back to those that choose.
  local function may(v) return not v.fresh and (v.old or v.n<cap) end
  local other,by
@@ -1092,7 +1092,7 @@ end
 -- not need to show its own.
 local function sift(work)
  local m=work.model
- local dps=Q.dps(m)
+ local dps=S.scale(Q.dps(m))
  local tops,known={},{}
  for _,p in ipairs(G.places) do
   local top={}
@@ -1123,8 +1123,8 @@ local function learn(work)
  local sifted
  local function fights(jobs,n,kept) return run(jobs,n,kept) end
  while true do
-  local s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*Q.dps(m)))
-  if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*Q.dps(m))) end
+  local s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*S.scale(Q.dps(m))))
+  if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*S.scale(Q.dps(m)))) end
   if not G.ready and (not s or s.n>0) then
    appraise(work);G.ready=true
    summarize();choose();show();choose();G.moved,G.drawn=true,0
@@ -1388,7 +1388,7 @@ end
 -- ---- the followed place, shown on screen by Tracker.lua
 local function amount(v)
  if v.facts then return nil end
- return S.comma((S.deltaDisplay(v.delta,S.digits(v.delta))))
+ return (S.deltaDisplay(v.delta,S.digits(v.delta)))
 end
 G.amount=amount
 local function lines(p)

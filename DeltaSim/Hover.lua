@@ -88,10 +88,10 @@ function Page:say(text,color)
 end
 -- Short facts, two on a line, one under the other. label names what they are about, in a column of its own.
 function Page:grid(cells,label) if cells[1] then put(self,{cells=cells,label=label}) end end
--- A sentence cut at its spaces, no line wider than width.
+-- A sentence cut at its spaces, no line wider than width. "10 s" stays whole.
 local function fold(text,width)
  local out,line={},nil
- for word in text:gmatch("[^ ]+") do
+ for word in text:gsub("(%d) ([%a%%]%a?%a?)%f[^%w%%]","%1\194\160%2"):gmatch("[^ ]+") do
   local trial=line and line.." "..word or word
   if line and (measure(trial) or 0)>width then out[#out+1]=line;line=word else line=trial end
  end
@@ -260,7 +260,7 @@ local function sure(v,context,expand)
  if v.margin then
   if v.status=="equal" then return T("tip.tie",v.unit)..(context and ", "..T("tip.in."..context.key) or "") end
   local whole=V.digits(v)==0 and v.margin>=1 or math.abs(v.delta)<10 and v.margin>=10
-  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",S.grain<1 and S.tenth(v.margin) or comma((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
+  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",S.written((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
   if not expand then return text..(context and ", "..T("tip.in."..context.key) or "") end
   return text..(v.percent and math.abs(v.percent)>=.05 and " · "..T("tip.percent",comma(string.format("%+.1f",v.percent))) or "")
  end
@@ -419,7 +419,7 @@ function V.lines(item,verdict,expand,plain,room,tail)
   if gauged then
    p:gauge(v)
    o.after=j==1 and favorite~="" and favorite or nil
-   if short and V.beside(v) then p:say(V.beside(v),F.dim) end
+   if short and V.price(v) then p:say(V.price(v),F.tone.same) end
    if not short then under(p,v,o) elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
   end
   if v.facts and not short then facts(p,v,lead,expand or plain) end

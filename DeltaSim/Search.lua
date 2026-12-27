@@ -342,7 +342,7 @@ end
 -- Among builds as good as the best one, the closest to the talents of the player: a point is only moved for something.
 local function simplest(job,q,floor,n)
  fight(job,{q},12*n)
- local dps=mean(q,12*n)
+ local dps=S.scale(mean(q,12*n))
  local list=candidates(job,q,worths(job,q,floor,n),floor,job.own.talents,dps)
  fight(job,list,6*n)
  table.sort(list,function(a,b) local x,y=moved(job.own.talents,a.talents),moved(job.own.talents,b.talents);if x~=y then return x<y end return a.key<b.key end)
@@ -569,7 +569,7 @@ local function habits(job)
  fight(job,list,8*n)
  local q=list[2] and mean(list[2],8*n)>mean(list[1],8*n)+.001*mean(own,n) and list[2] or list[1]
  -- A habit that brings nothing on its own goes back to what the player does.
- local dps=mean(q,n)
+ local dps=S.scale(mean(q,n))
  for _,one in ipairs(choices) do
   if has(own,one) and not has(q,one) then
    local z=put(q,one)

@@ -77,8 +77,8 @@ function V.row(r,row,env)
   -- The series is over, even when 24 clear fights keep the label of an estimate.
   v.settled=not r.preview and not r.interrupted or nil
  end
- -- A percentage of zero or of a negative base would mean nothing.
- if v.base and v.base>0 then v.percent=100*v.delta/v.base end
+ -- A percentage of zero or of a negative base would mean nothing, and one of a percentage nothing more.
+ if v.base and v.base>0 and S.measure~="hold" then v.percent=100*v.delta/v.base end
  return v
 end
 local headline={"delta","margin","samples","base","value","percent","direction","settled","cause"}
@@ -334,19 +334,30 @@ function V.because(v)
  for j,c in ipairs(out) do out[j]=c.name.." "..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
  return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
 end
--- What the answer pays for, or brings along: "+35 menace/s   ·   -4 DPS", in the words of what a tank can ask for. A gap within its
--- margin is no gap.
+-- What the answer pays for, or brings along, for who asks for the details: "+35 TPS   ·   -4 DPS". A gap within its margin is not told.
 function V.beside(v)
  local out={}
- for j,one in ipairs(v.beside or {}) do
-  local fine,a=one.word=="hold",math.abs(one.delta)
-  out[j]=T("beside."..one.word,a<=one.margin and "=" or comma(string.format(a>=9.95 and "%+.0f" or fine and a<.995 and "%+.2f" or "%+.1f",one.delta)))
+ for _,one in ipairs(v.beside or {}) do
+  if math.abs(one.delta)>math.max(.05,one.margin) then
+   local text=string.format("%+."..S.digits(one.delta).."f",one.delta)
+   out[#out+1]=T("beside."..one.word,one.word=="hold" and S.percent(text) or comma(text))
+  end
  end
  return out[1] and table.concat(out,"   ·   ") or nil
 end
+-- "Mais -12 % de menace": the worst of what a better piece costs, under the shortest answer, when it is worth a second thought.
+local DEAR=5
+function V.price(v)
+ if V.answer(v)~="up" then return end
+ local worst
+ for _,one in ipairs(v.beside or {}) do
+  if -one.delta>one.margin and one.share<=-DEAR and not (worst and worst.share<=one.share) then worst=one end
+ end
+ return worst and T("price."..worst.word,S.percent(string.format("%.0f",worst.share))) or nil
+end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)
- return math.max(S.grain,.05*math.abs(v.base or 0),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
+ return math.max(1,.05*S.scale(math.abs(v.base or 0)),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
 end
 -- What a gauge draws: the gap, how far it can go on each side, and what its half stands for. A fight and points give it as a
 -- number. Without them it is the balance of the statistics (W.tilt, Path.lua), that no page writes. Nil without an answer.
@@ -395,8 +406,8 @@ function V.unsure(v)
 end
 function V.amount(v,digits)
  if not v.delta then return end
- local amount,color=S.deltaDisplay(v.delta,digits or S.grain<1 and math.max(1,S.digits(v.delta)) or nil)
- return comma(amount).." "..v.unit,color
+ local amount,color=S.deltaDisplay(v.delta,digits)
+ return amount.." "..v.unit,color
 end
 
 -- Where a number comes from, for the "?" beside it: what was compared, in which fight, how sure it is,
@@ -417,7 +428,7 @@ function V.origin(v,later)
   add(buffs+drinks>0 and "with" or "without",group,bags)
   if v.margin and v.margin>0 then
    local digits="%+."..S.digits(v.margin).."f"
-   add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))
+   add("margin",S.written(digits:format(v.delta-v.margin)),S.written(digits:format(v.delta+v.margin)))
   end
   local proof=DeltaSimProof and S.class and DeltaSimProof[S.class.combat and S.class.combat.key or S.class.key]
   -- A tank has his own, for what he asks (tools/proof.py).
@@ -452,11 +463,11 @@ end
 -- Whole numbers from ten on, unless rounding would let the margin catch up with the gap.
 local function digits(v)
  local gap,margin=math.abs(v.delta),v.margin
- if not margin or gap<10 then return S.grain<1 and math.min(gap,margin or gap)<.995 and 2 or 1 end
+ if not margin or gap<10 then return 1 end
  local a,b=tonumber(string.format("%.0f",gap)),tonumber(string.format("%.0f",margin))
  return (a>b)==(gap>margin) and 0 or 1
 end
-local function short(v) return (V.amount(v,digits(v)):gsub("[.,]0 "," ")) end
+local function short(v) return (V.amount(v,digits(v)):gsub("[.,]0([ %%])","%1")) end
 V.digits,V.short=digits,short
 -- "Au niveau 60 : +14 DPS, à 5 près", and its tone. two: the piece can go to two places. brief: on a card.
 function V.ahead(a,two,brief)

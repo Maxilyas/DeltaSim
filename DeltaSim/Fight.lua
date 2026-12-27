@@ -10,7 +10,7 @@ local function combat() return InCombatLockdown() or UnitAffectingCombat("player
 local comma,whole=S.comma,S.whole
 local function one(n) return comma((fmt("%.1f",n):gsub("%.0$",""))) end
 -- A margin at 95 %, never written as zero.
-local function within(margin) return S.grain<1 and "± "..S.tenth(margin) or comma(fmt("± %.1f",max(.1,margin))) end
+local function within(margin) return comma(fmt("± %.1f",max(.1,margin))) end
 -- Turns the green hills into neutral ground, for what is neither solo, dungeon nor raid.
 local GREY="E6A0FF"
 local function letters(text) return select(2,text:gsub("[^\128-\191]","")) end
@@ -342,7 +342,7 @@ local function tile(key,c,current,r,why)
  -- A tank who chose nothing is judged in one fight on how long he holds, in another on his damage: each number has its own unit.
  local aim=S.mana and S.mana.aims and S.roles.now.side=="hold" and S.mana.aim(c)
  t.aim=aim and aim~="damage" and aim or nil
- if t.aim then t.unit=T("unit."..aim) elseif aim then t.unit="DPS" end
+ if t.aim then t.unit=T(aim=="hold" and "unit.time" or "unit."..aim) elseif aim then t.unit="DPS" end
  t.text=t.value and S.figure(t.value,t.aim=="hold")
  if on and running and not r then t.busy,t.part=true,S.progress or 0
  elseif not on and not r and job and job.key==key then t.busy,t.part=true,job.part
@@ -397,13 +397,13 @@ local function gains(m,p)
   local by=w.by or w.unit=="%" and 1 or 10
   local v,margin=w.value*by,w.margin*by
   local row={name=S.texts["fight.gain."..w.name] or by.." "..w.name,value=v,margin=margin,place=j}
-  local number=comma(fmt(S.grain<1 and "%+.2f" or "%+.1f",v))
+  local number=S.written(fmt("%+.1f",v))
   if v==0 and margin==0 then row.state,row.rank,row.text="zero",3,T("fight.zero")
   elseif math.abs(v)<=margin then row.state,row.rank,row.text="unsure",2,T("fight.unsure")
-  else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05*S.grain and T("fight.tiny") or number end
+  else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and S.written(T("fight.tiny")) or number end
   -- A sentence for the role whose engine is one of two, for the class, or for everybody.
   local what=S.mana and S.mana.key and S.texts["fight.what."..w.name.."."..S.mana.key] or S.texts["fight.what."..w.name.."."..S.class.key] or S.texts["fight.what."..w.name]
-  row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
+  row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,"± "..S.written(fmt("%.1f",max(.1,margin)))))
    ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.fights)
   all[j]=row
  end

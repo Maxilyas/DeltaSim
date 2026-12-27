@@ -16,7 +16,7 @@ local function slotTip(row)
  local tip=M.slotNames[row.slot].."   ·   "..itemName(P.worn(row))
  local amount=P.exact(row)
  tip=tip.."\n"..V.label(row)..(amount and "   ·   "..amount or "")
- if row.base and row.value and row.delta then tip=tip.."\n"..comma(T("roll.base",row.base,row.unit or S.unit,row.value)) end
+ if row.base and row.value and row.delta then tip=tip.."\n"..comma(T("roll.base",row.base,S.total(row.unit),row.value)) end
  if row.enchant then tip=tip.."\n"..T("tip.enchant",row.enchant) end
  for _,list in ipairs({row.warnings,row.reasons,row.mobs or {},row.sets or {}}) do
   for _,line in ipairs(list) do tip=tip.."\n"..line end
@@ -25,12 +25,13 @@ local function slotTip(row)
 end
 -- Before and after. Their difference is the number shown above, whatever the rounding.
 local function change(row)
- local unit=row.unit or S.unit
- if row.direction=="equal" then return T("small.stay",S.grain<1 and S.figure(row.base) or string.format("%.0f",row.base),unit) end
- local step=10^S.digits(row.delta)
+ local unit=S.total(row.unit)
+ if row.direction=="equal" then return T("small.stay",S.measure=="hold" and S.figure(row.base) or string.format("%.0f",row.base),unit) end
+ local gap=S.after(row.base,row.delta)-row.base
+ local step=10^S.digits(gap)
  local before=math.floor(row.base*step+.5)/step
- local after=math.floor((before+row.delta)*step+.5)/step
- local form="%."..S.digits(row.delta).."f"
+ local after=math.floor((before+gap)*step+.5)/step
+ local form="%."..S.digits(gap).."f"
  return T("small.change",comma(form:format(before)),comma(form:format(after)),unit)
 end
 -- The piece worn in one slot, and what the item would change there. size: the letter of its name.

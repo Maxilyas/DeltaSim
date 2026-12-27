@@ -53,7 +53,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 ## Le verdict
 
-**L’infobulle dit deux lignes** : la réponse avec son nombre, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement ; [chaque autre tenue](TENUES.md) a la sienne ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur. Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé ; une infobulle encore ouverte à la fin du combat reçoit la sienne (`attend`).
+**L’infobulle dit deux lignes** : la réponse avec son nombre, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement ; [chaque autre tenue](TENUES.md) a la sienne ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur ; une pièce meilleure qui coûte cher à un tank dans une autre mesure aussi (« Mais -12 % de menace », `V.price`). Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé ; une infobulle encore ouverte à la fin du combat reçoit la sienne (`attend`).
 
 ### Une seule infobulle
 
@@ -70,7 +70,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 **Une petite ligne grise suit les premières infobulles** (`hint`, `Auto.lua`). Elle apprend une chose à la fois, puis se tait :
 
-- le rôle pour lequel la réponse vaut, sur quinze pièces par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
+- le rôle pour lequel la réponse vaut, sur quinze pièces par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Il se tait quand l’unité le dit déjà, « % survie » ou « TPS », et que ses talents disent le même (`spoken`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
 - « Maj : le détail », sur quinze pièces ou jusqu’au premier appui ;
 - « Plusieurs rôles ? Enregistre une tenue pour chacun dans le jeu », sur huit pièces, à qui a choisi son rôle à la main sans avoir [de tenue](TENUES.md) (`lonely`, `DeltaSimDB.outfits`) ;
 - « /dsim : objectifs, talents, combat », sur quinze pièces, seulement tant que la fenêtre n’a jamais été ouverte (`DeltaSimDB.tour`).

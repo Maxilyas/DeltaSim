@@ -24,11 +24,11 @@ local digits=S.figure
 local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empty") end
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
-local function short(delta) return math.abs(delta)<.05*S.grain and "=" or S.signed(delta) end
+local function short(delta) return math.abs(delta)<.05 and "=" or S.signed(delta) end
 -- A gain that more fights can still move says so: a sign before it, and never a color.
 local function gain(o)
  local delta=o.value.delta
- if o.rough then return math.abs(delta)<.05*S.grain and "…" or "≈ "..short(delta),dim end
+ if o.rough then return math.abs(delta)<.05 and "…" or "≈ "..short(delta),dim end
  return short(delta),tone[(V.answer(o.verdict))]
 end
 local room=S.around
@@ -634,7 +634,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    gauge(ui,setmetatable({delta=guess.delta,margin=guess.margin},{__index=r}),X+18,y+6,WI-36,true);y=y+58
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   local line=r.margin and (math.abs(r.delta)<.05*S.grain and r.margin<.05*S.grain and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore")
+   local line=r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore")
    local beside=WI-(told and 146 or 66)
    local two=long(line,13)>beside
    F.text(ui,X+18,y+(two and 45 or 50),beside,two and 32 or 22,lay(line,two and 12 or 13,beside,two and 2 or 1),dim,two and 12 or 13,nil,two and 2 or nil)
