@@ -7,7 +7,8 @@ if not class or class.key~="PRIEST" or not class.combat or not class.combat.heal
 local D,X=class.combat,DeltaSimCasters
 local H,C,V=D.healer,X.class,D.V
 local min,max,floor,ceil=math.min,math.max,math.floor,math.ceil
--- The same layout as C.spells. The first rank of Greater Heal keeps .85 of its healing power (core.HealCoefficientShare). A Prayer of Mending
+-- The same layout as C.spells. Only the last rank and the page of a book: a lower rank of Greater Heal never wins by more than one per cent, even
+-- with a thousand points of healing power, and waiting for the Spirit of the last one is as good (docs/PRETRE.md). A Prayer of Mending
 -- heals .87 s after its cast, then jumps every 1.55 s. Penance is a channel, whose three bolts are another spell.
 C.heals={
 greaterHeal={id=10965,name="Greater Heal",school="holy",base=1782,gain=15,spread=.1093586,coef=.857,cost=655,cast=3,gcd=1.5},
@@ -22,7 +23,7 @@ penance={id=1316995,name="Penance",school="holy",cost=385,gcd=1.5,cd=12,category
 penanceBolt={id=1316991,name="Penance",school="holy",base=850,coef=.19,speed=40},
 powerWordShield={id=10901,name="Power Word: Shield",school="holy",base=928,coef=.1,cost=500,gcd=1.5,cd=4,category=56,dur=30},
 }
--- What each talent changes, the lower ranks and the pages of the books like the usual one.
+-- What each talent changes, the pages of the books like the usual rank.
 local great={direct={spiritualHealing=1},crit={holySpecialization=1},cast={divineFury=1},cost={improvedHealing=1}}
 C.heals.greaterHeal.talents=great;C.heals.greaterHealBook.talents=great
 C.heals.flashHeal.talents={direct={spiritualHealing=1},crit={holySpecialization=1}}
@@ -63,14 +64,24 @@ function H.fight(c,f,own,k)
  -- spends it as it lands: a jump of Prayer of Mending, a bolt of Penance.
  local focused=false
  local function unfocus() focused=false;S.innerFocus.clock.at=now()+S.innerFocus.cd end
- local sure=C.auras.innerFocus.e[2]
- local function focus() return focused and sure or 0 end
+ -- Revelation, the enchant: the next heal is critical, Renew and Prayer of Mending aside, and a Penance until its last bolt.
+ local sure,surely=C.auras.innerFocus.e[2],{dur=15}
+ own.sure=function(dur) k.wear(surely,dur) end
+ local function focus() return surely.on and 100 or focused and sure or 0 end
  local function both() return focus()+hopeful() end
  own.free=function() return focused end
  -- Eureka! of a Gnome: his casts heal more and cost less, not what stays on somebody nor what jumps (core/racials.go).
  local bright,cheap=1,1
  local function shine() return bright end
  local function price() return cheap end
+ -- Hazza'rah's Charm of Healing: Greater Heal takes 40 % less time, and every heal but Penance and Prayer of Mending costs 5 % less.
+ local rapid,spared=1,1
+ local charm={dur=15,start=function() rapid,spared=.6,.95 end,fade=function() rapid,spared=1,1 end}
+ own.item=function() k.wear(charm) end
+ local function brisk() return rapid end
+ local function spare() return cheap*spared end
+ -- Dormant Heart of the Mountain: each Greater Heal gives healing power to the next ones.
+ local heart=(p.equipment[13]==249473 or p.equipment[14]==249473) and {stats={heal=40},dur=15}
  if p.race=="Gnome" and f.racial then
   local e=C.auras.eureka.e
   local one={dur=8,start=function() bright,cheap=1+e[2]/100,1+e[1]/100 end,fade=function() bright,cheap=1,1 end}
@@ -93,6 +104,8 @@ function H.fight(c,f,own,k)
    last=one.kind
   end
   if focused and one.raw>0 then unfocus() end
+  if surely.on and (one==S.greaterHeal or one==S.flashHeal or one==S.prayerOfHealing) then k.shed(surely) end
+  if heart and one==S.greaterHeal then k.wear(heart) end
  end
 
  -- ---- the heals
@@ -101,12 +114,13 @@ function H.fight(c,f,own,k)
   S[key]=k.spell(book or C.heals[key],how)
   return S[key]
  end
- heal("greaterHeal",{kind="greater",sure=both,scale=shine,price=price,done=shorten})
- heal("flashHeal",{kind="flash",sure=both,scale=shine,price=price,done=shorten})
- heal("prayerOfHealing",{kind="prayer",sure=focus,scale=shine,price=price,act=function() for _=1,people do k.send(S.prayerOfHealing) end end})
+ heal("greaterHeal",{kind="greater",sure=both,scale=shine,price=spare,quick=brisk,done=shorten})
+ heal("flashHeal",{kind="flash",sure=both,scale=shine,price=spare,done=shorten})
+ heal("prayerOfHealing",{kind="prayer",sure=focus,scale=shine,price=spare,act=function() for _=1,people do k.send(S.prayerOfHealing) end end})
+ if p.equipment[16]==18608 then for _,key in ipairs({"greaterHeal","flashHeal","prayerOfHealing"}) do S[key].critStatic=S[key].critStatic+2 end end -- Benediction
  -- Renew, on each of them.
  local renews,aim={},1
- local renew=heal("renew",{kind="renew",act=function() renews[aim].start() end})
+ local renew=heal("renew",{kind="renew",price=function() return spared end,act=function() renews[aim].start() end})
  local dot,ticks=renew.row.dot,renew.row.dot.count+(wears(507,5) and 1 or 0)
  if wears(525,2) then renew.cost=renew.cost*.88 end
  local function tick() return (dot.tick+dot.coef*k.spellPower("holy"))*renew.mult*k.ticks() end
@@ -124,7 +138,7 @@ function H.fight(c,f,own,k)
   local bolt=heal("penanceBolt",{sure=both,scale=shine,harmful=false,proc=true})
   heal("penance",{kind="penance",channeled=true,price=price,done=shorten,act=function(paid)
    k.send(bolt)
-   k.start(S.penance,row.every,row.dur/row.every,function() k.send(bolt) end,function() own.rested=now() end,paid>0)
+   k.start(S.penance,row.every,row.dur/row.every,function() k.send(bolt) end,function() own.rested=now();k.shed(surely) end,paid>0)
   end})
  end
  for _,key in ipairs({"penance","prayerOfMending"}) do if S[key] and wears(2104,5) then S[key].cd=S[key].cd-1 end end
@@ -136,7 +150,7 @@ function H.fight(c,f,own,k)
   r.hits,r.dmg=r.hits+1,r.dmg+k.expect(S.powerWordShield)
  end})
  shield.critMult=1
- if p.equipment[13]==19594 or p.equipment[14]==19594 then shield.base=shield.base+35 end
+ if p.equipment[2]==19594 then shield.base=shield.base+35 end
 
  -- ---- what costs no turn, or gives mana back
  if T.innerFocus then S.innerFocus=k.spell(C.spells.innerFocus,{harmful=false,act=function() focused=true end}) end
@@ -220,7 +234,7 @@ function H.fight(c,f,own,k)
  end
  local watch=H.beside(c,f,own,k)
  own.reset=function()
-  focused,bright,cheap,last=false,1,1,nil
+  focused,bright,cheap,rapid,spared,last=false,1,1,1,1,nil
   for i=1,people do weak[i]=0 end
   k.regen()
   plan=plan or count()

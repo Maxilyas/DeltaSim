@@ -175,7 +175,7 @@ function D.effect(id)
 end
 function M.rateKey(id,enchant)
  if points() then return plain.rateKey(id,enchant) end
- if not enchant and silent.observed[id] then return "summon"..id end
+ if not enchant and silent.observed[id] and not D.heals then return "summon"..id end
 end
 local function swings(id)
  local rules=I.items[id]
@@ -186,7 +186,7 @@ end
 function M.partialItem(id)
  if points() then return plain.partialItem(id) end
  local i=db.items[id]
- if silent.observed[id] then return true end
+ if silent.observed[id] then return not D.heals end
  if not i or not i.special or X.procs[id] or X.uses[id] or X.low[id] or X.idle[id] or id==13503 or id==13937 or id==22589 then return false end
  return not (swings(id) or silent.out[id] and not worth[silent.out[id]])
 end
@@ -212,7 +212,7 @@ end
 local function amount(q) return q[1]==q[2] and floor(q[1]+.5) or T("effect.between",floor(q[1]+.5),floor(q[2]+.5)) end
 local function gains(stats)
  local l={}
- for _,word in ipairs({"sp","arcane","fire","frost","shadow","sc","sh","cast","pierce","int","spi","mp5"}) do
+ for _,word in ipairs({"heal","sp","arcane","fire","frost","shadow","sc","sh","cast","pierce","int","spi","mp5"}) do
   local n=stats[word]
   if n then l[#l+1]=DeltaSim.count((n>0 and "+" or "")..n,T("fact."..word)) end
  end

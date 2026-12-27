@@ -40,7 +40,7 @@ function E.Prepare(p)
    if X.low[id] then c.low[#c.low+1]=X.low[id];c.effects[#c.effects+1]=name end
    local use=X.uses[id]
    local other=not use and DeltaSimItems.items[id] and DeltaSimItems.items[id].onUse
-   if other and other.observed and p.rates["summon"..other.observed] then use={cd=other.cd,category=other.category,categoryCd=other.categoryCd,summon=p.rates["summon"..other.observed],dur=other.dur or 1} end
+   if other and other.observed and p.rates["summon"..other.observed] and not p.heals then use={cd=other.cd,category=other.category,categoryCd=other.categoryCd,summon=p.rates["summon"..other.observed],dur=other.dur or 1} end
    if use and (not use.only or use.only==class.key) and D.quick(p,use.cd) then c.uses[#c.uses+1]={id=id,def=use,name=name};c.effects[#c.effects+1]=name end
   end
   local enchant=X.enchants[p.ench[slot]]
@@ -857,6 +857,12 @@ function E.NewFight(c)
    if a.spent then
     local before=own.crit
     own.crit=function() if before then before() end;if one.on and not one.going then one.going=true;soon(function() one.going=nil;shed(one) end) end end
+   end
+   -- Only the next casts have it.
+   if a.casts then
+    local n
+    one.start=function() n=a.casts end
+    spenders[#spenders+1]=function() if one.on then n=n-1;if n==0 then shed(one) end end end
    end
    m.play=function() wear(one) end
   end

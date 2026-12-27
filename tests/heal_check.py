@@ -23,7 +23,30 @@ def cases():
             for seconds in (15,45,180,300):put("%s %d %d"%(build,group,seconds),build,group=group,time=seconds+.7)
             put("%s %d 45 alone"%(build,group),build,group=group,time=45.7,raid=False)
             put("%s %d 180 alone"%(build,group),build,group=group,time=180.7,raid=False)
+    # One change at a time from here: a talent taken away, another people, a book, a piece, a set. A fight of three minutes, where mana counts.
+    def one(build,name,**how):
+        group=1 if build=="disc" else 5
+        put("%s %d %s"%(build,group,name),build,**{**dict(group=group,time=180.7),**how})
+    for build,names in TALENTS.items():
+        for name in names.split():one(build,"without "+name,talents={name:0})
+    for race in ("Human","Dwarf","NightElf","Troll","Gnome"):
+        one("disc",race,race=race);one("holy",race,race=race)
+    for build in ("disc","holy"):one(build,"books",options=dict(bookGreaterHeal=True,bookPrayerOfHealing=True,bookRenew=True))
+    for i,name in TRINKETS.items():
+        one("disc",name,gear={14:i});one("holy",name,gear={14:i})
+    for i,name in STAFFS.items():one("holy",name,gear={16:i,17:0},ench={16:0});one("disc",name,gear={16:i,17:0},ench={16:0})
+    for i,name in ENCHANTS.items():one("disc",name,gear={16:18608,17:0},ench={16:i});one("holy",name,gear={16:18608,17:0},ench={16:i})
+    for name,gear in SETS.items():one("disc",name,gear=gear);one("holy",name,gear=gear)
     return out
+TALENTS=dict(disc="twinDisciplines improvedPowerWordShield innerFocus meditation mentalAgility mentalStrength renewedHope soulWarding penance powerInfusion divineAegis",
+    holy="improvedRenew holySpecialization divineFury improvedHealing spiritualHealing spiritualGuidance holyBinding litanyOfLight prayerOfMending meditation")
+TRINKETS={18820:"Talisman of Ephemeral Power",19288:"Blue Dragon",19950:"Hero Charm",19958:"Hazza'rah's Charm",20636:"Hibernation Crystal",22678:"Talisman of Ascendance",23046:"Essence of Sapphiron",
+    23047:"Eye of the Dead",249473:"Dormant Heart",18371:"Mindtap Talisman",11819:"Second Wind",20525:"Earthen Sigil",23027:"Warmth of Forgiveness",270226:"Golden Banana",272438:"Weakness Analyzer",10659:"Shard of the Splithooves"}
+STAFFS={18608:"Benediction",22631:"Atiesh"}
+SETS={"Devout":{5:16690,8:16691,10:16692,1:16693,7:16694,3:16695,6:16696,9:16697},"Virtuous":{7:226946,1:226947,6:226948,9:226949,10:226950,3:226951,8:226952,5:226960},
+    "Oracle":{1:21348,8:21349,3:21350,5:21351,7:21352},"Faith":{5:22512,7:22513,1:22514,3:22515,8:22516,6:22518,9:22519,10:22517,11:23061},"Conviction":{5:280912,10:280913,8:280914,7:280915,3:280917,1:280918},
+    "Warlord":{10:273431,3:273433,5:273435,7:273436,1:273434,8:273429},"Confessor":{13:19958,3:19841,6:19842,9:19843,2:19594}}
+ENCHANTS={7941:"Grand Arcanist",8216:"Insight",8217:"Revelation"}
 # ---- one side: DeltaSim
 def load(token="PRIEST"):
     """The two trinkets of a case go in the order of their slots, as in WoWSims (UseOrder.lua finds a better one)."""
@@ -32,6 +55,8 @@ def load(token="PRIEST"):
     # Renewed Hope gives ten points of critical strike in the text and in the row of its spell; that revision adds a hundredth of it
     # (sim/priest/renewed_hope.go: Percent() to a number already in per cent). The comparison follows it, the addon does not.
     vm.execute("local t=DeltaSimCasters.class.talents.renewedHope;if t then for i,v in ipairs(t[1]) do t[1][i]=v/100 end end")
+    # Eye of the Dead raises the next five heals (spell 28780, five charges); that revision raises all those of its thirty seconds.
+    vm.execute("DeltaSimCasters.uses[23047].casts=nil")
     return vm
 def profile(vm,build,how):
     g=vm.globals();M=g.DeltaSimProfiles
@@ -99,7 +124,7 @@ def apl(b,p,how,plan,db):
     """The rule of own.list (PriestHeal.lua) in the language of WoWSims: the fast list, the thrifty one, then its best heal alone."""
     out=[{"action":{"autocastOtherCooldowns":{}}}]
     group=how["group"];people=[1] if group==1 else [1,2,3,4,0]
-    ids={"Dark Sacrifice":{"spellId":1277328},**{db.consumes[i].name:{"itemId":i} for i in b.consumes},**{db["items"][i].name:{"itemId":i} for i in (b.gear[13],b.gear[14]) if i}}
+    ids={"Dark Sacrifice":{"spellId":1277328},**{db.consumes[i].name:{"itemId":i} for i in b.consumes},**{db["items"][i].name:{"itemId":i} for i in b.gear.values() if i}}
     springs=[(one.gives,{"spellIsReady":{"spellId":ids[one.name]}}) for i,one in plan.springs.items() if isinstance(i,int)]
     # The share of his mana that a share of the fight costs at two thirds of full speed.
     speed=plan.pace*p.duration/p.mana

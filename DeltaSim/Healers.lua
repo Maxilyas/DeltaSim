@@ -43,8 +43,27 @@ for name,n in pairs({atieshPriest=62,atieshWarlock=33}) do db.buffs[name].heal=n
 H.own(M,"raid",{arcaneIntellect=true,markOfTheWild=true,powerWordFortitude=true,prayerOfSpirit=true,greaterBlessingOfKings=true,greaterBlessingOfWisdom=true,manaSpringTotem=true})
 H.own(M,"food",{[12662]=true,[13444]=true,[249869]=true,[250328]=true,[250333]=true,[250337]=true,[250338]=true,[250341]=true,[250351]=true})
 H.own(D,"oil",20747)
--- Every set gives what its spells say (Armory.lua).
+-- Pieces and enchants, in the layout of Casters.lua: what a heal sets off in WoWSims, and what it gives to a heal. What hurts somebody gives
+-- nothing (idle), what is not counted yet stays open (docs/PRETRE.md): mana that costs less (940, 11832), more healing received (278208), and
+-- the pieces that heal by themselves (833, 1713, 18637, 19990).
+local uses,procs,idle={},{},M.copy(X.idle)
+for _,id in ipairs({940,1713,11832,18637,19990,278208}) do idle[id]=nil end
+for _,list in ipairs({X.uses,X.procs,X.low}) do for id in pairs(list) do idle[id]=true end end
+for id,row in pairs(X.uses) do if row.mana then uses[id]=row end end
+for _,id in ipairs({19339,270226,272438,272439,284042}) do uses[id]=X.uses[id] end
+local function gives(id,row) uses[id]=setmetatable(row,{__index=X.uses[id]}) end
+gives(18820,{stats={heal=175}});gives(19950,{step=34});gives(22678,{step=75});gives(23046,{stats={heal=130}})
+uses[20636]={spell=24998,dur=15,cd=90,stats={heal=350}}
+uses[23047]={spell=28780,dur=30,cd=120,stats={heal=450},casts=5}
+uses[19958]={spell=24546,dur=15,cd=180,only="PRIEST",key="rapidHealing"}
+procs[19288]=X.procs[19288]
+H.own(X,"uses",uses);H.own(X,"procs",procs);H.own(X,"low",{});H.own(X,"idle",idle)
+H.own(X,"enchants",{[7941]=setmetatable({stats={heal=140}},{__index=X.enchants[7941]}),[7942]=setmetatable({stats={heal=70}},{__index=X.enchants[7942]}),[8216]=X.enchants[8216],[8217]=X.enchants[8217]})
+-- Every set gives what its spells say (Armory.lua), and some of them give mana to who casts. Vestments of Faith: 24 mana every 5 seconds, for
+-- 30 seconds. A shield after a critical heal, a share of a heal for himself and more healing over time are not counted: unread.
 H.own(X,"sets",db.setGives);H.own(db,"sets",db.setGives);H.own(X,"against",{})
+H.own(X,"bonuses",{[181]=X.bonuses[181],[182]=X.bonuses[182],[1675]={[4]=X.bonuses[182][5]},[525]={[8]={id=28802,on="cast",chance=.05,kind="buff",spell=28804,stats={mp5=24},dur=30}}})
+H.own(X,"unread",{[507]={[3]=true},[525]={[4]=true},[2133]={[4]=true,[5]=true}})
 -- The profile of who heals: his power is that of heals, with what a talent makes of his Spirit (guidance); nothing misses, nothing resists.
 function H.settle(p,guidance)
  p.heals=true
