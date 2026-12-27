@@ -37,7 +37,11 @@ import (
 	goproto "google.golang.org/protobuf/proto"
 )
 
-type build struct{ name, talents, pre, bis string }
+type build struct {
+	name, talents, pre, bis string
+	// What changes over the first of his outfits, for a page that has a single one.
+	dress func(*proto.Player)
+}
 
 // A tank of the reference: his builds (presets.ts), what his page gives him and what it puts on the boss (spec.ts).
 type tank struct {
@@ -104,7 +108,7 @@ type talent struct {
 }
 
 func (t *talent) turn(code string) string {
-	trees := strings.Split(code, "-")
+	trees := append(strings.Split(code, "-"), "", "")[:3] // an empty tree at the end is not written
 	ranks := []byte(trees[t.tree])
 	for len(ranks) <= t.index {
 		ranks = append(ranks, '0')
@@ -161,6 +165,25 @@ func warriorTalents() (out []talent) {
 	return
 }
 
+func paladinTalents() (out []talent) {
+	for _, t := range []struct {
+		name        string
+		tree, index int
+		ranks       byte
+	}{
+		{"divineStrength", 0, 1, '5'}, {"improvedSeals", 0, 4, '5'}, {"purifyingPower", 0, 5, '2'}, {"holyConduit", 0, 8, '2'}, {"divinePrecision", 0, 9, '2'},
+		{"consecratedGround", 0, 12, '2'}, {"holyShock", 0, 13, '1'},
+		{"divineIntellect", 1, 0, '5'}, {"redoubt", 1, 1, '5'}, {"precision", 1, 2, '3'}, {"sacredDuty", 1, 4, '2'}, {"templarsBulwark", 1, 5, '1'}, {"shieldSpecialization", 1, 7, '2'},
+		{"toughness", 1, 8, '5'}, {"swiftJudgement", 1, 9, '1'}, {"improvedRighteousFury", 1, 10, '3'}, {"anticipation", 1, 11, '5'}, {"holyShield", 1, 13, '1'},
+		{"reckoning", 1, 14, '5'}, {"ironCreed", 1, 15, '3'}, {"shieldsworn", 1, 16, '1'},
+		{"deflection", 2, 0, '5'}, {"benediction", 2, 1, '5'}, {"improvedJudgement", 2, 2, '2'}, {"conviction", 2, 3, '3'}, {"sanctifiedJudgement", 2, 4, '3'},
+		{"vindication", 2, 5, '3'}, {"eyeForAnEye", 2, 9, '2'}, {"sacredArbiter", 2, 10, '1'}, {"vengeance", 2, 14, '3'},
+	} {
+		out = append(out, talent(t))
+	}
+	return
+}
+
 func siml_(path string) *proto.IndividualSimSettings {
 	f, err := siml.ReadFile(path)
 	if err != nil {
@@ -195,8 +218,8 @@ func tanks(who string) *tank {
 		dir := "ui/specs/warrior/protection"
 		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceOrc, last: []int32{871, 12975, 20594, 1299026},
 			builds: []build{
-				{"balanced", "04-05050005-050530120301021351", "prebis_balanced", "bis_balanced"},
-				{"threat", "103-0505000500-050032120331021351", "prebis_offensive", "bis_offensive"},
+				{"balanced", "04-05050005-050530120301021351", "prebis_balanced", "bis_balanced", nil},
+				{"threat", "103-0505000500-050032120331021351", "prebis_offensive", "bis_offensive", nil},
 			},
 			player: func() *proto.Player {
 				return &proto.Player{Class: proto.Class_ClassWarrior, Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Blacksmithing,
@@ -221,8 +244,14 @@ func tanks(who string) *tank {
 		paladintank.RegisterProtectionPaladin()
 		dir := "ui/specs/paladin/protection"
 		set := siml_(dir + "/defaults.siml")
-		return &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceHuman,
-			builds: []build{{"balanced", set.Player.TalentsString, "default", "balanced_bis"}, {"threat", set.Player.TalentsString, "default", "offensive_bis"}},
+		// What a Judgement of Light gives back, and the threat of it, only depends on who else heals him.
+		set.Debuffs.JudgementOfLight = false
+		set.Player.Consumables.ExtraIds = []int32{12460} // no sapper charge: the addon keeps one explosive
+		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceHuman,
+			// Its page has a single tree and a single outfit before the raids. The second build is ours: Holy Shock and Consecrated Ground in
+			// the place of the last talents of Protection and of Retribution, a sword and trinkets that strike again.
+			builds: []build{{"balanced", set.Player.TalentsString, "default", "balanced_bis", nil},
+				{"threat", "05015210222021-053021023033015", "default", "offensive_bis", wear(3, 272411, 11, 19325, 12, 11815, 13, 22321, 14, 17705, -14, 1900, 15, 12602, -15, 1704)}},
 			player: func() *proto.Player {
 				p := goproto.Clone(set.Player).(*proto.Player)
 				p.Consumables, p.Buffs = nil, nil
@@ -232,13 +261,17 @@ func tanks(who string) *tank {
 				p.Buffs, p.Consumables = set.Player.Buffs, set.Player.Consumables
 				return set.RaidBuffs, set.PartyBuffs
 			},
-			debuffs: set.Debuffs, cases: page, ways: []scenario{habit("page")},
+			debuffs: set.Debuffs, talents: paladinTalents(),
 		}
+		x.cases = append(page, raid("no_shield", wear(15, 0)), raid("no_libram", wear(16, 0)))
+		x.ways = append(append(x.ways, habit("page"), habit("noGround", "-20924"), habit("noCrusader", "-20308"), habit("righteous", "righteous"), habit("noWisdom", "noWisdom")),
+			peoples(proto.Race_RaceDwarf, proto.Race_RaceUndead)...)
+		return x
 	case "bear":
 		feralbear.RegisterFeralBearDruid()
 		dir := "ui/specs/druid/feralbear"
 		return &tank{class: who, dir: dir, apl: "adaptive", race: proto.Race_RaceTauren,
-			builds: []build{{"bear", "-50230332123110125511-055", "bear", "bear"}, {"hybrid", "050012-50230302123110125011-055", "hybrid", "hybrid"}},
+			builds: []build{{"bear", "-50230332123110125511-055", "bear", "bear", nil}, {"hybrid", "050012-50230302123110125011-055", "hybrid", "hybrid", nil}},
 			player: func() *proto.Player {
 				return &proto.Player{Class: proto.Class_ClassDruid, Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Blacksmithing, DistanceFromTarget: 25,
 					Spec: &proto.Player_FeralBearDruid{FeralBearDruid: &proto.FeralBearDruid{Options: &proto.FeralBearDruid_Options{ClassOptions: &proto.DruidOptions{}, AssumeBleedActive: true}}}}
@@ -261,6 +294,11 @@ func tanks(who string) *tank {
 func hide(p *proto.Player, id int32) {
 	found := false
 	for _, line := range p.Rotation.PriorityList {
+		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
+			found, line.Hide = true, true
+		}
+	}
+	for _, line := range p.Rotation.PrepullActions {
 		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
 			found, line.Hide = true, true
 		}
@@ -487,6 +525,9 @@ func main() {
 					never(p, id)
 				}
 			}
+			if b.dress != nil && !s.bis {
+				b.dress(p)
+			}
 			if s.change != nil {
 				s.change(p)
 			}
@@ -501,6 +542,17 @@ func main() {
 					debuffs.ExposeArmor = false
 				case "weak":
 					debuffs.CurseOfWeakness, debuffs.Vindication, debuffs.InsectSwarm = false, false, false
+				case "noWisdom":
+					debuffs.JudgementOfWisdom = false
+				case "righteous": // his page has the line of this seal, put aside
+					for _, line := range p.Rotation.PriorityList {
+						switch line.Action.GetCastSpell().GetSpellId().GetSpellId() {
+						case 20423:
+							line.Hide = true
+						case 20293:
+							line.Hide = false
+						}
+					}
 				default:
 					id, _ := strconv.Atoi(strings.TrimPrefix(habit, "-"))
 					hide(p, int32(id))
