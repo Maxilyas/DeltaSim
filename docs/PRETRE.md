@@ -179,7 +179,7 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-châtiment). Le
 - **Une cible**, 35 cas et ses six peuples : @@G1@@.
 - **Un talent changé**, 24 cas, et **un choix de jeu**, 4 cas : @@G2@@ (`python tests/smite.py gaps`).
 - **Une pièce changée** : @@G3@@.
-- `tests/smite.py` vérifie quatorze règles, chacune sur un combat joué événement par événement.
+- `tests/smite.py` vérifie quinze règles, chacune sur un combat joué événement par événement.
 
 ### Règles à ne pas reperdre
 
@@ -190,6 +190,9 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-châtiment). Le
 - **Searing Light** : chaque battement de Flammes sacrées a 10 % de chances d’offrir la prochaine Nova sacrée.
 - **Les battements et ses sorts tombent au même instant**, à la même cadence : le battement passe d’abord, comme dans WoWSims.
 - **Le premier Châtiment** arrive au début du combat, à 8 mètres. Les autres volent.
+- **À 8 mètres**, les objets qui éclatent autour de soi servent (Smokey’s Lighter, Thunderbrew’s Boot Flask, Cloak of Fire), et chaque ennemi les prend. L’Ombre, à 20 mètres, les garde dans son sac.
+- **Son Infusion de puissance** grandit aussi ce que lancent ses objets. Celle d’un autre Prêtre attend la fin de la sienne : deux ne s’ajoutent jamais.
+- **Un Mort-vivant** prend sa potion et sa rune avant Dark Sacrifice, comme dans la référence.
 
 ### Limites
 
