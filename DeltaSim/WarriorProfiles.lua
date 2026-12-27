@@ -30,6 +30,9 @@ local function holds()
  return now~=nil and now.side=="hold" and not (S.live and (S.live.level or 60)<60)
 end
 function D.oil(b) return not holds() and 18262 or M.stoneFits(db.items[b.gear[16]],db.consumes[12643]) and 12643 or 12404 end
+-- What his sets give to whoever is struck is read by a tank alone (ManaProfiles.lua, Ideal.lua).
+local guarded=DeltaSimFoe.outfit(db.sets)
+function D.outfits() return holds() and guarded or db.sets end
 -- Another role is in place. A preparation that nobody touched becomes the one of this role.
 function D.turn()
  local new=holds() and held or usual
@@ -62,6 +65,11 @@ function D.guards(id,enchant)
  local text=holds() and DeltaSimFoe.tell(id,enchant) or nil
  local also=text and (enchant and I.enchants[id] and info.enchTips[id] or not enchant and I.items[id] and info.tips[id])
  return also and DeltaSim.note(also).."   ·   "..text or text
+end
+-- What a number of pieces of a set gives to a tank: his own bonuses, what is not counted, or the statistics that keep him alive.
+function D.step(id,n)
+ if not holds() then return end
+ return DeltaSimFoe.step(id,n) or db.setGives[id] and db.setGives[id][n] and not (db.setOpen[id] or {})[n]
 end
 function M.partialEnchant(e)
  if DeltaSim and DeltaSim.ep then return partialEnchant(e) end
@@ -150,8 +158,9 @@ function D.sheet(p,b)
  p.options.style=p.options.style or D.style(has,p.mh and p.mh.two)
  if p.options.style=="tank" then
   p.options.aim=p.options.aim or D.aim(p.target)
-  p.enchants.chest=b.ench[5] -- some of them absorb a blow
-  DeltaSimFoe.helped(p.target)
+  p.enchants.chest,p.enchants.hands,p.enchants.back=b.ench[5],b.ench[10],b.ench[15] -- some absorb a blow, or change his threat
+  DeltaSimFoe.helped(p.target);DeltaSimFoe.dressed(p)
+  if p.options.aim=="hold" and not p.target.front then DeltaSimFoe.calls(p) end
  end
  -- Berserker Stance adds 3 % of critical strikes, which the fight counts by itself.
  p.stanceCrit=(p.options.style=="fury" or p.options.style=="fury_2h") and 3 or 0

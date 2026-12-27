@@ -6,9 +6,9 @@ spells of the pinned reference; the lists below say which spell belongs to which
 (stat_bonus_procs_auto_gen.go, stat_bonus_cds_auto_gen.go, items_armor.go, items_trinkets.go, enchants_auto_gen.go).
 A defensive effect that is in none of these lists stops the generation: nothing is left out in silence."""
 import json,re,sys
-from gear import root,src,wears,lua
+from gear import root,src,wears,lua,bonus as given
 import eol
-from warrior_effects import SPELLS,effects,value,head,tidy,SCHOOL
+from warrior_effects import SPELLS,effects,value,head,tidy,SCHOOL,SETS,SET_MISSING,SET_VERSUS,SLAYER
 TANKS=('WARRIOR','PALADIN','DRUID')
 # piece: (what starts it, what it does). A spike does both with one spell.
 BLOCKED={276742:(1308777,1308777),7726:(1293539,1293539),273293:(1292039,1292039),13375:(17495,17496),286982:(1324686,1324685),278216:(1306676,1306679),18168:(22618,22600)}
@@ -21,6 +21,22 @@ THORNS={3475:[21142],11669:[15438],17182:[21142],18326:[1302193],18815:[23266],2
 USED={1447,11811,18370,272440,274386,280060,19948,10721,13143,17759,19024,20071,20072,21115,21116,21117,21118,23558,272437}
 ENCHANTS={43:(9784,9784),463:(9782,9782),1704:(16624,16624),44:(7445,7423),63:(7446,7447),8220:(1249072,1249073)}
 CHILLS={1894:20005} # its rate is in Items.lua, as observed
+# Gloves and a cloak that change his threat. No table of the game holds their spells: the reference writes the number (enchants.go).
+def menace(code):
+    return {int(id):tidy(100*float(n)-100) for id,n in re.findall(r'NewEnchantEffect\((\d+), (?:(?!NewEnchantEffect).)*?PseudoStats\.ThreatMultiplier, ([\d.]+)\)',code,re.S)}
+# ---- sets, for the classes whose tank fights. What they give in armor, defense, blocking and health every five seconds is read from their
+# spells (Gear.lua, F.outfit in Foe.lua). Every other step that such a class can reach is in one of these lists, or in those of its blows
+# (warrior_effects.py): a new one stops the generation.
+FIGHTS=('WARRIOR',)
+# What a step adds to a technique of the tank: Thunder Clap in percent, Revenge in damage (sim/warrior/items.go).
+SET_PLAYED={496:{5:('clap',26110)},523:{2:('revenge',28844)}}
+# What a tank would want and that nobody plays: his own heals, a few seconds of Stamina, what waits for a low life. It is said (Texts.lua, unread.*).
+SET_UNREAD={163:[6],523:[8],2103:[5],2135:[4,5]}
+# Counted by the shared tables: procs of the weapon, skills, ratings (Items.lua, Catalog.lua).
+SET_SHARED={65:[2],122:[2],123:[5],141:[3],142:[2],161:[4,5],2071:[2],2103:[4],2130:[3],2131:[2],2136:[4,5],261:[2]}
+# Nothing for a tank: speed on foot, control, Intercept and the shouts that nobody waits for, taunts, energy, mana, spells, creatures of a caster.
+SET_IDLE={1:[2],81:[2,4],121:[3],122:[3],124:[3],142:[3],162:[4,5],181:[4,5],182:[4,5],183:[4,5],184:[4,5],185:[4,5],186:[4,5],187:[4,5],188:[4,5],189:[4],241:[2],281:[4],
+ 282:[4],321:[4],383:[3],384:[3],441:[3],474:[3],490:[3],492:[3],495:[3],523:[4],537:[4],545:[4],1778:[5],2102:[3],2103:[3],2130:[2],2132:[2],2133:[4,5],2134:[4,5]}
 # So many points in a hundred more or less threat on all that he does.
 THREAT={278540:1292683,279493:1292684,13959:1298501,14576:1298501,18308:1298505,278299:1298505,278929:1298502}
 # Known and not counted: his health for a while, thorns for a while, a rate that the reference does not know, less than he can use.
@@ -71,6 +87,16 @@ def listener(start,then,hears):
         row['chance']=tidy((value(effects(start)[int(source[1])-1][2],'BasePoints') if source else value(h,'ProcChance'))/100)
     if 'ICDMs' in h:row['icd']=tidy(value(h,'ICDMs')/1000)
     return row
+def sets(db):
+    """The steps that add to a technique of a tank, once every step that he can reach is known to be played, said or worth nothing."""
+    steps=json.loads((src/'assets/database/tooltips.json').read_text(encoding='utf8'))['sets']
+    worn={i['setId'] for i in db['items'] if i.get('setId') and any(wears(i,who) for who in FIGHTS)}
+    lists=(SET_PLAYED,SET_UNREAD,SET_SHARED,SET_IDLE,{k:v[1] for k,v in SETS.items()},SET_MISSING,SET_VERSUS,{k:[3] for k in SLAYER})
+    odd=[(k,steps[str(k)]['n'],n,spell) for k in sorted(worn) for n,spell in steps[str(k)]['b'] if given(spell)[1] and not any(n in t.get(k,()) for t in lists)]
+    if odd:raise ValueError(('Steps of a set to read for a tank',odd))
+    twice=[(k,n) for k,v in SET_IDLE.items() for n in v if any(n in t.get(k,()) for t in lists if t is not SET_IDLE)]
+    assert not twice,('Played or said, and worth nothing?',twice)
+    return {k:{n:{word:tidy(value(effects(spell)[0][2],'BasePoints'))} for n,(word,spell) in v.items()} for k,v in SET_PLAYED.items()}
 def build():
     db=json.loads((src/'assets/database/db.json').read_text(encoding='utf8'))
     code=''.join(p.read_text(encoding='utf8') for p in (src/'sim/common').rglob('*.go') if '_test' not in p.name)
@@ -114,9 +140,13 @@ def build():
     for id,spell in CHILLS.items():
         ppm=re.search(r'\n    \[%d\] = \{[^\n]*\n[^\n]*\bppm = ([\d.]+)'%id,(root/'DeltaSim/Items.lua').read_text(encoding='utf8').split('  enchants = {')[1])
         enchants[id]=dict(procs=[dict(spell=spell,label=named(spell),hears='weapon',ppm=tidy(float(ppm[1])),**slow(spell))])
-    return pieces,enchants
+    for id,n in menace(code).items():enchants[id]=dict(threat=n)
+    odd=[(e['effectId'],e['name']) for e in db['enchants'] for s in e.get('applySpellIds',()) if s in SPELLS and e['effectId'] not in enchants and any(a in DEFENSIVE for k,a,l in effects(s))
+         and not any((e.get('unitStats') or {}).get('stats') or ()) and not any((e.get('unitStats') or {}).get('pseudoStats') or ())]
+    if odd:raise ValueError(('A defensive enchant to read',odd))
+    return pieces,enchants,sets(db)
 if __name__=='__main__':
-    pieces,enchants=build()
+    pieces,enchants,steps=build()
     text=f'''-- Generated by tools/tank_effects.py from WoWSims Forever (github.com/wowsims/forever, MIT). Do not edit by hand.
 -- What pieces do for whoever is struck, over what the other tables say of them: read for a tank alone (Foe.lua).
 local F=DeltaSimFoe
@@ -127,6 +157,9 @@ F.enchants={{{','.join(f'\n [{id}]={lua(row)}' for id,row in enchants.items())}
 }}
 -- What they do for a tank and that no fight counts: it is said.
 F.unread={{{','.join(f'[{id}]=true' for id in sorted(UNREAD))}}}
+-- Sets: what a number of pieces adds to one of his techniques, then the numbers whose bonus no fight counts.
+F.sets={lua(steps)}
+F.setUnread={lua(SET_UNREAD)}
 '''
     eol.write(root/'DeltaSim/FoePieces.lua',text,crlf=True)
     print(len(pieces),'pieces',len(enchants),'enchants',len(text),'bytes')

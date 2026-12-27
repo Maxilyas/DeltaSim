@@ -331,6 +331,25 @@ function calm() S.Draw();mockDrain(400000);S.Draw() end'''%role)
         for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("preparation",'E.lab("prep")'),("habitudes",'E.lab("target")'),
          *([("arme",'E.lab("pieces",16);W.rooms.pieces.pick(16,"imbue")')] if role=="enhancement" else [])):
             vm.execute(code+";calm()");show(vm,"%s-%s-%s"%(token.lower(),role,name))
+def held():
+    """Who holds and who heals at level 60, in the outfit of a guide: three pieces of the bags, short then with Shift, and the pages of
+    their fight."""
+    import classes
+    columns=[]
+    for token,way,pieces in (("WARRIOR","tank",(18168,275981,278297)),("PRIEST","holy",(19382,17743,13102))):
+        vm=classes.session(token,60);vm.globals().mockWidth=ui.game_width
+        vm.execute(client()+'''
+start();DeltaSimDB.lootAuto,DeltaSimDB.iterations=true,200;W=S.workshop
+local b;for _,x in ipairs(S.class.builds) do if x.role=="%s" then b=b or x end end
+worn={};for k,v in pairs(b.gear) do worn[k]=v end
+S.state.talentString=b.code;mockBags[0]={%s}
+reread();open();mockEvent("BAG_UPDATE_DELAYED")
+function calm() S.Draw();mockDrain(400000);S.Draw() end;calm()'''%(way,",".join("mockItem(%d)"%i for i in pieces)),name=way)
+        for i in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(200000);GameTooltip:Hide()"%i)
+        columns.append([ingame.shot(vm,i) for i in pieces]);columns.append([ingame.shot(vm,i,True) for i in pieces])
+        for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("mon-combat","E.settings=2;E.navigate(4)")):
+            vm.execute(code+";calm()");show(vm,"%s-%s"%(way,name))
+    ingame.sheet(PREFIX+"tenir-soigner",columns[::2]);ingame.sheet(PREFIX+"tenir-soigner-detail",columns[1::2]);print("apercus/%stenir-soigner.png"%PREFIX)
 def mage():caster("MAGE",("frost","fire","arcane"))
 def priest():caster("PRIEST",("shadow","holy"))
 def shaman():caster("SHAMAN",("elemental","enhancement"))
@@ -378,7 +397,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","mage","priest","shaman","druid","warlock")
+PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","held","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
@@ -393,7 +412,7 @@ def run(names=()):
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"niveau-27-vrais-combats":("vrais-combats.jpg",1260),"niveau-27-vrai-dps":("vrai-dps.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
- "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"infobulles-detail":("infobulles-detail.png",None),"barre":("barre-38.png",None),"beta-infobulles":("beta-infobulles.png",None),"tenues":("tenues.png",None),"reglages-tenues":("tenues-reglages.jpg",1260),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"role":("role.jpg",1260)}
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"infobulles-detail":("infobulles-detail.png",None),"barre":("barre-38.png",None),"tenir-soigner":("tenir-soigner.png",None),"beta-infobulles":("beta-infobulles.png",None),"tenues":("tenues.png",None),"reglages-tenues":("tenues-reglages.jpg",1260),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"role":("role.jpg",1260)}
 def publish(start):
     """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no
     page shows stays in apercus."""

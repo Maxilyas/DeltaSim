@@ -102,7 +102,7 @@ if S.class and S.class.combat then
  if S.class.combat.warrior then icons={
   Bloodthirst=23894,["Mortal Strike"]=21553,Whirlwind=1680,["Heroic Strike"]=11567,Cleave=20569,Execute=20662,Overpower=11585,Slam=11605,
   ["Spearing Strike"]=1310222,Rend=11574,Hamstring=7373,["Sunder Armor"]=11597,["Deep Wounds"]=12834,["Sweeping Strikes"]=12292,
-  ["Death Wish"]=12328,Recklessness=1719,["Berserker Rage"]=18499,["Reckless Swings"]=1329555,Bloodrage=2687,["Battle Shout"]=11551,
+  ["Death Wish"]=12328,Recklessness=1719,["Berserker Rage"]=18499,["Reckless Swings"]=1329555,Bloodrage=2687,["Battle Shout"]=11551,["Shield Slam"]=23925,Revenge=11601,["Shield Block"]=2565,["Thunder Clap"]=11581,["Demoralizing Shout"]=11556,Retaliation=20230,
   ["Battle Stance"]=2457,["Berserker Stance"]=2458,["Extra Attack: Weaponmaster"]=1290261
  } end
  for _,a in pairs(S.class.petSkills or {}) do icons[a.name]=a.id end

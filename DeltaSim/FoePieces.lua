@@ -79,7 +79,12 @@ F.enchants={
  [44]={procs={{spell=7423,label="Minor Absorption",hears="struck",kind="guard",absorb=10,chance=0.02,icd=5}}},
  [63]={procs={{spell=7447,label="Lesser Absorption",hears="struck",kind="guard",absorb=25,chance=0.05,icd=5}}},
  [8220]={procs={{spell=1249073,label="Absorption",hears="struck",kind="guard",absorb=50,chance=0.25,icd=5}}},
- [1894]={procs={{spell=20005,label="Chilled",hears="weapon",ppm=1,kind="guard",slow=1.25,dur=5}}}
+ [1894]={procs={{spell=20005,label="Chilled",hears="weapon",ppm=1,kind="guard",slow=1.25,dur=5}}},
+ [2613]={threat=2},
+ [2621]={threat=-2}
 }
 -- What they do for a tank and that no fight counts: it is said.
 F.unread={[5197]=true,[5443]=true,[6907]=true,[7939]=true,[7960]=true,[12469]=true,[12532]=true,[12628]=true,[13164]=true,[13966]=true,[19169]=true,[19341]=true,[21488]=true,[273046]=true,[273842]=true,[274430]=true}
+-- Sets: what a number of pieces adds to one of his techniques, then the numbers whose bonus no fight counts.
+F.sets={[496]={[5]={clap=50}},[523]={[2]={revenge=75}}}
+F.setUnread={[163]={6},[523]={8},[2103]={5},[2135]={4,5}}

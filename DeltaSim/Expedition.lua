@@ -119,7 +119,11 @@ local function strip(ui,v,X,Y)
   if mark.mark then F.mark(ui,mark.mark,x+34,Y+2,17) end
   local best=mark.best
   -- Without a number, one place alone says something: its words can go past it.
-  if best then F.text(ui,x-(best.weak and 17 or 4),Y+37,best.weak and 70 or 44,17,best.text,best.sure and tone.up or best.weak and tone.same or dim,best.weak and 12 or 13,"CENTER") end
+  -- A share takes the place of its sign: its space goes, and a point of its size.
+  if best then
+   local text,share=best.text:gsub("(%d) %%$","%1%%")
+   F.text(ui,x-(best.weak and 17 or 4),Y+37,best.weak and 70 or 44,17,text,best.sure and tone.up or best.weak and tone.same or dim,(best.weak or share>0) and 12 or 13,"CENTER")
+  end
   hover(ui,data,x-4,Y-3,44,58,mark.fn,told(data,mark,s)..(best and (best.tip or best.sure and T("page.slotMost",best.text.." "..v.unit)) and "\n"..(best.tip or T("page.slotMost",best.text.." "..v.unit)) or ""))
  end
 end
@@ -1143,8 +1147,8 @@ local function settings(ui,v,X,Y)
   local wide,total={},0
   for j,q in ipairs(row.options or {}) do wide[j]=row.fit and math.ceil(long(q.label,13))+18 or width;total=total+wide[j]+6 end
   local taken=row.kind=="switch" and 96 or total+20
-  F.text(ui,x+18,y+10,w-taken-22,26,row.title,ink,15)
-  F.text(ui,x+18,y+38-low,w-taken-22,38,row.text,dim,12,nil,2)
+  F.text(ui,x+18,y+10-(low>0 and 3 or 0),w-taken-22,26,row.title,ink,15)
+  F.text(ui,x+18,y+38-low-(low>0 and 4 or 0),w-taken-22,38,row.text,dim,12,nil,2)
   if row.kind=="switch" then
    F.switch(ui,x+w-82,y+24-low,row.on,row.run,row.title)
   end
