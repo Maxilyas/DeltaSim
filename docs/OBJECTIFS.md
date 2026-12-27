@@ -55,7 +55,7 @@ Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les aff
 `Ideal.lua` procède ainsi :
 
 1. Pour chaque emplacement, les meilleures pièces mesurées une par une, puis les mieux placées sur le papier, les ensembles complets et les pièces des modèles publiés par WoWSims.
-2. Un tour de tous les emplacements. Chaque candidat est essayé à côté du reste de la tenue, les trois meilleurs une seconde fois. Les deux armes sont aussi essayées ensemble, et les pièces d’ensemble échangées par groupes. On recommence dans l’autre sens tant que quelque chose s’améliore.
+2. Un tour de tous les emplacements. Chaque candidat est essayé à côté du reste de la tenue, les trois meilleurs une seconde fois. Les deux armes sont aussi essayées ensemble, et les pièces d’ensemble échangées par groupes. On recommence dans l’autre sens tant que quelque chose s’améliore, avec les six candidats arrivés le plus près. Un combat déjà joué n’est jamais rejoué.
 3. Deux départs éloignés : la meilleure pièce de chaque emplacement, puis le meilleur modèle publié. Partir d’un seul côté laissait parfois la recherche sur une tenue moyenne (674 au lieu de 703 DPS pour le Paladin).
 4. Un dernier choix entre les pièces retenues des deux côtés, sur davantage de combats.
 5. Le résultat est mesuré sur 200 combats qui n’ont pas servi à le choisir.

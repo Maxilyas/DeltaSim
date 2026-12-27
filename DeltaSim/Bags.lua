@@ -31,6 +31,7 @@ local function shown()
  add(type(BankFrame)=="table" and BankFrame.BankPanel)
  return list
 end
+function B.open() return #shown()>0 end
 -- Buttons are read one by one, from the list the frame holds. The client's own search for a slot
 -- fills its tables on the way: done from an addon, that would taint the bags.
 local function each(f,run)

@@ -426,7 +426,7 @@ local function publish(result,profile,own)
 end
 -- One cooperative runner. `fresh`: fights that no other series has seen. The best of many pieces is flattered by the
 -- few fights that chose it: its number comes from fresh ones. `kept`: the caller holds the finished fights of each job
--- and asks for more of them (Search.lua), the short memory of this file is left alone. early: the numbers of fights,
+-- and asks for more of them (Search.lua), the short memory of this file only serves a job without any. early: the numbers of fights,
 -- one or a list, after which preview receives what is known.
 local FRESH=2000003 -- beyond every seed the addon draws
 RS.fresh=FRESH
@@ -438,14 +438,15 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
  local seed=RS.seed+(fresh and FRESH or 0)
  local entries,work,total={},{},0
  for j,p in ipairs(jobs) do
-  local entry=kept and {profile=p,n=n,acc=kept[j]} or series(p,n,fresh)
-  if not kept then for _,other in ipairs(work) do if same(other.profile,p) then entry=other;break end end end
+  local held=kept and kept[j]
+  local entry=held and {profile=p,n=n,acc=held,held=true} or series(p,n,fresh)
+  if not held then for _,other in ipairs(work) do if same(other.profile,p) then entry=other;break end end end
   entries[j]=entry
   if not entry.result and not entry.enqueued then
    -- Resume the longest retained prefix for the same profile and seed.
-   if extend and early and n>early then
+   if extend and early and n>early and not held then
     for _,fast in ipairs(cache) do
-     if fast.n<=early and fast.fresh==fresh and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc) end
+     if fast.n<=early and fast.fresh==fresh and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc);E.Follow(fast.acc,entry.acc) end
     end
    end
    entry.enqueued=true;work[#work+1]=entry;total=total+n-(entry.acc.n or 0)
@@ -476,7 +477,7 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
     local result=E.Run(p,math.max(count,entry.acc.n or 0),seed,step,1,entry.acc)
     p.yieldFrame=nil
     if count<n then entry.preview=result
-    else E.Forget(entry.acc);if kept then entry.result=result else remember(entry,result) end end
+    else E.Forget(entry.acc);if entry.held then entry.result=result else remember(entry,result) end end
    end
    local results={}
    for j,entry in ipairs(entries) do results[j]=entry.result or entry.preview end

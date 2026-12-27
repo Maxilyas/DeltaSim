@@ -51,7 +51,7 @@ Un bouton de la salle Préparation, au niveau 60 : la fiche prend les améliorat
 
 1. Les lignes visibles d’abord, sur une première série courte, en gris.
 2. Au-delà de huit lignes, toute la liste reçoit une [estimation](MOTEUR.md#lestimation), avec « ≈ » : ce que disent les statistiques, puis les effets qui pourraient atteindre la tête de la liste. Elle la classe, sans jamais prendre une couleur. Les quelque 460 armes d’un Voleur ont ainsi toutes un nombre, et une vingtaine seulement combattent.
-3. Les lignes visibles et les mieux placées passent à davantage de combats. Le nombre prend alors sa couleur.
+3. Les lignes visibles et les mieux placées passent à davantage de combats, sans rejouer ceux qu’elles ont déjà. Le nombre prend alors sa couleur.
 4. Les autres effets sont mesurés en dernier, une fois l’écran servi.
 5. Une ligne choisie par le joueur (`wanted`) va jusqu’à 200 combats, comme un nombre définitif.
 
