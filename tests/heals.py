@@ -313,6 +313,8 @@ local b;for _,x in ipairs(S.class.builds) do if x.role=="%s" then b=b or x end e
 worn={};for k,v in pairs(b.gear) do worn[k]=v end
 S.state.talentString=b.code;reread();SlashCmdList.DELTASIM("");mockDrain(60000);S.frame:Show()
 assert(R.now.key==b.role and R.why=="talents" and S.engine=="caster" and S.measure=="heal" and S.unit=="HPS" and S.sheet and not S.ep and S.mana.heals)
+-- The window says the length that his fights are played with, even when he asked for a fixed one in another role.
+assert(DeltaSimDB.durationVariation==0 and S.context.current().variation==36 and S.context.around(DeltaSimDB)==36)
 -- Words: every text on the screen, and what the mouse says over it. A healer reads neither DPS, nor damage, nor an enemy to strike. What
 -- the game measured is damage: those pages keep their words, and so does a piece whose own text names what it gives.
 local en=S.language=="en"
