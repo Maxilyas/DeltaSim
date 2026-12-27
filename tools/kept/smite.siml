@@ -76,11 +76,13 @@ priority:
   cast holy_nova if number_targets >= 5 and current_mana - 675 >= 40 * $left
   multidot(shadow_word_pain, max_dots=5, max_overlap=0ms) if remaining_time >= 6s
   cast holy_nova_rank1 if number_targets >= 5
-  cast inner_focus if not dot(devouring_plague).is_active and remaining_time >= 9s
+  strict_sequence(cast inner_focus, cast devouring_plague)
+      if not dot(devouring_plague).is_active
+      and remaining_time >= 9s
   cast devouring_plague
       if not dot(devouring_plague).is_active
       and remaining_time >= 9s
-      and (aura(inner_focus).is_active or spare(890))
+      and spare(890)
   cast mind_blast if spare(350)
   cast starshards
   cast shadow_word_death if spare(340)
