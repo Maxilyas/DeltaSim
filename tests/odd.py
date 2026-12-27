@@ -14,9 +14,11 @@ CLASSES=[t for t in any_check.CLASSES if t!='PRIEST']
 CASES={
  'HUNTER':[('Survie en mêlée','pre','efficiency=5',180,1,'Efficacité baisse aussi le coût des techniques de mêlée')],
  'MAGE':[('MAGE.frost','pre','frostbite=3 fingersOfFrost=0',45,4,'Morsure de givre sous Blizzard'),('MAGE.fire','pre','',45,3,'Choc de flammes'),
-  ('MAGE.arcane','pre','arcaneBlast=0',180,1,'sans Déflagration des Arcanes'),('MAGE.frost','pre','wintersChill=0',180,1,'sans Froid hivernal')],
+  ('MAGE.arcane','pre','arcaneBlast=0 arcaneWrath=0',180,1,'sans Déflagration des Arcanes'),('MAGE.frost','pre','wintersChill=0',180,1,'sans Froid hivernal'),
+  ('MAGE.frost','pre','improvedFrostbolt=0',180,1,'sans Éclair de givre amélioré'),('MAGE.frostfire','pre','fingersOfFrost=0',180,1,'Brûlure sans Déflagration des Arcanes')],
  'WARLOCK':[('WARLOCK.wrack','pre','wrack=0',180,1,'sans Wrack'),('WARLOCK.destruction','pre','siphonLife=1',180,1,'Siphon de vie dans une liste qui ne le nomme pas'),
-  ('WARLOCK.ruin','pre','',45,4,'Flammes infernales'),('WARLOCK.demoFire','pre','demonicBrand=0',180,1,'sans Demonic Brand')],
+  ('WARLOCK.ruin','pre','',45,4,'Flammes infernales'),('WARLOCK.demoFire','pre','demonicBrand=0',180,1,'sans Demonic Brand : la liste de la page lance encore Douleur brûlante pour une marque qu’il n’a pas'),
+  ('WARLOCK.demoShadow','pre','',45,4,'le Succube sacrifié pour Flammes infernales'),('WARLOCK.ruin','pre','',180,2,'Fléau de désastre sur le second ennemi')],
  'SHAMAN':[('SHAMAN.elemental','pre','lightningMastery=0',180,1,'Chaîne d’éclairs sans Maîtrise de la foudre')],
  'DRUID':[('DRUID.balance','pre','insectSwarm=0',180,4,'Ouragan sans Essaim d’insectes')],
 }

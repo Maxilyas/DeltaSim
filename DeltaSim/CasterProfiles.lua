@@ -131,7 +131,7 @@ function M.prepareRaid(b,enable)
  b.consumes=M.copy(M.food)
  local oil=D.oil or 20750
  if M.stoneFits(db.items[b.gear[16]],db.consumes[oil]) then b.stones[16]=oil end
- local scroll=D.scrolls and D.scrolls[D.style(b)]
+ local scroll=D.scrolls and D.scrolls[(D.heart or D.style)(b)]
  if scroll then b.consumes[scroll]=true end
 end
 function M.preset(j,raid,race)
@@ -202,7 +202,7 @@ D.rough={sp=1,int=.45,spi=.2,mp5=.6,hr=1.1,sh=11,cr=.75,sc=10,haste=.7,cast=7,pi
 function D.priority(v)
  local score=0
  local sheet=DeltaSim.sheet
- local uses=D.uses and D.uses[sheet and D.style(sheet)] or {}
+ local uses=D.uses and D.uses[sheet and (D.heart or D.style)(sheet)] or {}
  local function add(stats,scale)
   for word,n in pairs(stats or {}) do score=score+(D.rough[word] or uses[word] or 0)*(scale and n*scale/10000 or n) end
  end
