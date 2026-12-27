@@ -27,6 +27,7 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
 10. What a set gives to blows it gives to shots: the 50 of attack power of Dal'Rend's Arms.
 11. Hunter's Mark, cast 22 s before the pull, runs out at 98 s. Who has no mana for another one bites no more: Expose Prey asks for it
    (talents_survival.go, registerExposePrey).
+12. Efficiency lowers what a melee technique costs as much as a shot, 3 % a point, and leaves the traps and the mark alone (spell 19416).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -170,6 +171,20 @@ do
  E.Run(p,40,3);E.trace=nil
 end
 assert(marks==0 and late==0 and early>120,marks.." "..late.." "..early)
+-- 12. What each technique takes at its first use, with the talent and without it.
+local function prices(points)
+ local b=M.preset(presets.sv_melee,true,"Human");b.talents.efficiency,b.loose=points,true
+ local p=M.build(b,{duration=60,durationVariation=0,rates={},target=M.copy(M.target)});assert(not p.error,p.error)
+ local out,last,at={}
+ E.trace={spend=function(t,mana) last,at=mana,t;out[mana]=true end,attack=function(t,name) if t==at then out[name]=out[name] or last end end}
+ E.Run(p,1,3);E.trace=nil
+ return out
+end
+local whole,less=prices(nil),prices(5)
+for _,name in ipairs({"Mongoose Bite","Raptor Strike","Wing Clip","Strider Kick","Arcane Shot"}) do
+ assert(whole[name] and less[name] and math.abs(less[name]/whole[name]-.85)<1e-9,name.." "..tostring(whole[name]).." "..tostring(less[name]))
+end
+assert(whole[245] and less[245],"an Immolation Trap")
 return string.format("Kick and shots, %d in a row: %.2f s at least after a shot, %.2f after a kick; Multi-Shot in %d walks in of 60; Barrage on an Aimed Shot x1.15",seen,least.shot,least.kick,volleys)
 """))
 

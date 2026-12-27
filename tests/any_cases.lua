@@ -149,6 +149,7 @@ end
 local function style(b,p)
  if class.key=="ROGUE" then local o=p and p.options or b.options or {};return ((o.useSnD==nil and (b.talents.ImprovedSliceAndDice or 0)>=3 or o.useSnD) and "slice" or "plain")..(o.backstab and not (p and p.target.front) and "backstab" or "") end
  if class.combat and class.combat.key and class.combat.key:find("%.") then return class.combat.key:match("%.(.*)") end
+ if class.key=="HUNTER" and b.talents.summonHawk and (p.options.style=="mm" or p.options.style=="sv") then return "bm" end -- the switch of the page that casts his hawks
  if class.key=="SHAMAN" and not b.talents.lightningMastery and not (b.options or {}).noChain then return "elemental_chain" end
  if class.key=="MAGE" then
   local one=p.options.style
