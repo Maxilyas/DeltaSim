@@ -257,6 +257,20 @@ local function resolveItems(p, c, guards)
 		c.effects[#c.effects + 1] = source .. ": " .. pr.label
 	end
 
+	-- One aura of a piece whose statistics are in two tables (Quel'Serrar: attack power, then armor and defense) stays one effect.
+	local function joined(def)
+		for _, pr in ipairs(c.procs) do
+			if def.kind == "buff" and pr.def.kind == "buff" and pr.def.spell == def.spell then
+				local one, stats = {}, {}
+				for k, v in pairs(pr.def) do one[k] = v end
+				for k, v in pairs(one.stats) do stats[k] = v end
+				for k, v in pairs(def.stats) do stats[k] = v end
+				one.stats, pr.def = stats, one
+				return true
+			end
+		end
+	end
+
 	local counts = p.sets or DeltaSimProfiles.setCounts(p.equipment or {})
 	local slots = {}
 	for slot in pairs(p.equipment or {}) do slots[#slots + 1] = slot end
@@ -268,7 +282,9 @@ local function resolveItems(p, c, guards)
 			local it
 			if turn == 1 then it = DeltaSimProfiles.itemEffect(id, p.target) else it = guards.pieces[id] end
 			it = it or {}
-			for _, def in ipairs(it.procs or {}) do addProc(def, HAND_OF_SLOT[slot], it.name) end
+			for _, def in ipairs(it.procs or {}) do
+				if turn == 1 or not joined(def) then addProc(def, HAND_OF_SLOT[slot], it.name) end
+			end
 			-- What is thrown from eight yards at least never is in melee.
 			if it.onUse and not usedOnUse[id] and not it.onUse.minRange and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
 				usedOnUse[id] = true

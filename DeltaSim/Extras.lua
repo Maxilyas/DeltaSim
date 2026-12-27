@@ -276,7 +276,7 @@ function E.Extras(c,f)
   local tbl,miss=E.attackTable(diff,0),E.mech.spellMissByLevelDiff[diff]
   local glance,low,high=tbl.glance,tbl.glanceMin,tbl.glanceMax
   -- It stands where its owner does: a target that he faces parries it too, and strikes sooner for it (pet.go, NewPet).
-  local stop=tbl.dodge+(f.parried and tbl.parry or 0)
+  local avoids=tbl.dodge+(f.parried and tbl.parry or 0)
   if id==13049 then
    -- The whelp's blows all glance off a boss.
    glance=max(0,min(1,(5*c.targetLevel-250)*.02));low=c.targetLevel>60 and .01 or .02
@@ -287,10 +287,10 @@ function E.Extras(c,f)
    if u<tbl.miss then r.miss=r.miss+1;return end
    u=u-tbl.miss
    if u<tbl.dodge then r.dodge=r.dodge+1;return end
-   if u<stop then r.dodge=r.dodge+1;f.parried();return end
+   if u<avoids then r.dodge=r.dodge+1;f.parried();return end
    local armor=f.bare()
    amount=amount+c.gift
-   if u<stop+glance then amount=amount*(low+(high-low)*hit());r.glance=r.glance+1 else r.hits=r.hits+1 end
+   if u<avoids+glance then amount=amount*(low+(high-low)*hit());r.glance=r.glance+1 else r.hits=r.hits+1 end
    r.dmg=r.dmg+amount*(1-armor/(armor+400+85*level))
   end
   local function lands(amount)

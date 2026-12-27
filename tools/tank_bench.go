@@ -9,9 +9,10 @@
 //
 // "paladin" and "bear" in the place of "warrior". RS_ONLY=balanced keeps one build, RS_CASE="raid 180" the cases that hold these
 // words, and RS_OUT writes elsewhere. RS_TRACE=1 prints one fight instead, line by line: RS_ONLY=balanced RS_CASE="page raid 180"
-// RS_TRACE=1 tank_bench warrior Revenge 11601. RS_SEED picks it. RS_HEALED=1 gives the tank the healer of the reference's page, who
-// is what makes a death or a burst mean something (TMI). By default he is healed whole twice a second, and what waits for a low life
-// (Last Stand, Shield Wall) is taken out of his list: whether it goes would only depend on that healer.
+// RS_TRACE=1 tank_bench warrior Revenge 11601. RS_SEED picks it, or another luck for a whole table: what a gap keeps from one to the
+// next is a cause, the rest is luck. RS_HEALED=1 gives the tank the healer of the reference's page, who is what makes a death or a
+// burst mean something (TMI). By default he is healed whole twice a second, and what waits for a low life (Last Stand, Shield Wall)
+// is taken out of his list: whether it goes would only depend on that healer.
 //
 // A line of RS_WEAR is a build and its changes, by slot of the reference: "balanced 12:21670", "threat 14:19019,-14:803" (an enchant),
 // "balanced 15:0" (nothing there), "balanced mob:2 0:1234", "balanced mh:12404" (another stone).
@@ -499,8 +500,8 @@ func main() {
 				for len(enc.Targets) < count {
 					enc.Targets = append(enc.Targets, goproto.Clone(foe).(*proto.Target))
 				}
+				seed, _ := strconv.ParseInt(os.Getenv("RS_SEED"), 10, 64)
 				if tracing {
-					seed, _ := strconv.ParseInt(os.Getenv("RS_SEED"), 10, 64)
 					r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: max(seed, 1), Debug: true}})
 					if r.Error != nil {
 						panic(r.Error)
@@ -518,7 +519,10 @@ func main() {
 					continue
 				}
 				stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
-				r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: 12345}})
+				if seed == 0 {
+					seed = 12345
+				}
+				r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: seed}})
 				if r.Error != nil {
 					panic(r.Error)
 				}
