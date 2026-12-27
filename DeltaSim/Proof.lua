@@ -11,4 +11,5 @@ DeltaSimProof={fights=1000,
  WARLOCK={cases=75,gap=0.13,worst=0.51,several=25,severalGap=0.13},
  ["DRUID.cat"]={cases=50,gap=0.08,worst=0.25,several=20,severalGap=0.06},
  ["SHAMAN.enhancement"]={cases=28,gap=0.12,worst=0.37,several=20,severalGap=0.09},
+ ["PRIEST.heal"]={cases=14,gap=0.14,worst=0.68,several=14,severalGap=0.07},
 }
