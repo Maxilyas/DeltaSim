@@ -317,7 +317,7 @@ end
 function V.sources(v)
  if not v.causes or not v.margin or math.abs(v.delta)<=v.margin then return end
  local way,gap,out,sum=v.delta>0 and 1 or -1,math.abs(v.delta),{},0
- local function say(c) local name,visual=source(c[1]);out[#out+1]={name=name,delta=c[2],icon=face(visual)} end
+ local function say(c) local name,visual=source(c[1]);out[#out+1]={name=name,delta=c[2],icon=face(visual),spell=not c[1]:find("^Extra Attack") and visual.spell or nil} end
  for _,c in ipairs(v.causes) do if #out<2 and c[2]*way>=.2*gap then say(c);sum=sum+c[2]*way end end
  -- "Mostly" is half of the gap at least. When the ones named bring more than the whole, something else paid for it.
  if sum<.5*gap then return end
@@ -423,8 +423,8 @@ function V.origin(v,later)
  return table.concat(out,"\n")
 end
 -- "Mieux que ta hache", with the answer that colours the number beside it. It follows V.answer.
--- required is the level of an item asked for later.
-function V.phrase(v,required)
+-- required is the level of an item asked for later. brief: "Mieux", when what stands beside says better than what.
+function V.phrase(v,required,brief)
  local face,word=V.answer(v)
  if v.cause=="level_item" then return T("tip.later",required),face end
  if v.cause=="untrained" then return v.reasons[1],face end
@@ -434,6 +434,7 @@ function V.phrase(v,required)
  if face=="none" then return v.delta and v.status~="stopped" and word or V.label(v),face end
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end
  if v.partial and not v.facts then return word,face end
+ if brief then return face=="up" and T("outfit.gain") or word,face end
  local key=face=="up" and "better" or face=="down" and "worse" or v.open=="mixed" and "mixed" or v.direction=="equal" and "same" or "close"
  return S.elide(T("tip."..key,S.yours(v.slot,v.old and v.old.id))),face
 end
