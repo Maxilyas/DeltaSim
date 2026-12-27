@@ -182,7 +182,7 @@ function R.sync()
  local ep=R.scored(role) and (engine and state.useEP or not engine and not state.plain) and class.ep or nil
  local moved,voice=turned or R.now~=role or S.ep~=ep or S.engine~=engine,turned or S.engine~=engine or R.now==nil or R.fights(R.now)~=R.fights(role)
  R.now,R.why,S.ep,S.engine,S.mana=role,why,ep,engine,engine and class.combat or nil
- if class.combat and class.combat.turn then class.combat.turn() end
+ if class.combat and class.combat.turn then class.combat.turn(engine~=nil and role.side=="heal") end
  local measured=S.measure
  local unit=S.measured(engine and not ep and S.mana.measure and S.mana.measure() or nil)
  moved,voice=moved or S.measure~=measured,voice or S.measure~=measured

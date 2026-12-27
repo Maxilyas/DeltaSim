@@ -81,15 +81,20 @@ local function fights(role)
  if class.engines then return class.engines[role]=="caster" end
  return not class.fights or class.fights[role]==true
 end
--- The known build that shares the most points with these talents.
+-- The known build that shares the most points with these talents. Who heals is compared with who heals (Healers.lua), and who hurts with
+-- the others.
+local sides={}
+for _,role in ipairs(class.roles or {}) do sides[role.key]=role.side=="heal" end
 local known
 function D.detect(talents)
  if not known then
-  known={}
-  for j,build in ipairs(class.builds) do if build.tier~="bis" and fights(build.role) then known[#known+1]={j,C.ParseTalentString(build.code) or {}} end end
+  known={[true]={},[false]={}}
+  for j,build in ipairs(class.builds) do
+   if build.tier~="bis" and fights(build.role) then local list=known[sides[build.role] or false];list[#list+1]={j,C.ParseTalentString(build.code) or {}} end
+  end
  end
  local best,most=1,-1
- for _,one in ipairs(known) do
+ for _,one in ipairs(known[D.heals or false]) do
   local n=0
   for word,rank in pairs(one[2]) do n=n+min(rank,talents[word] or 0) end
   if n>most then best,most=one[1],n end
@@ -193,13 +198,13 @@ end
 function M.partialEnchant(e) if points() then return plain.partialEnchant(e) end;return false end
 -- A number to sort a list with, never one to show: what a point is roughly worth to any of these builds. A school counts
 -- for the share of the damage it makes in the list that is played (D.uses).
-local rough={sp=1,int=.45,spi=.2,mp5=.6,hr=1.1,sh=11,cr=.75,sc=10,haste=.7,cast=7,pierce=.3,mana=.02,sta=.01}
+D.rough={sp=1,int=.45,spi=.2,mp5=.6,hr=1.1,sh=11,cr=.75,sc=10,haste=.7,cast=7,pierce=.3,mana=.02,sta=.01}
 function D.priority(v)
  local score=0
  local sheet=DeltaSim.sheet
  local uses=D.uses and D.uses[sheet and D.style(sheet)] or {}
  local function add(stats,scale)
-  for word,n in pairs(stats or {}) do score=score+(rough[word] or uses[word] or 0)*(scale and n*scale/10000 or n) end
+  for word,n in pairs(stats or {}) do score=score+(D.rough[word] or uses[word] or 0)*(scale and n*scale/10000 or n) end
  end
  add(v.info.stats)
  M.areaStats(v.info,M.areas(DeltaSimDB and DeltaSimDB.target),add)
@@ -269,7 +274,7 @@ D.hurts=class.key=="MAGE" and {arcane=true,fire=true,frost=true} or nil
 function D.drink(id,row)
  if D.potions[id] or row.damage then return true end
  for word in pairs(row.stats or {}) do
-  if word~="sta" and rough[word] then return true end
+  if word~="sta" and D.rough[word] then return true end
   for _,school in ipairs(D.schools) do if word==school then return not D.hurts or D.hurts[school]==true end end
  end
  return row.mobs~=nil or row.zone~=nil

@@ -138,7 +138,7 @@ function H.fight(c,f,own,k)
   local bolt=heal("penanceBolt",{sure=both,scale=shine,harmful=false})
   heal("penance",{kind="penance",channeled=true,price=price,done=shorten,act=function(paid)
    k.send(bolt)
-   k.start(S.penance,row.every,row.dur/row.every,function() k.send(bolt) end,function() own.rested=now();k.shed(surely) end,paid>0)
+   k.start(S.penance,row.every,row.dur/row.every,function() k.send(bolt) end,function() k.shed(surely) end,paid>0)
   end})
  end
  for _,key in ipairs({"penance","prayerOfMending"}) do if S[key] and wears(2104,5) then S[key].cd=S[key].cd-1 end end
@@ -234,17 +234,28 @@ function H.fight(c,f,own,k)
    list=list==plan.fast and plan.rich
   until not list
  end
- local watch=H.beside(c,f,own,k)
+ local beside={}
+ c.beside=beside
  own.reset=function()
   focused,bright,cheap,rapid,spared,last=false,1,1,1,1,nil
   for i=1,people do weak[i]=0 end
   k.regen()
   plan=plan or count()
-  watch(plan)
+  beside.spell,beside.lasts=plan.heal,plan.lasts
  end
 end
 
--- ---- what the pages ask: the same words as for the other side of the class (PriestCombat.lua), read by who heals
-H.fights=true
+-- ---- what the pages ask: the same words as for the other side of the class (PriestCombat.lua), read by who heals. Whom he heals is a fact, not
+-- a habit to look for: nobody picks the wounded.
+H.own(D,"habits",function(b,flag,words)
+ local text=DeltaSim.text
+ local out={words("group",{{nil,text("play.groupOne")},{5,text("play.groupFive")}},nil,nil,true)}
+ out[1].spell=10961
+ for _,key in ipairs({"greaterHeal","prayerOfHealing","renew"}) do out[#out+1]=flag(books[key],false,D.books[books[key]],true) end
+ return out
+end)
+local icons,learned={["Greater Heal"]=10965,["Flash Heal"]=10917,["Prayer of Healing"]=10961,Renew=10929,["Prayer of Mending"]=1240827,Penance=1316995,["Power Word: Shield"]=10901,
+ ["Divine Aegis"]=431622,["Holy Binding"]=1328569,["Inner Focus"]=14751,["Power Infusion"]=10060,["Dark Sacrifice"]=1277328},{["Greater Heal"]=books.greaterHeal,["Prayer of Healing"]=books.prayerOfHealing,Renew=books.renew}
+H.own(D,"icon",function(name,b) return learned[name] and b.options[learned[name]] and D.books[learned[name]] or icons[name] end)
 H.own(D,"fight",H.fight)
 H.own(D,"finish",function(p) H.settle(p,V(p.talents,"spiritualGuidance",2)/100) end)

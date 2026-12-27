@@ -315,7 +315,7 @@ PLAIN={
    # before them: Healing Light waited for level 20 instead of 15, Illumination ended at 31 instead of 24.
    ('holyRoad','holy','spiritualFocus=5 healingLight=3 reverence=2 illumination=5 divineFavor=1 infusionOfLight=2 oathOfLight=1 divinePrecision=1 holyShock=1 boundlessLight=2 divinePrecision=2 '
    'divineStrength=1 holyPower=5 lightsVigil=1 divineIntellect=5 divineStrength=5 precision=3 sacredDuty=2 toughness=5 anticipation=1')]),
- 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow',),roles=[
+ 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow','disc','holy'),roles=[
   # The cap of a Priest is that of a school. Shadow Focus helps his Shadow spells; Holy Precision already leaves nothing to
   # miss to a Holy one, and the weights of Smite are those of who has it.
   dict(key='shadow',spec='priest/dps',tree=3,aim='shadowFocus',schools=['shadow'],weights=[('shadow','priest/dps/presets.ts','ShadowEpWeights')],

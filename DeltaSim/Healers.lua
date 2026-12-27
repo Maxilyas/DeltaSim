@@ -5,16 +5,18 @@
 --
 -- What the pages can read:
 --  S.mana.heals     this side is in place (S.mana is class.combat). S.unit is "HPS".
---  res.mean         the healing per second that he can keep up until the end of the fight, shields counted. Nobody says how much of it was
+--  res.dps          the healing per second that he can keep up until the end of the fight, shields counted. Nobody says how much of it was
 --                   needed: it is what his spells can heal, not what a meter would show.
 --  res.beside.spell the healing of the spell that he fills with, its critical strikes counted: his strength, whatever his mana.
 --  res.beside.lasts the seconds that his mana would last if he never waited, no more than ten minutes.
---  res.beside.waits the share of the fight, in per cent, that he spends waiting for his mana.
---  D.healer.plan    see below: what to cast while he has mana in advance, and what to cast when he is short.
 local class=DeltaSimClasses and DeltaSimClasses.active
 local D=class and class.combat
 if not D or not D.caster then return end
-local M,db,X=DeltaSimProfiles,DeltaSimCatalog,DeltaSimCasters
+-- Only for a class with a healer who fights.
+local fights
+for _,role in ipairs(class.roles or {}) do fights=fights or role.side=="heal" and class.fights and class.fights[role.key] end
+if not fights then return end
+local S,M,db,X=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimCasters
 local min,max,floor=math.min,math.max,math.floor
 local H={}
 D.healer=H
@@ -24,7 +26,7 @@ D.healer=H
 local sides={}
 function H.own(owner,word,value) sides[#sides+1]={owner,word,value} end
 function D.turn(heals)
- heals=heals==true and H.fights==true or nil
+ heals=heals or nil
  if D.heals==heals then return false end
  D.heals=heals
  for _,q in ipairs(sides) do local owner,word=q[1],q[2];q[3],owner[word]=owner[word],q[3] end
@@ -65,6 +67,25 @@ H.own(X,"enchants",{[7941]=setmetatable({stats={heal=140}},{__index=X.enchants[7
 H.own(X,"sets",db.setGives);H.own(db,"sets",db.setGives);H.own(X,"against",{})
 H.own(X,"bonuses",{[181]=X.bonuses[181],[182]=X.bonuses[182],[1675]={[4]=X.bonuses[182][5]},[525]={[8]={id=28802,on="cast",chance=.05,kind="buff",spell=28804,stats={mp5=24},dur=30}}})
 H.own(X,"unread",{[507]={[3]=true},[525]={[4]=true},[2133]={[4]=true,[5]=true}})
+-- ---- what the pages ask, in the words of a healer (CasterProfiles.lua has those of who hurts). His numbers are healing per second (S.measure).
+H.own(D,"measure",function() return "heal" end)
+H.own(D,"aims",{"spell","lasts"}) -- what a comparison writes beside its answer (Loot.lua, Verdict.lua)
+H.own(D,"rough",{heal=1,int=.8,spi=.7,mp5=1.5,sc=11,cr=.8,cast=8,haste=.8,mana=.04,sta=.01})
+H.own(D,"lines",{{"sp","fact.heal"},{"spellCrit","sc",true},{"cast","cast",true},{"intellect","fact.int"},{"spirit","fact.spi"},{"mana","mana",false,"intellect"},{"mp5","fact.mp5"}})
+local function helps(row) for word in pairs(row or {}) do if word~="sta" and D.rough[word] then return true end end return false end
+local given={greaterBlessingOfKings=true,campFishBowl=true,darkInspiration=true,manaTideTotems=true,innervates=true,powerInfusions=true}
+H.own(D,"help",function(name) return given[name] or helps(db.buffs[name]) end)
+H.own(D,"drink",function(id,row) return D.potions[id]~=nil or helps(row.stats) end)
+H.own(D,"debuffs",{});H.own(D,"cooldowns",{})
+local weights={{label="Puissance de soin",unit="soins",delta=50,change=D.weights[1].change}}
+for _,row in ipairs(D.weights) do if row.label~="Puissance des sorts" and row.label~="Toucher des sorts" then weights[#weights+1]=row end end
+H.own(D,"weights",weights)
+-- Nothing to reach: a heal never misses. What he has already is all there is to say.
+H.own(D,"caps",function(p)
+ local list={{S.text("caps.spellCrit"),p.spellCrit}}
+ if p.castSpeed>1 then list[2]={S.text("caps.cast"),100*(p.castSpeed-1)} end
+ return list
+end)
 -- The profile of who heals: his power is that of heals, with what a talent makes of his Spirit (guidance); nothing misses, nothing resists.
 function H.settle(p,guidance)
  p.heals=true
@@ -110,7 +131,6 @@ function H.plan(options,p,k,springs)
  local spirit=min(k.spirit(),50)/4+max(0,k.spirit()-50)/8 -- as in CasterEngine.lua
  local burn=max(1e-6,strong.mana/strong.time-p.mp5/5-min(1,p.castingRegen)*spirit)
  plan.pace,plan.lasts=burn*2/3,min(600,k.left()/burn)
- H.last=plan
  return plan
 end
 -- The mana that waits for him at that instant: a potion, a rune, an item that gives some. It only goes once there is room for it.
@@ -126,17 +146,4 @@ function H.springs(k)
   return n
  end
  return out
-end
--- What the pages show beside the healing per second (see above). own.rested: when a channel ended. The answer starts a new fight.
-function H.beside(c,f,own,k)
- local beside,idle={},0
- c.beside=beside
- own.starts=function()
-  local gap=k.now()-max(k.gcd(),own.rested or 0)
-  if gap>0 then idle=idle+gap;beside.waits=100*idle/f.duration end
- end
- return function(plan)
-  idle,own.rested=0,0
-  beside.spell,beside.lasts,beside.waits=plan.heal,plan.lasts,0
- end
 end
