@@ -178,10 +178,10 @@ function R.fights(role) return class.engine~=nil and (not class.fights or class.
 -- levels are not written yet (PriestHeal.lua).
 function R.early(role) return R.fights(role) and (role or R.now).side=="kill" end
 -- Is it the engine in place that plays it? A class with two engines only fights with one of them at a time (Stage.lua).
--- A build that heals is not measured beside those that hurt.
+-- A build that heals is not measured beside those that hurt, when he has fights of his own.
 function R.plays(role)
  role=R.find((role or R.now).key)
- return R.fights(role) and (not class.engines or class.engines[role.key]==class.engine) and (role.side=="heal")==(R.now.side=="heal")
+ return R.fights(role) and (not class.engines or class.engines[role.key]==class.engine) and (not R.fights() or (role.side=="heal")==(R.now.side=="heal"))
 end
 function R.sync()
  local role,why=R.read()
