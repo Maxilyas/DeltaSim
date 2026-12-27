@@ -53,7 +53,7 @@ RAID={1:22514,2:23058,3:22515,15:21583,5:22512,9:21604,10:22517,6:21582,7:22513,
 ENCHANTS={7941:"Grand Arcanist",8216:"Insight",8217:"Revelation"}
 # In this fight a second Greater Heal follows the one that Inner Focus made free. The reference still reads it as free when it chooses what comes
 # next, then pays for it: it finds one more shield than DeltaSim, in twenty-one. Without Inner Focus nothing is left of the gap.
-# With Mana Tide Totem, both cast the same 45 heals for 66 seconds, then his mana passes his pace by a hair on one side and not on the other. At
+# With Mana Tide Totem, both cast the same 41 heals for 66 seconds, then his mana passes his pace by a hair on one side and not on the other. At
 # 172 seconds the gap is 1.4 %, at 150, 188, 195, 210 and 240 .14 % at most. A fight of one length only does that: in the addon a healer's fights vary.
 KNOWN={"disc 1 300":1,"holy 5 manaTideTotems":.6}
 # ---- one side: DeltaSim
