@@ -151,7 +151,9 @@ E.navigate(3);S.simulate(false,true,true);mockDrain(200000)
 local m,one,top=S.essentialModel().fight,S.results.dps,0
 for _,x in ipairs(m.bars) do top=top+x.value end
 assert(math.abs(top/one-1)<.02,top.." "..one)
-assert(#m.weights.rows==4 and m.note==S.texts["fight.noteHeal.PALADIN"] and m.note:find("WoWSims",1,true),tostring(m.note))
+assert(#m.weights.rows==4 and m.note:find(S.text("fight.noteHeal"),1,true),tostring(m.note))
+-- The "?" beside an answer says that nobody published his list.
+assert(S.verdict.origin(row):find("ordre de sorts",1,true),S.verdict.origin(row))
 for _,name in ipairs({"Holy Light","Flash of Light","Flash of Light (R5)","Holy Shock","Light's Vigil"}) do assert(S.mana.icon(name,S.sheet) and S.texts["source."..name],name) end
 local seen={};for _,x in ipairs(W.rooms.target.switches()) do seen[#seen+1]=x.key end
 assert(table.concat(seen," ")=="group bookHolyLight",table.concat(seen," "))
@@ -163,7 +165,7 @@ W.rooms.talents.show("models");sound("known builds");W.rooms.talents.show("trees
 E.lab("sets");W.rooms.sets.view="best";S.planner.run();mockDrain(400000);sound("best outfit");W.rooms.sets.view="list"
 local copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.holyPaladin and not copied.player.retributionPaladin)
 -- The other side of the class, and back: its own numbers, words and habits.
-R.choose("retribution");mockDrain(200000);assert(S.unit=="DPS" and S.engine=="mana" and not S.measure and not S.mana.heals and S.text("fight.from")~=S.texts["fight.from.heal"])
+R.choose("retribution");mockDrain(200000);assert(S.unit=="DPS" and S.engine=="mana" and not S.measure and not S.mana.heals and S.text("fight.from")~=S.texts["fight.from.heal"] and S.text("origin.proof")==S.texts["origin.proof"])
 assert(S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB)).player.retributionPaladin)
 R.choose("tank");mockDrain(200000);assert(S.unit~="HPS" and S.measure~="heal")
 R.choose(nil);mockDrain(200000);assert(S.unit=="HPS" and S.measure=="heal" and S.mana.heals and S.sheet.engine=="caster")

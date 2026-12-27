@@ -172,7 +172,7 @@ La même règle s’écrit dans une liste de WoWSims, ce qui la rend comparable 
 5. **Sa fiche et ses choix** : `H.own(D,"finish",…)` finit par `H.settle`, qui prend la puissance de soin, retire le toucher et laisse varier la durée. `H.own(D,"habits",…)` dit s’il soigne une personne ou un groupe, et ses livres. `H.own(D,"icon",…)` donne ses images.
 6. **Ses pièces** : ses ensembles, ses reliques et ses bijoux (`H.own(X,…)`). `Healers.lua` a ce que toutes les classes partagent, et `H.open` ce que rien ne mesure.
 7. **La preuve** : un fichier comme `tests/heal_paladin.py`, qui garde le calcul de `tests/heal_check.py` et ne donne que ses cas, ses noms de sorts et sa liste écrite pour WoWSims ; ses règles dans une suite comme `tests/paladin_holy.py`, qui se sert des contrôles de `tests/heals.py` (`numbers`, `mana`, `coverage`, `session`) ; son nom dans `tools/proof.py`, `engine --class CLASSE.role`, `tools/use_order.py CLASSE.role --save`, sa page dans `Exchange.lua`.
-8. **Ses mots** : `play.groupTip.CLASSE` et `fight.noteHeal.CLASSE` si ceux du Prêtre sont faux pour lui, le nom de ses sorts (`source.`), `later.role.noFight` avant le niveau 60, dans les deux langues.
+8. **Ses mots** : `play.groupTip.CLASSE` si celui du Prêtre est faux pour lui, `origin.proof.CLASSE` si sa liste a été cherchée ici, le nom de ses sorts (`source.`), `later.role.noFight` avant le niveau 60, dans les deux langues.
 
 ```sh
 python tests/heal_check.py cases .ref/heal.cases.json                       # nos personnages et nos listes, pour WoWSims (tests/heal_paladin.py pour le Paladin)

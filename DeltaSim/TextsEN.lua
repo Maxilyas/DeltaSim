@@ -884,6 +884,7 @@ local T={
  ["origin.context"]="Fight: %s",
 ["origin.margin"]="Margin: the exact gap is between %s and %s, 95 times out of 100.",
 ["origin.proof"]="The engine is checked against WoWSims, the reference simulator: %s%% apart on average over %d cases for your class.",
+["origin.proof.PALADIN"]="The engine is checked against WoWSims, the reference simulator: %s%% apart on average over %d cases. WoWSims has no spell order for this healer: DeltaSim searched for its own.",
 ["origin.facts"]="These are the stats written on both items. In green and red, the ones that matter for your class: the others are only shown.",["origin.with"]="Your preparation counts too: %s, %s. Set it in the Workshop, under Preparation.",["count.buffs"]="%d group buffs",["count.buff"]="1 group buff",["count.noBuff"]="no group buff",["count.drinks"]="%d consumables",["count.drink"]="1 consumable",["count.noDrink"]="no consumable",["origin.without"]="Without any group buff or consumable. Set them in the Workshop, under Preparation.",
 ["origin.bar"]="The bar weighs each difference for your class and your level. Its dark part shows how far these weights can be wrong: when it reaches the other side, the answer is uncertain.",
 ["origin.score"]="A score: each stat is multiplied by a weight, then everything is added up. No fight is simulated.",
@@ -1923,7 +1924,6 @@ local T={
  ["source.Holy Light"]="Holy Light",["source.Flash of Light"]="Flash of Light",["source.Flash of Light (R5)"]="Flash of Light (R5)",["source.Light's Vigil"]="Light’s Vigil",
  ["play.bookHolyLight"]="Holy Light Rank 9 learned",["play.bookHolyLightTip"]="The book that gives the last rank.",
  ["play.groupTip.PALADIN"]="One person: the one who takes the blows. A group: your heals stay on them, and Light’s Vigil heals all five.",
- ["fight.noteHeal.PALADIN"]="The calculation assumes that somebody always needs a heal: it is what you can heal, not what a meter will show. WoWSims publishes no spell order for this healer: DeltaSim searched for its own.",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
  ["plain.cell.sp"]="spell dmg",
  ["plain.tab.fight"]="Role",["plain.fight.title"]="Your role",["plain.home.play"]="I play",

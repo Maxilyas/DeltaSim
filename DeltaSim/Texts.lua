@@ -812,6 +812,7 @@ local T={
 ["origin.without"]="Sans amélioration de groupe ni consommable. Ils se règlent dans Atelier, Préparation.",
 ["origin.margin"]="Marge : l’écart exact est entre %s et %s, 95 fois sur 100.",
 ["origin.proof"]="Le moteur est vérifié contre WoWSims, le simulateur de référence : %s %% d’écart en moyenne sur %d cas pour ta classe.",
+["origin.proof.PALADIN"]="Le moteur est vérifié contre WoWSims, le simulateur de référence : %s %% d’écart en moyenne sur %d cas. WoWSims n’a pas d’ordre de sorts pour ce soigneur : DeltaSim a cherché le sien.",
 ["origin.facts"]="Ce sont les statistiques écrites sur les deux pièces. En vert et en rouge, celles qui comptent pour ta classe : les autres sont seulement montrées.",
 ["origin.bar"]="La barre pèse chaque écart pour ta classe et ton niveau. Sa partie sombre montre jusqu’où ces poids peuvent se tromper : si elle passe de l’autre côté, la réponse est incertaine.",
 ["origin.score"]="Un score : chaque statistique est multipliée par un poids, puis tout est additionné. Aucun combat n’est simulé.",
@@ -1858,7 +1859,6 @@ local T={
  ["source.Holy Light"]="Lumière sacrée",["source.Flash of Light"]="Éclair lumineux",["source.Flash of Light (R5)"]="Éclair lumineux (R5)",["source.Light's Vigil"]="Light’s Vigil",
  ["play.bookHolyLight"]="Lumière sacrée rang 9 apprise",["play.bookHolyLightTip"]="Le livre qui donne le dernier rang.",
  ["play.groupTip.PALADIN"]="Une personne : celle qui prend les coups. Un groupe : tes soins restent sur elle, et Light’s Vigil soigne les cinq.",
- ["fight.noteHeal.PALADIN"]="Le calcul suppose qu’il y a toujours quelqu’un à soigner : c’est ce que tu peux soigner, pas ce qu’affichera un compteur. WoWSims ne publie pas d’ordre de sorts pour ce soigneur : DeltaSim a cherché le sien.",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
  ["plain.cell.sp"]="aux sorts",
  ["plain.tab.fight"]="Rôle",["plain.fight.title"]="Ton rôle",["plain.home.play"]="Je joue en",
