@@ -578,6 +578,7 @@ function E.NewFight(c)
  local function begin(S)
   local n=cost(S)
   if n>mana then return false end
+  if own.starts then own.starts(S) end
   local wait=S.castTime>0 and castTime(S) or 0
   local lock=S.gcd>0 and max(1,hasted(S.gcd*(own.brisk and own.brisk(S) or 1))) or 0
   gcdAt=t+max(wait,lock)
