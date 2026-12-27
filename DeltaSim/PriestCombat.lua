@@ -402,6 +402,7 @@ function D.fight(c,f,own,k)
  -- ---- the Smite Priest (tools/kept/smite.siml, docs/PRETRE.md). Every dear spell is worth about the same for its mana, and a low rank of
  -- Smite much more: he casts them while enough is left for that one until the end.
  if smites then
+  f.after=1e-8 -- his casts and his pains beat on the same clock, 1.5 s: a tick goes before the choice of the same instant, as below level 60
   -- No enemy resists a part of what is Holy: piercing gives it nothing. Smite and Penance hurt more an enemy that Shadow Word: Pain or
   -- Holy Fire gnaws, the first one here, and of the Light only they hear Revelation.
   local flame
