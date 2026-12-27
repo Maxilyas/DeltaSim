@@ -85,6 +85,7 @@ function B.show(id,rows,ground)
  -- sign of "about". The list stays readable and in its order.
  for _,row in ipairs(rows) do
   local old=row.value or row.guess
+  row.fights=nil
   row.value,row.guess=not row.fixed and B.memory.values[row.key] or row.fixed or nil,nil
   if not row.value and not S.ep and old and not old.same and old.delta and old.n~=0 then row.guess={delta=old.delta,margin=old.margin,old=true} end
  end
@@ -135,12 +136,12 @@ function B.face(v)
 end
 
 -- ---- fights
-local function run(jobs,n,kept)
+local function run(jobs,n,kept,extend)
  while S.auto and S.auto.focused() do B.yielded=true;coroutine.yield() end
  -- A tooltip that closed leaves its series in the middle of a fight. It is lost: the next fight has other luck.
  if B.yielded then S.auto.preempt() end
  B.yielded,B.holding=nil,true
- local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)
+ local advance=S.makeSeries(jobs,n,n-1,nil,extend,nil,kept)
  local res
  repeat
   local ok,values=advance(math.max(.5,B.deadline-clock()))
@@ -151,11 +152,20 @@ local function run(jobs,n,kept)
  B.holding=nil
  return res
 end
+-- A row goes on from the fights that it has. The other side has the same ones for the whole list, that S.makeSeries remembers.
 local function measure(row,n)
  local ref,p=profiles(row)
  if not ref then row.error=p;return end
- local res=run({ref,p},n)
- local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,n)
+ row.fights=row.fights or {}
+ local res,delta,margin
+ -- A doubt gets two hundred fights, unless sixty end it by far. Otherwise these sixty are shown to nobody: each look at a series
+ -- announces a little more by mistake.
+ for _,upto in ipairs(n==B.last and not row.wanted and {60,n} or {n}) do
+  res=run({ref,p},upto,{[2]=row.fights},true)
+  delta,margin=S.pairedDiff(res[1].samples,res[2].samples,upto)
+  n=upto
+  if math.abs(delta)>1.25*margin then break end
+ end
  local note,floor=S.loot.limits(ref,p,row.id,row.slot and B.base.gear[row.slot])
  finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=note,floor=floor,causes=S.loot.causes(res[1],res[2]),more=row.tell and row.tell(res[1],res[2]) or nil})
 end
