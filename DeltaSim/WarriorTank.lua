@@ -58,16 +58,14 @@ function D.stand(c,K,f)
  local now,rage,roll,gain,record,schedule,targets=f.now,f.rage,f.roll,f.gain,f.record,f.schedule,f.targets
  local known,price,cost,foe=c.known,c.price,c.costs,K.foe
  local shield,maxRage,more=c.shielded,c.maxRage,c.vsMob and 1.05 or 1
- local revAt,clapAt,blockAt,clapUntil,shoutUntil,opFrom,opUntil,blocks,counters
+ local revAt,clapAt,blockAt,clapUntil,shoutUntil,opUntil,blocks,counters
  local flat,fed -- the threat of what lands, and of the rage that he is given
  local ends -- the end of Shield Block
 
  -- ---- what a blow of the boss brings
  -- A dodge, a parry or a block opens Revenge for five seconds (revenge.go).
  function K.opens()
-  local t=now()
-  if opUntil<=t then opFrom=t end
-  opUntil=snap(t+5)
+  opUntil=snap(now()+5)
  end
  function K.blocks()
   K.opens()
@@ -99,13 +97,12 @@ function D.stand(c,K,f)
  K.cleave=CLEAVE
 
  -- ---- his techniques
- local revenge
- K.strike(23925,"Shield Slam",f.slam,1.5,0,nil,function() return 640.0285714+29.9428571*roll("slam damage")+2*foe.value() end,nil,function() f.slam(snap(now()+6)) end,true)
+ K.strike(23925,"Shield Slam",f.slam,1.5,0,nil,function() return 640.0285714+29.9428571*roll("slam damage")+2*foe.value() end,nil,function() f.slam(snap(now()+6)) end,true,9)
  K.strike(11601,"Revenge",function() return revAt end,1.5,0,function() return opUntil>now() end,function()
   return (109.0704225+23.8591549*roll("revenge damage")+.25*f.power()+f.flat())*c.revenge-f.flat()
  end,nil,function() revAt,opUntil=snap(now()+5),now() end,true)
- revenge=record("Revenge")
- local slams=record("Shield Slam")
+ local revenge,slams=record("Revenge"),record("Shield Slam")
+ local slammed=0 -- those of the fights before
  -- Thunder Clap: four targets, on the table of spells, against their armor. A fifth less speed (thunder_clap.go).
  local clap=record("Thunder Clap")
  K.spellbook(11581,function() return clapAt end,1.5,nil,function()
@@ -140,21 +137,18 @@ function D.stand(c,K,f)
  -- ---- his list (ui/specs/warrior/protection/apls/default.apl.json), read as those of WarriorRotation.lua are. 0 stands for worn
  -- pieces, racials and explosives, -1 for the potion. What waits for a low life (Last Stand, Shield Wall) never goes: he is healed.
  do
-  local exposed,own,plain,strong=c.exposed,not c.raidShout,c.plainPotion and known[-1],c.ragePotion and known[-1]
-  -- The question on Shield Slam: is there room for something else before it?
-  local function guards(t,soon,rage_,react)
-   return shield and blockAt<=soon and rage_>=cost[2565] and (rage_>=40 or not (opUntil>t and t-opFrom>=react) and revAt-t<=1.5)
-  end
-  local reaction=.25
+  local dual,exposed,own,plain,strong=c.dw,c.exposed,not c.raidShout,c.plainPotion and known[-1],c.ragePotion and known[-1]
+  -- He raises his shield with rage to spare, or when Revenge will soon need the block. The list asks whether Revenge is open
+  -- already, of an aura that is not there: the reference drops the question.
+  local function guards(t,soon,rage_) return shield and blockAt<=soon and rage_>=cost[2565] and (rage_>=40 or revAt-t<=1.5) end
   local function free(t,soon,gcd,rage_,left,_,foes,_,_,_,_,react,slamAt,_,_,_,_,_,_,wishAt,_,_,bloodAt,_,swingsAt,cdsAt,potAt,ownUntil,_,_,rendUntil,seen,sunderUntil,press)
-   reaction=react
-   local delay=slamAt-t>=1.5
+   local delay=slamAt-t>=1.5 -- there is room before the next Shield Slam
    if cdsAt<=t and gcd<=t then return 0 end
    if plain and (left<=c.potionLasts or left>120+c.potionLasts/2) and gcd<=t and potAt<=soon then return -1 end
    if known[1329555] and swingsAt<=soon then return 1329555 end
    if strong and rage_<=30 and gcd<=t and potAt<=soon then return -1 end
    if known[12328] and (left<=30 or left>195) and gcd<=t and wishAt<=soon and rage_>=cost[12328] then return 12328 end
-   if guards(t,soon,rage_,react) then return 2565 end
+   if guards(t,soon,rage_) then return 2565 end
    local clap_=clapAt<=soon and rage_>=cost[11581]
    if foes>2 and clap_ then return 11581 end
    if opUntil>t and revAt<=soon and rage_>=cost[11601] then return 11601 end
@@ -166,22 +160,22 @@ function D.stand(c,K,f)
    if bare and f.sunders()<5 then return 11597 end
    if known[11556] and shoutUntil-t<=6 and rage_>=cost[11556] then return 11556 end
    if own and ownUntil-t<=3 and rage_>=cost[11551] then return 11551 end
-   if rendUntil+react<=t and (delay or not shield) and rage_>=cost[11574] then return 11574 end
+   if rendUntil+react<=t and (delay or dual) and rage_>=cost[11574] then return 11574 end
    if bare and (seen<5 or delay and sunderUntil-t<=10) then return 11597 end
    if press and foes==1 and rage_>=max(20,cost[11567]) then return 11567 end
    if press and foes>1 and rage_>=max(40,cost[20569]) then return 20569 end
    if rage_<90 and gcd<=t and bloodAt<=soon then return 2687 end
-   if (delay or not shield) and rage_>=cost[11597] then return 11597 end
+   if (delay or dual) and rage_>=cost[11597] then return 11597 end
   end
   -- What goes beside the global cooldown.
   local function locked(t,soon,_,rage_,_,_,foes,_,_,_,_,react,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,press)
-   if guards(t,soon,rage_,react) then return 2565 end
+   if guards(t,soon,rage_) then return 2565 end
    if press and foes==1 and rage_>=max(20,cost[11567]) then return 11567 end
    if press and foes>1 and rage_>=max(40,cost[20569]) then return 20569 end
   end
   local function may(rage_,press,_,_,foes)
    local t=now()
-   return press and rage_>=(foes>1 and max(40,cost[20569]) or max(20,cost[11567])) or guards(t,t+QUEUE+1e-9,rage_,reaction)
+   return press and rage_>=(foes>1 and max(40,cost[20569]) or max(20,cost[11567])) or guards(t,t+QUEUE+1e-9,rage_)
   end
   K.turn(free,locked,function() end,may)
  end
@@ -194,10 +188,14 @@ function D.stand(c,K,f)
   return min(maxRage,max(0,r)+4*c.bloodrage)
  end
  function K.begin()
-  revAt,clapAt,blockAt,clapUntil,shoutUntil,opFrom,opUntil,blocks,ends=0,0,0,0,0,0,0,0,nil
+  revAt,clapAt,blockAt,clapUntil,shoutUntil,opUntil,blocks,ends=0,0,0,0,0,0,0,nil
   counters=c.counters and 30 or 0
   flat,fed=0,0
   if K.quaff then K.quaff(1.5) end
  end
- function K.over() c.taken,c.loud=foe.taken(),(revenge.dmg*(REVENGE-1)*more+flat+FED*fed)*c.menace end
+ function K.over()
+  local n=slams.hits+slams.crits
+  c.taken,c.loud=foe.taken(),(revenge.dmg*(REVENGE-1)*more+flat+(n-slammed)*SLAM+FED*fed)*c.menace
+  slammed=n
+ end
 end

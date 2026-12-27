@@ -592,7 +592,8 @@ function E.NewFight(c)
    end
   end
  -- kind: 1 a swing, 2 Heroic Strike or Cleave (4 on a second target, 7 when the first one was missed), 3 another
- -- technique, 5 Windfury, 6 the strike of Sweeping Strikes, which never starts Flurry, 8 Whirlwind.
+ -- technique, 5 Windfury, 6 the strike of Sweeping Strikes, which never starts Flurry, 8 Whirlwind, 9 a technique that strikes
+ -- with the shield: neither the totem nor what the weapon carries hears it (attack.go, StrikesWithShield).
  -- quiet, for a technique without damage of its own, whose list says who hears it (Engine.lua, listeners): "dot" when it
  -- leaves a bleed, "bare" otherwise, "all" for the attack that Execute makes first.
  landed=function(main,kind,crit,list,from,foe,quiet)
@@ -601,7 +602,7 @@ function E.NewFight(c)
    if mhBleed>0 then wound(main and mhBleed or ohBleed,foe) end
    if flurry>1 and kind~=6 then raging(true) end
   elseif kind<=2 and flurry>1 then raging(false,true) end
-  if kind~=3 and kind~=6 and kind~=8 then
+  if kind~=3 and kind~=6 and kind<8 then
    -- Unbridled Wrath, Reckless Swings and Bloodthrill hear swings, Heroic Strike and Cleave.
    if wrathChance>0 then
     local name=main and "wrath mh" or "wrath oh"
@@ -622,7 +623,7 @@ function E.NewFight(c)
     if kind==8 then rare.grantAt=t end
    end
   end
-  if list[1] and quiet~="all" then hits(main,list,from,main and kind==1) end
+  if list[1] and quiet~="all" then hits(main,list,from,main and kind==1,kind==9) end
   if holyGloves and not quiet then X.gloves() end
   -- Touch of the Grave also hears a technique that lands without damage of its own but leaves some (aura_helpers.go,
   -- RequireDamageComponent).
@@ -631,7 +632,7 @@ function E.NewFight(c)
    local s=R.chili*MUL%MOD;R.chili=s
    if s/MOD<.05 and t>=rare.chiliReady then breath(s/MOD/.05) end
   end
-  if wind and main and kind~=5 then
+  if wind and main and kind~=5 and kind<9 then
    local s=R.wind*MUL%MOD;R.wind=s
    if s/MOD<.20 and t>=rare.windReady then rare.windReady=snap(t+.1);follow("wind",s/MOD/.20) end
   end
@@ -1054,7 +1055,7 @@ function E.NewFight(c)
   end
  end
  -- The strikes of the main hand on the boss: base() is the damage before the attacker's bonuses.
- local function strike(id,name,ready,gcd,bonus,allowed,base,noDefense,before,through)
+ local function strike(id,name,ready,gcd,bonus,allowed,base,noDefense,before,through,kind)
   if known[id]==false then return end
   local r,try=technique(name,name,mhT,c.mhCritBonus+bonus,nil,noDefense,nil,nil,through)
   local paid=c.price[id]
@@ -1069,7 +1070,7 @@ function E.NewFight(c)
    if crit then dmg=dmg*impale end
    r.dmg=r.dmg+dmg
    if sweeps>0 then sweep(dmg) end
-   landed(true,3,crit,hears.mhSpecial)
+   landed(true,kind or 3,crit,hears.mhSpecial)
   end)
  end
  local thirst,mortal,over,cut=c.thirst,c.mortal,c.overpower,c.hamstring -- what the rank of each adds
