@@ -27,7 +27,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 - **Les Arcanes** : charges de Déflagration, Barrage de projectiles, Pouvoir des Arcanes, Présence spirituelle, Courroux des Arcanes.
 - **Les pièces** : 13 effets qui se déclenchent, 29 pièces à activer, 4 enchantements d’arme, 21 ensembles de statistiques et 6 bonus d’ensemble qui changent le combat. Les peuples que le Mage peut jouer, avec leurs pouvoirs : six sont comparés à WoWSims.
 - **La préparation** : la fiche du niveau 60 et le bouton « Raid complet » mettent les améliorations, les boissons, l’huile et le parchemin de la page de WoWSims, un parchemin par façon de jouer.
-- **Plusieurs cibles**, à partir de trois ennemis. Le Givre lance Blizzard, et Cône de froid sur tous, comme WoWSims. Les listes de la page ne frappent qu’une cible pour les quatre autres façons de jouer : DeltaSim y ajoute Choc de flammes, dès qu’il retombe sur un sol qui ne brûle plus. Un coup et quatre brûlures sur chacun, un Enflammer par ennemi. Une habitude l’enlève.
+- **Plusieurs cibles**, à partir de trois ennemis. Le Givre lance Blizzard, et Cône de froid sur tous, comme WoWSims. Les listes de la page ne frappent qu’une cible pour les quatre autres façons de jouer : DeltaSim y ajoute Choc de flammes, dès qu’il retombe sur un sol qui ne brûle plus. Un coup et quatre brûlures sur chacun, un Enflammer par ennemi. Le coup touche ou se résiste en entier, comme Éclair de givre ; Révélation ne vaut que pour lui. Une habitude l’enlève.
 
 ## Écarts mesurés
 
