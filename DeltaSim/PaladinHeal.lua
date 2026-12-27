@@ -163,7 +163,7 @@ function H.fight(c,f,own,k)
    if k.others() then return true end
    if mode==AFTER then return end
   end
-  if favored then return usher(aim) end
+  if favored and mode~=BEFORE then return usher(aim) end -- the running cast is the one that spends it
   local t=now()
   local remain,waits=f.duration-t,plan.springs.ready(t)
   local have=k.left()+waits

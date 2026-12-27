@@ -32,8 +32,9 @@ TALENTS="divineIntellect reverence healingLight divineFavor illumination infusio
 TRINKETS={**{i:n for i,n in C.TRINKETS.items() if i!=19958},19343:"Scrolls of Blinding Light",19952:"Gri'lek's Charm",20512:"Sanctified Orb"}
 RELICS={0:"no libram",23006:"Libram of Light",228175:"Libram of Holy Alacrity",279248:"Libram of Infusion"}
 PIECES={"Flash gloves":{10:273329},"Thornrot Treads":{8:278238}}
-SETS={}
-RAID={}
+SETS={"Lightforge":{10:16724,1:16727,3:16729,5:16726,6:16723},"Soulforge":{10:226975,1:226976,3:226969,5:226973},"Justice":{10:273913,1:280936,3:273914,5:280934,7:273912},
+    "Freethinker":{2:19588,5:19825,6:19826},"Green Dragon Mail":{10:20296,5:15045,7:15046}}
+RAID={1:22428,2:23058,3:22429,15:21583,5:21663,9:21604,10:22426,6:21582,7:21667,8:22430,11:23066,12:19382,13:19395,14:23047,16:21839,17:21610,18:23006}
 ENCHANTS={7941:"Grand Arcanist",8216:"Insight",8217:"Revelation"}
 C.KNOWN={}
 C.cases=cases
@@ -69,26 +70,34 @@ def apl(b,p,how,plan,db):
     def ahead(share):return compare("Ge",{"currentManaPercent":{}},math("Add",{"remainingTimePercent":{}},number(share)))
     waits=either(*[x for _,x in springs]) if springs else None
     easy=rate(EASE)
-    infusion=(T.infusionOfLight or 0)>0;shock=bool(T.holyShock)
+    infusion=(T.infusionOfLight or 0)>0;shock=bool(T.holyShock);calls=[ahead(REST),easy]+([waits] if waits else []) # what ends a rest
     if T.divineFavor:
-        favored=on(FAVOR)
-        # The heal that he keeps it for follows at once.
-        out.append(action(LIGHT,1,favored,*([on(INFUSED)] if infusion else [])))
-        if infusion and shock:out.append(action(SHOCK,1,favored))
-        out.append(action(LIGHT,1,favored))
-        rich=mana(lambda more:compare("Ge",math("Add",{"currentMana":{}},number(more)),number(plan.light+plan.favor)))
-        out.append(action(FAVOR,0,rich,*([either(on(INFUSED),*([both(easy,ready(SHOCK))] if shock else []))] if infusion else [])))
+        # The heal that he keeps it for follows at once: without a sequence the reference would first cast the heal that it had chosen before.
+        def then(spell,*when):return {"action":{"condition":both(rich,*when),"strictSequence":{"actions":[action(FAVOR,0)["action"],action(spell,1)["action"]]}}}
+        price=math("Add",*[{"spellCurrentCost":{"spellId":{"spellId":i}}} for i in (LIGHT,FAVOR)])
+        rich=mana(lambda more:compare("Ge",math("Add",{"currentMana":{}},number(more)),price))
+        quick=[on(INFUSED)] if infusion else []
+        out.append(then(LIGHT,*quick));calls.append(both(rich,ready(FAVOR),*quick))
+        if infusion and shock:out.append(then(SHOCK,easy,ready(SHOCK)))
     if shock and T.lightsVigil and how["group"]>1:
         out.append(action(SHOCK,1,on(VIGILED,1)))
         out.append(action(VIGIL,1,rate(PLENTY),off(on(VIGILED,1)),least("remainingTime",{"const":{"val":"2s"}}),compare("Le",{"spellTimeToReady":{"spellId":{"spellId":SHOCK}}},{"const":{"val":"1.5s"}})))
     if infusion:out.append(action(LIGHT,1,easy,on(INFUSED)))
     if shock:out.append(action(SHOCK,1,easy))
     out.append(action(FLASH if infusion else LIGHT,1,easy))
-    short=[off(rate(SHORT)),off(ahead(0))]+([off(waits)] if waits else [])
-    out.append({"action":{"condition":both(*short),"waitUntil":{"condition":either(ahead(REST),*([waits] if waits else []))}}})
-    out.append(action(LOW,1))
+    # The reference looks through its list as soon as a cast begins: it would decide to rest one heal too early.
+    out.append(action(LOW,1,either(rate(SHORT),ahead(0),*([waits] if waits else []))))
+    over=[{"gcdIsReady":{}},*(off({"spellIsCasting":{"spellId":{"spellId":i}}}) for i in (LOW,LIGHT,FLASH))]
+    out.append({"action":{"condition":both(*over),"waitUntil":{"condition":either(*calls)}}})
     return out
 C.apl=apl
+plain=C.player
+def player(vm,b,p,how,plan):
+    """His Oath of Light is on who takes the blows before the fight begins, as in the page of the reference."""
+    who,raid,party=plain(vm,b,p,how,plan)
+    if b.talents.oathOfLight:who["rotation"]["prepullActions"]=[{"action":{"castSpell":{"spellId":{"spellId":1328548},"target":someone(1)}},"doAtValue":{"const":{"val":"-2s"}}}]
+    return who,raid,party
+C.player=player
 if __name__=="__main__":
     if sys.argv[1:2]==["cases"]:C.write(sys.argv[2])
     else:C.main()
