@@ -116,6 +116,11 @@ def build(sha):
     for name in ('warrior',):
         for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='2,3,4'),dict(RS_WAYS='1')):run(str(bench),name,cwd=src,RS_TRIALS='5000',**settings)
         phase('tools/tank_wear.py',name.upper())
+    # The healers: the list that DeltaSim plays, written for the reference, then its fights.
+    bench=ref/'bin/heal_bench.exe'
+    run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/heal_bench.go',cwd=src)
+    phase('tests/heal_check.py','cases','.ref/heal.cases.json')
+    run(str(bench),'../heal.cases.json','../../tests/heal_refs.json',cwd=src)
     # The same for the Rogue, who has only this bench: his usual cases are those of go('Reference') below.
     bench=ref/'bin/rogue_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/rogue_bench.go',cwd=src)
@@ -160,6 +165,7 @@ def package():
     phase('tests/enhancement_check.py','all','3000','--parallel','--save','--strict')
     phase('tests/enhancement_check.py','wear','any','1000','--strict')
     phase('tests/cat_check.py','--strict');phase('tests/cat_check.py','3000','--save')
+    phase('tests/heal_check.py','--save')
     phase('tests/tank_check.py','--strict');phase('tests/tank_check.py','refs','multi','3000','--save')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
@@ -183,6 +189,7 @@ def release(local=False):
     jobs.append(('tests/enhancement_check.py','all','3000','--parallel','--save','--strict'))
     jobs.append(('tests/cat_check.py','3000','--save'))
     jobs.append(('tests/tank_check.py','refs','multi','3000','--save'))
+    jobs.append(('tests/heal_check.py','--save'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

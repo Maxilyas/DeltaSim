@@ -1,7 +1,7 @@
 """The healers beside WoWSims Forever: the healing per second of each case, and that of each spell. The reference casts the list that DeltaSim
 plays (Healers.lua, H.plan), written in its own language, on the same character: what is compared is what each heal does, costs and sets off.
 
-python tests/heal_check.py                 every stored case, DELTASIM_N fights each (20000), .5 % allowed
+python tests/heal_check.py                 every stored case, DELTASIM_N fights each (3000), .5 % allowed, --save for tools/proof.py
 python tests/heal_check.py --only text     the cases whose name holds this text, with each spell
 python tests/heal_check.py cases file      writes the cases for tools/heal_bench.go, whose answer is tests/heal_refs.json (docs/PRETRE.md)"""
 import itertools,json,os,sys
@@ -168,7 +168,7 @@ def write(path):
     for name,(build,how) in cases().items():
         b,p=profile(vm,build,how)
         who,raid,party=player(vm,b,p,how,ask(p))
-        rows.append(dict(name=name,n=int(os.environ.get("HEAL_N",10000)),group=how["group"],duration=how["time"],variation=0,player=who,raid=raid,party=party))
+        rows.append(dict(name=name,n=int(os.environ.get("HEAL_N",3000)),group=how["group"],duration=how["time"],variation=0,player=who,raid=raid,party=party))
     Path(path).write_text(json.dumps(rows),encoding="utf-8")
     print(len(rows),"cases")
 # ---- both
@@ -194,21 +194,35 @@ def compare(only=None,n=20000):
         error=100*(r.dps/total-1)
         slack=100*(((r.stdev/n**.5)**2+(x["SD"]/x["N"]**.5)**2)**.5)/total
         yield x["Name"],r,theirs,total,error,slack
+# The cases of a player who changes nothing, by their last word: what tools/proof.py reads.
+USUAL=("15","45","180","300","alone","gear")
 def main():
-    only=sys.argv[2] if len(sys.argv)>2 and sys.argv[1]=="--only" else None
-    rows=[];n=int(os.environ.get("DELTASIM_N",20000))
-    for name,r,theirs,total,error,slack in compare([x for x in json.loads(REFS.read_text(encoding="utf-8")) if only in x["Name"]] if only else None,n):
-        rows.append((abs(error),name))
-        print("%-34s DeltaSim %8.1f  WoWSims %8.1f  %+6.2f %%  (chance %.2f)"%(name,r.dps,total,error,slack),flush=True)
+    only=sys.argv[sys.argv.index("--only")+1] if "--only" in sys.argv else None
+    rows=[];base={};wrong=[];moved=[];n=int(os.environ.get("DELTASIM_N",3000))
+    data=json.loads(REFS.read_text(encoding="utf-8"));known=cases()
+    assert len({x["Revision"] for x in data})==1 and [x["Name"] for x in data]==list(known),"tests/heal_refs.json is not that of these cases"
+    for name,r,theirs,total,error,slack in compare([x for x in data if only in x["Name"]] if only else data,n):
+        build,group,change=name.split(" ",2);group=int(group)
+        rows.append(dict(name=name,group=group,error=error));line=""
+        if change=="180":base[build,group]=(r.dps,total)
+        elif change.split()[-1] not in USUAL and (build,group) in base:
+            # What this change alone brings, in per cent of the page that it starts from.
+            mine,want=100*(r.dps/base[build,group][0]-1),100*(total/base[build,group][1]-1);moved.append(abs(mine-want));line="   change %+6.2f vs %+6.2f"%(mine,want)
+            if abs(want)>=1 and mine*want<=0:wrong.append(name)
+        print("%-34s DeltaSim %8.1f  WoWSims %8.1f  %+6.2f %%  (chance %.2f)%s"%(name,r.dps,total,error,slack,line),flush=True)
         if only:
             mine={k:[a.casts,a.dps] for k,a in r.abilities.items()}
             for k in sorted({*mine,*theirs},key=lambda k:-(mine.get(k) or theirs[k])[1]):
                 a,o=mine.get(k,(0,0)),theirs.get(k,(0,0))
                 if a[1] or o[1] or a[0] or o[0]:print("   %-26s casts %7.2f %7.2f   heals %8.1f %8.1f  %s"%(k,a[0],o[0],a[1],o[1],"%+.2f %%"%(100*(a[1]/o[1]-1)) if o[1] and a[1] else ""))
-    worst=max(rows)
-    print("%d cases, the farthest %.2f %% (%s)"%(len(rows),*worst))
-    far=[x for x in rows if x[0]>KNOWN.get(x[1],.5)]
-    assert not far,far
+    size=lambda q:abs(q["error"])
+    print("%d cases, %.2f %% on average, the farthest %.2f %% (%s)"%(len(rows),sum(map(size,rows))/len(rows),size(max(rows,key=size)),max(rows,key=size)["name"]))
+    if moved:print("%d changes alone, what they bring %.2f %% away on average, %.2f %% at most"%(len(moved),sum(moved)/len(moved),max(moved)))
+    far=[(q["name"],round(q["error"],2)) for q in rows if size(q)>KNOWN.get(q["name"],.5)]
+    assert not far and not wrong,(far,wrong)
+    if "--save" in sys.argv and not only:
+        lines=[json.dumps(dict(token="PRIEST.heal",label=q["name"],group=q["group"],n=n,error=round(q["error"],3))) for q in rows if q["name"].split()[-1] in USUAL]
+        Path("tests/heal_results.json").write_text("[\n"+",\n".join(lines)+"\n]\n",encoding="utf-8",newline="\n")
 if __name__=="__main__":
     if sys.argv[1:2]==["cases"]:write(sys.argv[2])
     else:main()
