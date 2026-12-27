@@ -1,0 +1,212 @@
+-- The blows of who strikes the character: how often, how hard, and what becomes of each one. The same rules for a Warrior who
+-- fights alone in front of a creature and for the three tanks (docs/CLASSES.md, « Les coups du boss »). File names in the comments
+-- are those of the reference, github.com/wowsims/forever.
+--
+-- F.sheet(p,own) reads the statistics of a profile once, before the fights. own is what the class adds, in points of a hundred unless said:
+--   dodge, parry, block   talents and base chances. No parry: he cannot (a Bear). No block: he has no shield in hand
+--   def                   points of defense that a talent gives
+--   taken                 what multiplies all that he takes (Defensive Stance, a talent), 1 without it
+--   value                 what multiplies the block value (a talent), 1 without it
+--   life                  his health. With it the fight measures what he takes; without it (a Warrior who levels) it only plays the blows
+-- F.fight(x,f) plays them. f is what the engine of the class lends: roll(name), schedule(at,fn,data), now(), crowd and targets(at),
+-- busy(), moved() after an event changed its time, and met(what,raw,whole), called for each blow that the engine has something to do with:
+--   "dodge", "parry"      he avoided it
+--   "block"               his shield took a part of it. whole: all of it, then nothing hurts
+--   "hit", "crit", "crush"
+--   raw                   what the blow deals before his armor: that is what gives rage
+-- It gives back:
+--   start()               each one begins at its own point of its swing. To call at the start of every fight
+--   parried()             the first one parried a blow of the character: his next one comes sooner
+--   apply(stats,k)        a bonus begins (k=1) or ends (k=-1), in the words of the statistics of a piece
+--   weaken(j,seconds)     the shout of the class lies on the foe j (own.weakens: the attack power that it takes)
+--   slow(j,seconds)       his blows are slower (own.slows: 1.2 for a fifth)
+--   shield(points)        so many more points of blocking while a technique lasts, 0 at its end
+--   absorb(n)             a bubble of n, in the place of the last one
+--   value()               what the shield takes from a blow, now
+--   taken()               what he took since the start: see "expected" below
+local class=DeltaSimClasses.active
+if not class or not (class.key=="WARRIOR" or class.key=="PALADIN" or class.key=="DRUID") then return end
+local E,G=DeltaSimEngine,DeltaSimGrowth
+local min,max,floor,huge=math.min,math.max,math.floor,math.huge
+local snap=E.snap
+local F={}
+DeltaSimFoe=F
+-- The only boss whose blows the reference knows (encounters/default_ai.go, "Default/Raid Target", with the melee of its raid,
+-- 1.05): what it deals before any armor, how far apart two blows are, its attack power and what a point of it adds.
+local BOSS={every=3,base=4843*1.05,spread=.116,ap=321.4*1.05,each=.00143/1.05}
+-- What a blow that he receives gives him: so much rage for each point that it deals before his armor, by the level of who strikes
+-- (rage.go). His own armor, his health and his level play no part. The logs of leveling Warriors say the same (docs/AVANT-60.md).
+local assumed={{38,.218},{42,.239},{44,.31},{46,.36},{47,.377},{50,.38},{55,.381},{59,.38},{63,.40}}
+local function anger(level)
+ local taken=assumed[#assumed][2]
+ if level<=assumed[1][1] then taken=assumed[1][2]
+ else for i=2,#assumed do
+  local a,b=assumed[i-1],assumed[i]
+  if level<=b[1] then taken=a[2]+(b[2]-a[2])*(level-a[1])/(b[1]-a[1]);break end
+ end end
+ return 2.5*(1-taken)/(.0091107836*level*level+3.225598133*level+4.2652911)
+end
+-- The armor of a buff or of a drink, which nothing multiplies (ArmorNoMods). The catalogue does not hold it: only a tank reads it.
+-- stoneskin: what the totem takes from a blow before the armor.
+F.firm={buffs={markOfTheWild=385,devotionAura=735},
+ consumes={[1177]=50,[5997]=50,[3389]=150,[8951]=250,[13445]=450,[250329]=500,[286152]=150,[3013]=60,[1478]=120,[4421]=180,[10305]=240}}
+F.stoneskin=30
+-- What a group puts on the boss, or on him, for him to live longer: the raid of the page of the reference (spec.ts). weakness and
+-- vindication take from the blow, swarm from its chance to land. inspired: how often a healer has quickened his armor by a quarter
+-- (buffs/inspiration.go, InspirationUptime).
+F.group={exposeArmor=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,curseOfWeakness=true,vindication=true,inspired=.53}
+local WEAKNESS,VINDICATION,SWARM=37,204,.02
+
+-- A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more (target.go,
+-- spell_outcome.go). A creature strikes every two seconds for what Growth.lua says, a fifth more or less.
+function F.sheet(p,own)
+ local s,tgt=p.stats or {},p.target or {}
+ local level=tgt.level or 63
+ local gap=min(3,level-(p.level or 60))
+ local def,less=(s.def or 0)+(own.def or 0),.2*gap
+ local whole,agi=floor(def)*.04,p.agility or 0
+ local boss=not tgt.front
+ local x={boss=boss,rage=anger(level),def=def,perAgility=p.perAgility or .05,primary=p.primaryMult or 1,taken=own.taken or 1,times=own.value or 1,weakens=own.weakens,slows=own.slows,
+  missPlain=5-less,critPlain=({[0]=5,5.2,5.4,5.6})[max(0,gap)],parries=own.parry~=nil,shield=own.block~=nil,
+  miss=max(0,5-less+whole)/100,dodge=max(0,agi*(p.perAgility or .05)-less+(own.dodge or 0)+(s.dodge or 0)/12+(s.dodgep or 0)+(p.race=="NightElf" and 1 or 0)+.04*def)/100,
+  parry=own.parry and max(0,5-less+own.parry+(s.parry or 0)/15+(s.parryp or 0)+.04*def)/100 or 0,
+  block=own.block and max(0,5-less+own.block+(s.block or 0)/5+(s.blockp or 0)+.04*def)/100 or 0,
+  crit=max(0,({[0]=5,5.2,5.4,5.6})[max(0,gap)]-whole)/100,crush=gap>=3 and .15 or 0}
+ -- His armor, by who strikes. firm: the part that Inspiration leaves alone.
+ x.worn,x.constant,x.firm=(s.armorValue or 0)+2*agi,G.armor(level),0
+ for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+n end end
+ for id,n in pairs(F.firm.consumes) do if (p.consumes or {})[id] then x.firm=x.firm+n end end
+ x.strength,x.blockValue=p.strength or 0,s.blockv or 0
+ if boss then
+  if tgt.insectSwarm then x.swarm=100*SWARM;x.miss=x.miss+SWARM end
+  local flat=-(tgt.curseOfWeakness and WEAKNESS or 0)-((p.buffs or {}).stoneskinTotem and F.stoneskin or 0)
+  -- Only the strongest of what takes attack power counts.
+  local function low(gone) return BOSS.base*(1+max(0,BOSS.ap-gone)*BOSS.each)+flat end
+  local others=tgt.vindication and VINDICATION or 0
+  x.every,x.low,x.weak,x.span=BOSS.every,low(others),low(max(others,own.weakens or 0)),BOSS.base*BOSS.spread
+ else
+  local mean=2*G.blows(level)
+  x.every,x.low,x.weak,x.span=2,.8*mean,.8*mean,.4*mean
+ end
+ x.inspired=boss and tgt.inspired or 0
+ x.life=own.life
+ -- A blow that his shield stops whole gives nothing: what is left of it after his armor against what the shield takes away.
+ x.stops=x.shield and floor(max(0,.05*x.strength-1)+x.blockValue)*(x.worn+x.constant)/x.constant or 0
+ return x
+end
+-- What is left of a swing after a parry: four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste).
+F.sooner=G.sooner
+
+function F.fight(x,f)
+ local roll,schedule,now,targets,busy,met,moved=f.roll,f.schedule,f.now,f.targets,f.busy,f.met,f.moved
+ local every,span,measured=x.every,x.span,x.life~=nil
+ local foes={}
+ local miss,dodge,parry,block,crit,crush=x.miss,x.dodge,x.parry,x.block,x.crit,x.crush
+ -- What the bonuses of the moment add, in points of a hundred; a technique of the shield apart.
+ local more={dodge=0,parry=0,block=0,def=0,armor=0,firm=0,str=0,blockv=0}
+ local raised,bubble,sum=0,0,0
+ local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
+ local function through(armor) armor=max(0,armor);return 1-armor/(armor+x.constant) end
+ local function settle()
+  local whole=floor(x.def+more.def)*.04
+  miss=max(0,x.missPlain+whole+(x.swarm or 0))/100
+  dodge=max(0,x.dodge+(more.dodge+.04*more.def)/100)
+  parry=x.parries and max(0,x.parry+(more.parry+.04*more.def)/100) or 0
+  block=x.shield and max(0,x.block+(more.block+.04*more.def+raised)/100) or 0
+  crit=max(0,x.critPlain-whole)/100
+  local worn=x.worn+more.armor
+  bare,quick=through(worn+x.firm+more.firm)*x.taken,through(1.25*worn+x.firm+more.firm)*x.taken
+  value=x.shield and floor(max(0,.05*(x.strength+more.str)-1)+(x.blockValue+more.blockv)*x.times) or 0
+ end
+ -- What a blow takes from him on average, as he stands when it leaves: every way that the one roll can go, with its chance. The roll
+ -- itself only decides what follows, his rage and what a dodge opens. The sum of these averages has the same mean as that of the
+ -- blows, and a tenth of its luck: two pieces are told apart in as many fights less.
+ local function expected(low)
+  local left=1-miss
+  local function part(n) n=min(left,n);left=left-n;return n end
+  part(dodge);part(parry)
+  local blocked,critical,crushing=part(block),part(crit),part(crush)
+  local mean,out=low+span/2,0
+  for i=1,x.inspired>0 and 2 or 1 do
+   local let=i==1 and bare or quick
+   -- What the shield leaves of a blow: some of the smallest may be stopped whole.
+   local a,b=let*low-value,let*(low+span)-value
+   local held=a>=0 and (a+b)/2 or b>0 and b*b/(2*(b-a)) or 0
+   out=out+(i==1 and 1-x.inspired or x.inspired)*(blocked*held+(2*critical+1.5*crushing+left)*let*mean)
+  end
+  return out
+ end
+ -- One roll: miss, dodge, parry, block, critical strike, crushing blow, hit (spell_outcome.go).
+ local function struck(ev)
+  local j,t=ev.data,now()
+  local foe=foes[j]
+  ev.t=snap(t+every*foe.slow)
+  if j>targets(t) then return end
+  local low=foe.weakened>t and x.weak or x.low
+  if measured then sum=sum+expected(low) end
+  local u,held=roll("foe hit"),busy() -- nothing is dodged, parried or blocked during a cast (gcd.go)
+  local at=miss
+  if u<at then return end
+  at=at+(held and 0 or dodge)
+  if u<at then met("dodge");return end
+  at=at+(held and 0 or parry)
+  if u<at then met("parry");return end
+  local raw,what=low+roll("foe damage")*span,"hit"
+  at=at+(held and 0 or block)
+  if u<at then what="block"
+  elseif u<at+crit then raw,what=2*raw,"crit"
+  elseif u<at+crit+crush then raw,what=1.5*raw,"crush" end
+  local whole
+  if measured then whole=what=="block" and raw*bare<=value else whole=what=="block" and raw<=x.stops end
+  if bubble>0 then
+   local left=min(bubble,max(0,raw*(bare+(quick-bare)*x.inspired)-(what=="block" and value or 0)))
+   bubble,sum=bubble-left,sum-left
+  end
+  met(what,raw,whole)
+ end
+ local out={}
+ function out.start()
+  for word in pairs(more) do more[word]=0 end
+  raised,bubble,sum=0,0,0
+  if measured then settle() end
+  for j=1,f.crowd do
+   local foe=foes[j] or {};foes[j]=foe
+   foe.slow,foe.weakened,foe.slowed,foe.free=1,0,0,nil
+   foe.ev=schedule(roll(j==1 and "foe start" or "foe start others")*every,struck,j)
+  end
+ end
+ function out.parried()
+  local ev,t=foes[1].ev,now()
+  ev.t=snap(t+F.sooner(ev.t-t,every*foes[1].slow));moved()
+ end
+ function out.apply(st,k)
+  local agi=(st.agi or 0)*x.primary
+  more.str=more.str+k*(st.str or 0)*x.primary
+  more.dodge=more.dodge+k*(agi*x.perAgility+(st.dodge or 0)/12+(st.dodgep or 0))
+  more.parry=more.parry+k*((st.parry or 0)/15+(st.parryp or 0))
+  more.block=more.block+k*((st.block or 0)/5+(st.blockp or 0))
+  more.def=more.def+k*(st.def or 0)
+  more.armor=more.armor+k*(2*agi+(st.armorValue or 0))
+  more.firm=more.firm+k*(st.firm or 0)
+  more.blockv=more.blockv+k*(st.blockv or 0)
+  settle()
+ end
+ function out.weaken(j,seconds) foes[j].weakened=snap(now()+seconds) end
+ -- A change of speed scales what is left of the running swing (attack.go, UpdateSwingTimers).
+ local function pace(foe,slow)
+  local t=now()
+  if foe.slow~=slow then foe.ev.t=snap(t+(foe.ev.t-t)*slow/foe.slow);foe.slow=slow;moved() end
+ end
+ function out.slow(j,seconds)
+  local foe=foes[j]
+  foe.slowed=snap(now()+seconds)
+  pace(foe,x.slows)
+  if foe.free then foe.free.t=foe.slowed;moved()
+  else foe.free=schedule(foe.slowed,function() foe.free=nil;pace(foe,1) end) end
+ end
+ function out.shield(points) raised=points;settle() end
+ function out.absorb(n) bubble=n end
+ function out.value() return value end
+ function out.taken() return sum end
+ return out
+end

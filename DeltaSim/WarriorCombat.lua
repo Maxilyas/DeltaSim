@@ -32,33 +32,12 @@ function D.known(p)
 end
 local LAST={heroic=11567,cleave=20569,execute=20662,rend=11574,hamstring=7373,overpower=11585,slam=11605,sunder=11597,shout=11551,whirlwind=1680,bloodrage=2687,fury=18499,
  reckless=1719,berserker=2458}
--- What a blow that he receives gives him: so much rage for each point that it deals before his armor, by the level of who strikes
--- (rage.go). His own armor, his health and his level play no part. The logs of leveling Warriors say the same (docs/AVANT-60.md).
-local assumed={{38,.218},{42,.239},{44,.31},{46,.36},{47,.377},{50,.38},{55,.381},{59,.38},{63,.40}}
-local function anger(level)
- local taken=assumed[#assumed][2]
- if level<=assumed[1][1] then taken=assumed[1][2]
- else for i=2,#assumed do
-  local a,b=assumed[i-1],assumed[i]
-  if level<=b[1] then taken=a[2]+(b[2]-a[2])*(level-a[1])/(b[1]-a[1]);break end
- end end
- return 2.5*(1-taken)/(.0091107836*level*level+3.225598133*level+4.2652911)
-end
--- The creature in front of him: what it strikes for (Growth.lua), every two seconds, and what he makes of it (target.go,
--- spell_outcome.go). A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more.
-local function creature(p,level,foe,gap)
- local s,T,G=p.stats or {},p.talents or {},DeltaSimGrowth
+-- What strikes him, and what he makes of it (Foe.lua): the creature in front of a Warrior who fights alone, the boss of a tank.
+local function foe(p,own)
+ local T=p.talents or {}
  local shield=(DeltaSimCatalog.items[(p.equipment or {})[17]] or {}).wt=="Shield"
- local def,less=s.def or 0,.2*gap
- local whole=floor(def)*.04
- local x={every=2,mean=2*G.blows(foe),rage=anger(foe),
-  miss=max(0,5-less+whole)/100,dodge=max(0,(p.agility or 0)*(p.perAgility or .05)-less+(s.dodge or 0)/12+(s.dodgep or 0)+(p.race=="NightElf" and 1 or 0)+.04*def)/100,
-  parry=max(0,5-less+(T.deflection or 0)+(s.parry or 0)/15+(s.parryp or 0)+.04*def)/100,
-  block=shield and max(0,5-less+(T.shieldSpecialization or 0)+(s.block or 0)/5+(s.blockp or 0)+.04*def)/100 or 0,
-  crit=max(0,({[0]=5,5.2,5.4,5.6})[max(0,gap)]-whole)/100,crush=gap>=3 and .15 or 0}
- -- A blow that his shield stops whole gives nothing: what is left of it after his armor against what the shield takes away.
- local worn=(s.armorValue or 0)+2*(p.agility or 0)
- x.stops=shield and floor(max(0,.05*(p.strength or 0)-1)+(s.blockv or 0))*(worn+G.armor(foe))/G.armor(foe) or 0
+ own.def,own.parry,own.block=4*(T.anticipation or 0),T.deflection or 0,shield and (T.shieldSpecialization or 0) or nil
+ local x=DeltaSimFoe.sheet(p,own)
  -- Five points of rage: Shield Specialization when he blocks, Master of Defense when he dodges or parries behind a shield.
  x.blocks,x.avoids=shield and .2*(T.shieldSpecialization or 0) or 0,shield and .5*(T.masterOfDefense or 0) or 0
  return x
@@ -78,7 +57,8 @@ function E.Prepare(p)
  local style=p.options and p.options.style or D.style(T,p.mh.two)
  local level=p.level or 60
  local low=level<60
- c.level,c.style,c.front=level,low and "solo" or style,tgt.front
+ local tank=style=="tank"
+ c.level,c.style,c.front=level,tank and style or low and "solo" or style,tank or tgt.front
  local ranks=D.known(p)
  local function rank(word,k) return ranks[word] and ranks[word][k or 3] or 0 end
  -- Weapons and tables, one per hand.
@@ -113,13 +93,13 @@ function E.Prepare(p)
  c.armorIgnore=(blunt(p.mh) or c.dw and blunt(p.oh)) and .03*master or 0
  c.mhSword,c.ohSword=p.mh.type=="Sword" and master>0,c.dw and p.oh.type=="Sword" and master>0
  c.swordChance=.01*master
+ c.bastion=1 -- the shield of a tank (WarriorTank.lua)
  c.twoHand=p.mh.two and 1+.02*t"twohandedWeaponSpecialization" or 1
  c.ohMult=1+.05*t"dualWieldSpecialization"
  c.impale=1+(1+.1*t"impale")
  -- The target. Its armor is weighed against the level of who strikes (spell_resistances.go).
  c.targetArmor=tgt.armor or 3731
  c.armorConstant=400+85*level
- c.creature=tgt.front and tgt.strikes~=false and creature(p,level,tgt.level or 63,gap) or nil
  c.enrage,c.enrageCrit=1+.02*t"enrage",1+.05*t"enrage"
  c.armorReduction=tgt.armorReduction or 0
  c.exposed=tgt.exposeArmor and true or false
@@ -129,7 +109,7 @@ function E.Prepare(p)
  c.armorPen=p.armorPen or 0
  c.flatPhysical=p.flatPhysicalDamage or 0
  c.thorn=tgt.giftOfArthas and 8 or 0
- c.slayer=p.slayer or 1
+ c.slayer=(p.slayer or 1)*(tank and D.STANCE.dealt or 1)
  c.natureTaken=(tgt.curseOfElements and 1.1 or 1)*c.slayer
  c.magicTaken=c.natureTaken
  -- Speed and rage. A landed swing gives rage by the speed of its weapon, twice as much on a critical one (rage.go).
@@ -195,6 +175,7 @@ function E.Prepare(p)
  end
  -- Bloodrage comes back once a minute: a fight of twenty seconds finds it ready one time in three.
  c.bloodShare=min(1,(p.duration or 180)/60)
+ if tank then D.guard(c,p,foe) elseif tgt.front and tgt.strikes~=false then c.creature=foe(p,{}) end
  c.angry=t"angerManagement">0
  E.resolveItems(p,c)
  if not c.long then for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end end
@@ -288,6 +269,7 @@ function E.NewFight(c)
  -- Timed events of item effects (buff ends, damage over time, ramps) in a short list: { t, fn }.
  local events,spare,eventsMoved={},{},false
  local landed,look,X -- defined below
+ local K=c.tank and {} -- what only a tank does (WarriorTank.lua), nothing for the others
 
  -- A handler keeps its event by moving its time. An event at `huge` leaves the list and is used again.
  local function schedule(at,fn,data)
@@ -415,7 +397,7 @@ function E.NewFight(c)
  end
  -- Costs and damage of the moment, once Death Wish, Eureka! or Enrage begins or ends.
  local function strength()
-  might=c.twoHand*c.slayer*(wishUntil>t and 1.2 or 1)*(rare.enraged or 1)
+  might=c.twoHand*c.slayer*c.bastion*(wishUntil>t and 1.2 or 1)*(rare.enraged or 1)
   local bright=brightUntil>t
   force=might*(bright and 1.1 or 1)
   if c.race=="Gnome" then for id,n in pairs(c.price) do cost[id]=n*(bright and BRIGHT[id] and .9 or 1) end end
@@ -446,6 +428,7 @@ function E.NewFight(c)
   rare.expertise=rare.expertise+k*(st.expertise or 0)
   rare.pen=rare.pen+k*(st.armorPen or 0)
   stats=stats+1;armorUntil=-1
+  if K then K.foe.apply(st,k) end
   if st.haste then
    buffHaste=buffHaste*(1+st.haste/100)^k
    rescale(old,haste())
@@ -528,18 +511,13 @@ function E.NewFight(c)
  -- What the target does of a blow that never lands: a dodge opens Overpower, a parry brings its own next strike forward.
  local avoided=opening
  do
- local foe=c.creature
- if foe then
-  local every,low,span=foe.every,.8*foe.mean,.4*foe.mean -- a fifth on each side (test_utils.go, DamageSpread)
-  local miss,dodge,parry,block,crit,crush=foe.miss,foe.dodge,foe.parry,foe.block,foe.crit,foe.crush
-  local first,enrage,strong -- its next strike, the end of Enrage, whether a critical strike started it
-  local function spared() if foe.avoids>0 and roll("foe avoided")<foe.avoids then gain(5) end end
-  -- What is left of a swing after a parry: four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste).
-  local function sooner(left,whole) return left>.2*whole and max(.2*whole,left-.4*whole) or left end
-  avoided=function(parried)
-   if not parried then opening();return end
-   first.t=snap(t+sooner(first.t-t,every));eventsMoved=true
-  end
+ local x=c.creature
+ if x then
+  local enrage,strong -- the end of Enrage, whether a critical strike started it
+  local foe
+  local function five() if K then K.fed(5) end gain(5) end
+  local function spared() if x.avoids>0 and roll("foe avoided")<x.avoids then five() end end
+  avoided=function(parried) if parried then foe.parried() else opening() end end
   local function calm(ev) enrage,ev.t,rare.enraged=nil,huge,nil;strength() end
   -- Three landed blows in ten start it, a critical one always. One that a critical strike gave is not replaced by a weaker one
   -- while it has three seconds left (talents_fury.go).
@@ -549,39 +527,32 @@ function E.NewFight(c)
    if enrage then enrage.t=snap(t+12);eventsMoved=true else enrage=schedule(t+12,calm) end
    strength()
   end
-  local function struck(ev)
-   local j=ev.data
-   ev.t=snap(t+every)
-   if j>targets(t) then return end
-   local s=R["foe hit"]*MUL%MOD;R["foe hit"]=s
-   local u,held=s/MOD,castUntil>t -- nothing is dodged, parried or blocked during a cast (gcd.go)
-   local at=miss
-   if u<at then return end
-   at=at+(held and 0 or dodge)
-   if u<at then spared();return end
-   at=at+(held and 0 or parry)
-   if u<at then
+  local function met(what,raw,whole)
+   if what=="dodge" then
+    if K then K.opens() end
+    spared();return
+   elseif what=="parry" then
+    if K then K.opens() end
     -- His next swing comes sooner. The logs show it: a parry inside a swing of two hands leaves three quarters of it.
-    if mhNext>t then mhNext=snap(t+sooner(mhNext-t,mhSpeed/haste())) end
+    if mhNext>t then mhNext=snap(t+DeltaSimFoe.sooner(mhNext-t,mhSpeed/haste())) end
     spared();return
    end
-   s=R["foe damage"]*MUL%MOD;R["foe damage"]=s
-   local damage,critical=low+s/MOD*span,false
-   at=at+(held and 0 or block)
-   if u<at then
-    if foe.blocks>0 and roll("foe blocked")<foe.blocks then gain(5) end
-    if damage<=foe.stops then return end
-   elseif u<at+crit then damage,critical=2*damage,true
-   elseif u<at+crit+crush then damage=1.5*damage end
-   if c.enrage>1 and (critical or roll("enrage")<.3) then enraging(critical) end
+   if what=="block" then
+    if K then K.blocks() end
+    if x.blocks>0 and roll("foe blocked")<x.blocks then five() end
+   end
+   if K then K.answers() end
+   if whole then return end
+   if c.enrage>1 and (what=="crit" or roll("enrage")<.3) then enraging(what=="crit") end
    -- What makes him take more damage gives him more rage: Berserker Stance, Death Wish.
-   gain(damage*foe.rage*(berserk and 1.1 or 1)*(wishUntil>t and 1.05 or 1))
+   gain(raw*x.rage*x.taken*(berserk and 1.1 or 1)*(wishUntil>t and 1.05 or 1))
   end
-  -- Each creature begins at its own point of its swing (attack.go, reset).
+  foe=DeltaSimFoe.fight(x,{roll=roll,schedule=schedule,targets=targets,crowd=crowd,met=met,
+   now=function() return t end,busy=function() return castUntil>t end,moved=function() eventsMoved=true end})
+  if K then K.foe=foe end
   c.meet=function()
    rare.enraged,enrage,strong=nil,nil,nil
-   first=schedule(roll("foe start")*every,struck,1)
-   for j=2,crowd do schedule(roll("foe start others")*every,struck,j) end
+   foe.start()
   end
  end
  end
@@ -1233,6 +1204,7 @@ function E.NewFight(c)
    if crit then dmg=dmg*impale end
    r.dmg=r.dmg+dmg
    if sweeps>0 then sweep(dmg) end
+   if K then K.adds(K.heroic) end
    landed(true,2,crit,hears.mhSpecial)
   end
  end
@@ -1259,6 +1231,7 @@ function E.NewFight(c)
      hitOne=true
     end
    end
+   if K and hitOne then K.adds(K.cleave) end
   end
  end
  for _,id in ipairs({11567,20569}) do
@@ -1281,6 +1254,7 @@ function E.NewFight(c)
    local result=hit()
    if result~="hits" then gain(cost[11597]*.8);return end
    if not c.exposed then sundered(sunders+1,c.sunder) end
+   if K then K.sunders() end
    landed(true,3,false,hears.bared,nil,nil,"bare")
   end)
  end
@@ -1320,14 +1294,20 @@ function E.NewFight(c)
    form,stanceAt,auraAt,slowMoved=shape,snap(t+1),snap(t+LATER),true
   end)
  end
+ if K then K.spellbook,K.technique,K.strike,K.simple=spellbook,technique,strike,simple end
  if c.potion then
   local r,st=record(c.potion.name),c.potion.stats
   local bonus={ap=st.ap,agi=st.agi,str=st.str,crit=st.crit,haste=st.speed}
   local strong=c.potion.rage
-  spellbook(-1,function() return potAt end,nil,nil,function()
-   potAt=t+(c.potion.cd or 120)
-   buff("potion",bonus,c.potion.duration or 30,1)
+  -- early: how long before the pull a tank drinks it.
+  local function quaff(early)
+   potAt=t+(c.potion.cd or 120)-early
+   buff("potion",bonus,(c.potion.duration or 30)-early,1)
    r.casts=r.casts+1
+  end
+  if K and not strong and next(bonus) then K.quaff=quaff end
+  spellbook(-1,function() return potAt end,nil,nil,function()
+   quaff(0)
    if strong then gain(strong[1]+(strong[2]-strong[1])*roll("potion rage")) else X.drink(r) end
   end)
  end
@@ -1458,7 +1438,8 @@ function E.NewFight(c)
  -- The rotation
  ------------------------------------------------------------------------------
  do
- local free,locked,majors,may=D.rotation[c.style](c)
+ local free,locked,majors,may
+ if K then K.turn=function(...) free,locked,majors,may=... end else free,locked,majors,may=D.rotation[c.style](c) end
  local function ask(list,gcd,picking)
   local seen=t-rare.sunderAt>=reaction and sunders or rare.sundersBefore
   return list(t,t+QUEUE+1e-9,gcd,rage,duration-t,t>=lowAt,crowd==1 and 1 or targets(t),form,battle,berserk,berserkFrom,reaction,btAt,wwAt,btAt,opAt,
@@ -1692,7 +1673,7 @@ function E.NewFight(c)
        local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
        swing(s/MOD)
       end
-      if stirred~=t then stir(true) end
+      if stirred~=t and not K then stir(true) end -- a tank does not look after his own swings (gcd.go, ReactToEvent)
      end
     end
    elseif kind==5 then
@@ -1753,8 +1734,18 @@ function E.NewFight(c)
   shoutUntil=not c.raidShout and c.shout>0 and 177 or 0
   if shoutUntil>0 then buffAP=buffAP+c.shout end
  end
+ -- A tank: Bloodrage at -6 s, Battle Shout at -5, Retaliation at -1.5 in Battle Stance, then his own (his list's prepull).
+ local function clearGuard()
+  rage=K.pull()
+  btAt=known[23925] and 0 or huge
+  wwAt,opAt,slamAt,spearAt,stanceAt,wishAt,reckAt,sweepAt,potAt,zerkAt=0,0,0,0,0,0,0,0,0,0
+  bloodAt,bloodNext,bloodLeft=c.bloodCD-6,0,5
+  swingsAt,charges,chargesUntil=0,0,0
+  shoutUntil=c.raidShout and 0 or 175
+  if not c.raidShout then buffAP=buffAP+c.shout end
+ end
  local function clearRage()
-  if solo then clearSolo();return end
+  if solo then clearSolo();return elseif K then clearGuard();return end
   rage=min(maxRage,50+c.berserkRage)
   if arms then rage=min(rage,keep) end
   rage=min(maxRage,rage+10*c.bloodrage)-c.price[11551]
@@ -1773,8 +1764,8 @@ function E.NewFight(c)
  end
  local function clearClocks()
   t,gcdUntil,castUntil=0,0,0
-  form=arms and 1 or 3
-  battle,berserk,berserkFrom,auraAt=arms,not arms,-9,huge
+  form=K and 2 or arms and 1 or 3
+  battle,berserk,berserkFrom,auraAt=form==1,form==3,-9,huge
   if berserk then buffCrit,rare.spellCrit=buffCrit+3,rare.spellCrit+3 end
   opFrom,opUntil,wishUntil,reckUntil,flurryUntil,flurryLeft,sweeps,sweepUntil=0,0,0,0,0,0,0,0
   pressing,nextSwing,pressAt,pressReady=nil,nil,0,0
@@ -1810,6 +1801,16 @@ function E.NewFight(c)
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })
+ if K then
+  D.stand(c,K,{roll=roll,schedule=schedule,gain=function(n) gain(n) end,record=record,targets=targets,special=special,spell=spell,power=power,landed=landed,hears=hears,
+   now=function() return t end,rage=function() return rage end,sunders=function() return sunders end,
+   weapon=function(name) return weapon(mhLow,mhSpan,mhSpeed,name) end,
+   flat=function() return phys end,
+   armor=function() if armorUntil<0 then setArmor() end return armor end,force=function() return force end,thorn=function() return thorn end,
+   slam=function(at) if at then btAt=at end return btAt end,
+   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
+   moved=function() eventsMoved=true end})
+ end
  -- The tests follow a fight through E.trace: press(t, technique, done, rage before, rage after), done being false when
  -- it waits for the end of a cooldown, and rage(t, gained, rage).
  local trace=E.trace
@@ -1819,7 +1820,7 @@ function E.NewFight(c)
   gain=function(n) plain(n);trace.rage(t,n,rage) end
  end
  -- Techniques of the weapon that the run to the boss still keeps out of reach at the first look.
- local far={23894,21553,11585,20662,11574,7373,11597}
+ local far=K and {} or {23894,21553,11585,20662,11574,7373,11597}
  -- Slam is cast: the first swing leaves while he still runs, and only what is instant can follow it.
  local function stands() slamAt=0 end
  return function()
@@ -1828,6 +1829,7 @@ function E.NewFight(c)
   lowAt=duration*c.lowFrom
   clearCombat();clearRage();clearClocks();X.clear()
   if c.meet then c.meet() end
+  if K then K.begin() end
   if c.blackthorne then schedule(duration*.75,function() apply({crit=6},1) end) end
   for id,n in pairs(c.price) do cost[id]=n end
   strength()
@@ -1841,7 +1843,9 @@ function E.NewFight(c)
   strength()
   spearAt,slamAt=0,0
   if solo and c.slam>0 then slamAt=1;schedule(STILL,stands) end
+  if K then mhNext=snap(roll("first swing")*reaction) end -- the boss is there: he strikes with his first reaction (attack.go)
   play()
+  if K then K.over() end
   return duration
  end
 end

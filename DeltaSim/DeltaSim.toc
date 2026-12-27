@@ -50,6 +50,7 @@ CatRanks.lua
 Profiles.lua
 Rotation.lua
 Engine.lua
+Foe.lua
 Abilities.lua
 Extras.lua
 UseOrder.lua
@@ -62,6 +63,7 @@ PaladinCombat.lua
 WarriorProfiles.lua
 WarriorRotation.lua
 WarriorCombat.lua
+WarriorTank.lua
 ShamanProfiles.lua
 ShamanStrikes.lua
 DruidCat.lua

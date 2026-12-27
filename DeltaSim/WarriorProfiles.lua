@@ -114,6 +114,6 @@ function D.sheet(p,b)
  if p.target.mob==8 then for _,id in ipairs(class.slayer) do if (p.sets[id] or 0)>=3 then p.slayer=1.02 end end end
  p.options.style=p.options.style or D.style(has,p.mh and p.mh.two)
  -- Berserker Stance adds 3 % of critical strikes, which the fight counts by itself.
- p.stanceCrit=p.options.style~="arms" and 3 or 0
+ p.stanceCrit=(p.options.style=="fury" or p.options.style=="fury_2h") and 3 or 0
  return p
 end
