@@ -62,7 +62,7 @@ Ces nombres servent à comparer les classes entre elles : le client du jeu a sa 
 
 La réécriture n’a changé aucun résultat : 500 profils tirés au sort par classe donnaient les mêmes échantillons et les mêmes dégâts par technique, au dernier chiffre, que la version simple du moteur. Des règles ont été corrigées depuis.
 
-En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par profil selon la classe, et 70 à 130 Ko rendus à la fin. Une série très courte gagne donc moins.
+En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par profil selon la classe, et 70 à 130 Ko. Une série très courte gagne donc moins. Une série qui s’arrête puis repart (6, 24, 60, 200 combats) ne doit pas le payer à chaque fois : les trois dernières finies gardent leur combat préparé (`E.Forget`, `E.Follow`), et une série qui a déjà tous ses combats ne prépare rien. Le détail par technique n’est calculé que si quelqu’un le lit. À la connexion d’un Voleur 60 avec 26 pièces en sac, la mémoire laissée derrière est passée de 61 à 47 Mo.
 
 ## Ce que vaut un combat
 
@@ -85,9 +85,20 @@ Part de fausses annonces entre deux pièces égales, sur l’ensemble des lectur
 | --- | ---: | ---: | ---: | ---: |
 | Infobulle : 12, 24, 60, 200, 600 | 3,2 % | 3,5 et 2,3 % | 2,9 % | 6,5 % |
 | Atelier : 6, 24, 200 | 1,6 % | 1,8 et 1,1 % | 1,5 % | 4,1 % |
-| Objectifs : 60, 200 | 1,7 % | 1,8 et 1,3 % | 1,6 % | 3,7 % |
+| Objectifs et tenues : 60, 200 | 1,7 % | 1,8 et 1,3 % | 1,6 % | 3,7 % |
 
 La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-unes la dépassent sur l’infobulle.
+
+**Un doute de l’Atelier s’arrête à soixante combats quand l’écart dépasse sa marge d’un quart.** Sinon il va jusqu’à 200, et personne ne voit ce nombre intermédiaire. Mesuré sur un profil par classe : les fausses annonces passent de 1,9 à 2,0 % pour le Voleur et de 1,2 à 1,3 % pour le Mage, l’épaisseur du trait, et une ligne demande 20 et 14 % de combats en moins. S’arrêter dès que l’écart dépasse sa marge en épargnerait davantage (27 et 22 %), mais les ferait monter à 2,6 et 1,5 %.
+
+**Et contre de vraies différences.** 272 remplacements de six classes, combat de 45 s en solo, chaque réponse relue sur 4 800 autres combats : elle est fausse quand elle dit « mieux » ou « moins bien » et qu’ils disent l’inverse ou rien.
+
+| | Réponses | Fausses, avant ces arrêts | Fausses, avec eux | Combats en moins |
+| --- | ---: | ---: | ---: | ---: |
+| Sacs : 24, sinon 60 | 10 880 | 4 | 4 | 23 % |
+| Atelier : 24, 60 de loin, sinon 200 | 3 264 | 5 | 5 | 17 % |
+
+Aucune n’est dans le mauvais sens : ce sont des écarts que 4 800 combats ne départagent pas.
 
 **Une réserve plus grande pour les classes qui lancent des sorts** : deux combats et demi (`reserve`, `CasterProfiles.lua`). Leurs coups sont rares et lourds, et un sort qui ne rate plus déplace toute la suite du combat. Avec un combat et demi, quelques pièces étaient annoncées à tort jusqu’à 14 fois sur cent pour le Démoniste, 12 pour le Mage et le Prêtre, 9 pour le Druide. Avec deux et demi, aucune ne dépasse 8 fois sur cent, et la moyenne va de 2 à 3.
 
@@ -125,12 +136,13 @@ Mesure sur un profil par classe, 45 s sans raid, nombre lu sur 60 combats.
 | Usage | Avant | Maintenant |
 | --- | --- | --- |
 | Infobulle et sacs, première réponse | 12, 24 puis 60 | 12, 24 puis 60 |
-| Infobulle, écart net dès 24 combats | plus de 45 DPS et 4 marges | plus de 20 DPS et 3 marges |
+| Infobulle, écart net dès 24 combats | plus de 45 DPS et 4 marges | plus d’une marge et demie, et l’emplacement connu : les sacs s’arrêtent là, le nombre va jusqu’à 60 sous la souris |
 | Infobulle, prolongée | 200 si l’écart est sous 2 marges, puis 1 000 | 200 si l’écart est sous 1,5 marge, puis 600 |
-| Atelier | 12, 60, 200 | 6, 24, 200 |
+| Atelier | 12, 60, 200 | 6, 24, 200, ou 60 quand ils suffisent de loin |
 | Objectifs, premier choix | 8 à 24 pour chaque pièce | une estimation, puis 6 à 48 combats pour ce qu’elle laisse ouvert |
 | Objectifs, nombre affiché | 60, puis 200 | 24 combats nouveaux si l’écart dépasse 1,5 marge, sinon 60, puis 200 |
 | Tenues, premier tri | 12 (36 en recherche approfondie) | 8 (24) |
+| Tenues, les cinq finalistes | 200 | 60, puis 200 pour ceux que le premier ne bat pas nettement |
 
 Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparavant. Perte moyenne par rapport à la vraie meilleure pièce, en DPS, pour huit cas :
 
@@ -222,7 +234,7 @@ Pour le même Voleur, de la page ouverte à froid jusqu’à la fin :
 
 - **Il revient tout de suite.** Les quatre derniers nombres sont gardés d’une session à l’autre, chacun avec son profil et son combat. Un autre profil n’en reçoit aucun. Une nouvelle version les oublie.
 - **Il arrive par étapes** : 12, 24, 60, puis 200 combats. Les 60 premiers passent avant les sacs et les Objectifs.
-- **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher où trouver mieux » le coupe.
+- **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, au rythme de la fenêtre tant qu’un sac est ouvert, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher où trouver mieux » le coupe.
 - **Le total de la fenêtre repart de ces combats** et rend les siens. Les huit derniers totaux finis ont leur propre mémoire : les recherches ne les chassent plus, et changer de page ne relance rien.
 
 - **Puis ce que le personnage peut faire sans nouvelle pièce** (`Tips.lua`), en tout dernier : les quatre paires de poisons face à celle qui est vraiment sur les lames, les deux armes échangées, et pour chaque pièce sans enchantement ceux que liste l’Atelier. Un premier regard en 24 combats, un second en 60 pour ce qui pourrait être le meilleur, puis 200 pour le meilleur de chaque question, tant qu’il peut être un gain. Les meilleurs enchantements combattent enfin ensemble : leurs gains ne s’ajoutent pas. Une pièce qu’aucun n’améliore n’est pas citée. Les deux côtés partagent leur hasard. Rien n’est dit avant que le gain dépasse sa marge. Les réponses sont gardées avec le total. Les poisons d’une fiche restent ceux d’un raid préparé : seul ce conseil lit ceux du jeu, et il se tait quand il n’y en a aucun.
