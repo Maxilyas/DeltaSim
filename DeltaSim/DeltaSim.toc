@@ -70,6 +70,7 @@ ShamanProfiles.lua
 ShamanStrikes.lua
 DruidCat.lua
 DruidCatCombat.lua
+DruidBear.lua
 Casters.lua
 CasterProfiles.lua
 CasterEngine.lua

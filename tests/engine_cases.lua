@@ -15,7 +15,7 @@ if DeltaSimCasters and class.fights and not class.engines then while not plays(p
 local own={}
 -- The role that the tests put in place (tests/modules.py, way: the word after the class) only plays its own builds, and wears what answers a blow.
 -- Without a word, a Priest is the one of the shadows. Who holds also wears what answers a blow, and has an aim.
-local role=not class.engines and not healer and (way~="" and DeltaSim.roles.now or DeltaSimClasses.active.key=="PRIEST" and DeltaSim.roles.find("shadow")) or nil
+local role=not healer and (way~="" and DeltaSim.roles.now or DeltaSimClasses.active.key=="PRIEST" and DeltaSim.roles.find("shadow")) or nil
 local tank=role and role.side=="hold"
 for j=1,known do if (not role or presets[j].role==role.key) and (not healer or plays(presets[j])) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"

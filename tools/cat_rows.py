@@ -1,5 +1,5 @@
-"""What only the Druid who fights as a cat has in his module (tools/gear_modules.py): the paw of each weapon, the pieces that
-he cannot use in his form, and the plain statistics of the sets that he can wear, as tools/cat_bench.go measured them
+"""What only the Druid who fights as a cat or as a bear has in his module (tools/gear_modules.py): the paw of each weapon, the pieces that
+he cannot use in a form, and the plain statistics of the sets that he can wear, as tools/cat_bench.go measured them
 (RS_SETS=1).
 
 What a weapon or a trinket does is in the shared tables. What the sets change in his own techniques is in
@@ -7,22 +7,24 @@ DeltaSim/DruidCat.lua."""
 import json,math,re,struct
 from gear import root,src,wears
 def single(x):return struct.unpack('f',struct.pack('f',x))[0]
-def paw(dps):
+def paw(dps,speed=1):
     """The lowest and the highest blow of a paw (sim/druid/forms.go, feralWeapon): what the tables of the game give the weapon a
-    second, before any rounding, times 0.8 and 1.2, in single precision as there. A stone or an enchant comes on top."""
-    mean=single(single(dps)*single(1000));mean=single(mean*single(.001))
+    second, before any rounding, times 0.8 and 1.2, in single precision as there. A stone or an enchant comes on top. speed: 2.5 for a
+    bear."""
+    mean=single(single(dps)*single(speed*1000));mean=single(mean*single(.001))
     half=single(single(.4)/2)
     low,high=single(mean*single(1-half)),single(mean*single(1+half))
     return max(1,math.floor(low)),max(1,math.floor(high+.5))
 def paws(items):
-    """{weapon: lowest*1000+highest}, then the same for the few that a suffix for casters makes weaker."""
+    """{weapon: the lowest and the highest blow of a bear, then those of a cat, three digits each}, then the same for the few that a
+    suffix for casters makes weaker."""
     plain,caster={},{}
     for i in items:
         if i.get('type')!=13 or i.get('weaponType') in (5,7) or not wears(i,'DRUID'):continue
         row=i['scalingOptions']['0']
         for out,one in ((plain,row),(caster,row.get('reducedCasterWeaponDamage'))):
             if one and one.get('unroundedDps'):
-                low,high=paw(one['unroundedDps']);out[i['id']]=low*1000+high
+                (low,high),(least,most)=paw(one['unroundedDps']),paw(one['unroundedDps'],2.5);out[i['id']]=(least*1000+most)*10**6+low*1000+high
     return plain,caster
 EXPLOSIVE=5
 ATTRIBUTES=re.compile(r'Attr: \[17\]uint32\{0: (0x[0-9a-f]+)')
@@ -82,5 +84,5 @@ def lines(lua):
     """The assignments of the class module."""
     data=json.loads((src/'assets/database/db.json').read_text(encoding='utf8'));items=data['items']
     plain,caster=paws(items)
-    assert plain[1613]==26040,'the staff that the tests of the reference strike with (imbue_test.go)'
+    assert plain[1613]%10**6==26040,'the staff that the tests of the reference strike with (imbue_test.go)'
     return ['module.paws='+lua(plain),'module.casterPaws='+lua(caster),'module.barred='+lua(barred(items,data['consumables'])),'module.sets='+lua(sets(items))]

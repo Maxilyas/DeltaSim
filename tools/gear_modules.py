@@ -386,9 +386,9 @@ PLAIN={
    'demonicKnowledge=3 demonicEmbrace=1 masterDemonologist=5 demonicPact=1 improvedCorruption=5 improvedLifeTap=2 improvedDrains=3 suppression=5 pandemic=3 malevolence=2'),
    ('destructionRoad','destruction','bane=5 aftermath=5 shadowburn=1 ruin=4 conflagrate=1 agonizingFlames=3 ruin=5 fireAndBrimstone=3 baneOfHavoc=1 cataclysm=1 shadowAndFlame=5 incinerate=1 '
    'cataclysm=3 suppression=5 improvedCorruption=5 improvedLifeTap=2 improvedBaneOfAgony=2 pandemic=3 amplifyCurse=1')]),
- # The Balance Druid fights with spells (DruidCombat.lua), the cat with an engine of his own (DruidCat.lua). The bear and the
- # healer keep statistics and points.
- 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana'),fights=('balance','cat'),styles=dict(cat='cat',hybrid='hybrid'),roles=[
+ # The Balance Druid fights with spells (DruidCombat.lua), the cat and the bear with an engine of their own (DruidCat.lua, DruidBear.lua).
+ # The healer keeps statistics.
+ 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana',bear='mana'),fights=('balance','cat','bear'),styles=dict(cat='cat',hybrid='hybrid',bear='bear'),roles=[
   dict(key='balance',spec='druid/balance',tree=1,weights=[('balance','druid/balance/presets.ts','DefaultEpWeights')],
    builds=[('balance',('druid/balance/defaults.siml',),dict(pre='druid/balance/gear_sets/pre_raid.gear.siml',bis='druid/balance/defaults.siml'))]),
   dict(key='cat',spec='druid/feralcat',tree=2,weights=[('cat','druid/feral_ep.ts','CatEp')],forms=True,

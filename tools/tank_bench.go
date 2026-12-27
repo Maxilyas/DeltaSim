@@ -355,16 +355,23 @@ func never(p *proto.Player, id int32) {
 	}
 }
 
-// The list of a bear keeps a line aside for each trinket that he may wear, to enable with it. What waits for a low life never goes.
+// The list of a bear keeps a line aside for each trinket that he may wear, to enable with it, and some of them wait for a low life. Those of
+// the other tanks press all that they wear as soon as it is ready (autocast_other_cooldowns): so does he here, a piece that his list ignores too.
 func enable(p *proto.Player) {
-	for _, group := range p.Rotation.Groups {
-		for _, line := range group.Actions {
-			id := line.Action.GetCastSpell().GetSpellId()
-			for _, slot := range []int{12, 13} {
-				if worn := p.Equipment.Items[slot].Id; worn != 0 && line.Hide && (id.GetItemId() == worn || id.GetSpellId() == 29602 && worn == 23570) {
-					line.Hide = strings.Contains(line.String(), "health")
+	last := p.Rotation.Groups[len(p.Rotation.Groups)-1]
+	for _, one := range p.Equipment.Items {
+		found := one.Id == 0
+		for _, group := range p.Rotation.Groups {
+			for _, line := range group.Actions {
+				id := line.Action.GetCastSpell().GetSpellId()
+				if one.Id != 0 && (id.GetItemId() == one.Id || id.GetSpellId() == 29602 && one.Id == 23570) {
+					found, line.Hide, line.Action.Condition = true, false, nil
 				}
 			}
+		}
+		if !found && one.Id != 9449 { // the Manual Crowd Pummeler has its line in the list itself
+			cast := &proto.APLActionCastSpell{SpellId: &proto.ActionID{RawId: &proto.ActionID_ItemId{ItemId: one.Id}}}
+			last.Actions = append(last.Actions, &proto.APLListItem{Action: &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: cast}}})
 		}
 	}
 }

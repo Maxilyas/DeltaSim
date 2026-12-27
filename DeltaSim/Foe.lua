@@ -9,6 +9,7 @@
 --   value                 what multiplies the block value (a talent), 1 without it
 --   life                  his health. With it the fight measures what he takes; without it (a Warrior who levels) it only plays the blows
 --   might                 what multiplies the Strength of a bonus over the one of everybody (a talent), 1 without it
+--   hide, tough, skin     a form: what multiplies the armor of the pieces, not that of Agility; the armor of a point of defense; armor of its own
 -- F.fight(x,f) plays them. f is what the engine of the class lends: roll(name), schedule(at,fn,data), now(), crowd and targets(at),
 -- busy(), moved() after an event changed its time, and met(what,raw,whole,j), called for each blow that the engine has something to do with:
 --   "dodge", "parry"      he avoided it
@@ -19,7 +20,7 @@
 --   j                     which one of them strikes, 1 being the one that he fights
 -- It gives back:
 --   start()               each one begins at its own point of its swing. To call at the start of every fight
---   parried()             the first one parried a blow of the character: his next one comes sooner
+--   parried(j)            the foe j, the first one without it, parried a blow of the character: his next one comes sooner
 --   apply(stats,k)        a bonus begins (k=1) or ends (k=-1), in the words of the statistics of a piece
 --   weaken(j,seconds)     the shout of the class lies on the foe j (own.weakens: the attack power that it takes)
 --   slow(j,seconds)       his blows are slower (own.slows: 1.2 for a fifth)
@@ -160,14 +161,14 @@ function F.sheet(p,own)
  local whole,agi=floor(def)*.04,p.agility or 0
  local boss=not tgt.front
  local x={boss=boss,rage=anger(level),def=def,perAgility=p.perAgility or .05,primary=p.primaryMult or 1,might=(p.primaryMult or 1)*(own.might or 1),taken=own.taken or 1,times=own.value or 1,
-  weakens=own.weakens,slows=own.slows,
+  weakens=own.weakens,slows=own.slows,hide=own.hide or 1,tough=own.tough or 0,
   missPlain=5-less,critPlain=({[0]=5,5.2,5.4,5.6})[max(0,gap)],parries=own.parry~=nil,shield=own.block~=nil,
   miss=max(0,5-less+whole)/100,dodge=max(0,agi*(p.perAgility or .05)-less+(own.dodge or 0)+(s.dodge or 0)/12+(s.dodgep or 0)+(p.race=="NightElf" and 1 or 0)+.04*def)/100,
   parry=own.parry and max(0,5-less+own.parry+(s.parry or 0)/15+(s.parryp or 0)+.04*def)/100 or 0,
   block=own.block and max(0,5-less+own.block+(s.block or 0)/5+(s.blockp or 0)+.04*def)/100 or 0,
   crit=max(0,({[0]=5,5.2,5.4,5.6})[max(0,gap)]-whole)/100,crush=gap>=3 and .15 or 0}
  -- His armor, by who strikes. firm: the part that Inspiration leaves alone.
- x.worn,x.constant,x.firm=(s.armorValue or 0)+2*agi,G.armor(level),0
+ x.worn,x.constant,x.firm=(s.armorValue or 0)*x.hide+def*x.tough+(own.skin or 0)+2*agi,G.armor(level),0
  for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+n end end
  for id,n in pairs(F.firm.consumes) do if (p.consumes or {})[id] then x.firm=x.firm+n end end
  x.strength,x.blockValue=p.strength or 0,s.blockv or 0
@@ -435,9 +436,10 @@ function F.fight(x,f)
    foe.ev=schedule(roll(j==1 and "foe start" or "foe start others")*every,struck,j)
   end
  end
- function out.parried()
-  local ev,t=foes[1].ev,now()
-  ev.t=snap(t+F.sooner(ev.t-t,every*foes[1].slow));moved()
+ function out.parried(j)
+  local foe,t=foes[j or 1],now()
+  local ev=foe.ev
+  ev.t=snap(t+F.sooner(ev.t-t,every*foe.slow));moved()
  end
  function apply(st,k)
   local agi=(st.agi or 0)*x.primary
@@ -446,7 +448,7 @@ function F.fight(x,f)
   more.parry=more.parry+k*((st.parry or 0)/15+(st.parryp or 0))
   more.block=more.block+k*((st.block or 0)/5+(st.blockp or 0))
   more.def=more.def+k*(st.def or 0)
-  more.armor=more.armor+k*(2*agi+(st.armorValue or 0))
+  more.armor=more.armor+k*(2*agi+(st.armorValue or 0)*x.hide+(st.def or 0)*x.tough)
   more.firm=more.firm+k*(st.firm or 0)
   more.blockv=more.blockv+k*(st.blockv or 0)
   more.less=more.less+k*(st.less or 0)
