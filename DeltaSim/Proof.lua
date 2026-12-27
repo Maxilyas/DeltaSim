@@ -12,4 +12,5 @@ DeltaSimProof={fights=1000,
  ["DRUID.cat"]={cases=50,gap=0.08,worst=0.25,several=20,severalGap=0.06},
  ["SHAMAN.enhancement"]={cases=28,gap=0.12,worst=0.37,several=20,severalGap=0.09},
  ["PRIEST.heal"]={cases=14,gap=0.14,worst=0.68,several=14,severalGap=0.07},
+ ["WARRIOR.tank"]={cases=26,gap=0.12,worst=0.36,several=6,severalGap=0.09,threat={cases=26,gap=0.19,worst=1.06,several=6,severalGap=0.34},damage={cases=26,gap=0.20,worst=0.71,several=6,severalGap=0.24}},
 }

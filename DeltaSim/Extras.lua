@@ -260,7 +260,7 @@ function E.Extras(c,f)
  -- five yards from its target.
  -- Each loop of a creature reads one stream: every pass uses the same number of rolls.
  function X.summon(id,duration,r)
-  if c.called then c.called[r]=true end
+  if c.called then c.called[r]=1 end
   local start,stop,level=now(),now()+duration,id==13049 and 57 or c.level or 60
   local function hit() return roll(id.." hit") end
   local function skill() return roll(id.." skill") end
@@ -275,6 +275,8 @@ function E.Extras(c,f)
   local diff=max(0,min(3,c.targetLevel-level))
   local tbl,miss=E.attackTable(diff,0),E.mech.spellMissByLevelDiff[diff]
   local glance,low,high=tbl.glance,tbl.glanceMin,tbl.glanceMax
+  -- It stands where its owner does: a target that he faces parries it too, and strikes sooner for it (pet.go, NewPet).
+  local avoids=tbl.dodge+(f.parried and tbl.parry or 0)
   if id==13049 then
    -- The whelp's blows all glance off a boss.
    glance=max(0,min(1,(5*c.targetLevel-250)*.02));low=c.targetLevel>60 and .01 or .02
@@ -285,9 +287,10 @@ function E.Extras(c,f)
    if u<tbl.miss then r.miss=r.miss+1;return end
    u=u-tbl.miss
    if u<tbl.dodge then r.dodge=r.dodge+1;return end
+   if u<avoids then r.dodge=r.dodge+1;f.parried();return end
    local armor=f.bare()
    amount=amount+c.gift
-   if u<tbl.dodge+glance then amount=amount*(low+(high-low)*hit());r.glance=r.glance+1 else r.hits=r.hits+1 end
+   if u<avoids+glance then amount=amount*(low+(high-low)*hit());r.glance=r.glance+1 else r.hits=r.hits+1 end
    r.dmg=r.dmg+amount*(1-armor/(armor+400+85*level))
   end
   local function lands(amount)

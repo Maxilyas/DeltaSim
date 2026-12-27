@@ -23,6 +23,10 @@ MEASURES=(("taken",lambda x:x["DTPS"]-x["Own"]),("threat",lambda x:x["TPS"]),("d
 NAMES={"other_id:OtherActionAttack tag:14":"Main Hand","10610":"Windfury Totem","11567":"Heroic Strike","11567/1":"Heroic Strike","412609":"Deep Wounds","11574":"Rend","20569":"Cleave","11597":"Sunder Armor",
  "2687":"Bloodrage","11551":"Battle Shout","15851":"Dragonbreath Chili","23925":"Shield Slam","11601":"Revenge","11581":"Thunder Clap","11556":"Demoralizing Shout","2565":"Shield Block","20230/1":"Retaliation",
  "20240":"Retaliation","22858":"Retaliation","other_id:OtherActionAttack tag:15494":"Extra Attack: Ironfoe"}
+# What the list of the reference loses by itself: shown, and left out of the averages. It asks how long Shield Slam still takes before a Sunder
+# Armor or a Rend. Without the talent the question is dropped, and it never presses them again. Ours still does: with that one
+# question answered as there, the three measures are within 0.14 % for both builds.
+LOST=dict(WARRIOR=("shieldSlam",))
 def load(token):
     return modules.load(token+".tank")
 def dressed(vm,x):
@@ -96,6 +100,7 @@ def compare(token,name,n,only=None,case="",detail=False):
         elif key in base:gains(row,base[key],a,b)
         print("%-52s"%label+"   ".join("%s %7.1f vs %7.1f %+5.2f%%"%(w,have[w],want[w],row["error"][w]) for w,_ in MEASURES)+
               ("   change "+" ".join("%+.1f/%+.1f"%(row["gain"][w],row["wanted"][w]) for w in ("hold","threat","damage")) if "gain" in row else ""),flush=True)
+        if x["GearName"] in LOST.get(token,()):rows.remove(row)
         if detail:techniques(r,x)
     if rows:summary(token+" "+name,rows)
     if "--save" in sys.argv and name in ("refs","multi") and len(rows)==len(data):

@@ -554,7 +554,7 @@ function E.NewFight(c)
    if shielded then five() end
   end
   foe=DeltaSimFoe.fight(x,{roll=roll,schedule=schedule,targets=targets,crowd=crowd,met=met,
-   now=function() return t end,busy=function() return castUntil>t end,moved=function() eventsMoved=true end})
+   now=function() return t end,busy=function() return castUntil>t or rare.thrown>t end,moved=function() eventsMoved=true end})
   if K then K.foe=foe end
   c.meet=function()
    rare.enraged,enrage,strong=nil,nil,nil
@@ -955,7 +955,15 @@ function E.NewFight(c)
     follow(pr,u)
     for _=2,count do follow(pr,roll(again)) end
    end
-  elseif kind=="damage" then return damageEffect(pr,def,r)
+  elseif kind=="damage" then
+   local fire,odd=damageEffect(pr,def,r),K and DeltaSimFoe.odd[def.spell]
+   if not odd then return fire end
+   c.called[r]=1-odd.share
+   return function(u,main,white)
+    if spellStats~=stats then spellTable() end
+    K.adds(odd.adds*min(odd.most,targets(t))*(1-spellMiss))
+    fire(u,main,white)
+   end
   elseif kind=="buff" then
    local key,st,dur,most=pr.key,def.versusDemon and c.mob==2 and {ap=120} or def.stats,def.dur,def.stacks
    -- 10 ms after the hit: the Windfury strike of the same instant is without it.
@@ -1791,7 +1799,7 @@ function E.NewFight(c)
   if not c.raidShout then buffAP=buffAP+c.shout end
  end
  local function clearClocks()
-  t,gcdUntil,castUntil=0,0,0
+  t,gcdUntil,castUntil,rare.thrown=0,0,0,0
   form=K and 2 or arms and 1 or 3
   battle,berserk,berserkFrom,auraAt=form==1,form==3,-9,huge
   if berserk then buffCrit,rare.spellCrit=buffCrit+3,rare.spellCrit+3 end
@@ -1806,6 +1814,7 @@ function E.NewFight(c)
  end
  X=E.Extras(c,{
   roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=function() end,record=record,
+  parried=front and c.creature and function() avoided(true) end,
   now=function() return t end,left=function() return duration-t end,
   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
   critical=function(u) if spellStats~=stats then spellTable() end return u<spellCrit end,
@@ -1816,9 +1825,9 @@ function E.NewFight(c)
   move=function(ev,at) ev.t=snap(at);eventsMoved=true end,
   power=function(n) rare.sp=rare.sp+(n or 0);return rare.sp end,
   totem=function() end,juju=function(at) jujuUntil=at end,
-  -- Throwing an explosive takes a moment and loses the attack kept for the next swing.
+  -- Throwing an explosive takes a moment and loses the attack kept for the next swing. Until then he avoids no blow (Foe.lua, busy).
   gcd=function(at)
-   if at then gcdUntil,lookAt=at,at;nextSwing,pressing=nil,nil;pressReady=max(pressReady,at) end
+   if at then gcdUntil,lookAt,rare.thrown=at,at,at;nextSwing,pressing=nil,nil;pressReady=max(pressReady,at) end
    return t<STILL and huge or gcdUntil
   end,
   restart=function(at)
