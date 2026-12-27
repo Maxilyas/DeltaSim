@@ -85,8 +85,8 @@ assert(W.rooms.pieces.rows[1].id==12082 and W.rooms.pieces.rows[1].value.margin)
 """)
     print(token,'DPS, talent imports, gear migration, every page, known builds, weights, points and back, automatic tooltip OK')
 def paladin():
-    """The Paladin at level 60: the rooms of his fights only know Retribution, Holy and Protection have no number of a fight
-    on any page, and his numbers are the same when he comes back."""
+    """The Paladin at level 60: the rooms of his fights only know Retribution, Protection has no number of a fight on any page, and his
+    numbers are the same when he comes back from there or from Holy, which has fights of its own (tests/paladin_holy.py)."""
     vm=display.session("PALADIN",first=True)
     ui.bind(vm)
     vm.execute("""
@@ -113,10 +113,11 @@ E.lab("sets");W.rooms.sets.models=true;S.Draw();finish()
 local n=0;for _,q in ipairs(W.rooms.sets.rows) do if q.model then n=n+1;assert(q.name:find("Vindicte"),q.name) end end;assert(n==4,n)
 -- Without a fight: statistics, on every page and in the tooltip of a helmet that heals. Its damage is all that a tank
 -- reads of it (Facts.lua).
+R.choose("holy");finish();assert(S.engine=="caster" and S.unit=="HPS" and S.sheet.engine=="caster")
 local cure;for id,i in pairs(DeltaSimCatalog.items) do if i.stats and i.stats.heal and M.fits(i,1) and not i.suffix and (not cure or id<cure) then cure=id end end
-local heads={holy="Sacré",tank="Protection"}
+local heads={tank="Protection"}
 S.auto.set(true);finish()
-for _,name in ipairs({"holy","tank"}) do
+for _,name in ipairs({"tank"}) do
  R.choose(name);mockDrain(60000)
  assert(not S.engine and not S.mana and not S.ep and S.unit=="" and not S.sheet.engine and S.facts.available())
  for page=1,5 do
@@ -125,7 +126,7 @@ for _,name in ipairs({"holy","tank"}) do
  end
  local on;for _,c in ipairs(S.essentialModel().contexts) do if c.on then on=c.label end end;assert(on==heads[name],on)
  GameTooltip:hover(mockItem(cure));mockDrain(60000);local body=GameTooltip:body();GameTooltip:Hide()
- assert(not body:find("DPS",1,true) and body:find("|cff45E650%+%d+|r |cffFFFFFFaux sorts") and (body:find("|cff45E650%+%d+ soins")~=nil)==(name=="holy"),body:gsub("|","!"))
+ assert(not body:find("DPS",1,true) and body:find("|cff45E650%+%d+|r |cffFFFFFFaux sorts") and not body:find("|cff45E650%+%d+ soins"),body:gsub("|","!"))
 end
 -- And back to the same number.
 S.auto.set(false);R.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS" and S.sheet.engine=="mana" and S.sheet.autoRaid)

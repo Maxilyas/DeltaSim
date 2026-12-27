@@ -412,6 +412,8 @@ L’Éclair lumineux rang 5 est son sort le plus économe : il reçoit tout ce q
 
 Chaque seuil a été déplacé, sur soixante combats différents (15 secondes à 7 minutes, seul ou en raid, deux tenues) : aucun autre ne fait mieux de plus de 0,3 % en moyenne. Boire tôt rapporte jusqu’à 5 % d’un combat de trois minutes. Une seule autre façon ferait mieux : vider sa mana, puis ne plus soigner personne pendant une minute entière, 7 à 11 % de plus seul pendant trois à sept minutes. Aucun soigneur ne joue ainsi, et DeltaSim ne le compte pas.
 
+Ses réponses ne vont pas et viennent avec la durée : sur 56 pièces et dix durées, d’une minute à cinq et demie, aucune réponse nette ne s’inverse quand le combat dure trente secondes de plus. Deux passent une seule fois de « moins bien » à « mieux », parce que la mana finit par compter plus que la force.
+
 **D’où vient cette liste.** WoWSims n’en publie pas. La sienne s’appelle « Holy Testing » : elle change de sort à 80 et à 50 % de mana, sans regarder combien de temps le combat dure encore, et vise au hasard. Le même personnage soigne avec elle 943 HPS en quarante-cinq secondes et 596 en trois minutes, contre 1 215 et 719 avec celle de DeltaSim. Le « ? » à côté d’une réponse le dit au joueur.
 
 ### Ce qui est simulé
