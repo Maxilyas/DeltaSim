@@ -443,6 +443,7 @@ function V.origin(v,later)
   if DeltaSimProof and S.mana and S.mana.aims and S.roles.now.side=="hold" then proof=DeltaSimProof[S.class.key..".tank"];proof=proof and (proof[S.mana.aim()] or proof) end
   if proof then
    local several=c and c.targets>1
+   if S.measure=="heal" then several=S.sheet and S.sheet.options.group end -- how many he heals
    add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)
   end
  end

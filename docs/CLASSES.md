@@ -103,21 +103,38 @@ La même règle s’écrit dans une liste de WoWSims, ce qui la rend comparable 
 
 **Ce que personne ne sait.** L’excès de soin : la référence soigne des mannequins qui ne perdent jamais de vie. Le nombre est ce que ses sorts peuvent soigner, l’écran le dit, et aucun mot de DPS ne l’accompagne.
 
-**Pour qu’une autre classe soigne** :
+**Pour qu’une autre classe soigne**, dans cet ordre. `PriestHeal.lua` est l’exemple à suivre.
 
-- Son rôle dans `fights` (`PLAIN` de `tools/gear_modules.py`), et un moteur de lanceur de sorts : `CasterProfiles.lua` et `CasterEngine.lua`. Si la classe en a déjà un autre, il lui en faut deux ([ci-dessus](#ce-quil-faut-à-une-classe-étape-par-étape)).
-- Ses sorts, dans la forme de `Casters.lua` : un soin direct, un soin sur la durée, un canal et ce qui saute de l’un à l’autre existent déjà. Ce qu’un talent change s’écrit à côté du sort.
-- `H.own(D, "fight", …)` : ses sorts, sa liste (`own.list`), ce qui rend de la mana (`H.springs`), et `H.plan` avec ce que chacun soigne en moyenne. `H.own(D, "finish", …)` finit la fiche par `H.settle`.
-- Ce que ses pièces, ses ensembles et ses reliques donnent à un soin. `Healers.lua` a celles de tous, et `H.open` ce que rien ne mesure.
-- Ses cas dans `tests/heal_check.py` et ses règles dans une suite, comme `tests/heals.py`. Le banc `tools/heal_bench.go` joue déjà les quatre.
+1. **Un moteur de lanceur de sorts.** Un Chaman et un Druide l’ont déjà, avec un second à côté : ajouter le rôle à `fights` et à `engines` dans `PLAIN` (`tools/gear_modules.py`). Le Paladin n’a que celui des coups : il lui en faut deux ([ci-dessus](#ce-quil-faut-à-une-classe-étape-par-étape)), et ses nombres dans la forme de `Casters.lua`.
+2. **Un fichier à la classe**, après `Healers.lua` dans `DeltaSim.toc`, qui commence par `if not … class.combat.healer then return end`. Il écrit `C.heals` (`base`, `gain`, `spread`, `coef`, `cost`, `cast`, `cd`, `dot`, `talents`) et les points de talents qui manquent à `C.talents`.
+3. **Son combat** : `H.own(D,"fight",…)`. `k.spell` prépare un sort, `k.send` le fait arriver, `k.burn` un soin sur la durée, `k.pulses` ce qui saute, `k.start` un canal, `k.wear` et `k.shed` un effet, `k.major` ce qui se lance sans prendre de temps, `k.gain` et `k.pay` la mana, `k.expect` ce qu’un sort soigne en moyenne. Le moteur appelle `own.list` (que lancer), `own.landed` (un soin arrive, critique ou non : Illumination), `own.done` (un sort est fini : Prompte guérison, Faveur divine), `own.free`, `own.sure`, `own.item` et `own.reset`.
+4. **Ce que chaque sort vaut** : `H.plan(options, p, k, H.springs(k))`, une ligne par sort. `back` pour ce qui revient tout seul, `hits`, `first` et `every` pour ce qui n’a pas fini de soigner quand le combat s’arrête. Les trois allures, la durée de la mana et la force d’un sort en sortent.
+5. **Sa fiche et ses choix** : `H.own(D,"finish",…)` finit par `H.settle`, qui prend la puissance de soin et retire le toucher. `H.own(D,"habits",…)` dit s’il soigne une personne ou un groupe, et ses livres. `H.own(D,"icon",…)` donne ses images.
+6. **Ses pièces** : ses ensembles, ses reliques et ses bijoux (`H.own(X,…)`). `Healers.lua` a ce que toutes les classes partagent, et `H.open` ce que rien ne mesure.
+7. **La preuve** : ses cas dans `tests/heal_check.py` (tenue, peuples, talents, noms des sorts, liste écrite pour WoWSims), ses règles dans une suite comme `tests/heals.py`, `engine --class CLASSE.role`, `tools/use_order.py CLASSE.role --save`, sa page dans `Exchange.lua`.
+
+```sh
+python tests/heal_check.py cases .ref/heal.cases.json                       # nos personnages et nos listes, pour WoWSims
+(cd .ref/forever && ../bin/heal_bench ../heal.cases.json ../../tests/heal_refs.json)
+python tests/heal_check.py --only "holy 5 180"                              # un cas sort par sort
+(cd .ref/forever && TRACE_SEED=3 ../bin/heal_bench ../heal.cases.json trace "holy 5 180" Renew Mana)
+```
+
+**Les pièges**, tous rencontrés avec le Prêtre :
+
+- `Stage.lua` garde ce qu’un moteur a changé la première fois qu’il le quitte. Quitter le moteur des sorts avec le côté soigneur en place le mélangerait à l’autre : `R.sync` doit appeler `turn(false)` avant `DeltaSimStage.play`. Et `PLACE`, dans `tests/modules.py`, ne met encore aucun soigneur en place dans une classe à deux moteurs.
+- Comparer une chose à la fois. Une erreur de la référence se voit là, jamais dans un total : dix points de critique qui ne valaient qu’un dixième de point, un bijou de cinq soins qui les renforçait tous.
+- Donner aux combats comparés une durée qui ne tombe pas sur la fin d’un sort (180,7 s) : sinon la moitié des soins arrivent avec la dernière seconde, et leur sort se joue au millième.
+- Garder un sort de remplissage dans chaque liste, et laisser le meilleur sort attendre sa mana : sans cela, un sort bon marché lui prend sa place.
+- Un trait, un saut ou un coup d’un soin ne compte pas comme un sort lancé pour les bijoux qui se déclenchent.
 
 **Où en est la référence**, essayée sur ce banc :
 
-| Classe | Ce qu’elle joue | Ce qui manque |
-| --- | --- | --- |
-| Paladin Sacré | Tout : Horion sacré, Lumière sacrée, Éclair lumineux, Faveur divine, avec une liste d’essai, une tenue provisoire et ses propres contrôles. Sur une personne, 876 HPS en 45 s et 575 en trois minutes | Le Paladin a le moteur des coups : il lui faut le second. Une liste qui règle son allure |
-| Chaman Restauration | Salve de guérison, Vague de soins et sa version rapide, Remous, les totems, ses talents, deux listes d’essai pour un groupe. Nu, sur cinq personnes : 494 HPS en 45 s, 274 en trois minutes | Une tenue, une liste pour une personne. Le Chaman a déjà deux moteurs : ses soins entrent dans celui d’Élémentaire |
-| Druide Restauration | Rien : aucun de ses soins n’est écrit, et huit de ses talents sont laissés vides. Le banc rend 0 | La preuve existe autrement : `docs/evidence/EV-0274` de la référence a mesuré en jeu ses sorts, leurs coûts, leurs durées, leurs talents, Floraison et Prompte guérison, sur plus de 16 000 soins. Un combat se contrôle donc contre ces formules, pas contre un total |
+| Classe | Ce qu’elle simule | Ce qu’elle annonce seulement | Peut-on comparer ? |
+| --- | --- | --- | --- |
+| Paladin Sacré | Lumière sacrée, Éclair lumineux, Horion sacré, Light’s Vigil, Faveur divine, Illumination, Infusion of Light, Holy Power. Avec sa page d’essai, sur une personne : 876 HPS en 45 s, 575 en trois minutes | Sa liste s’appelle « Holy Testing », sa tenue est « provisoire » | Oui, sort par sort |
+| Chaman Restauration | Salve de guérison, Vague de soins et sa version rapide, Remous, les totems, tous les talents qui changent un soin. Nu, sur cinq personnes : 494 HPS en 45 s, 274 en trois minutes | Deux listes pour un groupe, sans tenue ni liste pour une personne | Oui, avec une tenue à nous |
+| Druide Restauration | Aucun soin : le banc rend 0 | Huit talents y sont des fonctions vides, sa page n’a ni tenue, ni talents, ni liste | **Non.** Mais `docs/evidence/EV-0274` a mesuré en jeu ses sorts, leurs prix, leurs durées, leurs talents, Floraison et Prompte guérison, sur plus de 16 000 soins : chaque soin se contrôle contre ces formules, et le total reste sans témoin. Le dire à l’écran |
 
 ## Les poids de chaque classe avant le niveau 60
 

@@ -1,12 +1,12 @@
-# Le Prêtre qui se bat : Ombre et Châtiment
+# Le Prêtre
 
-Au niveau 60, les rôles **Ombre** et **Châtiment** ont un moteur, le même. L’Ombre joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. WoWSims n’a pas de liste pour le Châtiment : [la sienne](#le-châtiment) a été cherchée dans son moteur. Discipline et Sacré gardent leurs statistiques et leurs points. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les deux rôles à leur niveau, et les statistiques ont leurs propres poids.
+Au niveau 60, ses quatre rôles ont leurs combats : **Ombre**, qui ouvre cette page, [Châtiment](#le-châtiment), puis [Discipline et Sacré](#discipline-et-sacré), qui soignent. L’Ombre joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. WoWSims n’a pas de liste pour le Châtiment : [la sienne](#doù-vient-sa-liste) a été cherchée dans son moteur. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats de l’Ombre et du Châtiment à leur niveau, et les statistiques ont leurs propres poids.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible pour les deux, chaque talent et chaque choix de jeu a été comparé seul, et un combat coûte moins de la moitié de celui du Voleur. Tout ce qui suit parle de l’Ombre, jusqu’au [Châtiment](#le-châtiment).
 
 ## Son rôle
 
-Il suit ses talents, comme pour [toutes les classes](CLASSES.md). Tout Prêtre prend Wand Specialization et Spirit Tap pour monter : ces points ne disent rien. Un point dans Power in Light, Holy Precision ou Searing Light, que seuls les dégâts du Sacré justifient, désigne le Châtiment. Au niveau 60, ces deux rôles ont leurs combats. Un clic sur le rôle, en bas de la fenêtre, ouvre le choix des autres : Discipline et Sacré montrent leurs statistiques et leurs points, sans un DPS.
+Il suit ses talents, comme pour [toutes les classes](CLASSES.md). Tout Prêtre prend Wand Specialization et Spirit Tap pour monter : ces points ne disent rien. Un point dans Power in Light, Holy Precision ou Searing Light, que seuls les dégâts du Sacré justifient, désigne le Châtiment. Au niveau 60, tous ont leurs combats. Un clic sur le rôle, en bas de la fenêtre, ouvre le choix des trois autres.
 
 Au niveau 60, la liste jouée suit les talents, comme chez le Mage et le Démoniste : un Prêtre qui choisit Châtiment avec des talents d’Ombre lit les combats d’une Ombre. Avant, où personne n’a encore beaucoup de talents, elle suit le rôle choisi.
 
@@ -15,8 +15,9 @@ Au niveau 60, la liste jouée suit les talents, comme chez le Mage et le Démoni
 | Fichier | Ce qu’il contient |
 | --- | --- |
 | `PriestCombat.lua` | tout ce qui est propre au Prêtre : nombres de ses sorts, de ses talents et de ses ensembles, ses deux listes de priorités, ses choix de jeu, ses icônes |
+| `Healers.lua`, `PriestHeal.lua` | [ceux qui soignent](#discipline-et-sacré) |
 | `Casters.lua`, `CasterProfiles.lua`, `CasterEngine.lua` | ce que tous les lanceurs de sorts partagent ([le Mage](MAGE.md#les-fichiers)) |
-| `Priest.lua` | ses talents, ses tenues connues, ses rôles, écrits par `tools/gear_modules.py`. `fights` y dit que l’Ombre et le Châtiment se battent |
+| `Priest.lua` | ses talents, ses tenues connues, ses rôles, écrits par `tools/gear_modules.py`. `fights` y dit lesquels se battent |
 | `tools/kept/smite.siml` | la page du Châtiment, dans le format de WoWSims |
 
 `tools/caster_bench.go` lit la page de WoWSims (`defaults.siml`, un seul fichier), ou `smite.siml`, et produit les références. `RS_EDITS` y change quelques mots, un talent ou une ligne de la liste, pour mesurer chaque chose seule. `tests/priest.py` contrôle les règles de l’Ombre, `tests/smite.py` celles du Châtiment, `tests/casters.py` compare.
@@ -203,6 +204,86 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-châtiment). Le
 - L’ensemble de cinq pièces qui raccourcit Pénitence d’une seconde n’est pas compté.
 - WoWSims n’a pas de page pour lui : l’Atelier y envoie sa tenue, pas le combat entier.
 - Le jour où WoWSims publie sa liste, la comparer à celle-ci et garder la meilleure.
+
+## Discipline et Sacré
+
+Au niveau 60, un Prêtre qui soigne lit des **HPS** : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat, boucliers compris. C’est ce que ses sorts peuvent soigner, pas ce qu’affichera un compteur : personne ne sait d’avance combien de vie sera perdue. [Ce que vaut une pièce pour un soigneur](CLASSES.md#les-soins), et pourquoi un seul nombre suffit, vaut pour toutes les classes.
+
+Avec les tenues d’essai de WoWSims, en raid, en HPS :
+
+| | 15 s | 45 s | 180 s | 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Discipline, une personne | 1 096 | 1 036 | 755 | 672 |
+| Discipline, un groupe | 1 642 | 1 364 | 824 | 739 |
+| Sacré, une personne | 1 136 | 1 083 | 656 | 580 |
+| Sacré, un groupe | 1 555 | 1 613 | 953 | 852 |
+
+Sans jamais attendre, il viderait sa mana en 29 à 34 secondes sur une personne, en 17 sur un groupe : au-delà d’une minute, c’est elle qui décide.
+
+### Ce qui est vraiment joué dans WoWSims
+
+Ses deux destinations de soin s’appellent « Testing », et leurs listes méritent ce nom. Elles visent au hasard dix personnes d’un raid, avec des rangs bas (Soins rang 3, Rénovation rang 8), sans regarder la durée du combat ni la mana qui reste. Le même personnage, dans WoWSims, soigne un tiers à quatre cinquièmes de plus en trois minutes avec la liste de DeltaSim, et 70 à 105 % de plus en quarante-cinq secondes. Le calcul des sorts, lui, est sérieux : `docs/evidence` y garde des mesures faites en jeu. DeltaSim prend donc les nombres de WoWSims et ses tenues d’essai, pas ses listes.
+
+Les relevés de vrais raids déjà téléchargés ne montrent que 95 combats de soigneurs, tous avant le niveau 60 : trop peu pour dire comment joue un vrai Prêtre de ce niveau.
+
+### Ce qui est simulé
+
+- **Ses sorts**, au dernier rang appris : Soins supérieurs, Soins rapides, Prière de soins, Rénovation, Prière de guérison, Pénitence, Mot de pouvoir : Bouclier. Trois livres donnent un rang de plus, à cocher dans l’Atelier, page Adversaire. Un rang plus bas de Soins supérieurs ne gagne jamais plus de 1,2 %, même avec mille points de soins : la liste n’en a pas.
+- **Une personne ou un groupe de cinq**, au choix. Avec une seule personne, Prière de guérison ne soigne qu’une fois, et ce que Lien sacré rend au Prêtre ne sert à personne.
+- **Trois allures**, selon la mana qui reste ([la règle](CLASSES.md#les-soins)). À fond, il enchaîne Soins supérieurs sur une personne ou Prière de soins sur un groupe, avec Pénitence ou Prière de guérison dès qu’elles reviennent. Économe, il ajoute Rénovation et Bouclier, qui soignent plus pour leur mana. Au plus juste, il ne lance que le meilleur de ceux qui reviennent, et laisse l’Esprit travailler.
+- **La mana** : l’Esprit et la règle des cinq secondes, Méditation, Focalisation améliorée, Litany of Light, la potion et la rune, le totem et la bénédiction du raid, Innervation, Infusion de puissance, Dark Sacrifice d’un Mort-vivant.
+- **Les talents** : tous ceux qui changent un soin, chacun à son rang, dont Égide divine, Renewed Hope, Lien sacré, Litany of Light, Soul Warding.
+- **Les pièces** : 769 pièces, enchantements et boissons jouées une par une. Ce qui soigne sans que rien ne le mesure rend la pièce « à vérifier » ([la liste](#ce-qui-nest-pas-compté)).
+- **L’ordre de deux bijoux à activer** est mesuré pour lui (`tools/use_order.py PRIEST.disc`), comme pour les autres rôles.
+- **La préparation** du raid : celle de la page de WoWSims, avec l’huile de mana brillante et ses élixirs de soin.
+
+Une recherche de talents trouve, pour un Prêtre Sacré qui ne soigne qu’une personne pendant trois minutes, un arbre partagé avec Pénitence qui soigne un tiers de plus que celui de WoWSims : trois soins de 850 pour 385 points de mana, toutes les douze secondes. C’est vrai dans les données du jeu, et personne ne l’a encore vu jouer.
+
+### Ses écarts
+
+Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_check.py`), 3 000 combats de chaque côté :
+
+| | Cas | Écart moyen | Le plus grand |
+| --- | ---: | ---: | ---: |
+| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 14 | 0,15 % | 0,68 % |
+| Un groupe de cinq, de même | 14 | 0,07 % | 0,18 % |
+| Un talent retiré, un autre peuple, une aide du raid, les livres | 45 | 0,05 % | 0,23 % |
+| Un bijou, un bâton, un enchantement | 42 | 0,06 % | 0,44 % |
+| Un ensemble | 14 | 0,10 % | 0,46 % |
+
+- **Ce qu’un changement rapporte**, en pour cent du total : à 0,08 point près en moyenne sur 101 changements, 0,50 au pire, et aucun dans le mauvais sens. Revelation, le pire : +9,1 % contre +9,6 %.
+- **Le plus grand écart**, Discipline sur une personne pendant cinq minutes, −0,68 %, est compris. Après une Focalisation améliorée, WoWSims croit encore le sort suivant gratuit quand il choisit, puis le paie : il pose un bouclier de plus sur vingt et un. Sans ce talent, l’écart disparaît.
+- **La force d’un sort** (« soins par sort ») : dix personnages, 0,07 % au plus.
+- **La durée de la mana** : un joueur de WoWSims qui ne lance que son sort le plus fort, sans potion, attend sa mana pour la première fois à quatre secondes au plus de l’instant annoncé, soit un ou deux sorts, sur des durées de 17 à 57 s. Le plus souvent un peu plus tôt : le dernier sort ne se paie pas à moitié. Ce nombre sert à comparer deux pièces, pas à régler une montre.
+
+### Ses règles à ne pas reperdre
+
+Chacune vient du code Go ou de ses traces, et `tests/heals.py` en vérifie dix sur des combats lus événement par événement.
+
+- **Un soin ne rate jamais** et ne rencontre aucune résistance. Il est critique de moitié en plus. Un bouclier n’est jamais critique.
+- **Soins supérieurs** part à 0,857 de la puissance de soin, Soins rapides à 0,429, Rénovation à 0,2 par coup, Pénitence à 0,19 par trait.
+- **Prière de guérison** soigne 0,87 s après son lancer, puis saute toutes les 1,55 s. Le combat ne la lance plus quand trop peu de sauts tomberaient avant la fin.
+- **Focalisation améliorée** se garde pour le soin le plus fort qu’il répète. Un saut de Prière de guérison ou un trait de Pénitence déjà en route la dépense en arrivant.
+- **Affaiblissement de l’âme** dure quinze secondes. Avec Renewed Hope, chaque soin sur qui le porte est critique plus souvent, puis l’enlève plus tôt.
+- **Litany of Light** rend une part du prix quand le soin n’est pas le même que celui d’avant, sans regarder son rang. Un bouclier ne compte pas pour un soin.
+- **Le meilleur sort vaut l’attente de sa mana.** Sans cette ligne, un sort bon marché prend sa place à chaque fois, et le combat perd plusieurs pour cent.
+- **Eureka!** d’un Gnome renforce ses sorts et baisse leur prix, pas ce qui reste sur quelqu’un ni ce qui saute.
+
+### Écarts voulus avec WoWSims
+
+- **Renewed Hope** donne dix points de critique, d’après le texte du talent et la ligne de son sort. WoWSims en ajoute un dixième de point : il divise par cent un nombre déjà en pour cent. La comparaison le suit, l’addon non.
+- **Eye of the Dead** renforce les cinq soins suivants, comme le dit sa ligne. WoWSims renforce tous ceux des trente secondes. De même, la comparaison le suit, l’addon non.
+
+### Ce qui n’est pas compté
+
+- **L’excès de soin**, les blessés, les déplacements, la mort. Le combat suppose toujours quelqu’un à soigner.
+- **Quelques effets** : les sorts moins chers de Robes of Insight et de Burst of Knowledge, ce que soignent toutes les cinq minutes Ankh of Life, Major Recombobulator, Blessed Prayer Beads et Behemoth Bones, le bouclier de Scarab Brooch, les soins reçus de Seed of Eternity, trois bonus d’ensemble (Garments of the Oracle à trois pièces, Vestments of Faith à quatre, Rotmender’s Raiment à quatre et cinq). Ces pièces sont « à vérifier ».
+- **Atiesh** donne 62 soins à ceux du groupe. Ni WoWSims ni DeltaSim ne le comptent pour celui qui la porte.
+- **Nova sacrée**, Prière du désespoir, Puits de lumière et les rangs bas ne sont jamais lancés.
+
+### À mesurer en jeu pour le soigneur
+
+Le compteur du jeu sait aussi compter les soins (`Enum.DamageMeterType.HealingDone`, `Hps`, `Absorbs`) : « Mes vrais combats » pourrait un jour comparer un soigneur, comme les autres. En attendant : Renewed Hope donne-t-il bien dix points ? Combien de soins renforce Eye of the Dead ? Prière de guérison saute-t-elle toutes les 1,55 s ?
 
 ## Avant le niveau 60
 
