@@ -648,6 +648,10 @@ local function newLog(c, past)
 end
 
 -- Runs `n` iterations. Returns { dps, stdev, abilities = { name = per-fight averages } }.
+-- What one fight is worth is its damage per second, and every comparison reads that one number (`samples`). An engine that
+-- plays a healer or a tank gives another: c.worth(sum, duration) returns it, sum being what c.log holds. What it wants to show
+-- beside it goes in c.beside, a table of numbers written by each fight (threat, damage taken…): `beside` has their averages
+-- and, for each fight, the same places as `samples`, so that two series are compared the same way. docs/MOTEUR.md
 -- With `onStep`, yields to the caller every `chunk` iterations (in game, to spread work over frames).
 -- `accumulator` resumes a partial series: the identical profile and seed. The prepared fight of the last run waits
 -- here for it, as long as the accumulator lives, and only once that run was finished.
@@ -669,6 +673,7 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local more = c.vsMob and 1.05 or 1
 	-- c.dry: when the mana was first nearly gone, for the engines that pay with it.
 	local dried, dryAt = acc.dried or 0, acc.dryAt or 0
+	local worth, aside = c.worth, acc.aside or {}
 	for i = (acc.n or 0)+1, n do
 		-- Fight i starts from the same streams in every run with this seed: resumable, independent of the
 		-- fights before it, and two profiles compared at one seed share the luck of all they have in common.
@@ -685,7 +690,13 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 				r.dmg = 0
 			end
 		end
-		local dps = sum / d
+		local dps = worth and worth(sum, d) or sum / d
+		if c.beside then
+			for word, v in pairs(c.beside) do
+				aside[word] = aside[word] or {}
+				aside[word][i] = v
+			end
+		end
 		samples[i] = dps
 		total = total + dps
 		sq = sq + dps * dps
@@ -702,11 +713,17 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 		end
 	end
 	acc.total,acc.sq,acc.duration,acc.samples,acc.agg,acc.n=total,sq,totalDur,samples,agg,n
-	acc.dried,acc.dryAt=dried,dryAt
+	acc.dried,acc.dryAt,acc.aside=dried,dryAt,aside
 	if accumulator then prepared[acc] = c end
 	local mean = total / n
 	local res = { dps = mean, stdev = math.sqrt(max(0, sq / n - mean * mean)), iterations = n, samples = samples, duration = totalDur / n,
 		abilities = {}, effects = c.effects }
+	for word, kept in pairs(aside) do
+		local all = 0
+		for i = 1, n do all = all + kept[i] end
+		res.beside = res.beside or {}
+		res.beside[word] = { mean = all / n, samples = kept }
+	end
 	-- Said when it happens in most fights, and well before the end: an empty bar as the enemy dies is mana well spent.
 	if dried * 2 >= n and dryAt / dried < .85 * totalDur / n then res.dry = dryAt / dried end
 	for name, a in pairs(agg) do
