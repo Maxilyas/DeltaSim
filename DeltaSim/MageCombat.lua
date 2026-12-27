@@ -20,9 +20,28 @@ end
 function D.gives(p,name) local rank=name=="arcaneIntellect" and D.known(p,spells).arcaneIntellect;return rank and {int=rank.given} or nil end
 -- Below level 60 the list follows the role of the page (b.role, Beta.lua), else the tree that holds the most points, Frost when none does:
 -- half of the Mages who level are there (docs/AVANT-60.md).
+-- At level 60 it follows the talents that carry each list: the published build that is the closest often has another heart. A Frostfire
+-- Bolt without Fingers of Frost, an Arcane list without Arcane Blast lose a tenth of their damage and more. Played with every list, 460
+-- characters of all kinds lose 1.9 % to the best of them, 8.5 % with the closest build (docs/MAGE.md).
 local follow=D.style
+local function carried(T)
+ local points=DeltaSimProfiles.points
+ local arcane,fire,frost,chill=points(T,1),points(T,2),points(T,3),T.wintersChill or 0
+ if T.arcaneBlast then
+  if fire>=arcane then return "fire" end
+  if chill>1 or frost>31 then return "frost" end
+  return T.arcaneWrath and T.missileBarrage and not T.pyroblast and "arcane" or "arcaneFire"
+ end
+ if (T.fingersOfFrost or 0)>1 and fire>19 and frost>14 then return "frostfire" end
+ if (chill>2 or T.fingersOfFrost and T.iceLance) and (T.improvedFrostbolt or 0)>2 or frost>31 then return "frost" end
+ return fire<11 and (T.arcaneWrath or T.missileBarrage) and "arcane" or "fire"
+end
 function D.style(b)
- if not b.at or b.at>=60 or b.options and b.options.style then return follow(b) end
+ if b.options and b.options.style then return b.options.style end
+ if not b.at or b.at>=60 then
+  local style,near=carried(b.talents or {}),follow(b)
+  return style=="frost" and near=="frostMana" and near or style
+ end
  if b.role then return b.role end
  local best,most="frost",DeltaSimProfiles.points(b.talents or {},3)
  for j,name in ipairs({"arcane","fire"}) do local n=DeltaSimProfiles.points(b.talents or {},j);if n>most then best,most=name,n end end
@@ -247,7 +266,7 @@ function D.fight(c,f,own,k)
  local function chills(S)
   if fingerChance>0 and roll("fingers of frost")<fingerChance then grant(S) end
  end
- local function bites(S) if bite>0 and roll("frostbite")<bite then given=S;grant() end end
+ local function bites(S) if bite>0 and roll("frostbite")<bite then given=S or given;grant() end end
  local cold=V(T,"wintersChill",2)/100
  local function chilled() raise(chill,1) end
  local known={} -- the charges that the running batch takes: how many grants each had seen
@@ -354,7 +373,7 @@ function D.fight(c,f,own,k)
    if main and count(chill)>0 then set(chill,0) end
   end})
  -- Each second is a spell of its own: Revelation, Insight and Wrath of Cenarius hear it, the other pieces do not (echo).
- spell("blizzardTick",{name="Blizzard",scale=frost,harmful=false,proc=true,echo=true,sure=function() return surely.on and 100 or 0 end,land=function() if T.improvedBlizzard then chills() end end})
+ spell("blizzardTick",{name="Blizzard",scale=frost,harmful=false,proc=true,echo=true,sure=function() return surely.on and 100 or 0 end,land=function() if T.improvedBlizzard then bites();chills() end end})
  spell("blizzard",{name="Blizzard",channeled=true,leaves=true,act=function(paid)
   for i=1,k.targets() do k.landed(S.blizzard,0,false,i==1,1) end
   k.start(S.blizzard,1,8,function() if k.sweep(S.blizzardTick) and surely.on then spent() end end,nil,paid>0)

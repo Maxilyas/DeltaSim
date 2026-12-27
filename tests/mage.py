@@ -21,6 +21,7 @@ function bare(build,seconds,how)
  local b=M.preset(presets[build],false,how.race or "Human");b.loose=true -- a tree may have holes here
  b.gear,b.ench,b.suffix,b.stones={},{},{},{};b.buffs={};b.consumes={}
  for k,v in pairs(how.talents or {}) do b.talents[k]=v or nil end
+ b.options.style=build -- the list of that build, whatever talent leaves
  for k,v in pairs(how.options or {}) do b.options[k]=v end
  for slot,id in pairs(how.gear or {}) do b.gear[slot]=id end
  for slot,id in pairs(how.ench or {}) do b.ench[slot]=id end
@@ -457,6 +458,22 @@ local together={};for _,e in ipairs(ticks) do local k=string.format("%.4f",e.t);
 for k,n in pairs(together) do assert(n==4,n.." at "..k) end
 local cones={};for _,e in ipairs(only(log.landed,"Cone of Cold")) do local k=string.format("%.4f",e.t);cones[k]=(cones[k] or 0)+1 end
 for _,n in pairs(cones) do assert(n==4,n) end
+-- A second of Blizzard can bring Frostbite where Improved Blizzard slows (talents_frost.go): the Cone of Cold that follows finds them frozen.
+local p=bare("frost",600,{rich=true,options={noLance=true},talents={fingersOfFrost=2,frostbite=3,improvedBlizzard=3,shatter=3},target={count=4},crit=true,change=function(p) p.spellCrit=0 end})
+local n,all=0,only(play(p).landed,"Cone of Cold");for _,e in ipairs(all) do if e.critical then n=n+1 end end
+assert(n/#all>.4,n.." of "..#all)
+''',
+"lists":r'''
+-- The talents that carry a list choose it, a build of the page its own; without them another one takes over (docs/MAGE.md).
+local D=DeltaSimClasses.active.combat
+local function list(name,change)
+ local T=DeltaSimCharacter.ParseTalentString(DeltaSimPresets[presetOf(name)].code);for k,v in pairs(change or {}) do T[k]=v or nil end
+ return D.style({talents=T,options={}})
+end
+for _,name in ipairs({"arcane","arcaneFire","fire","frostfire","frost"}) do assert(list(name)==name,name) end
+for _,q in ipairs({{"arcane",{missileBarrage=false},"arcaneFire"},{"arcane",{arcaneBlast=false},"fire"},{"frostfire",{fingersOfFrost=false},"fire"},{"frost",{wintersChill=false},"frost"}}) do
+ assert(list(q[1],q[2])==q[3],q[1].." becomes "..list(q[1],q[2]))
+end
 ''',
 "the full raid":r'''
 -- The button puts on the drinks, the oil and the scroll of the page of WoWSims, whatever the build; nothing without it.

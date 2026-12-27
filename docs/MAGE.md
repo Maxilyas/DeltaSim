@@ -18,7 +18,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 
 ## Ce qui est simulé
 
-- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
+- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Un talent qui porte une liste compte plus que la ressemblance avec un modèle : sans Doigts de givre, Givrefeu laisse la place au Feu ; sans Déflagration des Arcanes, la liste des Arcanes finit par Éclair de givre. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
 - **Le temps** : incantation, recharge globale d’une seconde au moins, hâte arrondie à la milliseconde, distance de vol, temps de réaction du joueur, file d’attente des sorts.
 - **Les dégâts** : part de la puissance, écart autour de la moyenne, critiques, ratés (17 % sur un boss, 4 à 6 % en dessous), pénétration, Malédiction des éléments.
 - **Le mana** : Esprit et règle des cinq secondes, Armure du mage, Méditation des arcanes, Évocation, quatre gemmes, potions, runes, Totem de vague de mana, Innervation, Jugement de sagesse, Maître des éléments, Idées claires.
@@ -34,6 +34,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 Façon par façon, dans [VALIDATION.md](../VALIDATION.md#mage) : moins de 0,2 % en moyenne à une cible, 0,6 % au pire. 1 000 combats de DeltaSim par cas, 4 000 de WoWSims. Les statistiques de la fiche sont égales au dernier chiffre sur les 254 cas.
 
 - **Une pièce changée** (un bijou, un bâton, un enchantement ou un ensemble entier à la place d’une pièce de la tenue pré-raid) : 70 cas, 0,7 DPS d’erreur en moyenne, 3,0 au plus. Les 68 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs.
+- **Des talents que personne ne conseille.** 460 mages tirés au hasard ont joué les cinq listes : celle que choisit DeltaSim perd 1,9 % en moyenne sur la meilleure des cinq, contre 8,5 % quand il prenait le modèle le plus proche. « Régler ma façon de jouer » trouve le reste.
 - **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 887 DPS contre 885 pour la tenue de raid de WoWSims en Arcanes, 1 015 contre 1 018 en Feu, 929 contre 925 en Givre. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
 
 Pour refaire ces nombres : `python tests/combat_check.py --casters --save`, puis `multi_check.py` et `varied_check.py` avec les mêmes mots. `RS_DETAILS=all` montre le premier technique par technique.
@@ -48,6 +49,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 - **Maître des éléments** rembourse une fois par instant, même si deux critiques tombent ensemble.
 - **Une recharge** se termine un milliardième de seconde après l’heure prévue pour un sort qui l’attendait. Ce détail décide si un second sort passe avant.
 - **Révélation** se déclenche sur un coup simple, jamais sur un critique, une fois par sort, et part avec le sort suivant. Projectiles des Arcanes la garde jusqu’à un critique ou jusqu’à la fin. Chaque seconde de Blizzard est un sort de plus : elle peut la déclencher, sur le premier ennemi touché, et la suivante est alors critique sur tous.
+- **Morsure de givre** se tire aussi à chaque seconde de Blizzard, quand Blizzard amélioré ralentit : une fois par ennemi (`sim/mage/talents_frost.go`).
 - **Givrefeu, six pièces** : 200 dégâts que rien du Mage ne multiplie, seulement ce que subit la cible.
 - **Legwraps of Gathering Flame** : leurs 15 points de dégâts des sorts comptent deux fois pour qui ne marche pas, du début à la fin du combat. De même pour les quatre autres classes qui lancent des sorts.
 - **Énigme, cinq pièces** : 5 % de toucher par sort raté, quatre fois.
