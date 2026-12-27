@@ -194,10 +194,11 @@ LOW="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,cha
 WALKS=[(t,l,"DPS",LOW) for t in ("ROGUE","HUNTER","PALADIN") for l in (1,12,27,45,57)]
 WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat","content")]
 WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"content")]+[("ROGUE",27,"DPS","content")]
-# The Paladin who heals has no fight at level 60. The one who holds has his, in English, and the Warrior who holds in French: what a
-# tank reads is a share, wider than a DPS.
+# The Paladin who heals, then the one who holds, in English, and the Warrior who holds in French: what a tank reads is a share, wider than
+# a DPS. The Shaman who heals in both languages: his three roles fight.
 WALKS+=[("PALADIN",60,"holy",LOW)]+[("PALADIN",60,"tank",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
 WALKS+=[("WARRIOR",60,"tank",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
+WALKS+=[("SHAMAN",60,"restoration",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("SHAMAN",60,"restoration",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings")]
 # The Druid has two engines, one for the cat, his usual role, and the bear, one for Balance. The healer has no fight.
 WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat","bear") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("DRUID",60,"restoration",LOW)]
 # The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.

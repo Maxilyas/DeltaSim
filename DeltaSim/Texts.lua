@@ -1874,7 +1874,7 @@ local T={
  -- The Shaman who heals.
  ["source.Healing Wave"]="Vague de soins",["source.Lesser Healing Wave"]="Vague de soins inférieurs",["source.Chain Heal"]="Salve de guérison",["source.Riptide"]="Remous",["source.Healing Stream Totem"]="Totem guérisseur",
  ["play.bookHealingWave"]="Vague de soins rang 10 apprise",["play.bookHealingWaveTip"]="Le livre qui donne le dernier rang.",
- ["play.waterTotem"]="Ton totem d’eau",["play.waterTotemTip"]="Fontaine de mana te rend de la mana. Le Totem guérisseur soigne ton groupe : il ne vaut mieux que si les cinq sont blessés.",["play.waterSpring"]="Fontaine de mana",["play.waterStream"]="Totem guérisseur",
+ ["play.waterTotem"]="Ton totem d’eau",["play.waterTotemTip"]="Mana : le Totem Fontaine de mana te rend de la mana. Soins : le Totem guérisseur soigne ton groupe. Il ne vaut mieux que si les cinq sont blessés.",["play.waterSpring"]="Mana",["play.waterStream"]="Soins",
  ["play.groupTip.SHAMAN"]="Une personne : Vague de soins, et Remous sur elle. Un groupe : Salve de guérison, sur quelqu’un qui a déjà ton Remous.",
  ["relic.22396"]="Vague de soins inférieurs soigne jusqu’à 80 points de plus.",["relic.23005"]="Vague de soins inférieurs te rend 10 points de mana.",["relic.280605"]="+2 % de critique pour Vague de soins et Vague de soins inférieurs.",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.

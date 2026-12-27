@@ -1939,7 +1939,7 @@ local T={
  -- The Shaman who heals.
  ["source.Healing Wave"]="Healing Wave",["source.Lesser Healing Wave"]="Lesser Healing Wave",["source.Chain Heal"]="Chain Heal",["source.Riptide"]="Riptide",["source.Healing Stream Totem"]="Healing Stream Totem",
  ["play.bookHealingWave"]="Healing Wave Rank 10 learned",["play.bookHealingWaveTip"]="The book that gives the last rank.",
- ["play.waterTotem"]="Your water totem",["play.waterTotemTip"]="Mana Spring gives you mana back. Healing Stream heals your group: it is only better when all five are hurt.",["play.waterSpring"]="Mana Spring",["play.waterStream"]="Healing Stream",
+ ["play.waterTotem"]="Your water totem",["play.waterTotemTip"]="Mana: Mana Spring gives you mana back. Healing: Healing Stream heals your group. It is only better when all five are hurt.",["play.waterSpring"]="Mana",["play.waterStream"]="Healing",
  ["play.groupTip.SHAMAN"]="One person: Healing Wave, and Riptide on them. A group: Chain Heal, on somebody who already has your Riptide.",
  ["relic.22396"]="Lesser Healing Wave heals up to 80 more.",["relic.23005"]="Lesser Healing Wave gives you 10 mana back.",["relic.280605"]="+2% critical strike for Healing Wave and Lesser Healing Wave.",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
