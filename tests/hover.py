@@ -168,6 +168,14 @@ tip:hover(mockItem(8250));tip:Hide();frame()
 local secret={};function issecretvalue(v) return v==secret end;function tip:GetWidth() return secret end
 tip:hover(mockItem(17068));before=mockWidth(tip.lines[3].text);frame();assert(mockWidth(tip.lines[3].text)==before and not DeltaSim.auto.lastTipError)
 """)
+    vm.execute(r"""
+-- What a piece changes is known before its fights: the same columns, and no color inside another one, which the client reads wrong.
+local early=DeltaSim.verdict.block({row={status="pending",warnings={},reasons={},label="Calcul en cours"},
+ why=function() return {"|cffff6666-16 dégâts des sorts|r   |cff00ff00+21 dégâts d’Ombre|r","Une phrase."} end},"x")
+local both
+for _,line in ipairs(early) do mockWritten(line);both=both or line:find("-16",1,true) and line:find("+21",1,true) end
+assert(both and early[#early]:find("Une phrase.",1,true) and not early[#early]:find("+21",1,true),table.concat(early,"\n"))
+""")
     print("A tooltip wider than ours: the rule and the gauge follow it once, and it never grows OK")
 
 if __name__=="__main__":

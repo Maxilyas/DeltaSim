@@ -246,6 +246,15 @@ local function spread(line)
  end
  return cells
 end
+-- The reasons of an answer: its numbers for the columns, and its sentences.
+local function told(v)
+ local cells,rest={},{}
+ for _,line in ipairs(v.reasons or {}) do
+  local some=line:find("^|cff%x%x%x%x%x%x[%+%-−]") and spread(line) or {}
+  if some[1] then for _,one in ipairs(some) do cells[#cells+1]=one end else rest[#rest+1]=line end
+ end
+ return cells,rest
+end
 -- How sure the number is, and what it weighs, on the line under the bar.
 local function sure(v,context,expand)
  if v.margin then
@@ -280,16 +289,13 @@ local function under(p,v,o)
 end
 -- What changes, then what it comes from, then what the answer leaves out.
 local function detail(p,v,o,second)
- local F,told=S.native,o.told
- local function once(text,color) if text and not told[text] then told[text]=true;p:say(text,color) end end
+ local F,said=S.native,o.told
+ local function once(text,color) if text and not said[text] then said[text]=true;p:say(text,color) end end
  local after={}
  -- Below level 60 the reasons are the differences, already written.
  if not v.facts then
-  local cells={}
-  for _,line in ipairs(v.reasons) do
-   local some=line:find("^|cff%x%x%x%x%x%x[%+%-−]") and spread(line) or {}
-   if some[1] then for _,one in ipairs(some) do cells[#cells+1]=one end else after[#after+1]=line end
-  end
+  local cells
+  cells,after=told(v)
   if not (second and V.sources(v)) then p:grid(cells) end
  end
  causes(p,v)
@@ -471,7 +477,12 @@ local function card(p,v,o)
   if v.delta or v.tilt then p:gauge(v);under(p,v,way) end
   if v.facts then facts(p,v,lead,true) end
   detail(p,v,way)
- else for _,text in ipairs(v.reasons or {}) do p:say(text,F.dim) end end
+ else
+  -- What the piece changes on the sheet is known before its fights.
+  local cells,rest=told(v)
+  p:grid(cells)
+  for _,text in ipairs(rest) do p:say(text,F.dim) end
+ end
 end
 -- The first line of a text without a comparison has the mark and the color of an answer, the others say more. "Equipped   ·   Shoulders":
 -- the second word goes to the end of the line.
