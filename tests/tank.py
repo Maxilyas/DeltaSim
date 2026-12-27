@@ -125,8 +125,8 @@ def answer():
     vm.execute('DeltaSim.measured()')
     print("One fight, three measures: the same whatever is asked, his health over what he takes OK")
 def home(g):
-    """The first build of the role in place, which holds, and a people of his class."""
-    key=g.DeltaSim.roles.now.key;assert g.DeltaSim.roles.now.side=="hold",key
+    """The first build of the role that holds, and a people of his class."""
+    key=next(r.key for r in g.DeltaSim.roles.list.values() if r.side=="hold")
     return next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role==key),"Tauren" if g.DeltaSimClasses.active.key=="DRUID" else "Human"
 def outfit(vm,pieces,**target):
     """The sheet of the first build in the raid, with a few pieces by slot, and what is said of it."""

@@ -220,16 +220,17 @@ Au niveau 60, l’Ours tient le boss des pages de WoWSims, qui le frappe toutes 
 
 ### Ses écarts
 
-En moyenne et au pire, contre 5 000 combats de WoWSims par cas (`python tests/tank_check.py DRUID`) :
+En moyenne et au pire, contre 5 000 combats de WoWSims par cas, 12 000 pour les pièces (`python tests/tank_check.py DRUID`) :
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
 | --- | ---: | ---: | ---: | ---: |
 | Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,22 %, 0,57 % | 0,11 %, 0,55 % | 0,12 %, 0,58 % |
 | Les mêmes, durée tirée | 26 | 0,18 %, 0,55 % | 0,11 %, 0,54 % | 0,13 %, 0,63 % |
 | Deux, trois et quatre cibles | 6 | 0,21 %, 0,27 % | 0,06 %, 0,12 % | 0,09 %, 0,12 % |
-| Un talent, une habitude ou un peuple à la fois | 60 | 0,32 %, 0,56 % | 0,15 %, 0,39 % | 0,16 %, 0,37 % |
+| Un talent, une habitude ou un peuple à la fois | 60 | 0,29 %, 0,53 % | 0,08 %, 0,23 % | 0,09 %, 0,24 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 164 | 0,24 %, 0,46 % | 0,26 %, 0,38 % | 0,06 %, 0,19 % |
 
-Une pièce, un talent ou une habitude qui changent quelque chose dans WoWSims le changent ici dans le même sens, à 0,3 point près en moyenne.
+Tout ce qui change quelque chose dans WoWSims le change ici dans le même sens : pièce, talent, habitude ou peuple, à 0,1 point de survie près en moyenne.
 
 Son premier bâti est celui de sa page, l’autre celui du Chat hybride. Sa page n’a qu’une tenue pour chacun, d’avant les raids : la seconde est la nôtre, avec les pièces de tank des raids.
 
