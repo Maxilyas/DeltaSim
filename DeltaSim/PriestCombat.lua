@@ -402,22 +402,23 @@ function D.fight(c,f,own,k)
  -- ---- the Smite Priest (tools/kept/smite.siml, docs/PRETRE.md). Every dear spell is worth about the same for its mana, and a low rank of
  -- Smite much more: he casts them while enough is left for that one until the end.
  if smites then
-  -- Smite and Penance hurt more an enemy that Shadow Word: Pain or Holy Fire gnaws, the first one here. Only they hear Revelation.
+  -- No enemy resists a part of what is Holy: piercing gives it nothing. Smite and Penance hurt more an enemy that Shadow Word: Pain or
+  -- Holy Fire gnaws, the first one here, and of the Light only they hear Revelation.
   local flame
   local lit=1+V(T,"powerInLight")/100
   local function shine() return bright*((pain.left>0 or flame.left>0) and lit or 1) end
   local function gleam() return bright end
   local function calm() return focused and sure or 0 end
-  for _,key in ipairs({"smite","smiteLow"}) do spell(key,{sure=focus,scale=shine,price=price}) end
-  spell("holyFire",{sure=calm,scale=gleam,price=price,land=function() flame.start() end})
+  for _,key in ipairs({"smite","smiteLow"}) do spell(key,{sure=focus,scale=shine,price=price,unpierced=true}) end
+  spell("holyFire",{sure=calm,scale=gleam,price=price,unpierced=true,land=function() flame.start() end})
   -- A tick of Holy Fire can pay for the next Holy Nova.
   local purpose,gift={dur=A.holyPurpose.dur},V(T,"searingLight",2)/100
   flame=leaves("holyFire",0,function() if gift>0 and roll("holy purpose")<gift then soon(function() wear(purpose) end) end;return 1 end)
   for _,key in ipairs(T.holyNova and {"holyNova","holyNovaLow"} or {}) do
-   spell(key,{sure=calm,scale=gleam,price=function() return purpose.on and 0 or cheap end,act=function() k.sweep(S[key]) end,done=function() shed(purpose) end})
+   spell(key,{sure=calm,scale=gleam,unpierced=true,price=function() return purpose.on and 0 or cheap end,act=function() k.sweep(S[key]) end,done=function() shed(purpose) end})
   end
   if T.penance then
-   local bolt=spell("penanceBolt",{sure=focus,scale=shine,harmful=false,proc=true})
+   local bolt=spell("penanceBolt",{sure=focus,scale=shine,harmful=false,proc=true,unpierced=true})
    local row=spells.penance
    spell("penance",{channeled=true,price=price,act=function(paid)
     k.send(bolt)
