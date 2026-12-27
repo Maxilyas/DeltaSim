@@ -54,13 +54,13 @@ function E.Prepare(p)
  end
  -- Touch of the Grave: a share of the health of the Undead, that only piercing raises. A spell that only leaves damage over time sets
  -- it off as well (core/racials.go, RequireDamageComponent).
- if p.race=="Undead" then
+ if p.race=="Undead" and not p.heals then
   local harm=.04*p.maxHealth
   add({id=1260201,on="damage",dots=true,shots=true,chance=.3,icd=15,kind="bolt",bare=true,bolts={{school="shadow",min=harm,max=harm}}},"Touch of the Grave")
  end
  if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end
  local mob=p.target.mob
- c.vsMob=mob==1 and (p.race=="Dwarf" or p.race=="Troll") or mob==4 and p.race and p.race:find("Skyborne")
+ c.vsMob=not p.heals and (mob==1 and (p.race=="Dwarf" or p.race=="Troll") or mob==4 and p.race and p.race:find("Skyborne"))
  return c
 end
 
@@ -94,6 +94,7 @@ function E.NewFight(c)
  local sp,crit,hit,speed,pierce,fury,taken=0,0,0,1,0,1,0
  local marked=0 -- the part of `crit` that is a mark on the first target: Blackhand's Breadth (items_trinkets.go)
  local power={}
+ local feeds=p.heals and "heal" or "sp" -- the power that his spells read (Healers.lua)
  local direct,ticks,price=1,1,1
  local schools=D.schools
  local stock,mods={},{}
@@ -136,7 +137,7 @@ function E.NewFight(c)
    steady=steady+n*(st.mp5 or 0)/5
    flows()
   end
-  sp=sp+n*(st.sp or 0)
+  sp=sp+n*(st[feeds] or 0)
   crit=crit+n*((st.sc or 0)+(st.cr or 0)/14)
   if st.int then
    local points=st.int*p.intMult
@@ -818,7 +819,7 @@ function E.NewFight(c)
    m.play=function() m.r.dmg=m.r.dmg+a.summon*min(1,(f.duration-t)/a.dur) end
   elseif a.mana then
    local n,low,span=a.count or 1,a.mana[1],a.mana[2]-a.mana[1]
-   m.fits=room(a.mana[2]*n)
+   m.fits,m.gives=room(a.mana[2]*n),(low+span*.5)*n
    if a.every then
     local go=pulses(function() gain(low+span*.5) end)
     local toll=a.stats and {stats=a.stats,dur=a.dur}
@@ -833,7 +834,7 @@ function E.NewFight(c)
   elseif a.step then
    -- Grows or fades with each damaging cast.
    local n=0
-   local st={sp=a.step}
+   local st={[feeds]=a.step}
    local one
    one={dur=a.dur,start=function() if a.falls then n=a.count;for _=1,n do buff(st,1) end end end,fade=function() for _=1,n do buff(st,-1) end;n=0 end,reset=function() n=0 end}
    local list=a.lands and climbers or spenders
@@ -880,7 +881,7 @@ function E.NewFight(c)
   local a=id and X.mana[id]
   if a then
    local name=DeltaSimCatalog.consumes[id].name
-   major({name=name,key=key,category=a.category,categoryCd=a.cd,fits=thirst(a.high,key),play=function() gain(a.low+(a.high-a.low)*roll(key)) end})
+   major({name=name,key=key,category=a.category,categoryCd=a.cd,gives=(a.low+a.high)/2,fits=thirst(a.high,key),play=function() gain(a.low+(a.high-a.low)*roll(key)) end})
   end
  end
  if p.drink then
@@ -995,7 +996,7 @@ function E.NewFight(c)
   ready=ready,usable=usable,cost=cost,castTime=castTime,begin=begin,wand=wand,start=start,hasted=hasted,major=major,take=take,others=others,room=room,gain=gain,clock=clock,buff=buff,
   -- Whether a is shorter than b, two equal times aside.
   shorter=function(a,b) return a<b-SAME end,
-  now=function() return t end,left=left,full=function() return full end,casting=function() return casting end,held=function() return pick end,
+  now=function() return t end,left=left,mana=function() return mana end,full=function() return full end,casting=function() return casting end,held=function() return pick end,
   pierced=pierced,taken=function() return taken end,direct=function() return direct end,ticks=function() return ticks end,crowd=crowd,
   -- For a class with effects and companions that follow a clock of their own: an appointment is a place in `times`, and of two at
   -- one instant the smaller `since` goes first. ticked: what a tick sets off. applied: what a spell sets off besides `landed` when it

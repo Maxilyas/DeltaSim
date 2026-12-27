@@ -1,0 +1,160 @@
+"""The healers beside WoWSims Forever: the healing per second of each case, and that of each spell. The reference casts the list that DeltaSim
+plays (Healers.lua, H.plan), written in its own language, on the same character: what is compared is what each heal does, costs and sets off.
+
+python tests/heal_check.py                 every stored case, DELTASIM_N fights each (20000), .5 % allowed
+python tests/heal_check.py --only text     the cases whose name holds this text, with each spell
+python tests/heal_check.py cases file      writes the cases for tools/heal_bench.go, whose answer is tests/heal_refs.json (docs/PRETRE.md)"""
+import json,os,sys
+from pathlib import Path
+import modules
+from check import luck
+REFS=Path("tests/heal_refs.json")
+TOKEN={"disc":"PRIEST","holy":"PRIEST"}
+SLOTS=(1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18)
+RACES=dict(HighOrderSkyborne="RaceHighOrderSkyborne",WindshaperSkyborne="RaceWindshaperSkyborne")
+# ---- the cases: name -> (build, how). how: race, group, time, raid (False alone), talents {name: rank}, gear {slot: id}, ench, sets of
+# pieces, options, buffs, consumes (what is taken away is False).
+def cases():
+    out={}
+    def put(name,build,**how):out[name]=(build,how)
+    for build in ("disc","holy"):
+        for group in (1,5):
+            for seconds in (15,45,180,300):put("%s %d %d"%(build,group,seconds),build,group=group,time=seconds)
+            put("%s %d 45 alone"%(build,group),build,group=group,time=45,raid=False)
+            put("%s %d 180 alone"%(build,group),build,group=group,time=180,raid=False)
+    return out
+# ---- one side: DeltaSim
+def load(token="PRIEST"):
+    """The two trinkets of a case go in the order of their slots, as in WoWSims (UseOrder.lua finds a better one)."""
+    vm=modules.load(token);vm.execute("DeltaSimUseOrder.sort=function() end")
+    vm.globals().DeltaSimClasses.active.combat.turn(True)
+    return vm
+def profile(vm,build,how):
+    g=vm.globals();M=g.DeltaSimProfiles
+    j=next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.name.endswith("."+build))
+    b=M.preset(j,False,how.get("race","Undead"));b.loose=True
+    M.prepareRaid(b,how.get("raid",True))
+    for word,table in (("talents",b.talents),("gear",b.gear),("ench",b.ench),("buffs",b.buffs),("consumes",b.consumes),("options",b.options)):
+        for k,v in how.get(word,{}).items():table[k]=v or None
+    b.options.group=how["group"] if how["group"]>1 else None
+    p=M.build(b,vm.table_from(dict(duration=how["time"],durationVariation=0)))
+    assert not p.error,(build,how,p.error)
+    return b,p
+PLAN='''function(p)
+ local c=DeltaSimEngine.Prepare(p)
+ local ok,r=pcall(DeltaSimEngine.Run,p,1,1)
+ assert(ok,r)
+ return DeltaSimClasses.active.combat.healer.last
+end'''
+# ---- the other side: a player as the pages of WoWSims save it
+def player(vm,b,p,how,plan):
+    g=vm.globals();db=g.DeltaSimCatalog
+    items=[]
+    for slot in SLOTS:
+        one={}
+        for key,table in (("id",b.gear),("enchant",b.ench),("randomSuffix",b.suffix)):
+            if table[slot]:one[key]=int(table[slot])
+        items.append(one if "id" in one else {})
+    drinks=dict(elixirIds=[],extraIds=[])
+    for i in b.consumes:
+        row=db.consumes[i];kind=row.kind
+        if row.group=="Imbue":drinks["mhWeaponImbueId"]=i
+        elif kind==1:drinks["resourcePotId"]=i
+        elif kind==12:drinks["conjuredId"]=i
+        elif kind==2:drinks["flaskId"]=i
+        elif kind==3:drinks["foodId"]=i
+        elif kind==11:drinks["elixirIds"].append(i)
+        else:drinks["extraIds"].append(i)
+    if b.stones[16]:drinks["mhImbueId"]=b.stones[16]
+    drinks["elixirIds"].sort()
+    on={k for k,v in b.buffs.items() if v}
+    raid={k:True for k in on&{"arcaneIntellect","prayerOfSpirit","markOfTheWild","powerWordFortitude"}}
+    party={k:True for k in on&{"moonkinAura"}}
+    if "manaSpringTotem" in on:party["manaSpringTotem"]="TristateEffectRegular"
+    mine={}
+    if "greaterBlessingOfKings" in on:mine["greaterBlessingOfKings"]=True
+    if "greaterBlessingOfWisdom" in on:mine["greaterBlessingOfWisdom"]=1
+    left=on-set(raid)-set(party)-set(mine)-{"judgementOfWisdom"}
+    assert not left,left
+    options={"classOptions":{"armor":"InnerFire"},"prayerOfMendingJumps":5 if how["group"]>1 else 1}
+    who={"apiVersion":2,"name":"Player","race":RACES.get(p.race,"Race"+p.race),"class":"ClassPriest","equipment":{"items":items},"consumables":drinks,"buffs":mine,
+        "healerPriest":{"options":options},"talentsString":g.DeltaSimCharacter.TalentString(b.talents),"profession1":"Tailoring","profession2":"Enchanting",
+        "reactionTimeMs":150,"reactionTimeMaxMs":350,"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":apl(b,p,how,plan)}}
+    return who,raid,party
+def someone(i):return {"type":"Player","index":i}
+def action(spell,target,*when,tag=0):
+    what={"spellId":spell}
+    if tag:what["tag"]=tag
+    one={"castSpell":{"spellId":what,"target":someone(target)}}
+    if len(when)==1:one["condition"]=when[0]
+    elif when:one["condition"]={"and":{"vals":list(when)}}
+    return {"action":one}
+def least(what,than):return {"cmp":{"op":"OpGe","lhs":{what:{}},"rhs":than}}
+def bare(spell,i,aura):return {"auraIsInactive":{"sourceUnit":someone(i),"auraId":{"spellId":aura}}}
+def apl(b,p,how,plan):
+    out=[{"action":{"autocastOtherCooldowns":{}}}]
+    group=how["group"];people=[1] if group==1 else [1,2,3,4,0]
+    springs=[{"spellIsReady":{"spellId":{"itemId":i}}} for i in (13444,12662) if b.consumes[i]]+[{"spellIsReady":{"spellId":{"spellId":1277328}}}]*(p.race=="Undead")
+    rich=None if plan.free else {"or":{"vals":[least("currentManaPercent",{"remainingTimePercent":{}})]+springs}}
+    def lines(order,*when):
+        for one in order.values():
+            spell=one.spell.row.id
+            times=[*when]+([least("remainingTime",{"const":{"val":"%.3fs"%one.least}})] if one.least>0 else [])
+            if spell==10901:out.extend(action(spell,i,*times,bare(spell,i,6788)) for i in people)
+            elif spell in (10929,25315):out.extend(action(spell,i,*times,bare(spell,i,spell)) for i in people)
+            elif spell==1316995:out.append(action(1316991,1,*times,tag=1))
+            else:out.append(action(spell,1,*times))
+    if b.talents.innerFocus:
+        out.append(action(plan.strong.row.id,1,{"auraIsActive":{"sourceUnit":someone(0),"auraId":{"spellId":14751}}}))
+        out.append(action(14751,0))
+    if rich:lines(plan.rich,rich)
+    lines(plan.poor)
+    return out
+def write(path):
+    vm=load();ask=vm.eval(PLAN);rows=[]
+    for name,(build,how) in cases().items():
+        b,p=profile(vm,build,how)
+        who,raid,party=player(vm,b,p,how,ask(p))
+        rows.append(dict(name=name,n=int(os.environ.get("HEAL_N",10000)),group=how["group"],duration=how["time"],variation=0,player=who,raid=raid,party=party))
+    Path(path).write_text(json.dumps(rows),encoding="utf-8")
+    print(len(rows),"cases")
+# ---- both
+def fold(x):
+    """The spells of the reference by the names of DeltaSim."""
+    names={"10965":"Greater Heal","25314":"Greater Heal","10964":"Greater Heal (R3)","10963":"Greater Heal (R2)","2060":"Greater Heal (R1)","10917":"Flash Heal","10961":"Prayer of Healing","25316":"Prayer of Healing",
+        "10929":"Renew","25315":"Renew","1240827":"Prayer of Mending","1316991":"Penance","10901":"Power Word: Shield","1328570":"Holy Binding"}
+    out={}
+    for key,a in x["Actions"].items():
+        worth=a["Healing"]+a["Shielding"]
+        if not worth and not a["Casts"]:continue
+        name=names.get(key.split("/")[0],key)
+        one=out.setdefault(name,[0,0]);one[0]+=a["Casts"];one[1]+=worth
+    return out
+def compare(only=None,n=20000):
+    vm=load();E=vm.globals().DeltaSimEngine;known=cases();worst=0;bad=[]
+    for x in json.loads(REFS.read_text(encoding="utf-8")) if not isinstance(only,list) else only:
+        build,how=known[x["Name"]]
+        b,p=profile(vm,build,how)
+        r=E.Run(p,n,luck("heal",x["Name"]))
+        theirs=fold(x);total=x["HPS"]
+        if how["group"]==1 and "Holy Binding" in theirs:total-=theirs.pop("Holy Binding")[1]
+        error=100*(r.dps/total-1)
+        slack=100*(((r.stdev/n**.5)**2+(x["SD"]/x["N"]**.5)**2)**.5)/total
+        yield x["Name"],r,theirs,total,error,slack
+def main():
+    only=sys.argv[2] if len(sys.argv)>2 and sys.argv[1]=="--only" else None
+    rows=[];n=int(os.environ.get("DELTASIM_N",20000))
+    for name,r,theirs,total,error,slack in compare([x for x in json.loads(REFS.read_text(encoding="utf-8")) if only in x["Name"]] if only else None,n):
+        rows.append((abs(error),name))
+        print("%-34s DeltaSim %8.1f  WoWSims %8.1f  %+6.2f %%  (chance %.2f)"%(name,r.dps,total,error,slack),flush=True)
+        if only:
+            mine={k:[a.casts,a.dps] for k,a in r.abilities.items()}
+            for k in sorted({*mine,*theirs},key=lambda k:-(mine.get(k) or theirs[k])[1]):
+                a,o=mine.get(k,(0,0)),theirs.get(k,(0,0))
+                if a[1] or o[1] or a[0] or o[0]:print("   %-26s casts %7.2f %7.2f   heals %8.1f %8.1f  %s"%(k,a[0],o[0],a[1],o[1],"%+.2f %%"%(100*(a[1]/o[1]-1)) if o[1] and a[1] else ""))
+    worst=max(rows)
+    print("%d cases, the farthest %.2f %% (%s)"%(len(rows),*worst))
+    assert worst[0]<=.5,worst
+if __name__=="__main__":
+    if sys.argv[1:2]==["cases"]:write(sys.argv[2])
+    else:main()
