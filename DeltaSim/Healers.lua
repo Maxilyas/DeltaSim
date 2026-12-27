@@ -92,7 +92,7 @@ function H.plan(options,p,k,springs)
  for _,spring in ipairs(springs) do if seconds>=20 then have=have+spring.gives*(1+floor((seconds-20)/spring.cd)) end end
  local low,high=0,20 -- no heal gives twenty points for one of mana
  local spent,_,strong=weigh(options,seconds,0)
- local plan={strong=strong,free=spent<=have,lasts=min(600,k.left()/max(1e-6,spent/seconds-back))}
+ local plan={free=spent<=have,lasts=min(600,k.left()/max(1e-6,spent/seconds-back))}
  if plan.free then high=0
  else
   for _=1,30 do
@@ -112,7 +112,11 @@ function H.plan(options,p,k,springs)
  end
  plan.poor=list(high)
  plan.rich,strong=list(low)
- strong=strong or plan.strong
+ -- When the spells that come back would already take all his mana, the heal that gives the most for its price takes what they leave.
+ if not strong then
+  for _,one in ipairs(options) do if not one.most and (not strong or one.heal/one.mana>strong.heal/strong.mana) then strong=one end end
+  plan.rich[#plan.rich+1]={spell=strong.spell,open=strong.open,least=0}
+ end
  plan.strong,plan.heal,plan.price=strong.spell,strong.heal,high
  H.last=plan
  return plan

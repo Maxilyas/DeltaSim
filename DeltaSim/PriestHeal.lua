@@ -189,8 +189,8 @@ function H.fight(c,f,own,k)
    local n=1+row.dur/row.every
    put(S.penance,direct(S.penanceBolt,n),{time=row.dur+.2,most=seconds/S.penance.cd,hits=n,first=f.distance/S.penanceBolt.flight,every=row.every})
   end
-  -- Fifteen seconds after a shield somebody can receive another one, sooner when the heals shorten that.
-  local wait=15/(1+(people==1 and shorter/k.castTime(S.greaterHeal) or 0))
+  -- Fifteen seconds after a shield somebody can receive another one, sooner when a Penance shortens that.
+  local wait=15/(1+(S.penance and people==1 and shorter/S.penance.cd or 0))
   put(shield,k.expect(shield),{most=seconds/max(shield.cd,wait/people),open=function() for i=1,people do if weak[i]<=now() then bear=i;return true end end end})
   return H.plan(options,p,k,springs)
  end
@@ -198,10 +198,10 @@ function H.fight(c,f,own,k)
  own.list=function(mode)
   if mode==BUSY then return end
   if mode~=BEFORE then
+   if k.others() then return true end
    if S.darkSacrifice and k.full()-k.left()>=springs[#springs].gives then
     local one,at=usher(S.darkSacrifice);if one then return one,at end
    end
-   if k.others() then return true end
    if mode==AFTER then return end
   end
   if focused then return usher(plan.strong) end
@@ -210,7 +210,7 @@ function H.fight(c,f,own,k)
    return S.innerFocus,now()
   end
   local remain=f.duration-now()
-  local rich=plan.free or k.mana()/k.full()>=remain/f.duration or springs.ready(now())
+  local rich=plan.free or k.left()/k.full()>=remain/f.duration or springs.ready(now())
   for _,one in ipairs(rich and plan.rich or plan.poor) do
    if remain>=one.least and (not one.open or one.open()) then
     local at=usable(one.spell);if at then return one.spell,at end

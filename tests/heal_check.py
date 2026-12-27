@@ -28,6 +28,9 @@ def load(token="PRIEST"):
     """The two trinkets of a case go in the order of their slots, as in WoWSims (UseOrder.lua finds a better one)."""
     vm=modules.load(token);vm.execute("DeltaSimUseOrder.sort=function() end")
     vm.globals().DeltaSimClasses.active.combat.turn(True)
+    # Renewed Hope gives ten points of critical strike in the text and in the row of its spell; that revision adds a hundredth of it
+    # (sim/priest/renewed_hope.go: Percent() to a number already in per cent). The comparison follows it, the addon does not.
+    vm.execute("local t=DeltaSimCasters.class.talents.renewedHope;if t then for i,v in ipairs(t[1]) do t[1][i]=v/100 end end")
     return vm
 def profile(vm,build,how):
     g=vm.globals();M=g.DeltaSimProfiles
@@ -79,7 +82,7 @@ def player(vm,b,p,how,plan):
     options={"classOptions":{"armor":"InnerFire"},"prayerOfMendingJumps":5 if how["group"]>1 else 1}
     who={"apiVersion":2,"name":"Player","race":RACES.get(p.race,"Race"+p.race),"class":"ClassPriest","equipment":{"items":items},"consumables":drinks,"buffs":mine,
         "healerPriest":{"options":options},"talentsString":g.DeltaSimCharacter.TalentString(b.talents),"profession1":"Tailoring","profession2":"Enchanting",
-        "reactionTimeMs":150,"reactionTimeMaxMs":350,"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":apl(b,p,how,plan)}}
+        "reactionTimeMs":150,"reactionTimeMaxMs":350,"channelClipDelayMs":100,"channelClipDelayMaxMs":250,"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":apl(b,p,how,plan)}}
     return who,raid,party
 def someone(i):return {"type":"Player","index":i}
 def action(spell,target,*when,tag=0):

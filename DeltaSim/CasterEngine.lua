@@ -996,7 +996,7 @@ function E.NewFight(c)
   ready=ready,usable=usable,cost=cost,castTime=castTime,begin=begin,wand=wand,start=start,hasted=hasted,major=major,take=take,others=others,room=room,gain=gain,clock=clock,buff=buff,
   -- Whether a is shorter than b, two equal times aside.
   shorter=function(a,b) return a<b-SAME end,
-  now=function() return t end,left=left,mana=function() return mana end,full=function() return full end,casting=function() return casting end,held=function() return pick end,
+  now=function() return t end,left=left,full=function() return full end,casting=function() return casting end,held=function() return pick end,
   pierced=pierced,taken=function() return taken end,direct=function() return direct end,ticks=function() return ticks end,crowd=crowd,
   -- For a class with effects and companions that follow a clock of their own: an appointment is a place in `times`, and of two at
   -- one instant the smaller `since` goes first. ticked: what a tick sets off. applied: what a spell sets off besides `landed` when it
