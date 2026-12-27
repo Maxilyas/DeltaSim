@@ -8,10 +8,10 @@ local function better(a,b)
  if a.delta==b.delta then return a.key<b.key end
  return a.delta>b.delta
 end
-local function trial(a,b,n,fresh)
+local function trial(a,b,n,fresh,kept)
  while A.focused() do P.yielded=true;coroutine.yield() end
  P.yielded=nil
- local nextFrame=S.makeSeries({a,b},n,nil,nil,nil,fresh)
+ local nextFrame=S.makeSeries({a,b},n,nil,nil,nil,fresh,kept)
  repeat
   -- Tenue is a foreground request. Use the player's Combat setting like the sheet.
   local ok,res,progress=nextFrame(DeltaSimDB.budget or 5)
@@ -103,8 +103,8 @@ function O.search(work,pause)
    end
   end
  end
- local function score(b,n,keep)
-  if keep then arrange(b) end
+ local function score(b,n)
+  arrange(b)
   local ids,uses={},{}
   for _,s in ipairs(M.slots) do
    local id=b.gear[s]
@@ -116,19 +116,16 @@ function O.search(work,pause)
   end
   if #ids==0 then return baseline end
   local k=table.concat(ids,";")
-  if keep and seen[k] then return seen[k] end
+  if seen[k] then return seen[k] end
   local p=M.build(b,DeltaSimDB)
   if p.error then P.skipped=P.skipped+1;return end
-  -- The outfits kept are measured again on fights that did not serve to choose them.
-  local delta,margin,a,d=trial(ref,p,n,not keep)
+  local delta,margin,a,d=trial(ref,p,n)
   local row={base=b,from=base,key=k,delta=delta,margin=margin,old=a,dps=d,n=n,note=p.warnings[1] or ref.warnings[1],changes={}}
   for _,s in ipairs(M.slots) do if differs(base,b,s) then row.changes[#row.changes+1]=s end end
-  if keep then
-   seen[k]=row;P.candidates=P.candidates+1;P.done=P.done+1
-   leaders[#leaders+1]=row;table.sort(leaders,better)
-   if #leaders>12 then leaders[13]=nil end
-   O.best=leaders[1];P.total=max(P.total,P.done+1)
-  end
+  seen[k]=row;P.candidates=P.candidates+1;P.done=P.done+1
+  leaders[#leaders+1]=row;table.sort(leaders,better)
+  if #leaders>12 then leaders[13]=nil end
+  O.best=leaders[1];P.total=max(P.total,P.done+1)
   pause()
   return row
  end
@@ -148,7 +145,7 @@ function O.search(work,pause)
   local function walk(b,j)
    pause()
    local slot=slots[j]
-   if not slot then score(b,n,true);return end
+   if not slot then score(b,n);return end
    if slot.s==17 and (db.items[b.gear[16]] or {}).hand==4 then walk(b,j+1);return end
    for _,o in ipairs(slot.list) do
     local z=M.copy(b)
@@ -170,7 +167,7 @@ function O.search(work,pause)
      end
     end
    end
-   score(b,n,true);pause()
+   score(b,n);pause()
   end
   -- Hands are judged together: a lone one-hander never beats a two-hander, the pair might.
   local main,other
@@ -185,7 +182,7 @@ function O.search(work,pause)
       local b=M.copy(base)
       -- Free the off hand first so the two worn weapons can trade places.
       b.gear[17]=nil;b.suffix[17]=nil
-      if put(b,16,a) and put(b,17,o) then tried=tried+1;score(b,n,true) end
+      if put(b,16,a) and put(b,17,o) then tried=tried+1;score(b,n) end
       pause()
      end
     end
@@ -201,7 +198,7 @@ function O.search(work,pause)
     for _,par in ipairs(parents) do
      for _,o in ipairs(slot.list) do
       local b=M.copy(par.base)
-      if put(b,slot.s,o) then score(b,n,true) end
+      if put(b,slot.s,o) then score(b,n) end
       pause()
      end
     end
@@ -209,14 +206,33 @@ function O.search(work,pause)
   end
  end
  local final=min(#leaders,O.deep and 10 or 5)
- O.finalCount=final
- P.total=P.done+final
- for j=1,final do
-  O.fraction=0
-  local r=score(leaders[j].base,O.deep and 1000 or 200,false)
-  if r then O.results[#O.results+1]=r end
-  P.done=P.done+1
+ -- Two looks at each.
+ O.finalCount=2*final
+ P.total=P.done+2*final
+ -- The outfits kept are measured again on fights that did not serve to choose them. The ones that the best clearly beats stop at sixty.
+ local own,rivals,left={},{},{}
+ for j=1,final do rivals[j]={row=M.copy(leaders[j]),profile=M.build(leaders[j].base,DeltaSimDB),acc={}} end
+ local function play(list,n)
+  for _,q in ipairs(list) do
+   O.fraction=0
+   local r=q.row
+   r.delta,r.margin,r.old,r.dps=trial(ref,q.profile,n,true,{own,q.acc})
+   r.n=n;P.done=P.done+1
+   pause()
+  end
  end
- table.sort(O.results,better);O.best=O.results[1];O.complete=true
+ play(rivals,60)
+ local top=rivals[1]
+ for _,q in ipairs(rivals) do if q.row.delta>top.row.delta then top=q end end
+ for _,q in ipairs(rivals) do
+  local gap,around=0,0
+  if q~=top then gap,around=S.pairedDiff(q.acc.samples,top.acc.samples,60) end
+  if gap<=around then left[#left+1]=q end
+ end
+ P.done=P.done+final-#left
+ play(left,O.deep and 1000 or 200)
+ for j,q in ipairs(rivals) do O.results[j]=q.row end
+ table.sort(O.results,function(a,b) if a.n~=b.n then return a.n>b.n end return better(a,b) end)
+ O.best=O.results[1];O.complete=true
  O.original=base
 end
