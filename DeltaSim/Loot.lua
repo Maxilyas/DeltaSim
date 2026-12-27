@@ -34,13 +34,22 @@ function L.invalidate()
  if S.reminders then S.reminders.invalidate() end
  if L.active and S.paintRoll then S.paintRoll(nil) end
 end
+-- The places of a piece: {16,17} for a sword, nil when it has none. The same few lists serve them all, and nobody writes in them.
+local places={}
+function L.slots(i)
+ local first,second
+ for _,s in ipairs(M.slots) do if M.fits(i,s) then if first then second=s else first=s end end end
+ if not first then return end
+ local key=first*20+(second or 0)
+ places[key]=places[key] or {first,second}
+ return places[key]
+end
 function L.parse(link,title)
  local id,enchant,suffix=C.LinkParts(link,title)
  local i=db.items[id]
  if not i then return end
- local slots={}
- for _,s in ipairs(M.slots) do if M.fits(i,s) then slots[#slots+1]=s end end
- if #slots==0 then return end
+ local slots=L.slots(i)
+ if not slots then return end
  -- Links keep their actual enchant for WoW. The simulation always uses the worn slot.
  local key=id.."/"..(suffix or 0)
  return {id=id,icon=i.icon,link=link,ench=enchant,suffix=suffix,slots=slots,info=i,

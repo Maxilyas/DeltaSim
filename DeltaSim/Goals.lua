@@ -183,14 +183,15 @@ function G.owned()
  for _,id in pairs(S.live.gear) do mine[id]=true end
  return mine
 end
+-- Thousands of them for the few that a place keeps: only these are read whole (collect).
 local function candidate(work,id,i,worn)
- local item=L.parse("item:"..id)
- if not item then return false end
- local row={key=item.key,item=item,where={},values={},fam=family(item.slots[1]),order=worn and 0 or W.measure(id)}
+ local slots=L.slots(i)
+ if not slots then return false end
+ local row={id=id,info=i,where={},values={},fam=family(slots[1]),order=worn and 0 or W.measure(id)}
  if worn then
-  row.order=P.priority(item,work.ref.sets,item.slots[1])
+  row.order=P.priority(row,work.ref.sets,slots[1])
   local least=math.huge
-  for _,slot in ipairs(item.slots) do least=math.min(least,worn[slot]) end
+  for _,slot in ipairs(slots) do least=math.min(least,worn[slot]) end
   -- Far below the worn piece on every number: no fight would turn that around.
   if row.fam~=13 and row.order<least*.97 then return false end
  end
@@ -217,7 +218,7 @@ local function greens(shelf,put,pause)
    pause()
   end
   local item=best and L.parse(link:format(best.id,best.sid))
-  if item and item.suffix then put({key=item.key,item=item,where={},values={},fam=family(list.slot),order=best.v},"auction",{10,0,"",0,false}) end
+  if item and item.suffix then put({id=item.id,info=item.info,key=item.key,item=item,where={},values={},fam=family(list.slot),order=best.v},"auction",{10,0,"",0,false}) end
  end
 end
 -- What this character can spend, in gold.
@@ -242,12 +243,12 @@ local function collect(work,pause)
  local function put(row,key,src)
   if not row.where[key] then
    -- A weapon of another type can cost the fighting style: it never takes the place of the others.
-   local i=row.item.info
+   local i=row.info
    local other=row.fam==16 and i.wt~=hand
    -- Nor does a piece of the next levels take the place of one to wear today.
    -- Below level 60 a two-handed weapon does not take the place of the one-handed ones either: whoever fights with two
    -- weapons, or with a shield, would find none of them.
-   local name=key.."/"..row.fam..(other and "/other" or "")..(G.facts and i.hand==4 and "/two" or "")..(G.low and W.reach(row.item.id)>level and "/later" or "")
+   local name=key.."/"..row.fam..(other and "/other" or "")..(G.facts and i.hand==4 and "/two" or "")..(G.low and W.reach(row.id)>level and "/later" or "")
    local pool=pools[name] or {key=key,fam=row.fam,other=other}
    pools[name]=pool;pool[#pool+1]=row
   end
@@ -286,11 +287,12 @@ local function collect(work,pause)
  greens(shelf,put,pause)
  local places,rows,list={},{},{}
  for _,pool in pairs(pools) do
-  table.sort(pool,function(a,b) if a.order~=b.order then return a.order>b.order end return a.item.id<b.item.id end)
+  table.sort(pool,function(a,b) if a.order~=b.order then return a.order>b.order end return a.id<b.id end)
   local p=places[pool.key] or newPlace(pool.key)
   places[pool.key]=p
   for j=1,math.min(#pool,allowance(pool.fam,pool.other)) do
    local row=pool[j]
+   if not row.item then row.item=L.parse("item:"..row.id);row.key=row.item.key end
    p.rows[#p.rows+1]=row
    if not row.rank then rows[#rows+1]=row end
    row.rank=math.min(row.rank or j,j)

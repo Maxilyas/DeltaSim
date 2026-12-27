@@ -280,18 +280,21 @@ function W.errand(r,slot,suffix)
  local up,down=W.balance(r.list)
  return up-down+W.extra(r.id,slot,true)-W.extra(r.old,slot,true)>=math.max(1,W.measure(r.old,suffix,slot)/7)
 end
--- The same measure for a whole piece, in one place of the character: which ones are worth comparing first. Only what the
--- role counts: ten points of Intellect do not make a ring for a Warrior. A one-handed weapon strikes with the main hand
--- unless the place says otherwise.
+-- Only what the role counts: ten points of Intellect do not make a ring for a Warrior.
+local function gather(v,stats,w,role,by)
+ for word,n in pairs(stats or {}) do if not role or role.count[word] or quiet[word] then v=v+(w[word] or 0)*n*(by or 1) end end
+ return v
+end
+-- The same measure for a whole piece, in one place of the character: which ones are worth comparing first. A one-handed weapon
+-- strikes with the main hand unless the place says otherwise.
 function W.measure(id,suffix,slot)
  local i,w,one=db.items[id],W.weights()
  if not i then return 0 end
- local v,role=0,S.roles.now
- local function add(stats,by) for word,n in pairs(stats or {}) do if not role or role.count[word] or quiet[word] then v=v+(w[word] or 0)*n*(by or 1) end end end
- add(i.stats)
+ local role=S.roles.now
+ local v=gather(0,i.stats,w,role)
  if role and (role.count.armorValue or quiet.armorValue) then v=v+(w.armorValue or 0)*(DeltaSimArmor[id] or 0) end
  local s=i.suffix and db.suffixes[suffix]
- if s then add(s.stats,(i.points or 0)/10000);add(s.extra) end
+ if s then v=gather(gather(v,s.stats,w,role,(i.points or 0)/10000),s.extra,w,role) end
  if i.low and i.speed and i.speed>0 then v=v+(w[i.ranged and "bow" or (slot==17 or i.hand==3) and "oh" or "mh"] or 0)*(i.low+i.high)/2/i.speed end
  return v/one+W.extra(id,slot)
 end

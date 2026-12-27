@@ -76,7 +76,8 @@ function F.total(sheet)
   local i=db.items[id]
   if i and M.fits(i,slot) then
    add(t.stats,i.stats)
-   add(t.stats,{armorValue=DeltaSimArmor[id]})
+   local armor=DeltaSimArmor[id]
+   if armor then t.stats.armorValue=(t.stats.armorValue or 0)+armor end
    local suffix=i.suffix and db.suffixes[sheet.suffix[slot]]
    if suffix then add(t.stats,suffix.stats,i.points);add(t.stats,suffix.extra) end
    local e=M.enchant(sheet,slot)
