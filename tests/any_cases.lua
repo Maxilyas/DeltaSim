@@ -157,6 +157,7 @@ local function style(b,p)
   if one:find("^frost") and one~="frostfire" then return one end
   return one..(one=="arcane" and not b.talents.arcaneBlast and "_bolt" or "")..((p.target.count or 1)>2 and not (b.options or {}).noFlamestrike and "_strike" or "")
  end
+ if class.key=="WARLOCK" and p.options.style=="wrack" and not b.talents.wrack then return "wrack_bolt" end
  if class.key=="WARLOCK" and b.talents.siphonLife and not (b.options or {}).noSiphon and (p.options.style=="destruction" or p.options.style:find("^demo")) then return p.options.style.."_siphon" end
  -- A list that follows the talents and the weapon is settled in the profile.
  return p.options and p.options.style or D and D.style and D.style(b)

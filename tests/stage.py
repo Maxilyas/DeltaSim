@@ -30,7 +30,7 @@ for j,build in ipairs(class.builds) do if build.role=="elemental" then
 end end
 local function keys(t) local l={};for k in pairs(t) do l[#l+1]=tostring(k) end;table.sort(l);return table.concat(l,",") end
 local function whole(v) if type(v)~="table" then return tostring(v) end;local l={};for k,q in pairs(v) do l[#l+1]=tostring(k).."="..whole(q) end;table.sort(l);return "{"..table.concat(l,",").."}" end
-add(whole(db.sets),whole(db.buffs),whole(M.raid),whole(M.food),whole(M.buffGroups),keys(db.consumes),keys(M),keys(E),keys(DeltaSimItems.items),whole(DeltaSimEffectInfo))
+add(whole(db.sets),whole(db.buffs),whole(M.raid),whole(M.food),whole(M.buffGroups),whole(db.consumes),keys(M),keys(E),keys(DeltaSimItems.items),whole(DeltaSimEffectInfo))
 return table.concat(out,"|")'''
     a,b=one.execute(code),two.execute(code)
     assert(a==b),[(x[:200],y[:200]) for x,y in zip(a.split("|"),b.split("|")) if x!=y][:3]
@@ -42,6 +42,9 @@ assert(not DeltaSimStage.play("elemental"),"it was already there")
 assert(DeltaSimStage.play("enhancement") and class.engine=="mana" and class.combat.key=="SHAMAN.enhancement" and not class.combat.caster)
 for j,v in ipairs(now()) do assert(v~=cast[j],"shared by both engines: "..j) end
 assert(DeltaSimEffectInfo.tips[17774]=="un mot de celui qui frappe" and db.sets[122][2].hr==5 and cast[6][122][2]~=db.sets[122][2])
+-- The drinks that neither of them changes are kept once, and one that he changes is his alone.
+local own,all=0,0;for id,row in pairs(db.consumes) do all=all+1;if row~=cast[8][id] then own=own+1 end end
+assert(own>0 and own<all/4 and db.consumes[17708]~=cast[8][17708],own.." of "..all)
 -- A role that has no engine gets the one of the first role, as at login.
 assert(not DeltaSimStage.play("restoration") and class.engine=="mana")
 assert(DeltaSimStage.play("elemental"));for j,v in ipairs(now()) do assert(v==cast[j],"not back in place: "..j) end
@@ -51,7 +54,7 @@ local n=spoken;DeltaSim.language.again();assert(spoken==n)
 DeltaSimStage.play("enhancement");DeltaSim.language.again();assert(spoken==n+1)
 ''')
     # A class with one engine: the same question as before, and nothing to play.
-    for token,engine in (("ROGUE","rogue"),("WARRIOR","rage"),("MAGE","caster"),("PALADIN","mana")):
+    for token,engine in (("ROGUE","rogue"),("WARRIOR","rage"),("MAGE","caster")):
         modules.load(token).execute('''
 for _,name in ipairs({"rogue","rage","caster","mana"}) do assert(DeltaSimStage.enter(name)==(name=="%s"),name) end
 assert(DeltaSimStage.play("any")==false)'''%engine)

@@ -273,8 +273,8 @@ local function ways(talents,options,free)
  end
  -- A class that casts: each list of priorities that these talents can play.
  if S.mana.lists then
-  for _,name in ipairs(S.mana.lists(talents)) do if free or name==options.style then add({style=name}) end end
-  if #list==0 then add({style=S.mana.style({talents=talents})}) end
+  for _,name in ipairs(S.mana.lists(talents,base)) do if free or name==options.style then add({style=name}) end end
+  if #list==0 then add({style=S.mana.style({talents=talents,buffs=base.buffs})}) end
   return list
  end
  -- The Warrior's list follows the talents and the weapon by itself (WarriorProfiles.lua), that of a tank his role (ManaProfiles.lua).
@@ -410,7 +410,7 @@ local function automatic(q)
   if o.useSnD==((q.talents.ImprovedSliceAndDice or 0)>=3) then o.useSnD=nil end
   local z=sheet({talents=q.talents,options=M.copy(o)});z.options.backstab=nil
   if o.backstab==(M.build(z,DeltaSimDB).options.backstab and true or false) then o.backstab=nil end
- elseif S.mana.lists and o.style==S.mana.style({talents=q.talents}) then o.style=nil end
+ elseif S.mana.lists and o.style==S.mana.style({talents=q.talents,buffs=last.base.buffs}) then o.style=nil end
  return o
 end
 local function answers(job,list)

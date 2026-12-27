@@ -1,6 +1,6 @@
 # Le Voleur, le Chasseur et le Paladin
 
-Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Le Paladin a deux rôles qui se battent, Vindicte et [Protection](#le-paladin-protection). Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
+Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Le Paladin se bat dans ses trois rôles : Vindicte, [Protection](#le-paladin-protection) et [Sacré](#le-paladin-sacré), qui a son propre moteur. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
 
 | Fichier | Ce qu’il contient |
 | --- | --- |
@@ -9,6 +9,7 @@ Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Le 
 | `ManaEngine.lua`, `ManaProfiles.lua` | L’horloge, le mana et les fiches du Chasseur et du Paladin |
 | `HunterCombat.lua`, `PaladinCombat.lua` | Leurs techniques et leurs priorités |
 | `PaladinTank.lua` | Ce que Protection y ajoute : sa fiche, ses techniques, sa liste, sa menace. Les coups du boss sont dans `Foe.lua` et `FoePieces.lua`, communs aux tanks |
+| `PaladinHeal.lua` | Le Paladin qui soigne : ses sorts, sa façon de compter sa mana, ses pièces |
 
 Les écarts avec WoWSims sont dans [VALIDATION.md](../VALIDATION.md), cas par cas.
 
@@ -75,6 +76,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Le mana revient par dixièmes de seconde**, et jusqu’à l’instant où un sort se paie (`sim/core/mana.go`, `creditManaRegen`). Deux points perdus à chaque lancer retardaient un sceau de deux secondes au bord de la panne sèche, et tout le combat changeait. De même pour le Paladin.
 - **La hâte raccourcit la recharge globale d’un sort** : morsure de serpent, piège, marque, et tous les sorts du Paladin. Un tir, un coup ou une Frappe sacrée la gardent à une seconde et demie (`sim/core/cast.go`, `IgnoreHaste`).
 - **Qui frappe avec la Survie se place selon ses armes**, au niveau 60 : deux armes restent au contact, une arme à deux mains vient pour un coup entre deux tirs (`D.detect`, `ManaProfiles.lua`). Strider Kick, Lacerating Strikes ou Predator’s Edge disent seulement qu’il frappe. Sur 673 Chasseurs, la place choisie laisse 0,9 % en moyenne à la meilleure des trois, contre 2,6 % quand les talents décidaient seuls. Au pire 22 % au lieu de 28 % : un tireur sans aucun de ces trois talents, avec deux armes rapides en main. Un Survie à distance gagnerait encore 4 à 6 % à venir frapper entre deux tirs : sa page tire de loin, DeltaSim la suit, et « Régler ma façon de jouer » le dit.
+- **Plus le combat est court, plus venir frapper paie.** Sur 235 Chasseurs soutenus par un raid, la place choisie laisse 0,7 % en 180 secondes, 3,0 % en 45 et 4,0 % en 15. C’est presque toujours un tireur qui gagnerait 6 à 7 % à venir donner un coup entre deux tirs. Sans raid, 1,3 % en 45 secondes. DeltaSim ne l’y envoie pas : où se tient un Chasseur est son choix, et ses listes de tir ne changent pas avec la durée.
 - **Le style hybride** marche vraiment : tir à 13,19 mètres, coup à 4,99, et le Tir automatique repart une vitesse d’arme après le coup.
 - **En mêlée contre cinq cibles ou plus**, Salve passe avant l’approche.
 - **L’armure que le Chasseur ignore, son familier la rencontre en entier** (`sim/core/spell_resistances.go`).
@@ -425,6 +427,95 @@ Fureur vertueuse multiplie sa menace par 1,8, et encore par 1,9 ce qui est du Sa
 - **Ce qu’une potion, une rune ou le Jugement de sagesse lui rend** fait une demi-menace par point dans la référence. Un compteur de menace le dirait en un combat.
 - **Le Sceau de piété contre le Sceau de fureur**, trois minutes chacun, à la même tenue : « Mes vrais combats » a les dégâts, pas la menace.
 - **Les noms français** de Templar’s Bulwark et de Shieldsworn. Le nom du client passe avant celui de l’addon.
+
+## Le Paladin Sacré
+
+Au niveau 60, un Paladin qui soigne lit des **HPS** : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat. C’est ce que ses sorts peuvent soigner, pas ce qu’affichera un compteur ([ce que vaut une pièce pour un soigneur](CLASSES.md#les-soins)). Il a son propre moteur, celui des lanceurs de sorts, à côté de celui qui frappe : `Healers.lua` pour ce que tous les soigneurs partagent, `PaladinHeal.lua` pour lui. Vindicte n’a pas bougé, à la décimale près.
+
+Avec la tenue d’essai de WoWSims, puis une tenue de raid, en HPS, chaque durée à un cinquième près :
+
+| | 15 s | 45 s | 180 s | 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Une personne, en raid | 1 645 | 1 211 | 710 | 631 |
+| Un groupe, en raid | 1 738 | 1 218 | 711 | 632 |
+| Une personne, tenue de raid | 2 234 | 1 860 | 1 207 | 1 108 |
+| Un groupe, tenue de raid | 2 314 | 1 877 | 1 207 | 1 108 |
+
+Seul, sans aucune aide, 704 en quarante-cinq secondes et 301 en trois minutes. Un groupe ne change presque rien : il n’a qu’un sort qui soigne plusieurs personnes, et il coûte cher. Oath of Light, posé sur celui qui prend les coups, ajoute 350 à 600 points à chacun de ses soins sur lui : sans ce talent, il perd 42 % de ses soins en trois minutes.
+
+**Ce que vaut un point**, en points de soin, sur une personne. « 2,3 » : un point d’Intelligence soigne autant que 2,3 points de soin. À 0,4 près au plus pour l’Intelligence et l’Esprit, à 0,7 pour la mana, à deux à dix points pour le critique.
+
+| | Durée | Intelligence | Esprit | Mana par 5 s | 1 % de critique |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Tenue d’essai | 15 s | 0,4 | 0 | 0 | 19 |
+| | 45 s | 3,6 | 0,2 | 1 | 38 |
+| | 180 s | 2,3 | 0,9 | 4 | 25 |
+| Tenue de raid | 45 s | 1,6 | 0,1 | 0 | 42 |
+| | 180 s | 1,8 | 0,4 | 2 | 30 |
+
+Le critique vaut le double de ce qu’il vaut à un Prêtre : Illumination rend 70 % du prix de chaque soin critique, et Infusion of Light en fait partir un autre plus vite. DeltaSim ne se sert pas de ces points pour répondre : il joue les combats avec la pièce.
+
+### Comment il compte sa mana
+
+L’Éclair lumineux rang 5 est son sort le plus économe : il reçoit tout ce qu’Oath of Light ajoute, pour 115 de mana. C’est aussi celui qu’il répète. Les trois allures du Prêtre, qui opposent un sort fort à un sort économe, lui feraient perdre des soins. Il compare donc ce qu’il peut dépenser chaque seconde jusqu’à la fin, potions prêtes et mana qui revient comprises, à ce que coûte la chaîne de ce rang :
+
+| Ce qu’il a | Ce qu’il fait |
+| --- | --- |
+| Trois fois assez, et un groupe | Light’s Vigil, puis l’Horion sacré qui la déclenche |
+| Un quart de trop | Lumière sacrée sous Infusion of Light, sinon Horion sacré, sinon Éclair lumineux au dernier rang |
+| Presque assez (0,85), avec une potion ou une rune qui reviendrait avant la fin | la même chose : elle part plus tôt, et resservira |
+| Moins | Éclair lumineux rang 5 |
+| Moins de la moitié | il se repose d’une traite, jusqu’à ce que sa mana ait un dixième d’avance sur le combat, ou qu’une potion revienne |
+
+**Faveur divine** va à l’Horion sacré quand il est à l’aise : critique à coup sûr, il ouvre quinze secondes de Lumières sacrées rapides. Sinon elle attend une Lumière sacrée déjà rapide.
+
+Chaque seuil a été déplacé, sur soixante combats différents (15 secondes à 7 minutes, seul ou en raid, deux tenues) : aucun autre ne fait mieux de plus de 0,3 % en moyenne. Boire tôt rapporte jusqu’à 5 % d’un combat de trois minutes. Une seule autre façon ferait mieux : vider sa mana, puis ne plus soigner personne pendant une minute entière, 7 à 11 % de plus seul pendant trois à sept minutes. Aucun soigneur ne joue ainsi, et DeltaSim ne le compte pas.
+
+Ses réponses ne vont pas et viennent avec la durée : sur 56 pièces et dix durées, d’une minute à cinq et demie, aucune réponse nette ne s’inverse quand le combat dure trente secondes de plus. Deux passent une seule fois de « moins bien » à « mieux », parce que la mana finit par compter plus que la force.
+
+**D’où vient cette liste.** WoWSims n’en publie pas. La sienne s’appelle « Holy Testing » : elle change de sort à 80 et à 50 % de mana, sans regarder combien de temps le combat dure encore, et vise au hasard. Le même personnage soigne avec elle 943 HPS en quarante-cinq secondes et 596 en trois minutes, contre 1 215 et 719 avec celle de DeltaSim. Le « ? » à côté d’une réponse le dit au joueur.
+
+### Ce qui est simulé
+
+- **Ses sorts** : Lumière sacrée au dernier rang, et le rang du livre à cocher dans l’Atelier, Éclair lumineux aux rangs 5 et 6, Horion sacré, Light’s Vigil, Faveur divine. Oath of Light est sur celui qui prend les coups avant le premier.
+- **Ses talents** : tous ceux qui changent un soin, dont Illumination, Infusion of Light, Holy Power, Lumière guérisseuse, Boundless Light, Reverence.
+- **La mana**, comme pour le Prêtre : l’Esprit et la règle des cinq secondes, la potion, la rune, le totem, Innervation. Ses bénédictions, Sagesse et Rois, sont dans la préparation du raid.
+- **Ses pièces** : ses librams, ses gants d’Éclair lumineux, les cinq pièces de Lightforge et de Soulforge, Freethinker’s, Justice, Green Dragon Mail, et tout ce qui sert à n’importe quel soigneur. **L’ordre de deux bijoux à activer** est mesuré pour lui.
+
+### Ses écarts
+
+Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_paladin.py`), 3 000 combats de chaque côté, d’une seule durée :
+
+| | Cas | Écart moyen | Le plus grand |
+| --- | ---: | ---: | ---: |
+| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,10 % | 0,16 % |
+| Un groupe de cinq, de même | 7 | 0,13 % | 0,24 % |
+| Un talent, un autre peuple, une aide du raid, le livre | 24 | 0,22 % | 0,49 % |
+| Un bijou, un libram, un enchantement, une pièce | 28 | 0,21 % | 0,36 % |
+| Un ensemble | 5 | 0,17 % | 0,30 % |
+
+Ce qu’un changement rapporte, en pour cent du total : à 0,10 point près en moyenne sur 57 changements, 0,34 au pire. Aucun changement d’au moins 1 % n’a le mauvais signe. Deux, presque nuls, n’ont pas le même des deux côtés : Green Dragon Mail (+0,03 contre −0,10 %) et le retrait de Horion sacré avec ce qui en dépend (+0,15 contre −0,04 %).
+
+### Ses règles à ne pas reperdre
+
+`tests/paladin_holy.py` les vérifie sur des combats lus événement par événement.
+
+- **Oath of Light** ajoute ses points avant ce qui multiplie le soin, et sans les tirer au hasard.
+- **Holy Power** ne renforce que la part critique d’un soin (`EV-0290`).
+- **Illumination** rend 70 % du prix écrit, avant toute remise.
+- **La charge de Faveur divine** s’en va un instant après le soin : un Horion sacré lancé aussitôt derrière une Lumière sacrée est critique lui aussi.
+- **Une potion qui revient finit son repos**, même s’il la boit à l’instant même.
+- **Talisman d’ascension** ne monte qu’avec les soins partis après lui.
+
+### Ce qui n’est pas compté
+
+- **Jugement et Sceau de Lumière ou de Sagesse** : ils rendent vie et mana à ceux qui frappent, et ce soigneur ne frappe pas. Un Paladin qui s’approche pour juger soigne donc plus que ne le dit l’addon.
+- **Imposition des mains**, une fois par heure pour toute sa mana, et les coups qui retardent une incantation (Spiritual Focus ne vaut rien ici).
+- **Illumination sur Light’s Vigil** : le texte du talent la nomme, mais son soin n’a pas de prix. Rien n’est rendu, comme dans la référence.
+- **Des pièces annoncées « à vérifier »** : Libram of Divinity, les six pièces de Redemption (Holy Power, dont le sort ne dit ni la force ni la durée), les deux de Teachings of the Furbolgs, et [celles de tous les soigneurs](PRETRE.md#ce-qui-nest-pas-compté). Deux pièces de Redemption renforcent Jugement de Lumière : sans effet ici, puisqu’il ne juge pas.
+- **L’excès de soin**, les blessés, les déplacements, la mort.
+
+**À mesurer en jeu.** Un Horion sacré lancé aussitôt après une Lumière sacrée sous Faveur divine est-il critique lui aussi ? Light’s Vigil soigne-t-elle tout le groupe, et rend-elle l’Horion sacré à l’instant ? Que donne Holy Power de Redemption ? Et comment un vrai Paladin de ce niveau se repose-t-il ?
 
 ## Le Paladin avant le niveau 60
 

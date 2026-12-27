@@ -119,16 +119,17 @@ local pages={
  WARRIOR=function(o) return "dpsWarrior",'{"queueDelay":250,"startingRage":50,"useBattleShout":true,"defaultStance":"WarriorStanceBerserker","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",25 end,
  MAGE=function() return "mage",'{"defaultMageArmor":"MageArmorMageArmor"}',20 end,
  PRIEST=function(_,b) return "dpsPriest",'{"armor":"InnerFire","preShadowform":true}',S.class.combat.homeless(b) and 8 or 20 end,
- WARLOCK=function(o,b)
+ WARLOCK=function(o,b,d)
   local D=S.class.combat
   local demon,gift
-  if D and D.demons then demon,gift=D.demons(b.talents or {},D.style(b),o) end
+  if D and D.demons then demon,gift=D.demons(b.talents or {},D.style(b,d.duration),o) end
   return "warlock",'{"armor":"DemonArmor","soulShards":32,"summon":'..quote(demon or "NoSummon")..',"sacrificedDemon":'..quote(gift or "NoSummon")..',"curseOptions":'..quote(o.noCurse and "NoCurse" or "Elements").."}",20
  end,
  SHAMAN=function() return "elementalShaman","{}",20 end,
  DRUID=function() return "balanceDruid","{}",20 end,
  -- A healer has the page of a healer: a prayer heals his group there, and one jump is enough for one person.
  ["PRIEST.heal"]=function(o) return "healerPriest",'{"armor":"InnerFire"}',20,nil,',"prayerOfMendingJumps":'..(o.group or 1) end,
+ ["PALADIN.heal"]=function() return "holyPaladin","{}",20 end,
  -- The second engine of a class has a page of its own (Stage.lua). Then come its reaction, the options that are not those of the
  -- class, whether he stands in front, whether the enemy bleeds.
  ["SHAMAN.enhancement"]=function(o)
@@ -191,7 +192,7 @@ function X.fight(b,d)
  local stats={}
  for j=1,30 do stats[j]=0 end
  stats[28],stats[30]=max(0,(t.armor or 3731)-(t.armorReduction or 0)),1428900
- local page,options,away,reaction,more,front,bloodless=(holds or D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b)
+ local page,options,away,reaction,more,front,bloodless=(holds or D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b,d)
  -- The creature looks at who is alone: whoever strikes from up close, but for the cat that stands beside it.
  if t.front and S.context.strikes() and not (b.options or {}).place then front=true end
  local one=object({level=tostring(t.level or 63),mobType=tostring(t.mob or 0),creatureFamily=tostring(t.family or 0),bleedImmune=bloodless and "true" or nil,stats="["..table.concat(stats,",").."]"})

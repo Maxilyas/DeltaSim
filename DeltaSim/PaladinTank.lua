@@ -26,6 +26,14 @@ local home=1
 for i,x in ipairs(class.builds) do if x.role=="tank" then home=i;break end end
 -- A tank is a role, not a tree (Roles.lua).
 function D.detect(t) return F.on() and home or detect(t) end
+-- The sheet says how he plays too. The two roles share an engine, so the sheet stays when one follows the other: only that word changes.
+local turn=D.turn
+function D.turn()
+ turn()
+ local b=S.state and S.state.sheet
+ local o=b and b.engine==class.engine and b.options
+ if o and o.style and (o.style=="tank")~=F.on() then o.style=class.builds[D.detect(b.talents)].style end
+end
 -- A rune gives between 900 and 1,500 mana, for some of his health that nothing here counts.
 local RUNES={[12662]={900,1500,cd=120},[20520]={900,1500,cd=120}}
 function D.drink(id,row) return row.kind~=12 or D.potions[id]~=nil or F.on() and RUNES[id]~=nil end

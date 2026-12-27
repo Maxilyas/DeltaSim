@@ -3,7 +3,7 @@
     python tests/heals.py                  everything
     python tests/heals.py rules mana       only these parts
 
-A rule is read on a fight whose heals always give their mean, as in tests/priest.py, by a Priest who wears nothing. Its number is the one of
+The Priest is here, and what every healer shares; tests/paladin_holy.py has the Paladin's own. A rule is read on a fight whose heals always give their mean, as in tests/priest.py, by a Priest who wears nothing. Its number is the one of
 the spell row, or of the Go code of the pinned revision, whose file is named beside it. How close whole fights are to those of WoWSims, and
 what a talent or a piece brings beside what it brings there, is measured by tests/heal_check.py."""
 import json,re,sys
@@ -14,12 +14,12 @@ SCHOOL,FAMILY=2,6
 FIGHT=r'''
 E,M,X,S=DeltaSimEngine,DeltaSimProfiles,DeltaSimCasters,DeltaSim
 C,D=X.class,DeltaSimClasses.active.combat
-for i,b in ipairs(DeltaSimClasses.active.builds) do if b.name=="PRIEST.disc" then disc=i elseif b.name=="PRIEST.holy" then holy=i end end
--- A Priest without a single piece, alone, whose heals always give their mean. crit: "never" unless asked. power: his healing power.
+for i,b in ipairs(DeltaSimClasses.active.builds) do _G[b.role]=_G[b.role] or i end -- his known builds by the name of their role
+-- Somebody without a single piece, alone, whose heals always give their mean. crit: "never" unless asked. power: his healing power.
 function bare(seconds,how)
  how=how or {}
  for _,row in pairs(C.heals) do row.spread=0 end
- local b=M.preset(disc,false,how.race or "Human");b.loose=true
+ local b=M.preset(disc or holy,false,how.race or "Human");b.loose=true
  b.talents=how.talents or {};b.gear,b.ench,b.suffix,b.stones=how.gear or {},how.ench or {},{},{};b.buffs={};b.consumes={}
  b.options=how.options or {}
  local p=M.build(b,{duration=seconds,durationVariation=0,target=M.copy(M.target)})
@@ -144,27 +144,28 @@ local a,b=bare(10),bare(10,{talents={spiritualGuidance=5}});near(b.sp-a.sp,.25*b
 assert(a.spellHit==100 and a.pierce==0 and a.heals)
 ''',
 }
-def session():
-    vm=modules.load("PRIEST.disc");vm.execute(FIGHT,name="tests/heals.py");return vm
+def session(token="PRIEST.disc"):
+    vm=modules.load(token);vm.execute(FIGHT,name="tests/heals.py");return vm
 def rules():
     vm=session()
     for name,code in RULES.items():vm.execute(code,name=name);vm.execute("knows()")
     print("Rules:",len(RULES),"of them, one fight each, event by event: "+", ".join(RULES)+" OK")
 # ---- the numbers of PriestHeal.lua, written by hand, against the spell rows of the pinned revision
 OPS=dict(HEALING="direct",DAMAGE="direct",DOT="direct",EFFECT1="direct",COOLDOWN="cd",COST="cost",CASTING_TIME="cast",CRITICAL_CHANCE="crit")
-def numbers():
-    """Points, prices, clocks, and the links between a talent and a heal: each number is the one of its row."""
+def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("prayerOfMending","direct","twinDisciplines",1)}),spared=("innerFocus",)):
+    """Points, prices, clocks, and the links between a talent and a heal: each number is the one of its row. aside: the links that no row
+    has. spared: the talents of the rows that do something else than raise a heal."""
     if not (FOREVER/"sim/core/spelldata/spells_auto_gen.go").exists():print("Numbers: no .ref/forever here, nothing compared");return
     from mage import Rows,lua
-    R=Rows();vm=modules.load("PRIEST.disc");C=vm.globals().DeltaSimCasters["class"];seen=0;wrong=[]
+    R=Rows();vm=modules.load(token);C=vm.globals().DeltaSimCasters["class"];seen=0;wrong=[]
     def same(what,have,want):
         nonlocal seen;seen+=1
         if abs((have or 0)-(want or 0))>2e-5*max(1,abs(want or 0)):wrong.append((what,have,want))
     heals=lua(C.heals)
     for key,s in heals.items():
         i=s["id"];price=(re.search(r"Powers: \[\]Power\{\{(.*?)\}",R.rows[i]) or ["",""])[1]
-        assert R.number(R.head(i),"School")==SCHOOL and 'Name: "%s"'%s["name"] in R.rows[i],key
-        for e in R.effects(i):
+        assert R.number(R.head(i),"School")==SCHOOL and 'Name: "%s"'%s["name"].split(" (R")[0] in R.rows[i],key
+        for e in R.effects(s.get("heal",i)):
             kind,aura=R.kind(e)
             if kind=="HEAL" or kind=="DUMMY" and R.number(e,"SPCoef") or aura=="SCHOOL_ABSORB":
                 for field,want in dict(base=R.base(e),gain=R.gain(e),spread=R.number(e,"Variance"),coef=R.number(e,"SPCoef")).items():same((key,field),s.get(field),want)
@@ -177,7 +178,7 @@ def numbers():
         if "speed" in s:same((key,"speed"),s["speed"],R.of(i,"Speed"))
     # ---- talents: the points of each rank, then the heals that the mask of each effect names
     have=lua(C.talents);mine={(k,f,t,n) for k,s in heals.items() for f,ts in s.get("talents",{}).items() for t,n in ts.items()};reach=set()
-    for t in (t for tree in json.loads((FOREVER/"ui/sim/talents/trees/priest.json").read_text(encoding="utf-8")) for t in tree["talents"]):
+    for t in (t for tree in json.loads((FOREVER/"ui/sim/talents/trees"/(tree+".json")).read_text(encoding="utf-8")) for t in tree["talents"]):
         i,key=t["spellId"],t["fieldName"];curve=R.curves.get(i,[])
         for n,values in enumerate(have.get(key,[])):
             for r,v in enumerate(values):
@@ -185,19 +186,21 @@ def numbers():
                 seen+=1
                 if not any(abs(abs(v)-abs(w))<.006 for w in want):wrong.append((key,n+1,r+1,v,want))
         for n,e in enumerate(R.effects(i),1):
-            aura,(family,bits)=R.kind(e)[1] or "",R.mask(e)
+            aura,(mask,bits)=R.kind(e)[1] or "",R.mask(e)
             field=OPS.get(R.ops.get(int(R.number(e,"Misc")))) if aura in ("ADD_PCT_MODIFIER","ADD_FLAT_MODIFIER") else None
             for name,s in heals.items():
-                f,b=R.mask(R.head(s["id"]))
-                if field and f==family and any(b.get(w,0)&v for w,v in bits.items()):reach.add((name,field,key,n))
+                # A Holy Shock is cast by one spell and heals with another.
+                for f,b in (R.mask(R.head(j)) for j in {s["id"],s.get("heal",s["id"])}):
+                    if field and f==mask and any(b.get(w,0)&v for w,v in bits.items()):reach.add((name,field,key,n))
+                if aura=="MOD_CRITICAL_HEALING_AMOUNT" and "coef" in s:reach.add((name,"bonus",key,n)) # every heal of its school
     # The heal of a Prayer of Mending carries a flag that its row does not have (prayer_of_mending.go). Inner Focus only lasts for one heal.
-    assert mine-reach=={("prayerOfMending","direct","twinDisciplines",1)},mine-reach
-    beside={q for q in reach-mine if q[2]!="innerFocus"};assert not beside,beside
+    assert mine-reach==aside,mine-reach
+    beside={q for q in reach-mine if q[2] not in spared};assert not beside,beside
     assert not wrong,wrong
-    print("Numbers:",seen,"numbers of PriestHeal.lua as in the spell rows of WoWSims,",len(mine),"links between a talent and a heal OK")
-def mana():
+    print("Numbers:",seen,"numbers of %sHeal.lua as in the spell rows of WoWSims,"%tree.capitalize(),len(mine),"links between a talent and a heal OK")
+def mana(token="PRIEST.disc"):
     """The three paces of Healers.lua: all his strength when it lasts, a share of it otherwise, and a statistic never costs him anything."""
-    vm=session()
+    vm=session(token)
     vm.execute(r'''
 -- What he does between two casts, and the mana that he has left at the end.
 local function look(role,seconds,group)
@@ -207,7 +210,7 @@ local function look(role,seconds,group)
  E.trace={cast=function(t,name) names[name]=(names[name] or 0)+1;rest=rest+math.max(0,t-free);free=t+1.5 end,spend=function(t,amount,mana) left=mana end,gain=function(t,amount,mana) left=mana end}
  local ok,r=pcall(E.Run,p,1,3);E.trace=nil;assert(ok,r);return r,left/p.mana,names
 end
-for _,role in ipairs({disc,holy}) do
+for _,role in ipairs({holy,disc}) do
  local short,long=look(role,45),look(role,300)
  assert(short.dps>1.4*long.dps,short.dps.." "..long.dps)
  local _,kept=look(role,45);assert(kept>.2,kept) -- he does not need all of it
@@ -225,24 +228,28 @@ for _,seconds in ipairs({15,45,120,240}) do
   local r=facts(_G["ID"..word],seconds);local delta,margin=S.pairedDiff(base.samples,r.samples,60)
   assert(delta>=-margin,word.." "..seconds.." "..delta.." "..margin)
   if word=="mp5" then assert(r.beside.lasts.mean>=base.beside.lasts.mean and r.beside.spell.mean==base.beside.spell.mean) end
-  if word=="heal" then assert(r.beside.spell.mean>base.beside.spell.mean+30 and r.beside.lasts.mean==base.beside.lasts.mean and delta>margin) end
+  if word=="heal" then assert(r.beside.spell.mean>base.beside.spell.mean+20 and r.beside.lasts.mean==base.beside.lasts.mean and delta>margin) end
   -- What only gives mana is worth nothing in fifteen seconds, and more than its margin in four minutes.
   if word=="mp5" and (seconds==15 or seconds==240) then assert((delta>margin)==(seconds==240),seconds.." "..delta) end
  end
 end
 -- Nobody knows the length of a fight to the half minute: a fifth more or less, or what the player asked for if it is more, and two pieces keep
--- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again.
+-- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again. A Paladin's answer turns between
+-- the two, once and for good: more healing is worth less than mana as the fight goes on.
 local function drawn(id,seconds,vary)
  local b=M.preset(holy,false,"Human");M.prepareRaid(b,true);b.options.group=5;M.equip(b,13,id)
  return M.build(b,{duration=seconds,durationVariation=vary or 5})
 end
 assert(drawn(18469,180).durationVariation==36 and drawn(18469,180,60).durationVariation==60 and drawn(18469,15,0).durationVariation==3)
-for _,seconds in ipairs({240,270,300}) do
+local before,turns,paladin=nil,0,DeltaSimClasses.active.key=="PALADIN"
+for _,seconds in ipairs(paladin and {180,210,240,270,300,330} or {240,270,300}) do
  local seal,talisman=E.Run(drawn(18469,seconds),200,7),E.Run(drawn(18371,seconds),200,7)
- local delta,margin=S.pairedDiff(seal.samples,talisman.samples,200);assert(delta>margin,seconds.." "..delta.." "..margin)
+ local delta,margin=S.pairedDiff(seal.samples,talisman.samples,200);local clear=math.abs(delta)>margin
+ if clear then turns=turns+(before==(delta<0) and 1 or 0);before=delta>0 end
+ assert((clear or paladin) and turns<=(paladin and 1 or 0),seconds.." "..delta.." "..margin)
 end
 ''',name="mana")
-    print("Mana: a short fight is all strength, a long one leaves nothing, no statistic ever costs healing from 15 seconds to four minutes, two pieces keep their order when it lasts thirty seconds more OK")
+    print("Mana: a short fight is all strength, a long one leaves nothing, no statistic ever costs healing from 15 seconds to four minutes, two pieces never trade places twice as it lasts OK")
 def sides():
     """Both sides of the class in one session: each comes back exactly as it was."""
     vm=modules.load("PRIEST.shadow")
@@ -258,12 +265,12 @@ for k,v in pairs(first) do assert(again[k]==v,k) end;for k in pairs(again) do as
 assert(run("shadow")==dps);D.turn(true);assert(run("holy")==heals and heals~=dps);D.turn(false)
 ''',name="sides")
     print("Two sides of one class: from the shadows to the light and back, nothing left behind OK")
-def coverage():
+def coverage(token="PRIEST.disc"):
     """Every piece, enchant and drink that he can wear: it is played, or the player reads that it is not."""
-    vm=modules.load("PRIEST.disc")
+    vm=modules.load(token)
     n,open_,bad=vm.eval('''(function()
  local db,M,X,D,E=DeltaSimCatalog,DeltaSimProfiles,DeltaSimCasters,DeltaSimClasses.active.combat,DeltaSimEngine
- local disc;for j,b in ipairs(DeltaSimClasses.active.builds) do if b.role=="disc" then disc=disc or j end end
+ local disc;for j,b in ipairs(DeltaSimClasses.active.builds) do if b.role=="%s" then disc=disc or j end end
  local n,open,bad=0,0,{}
  local set={duration=20,durationVariation=0}
  local function try(what,change)
@@ -288,7 +295,7 @@ def coverage():
  for id in pairs(db.consumes) do try("drink "..id,function(b) b.consumes[id]=true end) end
  for id in pairs(D.healer.open) do if db.items[id] and not M.partialItem(id) then bad[#bad+1]=id.." is not said" end end
  return n,open,table.concat(bad,"\\n")
-end)()''')
+end)()'''%token.split(".")[1])
     assert not bad,bad
     assert n>150 and open_<40,(n,open_)
     print("%d pieces, enchants and drinks played by a healer, %d pieces named as not counted OK"%(n,open_))

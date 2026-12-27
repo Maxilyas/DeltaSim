@@ -1,29 +1,32 @@
 """The list that DeltaSim chooses by itself, against every list of the class: how much damage it leaves to the best of them.
 On ordinary trees, the ones that a rule written for the published builds forgets: each build of the page without one of its talents, then
-trees of 31 points and 20, 30 and 21, 33 and 18, 35 and 16, 26 and 25, in every pair of trees. Everything is played by DeltaSim, 180 s
-against one enemy, in the outfit of the closest build; then each build of the page against two to five enemies. No number of WoWSims is
-asked for.
+trees of 31 points and 20, 30 and 21, 33 and 18, 35 and 16, 26 and 25, in every pair of trees. Everything is played by DeltaSim against
+one enemy, in the outfit of the closest build: 180 s, then the 45 s of a dungeon, where a list that saves its mana has nothing to save; then
+each build of the page against two to five enemies. No number of WoWSims is asked for.
 
     python tests/lists.py [MAGE WARLOCK ...] [12] [--all]     what each class leaves, the worst trees first"""
 import random,statistics as st,sys
 import any_check
-# What was measured with twelve fights each, rounded up: the average, then the worst tree, in percent. The rules that were wrong left 1.6 and
+# What was measured with twelve fights each in 180 s, rounded up: the average, then the worst tree, in percent. The rules that were wrong left 1.6 and
 # 42 % to a Mage, 0.8 and 18 % to a Warlock, 2.8 and 31 % to a Hunter.
 LEFT={'MAGE':(.5,15),'WARLOCK':(.5,8),'HUNTER':(1.1,16),'WARRIOR':(.4,5)}
+# In 45 s. A rule that forgets how long the fight lasts leaves 1.4 % to a Mage and 0.9 % to a Warlock. The Hunter keeps his distance: a list that
+# goes in to strike would do better for many, and where he stands is the player's to say (docs/VOLEUR-CHASSEUR-PALADIN.md).
+SHORT={'MAGE':(.6,10),'WARLOCK':(.8,10),'HUNTER':(2.3,12),'WARRIOR':(.7,9)}
 # Against several enemies, the worst of the builds of the page.
 CROWD={'MAGE':4,'WARLOCK':5}
 TREES=72
 LUA='''
 local M,D,E,C=DeltaSimProfiles,DeltaSimClasses.active.combat,DeltaSimEngine,anyCases
 -- One character, with the list of his talents when `style` says nothing: the name of the list and its DPS.
-function play(j,talents,style,n,seed,count)
+function play(j,talents,style,n,seed,seconds,count)
  local b=M.preset(j,true,C.races[1])
  local pet=b.options.pet
  b.talents,b.loose=M.copy(talents),true
  D.auto(b);b.options.pet=pet
  if style then b.options.style=style end
  local target={level=63,armor=3731,sunder=true,curseOfRecklessness=true,curseOfElements=true,giftOfArthas=true,count=count}
- local p=M.build(b,{duration=180,durationVariation=0,rates={},target=target});assert(not p.error,p.error)
+ local p=M.build(b,{duration=seconds,durationVariation=0,rates={},target=target});assert(not p.error,p.error)
  return p.options.style,E.Run(p,n,seed).dps
 end'''
 def pages(vm):return [j for j in vm.globals().anyCases.builds.values() if vm.globals().DeltaSimClasses.active.builds[j].tier!='bis']
@@ -57,25 +60,28 @@ def compare(token,n):
     styles=sorted({b.style or b.name.split('.')[1] for b in g.DeltaSimClasses.active.builds.values()}-{'tank','frostMana'})
     # Shooting is the same for the three builds of the Hunter who shoots.
     if token=='HUNTER':styles=[s for s in styles if s not in ('bm','sv')]
-    def loss(j,talents,words,seed,count=None):
-        own,dps=g.play(j,talents,None,n,seed,count);all_={own:dps}
+    def loss(j,talents,words,seed,seconds=180,count=None):
+        own,dps=g.play(j,talents,None,n,seed,seconds,count);all_={own:dps}
         for style in styles:
-            if style!=own:all_[style]=g.play(j,talents,style,n,seed,count)[1]
-        assert len(all_)>1,(token,own)
+            # Four fights are enough for a list that is a tenth behind.
+            if style!=own and g.play(j,talents,style,4,seed,seconds,count)[1]>.9*dps:all_[style]=g.play(j,talents,style,n,seed,seconds,count)[1]
         best=max(all_,key=all_.get);return 100*(1-dps/all_[best]),own,best,words,g.DeltaSimCharacter.TalentString(talents)
-    rows=[loss(j,vm.table_from(talents),words,seed) for seed,(j,talents,words) in enumerate(characters(vm),1)]
+    trees=[(j,vm.table_from(talents),words,seed) for seed,(j,talents,words) in enumerate(characters(vm),1)]
+    rows,short=[loss(*tree) for tree in trees],[loss(*tree,45) for tree in trees]
     builds=g.DeltaSimClasses.active.builds
-    crowd=[loss(j,g.DeltaSimProfiles.preset(j,True,g.anyCases.races[1]).talents,'%s against %d enemies'%(builds[j].name,count),j*10+count,count) for j in pages(vm) for count in range(2,6)] if token in CROWD else []
-    return rows,crowd
+    crowd=[loss(j,g.DeltaSimProfiles.preset(j,True,g.anyCases.races[1]).talents,'%s against %d enemies'%(builds[j].name,count),j*10+count,180,count) for j in pages(vm) for count in range(2,6)] if token in CROWD else []
+    return rows,short,crowd
 def main(words,show):
     n=next((int(w) for w in words if w.isdigit()),12);bad=[]
     for token in [t for t in LEFT if t in words] or LEFT:
-        rows,crowd=compare(token,n);mean,worst=st.mean(r[0] for r in rows),max(r[0] for r in rows)
-        print('%-8s %3d trees: the list that is chosen leaves %.2f %% to the best one, %.1f %% at worst'%(token,len(rows),mean,worst))
+        rows,short,crowd=compare(token,n)
+        for name,seconds,played,most in (('%-8s'%token,180,rows,LEFT[token]),(' '*8,45,short,SHORT[token])):
+            mean,worst=st.mean(r[0] for r in played),max(r[0] for r in played)
+            print('%s %3d trees, %3d s: the list that is chosen leaves %.2f %% to the best one, %.1f %% at worst'%(name,len(played),seconds,mean,worst))
+            if mean>most[0] or worst>most[1]:bad.append((token,seconds,round(mean,2),round(worst,1),most))
         if crowd:print('         against several enemies, a build of the page leaves %.1f %% at worst'%max(r[0] for r in crowd))
-        for r in sorted(rows+crowd,key=lambda r:-r[0])[:None if show else 3]:print('  %5.1f %%  %s, %s would do better: %s, %s'%r)
+        for r in sorted(rows+short+crowd,key=lambda r:-r[0])[:None if show else 3]:print('  %5.1f %%  %s, %s would do better: %s, %s'%r)
         if crowd and max(r[0] for r in crowd)>CROWD[token]:bad.append((token,'several enemies',max(crowd)))
-        if mean>LEFT[token][0] or worst>LEFT[token][1]:bad.append((token,round(mean,2),round(worst,1),LEFT[token]))
     assert not bad,bad
     print('The list that the talents choose OK')
 if __name__=='__main__':main([a for a in sys.argv[1:] if not a.startswith('-')],'--all' in sys.argv)

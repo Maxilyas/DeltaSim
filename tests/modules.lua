@@ -83,7 +83,9 @@ local delta=hunter and (.39*12+15*1.43-4-15*.44) or (12+15*5.958-4*1.64-15*.97)
 near(worth(12082,3),delta)
 DeltaSimDB.detailed=true
 GameTooltip:hover(mockItem(12082));finish()
-assert(GameTooltip:body():find(new.name,1,true),GameTooltip:body())
+-- Said in the words of the settings, on the last line (Hover.lua, aim).
+local how=new.description:gsub("%.$",""):gsub("^%u",string.lower)
+assert(#how>5 and GameTooltip:body():find("Points : "..how,1,true),GameTooltip:body())
 GameTooltip:Hide()
 DeltaSimDB.detailed=nil
 -- No page and no room gives a number of a fight, or a word of another class.

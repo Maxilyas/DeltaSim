@@ -7,7 +7,7 @@ Sans date. L’ordre peut changer avec les retours des joueurs.
 1. **Confirmer la 0.40 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
-4. **Les autres tanks et les autres soigneurs** au niveau 60, puis les mêmes avant. Le Guerrier Protection, le Paladin Protection et le Prêtre ont ouvert la voie ([tanks](docs/CLASSES.md#les-coups-du-boss), [soigneurs](docs/CLASSES.md#les-soins)). WoWSims ne joue aucun soin du Druide : lui se contrôlera contre des mesures faites en jeu.
+4. **Les autres tanks et les autres soigneurs** au niveau 60, puis les mêmes avant. Le Guerrier Protection, le Prêtre et le Paladin, tank ou soigneur, ont ouvert la voie ([tanks](docs/CLASSES.md#les-coups-du-boss), [soigneurs](docs/CLASSES.md#les-soins)). WoWSims ne joue aucun soin du Druide : lui se contrôlera contre des mesures faites en jeu.
 5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
