@@ -150,6 +150,7 @@ Les relevés de vrais raids déjà téléchargés ne montrent que 95 combats de 
 - **La mana** : l’Esprit et la règle des cinq secondes, Méditation, Focalisation améliorée, Litany of Light, la potion et la rune, le totem et la bénédiction du raid, Innervation, Infusion de puissance, Dark Sacrifice d’un Mort-vivant.
 - **Les talents** : tous ceux qui changent un soin, chacun à son rang, dont Égide divine, Renewed Hope, Lien sacré, Litany of Light, Soul Warding.
 - **Les pièces** : 769 pièces, enchantements et boissons jouées une par une. Ce qui soigne sans que rien ne le mesure rend la pièce « à vérifier » ([la liste](#ce-qui-nest-pas-compté)).
+- **L’ordre de deux bijoux à activer** est mesuré pour lui (`tools/use_order.py PRIEST.disc`), comme pour les autres rôles.
 - **La préparation** du raid : celle de la page de WoWSims, avec l’huile de mana brillante et ses élixirs de soin.
 
 Une recherche de talents trouve, pour un Prêtre Sacré qui ne soigne qu’une personne pendant trois minutes, un arbre partagé avec Pénitence qui soigne un tiers de plus que celui de WoWSims : trois soins de 850 pour 385 points de mana, toutes les douze secondes. C’est vrai dans les données du jeu, et personne ne l’a encore vu jouer.
@@ -195,7 +196,6 @@ Chacune vient du code Go ou de ses traces, et `tests/heals.py` en vérifie dix s
 - **Quelques effets** : les sorts moins chers de Robes of Insight et de Burst of Knowledge, ce que soignent toutes les cinq minutes Ankh of Life, Major Recombobulator, Blessed Prayer Beads et Behemoth Bones, le bouclier de Scarab Brooch, les soins reçus de Seed of Eternity, trois bonus d’ensemble (Garments of the Oracle à trois pièces, Vestments of Faith à quatre, Rotmender’s Raiment à quatre et cinq). Ces pièces sont « à vérifier ».
 - **Atiesh** donne 62 soins à ceux du groupe. Ni WoWSims ni DeltaSim ne le comptent pour celui qui la porte.
 - **Nova sacrée**, Prière du désespoir, Puits de lumière et les rangs bas ne sont jamais lancés.
-- **L’ordre de deux bijoux à activer** n’a pas été mesuré pour lui, contrairement aux autres rôles : il les active dans l’ordre de leur numéro.
 
 ### À mesurer en jeu pour le soigneur
 

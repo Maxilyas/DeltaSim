@@ -53,10 +53,13 @@ En millisecondes, selon la façon de jouer : Lua 5.1, une machine au repos, la m
 | Mage | 0,10 à 0,18 | 0,27 à 0,58 | 0,75 à 2,04 | 1,38 à 1,98 | moins de 1 Ko |
 | Démoniste | 0,14 à 0,20 | 0,36 à 0,51 | 1,34 à 1,79 | 2,15 à 2,76 | rien |
 | Prêtre Ombre | 0,10 | 0,24 | 0,86 | 0,86 | rien |
+| Prêtre qui soigne (une personne ou cinq) | 0,04 à 0,10 | 0,11 à 0,30 | 0,67 à 1,25 | | rien |
 | Chaman Élémentaire | 0,14 | 0,35 à 0,36 | 1,22 à 1,23 | 1,52 à 1,56 | rien |
 | Chaman Amélioration | 0,20 | 0,48 | 1,57 | 1,97 | rien |
 | Druide Équilibre | 0,11 | 0,32 | 1,14 | 1,55 | moins de 1 Ko |
 | Druide Chat | 0,12 à 0,13 | 0,39 à 0,40 | 1,49 à 1,53 | 1,36 à 1,51 | rien |
+
+La ligne du Prêtre qui soigne vient d’une machine occupée, où l’Ombre demandait au même moment 0,11, 0,27 et 0,78 ms.
 
 Ces nombres servent à comparer les classes entre elles : le client du jeu a sa propre vitesse, et l’addon travaille quelques millisecondes par image. Avant la version 0.24, le Voleur demandait deux fois plus de temps et laissait 12 à 25 Ko derrière chaque combat.
 
