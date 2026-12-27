@@ -422,7 +422,7 @@ set.SetWidth=old
 local function note(key) S.context.write(DeltaSimDB,key);S.changed();return F.model().note end
 local alone="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter."
 assert(note("raid")==alone,note("raid"));S.simulate(false,true,true);mockDrain(400000)
-local m=F.model();local real=S.beta.crowd(m.total,true);assert(m.note==alone.." "..real and real:find("Avec ton équipement, de vrais Voleurs font souvent entre ",1,true),m.note)
+local m=F.model();local real=S.beta.crowd(m.total,true);assert(m.note==alone.." "..real and real:find("Avec ton équipement, de vrais Voleurs font souvent de ",1,true),m.note)
 assert(note("solo")=="Le monstre est seul et te fait face : il pare, il bloque et il te frappe. Le calcul suppose qu’il ne bouge pas. Il compte aussi 9 améliorations de groupe et les affaiblissements de raid.",note("solo"))
 S.sheet.buffs={battleShout=true};assert(note("solo"):find("Il compte aussi 1 amélioration de groupe et les",1,true),note("solo"))
 S.sheet.buffs={};assert(note("solo"):find("ne bouge pas. Il compte aussi les affaiblissements de raid.",1,true))

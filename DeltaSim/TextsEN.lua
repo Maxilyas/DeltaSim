@@ -856,7 +856,7 @@ local T={
  ["quest.footChosen"]="Chosen. Now click “%s”.",["quest.finish"]="Complete Quest",
  ["quest.detailTip"]="Opens the page of this item: what it changes, and how to try it without equipping it. This window comes back when you close the page.",
  ["quest.refused"]="The game does not accept this choice from DeltaSim. Click the reward in the quest window, then complete the quest: DeltaSim will leave that window alone.",
- ["quest.foot"]="Click a reward to choose it.",["quest.footOffer"]="Nothing to choose now: you will when you turn in the quest.",["quest.also"]="%s, look at %s too.",["roll.also"]="It can be of use for your %s role.",
+ ["quest.foot"]="Click a reward to choose it.",["quest.footOffer"]="Nothing to choose now: you will when you turn in the quest.",["quest.also"]="%s, look at %s too.",["roll.also"]="It can be of use %s.",["roll.alsoRole"]="for your %s role",
  ["quest.refining"]="Refining…",
  ["quest.refine"]="Settle it",
  ["quest.refineTip"]="Simulates more fights to tell the best items apart.",["quest.side.kill"]=", to kill",["quest.side.hold"]=", to survive",

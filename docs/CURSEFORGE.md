@@ -55,7 +55,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Tooltips in pictures. The answer is now an arrow, one word and a number of the same colour, and the icon of the piece you wear says which hand, ring or trinket it is about. No calculation changes.
 - With Shift: what you gain on the left, what you lose on the right, icons for your abilities and your enchant, and about half the height when you have several outfits.
 - Tanks: another two-handed weapon is no longer a plain "better" while you tank without a shield. The addon says that a shield is what you miss.
-- A piece that suits another role names that role.
+- A piece that suits another role says which one.
 - "Keep for later" lists the two best pieces first, then the nearest one. "Wear now" shows one piece for each slot.
 - Item pages: the sign of each piece stands on its column, and each big number has its unit.
 - Clearer words everywhere: raid buffs, damage per second, going back, trying a piece.

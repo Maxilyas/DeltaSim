@@ -23,7 +23,7 @@ Aucun DPS ne change. Une remarque, « il y a beaucoup de texte », et une relect
 - **L’infobulle répond d’une flèche, d’un mot et d’un nombre de la même couleur.** L’icône de la pièce portée dit de quelle main, de quel anneau ou de quel bijou il s’agit ([le détail](docs/FENETRE.md#une-seule-infobulle)).
 - **Avec Maj**, ce que tu gagnes est à gauche, ce que tu perds à droite. Tes techniques et ton enchantement ont leur icône. Une autre tenue ne montre que ce qui pèse le plus : l’infobulle est deux fois moins haute avec trois tenues.
 - **Un tank qui tient une arme à deux mains** lit ce qui lui manque, un bouclier. Une autre arme à deux mains n’est plus un gain sans réserve pour lui.
-- **Une pièce pour un autre rôle** nomme ce rôle.
+- **Une pièce pour un autre rôle** dit lequel.
 - **Pour plus tard** : les deux pièces qui rapportent le plus, puis la plus proche. « À porter maintenant » montre une pièce par emplacement.
 - **Page d’un emplacement** : le signe de chaque pièce est au coin de sa colonne, et chaque grand nombre a son unité.
 - **Des mots plus simples** partout : « améliorations de raid », « dég./s », « Revenir en arrière », « à l’essai ».

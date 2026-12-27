@@ -61,7 +61,7 @@ Le client indique qu’une pièce est utilisable, type d’armure compris. « Ar
 | `none` | Aucune amélioration. `sell` désigne le meilleur prix si toutes les pièces ont été lues et chiffrées |
 | `unread`, `waiting` | Une pièce manque au catalogue, ou une lecture est en cours |
 
-**Un autre rôle.** Avant le niveau 60, une pièce qui n’est pas un gain pour le rôle joué peut l’être pour un autre : le bâton de soigneur d’un Prêtre Ombre, la plaque d’un Guerrier Armes. Un choix ne se reprend pas : la fenêtre écrit alors « Pour soigner, regarde aussi … » à la place de sa dernière phrase, et `sell` reste vide. Le jet de butin, l’infobulle et la page d’une pièce le disent aussi, avec le nom du rôle : « Elle peut servir à ton rôle Sacré. » La règle est celle des pièces proposées (`R.other`, `Roles.lua`), et le rôle joué ne change pas.
+**Un autre rôle.** Avant le niveau 60, une pièce qui n’est pas un gain pour le rôle joué peut l’être pour un autre : le bâton de soigneur d’un Prêtre Ombre, la plaque d’un Guerrier Armes. Un choix ne se reprend pas : la fenêtre écrit alors « Pour soigner, regarde aussi … » à la place de sa dernière phrase, et `sell` reste vide. Le jet de butin, l’infobulle et la page d’une pièce le disent aussi, avec le nom du rôle : « Elle peut servir à ton rôle Protection. » Quand deux rôles font la même chose, aucun n’est nommé : « Elle peut servir pour soigner. » La règle est celle des pièces proposées (`R.other`, `Roles.lua`), et le rôle joué ne change pas.
 
 Une pièce incertaine est toujours comptée à côté d’une pièce supérieure : elle peut valoir davantage que des gants sans défaut. DeltaSim ne tranche pas entre les deux.
 

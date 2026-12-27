@@ -286,7 +286,7 @@ end
 E.navigate(3);screen("role")
 local all={};for _,c in ipairs(S.layout()) do if c.k=="label" then all[#all+1]=c.text end end;all=table.concat(all," ")
 -- Or the beta that this role offers (tests/beta.py).
-assert(all:find(S.beta.possible() and "Une bêta estime aussi ton DPS" or S.beta.hint() or "simule pas de combat",1,true) and all:find(role.name,1,true),all)
+assert(all:find(S.beta.possible() and "Une bêta estime aussi ton DPS" or S.beta.hint() or points and "sans simuler de combat" or "simule pas de combat",1,true) and all:find(role.name,1,true),all)
 -- The way of the character: the level of its pieces while it grows, and nothing at level 60, where the way is a DPS.
 local way=S.history.kind()
 assert(way==(level>=10 and level<60 and "level" or nil) and (S.essentialModel().more~=nil)==(way~=nil))
@@ -874,7 +874,7 @@ local v=row(912,16);assert(v.direction=="gain" and v.told==S.text("effect.mine",
 worn={[16]=912};reread();v=row(911,16);assert(v.direction=="loss" and v.told==S.text("effect.only","2"))
 -- Four points a second against two and a half less on the blows: its worth is known, for half or for all, and nothing prevails.
 db.items[911].proc=4;v=row(911,16);assert(v.open=="mixed" and v.tilt.low<0 and v.tilt.high>0 and v.told==S.text("effect.only","4"))
-local shown=S.verdict.of(item(911),{facts={level=45,rows={v}}},{method="facts"}).rows[1];assert(shown.trait=="effet ≈ 4/s" and shown.warnings[1]==shown.told)
+local shown=S.verdict.of(item(911),{facts={level=45,rows={v}}},{method="facts"}).rows[1];assert(shown.trait=="effet ≈ 4 dég./s" and shown.warnings[1]==shown.told)
 db.items[911].unrated=true;v=row(911,16);assert(not v.told and v.beyond==S.text("limit.new"))
 shown=S.verdict.of(item(911),{facts={level=45,rows={v}}},{method="facts"}).rows[1];assert(shown.trait=="+ un effet" and shown.told==v.beyond)
 db.items[911].proc,db.items[911].unrated=nil,nil;worn=held;reread();R.choose(role)
@@ -1122,9 +1122,10 @@ turnIn({{id=2549},{id=118}});assert(Q.entries[1].direction=="gain" and not Q.ent
 -- The same on a roll, and nothing once he is a healer: that is what he plays.
 worn[16],worn[17]=6691,273027;reread();S.frame:Hide()
 local function roll(n,id) mockStart(n,mockItem(id),40);for i=1,400 do advance() end;local t=read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2]);mockEnd(n);S.loot.active=nil;return t end
-assert(roll(1,6689):find("Elle peut servir à ton rôle Sacré.",1,true))
+-- Two of his roles heal: none of them is named.
+assert(roll(1,6689):find("Elle peut servir pour soigner.",1,true))
 -- In the bags: on the page of the piece that is read, and in its tooltip. Not on what he should wear today.
-local E,word=S.essential,"Elle peut servir à ton rôle Sacré."
+local E,word=S.essential,"Elle peut servir pour soigner."
 mockBags[0]={mockItem(6689),mockItem(2549),mockItem(118)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
 local function read_(id)
  SlashCmdList.DELTASIM("");S.frame:Show();E.navigate(1)
@@ -1145,7 +1146,7 @@ assert(engineCalls==0)
     vm=session("WARRIOR",40)
     vm.execute('''
 begin();R.choose("arms");mockDrain(60000);worn[5]=273035;reread()
-local tank=S.loot.parse(mockItem(274428));assert(R.other(tank)=="hold",tostring(R.other(tank)));assert(R.now.key=="arms")
+local tank=S.loot.parse(mockItem(274428));assert(R.other(tank)=="hold" and select(3,R.other(tank))=="à ton rôle Protection",tostring(R.other(tank)));assert(R.now.key=="arms")
 -- His two-handed weapon leaves no hand for a shield. It serves the tank all the same, with another weapon.
 worn[16]=2205;reread();local shield=S.loot.parse(mockItem(6970))
 assert(select(2,S.loot.swap(S.loot.baseline(),{id=6970,info=shield.info},17))=="hands" and R.other(shield)=="hold",tostring(R.other(shield)));assert(S.live.gear[16]==2205 and R.now.key=="arms");worn[16]=nil;reread()

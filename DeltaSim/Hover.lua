@@ -225,7 +225,8 @@ local function telling(v,said,expand,plain)
  for _,one in ipairs(v.facts) do
   -- Under the answer that says it, unless it comes from several places.
   if one==said and not (expand and one.parts) then
-  elseif not one.neutral and one.delta or hands[one.key] then first[#first+1]=one
+  -- A type of weapon that he still has to learn is why he misses: that number has its reason beside it.
+  elseif not one.neutral and one.delta or hands[one.key] or expand and one.key=="skill" and one.rank<one.max then first[#first+1]=one
   -- The client writes the type of a weapon: only when it is what stays open. A full skill is no news.
   elseif not expand or (one.key~="weaponType" or v.open=="type") and not (one.key=="skill" and one.rank>=one.max) then after[#after+1]=one end
  end

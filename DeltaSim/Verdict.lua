@@ -332,7 +332,7 @@ end
 function V.because(v)
  local out=V.sources(v)
  if not out then return end
- for j,c in ipairs(out) do out[j]=c.name.." "..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
+ for j,c in ipairs(out) do out[j]=c.name.."\194\160"..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
  return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
 end
 -- What the answer pays for, or brings along, for who asks for the details: "+35 TPS   ·   -4 DPS". A gap within its margin is not told.
