@@ -118,7 +118,7 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, l’enchantement d
 **5. Ce que le Guerrier n’avait pas à résoudre.**
 
 - Paladin : Bouclier sacré frappe à chaque blocage et compte ses charges (`holy_shield.go`), ses soins font une demi-menace, et son groupe apporte l’Aura de vindicte, qui n’est pas comptée.
-- Ours : sa forme multiplie l’armure de ses objets, qu’Enrager diminue (`forms.go`, `enrage.go`). `F.sheet` ne prend que l’armure de la fiche : lui donner ce facteur. Son moteur compte de l’énergie, pas de la rage ; celle des coups reçus est dans `x.rage`. Dans le banc, `last` doit retirer Écorce et Régénération frénétique de sa liste, comme Dernier rempart et Mur protecteur chez le Guerrier.
+- Ours : sa forme multiplie l’armure de ses objets, qu’Enrager diminue (`forms.go`, `enrage.go`). `F.sheet` ne prend que l’armure de la fiche : lui donner ce facteur. Son moteur compte de l’énergie, pas de la rage ; celle des coups reçus est dans `x.rage`. Dans le banc, `last` doit nommer Écorce et Régénération frénétique, comme Dernier rempart et Mur protecteur chez le Guerrier.
 
 **6. Les contrôles.** Son nom dans `TANKS` de `tests/tank_check.py`, avec ses habitudes et le nom de ses techniques, `BUILD` et `PLAIN` de `tools/tank_wear.py`, `TANKS` de `tools/proof.py`, un cas `CLASSE.tank` dans `tests/engine.py` (puis `--save`), ses règles dans `tests/tank.py`, sa page dans `holders` d’`Exchange.lua`. Le but : 0,5 % d’écart sur chacune des trois mesures, et le même signe pour chaque pièce.
 
@@ -132,7 +132,7 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, l’enchantement d
 - **Une aura écrite dans `Items.lua` et dans `FoePieces.lua`** doit rester un seul effet (`joined`, Engine.lua) : la seconde effaçait la première, un tiers du temps de Quel’Serrar.
 - **Les compteurs d’une technique** s’ajoutent d’un combat à l’autre quand une série reprend : retenir ceux du départ avant de compter les coups d’un seul combat.
 - **Une question de la liste sur une aura qui n’existe pas** est supprimée sans rien dire par la référence. Lire la trace, pas seulement la liste.
-- **Ce qui attend une vie basse** ne dépend que du soigneur : à retirer des deux côtés, sinon l’écart monte à 3 % contre plusieurs cibles.
+- **Ce qui attend une vie basse** ne dépend que du soigneur, et n’est joué d’aucun côté : sinon l’écart monte à 3 % contre plusieurs cibles. Cela compte les capacités raciales, comme celle de l’Orc (1299026) : une seule, sur un combat de 45 secondes, faisait 1 % de menace. Dans le banc, leur numéro va dans `last`. La ligne reste dans la liste et ne part jamais (`never`) : ôtée, la technique partirait dès l’engagement, avec les recharges que la référence presse d’elle-même.
 - **Jamais la moyenne de combats divisés un par un** : un combat chanceux tiendrait toujours.
 
 ## Les poids de chaque classe avant le niveau 60

@@ -10,8 +10,10 @@ if class.key=="PALADIN" then while not presets[known].style do known=known-1 end
 if DeltaSimCasters and class.fights and not class.engines then while not class.fights[presets[known].role] do known=known-1 end end
 -- One engine of two only plays the builds of its own roles, wherever they are in the list (DeltaSim/Stage.lua).
 local own={}
--- The role that the tests put in place (tests/modules.py) only plays its own builds, and wears what answers a blow.
+-- A tank that the tests put in place (tests/modules.py) only plays his own builds, and wears what answers a blow. The others
+-- are drawn as they always were: their prints are older than the roles.
 local role=not class.engines and DeltaSim.roles.now or nil
+if role and role.side~="hold" then role=nil end
 for j=1,known do if (not role or presets[j].role==role.key) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"
 local X=(not class.engines or class.engine=="caster") and DeltaSimCasters or nil -- a class that casts keeps the effects of its pieces in a table of its own
