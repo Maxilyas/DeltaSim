@@ -90,15 +90,16 @@ def several():
     vm=session()
     vm.execute('''
 login()
--- A boss drops three pieces. Each one gets a first answer before any is extended.
+-- A boss drops three pieces. Each one gets a first answer, sixty fights or twenty-four clear ones, before any is extended.
 mockStart(1,mockItem(13965),60);mockStart(2,mockItem(13968),60);mockStart(3,mockItem(13966),60)
 local extended
+local function answered(j) local v=L.rolls[j];local r=v and v.item and v.item.result;return r and r.best and not r.preview end
 until_(function()
- local all=#L.rolls==3 and fights(1)>=60 and fights(2)>=60 and fights(3)>=60
+ local all=answered(1) and answered(2) and answered(3)
  for j=1,#L.rolls do if fights(j)>60 then extended=true;assert(all,"extended too early") end end
  return all and extended
 end)
-assert(fights(1)>60 and fights(2)==60 and fights(3)==60,"the roll on screen goes first")
+assert(fights(1)>60 and fights(2)<=60 and fights(3)<=60,"the roll on screen goes first")
 -- The next one takes its place when the player looks at it.
 local function press(tip)
  for _,c in ipairs(S.rollLayout(L.active)) do if c.k=="hit" and c.fn and c.tip==tip then c.fn();return end end
