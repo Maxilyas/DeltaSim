@@ -162,7 +162,10 @@ function M.live(state,found)
   end
  end
  for key,id in pairs(D.books or {}) do if knows(id) then b.options[key]=true end end
- if D.heals and state then b.options.group=state.people end
+ if D.heals and state then
+  local own=state.sheet
+  if own and own.engine==class.engine and own.options then b.options.group=own.options.group else b.options.group=state.people end
+ end
  return b
 end
 function D.migrate(b,live)

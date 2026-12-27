@@ -386,7 +386,6 @@ R.choose("shadow");mockDrain(200000);assert(S.unit=="DPS" and not S.measure and 
 assert(S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB)).player.dpsPriest)
 R.choose(nil);mockDrain(200000);assert(S.unit=="HPS" and S.measure=="heal" and S.mana.heals and S.sheet.options.group==5,tostring(S.sheet.options.group))
 -- Other talents learned in the game: whom he heals stays.
-local who=W.rooms.target.switches()[1];W.change(function(x) who.write(x,nil) end);W.change(function(x) who.write(x,5) end)
 for _,x in ipairs(S.class.builds) do if x.role~=R.now.key and S.roles.find(x.role).side=="heal" then S.state.talentString=x.code;break end end
 reread();mockDrain(200000);assert(S.mana.heals and S.sheet.options.group==5,tostring(S.sheet.options.group))
 S.state.talentString=b.code;reread();mockDrain(200000);assert(R.now.key==b.role and S.sheet.options.group==5)

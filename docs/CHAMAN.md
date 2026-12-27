@@ -1,8 +1,8 @@
-# Le Chaman qui fait des dégâts
+# Le Chaman
 
-Au niveau 60, deux rôles ont chacun leur moteur : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/shaman) à la révision épinglée. Restauration garde ses statistiques, comme les autres soigneurs ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques ont leurs propres poids.
+Au niveau 60, ses trois rôles se battent : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi, [Restauration](#le-chaman-restauration) soigne. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/shaman) à la révision épinglée. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques ont leurs propres poids.
 
-En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et un combat coûte moins cher que celui du Voleur. Aucun écart plus grand que le hasard ne reste sans explication.
+En bref : pour les deux qui font des dégâts, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et un combat coûte moins cher que celui du Voleur. Aucun écart plus grand que le hasard ne reste sans explication.
 
 Les deux moteurs ne sont jamais en place ensemble ([comment](CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape)) : chacun a ses tables, et ses nombres viennent des mêmes lignes de sorts. Les six parties qui suivent parlent de l’Élémentaire.
 
@@ -204,6 +204,103 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 - **Le totem Furie-des-vents et l’arme Furie-des-vents** s’ajoutent-ils ?
 - **Le nom français de Rage of the Farseer** : la page écrit le nom anglais tant que le client n’a pas donné le sien.
 - Les trois livres, Horion de flammes de rang 6, Force de la terre de rang 5 et Grâce aérienne de rang 3 : sont-ils en jeu ?
+
+## Le Chaman Restauration
+
+Au niveau 60, un Chaman qui soigne lit des **HPS** : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat. C’est ce que ses sorts peuvent soigner, pas ce qu’affichera un compteur ([ce que vaut une pièce pour un soigneur](CLASSES.md#les-soins)). Il soigne avec le moteur d’Élémentaire : `Healers.lua` pour ce que tous les soigneurs partagent, `ShamanHeal.lua` pour lui. Élémentaire et Amélioration n’ont pas bougé, à la décimale près.
+
+En HPS, chaque durée à un cinquième près :
+
+| | 15 s | 45 s | 180 s | 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Une personne, en raid | 1 397 | 1 358 | 726 | 625 |
+| Un groupe, en raid | 1 320 | 1 437 | 1 047 | 907 |
+| Une personne, tenue de raid | 1 609 | 1 646 | 1 045 | 892 |
+| Un groupe, tenue de raid | 1 623 | 1 765 | 1 503 | 1 364 |
+
+Seul, sans aucune aide, 807 en quarante-cinq secondes et 361 en trois minutes. Un groupe compte beaucoup pour lui : Salve de guérison en soigne trois à la fois, et moitié plus sur quelqu’un qui porte son Remous. Sans ce talent, il perd un tiers de ses soins sur un groupe en trois minutes, 7 % sur une personne.
+
+**Ses tenues sont composées ici.** WoWSims n’en publie aucune. Celle d’avant les raids et celle des premiers raids prennent ce que sa base d’objets donne à un Chaman qui soigne, comme les tenues qu’elle publie pour le Prêtre et le Paladin (`tools/ours/shaman_healer_pre_raid.gear.siml`, `shaman_healer_raid.gear.siml`). Ses talents sont ceux de sa page.
+
+**Ce que vaut un point**, en points de soin. « 1,5 » : un point d’Intelligence soigne autant qu’un point et demi de soin. À 0,05 près au plus pour l’Intelligence et l’Esprit, à 0,1 pour la mana, à un point pour le critique.
+
+| | Durée | Intelligence | Esprit | Mana par 5 s | 1 % de critique |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Une personne | 15 s | 0,2 | 0 | 0 | 11 |
+| | 45 s | 1,5 | 0,3 | 0,8 | 11 |
+| | 180 s | 1,6 | 1,0 | 2,7 | 10 |
+| Un groupe | 45 s | 0,1 | 0 | 0 | 6 |
+| | 180 s | 1,4 | 0,6 | 1,7 | 9 |
+| Un groupe, tenue de raid | 180 s | 0,8 | 0,3 | 0,9 | 7 |
+
+DeltaSim ne se sert pas de ces points pour répondre : il joue les combats avec la pièce.
+
+### Comment il compte sa mana
+
+Il compare ce qu’il a, et ce qui reviendra avant les quinze dernières secondes (potion, rune, bijou, Vague de mana), à ce que coûterait son soin le plus fort jusqu’à la fin.
+
+| Ce qu’il a | Une personne | Un groupe |
+| --- | --- | --- |
+| Assez pour huit dixièmes du prix de son soin le plus fort | Vague de soins au dernier rang | Remous, puis Salve de guérison sur qui le porte |
+| Moins | Remous dès qu’il revient, à deux rangs différents, et le soin qui donne le plus pour sa mana | Remous sur quelqu’un qui n’en a pas, et Salve de guérison |
+
+- **Les sorts sont choisis à leurs nombres**, sur le personnage tel qu’il est habillé. Vague de soins inférieurs n’est la meilleure que sans les talents de Vague de soins. Sous 600 points de soin environ, Vague de soins soigne plus par seconde que Salve de guérison, même dans un groupe.
+- **Vague de mana** part dès qu’il en aura besoin, une fois la potion et la rune parties : elles reviennent plus tôt.
+- **Rapidité de la nature** sert le soin le plus fort, seulement quand il peut le payer.
+- **Bouclier d’eau** est posé avant le combat, puis de nouveau quand ses trois globes sont partis et que sa mana compte.
+- **Son totem d’eau** est Fontaine de mana. L’Atelier propose Totem guérisseur à sa place : 6 % de mieux si les cinq de son groupe sont blessés, 1,5 % de moins pour une personne.
+
+Les deux seuils ont été déplacés. Entre 0,75 et 0,85, rien ne change de plus de 0,1 % ; à 0,9, il perd 0,4 %, à 1, 1,1 %. Cinq ou vingt secondes au lieu de quinze ne changent rien de mesurable.
+
+**D’où vient cette liste.** WoWSims en publie deux, « Chain Heal » et « Mana First », pour un groupe seulement. Le même personnage, dans le même moteur, celui de WoWSims, avec la liste de DeltaSim puis avec la meilleure des deux :
+
+| Tenue d’avant les raids | 45 s | 90 s | 180 s | 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Une personne, DeltaSim | 1 391 | 919 | 730 | 636 |
+| Une personne, WoWSims | 778 | 778 | 615 | 533 |
+| Un groupe, DeltaSim | 1 474 | 1 311 | 1 069 | 925 |
+| Un groupe, WoWSims | 1 246 | 1 235 | 953 | 811 |
+
+Avec la tenue de raid, l’avance sur un groupe est de 15, 11, 10 et 18 %. En trois minutes, elle vient presque toute de Bouclier d’eau et du totem d’eau, que ces deux listes ne reposent pas : une fois ajoutés, l’écart tombe à 1 %. Le « ? » à côté d’une réponse le dit au joueur : ses tenues et son ordre viennent d’ici.
+
+### Les rangs qu’il ne lance pas
+
+Un soin d’un rang bas garde moins de sa puissance de soin : la référence l’a mesuré en jeu sur le Prêtre (`EV-0243`, 727 soins de 28 rangs), et le même calcul donne Rétablissement du Druide. Elle ne l’applique pas au Chaman : ses petits rangs y soigneraient presque autant que les grands, pour le quart du prix. DeltaSim ne se sert donc que des rangs qui gardent tout : Vague de soins 8 et 9, et le 10 du livre, Vague de soins inférieurs 6, Salve de guérison 2 et 3, Remous 1 à 3. Personne n’a encore mesuré un rang bas d’un Chaman.
+
+### Ce qui est simulé pour lui
+
+- **Ses sorts** : ceux de la liste, Rapidité de la nature, Bouclier d’eau, Fontaine de mana, Vague de mana, Totem guérisseur.
+- **Ses talents** : tous ceux qui changent un soin, un totem d’eau ou la mana, Vivacité d’esprit compris.
+- **La mana**, comme pour le Prêtre : l’Esprit et la règle des cinq secondes, la potion, la rune, Innervation.
+- **Ses pièces** : sept totems de relique, Tidebringer’s Claw, Unmarred Vision of Voodress, Thornrot Treads, Dormant Heart of the Mountain, ses ensembles, et tout ce qui sert à n’importe quel soigneur. **L’ordre de deux bijoux à activer** est mesuré pour lui.
+
+### Ses soins à côté de la référence
+
+Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_shaman.py`), 3 000 combats de chaque côté, d’une seule durée :
+
+@TABLE@
+
+Ce qu’un changement rapporte, en pour cent du total : à 0,07 point près en moyenne sur 87 changements, 0,34 au pire. Aucun changement d’au moins 0,5 % n’a le mauvais signe.
+
+**Deux pièces suivent leur texte**, et non la référence, qui ne leur donne rien : Totem of Life (jusqu’à 80 points de plus à Vague de soins inférieurs) et les quatre pièces de l’Earthshatterer (Fontaine de mana rend un quart de plus). La comparaison les met de côté.
+
+### Ses règles à ne pas reperdre pour les soins
+
+`tests/shaman_heal.py` les vérifie sur des combats lus événement par événement.
+
+- **Salve de guérison** : la deuxième personne reçoit la moitié, la troisième le quart. Un Remous sur la première donne moitié plus aux trois, et reste en place.
+- **Remous** : cinq soins, trois secondes d’écart, huit secondes entre deux lancers, quel que soit le rang. Deux rangs restent sur la même personne (`EV-0281`).
+- **Bouclier d’eau** : un globe par soin critique, un seul toutes les trois secondes et demie, 2 % de la mana.
+- **Vague de mana** fait tomber Fontaine de mana ou Totem guérisseur. Il repose le sien douze secondes plus tard.
+- **`ShamanHeal.lua` change le moteur d’Élémentaire** : il se retire avant que celui d’Amélioration prenne la place (`Roles.lua`, [les deux côtés d’un moteur](CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape)).
+
+### Ce qui n’est pas compté pour lui
+
+- **Des pièces annoncées « à vérifier »** : Taldramir, les six pièces de l’Earthshatterer (elles aident un autre que lui), les huit (elles demandent Bouclier de foudre, qui prendrait la place de Bouclier d’eau), et [celles de tous les soigneurs](PRETRE.md#ce-qui-nest-pas-compté).
+- **Ancestral Healing**, qui donne de l’armure à qui reçoit un soin critique, et les coups qui retardent une incantation.
+- **L’excès de soin**, les blessés, les déplacements, la mort.
+
+**À mesurer en jeu.** Combien soigne un rang bas de Vague de soins, à deux puissances de soin éloignées ? Salve de guérison gagne-t-elle encore avec deux Remous sur la même personne ? Totem of Life ajoute-t-il 80 points, ou seulement la part que ce sort garde ? Et quand un vrai Chaman pose-t-il Vague de mana ?
 
 ## Avant le niveau 60
 

@@ -30,18 +30,17 @@ function D.turn(heals)
  if D.heals==heals then return false end
  D.heals=heals
  local food,raid,b=M.food,M.raid,S.state and S.state.sheet
- if b and b.options and not heals then S.state.people=b.options.group end
  for _,q in ipairs(sides) do local owner,word=q[1],q[2];q[3],owner[word]=owner[word],q[3] end
  -- A preparation that nobody touched becomes the one of this role.
  if b and S.same(b.consumes,food) and S.same(b.buffs,raid) then M.prepareRaid(b,true) end
  return true
 end
 
--- Whom he heals is a fact, not a habit to look for: nobody picks the wounded. It stays with the character (S.state.people), whatever becomes of
--- his sheet: other talents, a role that another engine plays, and back.
+-- Whom he heals is a fact, not a habit to look for: nobody picks the wounded. It stays when he learns other talents (CasterProfiles.lua), and when
+-- he comes back from a role that another engine plays (S.state.people, Roles.lua).
 function H.people(words,spell)
  local text=S.text
- local row=words("group",{{nil,text("play.groupOne")},{5,text("play.groupFive")}},nil,function(b,v) b.options.group,S.state.people=v,v end,true)
+ local row=words("group",{{nil,text("play.groupOne")},{5,text("play.groupFive")}},nil,nil,true)
  row.spell=spell
  return row
 end
