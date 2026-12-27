@@ -350,6 +350,8 @@ end
 -- "Mais -12 % de menace": the worst of what a better piece costs, under the shortest answer, when it is worth a second thought.
 local DEAR=5
 function V.price(v)
+ -- Nothing threatens him with either piece: that is why both are worth the same (Foe.lua, SAFE).
+ if S.measure=="hold" and v.margin and v.base and v.value and math.min(v.base,v.value)>=DeltaSimFoe.SAFE then return T("safe.hold") end
  if V.answer(v)~="up" then return end
  local worst
  for _,one in ipairs(v.beside or {}) do
@@ -361,6 +363,8 @@ end
 function V.beside(v)
  local key=v.least and "tip.least" or v.partial and v.delta and "tip.partial"
  local note=v.warnings[1]
+ local called=T("warn.creature")
+ if key and note and note:sub(-#called)==called then return T("tip.creature") end
  return key and ((note==T("fact.hands") or note==T("fact.unshielded")) and note or T(key)) or nil
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.

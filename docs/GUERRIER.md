@@ -1,6 +1,6 @@
-# Le Guerrier qui fait des dégâts
+# Le Guerrier
 
-Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, et du Guerrier Armes. Le Guerrier Protection garde ses statistiques et ses points ([les neuf classes](CLASSES.md)). Du niveau 10 au niveau 59, Armes et Fureur ont [un DPS à leur niveau, en bêta](AVANT-60.md).
+Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, du Guerrier Armes, et du [Guerrier Protection](#protection), jugé sur le temps qu’il tient. Du niveau 10 au niveau 59, Armes et Fureur ont [un DPS à leur niveau, en bêta](AVANT-60.md) ; Protection garde ses statistiques.
 
 Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
 
@@ -97,7 +97,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 
 ## Limites
 
-- **Aucun coup reçu.** Ni rage des dégâts subis, ni Enrager, Folie sanguinaire et Gore Drinker, qui ne servent que quand on est frappé. Un Guerrier qui tient sa cible a plus de rage qu’ici.
+- **Armes et Fureur ne reçoivent aucun coup** en raid. Ni rage des dégâts subis, ni Enrager, Folie sanguinaire et Gore Drinker, qui ne servent que quand on est frappé. Protection, lui, les reçoit.
 - **La référence joue ses listes, pas un joueur.** Elle réagit en 150 à 350 ms. Une autre façon de jouer peut faire mieux ou moins bien.
 - **Annoncés comme non comptés** : 34 pièces, dont Nightfall, qui sert aux sorts des autres, et Ravager ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
 - **Les créatures invoquées** par un bijou restent des estimations communes à toutes les classes. L’infobulle le dit.
@@ -158,6 +158,46 @@ La valeur de blocage vaut moins qu’au niveau 60 : Heurt de bouclier, qui la co
 
 `tests/experts/WARRIOR.json` garde 46 choix attendus pour des personnages précis ([ce que c’est](PROGRESSION.md#quelles-pièces-proposer)).
 
+## Protection
+
+Au niveau 60, il se bat contre le boss des pages de WoWSims, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien il tiendrait plus longtemps sans soins, « +4,1 % survie », et avec Maj ce que la pièce change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
+
+**Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`) :
+
+| | Cas | Ce qu’il encaisse | Menace | Dégâts |
+| --- | ---: | ---: | ---: | ---: |
+| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,13 %, 0,52 % | 0,11 %, 0,27 % | 0,13 %, 0,49 % |
+| Les mêmes, durée tirée | 26 | 0,10 %, 0,56 % | 0,20 %, 0,61 % | 0,26 %, 0,89 % |
+| Deux, trois et quatre cibles | 6 | 0,09 %, 0,14 % | 0,08 %, 0,14 % | 0,06 %, 0,09 % |
+| Un talent, une habitude ou un peuple à la fois | 70 | 0,09 %, 0,52 % | 0,30 %, 0,70 % | 0,32 %, 0,71 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 203 | 0,16 %, 0,57 % | 0,09 %, 0,27 % | 0,09 %, 0,32 % |
+
+Ce qu’un changement apporte s’écarte en moyenne de 0,16 point pour la tenue et de 0,08 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe.
+
+**Sa rotation** est la liste de la page de la référence (`default.apl`) : Maîtrise du blocage dès qu’elle sert une Vengeance ou que la rage déborde, Vengeance, Heurt de bouclier, Coup de tonnerre, Fracasser armure, Cri démoralisant, Pourfendre, Frappe héroïque, Enchaînement contre plusieurs.
+
+| | Rage | Recharge | Dégâts avant l’armure | Menace en plus |
+| --- | ---: | ---: | --- | ---: |
+| Heurt de bouclier | 20 | 6 s | 640 à 670 et deux fois la valeur de blocage | 254 |
+| Vengeance | 5 | 5 s | 109 à 133 et 25 % de la puissance d’attaque, après une esquive, une parade ou un blocage | 1,25 fois ses dégâts |
+| Coup de tonnerre | 20 | 6 s | 103 et 7 % de la puissance d’attaque, quatre cibles, 20 % moins vite | |
+| Cri démoralisant | 10 | | 205 de puissance d’attaque en moins | 47 par cible |
+| Maîtrise du blocage | 10 | 5 s | 75 % de blocage en plus, deux coups ou 7 s | |
+| Frappe héroïque | 15 | coup suivant | l’arme et 138, ou 157 au rang 9 | 145, ou 150 |
+| Fracasser armure | 15 | | | 206 et 5 % de la puissance d’attaque |
+
+Posture défensive : un dixième de moins sur tout ce qu’il donne et reçoit, la menace fois 1,8, encore 1,2 avec Défi et un bouclier. Un point de rage que lui rend une technique, un talent ou son bouclier vaut cinq de menace ; celle des coups, donnés ou reçus, aucune.
+
+**Ses habitudes**, dans la salle Adversaire : laisser à un autre Coup de tonnerre, Cri démoralisant, Pourfendre ou Fracasser armure. Personne ne les pose alors dans ses combats : sans les deux premières, il encaisse davantage.
+
+**Sa préparation** est celle de sa page : ses potions, son repas et son élixir d’armure, sans charge de sapeur.
+
+**Sans Heurt de bouclier**, la liste de la référence se perd : elle demande combien de temps il reste à cette technique avant de Fracasser ou de Pourfendre, la question disparaît avec le talent, et elle n’appuie plus jamais sur les deux. Ici, il continue. Avec la même réponse à cette seule question, les trois mesures sont à moins de 0,14 %.
+
+**Ses ensembles.** The Darksoul (+20 de défense à 3 pièces) vaut 3,6 % de survie, Krol’dok 1,8 % à 3 pièces, Imperial Plate, Deathbone et Battleplate of Glory de 0,6 à 1,4 %. Conqueror’s à 5 pièces ajoute la moitié des dégâts et du ralentissement de Coup de tonnerre, Dreadnaught à 2 pièces 75 dégâts à Vengeance. Sont dits et non comptés : Krol’dok à 4 et 5 pièces, Battleplate of Glory à 5, Dreadnaught à 8, l’Écarlate à 4 et 6, Eskhandar à 4. Menace sur les gants et Subtilité sur la cape comptent, 2 % de plus et de moins. Les flammes de Blackblade of Shahram ne menacent personne, comme dans la référence.
+
+**Ce qui n’est pas joué**, en plus de [ce qui ne l’est pour aucun tank](CLASSES.md#les-coups-du-boss) : la potion de pierre et les repas qui rendent de la vie. La référence garde Dernier rempart, Mur protecteur et les capacités raciales de l’Orc et du Nain pour quand sa vie tombe bas : cela ne dépend que de son soigneur, et le banc ne les lance jamais.
+
 ## À mesurer en jeu
 
 - L’identifiant des sorts d’Exécution et du Tourbillon de la main gauche dans le compteur de dégâts du client. « Mes vrais combats » les range sous ces deux techniques.
@@ -174,6 +214,8 @@ La valeur de blocage vaut moins qu’au niveau 60 : Heurt de bouclier, qui la co
 | `WarriorRanks.lua` | Ses rangs avant le niveau 60, générés par `tools/warrior_ranks.py` |
 | `WarriorRotation.lua` | Les quatre listes, générées par `tools/warrior_rotation.py` |
 | `WarriorCombat.lua` | Le combat. Les tables d’attaque viennent d’`Engine.lua`, les bijoux et les races d’`Extras.lua` |
+| `WarriorTank.lua` | Ce que Protection y ajoute : sa posture, ses techniques, sa liste, sa menace |
+| `Foe.lua`, `FoePieces.lua` | [Les coups du boss](CLASSES.md#les-coups-du-boss), et ce que les pièces font pour qui les reçoit. Communs aux trois tanks |
 
 ## Refaire les mesures
 
@@ -183,12 +225,14 @@ python tests/warrior_check.py --strict         # habitudes, ensembles, talents, 
 python tests/warrior_check.py refs 5000 --only=arms --case="bis raid 45" --detail
 python tests/combat_check.py                   # une cible, toutes les classes sauf le Voleur
 python tests/low_warrior.py                    # avant le niveau 60, contre WoWSims
+python tests/tank.py                           # Protection : chaque règle contre son nombre, chaque pièce, ses pages
+python tests/tank_check.py WARRIOR refs 2000   # ses trois mesures contre WoWSims ; varied, multi, ways, wear
 ```
 
-Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/setup_reference.sh` donne les réglages. `RS_TRACE=1 RS_ONLY=arms RS_CASE="pre raid 180" warrior_bench Execute` écrit un combat ligne par ligne, et `RS_WEAR=12:21670` essaie une pièce.
+Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/setup_reference.sh` donne les réglages. `RS_TRACE=1 RS_ONLY=arms RS_CASE="pre raid 180" warrior_bench Execute` écrit un combat ligne par ligne, et `RS_WEAR=12:21670` essaie une pièce. Pour Protection, `tank_bench warrior` et `python tools/tank_wear.py WARRIOR`.
 
 ## Ce qui reste
 
 - Les mesures en jeu ci-dessus.
-- Un combat pour le Guerrier Protection. La rage des coups reçus est connue : la bêta la joue.
+- Protection avant le niveau 60 : il garde ses statistiques.
 - Des rapports de Guerriers Armes entre les niveaux 24 et 50, et de n’importe quel Guerrier aux niveaux 58 et 59 : aucun n’a été lu.

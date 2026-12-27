@@ -362,7 +362,7 @@ function N.search(work,pause)
     end
     -- Only the numbers of pieces that give something the simulation counts.
     local steps={}
-    for n in pairs(db.sets[id] or {}) do steps[n]=true end
+    for n in pairs((S.mana and S.mana.outfits and S.mana.outfits() or db.sets)[id] or {}) do steps[n]=true end
     for n in pairs(DeltaSimItems.sets[id] and DeltaSimItems.sets[id].bonuses or {}) do steps[n]=true end
     -- Those that change a spell, for a class that names them (DruidCombat.lua).
     for n in pairs(S.mana and S.mana.setTexts and S.mana.setTexts[id] or {}) do steps[n]=true end

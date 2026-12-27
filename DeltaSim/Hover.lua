@@ -387,7 +387,7 @@ local function under(p,v,o)
  elseif text then p:say(text,F.dim) end
  -- The detail gives this one with the others.
  local beside=V.beside(v)
- if beside and not (o.expand and beside==v.warnings[1]) then p:say(beside,v.least and F.dim or F.tone.same) end
+ if beside and not (o.expand and (beside==v.warnings[1] or beside==T("tip.creature"))) then p:say(beside,v.least and F.dim or F.tone.same) end
 end
 local function enchantIcon(id)
  for _,e in ipairs(M.enchants(id)) do if e.icon then return e.icon end end

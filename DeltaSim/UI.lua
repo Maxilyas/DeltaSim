@@ -45,7 +45,10 @@ function RS.digits(v) return math.abs(v)>=9.95 and 0 or 1 end
 function RS.signed(v) return RS.written(string.format("%+."..RS.digits(v).."f",v)) end
 function RS.around(v) v=math.max(.1,v);return RS.written(string.format("%."..RS.digits(v).."f",v)) end
 -- The number of an outfit. Seconds keep their tenth.
-function RS.figure(v,fine) return (fine or RS.measure=="hold") and v<99.95 and RS.comma(string.format("%.1f",v)) or RS.whole(v) end
+function RS.figure(v,fine)
+ if (fine or RS.measure=="hold") and DeltaSimFoe and v>=DeltaSimFoe.SAFE then return ">\194\160"..RS.whole(DeltaSimFoe.SAFE) end -- nothing threatens him (Foe.lua)
+ return (fine or RS.measure=="hold") and v<99.95 and RS.comma(string.format("%.1f",v)) or RS.whole(v)
+end
 
 local DEFAULTS = {
 	duration = 180,
