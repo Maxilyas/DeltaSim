@@ -6,7 +6,7 @@
 A rule is read on a fight whose luck is fixed, as in tests/warrior.py: the tank wears one weapon and one shield made for the test, without
 any other statistic. The place in the reference is beside each rule (revision in DeltaSim/Catalog.lua). How close whole fights are, and
 what a piece brings beside what it brings in WoWSims, is measured by tests/tank_check.py."""
-import json,sys
+import sys
 import modules,warrior
 from warrior import Fight,near,AP
 BLADE,SHIELD=warrior.BLADE,990005
@@ -132,10 +132,8 @@ def outfit(vm,pieces,**target):
     p=M.build(b,vm.table_from(dict(duration=60,durationVariation=0,target=vm.table_from(dict(dict(level=63,armor=3731),**target)))))
     return p," / ".join(p.warnings.values())
 def sets():
-    """What a set gives to whoever is struck: counted in his fights alone, or said. Every step that he can reach is in a list of tools/tank_effects.py."""
-    sys.path.append("tools");import tank_effects
+    """What a set gives to whoever is struck: counted in his fights alone, or said (every step that he can reach: tests/data_check.py)."""
     vm=load();g=vm.globals();E,db=g.DeltaSimEngine,g.DeltaSimCatalog
-    tank_effects.sets(json.loads((tank_effects.src/"assets/database/db.json").read_text(encoding="utf-8")))
     bare=outfit(vm,{3:19695,5:19693})[0];whole=outfit(vm,{3:19695,5:19693,7:19694})[0];legs=db["items"][19694].stats
     near((whole.stats["def"] or 0)-(outfit(vm,{7:19694})[0].stats["def"] or 0),(bare.stats["def"] or 0)-(outfit(vm,{})[0].stats["def"] or 0)+20,"The Darksoul: twenty points of defense")
     # Those who strike do not read it: their numbers stay.

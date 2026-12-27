@@ -77,7 +77,7 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 
 **Ce qu’une pièce fait pour lui** est dans `FoePieces.lua`, écrit par `tools/tank_effects.py` depuis la référence : ce qui répond à un coup, ce qui l’absorbe, ce qui ralentit le boss, une armure de quelques secondes. L’infobulle le dit en toutes lettres (`F.tell`). Ce que la référence ne joue pas rend la pièce « à vérifier » (`F.unread`).
 
-**Ses ensembles.** Ceux qui frappent ne lisent que ce qui aide à frapper. Un tank lit aussi la défense, l’armure, le blocage et la vie rendue (`F.outfit`), et ce qu’un palier ajoute à une de ses techniques (`F.sets`). Un palier utile que personne ne joue est dit, jamais tu (`F.setUnread`). Chaque palier qu’il peut porter est rangé dans `tools/tank_effects.py` : joué, dit, ou sans intérêt pour lui. Un palier nouveau arrête l’outil, et `tests/tank.py`.
+**Ses ensembles.** Ceux qui frappent ne lisent que ce qui aide à frapper. Un tank lit aussi la défense, l’armure, le blocage et la vie rendue (`F.outfit`), et ce qu’un palier ajoute à une de ses techniques (`F.sets`). Un palier utile que personne ne joue est dit, jamais tu (`F.setUnread`). Chaque palier qu’il peut porter est rangé dans `tools/tank_effects.py` : joué, dit, ou sans intérêt pour lui. Un palier nouveau arrête l’outil, et `tests/data_check.py`.
 
 **Une créature appelée par une pièce** (Gnomish Battle Chicken, Arcanite Dragonling, Book of the Dead…) frappe à côté de lui. Dans la référence, le boss la pare et frappe alors plus tôt : la première fait perdre 5 % de tenue. Personne ne l’a vu en jeu. La pièce reste « à vérifier » pour qui veut tenir, et l’infobulle dit pourquoi (`F.calls`).
 
