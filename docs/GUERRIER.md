@@ -166,7 +166,7 @@ Au niveau 60, il se bat contre le boss des pages de WoWSims, qui le frappe toute
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
 | --- | ---: | ---: | ---: | ---: |
-| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,13 %, 0,52 % | 0,11 %, 0,27 % | 0,13 %, 0,49 % |
+| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,13 %, 0,64 % | 0,13 %, 0,43 % | 0,17 %, 0,60 % |
 | Les mêmes, durée tirée | 26 | 0,10 %, 0,56 % | 0,20 %, 0,61 % | 0,26 %, 0,89 % |
 | Deux, trois et quatre cibles | 6 | 0,09 %, 0,14 % | 0,08 %, 0,14 % | 0,06 %, 0,09 % |
 | Un talent, une habitude ou un peuple à la fois | 70 | 0,09 %, 0,52 % | 0,30 %, 0,70 % | 0,32 %, 0,71 % |

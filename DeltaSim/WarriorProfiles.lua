@@ -24,11 +24,7 @@ local held={M.copy(M.food),M.copy(M.raid)}
 for _,id in ipairs({274274,13442}) do held[1][id]=nil end
 for _,id in ipairs({274275,250943,17048,9088,250335,13445}) do held[1][id]=true end
 held[2].battleShout=nil
--- Is the tank in place? Only at level 60 for now: below it nothing fights for him (Roles.lua, R.early).
-local function holds()
- local now=S.roles and S.roles.now
- return now~=nil and now.side=="hold" and not (S.live and (S.live.level or 60)<60)
-end
+local holds=DeltaSimFoe.on -- is the tank in place?
 function D.oil(b) return not holds() and 18262 or M.stoneFits(db.items[b.gear[16]],db.consumes[12643]) and 12643 or 12404 end
 -- What his sets give to whoever is struck is read by a tank alone (ManaProfiles.lua, Ideal.lua).
 local guarded=DeltaSimFoe.outfit(db.sets)
