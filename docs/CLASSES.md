@@ -80,7 +80,7 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 - À `F.fight`, ce que le moteur de sa classe prête : le hasard, l’agenda, l’heure, et `met`, appelé à chaque coup.
 - `F.arm` après avoir lu les pièces avec `DeltaSimFoe`, et les listes `struck` et `blocked` à lancer quand un coup porte ou se bloque.
 - `F.judge(c, but, vie)`, puis à la fin de chaque combat `c.menace` (ce qui multiplie la menace de ses dégâts), `c.loud` (la menace qui ne vient pas d’eux, moins celle des créatures que ses pièces appellent, `c.lent`) et `c.taken`.
-- Dans `class.combat` : `aims`, `aim`, `measure` (ceux de `Foe.lua`), `counts` (les statistiques pesées sur la page Combat), `guards` (ce que fait une pièce), `firm` (l’armure d’une potion), `turn` (sa préparation quand le rôle change).
+- Dans `class.combat` : `aims`, `aim`, `measure`, et `holds`, ce qu’une pièce change à sa tenue, écrit sous la réponse (ceux de `Foe.lua`), `counts` (les statistiques pesées sur la page Combat), `guards` (ce que fait une pièce), `firm` (l’armure d’une potion), `turn` (sa préparation quand le rôle change).
 - Une destination dans `tests/tank_check.py`, une tenue dans `tools/tank_wear.py`, et sa page dans `Exchange.lua`. Le banc `tools/tank_bench.go` joue déjà les trois.
 
 `WarriorTank.lua` et `WarriorProfiles.lua` sont l’exemple à suivre, `tests/tank.py` la suite.

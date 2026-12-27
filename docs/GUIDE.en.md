@@ -1,4 +1,4 @@
-# DeltaSim 0.39.0 • Player guide
+# DeltaSim 0.39.2 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -20,7 +20,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 | Where | What DeltaSim adds |
 | --- | --- |
-| When you hover an item | “Better than your axe”, the DPS you gain or lose, and the bar. **Shift** shows the rest, one line for each idea: the margin, what changes, what it does to your damage, the enchant that was used, the set bonuses and the limits. The tooltip is the same in your bags and in the window of DeltaSim |
+| When you hover an item | An arrow, “Better” or “Worse”, the DPS you gain or lose, and the bar. **Shift** shows the rest in pictures: the margin, what you gain on the left and what you lose on the right, what it does to your abilities, the enchant that was used, the set bonuses and the limits. The tooltip is the same in your bags and in the window of DeltaSim |
 | On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look. In the bags of Bagnon, BetterBags or ElvUI too |
 | On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
 | On a loot roll | The same arrow, on the item you roll for |
@@ -63,7 +63,7 @@ Without them, nothing is lost: `/dsim quest` opens the rewards in front of a que
 
 | Sign | Word | What it means |
 | --- | --- | --- |
-| Green arrow | Upgrade | The gain is larger than its margin of error |
+| Green arrow | Better | The gain is larger than its margin of error |
 | Red arrow | Worse | The loss is larger than its margin of error |
 | Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
 | Amber “?” | Check it | One effect of the item is not counted |
@@ -156,7 +156,7 @@ The row at the top shows each item you wear and, below it, what you can gain the
 
 Below, the best of what you own, in your bags, your recent loot and your open bank.
 
-**Without a new item.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, the best enchant for each item that has none, with its gain and its price, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item. With **My DPS (beta)**, each one says how much DPS it brings, and DeltaSim warns you when your two weapons are in the wrong hands.
+**With what you already wear.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, the best enchant for each item that has none, with its gain and its price, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item. With **My DPS (beta)**, each one says how much DPS it brings, and DeltaSim warns you when your two weapons are in the wrong hands.
 
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 
@@ -227,7 +227,7 @@ This choice, at the bottom of the window, sets the length of the fight and its t
 | Raid | A level 63 boss, 3 minutes |
 | Custom | Your own settings, made in **Target** |
 
-**Your raid DPS is a summit.** It assumes every buff of the group and no pause. Real players were played again: half of them do between 0.5 and 0.8 times this number, and DeltaSim writes the bounds of your role beside it. Doing less is normal. To choose an item, the gap between the two is what counts. On Ancient of Decay and Chillhowl, **My real fights** places you among them.
+**Your raid DPS is a summit.** It assumes every buff of the group and no pause. Real players were played again: half of them do between 0.5 and 0.8 times this number, and DeltaSim writes beside it what that makes with your gear. Doing less is normal. To choose an item, the gap between the two is what counts. On Ancient of Decay and Chillhowl, **My real fights** places you among them.
 
 **Can you trust it?** The rules of combat are checked against WoWSims, the reference simulator of the community: a few tenths of a percent apart on average, depending on the class, with details in [VALIDATION.md](../VALIDATION.md) (in French). The simulation assumes a player who chains abilities well, always in contact, without moving or dying. The displayed DPS is a reasonable maximum. The **gap** between two items is what DeltaSim measures best: both outfits play the same fight.
 

@@ -73,7 +73,7 @@ local real=serialize({S.live.gear,S.live.ench,S.live.suffix,S.live.talents})
 strip("Cible un joueur de ta classe, à côté de toi")
 target(kaelis);strip("Kaelis, Voleur de niveau 60",true);strip("Vois ce que sa tenue donnerait sur toi.",true)
 assert(#requests==0,"a target alone asks nothing")
-press("Lire sa tenue");assert(#requests==1 and requests[1]=="target");strip("Je lis sa tenue")
+press("Lire sa tenue");assert(#requests==1 and requests[1]=="target");strip("Lecture de sa tenue")
 -- The answer for somebody else, for a tooltip addon for instance, is not ours.
 frames(20);mockEvent("INSPECT_READY","Player-1-9999");frames(20);assert(#K.seen==0 and K.wait)
 mockEvent("INSPECT_READY",kaelis.guid);frames(3);settle();S.Draw()
@@ -160,7 +160,7 @@ frames(400);strip("Pas de réponse du jeu",true);assert(not K.wait and cleared==
 -- Late, his answer finds nobody waiting.
 mockEvent("INSPECT_READY",kaelis.guid);frames(20);assert(#K.seen==1 and mockDrain(50)==1)
 -- Gone before the answer.
-mockTime=mockTime+5;press("Lire sa tenue");n=n+1;target(nil);strip("Je lis sa tenue");mockEvent("INSPECT_READY",kaelis.guid);frames(20)
+mockTime=mockTime+5;press("Lire sa tenue");n=n+1;target(nil);strip("Lecture de sa tenue");mockEvent("INSPECT_READY",kaelis.guid);frames(20)
 strip("Parti avant la réponse");assert(seen("Kaelis, Voleur de niveau 60") and not K.wait and #K.seen==1)
 target(someone({name="Autre",gear=M.copy(gearT)}));strip("Vois ce que sa tenue",true);target(nil);strip("Cible un joueur de ta classe")
 -- Another target, and he is still in the group: his outfit all the same.

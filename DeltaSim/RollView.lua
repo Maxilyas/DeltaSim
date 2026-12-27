@@ -86,7 +86,7 @@ local function view(ui,roll)
   -- From level 50 on, the last line is for level 60.
   local ahead=verdict.ahead
   -- What this role leaves can serve another one. Asked once for each answer: the clock draws this window all the time.
-  if roll.asked~=item.result then roll.asked,roll.also=item.result,row.status~="unusable" and row.direction~="gain" and S.roles.other(item) or nil end
+  if roll.asked~=item.result then roll.asked,roll.also=item.result,row.status~="unusable" and row.direction~="gain" and select(3,S.roles.other(item)) or nil end
   local other=not ahead and roll.also
   -- The bar of an answer without a fight stands where the one of a fight would, and takes a line of the numbers.
   local under=V.bar(ui,X,y+74,WIDE,14,row) and 24 or 0
@@ -101,7 +101,7 @@ local function view(ui,roll)
    F.text(ui,X+14,top+30+lines*24,WIDE-28,22,text,color,14)
    tip=tip.."\n"..text.."\n"..table.concat(V.supposed(ahead),"\n")
   end
-  if other then F.text(ui,X+14,top+30+lines*24,WIDE-28,22,T("roll.also",T("side."..other)),F.ink,14) end
+  if other then F.text(ui,X+14,top+30+lines*24,WIDE-28,22,T("roll.also",other),F.ink,14) end
   F.text(ui,X+14,top,WIDE-28,22,label,F.dim,14)
   if lines>0 then P.cells(ui,X+14,top+30,WIDE-28,row,room) end
   ui.hit(X+WIDE-140,y,140,62,nil,tip);ui.hit(X,y+74,WIDE,116,nil,tip)

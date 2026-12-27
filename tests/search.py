@@ -178,9 +178,9 @@ local m=seek("talents");local a=m.answers[#m.answers]
 local old=M.copy(S.sheet)
 S.Draw();press("Essayer ces talents");settle()
 assert(S.same(S.sheet.talents,a.talents) and S.same(S.sheet.options,a.options) and S.same(S.sheet.gear,old.gear) and S.same(S.sheet.buffs,old.buffs))
-assert(S.results and seen("En place") and select(2,Q.found("talents"))==#m.answers and not M.build(S.sheet,DeltaSimDB).error)
+assert(S.results and seen("À l’essai") and select(2,Q.found("talents"))==#m.answers and not M.build(S.sheet,DeltaSimDB).error)
 assert(real==serialize({S.live.gear,S.live.talents}),"nothing is learned in the game")
-press("Annuler");settle();assert(S.same(S.sheet.talents,old.talents) and S.same(S.sheet.options,old.options) and Q.found("talents")==m and seen("Essayer ces talents"))
+press("Revenir en arrière");settle();assert(S.same(S.sheet.talents,old.talents) and S.same(S.sheet.options,old.options) and Q.found("talents")==m and seen("Essayer ces talents"))
 -- Another fight has its own answer. Back to the first one, nothing has to be fought again.
 W.fight(function(d) d.duration=60 end);settle();S.Draw();assert(not Q.found("talents") and seen("Lance la recherche"))
 W.fight(function(d) d.duration=45 end);settle();assert(Q.found("talents")==m)
@@ -274,7 +274,7 @@ if S.mana then
 end
 S.Draw();press("Jouer comme ça");settle()
 assert(S.same(S.sheet.options,a.options) and S.same(S.sheet.talents,own.talents) and not R.tune and select(2,Q.found("habits"))==1)
-press("Annuler");settle();assert(S.same(S.sheet.options,own.options) and Q.found("habits")==m)
+press("Revenir en arrière");settle();assert(S.same(S.sheet.options,own.options) and Q.found("habits")==m)
 -- From there, no other way to play does better.
 W.change(function(b) b.options=M.copy(a.options) end);settle();habits();local z=seek("habits");assert(not z.answers[1] or z.answers[1].delta<.01*a.dps)
 if S.class.key=="ROGUE" then
@@ -311,7 +311,7 @@ local x,y=fights(L.baseline(),r.n,S.seed+S.fresh),fights(r.base,r.n,S.seed+S.fre
 assert(math.abs(S.pairedDiff(x.samples,y.samples,r.n)-r.delta)<1e-9)
 press("Essayer cette tenue");settle()
 assert(S.same(S.sheet.gear,r.base.gear) and S.same(S.sheet.talents,r.base.talents) and S.same(S.live.gear,worn) and S.results.gain>S.results.gainMargin)
-talents();local m,on=Q.found("talents");assert(m and on==#m.answers and m.answers[on].points==r.extra.points and seen("En place"))
+talents();local m,on=Q.found("talents");assert(m and on==#m.answers and m.answers[on].points==r.extra.points and seen("À l’essai"))
 -- With these talents, the search finds the same outfit again, or one that is hardly better.
 O.whole=nil;E.lab("sets");W.rooms.sets.view="best";S.stop();N.start();local again=find()
 local before,after=fights(r.base,2000,424242).dps,fights(again.base,2000,424242).dps

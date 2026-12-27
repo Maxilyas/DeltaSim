@@ -98,7 +98,8 @@ function builders.item(b,slot)
   local key=id.."/"..(sid or 0)
   if R.filter=="mine" and not mine[key] then return end
   local v={id=id,info=i,suffix=sid}
-  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],order=facts and S.engine and i.ilvl or P.priority(v,sets,slot),
+  -- lost: nobody knows where it comes from. It stands after the ones that he can go for.
+  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],lost=not mine[key] and I.where(id)[1][1]==9 or nil,order=facts and S.engine and i.ilvl or P.priority(v,sets,slot),
    apply=function(sheet)
     local ok,err=M.equip(sheet,slot,id)
     if not ok then return err end
@@ -304,6 +305,7 @@ local reader=CreateFrame("Frame")
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function before(x,y)
  if (x.rank or 7)~=(y.rank or 7) then return (x.rank or 7)<(y.rank or 7) end
+ if x.lost~=y.lost then return y.lost end
  if x.order~=y.order then return x.order>y.order end
  return x.key<y.key
 end
@@ -411,6 +413,7 @@ local function list()
    local u,v=x.value or x.guess,y.value or y.guess
    if gold and (x.rate~=y.rate) then if x.rate and y.rate then return x.rate>y.rate end return x.rate~=nil end
    if (u~=nil)~=(v~=nil) then return u~=nil end
+   if x.lost~=y.lost and u and u.delta>0 and v.delta>0 then return y.lost end
    if u and u.delta~=v.delta then return u.delta>v.delta end
    if x.order~=y.order then return x.order>y.order end
    return x.key<y.key
@@ -444,8 +447,10 @@ local function card(ui,X,Y,h)
    local q,on=held(b,slot,aspect),R.aspect==aspect
    F.well(ui,X+8,y,LEFT-16,54,on)
    picture(ui,q or {},X+16,y+8,38,q and q.color and ui.qcolor[q.color] or nil)
-   F.text(ui,X+62,y+5,LEFT-78,18,T("aspect."..aspect),on and F.gold or F.dim,12)
-   F.text(ui,X+62,y+22,LEFT-78,28,F.lay(q and q.name or T(aspect=="item" and b.gear[slot] and "slot.unknown" or "aspect.none"),12,LEFT-80,2),q and q.color and ui.qcolor[q.color] or q and F.ink or F.dim,12,nil,2)
+   local name=q and q.name or T(aspect=="item" and b.gear[slot] and "slot.unknown" or "aspect.none")
+   local up=F.width(name,12)>LEFT-80 and 3 or 0
+   F.text(ui,X+62,y+5-up,LEFT-78,18,T("aspect."..aspect),on and F.gold or F.dim,12)
+   F.text(ui,X+62,y+22-up,LEFT-78,28,F.lay(name,12,LEFT-80,2),q and q.color and ui.qcolor[q.color] or q and F.ink or F.dim,12,nil,2)
    local tip=T("aspect."..aspect)..(q and "\n"..q.name..(q.text and "\n"..q.text or "") or "")
    local area=ui.hit(X+8,y,LEFT-16,54,function() R.aspect,R.first,R.query=aspect,1,"" end,tip,q and aspect~="enchant" and q.id or nil,nil,q and q.enchant and q.enchant.apply or nil)
    area.nativeTip=q and q.text or ""
@@ -496,28 +501,35 @@ local function card(ui,X,Y,h)
 end
 -- The piece of the player stays above the list, whatever the filter and the words: one click brings it back.
 local OWN=50
+local changes
 local function own(ui,x,y,w)
  local slot,live=R.slot,S.live
  local id=live.gear[slot]
  local i=db.items[id]
  if not i then return 0 end
  local tried=W.tried(slot)
- F.well(ui,x,y,w,OWN-6,tried)
+ F.well(ui,x,y,w,OWN-6)
  local color=ui.qcolor[i.q] or F.ink
  W.picture(ui,{id=id,icon=i.icon},x+5,y+4,36,color)
  local button=tried and 156 or 0
- local value
+ local value,against,change
  if tried then
-  for _,row in ipairs(R.rows) do if row.id==id and row.suffix==live.suffix[slot] and row.value and not row.value.same then value=row.value end end
+  local list,r=W.changes(),not S.ep and S.results
+  for _,c in ipairs(list) do if c.slot==slot then against=against or c.name end end
+  for _,row in ipairs(R.rows) do if row.id==id and row.suffix==live.suffix[slot] then value,change=row.value and not row.value.same and row.value or nil,row.change and row end end
+  -- One change alone: going back costs what the bar says that it brings.
+  if #list==1 and against and r and r.gain then value={delta=-r.gain,margin=r.gainMargin,n=r.iterations} end
   F.button(ui,x+w-button-4,y+5,button,OWN-16,T("action.mine"),function() W.back(slot) end,"red",T("action.mineTip"),14)
- else F.text(ui,x+w-130,y,118,OWN-6,T("slot.worn"),F.dim,13,"RIGHT") end
- local wide=w-60-(tried and button+(value and 74 or 8) or 130)
+ end
+ local wide=w-60-button-(change and 118 or value and 74 or 0)
  local name=live.suffix[slot] and S.names.suffixed(id,live.suffix[slot]) or S.describe.name(id)
  F.text(ui,x+50,y+2,wide,22,F.fit(name,14,wide),color,14)
- F.text(ui,x+50,y+23,wide,17,F.fit(T("slot.own"),12,wide),tried and F.gold or F.dim,12)
- if value then W.value(ui,value,x+w-button-14,y,OWN-6,1,0) end
+ F.text(ui,x+50,y+23,wide,17,F.fit(T("slot.own")..(tried and "" or ". "..T("slot.ownTip")),12,wide),F.dim,12)
+ if change then changes(ui,change,x+w-button-118,y,104) elseif value then W.value(ui,value,x+w-button-14,y,OWN-6,1,0) end
  ui.hit(x,y,w-button-8,OWN-6,tried and function() W.back(slot) end or nil,name.."\n"..T(tried and "action.mineTip" or "slot.ownTip"),id).inventory=slot
- return OWN
+ -- Every number of the list is against what is on trial, not against his piece.
+ if against then F.text(ui,x+2,y+OWN-5,w-4,20,F.fit(T("slot.against",against),13,w-4),"9FD8FF",13) end
+ return OWN+(against and 20 or 0)
 end
 local function title(row)
  if row.none then return T("aspect.none"),"" end
@@ -534,7 +546,7 @@ local function title(row)
  return row.suffix and S.names.suffixed(row.id,row.suffix) or S.describe.name(row.id),I.label(src)..(price and "   ·   "..I.gold(price) or "")
 end
 -- Below level 60 a piece shows what it changes instead of a number: what counts, else what changes all the same, in grey.
-local function changes(ui,row,x,y,w)
+function changes(ui,row,x,y,w)
  if R.tell then R.tell(row) end
  local r=row.change
  local n=0
@@ -568,9 +580,12 @@ end
 local function line(ui,row,x,y,w,full)
  local v=row.value
  local on=v and v.same
- if on then F.well(ui,x,y,w,LINE-3,true) end
  local name,text=title(row)
  local slot=row.slot or R.slot
+ -- The golden frame is for what is on trial.
+ local tried=false
+ for _,c in ipairs(on and W.changes() or {}) do tried=tried or c.slot==slot and c.aspect==(R.aspect=="enchant" and "enchant" or "item") end
+ if on then F.well(ui,x,y,w,LINE-3,tried) end
  -- The place and the price come first: an effect can be long, and its tooltip says it whole.
  local before={}
  if row.place then before[1]=M.slotNames[slot] end
@@ -604,8 +619,7 @@ local function line(ui,row,x,y,w,full)
   F.text(ui,x+50,y+23,wide,18,F.fit(text,12,wide),row.later and "D9A441" or F.dim,12)
  end
  if on then
-  local mine=R.aspect~="item" or S.live.gear[slot]==row.id
-  F.text(ui,right-190,y,190,LINE-4,T(R.aspect~="item" and "slot.now" or mine and "slot.worn" or "slot.tried").."   ·   "..T("sets.reference"),mine and F.dim or "9FD8FF",13,"RIGHT")
+  F.text(ui,right-190,y,190,LINE-4,T(tried and "slot.tried" or R.aspect=="item" and "slot.own" or "slot.now"),tried and "9FD8FF" or F.dim,13,"RIGHT")
  elseif S.facts.available() then if row.change then changes(ui,row,right-190,y,190) end
  elseif v then
   W.value(ui,v,right,y,LINE-4,full,row.couple and 96 or nil)

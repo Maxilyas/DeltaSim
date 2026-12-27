@@ -77,6 +77,13 @@ local WEAKNESS,VINDICATION,SWARM=37,204,.02
 -- What a piece is judged on: the choice of the player. Without one, how long he holds, and his damage alone in front of a creature that
 -- does not kill him. measure: the word of it when it is not his damage, for the unit and the sentences (Roles.lua).
 F.aims={"hold","threat","damage"}
+-- What a piece changes to how he holds, before what it changes to his blows, as the statistics of a role are told (Insights.lua).
+local function worn(word,by,plain)
+ return function(p) local s=p.stats or {};return (s[word] or 0)/(by or 1)+(plain and s[plain] or 0) end
+end
+F.lines={{"maxHealth","cell.hp"},{function(p) return worn("armorValue")(p)+2*(p.agility or 0) end,"fact.armorValue"},{worn("def"),"cell.def"},{worn("dodge",12,"dodgep"),"cell.dodge",true},
+ {worn("parry",15,"parryp"),"cell.parry",true},{worn("block",5,"blockp"),"cell.block",true},{worn("blockv"),"cell.blockv"},
+ {"ap","power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{"crit","crit",true},{"expertise","er",true}}
 function F.aim(target)
  local chosen=DeltaSim.state and DeltaSim.state.aim
  return chosen or (target or DeltaSimDB.target).front and "damage" or "hold"

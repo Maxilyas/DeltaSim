@@ -165,7 +165,7 @@ DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=45,0,60
 local b;for _,x in ipairs(S.class.builds) do if x.role=="tank" then b=b or x end end
 worn={};for k,v in pairs(b.gear) do worn[k]=v end
 S.state.talentString=b.code;reread()
-assert(R.now.key=="tank" and R.why=="talents" and S.engine=="rage" and S.measure=="hold" and S.unit=="survie" and S.sheet and not S.ep)
+assert(R.now.key=="tank" and R.why=="talents" and S.engine=="rage" and S.measure=="hold" and S.unit==S.text("unit.hold") and S.sheet and not S.ep)
 -- Words: every text on the screen, and what the mouse says over it.
 local function words()
  S.Draw();assert(not S.lastDrawError,S.lastDrawError)
@@ -192,12 +192,12 @@ local item=S.loot.parse(mockItem(1168));S.loot.calculate(item,60);mockDrain(2000
 local v=S.verdict.current(item);local row=v.rows[1]
 assert(row.unit=="survie" and not row.percent and row.beside and #row.beside==2 and row.beside[1].word=="threat" and row.beside[2].word=="damage" and not row.causes,serialize(row))
 row.beside={{word="threat",delta=-11,margin=2,share=-1},{word="damage",delta=.4,margin=.5,share=.1}}
-assert(S.verdict.beside(row)=="-11 TPS",S.verdict.beside(row))
+assert(S.verdict.measures(row)=="-11 TPS",S.verdict.measures(row))
 row.beside[2]={word="damage",delta=-5.3,margin=.5,share=-2}
-local aside=S.verdict.beside(row);assert(aside=="-11 TPS   ·   -5,3 DPS",aside)
+local aside=S.verdict.measures(row);assert(aside=="-11 TPS   ·   -5,3 DPS",aside)
 local function lines(short) return table.concat(S.verdict.lines(item,v,not short),"\n") end
 local t=lines(true);assert(t:find("%d %% survie|r") and not t:find("TPS",1,true) and not t:find("Mais",1,true),t)
-t=lines(false);assert(mockTold(t,aside) and t:find("%d %% survie|r") and not t:find("de tes dégâts",1,true),t)
+t=lines(false);assert(mockTold(t,"-11 TPS") and mockTold(t,"-5,3 DPS") and t:find("%d %% survie|r") and t:find("± %d,%d %%|r") and not t:find("de tes dégâts",1,true),t)
 -- The short answer only speaks of the rest when it is worth a second thought: a better piece that costs a twentieth of a measure, the worst.
 local kept=row.delta;row.delta,row.direction,row.partial,row.status=math.abs(kept),"gain",false,"gain"
 assert(not S.verdict.price(row));row.beside[1].share,row.beside[2].share=-5.2,-12.4;assert(S.verdict.price(row)=="Mais -12 % de dégâts",S.verdict.price(row))
@@ -205,8 +205,11 @@ row.beside[2].margin=6;assert(S.verdict.price(row)=="Mais -5 % de menace" and mo
 row.delta,row.direction=-math.abs(kept),"loss";assert(not S.verdict.price(row))
 -- The unit of his role speaks for it under a piece of the bags. Not when his talents say another one, nor in DPS.
 DeltaSimDB.tips,DeltaSimDB.hinted=nil,99
-local function under() GameTooltip:hover(mockItem(1168));local t=GameTooltip:body();GameTooltip:Hide();return t:find(S.text("tip.role",R.now.name),1,true)~=nil end
-S.loot.scanBags();S.state.told=nil;assert(not under())
+local function under()
+ GameTooltip:hover(mockItem(1168));mockDrain(200000);local t=GameTooltip:body();GameTooltip:Hide();assert(mockTold(t,S.unit),t)
+ return mockTold(t,S.text("tip.role",R.now.name)),t
+end
+S.loot.scanBags();S.state.told=nil;local named,t=under();assert(not named,t)
 -- What his shield does is said for a tank.
 assert(S.mana.guards(1168):find("par coup reçu",1,true) and S.mana.guards(13243))
 for page=1,5 do E.navigate(page);open();mockDrain(200000);sound("page "..page) end
@@ -226,7 +229,8 @@ E.settings=2;E.navigate(4)
 local rows=S.essentialModel().settings.rows
 local aims;for _,q in ipairs(rows) do if q.key=="aim" then aims=q end end
 assert(aims and #aims.options==3 and aims.options[1].on);sound("settings")
-aims.options[3].run();mockDrain(200000);assert(S.unit=="DPS" and not S.measure and S.profile().options.aim=="damage" and under())
+aims.options[3].run();mockDrain(200000);assert(S.unit=="DPS" and not S.measure and S.profile().options.aim=="damage")
+named,t=under();assert(named,t)
 S.loot.calculate(item,60);mockDrain(200000);row=S.verdict.current(item).rows[1];assert(row.unit=="DPS" and row.beside[1].word=="hold" and row.beside[2].word=="threat")
 R.aim("threat");mockDrain(200000);assert(S.unit=="TPS" and S.measure=="threat" and not under())
 -- His habits: no switch of a Warrior who strikes.

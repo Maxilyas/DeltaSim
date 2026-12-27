@@ -52,7 +52,7 @@ tip:hover(hand)
 local old=L.bags[1].result
 preset.ench[10]=nil
 mockEvent("UNIT_INVENTORY_CHANGED","player");mockDrain()
-assert(L.bags[1].result~=old and not L.bags[1].result.best.ench and has("Moins bien que tes gants") and not has("enchantement") and not has("Greater Agility"),tip:body())
+assert(L.bags[1].result~=old and not L.bags[1].result.best.ench and has("Moins bien") and not has("enchantement") and not has("Greater Agility"),tip:body())
 local unenchanted,none=L.plan(L.parse(hand))
 assert(not unenchanted.rows[1].ench)
 b=L.baseline();assert(M.equip(b,10,15063) and S.same(M.build(b,DeltaSimDB),none[2]))

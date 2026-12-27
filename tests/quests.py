@@ -226,10 +226,10 @@ leave();turnIn({{id=776},{id=720},{id=118},{id=1978}})
     picture(vm,"quete-27")
     vm.execute('''
 local S,Q=DeltaSim,DeltaSim.quests
--- Same reading as the tooltip, line by line.
+-- Same reading as the tooltip, fact by fact. What counts for nobody of his role is in the window alone.
 local e=Q.entries[2]
 function IsShiftKeyDown() return true end;local body=tooltip(e.link);IsShiftKeyDown=nil
-for _,fact in ipairs(e.row.facts) do assert(body:find(S.facts.text(fact),1,true),body) end
+for _,fact in ipairs(e.row.facts) do assert(fact.neutral or mockTold(body,S.facts.cell(fact).text),body) end
 -- The detail opens on that item. Nothing is chosen in the quest.
 local n=#S.loot.recent
 Q.detail(e);mockDrain(60000)
@@ -678,7 +678,7 @@ GameTooltip.shown=true;GameTooltip.lines={};GameTooltip:AddLine("Native item");G
 local get=GameTooltip.GetItem;GameTooltip.GetItem=nil
 GameTooltip.data={id=720};GameTooltip.info={getterName="GetQuestItem",getterArgs={"choice",1}}
 mockItemTooltip(GameTooltip,GameTooltip.data);mockDrain(60000)
-assert(GameTooltip:body():find("Mieux que tes gants",1,true),GameTooltip:body())
+assert(GameTooltip:body():find("Mieux",1,true) and not GameTooltip:body():find("tes gants",1,true),GameTooltip:body())
 GameTooltip.GetItem=get;GameTooltip:Hide()
 assert(engineCalls==0)
 ''')

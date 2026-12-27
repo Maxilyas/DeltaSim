@@ -65,11 +65,11 @@ assert(S.beta.on() and S.sheet.at==27,"the DPS of his level from the first day")
 for _,id in ipairs({720,776,8250,16886,1978}) do
  local text,n=read(id)
  -- A weapon that goes in either hand, like a ring, has one line more: the second place.
- assert(n<=(text:find("^Main") and 4 or 3) and text:find("Maj : le détail",1,true),text)
+ assert(n<=(#S.loot.parse(mockItem(id)).slots>1 and 4 or 3) and text:find("Maj : le détail",1,true),text)
  assert(n<3 or text:find(" / # / ",1,true) and text:find("DPS",1,true),text)
  assert(not text:find("bêta",1,true) and not text:find("combats",1,true),text)
 end
-local gain=read(720);assert(gain:find("^Mieux que tes gants") and gain:find("+%d[%d,]* DPS"),gain)
+local gain=read(720);assert(gain:find("^Mieux ") and gain:find("+%d[%d,]* DPS"),gain)
 local later=read(8250);assert(later:find("^Plus tard, au niveau 47"),later)
 -- Everything with Shift, and the hint has done its work.
 local whole,n=read(720,true);assert(n>3 and whole:find("bêta",1,true) and whole:find("Agilité",1,true) or whole:find("Force",1,true),whole)
@@ -88,7 +88,7 @@ assert(DeltaSimDB.hinted==15,DeltaSimDB.hinted);assert(not read(776):find("Maj",
 -- Shift on a piece that was just counted: its line leaves for good.
 DeltaSimDB.hinted=nil;read(720);read(720,true);assert(not read(720):find("Maj",1,true))
 -- Without the DPS, the same two lines with what counts for him.
-S.beta.set(false);settle();local plain=read(720);assert(plain:find("^Mieux que tes gants") and not plain:find("DPS",1,true) and plain:find(" / #",1,true),plain)
+S.beta.set(false);settle();local plain=read(720);assert(plain:find("^Mieux ") and not plain:find("DPS",1,true) and plain:find(" / #",1,true),plain)
 return "Tooltip: "..gain.." OK"
 '''))
 

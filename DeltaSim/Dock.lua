@@ -327,7 +327,7 @@ local function tag()
  worth:SetSize(wide,16);worth.back:SetSize(wide,16)
  worth.word:SetText(text)
  if v.rough then worth.word:SetTextColor(.72,.68,.61) else worth.word:SetTextColor(1,1,1) end
- local real=S.beta.crowd()
+ local real=S.beta.crowd(v.dps)
  worth.tip=T(v.beta and "dock.worthBeta" or "dock.worth")..(real and " "..real or "")..(v.margin and "\n"..T("tip.margin",S.comma(string.format("%.1f",math.max(.1,v.margin)))) or "")..(v.n and v.n>0 and "   ·   "..T("tip.samples",v.n) or "")
  worth.nativeTip=worth.tip
 end

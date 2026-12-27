@@ -252,7 +252,7 @@ WoWSims dit si les règles sont bien recopiées. De vrais combats disent si le n
 L’addon s’en sert de deux façons (`B.raid`, `B.raiders` et `B.lone`, dans `Beta.lua`), pour les 18 rôles qui ont au moins 20 combats :
 
 - **Mes vrais combats** place le joueur parmi les vrais, avec la barre verte de [la bêta](AVANT-60.md) : sur ces deux boss, une seule cible, et un combat d’une minute au moins pour la phrase. Les autres boss gardent la seule simulation.
-- **Le DPS de raid** porte une phrase : ce que fait la moitié des vrais joueurs du même rôle.
+- **Le DPS de raid** porte une phrase : entre quels nombres se tient la moitié des vrais joueurs du même rôle, ramenés à l’équipement de celui qui lit.
 
 Ce que ces combats ne disent pas : un rapport tait le plat mangé, le peuple et les totems des voisins. L’outil les déduit des statistiques du joueur. Et ceux qui publient leurs combats jouent peut-être mieux que les autres.
 

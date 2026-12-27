@@ -50,6 +50,27 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.39.2
+
+- Tooltips in pictures. The answer is now an arrow, one word and a number of the same colour, and the icon of the piece you wear says which hand, ring or trinket it is about. No calculation changes.
+- With Shift: what you gain on the left, what you lose on the right, icons for your abilities and your enchant, and about half the height when you have several outfits.
+- Tanks: another two-handed weapon is no longer a plain "better" while you tank without a shield. The addon says that a shield is what you miss.
+- A piece that suits another role names that role.
+- "Keep for later" lists the two best pieces first, then the nearest one. "Wear now" shows one piece for each slot.
+- Item pages: the sign of each piece stands on its column, and each big number has its unit.
+- Clearer words everywhere: raid buffs, damage per second, going back, trying a piece.
+
+## Changelog · 0.39.1
+
+- Corrections only, from a fresh review of 0.39.0 against the real interface code of the game.
+- The arrows vanished from the game's own bank an instant after they were drawn. They stay now. Bagnon was not concerned.
+- ElvUI: its bags get their arrows even when it starts before DeltaSim.
+- Tooltip: the bar shrank and grew several times a second while the mouse stayed on an item. It keeps its size.
+- Loot rolls and the pages of the window: a tooltip opened early could stay on "Calculating…" after the answer had arrived. It now updates by itself.
+- Bags that stay open while you gain a level keep their arrows.
+- Outfits: your choices are no longer forgotten when the game takes a moment to list your outfits.
+- A damaged settings file no longer breaks a page.
+
 ## Changelog · 0.39.0
 
 - Tooltips, lighter and the same everywhere. No calculation changes.
@@ -247,7 +268,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Below level 60, spell damage counts for a Paladin, and an item that costs a little is offered when it clearly pays. Items that ask for a higher level stand apart, and the workshop opens on “My level”.
 - The Paladin has three roles: Retribution, with its fights at level 60, Holy and Protection. Healing power, armor and defense are now compared. Your talents choose the role, one click changes it.
 - Fixed: “Try it” on an item to go and get lost the enchant of the one it replaces, so the trial total was too low. The enchant now follows everywhere, and the page names it.
-- Gear, “Without a new item”: what other poisons than those on your blades would bring, or your two weapons swapped, plus a line for missing enchants and talent points.
+- Gear, “With what you already wear”: what other poisons than those on your blades would bring, or your two weapons swapped, plus a line for missing enchants and talent points.
 - Workshop: every item of the list has its estimate at once, in grey, before the first fight.
 - With Auctionator, the auction house is a place of the map: items sold by other players, at a known price, within your gold.
 - Gear that only the other faction can get is no longer listed. Items without a known source say when the auction house sells them.

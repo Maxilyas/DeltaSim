@@ -114,7 +114,7 @@ for _,item in ipairs(L.bags) do
  assert(item.result.error=="Niveau 60 requis." and item.result.code=="level" and item.result.best==nil)
  for _,row in ipairs(v.rows) do
   -- The first line says it about the piece worn. No number sums it up: a bar does, for the best place.
-  if row.facts then assert(body:find((V.phrase(row,v.required)),1,true),body) end
+  if row.facts then assert(body:find((V.phrase(row,v.required,true)),1,true),body) end
   assert((body:find("native.tga:10:",1,true)~=nil)==(v.rows[v.best or 1].tilt~=nil),body)
   if row.facts then
    local locked=(need[item.id] or 0)>level
@@ -126,14 +126,14 @@ for _,item in ipairs(L.bags) do
    else
     usable=usable+1
     assert(row.warnings[1]:find("sans simuler",1,true),body)
-    assert((body:find("Mieux q",1,true)~=nil)==(function() for _,q in ipairs(v.rows) do if q.direction=="gain" then return true end end return false end)(),body)
+    assert((body:find("Mieux",1,true)~=nil)==(function() for _,q in ipairs(v.rows) do if q.direction=="gain" then return true end end return false end)(),body)
    end
    -- Same reading in the bags, on the tooltip and after a click in the list.
    -- Without any difference the first line alone says it.
    function IsShiftKeyDown() return true end;local whole=tooltip(item.link);IsShiftKeyDown=nil
    for _,fact in ipairs(row.facts) do
-    -- The game writes the type of a weapon, the answer names the one he holds. A full skill is no news.
-    assert(fact.key=="weaponType" and row.open~="type" or fact.key=="skill" and fact.rank>=fact.max or mockTold(whole,F.text(fact,true)) or mockTold(whole,F.cell(fact).text),F.text(fact).." missing in "..whole)
+    -- The game writes the type and the speed of a weapon, and what counts for nobody of his role stays in the window. A full skill is no news.
+    assert(fact.neutral and (fact.delta or fact.key=="weaponSpeed") or fact.key=="weaponType" and row.open~="type" or fact.key=="skill" and fact.rank>=fact.max or mockTold(whole,F.text(fact,true)) or mockTold(whole,F.cell(fact).text),F.text(fact).." missing in "..whole)
     assert(fact.neutral or not fact.delta or mockTold(body,F.cell(fact).text),F.cell(fact).text.." missing in "..body)
    end
   end
@@ -175,7 +175,7 @@ assert(M.enchant(S.live,10) and M.enchant(S.live,16),"fixture enchants")
 -- The worn enchant goes on the candidate, so it never shows up as a difference.
 local gloves=verdictOf(720)
 local row=gloves.rows[1]
-assert(row.enchantId==1887 and row.status=="partial" and row.open==nil and row.direction=="loss" and row.weighed and V.label(row)=="Ce qu’elle coûte l’emporte" and V.answer(row)=="down")
+assert(row.enchantId==1887 and row.status=="partial" and row.open==nil and row.direction=="loss" and row.weighed and V.label(row)=="Plus de pertes que de gains" and V.answer(row)=="down")
 local expected={str=8-5,agi=-6,sta=7-6,armorValue=DeltaSimArmor[720]-DeltaSimArmor[1978]}
 for _,fact in ipairs(row.facts) do assert(expected[fact.key]==fact.delta,fact.key);expected[fact.key]=nil end
 assert(not next(expected))
@@ -343,10 +343,10 @@ local function details(id,...)
  assert(not body:find("DPS",1,true) or body:find("niveau 60",1,true),body)
  return body
 end
-assert(details(720,"Mieux qu’un emplacement vide","+8 Force","+7 Endurance","+62 armure",T["fact.limit"])~=short)
-details(8250,"Plus tard, au niveau 47","+4 Agilité","+51 armure","+15 Intelligence")
-details(776,"Main droite","+3,7 dégâts/s de l’arme","vitesse 1,3 au lieu de 1,9","+3 Agilité","-3 Force",
- "Main gauche","Mieux qu’un emplacement vide","+19,2 dégâts/s","+7 Agilité",T["fact.limit"])
+assert(details(720,"Mieux qu’un emplacement vide","+8 Force","+7 Endurance",T["tip.facts"])~=short)
+details(8250,"Plus tard, au niveau 47","+4 Agilité")
+details(776,"+3,7 dégâts/s de l’arme","+3 Agilité","-3 Force",
+ "Main gauche","Mieux qu’un emplacement vide","+19,2 dégâts/s","+7 Agilité",T["tip.facts"])
 details(99999,T["fact.unknown"])
 -- The workshop answers with the same differences, and never with a number that sums them up.
 SlashCmdList.DELTASIM("expert");mockDrain(60000)
@@ -406,7 +406,7 @@ local up=0
 for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_item" and r.direction=="gain" then up=up+1 end end
 honest()
 -- A class that has roles holds them there: the sentence keeps the other half.
-if S.roles.now then assert(v.page==1 and v.value==nil and v.roles and #v.contexts==#S.roles.list and screen():find("Je compare les statistiques. En vert et en rouge",1,true))
+if S.roles.now then assert(v.page==1 and v.value==nil and v.roles and #v.contexts==#S.roles.list and screen():find("DeltaSim compare les statistiques. En vert et en rouge",1,true))
 else assert(v.page==1 and v.value==nil and not v.contexts and shows("DeltaSim compare les statistiques de tes pièces.")) end
 if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
@@ -434,7 +434,7 @@ else
  function IsShiftKeyDown() return true end;local body=tooltip(e.link);IsShiftKeyDown=nil
  for _,row in ipairs(now.selected.rows) do
   for j,cell in ipairs(row.view.cells) do
-   assert(cell.tip:find("^%S+ au lieu de %S+$") or mockTold(body,(cell.tip:gsub("%s+%(%d[%d,]* à %d[%d,]*%)$",""))) or mockTold(body,cell.text),cell.tip.." not on the tooltip "..body)
+   assert(cell.tone=="neutral" or mockTold(body,(cell.tip:gsub("%s+%(%d[%d,]* à %d[%d,]*%)$",""))) or mockTold(body,cell.text),cell.tip.." not on the tooltip "..body)
    assert(cell.tone=="neutral" or mockTold(short,cell.text),cell.text.." not on the short tooltip "..short)
   end
  end

@@ -88,6 +88,19 @@ function Page:say(text,color)
 end
 -- Short facts, two on a line, one under the other. label names what they are about, in a column of its own.
 function Page:grid(cells,label) if cells[1] then put(self,{cells=cells,label=label}) end end
+-- What is won on the left, what is lost on the right. One side alone takes both columns, and the greys come after.
+function Page:facing(won,lost,rest)
+ if won[1] and lost[1] and not self.plain then
+  local rows,cells={},{}
+  for j=1,math.max(#won,#lost) do rows[j]={won[j] or "",lost[j]} end
+  for _,list in ipairs({won,lost}) do for _,one in ipairs(list) do cells[#cells+1]=one end end
+  put(self,{cells=cells,rows=rows,faced=true})
+ else
+  for _,one in ipairs(lost) do won[#won+1]=one end
+  self:grid(won)
+ end
+ self:grid(rest)
+end
 -- A sentence cut at its spaces, no line wider than width. "10 s" stays whole.
 local function fold(text,width)
  local out,line={},nil
@@ -114,8 +127,15 @@ end
 -- place of the second column is the one that leaves the fewest lines. Gives the width that all of them need.
 function Page:columns(width,label)
  local all={}
+ -- The two sides of what is won and lost keep their places.
+ local first,last=0,0
  for _,line in ipairs(self) do
-  if line.cells then
+  if line.faced then
+   for _,row in ipairs(line.rows) do
+    row.wide=row[1]~="" and measure(row[1]) or 0
+    first,last=math.max(first,row.wide+GAP),math.max(last,row[2] and measure(row[2]) or 0)
+   end
+  elseif line.cells then
    line.from=line.label and label or 0
    local list={line=line}
    for j,cell in ipairs(line.cells) do list[j]={cell,wide=measure(cell)};width=math.max(width,math.ceil(line.from+list[j].wide)) end
@@ -142,10 +162,11 @@ function Page:columns(width,label)
   end
   if not best or try.n<best.n or try.n==best.n and (try.holes<best.holes or try.holes==best.holes and try.second+try.last<best.second+best.last) then best=try end
  end
- if not best then return width,0 end
+ if not best and first==0 then return width,0 end
  for k,list in ipairs(all) do list.line.rows=best.rows[k] end
- width=math.max(width,math.ceil(best.second+best.last))
- return width,math.max(best.second,math.min(math.floor(width/2),width-best.last))
+ if best then first,last=math.max(first,best.second),math.max(last,best.last) end
+ width=math.max(width,math.ceil(first+last))
+ return width,math.max(first,math.min(math.floor(width/2),width-last))
 end
 -- The lines, as the client takes them. at: the place of the line that was marked, see V.lines.
 function Page:write()
@@ -157,7 +178,7 @@ function Page:write()
   for _,line in ipairs(self) do
    if line.left then width=math.max(width,math.ceil(measure(line.left)+(line.right and GAP+measure(line.right) or 0)))
    elseif line.text then width=math.max(width,math.min(MOST,math.ceil(measure(line.text))))
-   elseif line.label then label=math.max(label,measure(line.label)+12) end
+   elseif line.label then label=math.max(label,measure(line.label)+(line.label:sub(1,2)=="|T" and 4 or 12)) end
   end
   width,second=self:columns(width,label)
  end
@@ -175,7 +196,7 @@ function Page:write()
   else
    for j,row in ipairs(line.rows) do
     local from=line.label and label or 0
-    local text=line.label and (j==1 and ink(line.label,S.native.dim)..space(label-measure(line.label)) or space(label)) or ""
+    local text=line.label and (j==1 and (line.label:sub(1,2)=="|T" and line.label or ink(line.label,S.native.dim))..space(label-measure(line.label)) or space(label)) or ""
     out[#out+1]=text..row[1]..(row[2] and space(second-from-row.wide)..row[2] or from+row.wide<width and space(1) or "")
    end
   end
@@ -199,7 +220,7 @@ end
 local hands={freeHand=true,spareHand=true,offHand=true,bothHands=true,mate=true}
 -- What counts comes first. The greys, the type and the speed of a weapon wait for who asks for the details, unless there is
 -- nothing else to say.
-local function telling(v,said,expand)
+local function telling(v,said,expand,plain)
  local first,after={},{}
  for _,one in ipairs(v.facts) do
   -- Under the answer that says it, unless it comes from several places.
@@ -208,63 +229,120 @@ local function telling(v,said,expand)
   -- The client writes the type of a weapon: only when it is what stays open. A full skill is no news.
   elseif not expand or (one.key~="weaponType" or v.open=="type") and not (one.key=="skill" and one.rank>=one.max) then after[#after+1]=one end
  end
- if expand or #first==0 and not said then for _,one in ipairs(after) do first[#first+1]=one end end
+ -- With Shift the client puts the worn piece beside: its type, its speed and what this role leaves aside are there.
+ if plain or v.open=="type" or #first==0 and not said then for _,one in ipairs(after) do first[#first+1]=one end end
  return first
-end
--- The differences of the statistics. A trade-off tells its sides apart: what helps to kill, then what helps to hold. A clear
--- answer needs none: they are for who has to choose, or asks for the details. said: already beside the answer.
-local function facts(p,v,said,expand)
- local kept={}
- local parts=(expand or v.open=="mixed") and S.path.parted(v)
- -- What pulls each way, side by side: that table is whole.
- for n,one in ipairs(telling(v,not parts and said,expand)) do kept[n],kept[one]=one,true end
- for _,group in ipairs(parts or {{facts=kept}}) do
-  local cells={}
-  for _,one in ipairs(group.facts) do if kept[one] then cells[#cells+1]=fact(one,expand) end end
-  p:grid(cells,group.name and S.path.word(group.name))
- end
 end
 -- A picture of the game on a line of text, without the edge that it carries.
 local function picture(file,size)
  if type(file)=="string" and not file:find("\\",1,true) then file="Interface\\Icons\\"..file end
  return "|T"..file..":"..size..":"..size..":0:0:64:64:5:59:5:59|t "
 end
+-- The differences of the statistics. A trade-off tells its sides apart: what helps to kill, then what helps to hold. A clear
+-- answer needs none: they are for who has to choose, or asks for the details. said: already beside the answer.
+local function facts(p,v,said,expand)
+ local emblems=S.emblem.sides
+ local kept={}
+ local parts=(expand or v.open=="mixed") and S.path.parted(v)
+ -- What pulls each way, side by side: that table is whole.
+ for n,one in ipairs(telling(v,not parts and said,expand,expand and p.plain)) do kept[n],kept[one]=one,true end
+ for _,group in ipairs(parts or {{facts=kept}}) do
+  local cells={}
+  local won,lost={},{}
+  for _,one in ipairs(group.facts) do if kept[one] then
+   local side=(group.name or one.neutral or not one.delta) and cells or one.delta>0 and won or lost
+   side[#side+1]=fact(one,expand)
+  end end
+  -- The number of the first line is not written again on a line of its own.
+  if group.name and #cells==1 and said and kept[said] and group.facts[1]==said and #group.facts==1 and not p.plain then
+  elseif group.name then p:grid(cells,emblems[group.name] and not p.plain and picture(emblems[group.name],16) or S.path.word(group.name))
+  else p:facing(won,lost,cells) end
+ end
+end
+-- The picture of the piece that is worn in one of two places: it says which one better than "Ring 2". Its name comes back for two
+-- pieces that look the same, and for an empty place.
+local function place(v)
+ local db,gear=DeltaSimCatalog.items,S.live and S.live.gear or {}
+ local function icon(slot) return gear[slot] and db[gear[slot]] and db[gear[slot]].icon end
+ local mine=v.old and v.old.id and db[v.old.id] and db[v.old.id].icon
+ local other=v.slot==16 and 17 or v.slot==17 and 16 or v.slot%2==1 and v.slot+1 or v.slot-1
+ if not mine or mine==icon(other) then return ink(slots[v.slot],S.native.ink).."  " end
+ return picture(mine,16).." "
+end
+-- The same for another outfit, in two lines: what weighs most for its role (W.tilt), at most two on each side. A hand that empties is
+-- a loss.
+-- "…" says that there is more: the page of the outfits has it all.
+local function main(p,v)
+ local won,lost={},{}
+ local list=telling(v,nil,false)
+ for n,one in ipairs(list) do list[one]=n end
+ table.sort(list,function(a,b)
+  local x,y=math.abs(a.weight or 0),math.abs(b.weight or 0)
+  if x~=y then return x>y end
+  return list[a]<list[b]
+ end)
+ for _,one in ipairs(list) do
+  if one.key=="offHand" or one.key=="bothHands" then table.insert(lost,1,ink(T("fact."..one.key),S.native.tone.down))
+  elseif one.delta and not one.neutral then local side=one.delta>0 and won or lost;side[#side+1]=fact(one)
+  elseif hands[one.key] then table.insert(won,1,ink(T("fact."..one.key),S.native.tone.up)) end
+ end
+ local most=(won[1] and lost[1]) and 2 or 4
+ for _,side in ipairs({won,lost}) do
+  if #side>most then side[most]=side[most].." "..ink("…",S.native.dim) end
+  for j=#side,most+1,-1 do side[j]=nil end
+ end
+ p:facing(won,lost,{})
+end
 -- The techniques that carry the gap, each with its picture.
 local function causes(p,v)
  local cells={}
  for _,one in ipairs(V.sources(v) or {}) do
   local text=comma(string.format(math.abs(one.delta)<9.95 and "%+.1f" or "%+.0f",one.delta))
-  cells[#cells+1]=(one.icon and not p.plain and picture(one.icon,13) or "")..ink(one.name,S.native.dim).." "..ink(text,one.delta>0 and S.native.tone.up or S.native.tone.down)
+  local seen=one.icon and one.spell and not p.plain
+  cells[#cells+1]=(one.icon and not p.plain and picture(one.icon,16) or "")..(seen and "" or ink(one.name,S.native.dim).." ")..ink(text,one.delta>0 and S.native.tone.up or S.native.tone.down)
+  if seen and #cells>1 then cells[#cells-1],cells[#cells]=cells[#cells-1].."     "..cells[#cells] end
  end
  p:grid(cells)
 end
 -- The differences come as lines of text from Insights.lua, in the two colors of the client: "+6 Agility   +0.21% crit".
-local function spread(line)
- local cells={}
+local function spread(line,won,lost,grey,fought)
+ local n=0
  for color,text in (line.."   "):gmatch("|cff(%x%x%x%x%x%x)(.-)|r%s%s%s") do
-  cells[#cells+1]=color:lower()=="00ff00" and cell(text,S.native.tone.up) or color:lower()=="ff6666" and cell(text,S.native.tone.down) or ink(text,S.native.dim)
+  n,color=n+1,color:lower()
+  if color=="00ff00" then won[#won+1]=cell(text,S.native.tone.up) elseif color=="ff6666" then lost[#lost+1]=cell(text,S.native.tone.down)
+  -- The client puts the worn piece beside: the speed of a weapon is there, and the fights have counted it.
+  elseif color~="ffffff" then grey[#grey+1]=ink(text,S.native.tone.same)
+  elseif not fought then grey[#grey+1]=ink(text,S.native.dim) end
  end
- return cells
+ return n>0
 end
 -- The reasons of an answer: its numbers for the columns, and its sentences.
-local function told(v)
- local cells,rest={},{}
+local function told(p,v,quiet)
+ local won,lost,grey,rest={},{},{},{}
+ local fought=v.margin and not p.plain
  for _,line in ipairs(v.reasons or {}) do
-  local some=line:find("^|cff%x%x%x%x%x%x[%+%-−]") and spread(line) or {}
-  if some[1] then for _,one in ipairs(some) do cells[#cells+1]=one end else rest[#rest+1]=line end
+  if not (line:find("^|cff%x%x%x%x%x%x[%+%-−]") and spread(line,won,lost,grey,fought)) then rest[#rest+1]=line end
  end
- return cells,rest
+ if not quiet then p:facing(won,lost,grey) end
+ return rest
 end
 -- How sure the number is, and what it weighs, on the line under the bar.
-local function sure(v,context,expand)
+local function sure(v,context,expand,plain)
  if v.margin then
   if v.status=="equal" then return T("tip.tie",v.unit)..(context and ", "..T("tip.in."..context.key) or "") end
   local whole=V.digits(v)==0 and v.margin>=1 or math.abs(v.delta)<10 and v.margin>=10
   local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",S.written((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
   if not expand then return text..(context and ", "..T("tip.in."..context.key) or "") end
-  return text..(v.percent and math.abs(v.percent)>=.05 and " · "..T("tip.percent",comma(string.format("%+.1f",v.percent))) or "")
+  if plain then return text..(v.percent and math.abs(v.percent)>=.05 and " · "..T("tip.percent",comma(string.format("%+.1f",v.percent))) or "") end
+  return (context and T("context."..context.key).." · " or "").."± "..S.written((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$","")))..(S.measure=="hold" and "" or " "..v.unit),
+   v.percent and math.abs(v.percent)>=.05 and S.percent(string.format("%+.1f",v.percent)) or nil
  end
- return v.delta and T("tip.score") or V.unsure(v)
+ if v.delta then return T("tip.score") end
+ local fights=expand and not plain and v.facts and v.facts.fights
+ -- What pulls each way is under this line, a picture before each side: no sentence for it.
+ if fights then return T("context.beta").." · ± "..comma(string.format("%.1f",math.max(.1,fights.margin))).." DPS · "..T("tip.beta") end
+ if expand and not plain and v.open=="mixed" and S.path.parted(v) then return end
+ return V.unsure(v)
 end
 -- Two rings, two trinkets, two weapons: which one is not said by "your ring".
 local function twin(slot)
@@ -276,17 +354,30 @@ end
 local function capital(text) return (text:gsub("^\195\160","\195\128"):gsub("^%l",string.upper)) end
 local function under(p,v,o)
  local F=S.native
- local note=sure(v,o.context,o.expand)
- -- What points leave out: two sentences, in the detail only.
- if o.expand and v.delta and not v.margin then p:say(T("reason.score"),F.dim);note=nil end
+ local note,share=sure(v,o.context,o.expand,o.plain)
+ -- What points leave out is said at the end, in the detail only.
+ if o.expand and v.delta and not v.margin then note=nil end
  if o.expand and o.alone and twin(v.slot) then note=slots[v.slot]..(note and " · "..note or "") end
  if note then
-  local count=o.expand and v.samples and ink(T("tip.samples",v.samples),F.dim) or nil
-  p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),count)
+  local count=o.plain and o.expand and v.samples and T("tip.samples",v.samples)
+  p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),count and ink(count,F.dim) or share and ink(share,F.tone[V.tone(v)]) or nil)
  elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
- if V.beside(v) then p:say(V.beside(v),F.dim) end
- if v.least then p:say(T("tip.least"),F.dim) end
- if v.partial and v.delta then p:say(T("tip.partial"),F.tone.same) end
+ -- The two other measures of a tank, side by side: a picture where one says it as well as the word.
+ local text,measures=V.measures(v)
+ if text and not o.plain then
+  local cells={}
+  for _,one in ipairs(measures) do
+   local tone=one.delta>0 and F.tone.up or F.tone.down
+   cells[#cells+1]=one.word=="hold" and picture(S.emblem.sides.hold,16)..ink(one.text,tone) or cell(T("beside."..one.word,one.text),tone)
+  end
+  p:grid(cells)
+ elseif text then p:say(text,F.dim) end
+ -- The detail gives this one with the others.
+ local beside=V.beside(v)
+ if beside and not (o.expand and beside==v.warnings[1]) then p:say(beside,v.least and F.dim or F.tone.same) end
+end
+local function enchantIcon(id)
+ for _,e in ipairs(M.enchants(id)) do if e.icon then return e.icon end end
 end
 -- What changes, then what it comes from, then what the answer leaves out.
 local function detail(p,v,o,second)
@@ -295,17 +386,24 @@ local function detail(p,v,o,second)
  local after={}
  -- Below level 60 the reasons are the differences, already written.
  if not v.facts then
-  local cells
-  cells,after=told(v)
-  if not (second and V.sources(v)) then p:grid(cells) end
+  after=told(p,v,second and V.sources(v))
  end
  causes(p,v)
  for _,line in ipairs(v.sets or {}) do once(line,F.ink) end
  for _,line in ipairs(v.mobs or {}) do once(line,F.dim) end
- for _,line in ipairs(after) do once(line,F.dim) end
- if v.lost then once(V.charm(v),F.tone.same) else once(V.charm(v),F.dim) end
+ for _,line in ipairs(after) do
+  -- A sum of points is a table: what changes, in its colour, then what it is worth at the end of the line.
+  local what,worth
+  if v.delta and not v.margin and not said[line] then what,worth=line:match("^([%+%-][%d.,]+[%s%%].-)%s%s+·%s%s+(.+)$") end
+  if what then said[line]=true;p:pair(cell(tight(what),what:find("^%+") and F.tone.up or F.tone.down),ink(tight(worth),F.dim)) else once(line,F.dim) end
+ end
+ -- The enchant that the number keeps: its picture and its name. The one that is lost keeps its sentence.
+ local charm=v.enchantId and not v.lost and not p.plain and enchantIcon(v.enchantId)
+ if charm then once(picture(charm,16)..ink(v.enchant,F.dim)) else once(V.charm(v),v.lost and F.tone.same or F.dim) end
  if v.cause=="level_item" and v.open=="untrained" then once(v.reasons[2],F.dim) end
- for _,text in ipairs(v.warnings) do if text~=T("beta.limit") and text~=T("fact.limit") then once(text,(v.remarks and v.remarks[text]) and F.dim or F.tone.same) end end
+ -- An effect that the fights played is in their number.
+ local played=not p.plain and v.facts and v.facts.fights and v.told
+ for _,text in ipairs(v.warnings) do if text~=T("beta.limit") and text~=T("fact.limit") and text~=played then once(text,(v.remarks and v.remarks[text]) and F.dim or F.tone.same) end end
  for _,text in ipairs(v.common or {}) do once(T("tip.common",text),F.dim) end
 end
 -- One line for each other outfit of the player (Wardrobe.lua): its picture and its name, an arrow and a word. The bar stays the one of
@@ -318,16 +416,19 @@ end
 local function outfits(p,item,expand)
  local F=S.native
  local all=S.wardrobe and (expand and S.wardrobe.answers(item) or S.wardrobe.brief(item)) or {}
- if expand and all[1] then p:rule() end
  for _,one in ipairs(all) do
+  if expand then p:rule() end
   local o=one.outfit
   local mark=one.face~="none" and not p.plain and piece("mark_"..V.stone(one.face,one.word),12,12).." " or ""
   local left=(o.icon and not p.plain and picture(o.icon,14) or "")..ink(brief(o.name,16),F.ink)
   local old=expand and one.row and one.row.facts and one.row.old and one.row.old.id
-  p:pair(left,mark..ink(one.word,F.tone[one.face] or F.dim))
-  if old then p:say(T("outfit.than",S.names.of(old)),F.dim) end
+  -- What this outfit has there: its picture beside the name of the outfit, or its own name.
+  local worn=old and not p.plain and (DeltaSimCatalog.items[old] or {}).icon or old and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(old)
+  if worn==0 or p.plain then worn=nil end
+  p:pair(left..(worn and "  "..picture(worn,14) or ""),mark..ink(one.word,F.tone[one.face] or F.dim))
+  if old and not worn then p:say(T("outfit.than",S.names.of(old)),F.dim) end
   -- With the words of what this outfit is there for: attack power heals nobody.
-  if expand and one.row and one.row.facts then S.wardrobe.under(o.role or S.roles.now,facts,p,one.row,nil,false) end
+  if expand and one.row and one.row.facts then S.wardrobe.under(o.role or S.roles.now,p.plain and facts or main,p,one.row,nil,false) end
   local stale=expand and S.wardrobe.stale(o)
   if stale then p:say(stale,F.dim) end
  end
@@ -341,16 +442,16 @@ local function head(v,o)
  if o.words then text,face=o.words,(V.answer(v))
  elseif v.cause=="level_item" and not o.required then text,face=V.label(v),(V.answer(v))
  elseif not v.slot then face,text=V.answer(v)
- else text,face=V.phrase(v,o.required) end
- local left,right,lead=ink(text,face=="none" and F.dim or F.gold),nil,nil
+ else text,face=V.phrase(v,o.required,not o.plain) end
+ local left,right,lead=ink(text,face=="none" and F.dim or F.tone[face]),nil,nil
  -- The slot that refuses the piece says why.
  if not v.delta and not v.facts and v.reasons[1] then left=ink(v.reasons[1],F.dim) end
- if o.named then left=ink(slots[v.slot],F.ink).."  "..left end
+ if o.named then left=(o.plain and ink(slots[v.slot],F.ink).."  " or place(v))..left end
  if o.words then left=ink(text,F.gold) end
  if v.delta and v.status~="equal" then right=ink(o.exact and V.amount(v) or V.short(v),F.tone[face]) end
  local most=not o.plain and V.lead(v)
  if most then right,lead=ink(S.facts.cell(most).text,F.tone[V.tone(v)]),most end
- return left,right,lead
+ return left,right,lead,not o.plain and face~="none" and piece("mark_"..V.stone(face,(select(2,V.answer(v)))),16,16).." " or nil
 end
 -- Where the piece comes from, then what a click does. joined: the end of the answer has its rule already.
 local function close(p,o,joined)
@@ -410,12 +511,12 @@ function V.lines(item,verdict,expand,plain,room,tail)
  p:rule()
  local o={context=verdict.context,required=verdict.required,named=#rows>1,alone=#rows<2,plain=plain,exact=expand,expand=expand,told={}}
  for j,v in ipairs(order) do
-  local left,right,lead=head(v,o)
+  local left,right,lead,mark=head(v,o)
   local known=v.delta or v.facts
   local gauged=(j==1 or expand) and (v.delta or v.tilt)
   if j>1 and expand and known then p:rule() end
   -- The other slot starts under the words of the first one, not under the mark.
-  p:pair((j==1 and start or not plain and space(13).." " or "")..left..(j==1 and not gauged and favorite or ""),right)
+  p:pair((mark or j==1 and start or not plain and space(13).." " or "")..left..(j==1 and not gauged and favorite or ""),right)
   if gauged then
    p:gauge(v)
    o.after=j==1 and favorite~="" and favorite or nil
@@ -433,8 +534,8 @@ function V.lines(item,verdict,expand,plain,room,tail)
   return done()
  end
  local dressed=others()>0
- local other=not dressed and not later and S.roles.also(item,verdict)
- if other then p:say(T("roll.also",T("side."..other)),F.gold) end
+ local other=not dressed and not later and select(2,S.roles.also(item,verdict))
+ if other then p:say(T("roll.also",other),F.gold) end
  if later then
   if expand then p:rule() end
   local text,color=V.ahead(later,#rows>1)
@@ -443,20 +544,30 @@ function V.lines(item,verdict,expand,plain,room,tail)
   if expand then
    for _,line in ipairs(V.supposed(later)) do p:say(line,F.dim) end
    if later.row.samples then p:say(T("tip.samples",later.row.samples),F.dim) end
-   if later.row.least then p:say(T("tip.least"),F.dim) end
+   if later.row.least then p:say(V.beside(later.row),F.dim) end
   end
  end
  return done(expand and V.foot(p,verdict,first))
+end
+-- What the points are for, in the words of the settings: "Points : pour soigner surtout une personne". Nil when the role says it all.
+local function aim(text)
+ return text~="" and T("tip.profile",(text:gsub("%.$",""):gsub("^%u",string.lower))) or nil
 end
 -- Which fight this is, and whose answer: the last lines, in grey.
 function V.foot(p,verdict,first)
  local F=S.native
  local role=S.roles.now
- local from=verdict.delta and (verdict.context and S.context.label(verdict.context,true) or verdict.profile and T("tip.profile",verdict.profile)) or first.facts and T(first.facts.fights and "tip.footBeta" or "fact.limit")
- if not (role or from) then return end
+ -- The place of the fights stands under the bar. The chat has no bar.
+ local fought=verdict.delta and verdict.context
+ local from=not (fought and first.margin and not p.plain) and verdict.delta and (verdict.context and S.context.label(verdict.context,true) or verdict.profile and aim(verdict.profile)) or
+  first.facts and (p.plain and T(first.facts.fights and "tip.footBeta" or "fact.limit") or not first.facts.fights and T("tip.facts")) or nil
+ local points=verdict.delta and not verdict.context
+ local limits=fought and fought.warnings or {}
+ if not (role or from or points or limits[1]) then return end
  p:rule()
+ if points then p:say(T("reason.score"),F.dim) end
  if from then p:say(from,F.dim) end
- for _,text in ipairs(verdict.delta and verdict.context and verdict.context.warnings or {}) do p:say(text,F.tone.same) end
+ for _,text in ipairs(limits) do p:say(text,F.tone.same) end
  -- Two classes have a single role, and nothing to say.
  if role then p:say(T("tip.role."..S.roles.why,role.name),S.roles.why=="first" and F.tone.same or F.dim) end
  return true
@@ -479,11 +590,10 @@ local function card(p,v,o)
   if v.delta or v.tilt then p:gauge(v);under(p,v,way) end
   if v.facts then facts(p,v,lead,true) end
   detail(p,v,way)
+  if v.delta and not v.margin then p:say(T("reason.score"),F.dim) end
  else
   -- What the piece changes on the sheet is known before its fights.
-  local cells,rest=told(v)
-  p:grid(cells)
-  for _,text in ipairs(rest) do p:say(text,F.dim) end
+  for _,text in ipairs(told(p,v)) do p:say(text,F.dim) end
  end
 end
 -- The first line of a text without a comparison has the mark and the color of an answer, the others say more. "Equipped   ·   Shoulders":

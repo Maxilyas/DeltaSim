@@ -374,9 +374,15 @@ local function two(id) return (db.items[id] or {}).hand==4 end
 -- The remark beside a number of points, then the side it can only strengthen.
 function R.note(before,after)
  local old,new=before.equipment,after.equipment
+ local more,less=R.beyond(old,new)
+ -- A tank holds a shield, and no point says it: the weapon that fills both hands is never plainly better, the one that leaves
+ -- him a hand gives more than its number.
+ if new[16] and old[16]~=new[16] and R.shield(R.now) then
+  if two(new[16]) then return T("fact.unshielded"),not more and "loss" or nil end
+  if two(old[16]) then return T("fact.hands"),not less and "gain" or nil end
+ end
  -- The weights were measured with one way to hold the weapons.
  if R.now.main and not R.now.forms and old[16] and new[16] and two(old[16])~=two(new[16]) then return T("points.hands") end
- local more,less=R.beyond(old,new)
  if more and less then return T(more~=less and "limit.both" or more) end
  if more then return T(more),"gain" end
  if less then return T(less),"loss" end
@@ -452,8 +458,8 @@ function R.useful(r)
 end
 -- Who kills alone and heals in dungeons would sell a good staff if nobody said a word. For a choice that cannot be taken
 -- back, a quest reward or a roll: the first side that the player does not play today ("heal", "kill", "hold") for which
--- this piece would be shown among those worth going for, and how much, to choose between two pieces. The page of that role
--- has its numbers, one click away.
+-- this piece would be shown among those worth going for, how much, to choose between two pieces, and the name of that role.
+-- Its page has the numbers, one click away.
 -- A healer wants healing or mana on it: the critical strikes of a helmet of Strength are no reason to keep it for him.
 local feeds={heal=true,int=true,spi=true,mp5=true,mana=true}
 -- Who holds a two-handed weapon has no hand for the shield of his other role: it is read against the hand that he would free.
@@ -484,7 +490,7 @@ function R.other(item)
    local ok,gain=pcall(function() return serves(item,mine or base,mine and S.facts.total(mine) or before) end)
    R.now=own
    if not ok then error(gain,0) end
-   if gain then return role.side,gain end
+   if gain then return role.side,gain,(plays or role).name end
   end
  end
 end
@@ -494,8 +500,9 @@ local also={}
 function R.also(item,verdict)
  for _,row in ipairs(verdict and verdict.rows or {}) do if row.direction=="gain" or row.cause or not row.facts then return end end
  if also.live~=S.live or also.role~=R.now then also={live=S.live,role=R.now} end
- if also[item.key]==nil then also[item.key]=R.other(item) or false end
- return also[item.key] or nil
+ local one=also[item.key]
+ if not one then one={R.other(item)};also[item.key]=one end
+ return one[1],one[3]
 end
 -- It would be, if an effect that nobody reads did not stand in the way: something to check, never an advice.
 function R.check(r) return select(2,told(r))=="effect" and r.seems=="gain" and raises(r) or false end

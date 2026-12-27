@@ -50,13 +50,13 @@ function B.raiders(b)
  end
  return list[best]
 end
--- The half in the middle, in one sentence for every place that gives the number of his level, or of his raid.
-function B.crowd(brief)
+-- What the half in the middle would do in the place of the player, whose number is given: one sentence for every place that shows it.
+function B.crowd(dps,brief)
  local on=B.on()
  local fight=not on and S.sheet and S.sheet.autoRaid and S.context.current()
  local r=on and B.among() or fight and fight.key=="raid" and B.raiders(S.sheet)
- local function times(v) return S.comma((string.format("%.1f",v):gsub("%.0$",""))) end
- return r and S.text(on and "beta.real" or brief and "raid.brief" or "raid.real",S.text("folk."..B.who()),times(r[on and 2 or 5]),times(r[on and 4 or 7])) or nil
+ if not r or not dps then return nil end
+ return S.text(on and "beta.real" or brief and "raid.brief" or "raid.real",S.text("folk."..B.who()),S.whole(dps*r[on and 2 or 5]),S.whole(dps*r[on and 4 or 7]))
 end
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5

@@ -243,11 +243,11 @@ function F.check(ui,x,y,w,h,label,on,fn,tip,what,note,color)
   left=left+side+6
  end
  if what then ui.icon(x+5,y+4,h-8,what.id and what or nil,what.spell,not on);left=x+h+4 end
- local right=note and note~="" and F.width(note,12)+10 or 0
+ local right=note and note~="" and F.width(note,12)+14 or 0
  local room=x+w-left-right-8
  local size=F.width(label,13)<=room and 13 or F.width(label,12)<=room and 12 or 11
  F.text(ui,left,y,x+w-left-right-6,h,F.fit(label,size,room),on and F.ink or F.dim,size)
- if right>0 then F.text(ui,x+w-right-4,y,right,h,note,color or F.dim,12,"RIGHT") end
+ if right>0 then F.text(ui,x+w-right-8,y,right,h,note,color or F.dim,12,"RIGHT") end
  return ui.hit(x,y,w,h,fn,tip or label,what and what.id,nil,what and what.spell)
 end
 -- The lists of the page. Two can stand side by side: the wheel moves the one under the mouse, whichever was drawn last. A list
