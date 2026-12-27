@@ -438,7 +438,7 @@ function R.useful(r)
 end
 -- Who kills alone and heals in dungeons would sell a good staff if nobody said a word. For a choice that cannot be taken
 -- back, a quest reward or a roll: the first side that the player does not play today ("heal", "kill", "hold") for which
--- this piece would be shown among those worth going for, how much, to choose between two pieces, and the name of that role.
+-- this piece would be shown among those worth going for, how much, to choose between two pieces, and the words for it.
 -- Its page has the numbers, one click away.
 -- A healer wants healing or mana on it: the critical strikes of a helmet of Strength are no reason to keep it for him.
 local feeds={heal=true,int=true,spi=true,mp5=true,mana=true}
@@ -470,7 +470,11 @@ function R.other(item)
    local ok,gain=pcall(function() return serves(item,mine or base,mine and S.facts.total(mine) or before) end)
    R.now=own
    if not ok then error(gain,0) end
-   if gain then return role.side,gain,(plays or role).name end
+   if gain then
+    -- Named only when nothing else could be meant: two roles that heal are one word, "to heal".
+    local alone=true;for _,q in ipairs(list) do if q~=role and q.side==role.side then alone=false end end
+    return role.side,gain,(plays or alone) and T("roll.alsoRole",(plays or role).name) or (T("side."..role.side):gsub("^%u",string.lower))
+   end
   end
  end
 end

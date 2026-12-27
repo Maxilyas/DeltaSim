@@ -203,11 +203,13 @@ def skin(img,v,scale,cache={}):
 def wrapped(p,text,font,width):
     # Widgets.lua keeps the French signs with their word.
     text=re.sub(' ([:;!?»%])','\u00a0\\1',text).replace('« ','«\u00a0')
-    lines=['']
-    for word in text.split(' '):
-        trial=(lines[-1]+' '+word).strip()
-        if lines[-1] and p.textlength(trial,font=font)*GAME>width+.5:lines.append(word)
-        else:lines[-1]=trial
+    lines=[]
+    for own in text.split('\n'):
+        lines.append('')
+        for word in own.split(' '):
+            trial=(lines[-1]+' '+word).strip()
+            if lines[-1] and p.textlength(trial,font=font)*GAME>width+.5:lines.append(word)
+            else:lines[-1]=trial
     return [line.replace('\u00a0',' ') for line in lines]
 def layout():
     """The commands of the main window, all inside it."""

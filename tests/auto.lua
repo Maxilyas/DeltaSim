@@ -5,8 +5,8 @@ local function has(str) return tip:body():find(str,1,true) end
 -- The tooltip never says how many fights: the answer that it shows does.
 local function fights(link) return S.verdict.current(L.parse(link)).samples end
 -- Two places: the picture of the piece worn in each of them, in front of its answer.
-local function hands()
- for slot=16,17 do if not tip:body():lower():find("icons\\"..DeltaSimCatalog.items[S.live.gear[slot]].icon:lower()..":",1,true) then return false end end
+local function hands(first)
+ for slot=first or 16,(first or 16)+1 do if not tip:body():lower():find("icons\\"..DeltaSimCatalog.items[S.live.gear[slot]].icon:lower()..":",1,true) then return false end end
  return true
 end
 assert(not S.frame and not S.live)
@@ -138,7 +138,7 @@ mockEvent("BANKFRAME_OPENED");mockDrain()
 assert(#L.bank==3 and A.total==7 and A.done==7)
 assert(L.bank[2].result==L.bags[2].result)
 tip:hover(mockBags[15][1])
-assert(has("Bijou 1") and has("Bijou 2") and has("DPS"))
+assert(hands(13) and has("DPS"),tip:body())
 mockBags[6][1]=mockItem(18821);mockEvent("PLAYERBANKSLOTS_CHANGED",1);mockDrain()
 assert(L.bank[1].id==18821 and L.bank[1].result.n==60)
 mockEvent("BANKFRAME_CLOSED");mockDrain()
@@ -182,7 +182,7 @@ GetInventoryItemLink=function(u,k)if k==16 then return weapon end;return readLin
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 assert(not L.bags[1].result)
 mockDrain()
-assert(S.live.gear[16]==17068 and has("Main droite") and has("Pareil que ta hache") and has("Aucun écart de DPS"),tip:body())
+assert(S.live.gear[16]==17068 and hands() and has("Pareil") and has("Aucun écart de DPS"),tip:body())
 GetInventoryItemID,GetInventoryItemLink=readID,readLink
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 -- Control priority. Hit the foreground button in the middle of background work.

@@ -63,7 +63,9 @@ function P.result(ui,x,y,w,row,alone,instead)
  local at=y+(alone and 10 or 20)
  if number then
   local unit=math.ceil(F.width(row.unit,12))+6
-  F.text(ui,x,at,w-unit,40,number,tone,alone and 34 or 30,"RIGHT")
+  local size=alone and 34 or 30
+  while size>20 and F.width(number,size)>w-unit do size=size-1 end
+  F.text(ui,x,at,w-unit,40,number,tone,size,"RIGHT")
   F.text(ui,x+w-unit,at+(alone and 15 or 13),unit,20,row.unit,F.dim,12,"RIGHT")
  else F.mark(ui,V.badge(row),x+w-(alone and 24 or 19),at+20,alone and 44 or 36) end
 end

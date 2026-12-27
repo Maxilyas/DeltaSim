@@ -58,36 +58,44 @@ local even=tilt(9889,12729,9889,12720);assert(even.high-even.low<.8*16*1.6*2,eve
 ''',name="healers trade")
     print("27 healing for 12 Intellect: uncertain both ways, in the words of a healer; healing alone or mana alone stays sure OK")
 def words():
-    """The DPS outfit under the answer of the healer's: attack power is « to kill », and the other way round."""
+    """The DPS outfit under the answer of the healer's: what weighs most for who strikes comes first, and the other way round."""
     vm=outfits.session("PALADIN",42,"holy")
     vm.execute('''
 strike,heal={id=0,name="DPS",gear=best("retribution",40,3,4)},{id=1,name="HEAL",gear=best("holy",40,1,1,true)}
 worn=copy(heal.gear);saved({strike,heal});reread()
 assert(R.now.key=="holy" and role(0)=="retribution" and #W.others()==1,W.told())
-local kill,cure=S.text("side.kill"),S.text("side.heal")
 local seen=0
 local function look(name,role_,other)
  for turn=1,8 do for _,id in pairs(best(role_,42,turn,4)) do
   local one=answer(id,name)
   local at=one and one.row and one.row.facts and one.row.open=="mixed" and tip(id,true):find("\\n[^\\n]*"..name)
   if at then
-   local text=tip(id,true):sub(at)
-   for line_ in text:gmatch("[^\\n]+") do
-    local ap=line_:find(S.text("fact.ap"),1,true) or line_:find("PA",1,true)
-    if line_:find(cure,1,true)==1 then assert(name~="DPS",name..": "..line_);seen=seen+1 elseif line_:find(kill,1,true)==1 then seen=seen+1 end
-   end
+   local text=tip(id,true):sub(at):gsub("%s+"," ")
+   local most={}
+   for _,f in ipairs(one.row.facts) do if f.delta and f.delta~=0 and not f.neutral then
+    local way=f.delta>0 and 1 or 2;if not most[way] or math.abs(f.weight or 0)>math.abs(most[way].weight or 0) then most[way]=f end
+   end end
+   for way=1,2 do if most[way] then
+    local word=bare(S.facts.cell(most[way]).text):gsub("%s+"," ")
+    assert(text:find(word,1,true),name..": "..word.." / "..text);seen=seen+1
+   end end
   end
  end end
 end
 look("DPS","retribution")
--- With Shift, the sentence under the bar is not written a second time.
-local twice=0
+-- His own exchange: what heals and what keeps the mana, each behind its picture, and no sentence that says it a second time.
+local exchanges=0
 for turn=1,8 do for _,id in pairs(best("holy",42,turn,3)) do
  GameTooltip:hover(mockItem(id));mockDrain(60000);GameTooltip:Hide()
- local text=tip(id,true)
- for _,key in ipairs({"fact.healsMore","fact.healsLonger"}) do local _,n=text:gsub(S.text(key),"");assert(n<=1,text);twice=twice+n end
+ local v=S.verdict.current(S.loot.parse(mockItem(id))).rows[1]
+ local word=v and S.verdict.sides(v)
+ if word==S.text("fact.healsMore") or word==S.text("fact.healsLonger") then
+  local raw=table.concat(S.verdict.lines(S.loot.parse(mockItem(id)),S.verdict.current(S.loot.parse(mockItem(id))),true),"\\n"):lower()
+  assert(raw:find(S.emblem.sides.heal..":",1,true) and raw:find(S.emblem.sides.mana..":",1,true),raw);assert(not raw:find(word:lower(),1,true),raw)
+  exchanges=exchanges+1
+ end
 end end
-assert(twice>0,"no healer's exchange to read")
+assert(exchanges>0,"no healer's exchange to read")
 assert(seen>=5,seen.." lines")
 ''',name="healers words")
     print("Another outfit is told in the words of what it is there for OK")
