@@ -325,7 +325,7 @@ function M.build(b,settings)
  local level=b.at or 60
  local low=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
  local p={level=level,unlearned=b.unlearned,key=class.key,race=b.race,target=M.copy(settings.target or M.target),duration=settings.duration or 180,durationVariation=settings.durationVariation or 5,
-  talents=M.share(b.talents or {}),options=M.copy(b.options or {}),buffs=M.share(b.buffs or {}),consumes=M.share(b.consumes or {}),stones=M.copy(b.stones or {}),
+  talents=M.share(b.talents or {}),options=M.copy(b.options or {}),buffs=M.copy(b.buffs or {}),consumes=M.share(b.consumes or {}),stones=M.copy(b.stones or {}),
   equipment=M.copy(b.gear),ench=M.copy(b.ench or {}),sets=M.setCounts(b.gear),enchants={},poisons={},partial={},warnings={},stats={},rates=M.copy(settings.rates or {})}
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
