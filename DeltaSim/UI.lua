@@ -435,7 +435,7 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
    -- Resume the longest retained prefix for the same profile and seed.
    if extend and early and n>early then
     for _,fast in ipairs(cache) do
-     if fast.n<=early and fast.fresh==fresh and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc) end
+     if fast.n<=early and fast.fresh==fresh and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc);E.Follow(fast.acc,entry.acc) end
     end
    end
    entry.enqueued=true;work[#work+1]=entry;total=total+n-(entry.acc.n or 0)
