@@ -31,6 +31,23 @@ C.talents.restorativeTotems[2]={10,20,30,40,50}
 local RELIC={tides=22345,life=22396,flowing=23005,tidal=272431,urgency=279249,sustaining=23200}
 local CLAW,VISION,BOOTS=280605,19609,278238
 
+-- ---- how he counts his mana. While what he has and what will still come back before the end pay for the heal that gives the most each second, he
+-- gives everything: EASE of its price is enough, for his Riptides cost less and his critical heals give some back. Otherwise each heal is the one
+-- that gives the most for its mana, as soon as he can pay for it: nothing is worth keeping, and a potion drunk early is back in time. What would
+-- only come back in the last LATE seconds does not count.
+local EASE,LATE=.8,15
+-- options: {spell=, heal=, mana=, time=}, the heals that he can cast again and again. The answer: strong and low, the spell that gives the most each
+-- second and the one that gives the most for its mana; the strength of the first (heal), the seconds that his mana would last if he chained it
+-- (lasts), and the mana that he needs for each second left to give everything (pace).
+function H.plan(options,p,k,springs)
+ local strong,low
+ for _,one in ipairs(options) do
+  if not strong or one.heal/one.time>strong.heal/strong.time then strong=one end
+  if not low or one.heal/one.mana>low.heal/low.mana then low=one end
+ end
+ local burn=max(1e-6,H.burn(strong.mana,strong.time,p,k))
+ return {springs=springs,strong=strong.spell,low=low.spell,rate=strong.heal/strong.time,heal=strong.heal,lasts=min(600,k.left()/burn),pace=burn-(1-EASE)*strong.mana/strong.time}
+end
 function H.fight(c,f,own,k)
  local p=c.profile
  local T,o=p.talents,p.options
@@ -42,6 +59,8 @@ function H.fight(c,f,own,k)
  local function wears(id,pieces) return (p.sets[id] or 0)>=pieces end
  local function has(id) for _,slot in ipairs(M.slots) do if p.equipment[slot]==id then return true end end end
  local light=has(BOOTS) and .99 or 1
+ local wits=V(T,"mentalQuickness")/100
+ if wits>0 then own.wits=function(n) k.buff({heal=wits*n},1) end end
  local S={}
  local swift=false -- Nature's Swiftness: the next heal takes no time
  local surely={dur=15} -- Revelation: the next heal is critical
@@ -125,6 +144,7 @@ function H.fight(c,f,own,k)
   S.stream=water
  else water=totem(rows.manaSpring,function() wear(spring) end,cheap) end
  local tidal={dur=rows.manaTide.dur,stats={mp5=A.manaTide.e[1]*5/A.manaTide.every}}
+ local ebb=A.manaTide.e[1]*floor(rows.manaTide.dur/A.manaTide.every)
  local tide=T.manaTideTotem and totem(rows.manaTide,function() shed(spring);wear(tidal) end) or nil
  -- ---- Water Shield: three globes, one for each critical heal, 2 % of the mana, 3.5 s apart
  local globes,globeAt,most=0,-huge,A.waterShield.stacks+(relic==RELIC.sustaining and 1 or 0)
@@ -148,64 +168,72 @@ function H.fight(c,f,own,k)
 
  -- ---- the list
  local springs=H.springs(k)
- if tide then springs[#springs+1]={name=tide.name,m=tide.clock,gives=A.manaTide.e[1]*4} end
  local plan
  local function count()
   local instant=max(1,k.hasted(1.5))
   local options={}
-  local function put(one,all,how)
-   how=how or {}
-   how.spell,how.heal,how.mana=one,all,one.cost
-   how.time=how.time or max(instant,k.castTime(one))
-   options[#options+1]=how
+  for _,one in ipairs({big,thrifty,lesser,chain,short}) do
+   -- Chain Heal: the second person receives half of it, the third a quarter.
+   local reach=one.kind=="chain" and 1.75*(T.riptide and 1.5 or 1) or 1
+   options[#options+1]={spell=one,heal=reach*k.expect(one),mana=one.cost,time=max(instant,k.castTime(one))}
   end
-  put(big,k.expect(big));put(thrifty,k.expect(thrifty));put(lesser,k.expect(lesser))
-  if chain then
-   local n=1.75*(T.riptide and 1.5 or 1)
-   put(chain,n*k.expect(chain));put(short,n*k.expect(short))
+  local plan=H.plan(options,p,k,springs)
+  -- Riptide: the rank that heals the most, and those that heal the most for their mana, the best one first.
+  if #ranks>0 then
+   local function whole(one) return one.row.dot.count*one.tick()*(1+(k.crit()+one.critStatic)/100*(one.critMult-1)) end
+   plan.wave,plan.waves=ranks[1],{ranks[1],ranks[2],ranks[3]}
+   plan.surge=whole(ranks[1])/instant>plan.rate
+   table.sort(plan.waves,function(a,b) return whole(a)/a.cost>whole(b)/b.cost end)
   end
-  for _,one in ipairs(ranks) do
-   local dot=one.row.dot
-   put(one,dot.count*one.tick()*(1+max(0,k.crit()+one.critStatic)/100*(one.critMult-1)),{back=true,hits=dot.count,first=dot.period,every=dot.period,open=function()
-    for i=1,people do if one.on[i].left==0 then aim=i;return true end end
-   end})
+  return plan
+ end
+ -- The mana of what he can still use before the last LATE seconds, each as often as it comes back, and the mana of what waits for him now. His Mana
+ -- Tide is not in it: it goes as soon as he will need it, once nothing else waits, for the rest comes back sooner.
+ local function coming(t,remain)
+  local all,here=0,0
+  for i=1,#springs do
+   local m=springs[i].m
+   local wait=max(t,m.at,m.clock and m.clock.at or 0)-t
+   if wait<=remain-LATE then all=all+springs[i].gives*(1+floor((remain-LATE-wait)/max(1,m.cd or 0,m.categoryCd or 0))) end
+   if wait<=0 then here=here+springs[i].gives end
   end
-  return H.plan(options,p,k,springs)
+  return all,here
  end
  local function usher(one) local at=one and usable(one);if at then return one,at end end
+ local function wash(one)
+  for i=1,people do if one.on[i].left==0 then aim=i;return usher(one) end end
+ end
  own.list=function(mode)
   if mode==BUSY then return end
   if mode~=BEFORE then
    if k.others() then return true end
    if mode==AFTER then return end
   end
-  local t=now()
-  local remain,left=f.duration-t,k.left()
+  local t,left=now(),k.left()
+  local remain=f.duration-t
+  local all,here=coming(t,remain)
+  local ease=left+all+(tide and tide.clock.at<=t+remain-LATE and ebb or 0)>=plan.pace*remain
   local one,at
-  local waits=plan.springs.ready(t)
-  local fast=left+waits>=plan.pace*remain
-  if tide and not fast and remain>13 and k.full()-left>=A.manaTide.e[1]*4 then one,at=usher(tide);if one then return one,at end end
-  if stood<=t and remain>30 then one,at=usher(water);if one then return one,at end end
-  if shield and globes==0 and not fast and remain>10 then one,at=usher(shield);if one then return one,at end end
+  if tide and left+all<plan.pace*remain and here==0 and remain>rows.manaTide.dur and k.full()-left>=ebb then one,at=usher(tide) end
+  if not one and stood<=t and remain>30 then one,at=usher(water) end
+  if not one and shield and globes==0 and not ease and remain>10 then one,at=usher(shield) end
+  if one then return one,at end
   if swift then return usher(plan.strong) end
-  if calm and fast and calm.clock.at<=t and plan.strong.castTime>0 then
+  if calm and ease and calm.clock.at<=t then
    if mode==BEFORE then return end -- once the running cast is over
    return calm,t
   end
-  local list=fast and plan.fast or (waits>0 or left/k.full()>=remain/f.duration) and plan.rich or plan.poor
-  if chain and #ranks>0 and remain>5 and not bathed(t+k.castTime(chain)) then
-   aim=1
-   one,at=usher(fast and ranks[1] or ranks[3]);if one then return one,at end
+  -- A Riptide needs three ticks.
+  if plan.wave and remain>9 then
+   if not ease then
+    one,at=wash(plan.waves[1])
+    if not one and people==1 then one,at=wash(plan.waves[2]) end
+   elseif plan.surge or plan.strong==chain and not bathed(t+k.castTime(chain)) then one,at=wash(plan.wave) end
+   if one then return one,at end
   end
-  repeat
-   for _,q in ipairs(list) do
-    if remain>=q.least and (not q.open or q.open()) then
-     at=usable(q.spell);if at then return q.spell,at end
-     if k.ready(q.spell) then break end -- the best one is worth waiting for its mana
-    end
-   end
-   list=list==plan.fast and plan.rich
-  until not list
+  if ease then one,at=usher(plan.strong) end
+  if not one then one,at=usher(plan.low) end
+  return one,at
  end
  -- ---- before the fight: Water Shield, then his totem of water
  local scene=0
@@ -237,5 +265,6 @@ H.own(D,"books",{bookHealingWave=25357})
 H.own(D,"fight",H.fight)
 H.own(D,"finish",function(p)
  if p.equipment[18]==249398 then p.castingRegen=p.castingRegen+.08 end -- Polished Driftwood Icon
- H.settle(p,0)
+ H.settle(p)
+ p.sp=p.sp+V(p.talents,"mentalQuickness")/100*p.intellect
 end)
