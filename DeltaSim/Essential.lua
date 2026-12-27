@@ -209,9 +209,25 @@ local function worn(row)
  row.old=row.old or {id=S.live.gear[row.slot]}
  row.old.enchantInfo=row.old.id and M.enchant(S.live,row.slot) or nil
 end
+-- A page is drawn again at each answer of the other pieces: the words of a comparison stay as long as its numbers do.
+local said=setmetatable({},{__mode="k"})
+local function reading(item,plan,env)
+ if not plan or not plan.facts and env.unavailable then return V.of(item,plan,env) end
+ local old,required=said[plan],plan.facts and S.facts.required(item)
+ if old and old.n==plan.n and old.dps==plan.dps and old.preview==plan.preview and old.interrupted==plan.interrupted and old.unit==env.unit and old.key==S.language.key
+  and old.required==required and old.role==S.roles.now then
+  local v=old.verdict
+  v.favorite=I.has(item.id) or nil
+  if plan.facts then v.ahead=S.companion and S.companion.reading(item,v.rows[v.best or 1]) else v.context=env.context end
+  return v
+ end
+ local verdict=V.of(item,plan,env)
+ said[plan]={n=plan.n,dps=plan.dps,preview=plan.preview,interrupted=plan.interrupted,unit=env.unit,key=S.language.key,required=required,role=S.roles.now,verdict=verdict}
+ return verdict
+end
 local function entry(item,index,env)
  local plan=item.result or S.auto and S.auto.cached(item.key)
- local verdict=V.of(item,plan,env)
+ local verdict=reading(item,plan,env)
  local e={id=item.id,link=item.link,name=item.name,origin=item.origin,caption=caption(item),quality=item.info.q,
   rows={},item=item,plan=plan,verdict=verdict,index=index,tip=verdict.reasons[1]}
  for j,row in ipairs(verdict.rows) do

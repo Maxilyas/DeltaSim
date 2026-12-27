@@ -494,12 +494,14 @@ end
 -- after both what its ordinary monsters drop. So does the sword of a Rogue who holds a dagger, or the reverse. Read at every
 -- drawing for all the slots: the answer stays until the next summary.
 local kinds={"quest","plain","luck","swap","mate","check","learn"}
+-- The best of each kind in the place being read: today, then for a level to come. Emptied for the next one.
+local tops={{},{}}
 function G.list(slot)
  if lists[slot] then return lists[slot] end
  local list,seen={},{}
  lists[slot]=list
  for _,p in ipairs(G.places) do
-  local tops
+  for _,top in ipairs(tops) do for kind in pairs(top) do top[kind]=nil end end
   -- Quests and craftsmen are many places in one: below level 60 their second piece has its chance too, when it is worth
   -- half of the first one. It can be much nearer. Two rewards of one quest are one choice.
   local many=G.low and (p.key=="quests" or p.key=="party" or p.key=="craft")
@@ -508,15 +510,19 @@ function G.list(slot)
    if v and not seen[row.key] and (clear(v) or check(v) or open(v) and v.delta>0) then
     local src=row.where[p.key]
     local rare=(p.zone or p.key=="auction") and chance(src)
-    tops=tops or {{},{}}
     local top,kind=tops[v.later and 2 or 1],v.facts and (v.facts.errand and "learn" or check(v) and "check" or v.facts.mate and "mate" or v.facts.swap and "swap" or rare) or "plain"
-    local better=not top[kind] or weight(v)>weight(top[kind].value)
-    local one=(better or many and kind=="plain") and {row=row,value=v,place=p,src=src,luck=kind=="luck" or kind=="swap" and rare=="luck" or nil} or nil
-    if better then one,top[kind]=top[kind],one end
-    if many and one and kind=="plain" then top.rest=top.rest or {};table.insert(top.rest,one) end
+    local old=top[kind]
+    local better=not old or weight(v)>weight(old.value)
+    if better or many and kind=="plain" then
+     -- The one that it replaces is a choice too where a second piece has its chance. Elsewhere its place is taken.
+     local one=old and not (many and kind=="plain") and old or {place=p}
+     one.row,one.value,one.src,one.luck=row,v,src,kind=="luck" or kind=="swap" and rare=="luck" or nil
+     if better then one,top[kind]=old,one end
+     if many and one and kind=="plain" then top.rest=top.rest or {};table.insert(top.rest,one) end
+    end
    end
   end
-  for when=1,tops and 2 or 0 do
+  for when=1,2 do
    local more
    for _,kind in ipairs(kinds) do
     local one=tops[when][kind]
@@ -620,7 +626,7 @@ local function blend(guess,delta,margin)
  local a,b=(2/guess.margin)^2,(2.6/math.max(.1,margin))^2
  return (a*guess.delta+b*delta)/(a+b),2/math.sqrt(a+b)
 end
-local function guessed(work,row,slot) return row.terms and row.terms[slot] and Q.value(work.model,row.terms[slot]) or nil end
+local function guessed(work,row,slot,v) return row.terms and row.terms[slot] and Q.value(work.model,row.terms[slot],nil,v) or nil end
 -- The estimate of every piece that has no fight of its own. An effect seen in one place is worth the same in the other.
 local function appraise(work)
  local base=Q.dps(work.model)
@@ -628,7 +634,7 @@ local function appraise(work)
   for slot in pairs(row.terms or {}) do
    local v=row.values[slot]
    if not v or v.guess or v.old then
-    local g=guessed(work,row,slot)
+    local g=guessed(work,row,slot,v and v.guess and not v.old and v or nil)
     if g and row.blind[slot] and not row.excess then g=nil end
     if g then
      if row.blind[slot] then g.delta,g.margin=g.delta+row.excess,math.sqrt(g.margin^2+row.unsure^2) end

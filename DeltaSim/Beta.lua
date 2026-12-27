@@ -409,6 +409,8 @@ end
 local told=0
 -- Changes with the worth of the statistics: every answer made before is read again (Auto.lua, Goals.lua).
 B.stamp=0
+-- Counts the fights that are over: a list that was read between two of them would read the same again (RoomPieces.lua).
+B.played=0
 -- An oil, a poison, two weapons to swap, the piece to look for: nobody else draws the open window when their fights are over. Not at each
 -- one of them, a drawing takes a frame.
 local fresh,drawn=nil,0
@@ -437,6 +439,7 @@ local function tick()
  if coroutine.status(running.co)=="dead" then
   local job=running.job
   running,B.holding=nil,nil
+  B.played=B.played+1
   if job.step then told=told+1 else S.auto.renew(job.one.item);fresh=true;show() end
  end
 end

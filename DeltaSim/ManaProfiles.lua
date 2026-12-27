@@ -321,7 +321,7 @@ function M.build(b,settings)
    if i.petBonus then p.petBonus=(p.petBonus or 1)*1.03 end
    if i.mobs then add(i.mobs[p.target.mob]) end
    M.areaStats(i,here,add)
-   for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
+   if i.skills then for k,v in pairs(i.skills) do skill[k]=(skill[k] or 0)+v end end
    local e=M.enchant(b,s)
    if e then
     flat[s]=e.flat;add(M.hunt(e,p.target,hunts))

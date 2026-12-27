@@ -309,8 +309,9 @@ end
 -- two-hander fall in or out of a fight, those of two blades even out (docs/MOTEUR.md).
 -- partly: with what is measured so far, for a piece whose effect is still to be seen. The half of a point that is always left is
 -- one of level 60: a leveling character has less of everything (Beta.lua). size: all that moves, added without its signs.
+-- v: an earlier estimate of the same thing, written over.
 local loose={rogue=.012,rage=.02,mana=.025}
-function Q.value(m,terms,partly)
+function Q.value(m,terms,partly,v)
  local delta,var,size=0,0,0
  for _,t in ipairs(terms) do
   if t.step.n==0 and not partly then return end
@@ -319,7 +320,9 @@ function Q.value(m,terms,partly)
   size=size+abs(t.times*t.step.mean)
  end
  local low=m.ref.level and m.ref.level<60 and min(1,Q.dps(m)/600) or 1
- return {guess=true,n=0,delta=delta,size=size,margin=sqrt(4*var+(.5*low+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*Q.dps(m))^2)}
+ v=v or {guess=true,n=0}
+ v.delta,v.size,v.margin=delta,size,sqrt(4*var+(.5*low+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*Q.dps(m))^2)
+ return v
 end
 -- The most that an effect unknown to the estimate was seen to bring, as a share of the damage: a piece used on
 -- cooldown fills a short fight (docs/MOTEUR.md).

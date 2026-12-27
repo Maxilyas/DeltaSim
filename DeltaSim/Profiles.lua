@@ -119,7 +119,7 @@ function M.inside(rule,here)
 end
 -- Stats of areas add to the printed ones, one entry per area (sim/core/database.go areaStats).
 function M.areaStats(i,here,add)
- for a,stats in pairs(i.areas or {}) do if here[a] then add(stats) end end
+ if i.areas then for a,stats in pairs(i.areas) do if here[a] then add(stats) end end end
 end
 local function times(stats,k)
  local out={}
@@ -460,7 +460,7 @@ function M.build(b,settings)
     for _,sid in ipairs(i.suffix) do if sid==b.suffix[slot] then suffix=db.suffixes[sid];break end end
     if suffix then add(suffix.stats,i.points);add(suffix.extra) else warn(T("warn.suffix",i.name)) end
    end
-   for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
+   if i.skills then for k,v in pairs(i.skills) do skill[k]=(skill[k] or 0)+v end end
    if id==276743 and p.target.bleeding then add({str=DeltaSimItems.items[id].bleedStrength}) end
    if M.partialItem(id) then effect(M.rateKey(id),i.name,id) end
    local e=M.enchant(b,slot)
