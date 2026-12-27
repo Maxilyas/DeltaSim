@@ -177,9 +177,9 @@ Les poids publiés sont donc justes, pour qui ne lance que le rang 8. Avec le ra
 
 Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-châtiment). Les deux moteurs jouent la même liste.
 
-- **Une cible**, 35 cas et ses six peuples : @@G1@@.
-- **Un talent changé**, 24 cas, et **un choix de jeu**, 4 cas : @@G2@@ (`python tests/smite.py gaps`).
-- **Une pièce changée** : @@G3@@.
+- **Une cible**, 35 cas et ses six peuples : 0,13 % en moyenne, 0,55 % au pire. Contre deux à huit ennemis, 0,17 % et 0,29 % ; avec une durée tirée au hasard, 0,12 % et 0,39 %.
+- **Un talent changé**, 24 cas, et **un choix de jeu**, 4 cas : 0,14 % en moyenne, 0,35 % au pire (`python tests/smite.py gaps`).
+- **Une pièce changée** : 63 cas, 0,18 % en moyenne, 1,07 % au pire. Sans les trois pièces qui donnent de la hâte ([pourquoi](#écarts-voulus)), 0,14 % et 0,66 %. Les 49 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs. La chope Lapidis n’y est pas : WoWSims la boit en plein combat, ce que le jeu refuse.
 - `tests/smite.py` vérifie quinze règles, chacune sur un combat joué événement par événement.
 
 ### Règles à ne pas reperdre

@@ -2834,6 +2834,344 @@
   }
  },
  {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 281.29855963385575,
+  "go": 281.0623013698355,
+  "error": 0.08405903704225004,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.736520682499984
+   ],
+   "Holy Fire": [
+    10.818,
+    31.679381491159447
+   ],
+   "Holy Fire burn": [
+    0,
+    10.373361844999977
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.335817440394514
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.43100648907095
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    70.07959266000009
+   ],
+   "Smite": [
+    1,
+    2.568719686805628
+   ],
+   "Smite (R2)": [
+    68.234,
+    97.09415933892508
+   ]
+  }
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 2,
+  "lua": 312.68288421216346,
+  "go": 312.1935236050835,
+  "error": 0.15674912196417257,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    1.813,
+    11.55650220083334
+   ],
+   "Holy Fire": [
+    7.481,
+    22.07807342292989
+   ],
+   "Holy Fire burn": [
+    0,
+    7.0193018087499945
+   ],
+   "Holy Nova": [
+    3.419,
+    10.86011943016967
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    4.684,
+    16.393226772669433
+   ],
+   "Power Infusion": [
+    1.49,
+    0
+   ],
+   "Shadow Word: Death": [
+    2.488,
+    8.7870066160572
+   ],
+   "Shadow Word: Pain": [
+    21.83,
+    133.56957459999978
+   ],
+   "Smite": [
+    1,
+    2.568719686805628
+   ],
+   "Smite (R2)": [
+    70.692,
+    99.85035967394856
+   ]
+  }
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 3,
+  "lua": 322.7764376011183,
+  "go": 321.84844587956934,
+  "error": 0.28833189453902897,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    1.121,
+    7.2885445966666795
+   ],
+   "Holy Fire": [
+    3.198,
+    9.707422044754576
+   ],
+   "Holy Fire burn": [
+    0,
+    2.605547271249995
+   ],
+   "Holy Nova": [
+    1.245,
+    5.910493838737609
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    3.249,
+    11.609698545895785
+   ],
+   "Power Infusion": [
+    1.52,
+    0
+   ],
+   "Shadow Word: Death": [
+    1.903,
+    6.917123654333457
+   ],
+   "Shadow Word: Pain": [
+    26.935,
+    166.32134287999983
+   ],
+   "Smite": [
+    1,
+    2.568719686805628
+   ],
+   "Smite (R2)": [
+    79.088,
+    109.84754508267457
+   ]
+  }
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 4,
+  "lua": 327.48114644894366,
+  "go": 327.7281483472893,
+  "error": -0.07536792295420591,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    1.014,
+    6.49230440833332
+   ],
+   "Holy Fire": [
+    2.595,
+    7.775807865332966
+   ],
+   "Holy Fire burn": [
+    0,
+    1.9663258999999975
+   ],
+   "Holy Nova": [
+    0.941,
+    5.978197194735103
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    2.065,
+    7.628507800861806
+   ],
+   "Power Infusion": [
+    1.542,
+    0
+   ],
+   "Shadow Word: Death": [
+    1.423,
+    5.327916685484324
+   ],
+   "Shadow Word: Pain": [
+    28.822,
+    178.56983913999983
+   ],
+   "Smite": [
+    1,
+    2.568719686805628
+   ],
+   "Smite (R2)": [
+    80.515,
+    111.1735277673902
+   ]
+  }
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 5,
+  "lua": 366.5198994975298,
+  "go": 365.4706991333234,
+  "error": 0.28708193753821387,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    1,
+    6.1325020166666055
+   ],
+   "Holy Nova": [
+    0.004,
+    0.029343689524663322
+   ],
+   "Holy Nova (R1)": [
+    75.349,
+    160.12281385883878
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Power Infusion": [
+    1.859,
+    0
+   ],
+   "Shadow Word: Pain": [
+    28.394,
+    175.77811327999976
+   ],
+   "Smite": [
+    1,
+    2.568719686805628
+   ],
+   "Smite (R2)": [
+    15.862,
+    21.88840696569447
+   ]
+  }
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 8,
+  "lua": 506.0168010505959,
+  "go": 505.3099224873717,
+  "error": 0.1398901014538989,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    1,
+    6.129162783333272
+   ],
+   "Holy Nova": [
+    0.21,
+    2.6886714507960567
+   ],
+   "Holy Nova (R1)": [
+    63.533,
+    216.70338077454295
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Power Infusion": [
+    1.957,
+    0
+   ],
+   "Shadow Word: Pain": [
+    42.328,
+    258.8654868799997
+   ],
+   "Smite": [
+    1,
+    2.568719686805628
+   ],
+   "Smite (R2)": [
+    13.776,
+    19.061379475117974
+   ]
+  }
+ },
+ {
   "token": "SHAMAN",
   "name": "tide",
   "gear": "pre",

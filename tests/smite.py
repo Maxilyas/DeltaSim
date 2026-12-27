@@ -201,7 +201,10 @@ for name,more in pairs({[SM]=0,[HF]=0,[HB]=0,[MB]=100/599,[SWD]=100/599}) do nea
 -- The enchant, here at each blow instead of eight times in a hundred: of the Light only Smite and Penance hear it (common/forever/enchants.go).
 local rule=X.enchants[8217];rule.chance=1
 local log=play(bare(200,{rich=true,crit=false,gear={[16]=278229},ench={[16]=8217},talents=plain,change=function(p) p.spellCrit=-5 end}))
+local poor=play(bare(60,{crit=false,gear={[16]=278229},ench={[16]=8217},talents=plain,change=function(p) p.spellCrit=-5;p.mana=400;p.maxMana=400;p.mp5=100 end}))
 rule.chance=.08
+local lucky=0;for _,e in ipairs(only(poor.landed,SL)) do if e.critical then lucky=lucky+1 end end
+assert(#only(poor.landed,SL)>=15 and lucky<=#only(poor.landed,SM)+#only(poor.landed,HF),"a rank learned at level 6 sets it off")
 local seen={}
 for _,e in ipairs(log.landed) do if e.critical then seen[e.name]=(seen[e.name] or 0)+1 end end
 assert(seen[SM]>=10 and not seen[HF] and not seen[HB],tostring(seen[SM]))
