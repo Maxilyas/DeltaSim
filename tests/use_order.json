@@ -5254,5 +5254,126 @@
     ]
    }
   }
+ ],
+ "PRIEST.heal": [
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": 6.14,
+   "margin": 0.36,
+   "kept": 6.1,
+   "builds": {
+    "PRIEST.disc": [
+     4.0,
+     0.57
+    ],
+    "PRIEST.holy": [
+     8.29,
+     0.45
+    ]
+   }
+  },
+  {
+   "id": 272439,
+   "name": "Serenity Field",
+   "cost": 2.08,
+   "margin": 0.26,
+   "kept": 2.1,
+   "builds": {
+    "PRIEST.disc": [
+     2.27,
+     0.26
+    ],
+    "PRIEST.holy": [
+     1.9,
+     0.44
+    ]
+   }
+  },
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": 1.45,
+   "margin": 0.17,
+   "kept": 1.5,
+   "builds": {
+    "PRIEST.disc": [
+     1.9,
+     0.26
+    ],
+    "PRIEST.holy": [
+     1.0,
+     0.23
+    ]
+   }
+  },
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": 1.35,
+   "margin": 0.16,
+   "kept": 1.3,
+   "builds": {
+    "PRIEST.disc": [
+     0.32,
+     0.3
+    ],
+    "PRIEST.holy": [
+     2.38,
+     0.08
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": 0.47,
+   "margin": 0.06,
+   "kept": 0.5,
+   "builds": {
+    "PRIEST.disc": [
+     0.58,
+     0.1
+    ],
+    "PRIEST.holy": [
+     0.36,
+     0.07
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": 0.3,
+   "margin": 0.09,
+   "kept": 0.3,
+   "builds": {
+    "PRIEST.disc": [
+     0.61,
+     0.12
+    ],
+    "PRIEST.holy": [
+     -0.02,
+     0.14
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": 0.22,
+   "margin": 0.14,
+   "kept": 0,
+   "builds": {
+    "PRIEST.disc": [
+     0.57,
+     0.21
+    ],
+    "PRIEST.holy": [
+     -0.13,
+     0.19
+    ]
+   }
+  }
  ]
 }
