@@ -56,6 +56,7 @@ ENCHANTS={7941:"Grand Arcanist",8216:"Insight",8217:"Revelation"}
 # next, then pays for it: it finds one more shield than DeltaSim, in twenty-one. Without Inner Focus nothing is left of the gap.
 # With Mana Tide Totem, both cast the same 41 heals for 66 seconds, then his mana passes his pace by a hair on one side and not on the other. At
 # 172 seconds the gap is 1.4 %, at 150, 188, 195, 210 and 240 .14 % at most. A fight of one length only does that: in the addon a healer's fights vary.
+SIGN=1 # from how many per cent on a change has to go the same way on both sides
 KNOWN={"disc 1 300":1,"holy 5 manaTideTotems":.6}
 # ---- one side: DeltaSim
 def load(token="PRIEST.disc"):
@@ -213,7 +214,7 @@ def main():
         elif change.split()[-1] not in USUAL and (build,group) in base:
             # What this change alone brings, in per cent of the page that it starts from.
             mine,want=100*(r.dps/base[build,group][0]-1),100*(total/base[build,group][1]-1);moved.append(abs(mine-want));line="   change %+6.2f vs %+6.2f"%(mine,want)
-            if abs(want)>=1 and mine*want<=0:wrong.append(name)
+            if abs(want)>=SIGN and mine*want<=0:wrong.append(name)
         print("%-34s DeltaSim %8.1f  WoWSims %8.1f  %+6.2f %%  (chance %.2f)%s"%(name,r.dps,total,error,slack,line),flush=True)
         if only:
             mine={k:[a.casts,a.dps] for k,a in r.abilities.items()}

@@ -151,20 +151,24 @@ function H.fight(c,f,own,k)
   local mine=floor(A.manaSpring.e[1]*(1+V(T,"restorativeTotems")/100)*(wears(527,4) and 1+A.springSet.e[1]/100 or 1)+1e-9)*2.5
   spring.stats={mp5=max(0,mine-(p.buffs.manaSpringTotem and X.buffs.manaSpringTotem.mp5 or 0))}
  end
- local water
+ local water,stopped
  if o.waterTotem=="stream" then
   local row=C.heals.healingStream
   local r=k.record(row.name)
-  local pour=k.pulses(function()
-   local amount=people*(row.tick+row.coef*k.spellPower("frost"))*S.stream.mult*k.ticks()
+  local pour,dry=k.pulses(function()
+   -- Each of these small heals can be critical: here all of them are, a little.
+   local amount=people*(row.tick+row.coef*k.spellPower("frost"))*S.stream.mult*k.ticks()*(1+k.crit()/100*(S.stream.critMult-1))
    r.ticks=r.ticks+people;r.dmg=r.dmg+amount
   end)
   water=totem(row,function() pour(row.dur/row.period,row.period) end,cheap)
-  S.stream=water
+  S.stream,stopped=water,dry
  else water=totem(rows.manaSpring,function() wear(spring) end,cheap) end
  local tidal={dur=rows.manaTide.dur,stats={mp5=A.manaTide.e[1]*5/A.manaTide.every}}
  local ebb=A.manaTide.e[1]*floor(rows.manaTide.dur/A.manaTide.every)
- local tide=T.manaTideTotem and totem(rows.manaTide,function() shed(spring);wear(tidal) end) or nil
+ local tide=T.manaTideTotem and totem(rows.manaTide,function()
+  if stopped then stopped() else shed(spring) end
+  wear(tidal)
+ end) or nil
  -- ---- Water Shield: three globes, one for each critical heal, 2 % of the mana, 3.5 s apart
  local globes,globeAt,most=0,-huge,A.waterShield.stacks+(relic==RELIC.sustaining and 1 or 0)
  local function drink() k.gain(k.full()*A.waterMana.e[1]/100) end
@@ -238,8 +242,13 @@ function H.fight(c,f,own,k)
   if not one and stood<=t and remain>30 then one,at=usher(water) end
   if not one and shield and globes==0 and not ease and remain>10 then one,at=usher(shield) end
   if one then return one,at end
-  if swift then return usher(plan.strong) end
-  if calm and ease and calm.clock.at<=t then
+  -- Nature's Swiftness, when he gives everything and can pay for a heal: the strongest one that he has the mana for, at once.
+  if swift then
+   one,at=usher(plan.strong)
+   if not one then one,at=usher(plan.low) end
+   return one,at
+  end
+  if calm and ease and calm.clock.at<=t and left>=min(plan.strong.cost,plan.low.cost) then
    if mode==BEFORE then return end -- once the running cast is over
    return calm,t
   end

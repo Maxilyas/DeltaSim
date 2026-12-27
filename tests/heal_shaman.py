@@ -24,15 +24,15 @@ def cases():
         for i,name in RELICS.items():one(group,name,gear={18:i})
         for name,gear in SETS.items():one(group,name,gear=gear)
         one(group,"mentalQuickness",talents=dict(mentalQuickness=2,ancestralKnowledge=5))
-        one(group,"healing stream",options=dict(waterTotem="stream"))
+    # For one person only the party: the reference has somebody else beside him, whom the totem heals as well.
+    one(5,"healing stream",options=dict(waterTotem="stream"))
     for race in ("Orc","Troll","Tauren","Dwarf"):one(1,race,race=race)
     one(1,"book",options=dict(bookHealingWave=True))
     for i,name in TRINKETS.items():one(1,name,gear={14:i})
     for name,gear in PIECES.items():one(1,name,gear=gear)
     for i,name in ENCHANTS.items():one(1,name,ench={16:i})
-    one(1,"Totem of Life, quick",gear={18:22396},talents=dict(improvedHealingWave=0,healingWay=0,purification=0),time=45.7)
-    one(1,"Totem of Flowing Water, quick",gear={18:23005},talents=dict(improvedHealingWave=0,healingWay=0,purification=0),time=45.7)
-    one(1,"Totem of Urgency, quick",gear={18:279249},talents=dict(improvedHealingWave=0,healingWay=0,purification=0),time=45.7)
+    # Lesser Healing Wave only goes to who has not the talents of Healing Wave.
+    for i,name in {0:"no totem",23005:"Totem of Flowing Water",279249:"Totem of Urgency"}.items():one(1,name+", quick",gear={18:i},talents=dict(improvedHealingWave=0,healingWay=0,purification=0),time=45.7)
     return out
 TALENTS="riptide manaTideTotem waterShield naturesSwiftness tidalFocus tidalMastery purification healingWay improvedHealingWave restorativeTotems mindfulness totemicFocus riptide+manaTideTotem+waterShield"
 RELICS={0:"no totem",272431:"Tidal Totem",249398:"Polished Driftwood Icon",23200:"Totem of Sustaining"}
@@ -43,11 +43,17 @@ SETS={"Spiritcaller":{1:280951,3:273938,5:280950,10:273937,7:273936,8:273939},"S
 RAID={1:278914,2:278913,3:278481,5:278422,6:278392,7:278967,8:278522,9:278257,10:278947,11:278498,12:278519,15:278317,16:278223,17:279262,18:272431}
 BLESSED={1:1509,2:8219,5:1893,7:1509,9:2566,16:2505,17:1890}
 ENCHANTS={7941:"Grand Arcanist",8216:"Insight",8217:"Revelation"}
-C.KNOWN={}
+C.KNOWN,C.SIGN={},.5
 C.cases=cases
 C.spec=lambda how:{"class":"ClassShaman","restorationShaman":{"options":{"classOptions":{}}}}
 priest=C.load
-C.load=lambda:priest("SHAMAN.restoration")
+def load():
+    vm=priest("SHAMAN.restoration")
+    # Four pieces of the Earthshatterer raise Mana Spring by a quarter in the text and in the row of their spell; in that revision nothing reads it
+    # (its totem gives the 12 mana of the talent alone). The comparison follows it, the addon does not.
+    vm.execute("DeltaSimCasters.class.auras.springSet.e[1]=0")
+    return vm
+C.load=load
 # ---- his list in the language of WoWSims (own.list, ShamanHeal.lua)
 WAVE,EIGHT,CHAIN,SHORT,SHIELD,SPRING,STREAM,TIDE,CALM=10396,10395,10623,10622,408510,10497,10463,1325256,16188
 def off(value):return {"not":{"val":value}}
@@ -89,8 +95,10 @@ def apl(b,p,how,plan,db):
         """Chain Heal goes to somebody whose Riptide is still there when it lands."""
         return [(i,[under(i)]) for i in people]+[(1,[])] if spell in (CHAIN,SHORT) and tide else [(1,[])]
     if T.naturesSwiftness:
-        for i,when in ways(strong):
-            out.append({"action":{"condition":both(ease,*when,{"spellIsReady":{"spellId":{"spellId":CALM}}}),"strictSequence":{"actions":[action(CALM,0)["action"],action(strong,i)["action"]]}}})
+        for one in (plan.strong,plan.low):
+            for i,when in ways(one.row.id):
+                afford=least("currentMana",number(one.cost))
+                out.append({"action":{"condition":both(ease,afford,*when,{"spellIsReady":{"spellId":{"spellId":CALM}}}),"strictSequence":{"actions":[action(CALM,0)["action"],action(one.row.id,i)["action"]]}}})
     def wash(one,*when):
         spell=one.row.id
         for i in people:out.append(action(spell,i,until(9),*when,{"auraIsInactive":{"sourceUnit":someone(i),"auraId":{"spellId":spell}}}))
