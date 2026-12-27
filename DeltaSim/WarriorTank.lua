@@ -26,7 +26,7 @@ function D.guard(c,p,foe)
  local T,known,price=c.talents,c.known,c.price
  local function t(name) return T[name] or 0 end
  local shield=(DeltaSimCatalog.items[(p.equipment or {})[17]] or {}).wt=="Shield"
- c.tank,c.shielded=true,shield
+ c.tank,c.shielded,c.slams=true,shield,t"shieldSlam">0
  c.creature=foe(p,{taken=D.STANCE.taken,life=p.maxHealth,weakens=205,slows=1.2})
  local boss=c.creature.boss
  c.bastion=shield and 1+.02*t"bastion" or 1
@@ -35,7 +35,7 @@ function D.guard(c,p,foe)
  price[11581]=price[11581]-2*t"improvedThunderClap"
  price[11556]=price[11556]*(1-.05*t"boomingVoice")
  -- What this stance does not allow, and what his shield does. Nobody knows what the shout takes from a creature: he keeps it for a boss.
- for id,yes in pairs({[23925]=shield and t"shieldSlam">0,[2565]=shield,[11556]=boss,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
+ for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield,[11556]=boss,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
  c.revenge=1+.2*t"improvedRevenge"
  c.counters=boss -- Retaliation, once in a quarter of an hour
  local aim=p.options and p.options.aim or "hold"

@@ -1738,7 +1738,7 @@ function E.NewFight(c)
  -- A tank: Bloodrage at -6 s, Battle Shout at -5, Retaliation at -1.5 in Battle Stance, then his own (his list's prepull).
  local function clearGuard()
   rage=K.pull()
-  btAt=known[23925] and 0 or huge
+  btAt=c.slams and 0 or huge -- as above: with the talent and no shield, it is always ready and never goes
   wwAt,opAt,slamAt,spearAt,stanceAt,wishAt,reckAt,sweepAt,potAt,zerkAt=0,0,0,0,0,0,0,0,0,0
   bloodAt,bloodNext,bloodLeft=c.bloodCD-6,0,5
   swingsAt,charges,chargesUntil=0,0,0
