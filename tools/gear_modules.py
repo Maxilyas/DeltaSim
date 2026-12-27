@@ -462,7 +462,7 @@ def roads(key,c):
     talent up to this rank, in this order (Companion.lua). The code of the whole comes from the order."""
     trees=json.loads((repo/'ui/sim/talents/trees'/(key.lower()+'.json')).read_text(encoding='utf-8'))
     most={t['fieldName']:t['maxPoints'] for tree in trees for t in tree['talents']}
-    out=[]
+    out=[];strikes={r['key'] for r in c.get('roles',()) if spec(r['spec'])[1]=='kill' and r['key'] in c.get('fights',(r['key'],))}
     for name,role,order in c.get('roads',()):
         ranks={}
         for step in order.split():
@@ -470,7 +470,7 @@ def roads(key,c):
             ranks[word]=int(n)
         assert sum(ranks.values())==51,(name,sum(ranks.values()))
         # measured: tools/roads.py found no order that saves more than two per cent of the time. Its fights are those of who strikes.
-        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),**({} if role and role not in c.get('fights',(role,)) else {'measured':True}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
+        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),**({} if role and role not in strikes else {'measured':True}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
     return ['module.roads='+lua(out)] if out else []
 def plain(key,c):
     token=key.upper()
