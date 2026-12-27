@@ -162,7 +162,7 @@ Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_ch
 | --- | ---: | ---: | ---: |
 | Une personne : 15 à 300 s, seul ou en raid, deux tenues | 14 | 0,15 % | 0,68 % |
 | Un groupe de cinq, de même | 14 | 0,07 % | 0,18 % |
-| Un talent retiré, un autre peuple, une aide du raid, les livres | 44 | 0,05 % | 0,23 % |
+| Un talent retiré, un autre peuple, une aide du raid, les livres | 45 | 0,05 % | 0,23 % |
 | Un bijou, un bâton, un enchantement | 42 | 0,06 % | 0,44 % |
 | Un ensemble | 14 | 0,10 % | 0,46 % |
 
