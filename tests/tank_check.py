@@ -5,6 +5,7 @@
     python tests/tank_check.py WARRIOR refs 2000 --only=balanced --case="page raid 45" --detail
                                                          one case, technique by technique, while a rule is being worked on
     python tests/tank_check.py --strict                  fails above 0.5 % on average or 2 % at worst on one measure, or on a wrong sign
+    python tests/tank_check.py refs multi 3000 --save    writes the results that tools/proof.py reads
 
 "refs" holds the cases of the page of the reference, "varied" fights whose length moves, "multi" several targets, "ways" one talent,
 one habit or one people at a time. What the reference makes him do to himself is left out of what he takes."""
@@ -97,6 +98,9 @@ def compare(token,name,n,only=None,case="",detail=False):
               ("   change "+" ".join("%+.1f/%+.1f"%(row["gain"][w],row["wanted"][w]) for w in ("hold","threat","damage")) if "gain" in row else ""),flush=True)
         if detail:techniques(r,x)
     if rows:summary(token+" "+name,rows)
+    if "--save" in sys.argv and name in ("refs","multi") and len(rows)==len(data):
+        lines=[json.dumps(dict(token=token+".tank",label=r["label"],n=n,wowN=x["N"],revision=x["Revision"],**{w:round(v,3) for w,v in r["error"].items()})) for r,x in zip(rows,data)]
+        Path("tests/%s_tank%s_results.json"%(token.lower(),"" if name=="refs" else "_multi")).write_text("[\n"+",\n".join(lines)+"\n]\n",encoding="utf-8",newline="\n")
 def wear(token,n,case=""):
     """Each change of gear in the raid of the page. The first line of the file has none."""
     vm=load(token);M=vm.globals().DeltaSimProfiles;C=vm.globals().DeltaSimCatalog;rows=[]

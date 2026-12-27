@@ -420,6 +420,8 @@ function V.origin(v,later)
    add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))
   end
   local proof=DeltaSimProof and S.class and DeltaSimProof[S.class.combat and S.class.combat.key or S.class.key]
+  -- A tank has his own, for what he asks (tools/proof.py).
+  if S.mana and S.mana.aims and S.roles.now.side=="hold" then proof=DeltaSimProof[S.class.key..".tank"];proof=proof and (proof[S.mana.aim()] or proof) end
   if proof then
    local several=c and c.targets>1
    add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)
