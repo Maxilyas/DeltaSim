@@ -54,6 +54,8 @@ end
 F.firm={buffs={markOfTheWild=385,devotionAura=735},
  consumes={[1177]=50,[5997]=50,[3389]=150,[8951]=250,[13445]=450,[250329]=500,[286152]=150,[3013]=60,[1478]=120,[4421]=180,[10305]=240}}
 F.stoneskin=30
+-- And the one drink that answers a blow: whoever strikes him takes eight more from every physical hit (consumables_gift_of_arthas.go).
+F.brew={id=9088,row={spell=11374,label="Gift of Arthas",hears="struck",chance=.3,icd=3,kind="taken",amount=8,stacks=1,dur=180,threat=90}}
 -- What a group puts on the boss, or on him, for him to live longer: the raid of the page of the reference (spec.ts). weakness and
 -- vindication take from the blow, swarm from its chance to land. inspired: how often a healer has quickened his armor by a quarter
 -- (buffs/inspiration.go, InspirationUptime).

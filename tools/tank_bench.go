@@ -138,9 +138,9 @@ func wear(pairs ...int32) func(*proto.Player) {
 	}
 }
 
-// The first set of consumables of each page, whatever the outfit.
+// The first set of consumables of each page, whatever the outfit, without the sapper charge: the addon keeps one explosive.
 var warriorFood = &proto.ConsumesSpec{FlaskId: 274275, FoodId: 20452, ConjuredId: 9421, ExplosiveId: 260814, MhImbueId: 12643,
-	ExtraIds: []int32{10646, 17048, 12451, 12460, 5206, 8410, 12217}, ElixirIds: []int32{13452, 9088, 250335, 13445}, OffensivePotId: 250943}
+	ExtraIds: []int32{17048, 12451, 12460, 5206, 8410, 12217}, ElixirIds: []int32{13452, 9088, 250335, 13445}, OffensivePotId: 250943}
 
 func warriorTalents() (out []talent) {
 	for _, t := range []struct {

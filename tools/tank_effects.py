@@ -38,7 +38,7 @@ def hit(id):
     row=dict(kind='damage',school=SCHOOL[int(value(head(id),'School'))],min=tidy(base*(1-half)),max=tidy(base*(1+half)))
     if kind==1:row.update(magic=True,canCrit=True)
     elif kind:row.update(canCrit=True)
-    else:row.update(alwaysHits=True,plain=True)
+    else:row.update(alwaysHits=True,plain=True,canCrit=False)
     return row
 def bonus(id):
     """What it does for the one it lies on, in the words of Foe.lua."""

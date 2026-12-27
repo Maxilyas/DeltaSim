@@ -981,6 +981,7 @@ function E.NewFight(c)
     d.untilT=snap(t+def.dur)
     if not d.ev then d.ev=schedule(d.untilT,heals) end
     r.casts=r.casts+1
+    if def.threat then K.adds(def.threat) end
    end
   elseif kind=="guard" then
    local size=pr.id.." size"

@@ -288,6 +288,7 @@ local function resolveItems(p, c, guards)
 		local e = guards.enchants[p.enchants and p.enchants[hand]]
 		if e then addProc(e.procs[1], hand, e.procs[1].label) end
 	end
+	if guards and p.consumes and p.consumes[guards.brew.id] and not (p.target or {}).giftOfArthas then addProc(guards.brew.row, nil, guards.brew.row.label) end
 	-- An oil on both weapons is one effect: one internal cooldown.
 	for _, id in ipairs({ 3824, 3829 }) do
 		local def = OILS[id]
