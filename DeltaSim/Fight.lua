@@ -418,12 +418,19 @@ local function gains(m,p)
  end)
  for j=1,min(4,#all) do g.rows[j]=all[j] end
 end
+-- What is worn has one number wherever it stands, the one with the most fights (Worth.lua): the bottom of the page and the character
+-- window show it too.
+local function agreed(r)
+ local worn=r and not S.workshop.trying() and S.worth()
+ if not worn or worn.rough or worn.n<=(r.n or r.iterations) then return r end
+ return {dps=worn.dps,n=worn.n,stdev=worn.margin*math.sqrt(worn.n)/1.96}
+end
 local function simulated(m,p)
  local current=X.current()
  harvest()
  local r=S.results
  if not r or r.preview then r=find(known,p) or r end
- tiles(m,current,r)
+ tiles(m,current,agreed(r))
  m.from,m.note=T("fight.from"),note(current,r)
  -- When the mana is nearly gone: from there on, the fight lives on what comes back.
  if r and r.dry then m.note=m.note.." "..T("fight.dry",length(floor(r.dry+.5))) end
