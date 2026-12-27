@@ -6,10 +6,10 @@ import sys
 from lupa.lua51 import LuaRuntime
 import modules,ui
 
-# Megabytes, a fifth above what was measured. kept: after the login, then after every gesture. The others: what each one leaves.
+# Megabytes: a tenth above what was measured for what is kept, a fifth for what each gesture leaves.
 LIMITS={
- 'ROGUE':{},
- 'PALADIN42':{},
+ 'ROGUE':{'kept at the login':13.2,'twenty pieces under the mouse':.28,'open the window':.43,'the five pages':1.45,'change a piece':25.4,'a complete DPS':25.6,'kept at the end':17.6},
+ 'PALADIN42':{'kept at the login':15.5,'twenty pieces under the mouse':.38,'open the window':.4,'the five pages':.85,'change a piece':66.5,'a complete DPS':66.5,'kept at the end':25.3},
 }
 CLIENT=r'''
 S,M,E=DeltaSim,DeltaSimProfiles,DeltaSim.essential

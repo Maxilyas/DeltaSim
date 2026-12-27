@@ -153,7 +153,7 @@ La troisième vue de la page Combat. Une marche par tenue portée : le total à 
 
 ## Dessiner une page
 
-`S.essentialModel()` prépare une table, sans rien calculer. `S.essentialView(ui,v)` la dessine. `S.compose` transforme les commandes en une liste, que `Widgets.lua` pose sur des cadres réutilisés. Une page qui échoue laisse le cadre et ses onglets : on peut toujours en sortir.
+`S.essentialModel()` prépare une table, sans rien calculer. `S.essentialView(ui,v)` la dessine. `S.compose` transforme les commandes en une liste, que `Widgets.lua` pose sur des cadres réutilisés. Une fois posées, les commandes servent au dessin suivant (`S.command`, `S.recycle`) : ce qu’une page veut garder d’un dessin à l’autre ne se garde donc jamais dans une commande. Une page qui échoue laisse le cadre et ses onglets : on peut toujours en sortir.
 
 | Champ du modèle | Contenu |
 | --- | --- |

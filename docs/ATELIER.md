@@ -59,7 +59,7 @@ La même ligne, le total de la barre et la comparaison d’un sac donnent le mê
 
 ### La longue liste se lit en plusieurs images
 
-Avant le niveau 60, la liste d’une main a six cents pièces, chacune lue en un cinquième de milliseconde. Lues ensemble, elles retenaient une image 116 ms dans le client simulé, et un joueur a eu deux images de plus de 100 ms. `read` (`RoomPieces.lua`) lit d’abord ce qui est à l’écran, 12 ms, puis le reste, 8 ms par image, et redessine à la fin. Une ligne pas encore lue a son nom, sans nombre. La liste finie est la même, ligne pour ligne : `tests/beta.py spread` la compare à une lecture d’un seul coup.
+Avant le niveau 60, la liste d’une main a six cents pièces, chacune lue en un cinquième de milliseconde. Lues ensemble, elles retenaient une image 116 ms dans le client simulé, et un joueur a eu deux images de plus de 100 ms. `read` (`RoomPieces.lua`) lit d’abord ce qui est à l’écran, 12 ms, puis le reste, 8 ms par image, et redessine à la fin. Une ligne pas encore lue a son nom, sans nombre. La liste finie est la même, ligne pour ligne : `tests/beta.py spread` la compare à une lecture d’un seul coup. Revenir sur cette page ne relit rien, tant que la fiche, les réglages et les combats de la bêta sont les mêmes (`R.known`).
 
 ### Un seul calcul à la fois
 
