@@ -6,7 +6,7 @@ import itertools,sys
 from pathlib import Path
 import heal_check as C
 from heal_check import action,least,someone
-C.REFS,C.TOKEN,C.RACE=Path("tests/heal_paladin_refs.json"),"PALADIN.heal","Human"
+C.REFS,C.RESULTS=(Path("tests/heal_paladin_%s.json"%name) for name in ("refs","results"));C.TOKEN,C.RACE="PALADIN.heal","Human"
 C.NAMES={"10329":"Holy Light","25292":"Holy Light","19943":"Flash of Light","19942":"Flash of Light (R5)","25903":"Holy Shock","1311595":"Light's Vigil","1311596":"Light's Vigil","20216":"Divine Favor","1328548":"Oath of Light"}
 # ---- the cases, as in tests/heal_check.py
 def cases():

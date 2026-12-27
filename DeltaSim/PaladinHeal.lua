@@ -6,7 +6,7 @@ local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="PALADIN" or not class.combat or not class.combat.healer then return end
 local D,X=class.combat,DeltaSimCasters
 local H,V=D.healer,D.V
-local max,floor=math.max,math.floor
+local min,max,floor=math.min,math.max,math.floor
 -- This engine only heals: its side is in place for good, and Stage.lua keeps it so.
 D.turn(true);D.turn=nil
 local C={auras={}}
@@ -70,7 +70,7 @@ local EASE,PLENTY,SHORT,REST=1.25,3,.5,.1
 function H.plan(options,p,k,springs)
  local last,low=options[1],options[2]
  local burn=max(1e-6,H.burn(last.mana,last.time,p,k))
- return {springs=springs,spell=last.spell,heal=last.heal,lasts=math.min(600,k.left()/burn),need=low.mana/low.time,regen=low.mana/low.time-H.burn(low.mana,low.time,p,k)}
+ return {springs=springs,spell=last.spell,heal=last.heal,lasts=min(600,k.left()/burn),need=low.mana/low.time,regen=low.mana/low.time-H.burn(low.mana,low.time,p,k)}
 end
 
 -- ---- the fight. His heals go to the one who bears his Oath of Light: the only person that he heals, or the one of the party who takes the blows
@@ -153,7 +153,7 @@ function H.fight(c,f,own,k)
  local springs=H.springs(k)
  local plan
  local function count()
-  local instant,net=max(1,k.hasted(1.5)),1-max(0,k.crit()+flash.critStatic)/100*chance*back
+  local instant,net=max(1,k.hasted(1.5)),1-min(1,max(0,k.crit()+flash.critStatic)/100)*chance*back
   local options={}
   for i,one in ipairs({flash,low}) do options[i]={spell=one,heal=k.expect(one),mana=one.cost-one.raw*(1-net),time=max(instant,k.castTime(one))} end
   return H.plan(options,p,k,springs)

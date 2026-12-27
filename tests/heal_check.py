@@ -226,10 +226,7 @@ def main():
     far=[(q["name"],round(q["error"],2)) for q in rows if size(q)>KNOWN.get(q["name"],.5)]
     assert not far and not wrong,(far,wrong)
     if "--save" in sys.argv and not only:
-        # The other healers keep their lines.
-        kept=[q for q in json.loads(RESULTS.read_text(encoding="utf-8")) if q["token"]!=TOKEN]
-        mine=[dict(token=TOKEN,label=q["name"],group=q["group"],n=n,error=round(q["error"],3)) for q in rows if q["name"].split()[-1] in USUAL]
-        lines=[json.dumps(q) for q in sorted(kept+mine,key=lambda q:q["token"]!="PRIEST.heal")]
+        lines=[json.dumps(dict(token=TOKEN,label=q["name"],group=q["group"],n=n,error=round(q["error"],3))) for q in rows if q["name"].split()[-1] in USUAL]
         RESULTS.write_text("[\n"+",\n".join(lines)+"\n]\n",encoding="utf-8",newline="\n")
 if __name__=="__main__":
     if sys.argv[1:2]==["cases"]:write(sys.argv[2])
