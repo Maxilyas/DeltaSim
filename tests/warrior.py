@@ -50,7 +50,7 @@ class Fight:
         worn={16:weapons[0]}
         if len(weapons)>1:worn[17]=weapons[1]
         worn.update(gear or {})
-        b=dict(gear=worn,ench={},suffix={},talents=talents,options=dict(style=style,sunder="none",**(options or {})),buffs={k:True for k in buffs},consumes={k:True for k in consumes},stones={},poisons={},race=race,level=60,loose=True)
+        b=dict(gear=worn,ench={},suffix={},talents=talents,options={**dict(style=style,sunder="none"),**(options or {})},buffs={k:True for k in buffs},consumes={k:True for k in consumes},stones={},poisons={},race=race,level=60,loose=True)
         # The state of a stream whose next draw is u, whatever was drawn before.
         mod,mul=int(g.DeltaSimEngine.MOD),int(g.DeltaSimEngine.MUL);back=pow(mul,-1,mod)
         state=lambda u:vm.table_from([state(x) for x in u]) if isinstance(u,tuple) else round(u*mod)*back%mod
