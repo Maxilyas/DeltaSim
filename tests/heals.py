@@ -302,7 +302,7 @@ assert(R.now.key==b.role and R.why=="talents" and S.engine=="caster" and S.measu
 -- the game measured is damage: those pages keep their words, and so does a piece whose own text names what it gives.
 local en=S.language=="en"
 local never=en and {"DPS","your damage","strike","in the back","melee"} or {"DPS","tes dégâts","frapper","dans le dos","mêlée","coups blancs"}
-local spared={};for key,text in pairs(S.texts) do if key:find("^real") or key:find("^log") or key:find("^history") or key:find("^review") or key:find("^share") or key:find("^side") then spared[#spared+1]=text end end
+local spared={};for key,text in pairs(S.texts) do if key:find("^real") or key:find("^log") or key:find("^history") and key~="history.since" or key:find("^review") or key:find("^share") or key:find("^side") then spared[#spared+1]=text end end
 local function sound(where)
  S.Draw();assert(not S.lastDrawError,S.lastDrawError);mockDrain(400000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
  for _,c in ipairs(S.layout()) do for _,w in ipairs({c.text or "",c.tip or "",c.nativeTip or ""}) do if w~="" then

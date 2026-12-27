@@ -202,7 +202,7 @@ end
 local function answer(one,q)
  local v=one.tips[q.key]
  if not proven(v) then return end
- return {delta=v.delta,margin=v.margin,samples=v.n,base=v.base,unit="DPS",method="fight",status="gain",direction="gain",
+ return {delta=v.delta,margin=v.margin,samples=v.n,base=v.base,unit=S.unit,method="fight",status="gain",direction="gain",
   percent=v.base and v.base>0 and v.delta/v.base*100 or nil,causes=v.causes,reasons={},warnings={}}
 end
 -- ---- what goes on a weapon for a while. Below level 60 an oil is often worth more than a new piece, and nothing else says
@@ -407,7 +407,8 @@ function K.rows()
    if c.sure then sure=(sure or 0)+1 end
   end
   if not enchant then for _,e in ipairs(db.enchants) do if M.enchantFits(e,db.items[S.live.gear[list[1].slot]]) then enchant=e;break end end end
-  local all=one and one.jobs and together(one,best)
+  -- Nothing is told together while one of them waits, nor when the player turned these fights off after they were played.
+  local all=sure and one.jobs and together(one,best)
   local r=all and answer(one,all)
   out[#out+1]={free=true,key="tip/bare",rows={r},focus=r,verdict=r,name=T(#list>1 and "tips.bares" or "tips.bare",#list),caption=table.concat(words,", "),note=T("tips.bareWhy"),
    enchant=enchant,charms=list,apply=r and all.apply,trial=r and T(sure>1 and "tips.charms" or "tips.charm",sure),go=not r and look() or nil,look=look()}

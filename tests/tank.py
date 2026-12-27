@@ -162,10 +162,11 @@ def screens():
     """Everything a level 60 tank opens: his answers in percent, the two other measures, his aim, and no DPS where nothing is damage."""
     import classes
     vm=classes.session("WARRIOR",60);vm.execute(SCREENS,name="screens")
+    classes.session("WARRIOR",60).execute(MEASURES,name="measures")
     again=classes.session("WARRIOR",60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('start();assert(S.engine=="rage" and S.roles.now.key=="tank" and S.measure=="threat" and S.unit==S.text("unit.threat"),tostring(S.measure))')
     classes.session("WARRIOR",60,'{language="en"}').execute(ENGLISH,name="english")
-    print("Pages of a level 60 tank: survival, threat, damage, solo, the settings, five pages, five rooms, both languages OK")
+    print("Pages of a level 60 tank: survival, threat, damage, solo, the settings, five pages, five rooms, both languages, no number kept under another unit OK")
 START=r'''
 start();R,E,H=S.roles,S.essential,S.companion
 DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=45,0,60
@@ -254,6 +255,46 @@ assert(copied.player.protectionWarrior and copied.player.inFrontOfTarget and cop
 R.choose("fury");mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.dpsWarrior and not copied.tanks and not copied.player.healingModel.hps)
 assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
 R.choose("tank");mockDrain(200000);assert(S.unit=="TPS")
+'''
+# A number only lives under the unit that measured it: another aim starts again, the one before is found again at once.
+MEASURES=START+r'''
+SlashCmdList.DELTASIM("");mockDrain(200000)
+local W,B=S.workshop,S.bench
+local function read() mockDrain(400000);S.Draw();assert(not S.lastDrawError and not B.error,S.lastDrawError or B.error) end
+E.lab("pieces");W.rooms.pieces.slot=11;S.Draw();read()
+local before,asked,known=B.memory,S.auto.inputs(),0
+local held={};for _,row in ipairs(B.rows) do if row.value and row.value.n~=0 and not row.value.same then held[row.key]=row.value.delta;known=known+1 end end
+assert(known>3,known)
+R.aim("threat");S.Draw()
+assert(B.memory~=before and not S.same(asked,S.auto.inputs()))
+for _,row in ipairs(B.rows) do local g=row.value or row.guess;assert(not g or not g.old and g.delta~=held[row.key],row.key) end
+read();local other=0;for _,row in ipairs(B.rows) do if row.value and held[row.key] and row.value.delta~=held[row.key] then other=other+1 end end;assert(other>3,other)
+R.aim("hold");S.Draw();assert(B.memory==before);read()
+for _,row in ipairs(B.rows) do if held[row.key] then assert(row.value.delta==held[row.key],row.key) end end
+-- An outfit in the three named fights: one aim for the three, the one that the unit says, whatever he would ask for in each of them.
+S.state.aim=nil;R.sync();E.lab("sets");W.rooms.sets.models=true;S.Draw();read()
+local places=0
+for _,where in ipairs({"raid","solo"}) do
+ S.context.apply(where);read();E.lab("sets");S.Draw()
+ for _,row in ipairs(W.rooms.sets.rows) do for _,q in ipairs(row.places or {}) do
+  local b,fight=M.copy(S.sheet),M.copy(DeltaSimDB);q.base(b,fight);assert(b.options.aim==S.mana.aim(),where);q.apply(b);assert(b.options.aim==S.mana.aim());places=places+1
+ end end
+end
+assert(places>5,places);S.context.apply("raid");read()
+-- The first page, the pictures of his techniques, and what the chat says of a series.
+local one=S.worth.record();DeltaSimDB.goalsAuto=nil;assert(one and S.tips.next(one))
+local x;for _,q in ipairs(one.jobs) do if q.slot then x=q;break end end
+for _,q in ipairs(one.jobs) do if q.slot==x.slot then one.tips[q.key]={n=24,delta=.1,margin=.1,base=80,dps=80.1} end end
+one.tips[x.key]={n=400,delta=2,margin=.1,base=80,dps=82,causes={}}
+local function bare() for _,r in ipairs(S.tips.rows()) do if r.key=="tip/bare" then return r end end end
+local e=bare();assert(e and e.focus and e.focus.unit==S.unit and e.trial,"no advice")
+-- The search turned off after these fights: the pieces are named, without a number.
+DeltaSimDB.goalsAuto=false;e=bare();assert(e and not e.focus and not e.trial)
+local ask=S.damageIcons(S.sheet);for name,id in pairs({["Shield Slam"]=23925,Revenge=11601,["Thunder Clap"]=11581,["Demoralizing Shout"]=11556,Retaliation=20230}) do assert(ask(name).spell==id,name) end
+for _,key in ipairs({"history.since","page.slotAside","trade.fightTip","ui.modeDPS","ui.result","enchant.idle"}) do
+ for _,aim in ipairs({"hold","threat"}) do R.aim(aim);assert(not S.text(key):find("DPS",1,true) and not S.text(key):find("dégâts",1,true),key.." "..aim) end
+ R.aim("damage");assert(S.text(key)==S.texts[key],key)
+end
 '''
 ENGLISH=START+r'''
 for _,aim in ipairs(S.mana.aims) do R.aim(aim);mockDrain(200000);for page=1,5 do E.navigate(page);mockDrain(200000);sound(aim.." "..page) end end
