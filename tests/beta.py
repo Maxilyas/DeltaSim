@@ -10,7 +10,7 @@ import advice
 WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,11=2933"}
 # One name for each engine: its class, then its role when the class has two. The role is the page that the player reads.
 ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury','MAGE':'frost','HUNTER':None,'PRIEST':'shadow','WARLOCK':'affliction',
- 'SHAMAN':'elemental','SHAMAN.enhancement':'enhancement','DRUID':'balance','DRUID.cat':'cat'}
+ 'SHAMAN':'elemental','SHAMAN.enhancement':'enhancement','DRUID':'balance','DRUID.cat':'cat','PRIEST.smite':'smite'}
 # The points of the way that the addon advises, in its order: the offline client gives no talents.
 LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
  'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'},
@@ -19,6 +19,7 @@ LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051
  'PRIEST':{20:'02--00522',30:'02--005520012013',40:'02--5055210120130004'},'WARLOCK':{20:'155',30:'25500303000201',40:'25500313000201351'},
  'SHAMAN':{20:'2500301',30:'3500331023001',40:'3500331023101351'},'DRUID':{20:'551',30:'553222011',40:'5532220115001301'},
  'SHAMAN.enhancement':{20:'-0520301',30:'-0530303100312',40:'-05303031003121225'},'DRUID.cat':{20:'-50230001',30:'-502300021230021',40:'-50230002123112125001'},
+ 'PRIEST.smite':{20:'515',30:'525035000000001',40:'525035000000001-00505'},
  'MAGE':{20:'2300002--04',30:'2300002--0520300301',40:'2300002--0532300301013012'}}
 LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
@@ -353,7 +354,7 @@ return S.class.key.." level 40, on the card: "..table.concat(out," / ").." OK" "
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
     for name,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407),('HUNTER',40,13552,13551),
-     ('PRIEST',40,8106,8105),('WARLOCK',40,7641,1106),('SHAMAN',40,10391,6041),('SHAMAN.enhancement',40,10412,8046),('DRUID',40,8950,8949),('DRUID.cat',40,5201,3029)):
+     ('PRIEST',40,8106,8105),('WARLOCK',40,7641,1106),('SHAMAN',40,10391,6041),('SHAMAN.enhancement',40,10412,8046),('DRUID',40,8950,8949),('DRUID.cat',40,5201,3029),('PRIEST.smite',40,6060,1004)):
         vm=session(name,level)
         print(vm.execute("""
 local rank,older=%d,%d
@@ -374,7 +375,7 @@ def early():
     played as soon as it is taken, and the workshop counts the points that he really has."""
     for token,role,level,code,word in (('PALADIN','retribution',15,'--05203001','Seal of Command'),('WARRIOR','fury',35,'-050530035122100211','Bloodthirst'),
      ('WARRIOR','arms',35,'30303213132215101','Mortal Strike'),('MAGE','arcane',25,'230005203100311','Arcane Wrath'),
-     ('SHAMAN','enhancement',20,'-055030110001','Stormstrike')):
+     ('SHAMAN','enhancement',20,'-055030110001','Stormstrike'),('PRIEST','smite',25,'525035000000001','Penance')):
         vm=advice.session(token,role,level,'Alliance','',talents=code);vm.globals().word=word
         vm.execute(LUA,name='tests/beta.py');vm.execute('B.set(true);assert(B.on());settle()')
         print(vm.execute('''
@@ -541,7 +542,7 @@ end
 def tree(name):
     """Talents placed, taken back, placed elsewhere, in one specialization then in another: the page always counts those of the player.
     A tree without a point is a tree like another, below level 60: neither a stand-in build of 51 points, nor « pick your talents »."""
-    which={'PALADIN':3,'ROGUE':1,'WARRIOR':2,'MAGE':3,'HUNTER':1,'PRIEST':3,'WARLOCK':1,'SHAMAN':1,'SHAMAN.enhancement':2,'DRUID':1,'DRUID.cat':2}[name]
+    which={'PALADIN':3,'ROGUE':1,'WARRIOR':2,'MAGE':3,'HUNTER':1,'PRIEST':3,'WARLOCK':1,'SHAMAN':1,'SHAMAN.enhancement':2,'DRUID':1,'DRUID.cat':2,'PRIEST.smite':1}[name]
     vm=advice.session(name.split('.')[0],ROLE[name],9,'Alliance')
     vm.execute(LUA,name='tests/beta.py');vm.execute(TREE)
     g=vm.globals();g.mine,g.name=which,name
