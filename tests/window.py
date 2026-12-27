@@ -223,7 +223,9 @@ near(S.results.dps,X.Run(S.profile(),60,seed).dps,"the sheet")
 for _,t in ipairs(S.fight.model().contexts) do
  local d=settings();d.customContext=DeltaSimDB.customContext
  if not t.on then S.context.write(d,t.key) end
- near(t.value,X.Run(M.build(S.sheet,d),60,seed).dps,t.label);count("fights")
+ -- The chosen one shows what is worn with every fight played for it, in the window or behind it.
+ assert(t.n>=60 and (t.on or t.n==60),t.label)
+ near(t.value,X.Run(M.build(S.sheet,d),t.n,seed).dps,t.label);count("fights")
 end
 assert(S.weights and #S.weights==6 and done.goals>=5 and done.bags>=7 and done.fights>=3 and not S.busy,("%d weights, %d goals, %d bags, %d fights"):format(#(S.weights or {}),done.goals or 0,done.bags or 0,done.fights or 0))
 assert(S.same(S.live.gear,S.sheet.gear) and not touched)
