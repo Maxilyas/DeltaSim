@@ -372,7 +372,7 @@ function E.NewFight(c)
  -- What a channel does by itself (proc) sets nothing off.
  local function landed(S,amount,critical,main,area)
   if not S.proc then
-   for i=1,#climbers do soon(climbers[i]) end
+   for i=1,#climbers do if climbers[i].on then soon(climbers[i].climb) end end
    for i=1,#brief do shed(brief[i]) end
    if wise then
     local s=R.wisdom*MUL%MOD;R.wisdom=s
@@ -840,12 +840,12 @@ function E.NewFight(c)
    local st={[feeds]=a.step}
    local one
    one={dur=a.dur,start=function() if a.falls then n=a.count;for _=1,n do buff(st,1) end end end,fade=function() for _=1,n do buff(st,-1) end;n=0 end,reset=function() n=0 end}
-   local list=a.lands and climbers or spenders
-   list[#list+1]=function()
+   one.climb=function()
     if not one.on then return end
     if a.falls then if n>0 then n=n-1;buff(st,-1) end
     elseif n<a.count then n=n+1;buff(st,1) end
    end
+   if a.lands then climbers[#climbers+1]=one else spenders[#spenders+1]=one.climb end
    m.play=function() wear(one) end
   elseif a.key then m.play=function() if own.item then own.item(a.key,a.dur) end end
   else

@@ -89,6 +89,8 @@ function H.fight(c,f,own,k)
  local function infuse() wear(infused) end
  local alacrity=relic==LIBRAM.alacrity and {dur=10} or nil
  local span=C.heals.holyLight.cast
+ -- Dormant Heart of the Mountain: each Holy Light gives healing power to the next heals.
+ local heart=(p.equipment[13]==249473 or p.equipment[14]==249473) and {stats={heal=40},dur=15}
  local function quick() return (span-(infused.on and sooner or 0)-(alacrity and alacrity.on and .2 or 0))/span end
  -- Divine Favor: the next heal is critical. aim: the one that he keeps it for. Revelation, the enchant, does the same for Holy Light and Flash of
  -- Light; the two others spend it for nothing (EV-0149).
@@ -142,6 +144,7 @@ function H.fight(c,f,own,k)
  own.done=function(one)
   if one.kind then favored=false end
   if one.raw>0 and one~=S.divineFavor then k.shed(surely) end
+  if heart and one==light then k.wear(heart) end
   if alacrity then if one==light then k.shed(alacrity) elseif one==shock then wear(alacrity) end end
  end
  if T.divineFavor then S.divineFavor=k.spell(C.spells.divineFavor,{harmful=false,act=function() favored=true end}) end
