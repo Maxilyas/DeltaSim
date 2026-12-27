@@ -346,10 +346,11 @@ function M.build(b,settings)
   if q.ap and not q.rap then add({rap=q.ap}) end
  end
  local both=hunter and give or add
+ local outfits=D.outfits and D.outfits() or db.sets
  for id,n in pairs(p.sets) do
   -- Below level 60 the statistics of the other sets are read as where nothing fights, from the spells of their bonuses (Armory.lua):
   -- only a bonus that does something else is left out, and said.
-  local gives,missed=db.sets[id],n>=2 and not db.sets[id]
+  local gives,missed=outfits[id],n>=2 and not outfits[id]
   if missed and bare and db.setGives[id] then
    local played=I.sets[id] and I.sets[id].shared and I.sets[id].bonuses or {}
    gives,missed=db.setGives[id],false

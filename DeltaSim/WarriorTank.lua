@@ -50,7 +50,7 @@ function D.guard(c,p,foe)
  local function t(name) return T[name] or 0 end
  local shield=(DeltaSimCatalog.items[(p.equipment or {})[17]] or {}).wt=="Shield"
  c.tank,c.shielded,c.slams=true,shield,t"shieldSlam">0
- c.creature=foe(p,{taken=D.STANCE.taken,life=p.maxHealth,weakens=205,slows=1.2})
+ c.creature=foe(p,{taken=D.STANCE.taken,life=p.maxHealth,weakens=205,slows=1+.2*(1+DeltaSimFoe.set(p,"clap")/100)})
  local boss=c.creature.boss
  c.bastion=shield and 1+.02*t"bastion" or 1
  c.menace=D.STANCE.threat*(shield and DEFIANCE[t"defiance"] or 1)
@@ -59,7 +59,7 @@ function D.guard(c,p,foe)
  price[11556]=price[11556]*(1-.05*t"boomingVoice")
  -- What this stance does not allow, what his shield does, and what he leaves to another of his group. Nobody knows what the shout takes from a creature: he keeps it for a boss.
  for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield,[11556]=boss and c.habits.demo,[11581]=c.habits.thunder,[11574]=c.habits.rend,[11597]=c.habits.sunder,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
- c.revenge=1+.2*t"improvedRevenge"
+ c.revenge,c.revengeFlat,c.clap=1+.2*t"improvedRevenge",DeltaSimFoe.set(p,"revenge"),1+DeltaSimFoe.set(p,"clap")/100
  c.counters=boss -- Retaliation, once in a quarter of an hour
  DeltaSimFoe.judge(c,p.options.aim or "hold",c.creature.life)
 end
@@ -110,7 +110,7 @@ function D.stand(c,K,f)
  -- ---- his techniques
  K.strike(23925,"Shield Slam",f.slam,1.5,0,nil,function() return 640.0285714+29.9428571*roll("slam damage")+2*foe.value() end,nil,function() f.slam(snap(now()+6)) end,true,9)
  K.strike(11601,"Revenge",function() return revAt end,1.5,0,function() return opUntil>now() end,function()
-  return (109.0704225+23.8591549*roll("revenge damage")+.25*f.power()+f.flat())*c.revenge-f.flat()
+  return (109.0704225+c.revengeFlat+23.8591549*roll("revenge damage")+.25*f.power()+f.flat())*c.revenge-f.flat()
  end,nil,function() revAt,opUntil=snap(now()+5),now() end,true)
  local revenge,slams=record("Revenge"),record("Shield Slam")
  local slammed=slams.hits+slams.crits -- those of the fights before
@@ -119,7 +119,7 @@ function D.stand(c,K,f)
  K.spellbook(11581,function() return clapAt end,1.5,nil,function()
   clapAt=snap(now()+6);clap.casts=clap.casts+1
   for j=1,min(4,targets(now())) do
-   if f.spell(clap,103+.07*f.power(),roll(j==1 and "clap" or "clap others"),false,false,true) then
+   if f.spell(clap,(103+.07*f.power())*c.clap,roll(j==1 and "clap" or "clap others"),false,false,true) then
     foe.slow(j,30)
     if j==1 then clapUntil=snap(now()+30) end
    end

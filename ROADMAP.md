@@ -24,8 +24,9 @@ Une demande : que l’addon serve à tout le monde, même aux rôles peu joués,
 - **Le Prêtre Discipline ou Sacré aussi.** Il lit les soins par seconde que sa mana peut tenir jusqu’à la fin du combat : l’Intelligence et l’Esprit comptent donc plus dans un long combat ([comment](docs/CLASSES.md#les-soins)).
 - **Le Prêtre Châtiment se bat dès le niveau 10.** WoWSims n’a pas de liste pour lui : la sienne a été cherchée ici, et la page le dit ([d’où elle vient](docs/PRETRE.md#doù-vient-sa-liste)).
 - **Les builds que personne ne conseille** ont été tirés au hasard et comparés à WoWSims. Mage, Démoniste, Chaman, Druide et Chasseur jouent maintenant les sorts que portent leurs talents, et mieux contre plusieurs ennemis.
-- **Une réponse sûre arrive plus vite** : une pièce nettement meilleure ou moins bonne s’arrête plus tôt et laisse sa place à la suivante. Les combats déjà joués resservent, et les sacs ouverts se remplissent au rythme de la fenêtre ([comment](docs/MOTEUR.md)).
-- **Moins de mémoire** : ouvrir la fenêtre en laisse trois à dix fois moins, changer une pièce un quart à deux tiers de moins ([les nombres](docs/DIAGNOSTIC.md#ce-que-dit-memory)).
+- **Une réponse sûre arrive plus vite** : une pièce nettement meilleure ou moins bonne s’arrête plus tôt et laisse sa place à la suivante. Les combats déjà joués resservent, et les sacs ouverts se remplissent au rythme de la fenêtre ([comment](docs/MOTEUR.md)). Pendant la recherche d’une tenue, l’image la plus longue passe de 19 à 7 ms.
+- **Moins de mémoire** : ouvrir la fenêtre en laisse trois fois moins, changer une pièce moitié moins ([les nombres](docs/DIAGNOSTIC.md#ce-que-dit-memory)).
+- **Couper la recherche automatique** ne fait plus échouer la page Équipement quand des enchantements avaient déjà été essayés.
 
 ### 0.39.2 · 27 décembre 2026 · Des images plutôt que des phrases
 

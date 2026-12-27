@@ -105,11 +105,14 @@ local function rows()
 end
 local fights={"solo","dungeon","raid"}
 -- The chosen outfit in the three named fights: a choice that only holds in one of them shows here.
+-- A tank who chose no aim holds in a raid and strikes alone (Foe.lua): the three answer here for the aim in place, the one of the unit.
 local function elsewhere(row)
  local list={}
+ local aim=S.roles.now and S.roles.now.side=="hold" and S.mana and S.mana.aim and S.mana.aim() or nil
+ local function aimed(b) if aim then b.options=b.options or {};b.options.aim=aim end end
  for _,key in ipairs(fights) do
   list[#list+1]={key=row.key.."@"..key,where=key,
-   base=function(b,fight) row.base(b);S.context.fight(key,fight) end,apply=function(b) row.apply(b) end}
+   base=function(b,fight) row.base(b);S.context.fight(key,fight);aimed(b) end,apply=function(b) row.apply(b);aimed(b) end}
  end
  return list
 end

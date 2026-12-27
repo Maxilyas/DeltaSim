@@ -18,12 +18,13 @@ local function clock() return debugprofilestop and debugprofilestop() or GetTime
 -- ---- one memory per sheet and fight, so that undoing a change brings its numbers back at once
 local memories={}
 local kept={} -- the lists read last, see readings()
+-- What a number measures is one of them: a tank turns from how long he holds to his threat, a Priest from healing to striking.
 local function conditions(base)
  local d=DeltaSimDB
  local b=M.copy(base)
  b.name,b.warnings,b.pendingLinks,b.level=nil,nil,nil,nil
  return {base=b,seed=S.seed,duration=d.duration,variation=d.durationVariation,target=M.copy(d.target),rates=M.copy(d.rates or {}),
-  profile=S.ep and S.ep.profile().key}
+  profile=S.ep and S.ep.profile().key,role=S.roles.now and S.roles.now.key,measure=S.measure}
 end
 B.conditions=conditions
 local function memory(base)
@@ -84,9 +85,11 @@ function B.show(id,rows,ground)
  B.blocked=(S.live.level~=60 or S.facts.available()) and S.text("reason.level") or B.base.needsTalents and not next(B.base.talents) and S.text("reason.talents") or B.ref.error or nil
  B.guessed=nil
  -- After a change of the sheet or of the fight, a line keeps its last number as an estimate until its new fights: grey, with the
- -- sign of "about". The list stays readable and in its order.
+ -- sign of "about". The list stays readable and in its order. A number of another measure says nothing here.
+ local means=(S.measure or "").."/"..(S.roles.now and S.roles.now.key or "")
  for _,row in ipairs(rows) do
-  local old=row.value or row.guess
+  local old=(row.means or means)==means and (row.value or row.guess) or nil
+  row.means=means
   row.fights=nil
   row.value,row.guess=not row.fixed and B.memory.values[row.key] or row.fixed or nil,nil
   if not row.value and not S.ep and old and not old.same and old.delta and old.n~=0 then row.guess={delta=old.delta,margin=old.margin,old=true} end

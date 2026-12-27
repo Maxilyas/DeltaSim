@@ -11,8 +11,8 @@
 // words, and RS_OUT writes elsewhere. RS_TRACE=1 prints one fight instead, line by line: RS_ONLY=balanced RS_CASE="page raid 180"
 // RS_TRACE=1 tank_bench warrior Revenge 11601. RS_SEED picks it, or another luck for a whole table: what a gap keeps from one to the
 // next is a cause, the rest is luck. RS_HEALED=1 gives the tank the healer of the reference's page, who is what makes a death or a
-// burst mean something (TMI). By default he is healed whole twice a second, and what waits for a low life (Last Stand, Shield Wall)
-// is taken out of his list: whether it goes would only depend on that healer.
+// burst mean something (TMI). By default he is healed whole twice a second, and what waits for a low life (Last Stand, Shield Wall,
+// the racials of the Dwarf and the Orc) never goes: whether it goes would only depend on that healer.
 //
 // A line of RS_WEAR is a build and its changes, by slot of the reference: "balanced 12:21670", "threat 14:19019,-14:803" (an enchant),
 // "balanced 15:0" (nothing there), "balanced mob:2 0:1234", "balanced mh:12404" (another stone).
@@ -193,7 +193,7 @@ func tanks(who string) *tank {
 	case "warrior":
 		warriortank.RegisterProtectionWarrior()
 		dir := "ui/specs/warrior/protection"
-		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceOrc, last: []int32{871, 12975},
+		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceOrc, last: []int32{871, 12975, 20594, 1299026},
 			builds: []build{
 				{"balanced", "04-05050005-050530120301021351", "prebis_balanced", "bis_balanced"},
 				{"threat", "103-0505000500-050032120331021351", "prebis_offensive", "bis_offensive"},
@@ -263,6 +263,20 @@ func hide(p *proto.Player, id int32) {
 	for _, line := range p.Rotation.PriorityList {
 		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
 			found, line.Hide = true, true
+		}
+	}
+	if !found {
+		panic("no line casts " + strconv.Itoa(int(id)))
+	}
+}
+
+// A line stays and never goes. Out of the list, the spell would be one of the cooldowns that its last line presses as soon as they
+// are ready: Last Stand on the pull, and the racial of the Orc, which costs him a global cooldown.
+func never(p *proto.Player, id int32) {
+	found := false
+	for _, line := range p.Rotation.PriorityList {
+		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
+			found, line.Action.Condition = true, &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "false"}}}
 		}
 	}
 	if !found {
@@ -470,7 +484,7 @@ func main() {
 				}
 				// Two blows between two heals can take a third of his life, and he is not dying.
 				for _, id := range x.last {
-					hide(p, id)
+					never(p, id)
 				}
 			}
 			if s.change != nil {

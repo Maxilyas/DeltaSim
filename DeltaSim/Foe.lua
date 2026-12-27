@@ -32,6 +32,7 @@
 --   c.loud                the threat of the fight that is not the damage of c.log, less that of c.lent(): the blows of a creature that
 --                         a piece calls are no threat of his
 --   c.taken               what he took, F.fight's taken()
+-- F.outfit(sets), F.dressed(p), F.set(p,word) and F.step(id,n) are what the sets of the class give to whoever is struck (F.sets, F.setUnread).
 local class=DeltaSimClasses.active
 if not class or not (class.key=="WARRIOR" or class.key=="PALADIN" or class.key=="DRUID") then return end
 local E,G=DeltaSimEngine,DeltaSimGrowth
@@ -39,8 +40,9 @@ local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local snap=E.snap
 local F={}
 DeltaSimFoe=F
--- The only boss whose blows the reference knows (encounters/default_ai.go, "Default/Raid Target", with the melee of its raid,
--- 1.05): what it deals before any armor, how far apart two blows are, its attack power and what a point of it adds.
+-- The boss of the reference that only strikes (encounters/default_ai.go, "Default/Raid Target", with the melee of its raid, 1.05): what
+-- it deals before any armor, how far apart two blows are, its attack power and what a point of it adds. It also has Onyxia and
+-- Umbrinoth, who cast: half of what Umbrinoth takes from a tank are spells, and they rank his pieces nearly the same (docs/CLASSES.md).
 local BOSS={every=3,base=4843*1.05,spread=.116,ap=321.4*1.05,each=.00143/1.05}
 -- What a blow that he receives gives him: so much rage for each point that it deals before his armor, by the level of who strikes
 -- (rage.go). His own armor, his health and his level play no part. The logs of leveling Warriors say the same (docs/AVANT-60.md).
@@ -81,9 +83,11 @@ F.aims={"hold","threat","damage"}
 local function worn(word,by,plain)
  return function(p) local s=p.stats or {};return (s[word] or 0)/(by or 1)+(plain and s[plain] or 0) end
 end
-F.lines={{"maxHealth","cell.hp"},{function(p) return worn("armorValue")(p)+2*(p.agility or 0) end,"fact.armorValue"},{worn("def"),"cell.def"},{worn("dodge",12,"dodgep"),"cell.dodge",true},
+-- What Strength and Agility bring is told by their own line, as on the piece: not a second time in power, critical and armor.
+local function own(word,from,by,step) return function(p) return math.floor(((p[word] or 0)-(p[from] or 0)*by)/step+.5)*step end end
+F.lines={{"maxHealth","cell.hp"},{worn("armorValue"),"fact.armorValue"},{worn("def"),"cell.def"},{worn("dodge",12,"dodgep"),"cell.dodge",true},
  {worn("parry",15,"parryp"),"cell.parry",true},{worn("block",5,"blockp"),"cell.block",true},{worn("blockv"),"cell.blockv"},
- {"ap","power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{"crit","crit",true},{"expertise","er",true}}
+ {own("ap","strength",2,1),"power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{own("crit","agility",.05,.1),"crit",true},{"expertise","er",true}}
 function F.aim(target)
  local chosen=DeltaSim.state and DeltaSim.state.aim
  return chosen or (target or DeltaSimDB.target).front and "damage" or "hold"
@@ -93,15 +97,20 @@ function F.measure()
  local aim=now and now.side=="hold" and F.aim()
  return aim and aim~="damage" and aim or nil
 end
--- How long he would hold without a healer: his life over what he takes in a second, on average. Never the average of the fights one by
+-- Past so many seconds without a healer nothing threatens him, and a share of that time would say nothing: he holds that long, whatever
+-- he wears (Verdict.lua says it). A creature met alone does not even wear out a tank of level 60.
+F.SAFE=600
+-- How long he would hold without a healer: his life over what he takes in a second, on average, less what his pieces give back to him in
+-- that second (health every five seconds). Never the average of the fights one by
 -- one: a lucky one, where nothing lands, would last for ever. Each keeps its part of the answer, which is a straight line around that
 -- average, so that their mean is the number and two outfits are compared fight by fight.
-local function holds(life,taken,out,n)
+local function holds(life,taken,mend,out,n)
  local all=0
  for i=1,n do all=all+taken[i] end
- local mean=max(1,all/n)
+ local mean=all/n-mend
+ if mean*F.SAFE<=life then for i=1,n do out[i]=F.SAFE end return end
  local lasts=life/mean
- for i=1,n do out[i]=lasts*(2-taken[i]/mean) end
+ for i=1,n do out[i]=lasts*(2-(taken[i]-mend)/mean) end
 end
 -- A spell of a piece whose threat is not its damage: the share of it that counts, and what it adds on each of so many foes.
 F.odd={[21992]={share=.5,adds=63,most=5}} -- Thunderfury (sim/common/classic/items_weapons.go)
@@ -119,7 +128,7 @@ function F.judge(c,aim,life)
  function c.settle(samples,aside,n)
   local mine=aim=="hold"
   if not mine then aside.hold=aside.hold or {} end
-  holds(life,aside.taken,mine and samples or aside.hold,n)
+  holds(life,aside.taken,c.creature.mend,mine and samples or aside.hold,n)
   return mine
  end
 end
@@ -156,7 +165,7 @@ function F.sheet(p,own)
   x.every,x.low,x.weak,x.span=2,.8*mean,.8*mean,.4*mean
  end
  x.inspired=boss and tgt.inspired or 0
- x.life=own.life
+ x.life,x.mend=own.life,(s.hp5 or 0)/5
  -- A blow that his shield stops whole gives nothing: what is left of it after his armor against what the shield takes away.
  x.stops=x.shield and floor(max(0,.05*x.strength-1)+x.blockValue)*(x.worn+x.constant)/x.constant or 0
  return x
@@ -170,7 +179,48 @@ function F.arm(c,x)
   if l.pr.def.foePpm then l.chance=l.pr.def.foePpm*x.every/60 end -- by the speed of who strikes
  end end
  for _,id in pairs(c.profile.equipment or {}) do threat=threat*(1+((F.pieces[id] or {}).threat or 0)/100) end
+ for _,id in pairs(c.profile.enchants or {}) do threat=threat*(1+((F.enchants[id] or {}).threat or 0)/100) end
  return threat
+end
+-- What the sets of a class give to whoever is struck. Those who strike never read it: their tables leave it out.
+local GIVES={"def","armorValue","blockp","hp5"}
+function F.outfit(sets)
+ local whole,given=DeltaSimProfiles.copy(sets),DeltaSimCatalog.setGives
+ for id,steps in pairs(whole) do for n,stats in pairs(given[id] or {}) do
+  for _,word in ipairs(GIVES) do if stats[word] then steps[n]=steps[n] or {};steps[n][word]=stats[word] end end
+ end end
+ for id,steps in pairs(F.sets) do for n in pairs(steps) do if whole[id] then whole[id][n]=whole[id][n] or {} end end end -- the steps that change a technique
+ return whole
+end
+-- The bonuses that no fight counts, and that a tank would want: each one is said.
+function F.dressed(p)
+ local T,names=DeltaSim.text,DeltaSimCatalog.setNames
+ for id,steps in pairs(F.setUnread) do for _,n in ipairs(steps) do
+  if ((p.sets or {})[id] or 0)>=n then p.warnings[#p.warnings+1]=T("warn.about",names[id] or T("warn.anySet"),T("unread."..id.."."..n)) end
+ end end
+end
+-- In words, what a number of pieces gives to a tank and to nobody else. Nil when it is nothing, or only statistics.
+function F.step(id,n)
+ local T=DeltaSim.text
+ if (F.sets[id] or {})[n] then return T("bonus."..id.."."..n) end
+ for _,k in ipairs(F.setUnread[id] or {}) do if k==n then return T("unread."..id.."."..n) end end
+end
+-- A creature that a piece calls strikes beside him, and the reference lets the boss parry it: the next blow comes sooner (sim/core/pet.go).
+-- Nobody has seen it in game, and it decides how long he holds: it is said.
+function F.calls(p)
+ local I,T=DeltaSimItems.items,DeltaSim.text
+ for _,id in pairs(p.equipment or {}) do
+  local x=I[id]
+  if x and (x.onUse and x.onUse.custom=="guardian" or x.procs and x.procs[1] and x.procs[1].kind=="whelp") then
+   p.warnings[#p.warnings+1]=T("warn.about",DeltaSimCatalog.items[id].name,T("warn.creature"))
+  end
+ end
+end
+-- What his sets add to one of his techniques, 0 without any.
+function F.set(p,word)
+ local sum=0
+ for id,steps in pairs(F.sets) do for n,gives in pairs(steps) do if ((p.sets or {})[id] or 0)>=n then sum=sum+(gives[word] or 0) end end end
+ return sum
 end
 
 function F.fight(x,f)

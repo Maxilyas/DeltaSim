@@ -93,6 +93,12 @@ S.language.follow(function()
   end
  end
 end)
+-- A tank reads more of it: what his fights alone count, and what they leave out (WarriorProfiles.lua).
+local function counted(sid,n)
+ local fights=own()
+ local more=fights and fights.step and fights.step(sid,n)
+ return more==true and gives(sid,n) or more or setText[sid][n]
+end
 function W.sets(counts,id)
  if S.ep and S.engine then return "" end
  local sid=db.items[id] and db.items[id].set
@@ -100,7 +106,7 @@ function W.sets(counts,id)
  local worn=counts[sid] or 0
  local lines={S.engine and T(worn==1 and "bonus.worn" or "bonus.worns",S.names.set(sid),worn) or T(worn>1 and "sets.counts" or "sets.count",S.names.set(sid),worn)}
  for n=1,9 do
-  local label=(S.engine or not (named() and class.fights)) and setText[sid][n] or not S.engine and steps[sid][n]
+  local label=(S.engine or not (named() and class.fights)) and counted(sid,n) or not S.engine and steps[sid][n]
   if label then
    lines[#lines+1]=(worn>=n and "|cff00ff00" or "|cff9cb2ca")..(S.engine and T("bonus.line",T(worn>=n and "bonus.on" or "bonus.off"),n,label) or label).."|r"
   end
@@ -130,7 +136,7 @@ function S.setChanges(before,after,oldID,newID)
   if not sid then return end
   local a,b=before[sid] or 0,after[sid] or 0
   local n=max(a,b)
-  local label=setText[sid][n]
+  local label=counted(sid,n)
   if not label or a==b then return end
   local name=S.names.set(sid):gsub(" Armor$","")
   if sid==1676 and n==4 or sid==184 and n==5 then label=T("bonus.energy")
