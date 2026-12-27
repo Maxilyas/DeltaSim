@@ -145,7 +145,7 @@ CASTERS={**dict(
         f"Avec le [moteur du Mage]({ref}/sim/mage) et ses listes de priorités : six spécialisations, six peuples."),
     PRIEST=([35,64,6,35],'PRETRE.md',dict(shadow='Ombre'),
         f"Avec le [moteur du Prêtre]({ref}/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`.")),
-    'PRIEST.smite':([35,64,6,35],'PRETRE.md#le-châtiment',dict(smite='Châtiment'),
+    'PRIEST.smite':([35,63,6,35],'PRETRE.md#le-châtiment',dict(smite='Châtiment'),
         "WoWSims a publié des talents et une tenue pour lui jusqu’au 26 novembre 2026, jamais de liste de priorités. Celle d’ici ([`tools/kept/smite.siml`](tools/kept/smite.siml)) a été cherchée dans son moteur, et les deux moteurs la jouent. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/smite.py`."),
     **dict(SHAMAN=([28,75,12,28],'CHAMAN.md',dict(tide='Totem de vague de mana',focus='Focalisation chamanique'),
         f"Avec le [moteur du Chaman]({ref}/sim/shaman) et la [liste de priorités]({code}/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples."),

@@ -425,13 +425,14 @@ function D.fight(c,f,own,k)
   local function shine() return bright*((pain.left>0 or flame.left>0) and lit or 1) end
   local function gleam() return bright end
   local function calm() return focused and sure or 0 end
-  for _,key in ipairs({"smite","smiteLow"}) do spell(key,{sure=focus,scale=shine,price=price,unpierced=true}) end
+  -- Learned 32 levels ago or more, a rank never sets off Insight nor Revelation (sim/core, SpellLevelShare): both low ranks here.
+  for _,key in ipairs({"smite","smiteLow"}) do spell(key,{sure=focus,scale=shine,price=price,unpierced=true,worth=key=="smiteLow" and 0 or nil}) end
   spell("holyFire",{sure=calm,scale=gleam,price=price,unpierced=true,land=function() flame.start() end})
   -- A tick of Holy Fire can pay for the next Holy Nova.
   local purpose,gift={dur=A.holyPurpose.dur},V(T,"searingLight",2)/100
   flame=leaves("holyFire",0,function() if gift>0 and roll("holy purpose")<gift then soon(function() wear(purpose) end) end;return 1 end)
   for _,key in ipairs(T.holyNova and {"holyNova","holyNovaLow"} or {}) do
-   spell(key,{sure=calm,scale=gleam,unpierced=true,price=function() return purpose.on and 0 or cheap end,act=function() k.sweep(S[key]) end,done=function() shed(purpose) end})
+   spell(key,{sure=calm,scale=gleam,unpierced=true,worth=key=="holyNovaLow" and 0 or nil,price=function() return purpose.on and 0 or cheap end,act=function() k.sweep(S[key]) end,done=function() shed(purpose) end})
   end
   if T.penance then
    local bolt=spell("penanceBolt",{sure=focus,scale=shine,harmful=false,proc=true,unpierced=true})
