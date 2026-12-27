@@ -97,6 +97,7 @@ E.reach = {
 	[1309005] = { most = 3, back = true }, [13532] = { most = 4 }, [11790] = { most = 3 }, [17196] = {}, [16559] = {}, [1314274] = {},
 	[1318068] = {}, [1318121] = {}, [17283] = {}, [6297] = {}, [26789] = { split = true }, [1295270] = { most = 5, split = true },
 	[12257] = {}, [18364] = {}, -- a breath and a fire around the one who wears it: each pulse is a spell of its own
+	[18818] = {}, [22600] = {}, [1291099] = {}, -- what answers a blow, a block or a broken bubble (FoePieces.lua)
 }
 -- How many it strikes when so many stand there.
 function E.reached(reach, enemies)

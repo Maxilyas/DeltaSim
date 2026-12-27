@@ -111,7 +111,7 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, l’enchantement d
 | Avant | `c.creature=F.sheet(p, own)`. `own` : `dodge`, `parry`, `block`, `def`, `taken`, `value`, `life`, et `weakens`, `slows` pour son cri et son ralentissement. Pas de `parry` ni de `block` pour l’Ours |
 | Avant | `F.judge(c, but, vie)`, `E.resolveItems(p, c, DeltaSimFoe)`, puis `c.menace=c.menace*F.arm(c, c.creature)` |
 | Une fois | `foe=F.fight(x, f)`. `f` prête `roll`, `schedule`, `now`, `targets`, `crowd`, `busy`, `moved`, et `met(quoi, brut, entier)` : ce que rend un coup esquivé, paré, bloqué ou reçu (rage, mana, une technique qui s’ouvre, `c.hears.struck` et `c.hears.blocked` à lancer) |
-| Pendant | `foe.weaken`, `foe.slow`, `foe.shield`, `foe.apply`, `foe.use`, et `foe.parried()` quand le boss pare un de ses coups |
+| Pendant | `foe.weaken`, `foe.slow`, `foe.shield`, `foe.apply`, `foe.use`, et `foe.parried()` quand le boss pare un de ses coups. Quand c’est lui qui pare, `F.sooner` dit quand part son propre coup |
 | À chaque départ | `foe.start()` |
 | À chaque fin | `c.taken=foe.taken()` et `c.loud`, la menace qui ne vient pas de ses dégâts, moins celle de `c.lent()` |
 
