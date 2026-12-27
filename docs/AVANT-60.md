@@ -7,7 +7,7 @@ Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaq
 ## Ce que le joueur voit
 
 - **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier, et le conseil qui s’affiche quand les sacs n’ont rien de mieux. L’infobulle s’arrête à la barre, qui montre la marge ; avec Maj, la marge a son nombre et la bêta est nommée.
-- **Sans nouvelle pièce non plus, il ne se tait pas** : l’huile, la pierre ou les poisons qui manquent à son arme, et deux armes dans la mauvaise main, disent ce qu’ils rapporteraient ([lesquels](PROGRESSION.md)). Un Voleur de niveau 40 aux lames nues y gagne 17 DPS sur 132.
+- **Avec ce que tu portes déjà, il ne se tait pas non plus** : l’huile, la pierre ou les poisons qui manquent à son arme, et deux armes dans la mauvaise main, disent ce qu’ils rapporteraient ([lesquels](PROGRESSION.md)). Un Voleur de niveau 40 aux lames nues y gagne 17 DPS sur 132.
 - **Son prochain point de talent** : dans les arbres, chaque talent où un point peut aller aujourd’hui dit ce que ce point ajouterait, sur sa route ou non (`R.worth`, `RoomTalents.lua`). Un talent qui ne rapporte rien dans ce combat ne porte aucun nombre : il peut servir ailleurs.
 - **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).
 - **Son total est en bas de la fenêtre**, « ≈ 93 DPS à ton niveau (bêta) », et la page Combat le détaille technique par technique.

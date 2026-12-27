@@ -22,21 +22,21 @@ local function check(got,want,where)
 end
 -- What the player reads on the short tooltip of each example, without colours and pictures.
 local said={
- ["gain"]="Mieux que ta hache   +36 DPS / À 3 DPS près",
- ["loss"]="Moins bien que tes épaulières   -12 DPS / À 3 DPS près",
- ["equal"]="Pareil que tes épaulières / Aucun écart de DPS",
- ["uncertain at the boundary"]="Trop proche de tes épaulières   +2 DPS / À 2 DPS près",
- ["uncertain around zero"]="Trop proche de tes épaulières   0 DPS / À 0,5 DPS près",
- ["two hands"]="Main droite  Mieux que ton épée   +40 DPS / À 14 DPS près / Main gauche  Trop proche de ton épée   -1,5 DPS",
- ["one hand partial"]="Main droite  À vérifier   +9 DPS / À 3 DPS près / Un effet n’est pas compté / Main gauche  Mieux que ton épée   +6 DPS",
+ ["gain"]="Mieux   +36 DPS / À 3 DPS près",
+ ["loss"]="Moins bien   -12 DPS / À 3 DPS près",
+ ["equal"]="Pareil / Aucun écart de DPS",
+ ["uncertain at the boundary"]="Trop proche   +2 DPS / À 2 DPS près",
+ ["uncertain around zero"]="Trop proche   0 DPS / À 0,5 DPS près",
+ ["two hands"]=" Mieux   +40 DPS / À 14 DPS près /  Trop proche   -1,5 DPS",
+ ["one hand partial"]=" À vérifier   +9 DPS / À 3 DPS près / Un effet n’est pas compté /  Mieux   +6 DPS",
  ["partial effect"]="À vérifier   -20 DPS / À 4 DPS près / Un effet n’est pas compté",
  ["preview"]="Estimation en cours   +4,2 DPS / À 9,8 DPS près",
- ["fast estimate"]="Moins bien que tes épaulières   -130 DPS / Estimation à 11 DPS près",
+ ["fast estimate"]="Moins bien   -130 DPS / Estimation à 11 DPS près",
  ["stopped"]="Calcul arrêté   +4,2 DPS / À 9,8 DPS près",
  ["stopped before a result"]="Calcul arrêté / Comparaison interrompue.",
  ["pending"]="Calcul en cours…",
  ["pending series"]="Calcul en cours…",
- ["one slot refused"]="Anneau 2  Mieux que ton anneau   +7,5 DPS / À 2,5 DPS près / Anneau 1  Objet unique déjà équipé.",
+ ["one slot refused"]=" Mieux   +7,5 DPS / À 2,5 DPS près /  Objet unique déjà équipé.",
  ["unusable"]="Incompatible / Objet unique déjà équipé. / Anneau 2 · Limite de catégorie atteinte.",
  ["unusable with this build"]="Incompatible / Mutilate exige deux dagues.",
  ["worn enchant does not fit"]="Indisponible / L’enchantement porté ne va pas sur cet objet.",
@@ -46,9 +46,9 @@ local said={
  ["sheet error"]="Données manquantes / Choisis une arme en main droite.",
  ["unavailable below 60"]="Indisponible / Comparaison disponible au niveau 60. / La comparaison pendant la progression n’est pas encore disponible.",
  ["unavailable plan"]="Indisponible / Comparaison disponible au niveau 60. / La comparaison pendant la progression n’est pas encore disponible.",
- ["score gain"]="Mieux que tes épaulières   +12,5 EP / Statistiques seules, sans combat simulé",
- ["score loss"]="Moins bien que tes épaulières   -4,1 EP / Statistiques seules, sans combat simulé",
- ["score equal"]="Pareil que tes épaulières / Statistiques seules, sans combat simulé",
+ ["score gain"]="Mieux   +12,5 EP / Statistiques seules, sans combat simulé",
+ ["score loss"]="Moins bien   -4,1 EP / Statistiques seules, sans combat simulé",
+ ["score equal"]="Pareil / Statistiques seules, sans combat simulé",
  ["score partial"]="À vérifier   +6 EP / Statistiques seules, sans combat simulé / Un effet n’est pas compté",
  ["score without a base"]="Mieux qu’un emplacement vide   +5 EP / Statistiques seules, sans combat simulé",
 }
@@ -127,7 +127,9 @@ for _,x in ipairs(examples) do
  for _,line in ipairs(lines) do if words(line)~="" then read[#read+1]=words(line) end end
  read=table.concat(read," / ")
  assert(read==said[x.name],x.name.." : "..read)
- assert(words(lines[1])=="" and lines[2]:find(V.sign,1,true)==1,x.name)
+ -- The mark of the answer starts the line: an arrow, a sign, or the one of DeltaSim while there is none.
+ local face,word=V.answer(v.rows[v.best or 1])
+ assert(words(lines[1])=="" and lines[2]:find(v.delta and face~="none" and "|TInterface\\AddOns\\DeltaSim\\Art\\native.tga:16:16:" or V.sign,1,true)==1,x.name.." "..lines[2])
  for _,line in ipairs(lines) do assert(not line:find("±",1,true) and not line:find("combats",1,true),line) end
  if x.env.method=="score" then assert(not read:find("DPS",1,true),read) end
  -- "Mieux" and "Moins bien" are for a gap that its margin cannot cancel, and nothing is left out of it.
@@ -152,24 +154,34 @@ for _,x in ipairs(examples) do
   end
  end
  -- Shift keeps the exact numbers and every reason, limit and slot. The chat gets the same in words.
+ -- A sum of points stands in two columns, without its dot.
+ local function told(long,text) return mockTold(long,x.env.method=="score" and text:gsub("%s+·%s+"," ") or text) end
+ -- Numbers stand on two sides, what is won and what is lost: each of them is there, in any order. The tooltip of the worn piece, that
+ -- the client opens beside, has the speed of its weapon.
+ local function reason(long,text,plain)
+  if not text:find("|cff",1,true) then return told(long,text) end
+  for color,part in text:gmatch("|cff(%x%x%x%x%x%x)([^|]+)|r") do if (plain or color~="ffffff") and not told(long,part) then return false end end
+  return true
+ end
  for _,plain in ipairs({false,true}) do
   local long=table.concat(V.lines(x.item,v,true,plain),"\n")
   if v.delta then
    for _,row in ipairs(v.rows) do
     if row.delta then
-     assert(mockTold(long,V.phrase(row)) and (#v.rows==1 or mockTold(long,M.slotNames[row.slot])) and (row.status=="equal" or mockTold(long,V.amount(row))),x.name.." "..long)
+     -- Pictures stand for the slot, the place and the number of fights, except in the chat.
+     assert(mockTold(long,(V.phrase(row,nil,not plain))) and (#v.rows==1 or not plain or mockTold(long,M.slotNames[row.slot])) and (row.status=="equal" or mockTold(long,V.amount(row))),x.name.." "..long)
      if row.margin and row.status~="equal" then
       local near
-      for n in mockSaid(long):gmatch(" ([%d,]+) DPS près") do near=near or math.abs(tonumber((n:gsub(",",".")))-row.margin)<=((math.abs(row.delta)>=10 or row.margin>=10) and .5 or .05)+1e-9 end
-      assert(near and mockTold(long,row.samples.." combats"),long)
+      for n in mockSaid(long):gmatch(plain and " ([%d,]+) DPS près" or "± ([%d,]+) DPS") do near=near or math.abs(tonumber((n:gsub(",",".")))-row.margin)<=((math.abs(row.delta)>=10 or row.margin>=10) and .5 or .05)+1e-9 end
+      assert(near and mockTold(long,row.samples.." combats")==plain,long)
      end
      if row.enchant then assert(mockTold(long,row.enchant),long) end
-     for _,list in ipairs({row.reasons,row.warnings}) do for _,text in ipairs(list) do assert(mockTold(long,text),x.name.." "..text.."\n"..long) end end
+     for _,list in ipairs({row.reasons,row.warnings}) do for _,text in ipairs(list) do assert(reason(long,text,plain),x.name.." "..text.."\n"..long) end end
     end
    end
-   if x.env.method=="score" then assert(not long:find("±",1,true) and not long:find("combats",1,true) and long:find("ensembles compris. Effets spéciaux exclus.",1,true),long) end
+   if x.env.method=="score" then assert(not long:find("±",1,true) and not long:find("combats",1,true) and long:find("Les effets spéciaux ne comptent pas.",1,true),long) end
   end
-  for _,text in ipairs(v.reasons) do assert(mockTold(long,text),x.name) end
+  for _,text in ipairs(v.reasons) do assert(reason(long,text,plain),x.name.." "..text.."\n"..long) end
   if plain then assert(not long:find("|T",1,true) and long:find("DeltaSim",1,true),long) end
  end
 end

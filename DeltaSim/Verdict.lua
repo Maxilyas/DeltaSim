@@ -98,7 +98,7 @@ local function factual(item,plan,required)
   local function remark(text) add(v.warnings,text);v.remarks[text]=true end
   if row.error then refuse(v,row.code or "equip",row.error)
   else
-   v.facts,v.direction,v.open,v.mate,v.hands,v.swap=row.list,row.direction,row.open,row.mate,row.hands,row.swap
+   v.facts,v.direction,v.open,v.mate,v.hands,v.swap,v.unshielded=row.list,row.direction,row.open,row.mate,row.hands,row.swap,row.unshielded
    -- The effect of a piece that has nothing else, in one sentence (Path.lua).
    v.tells=S.texts["relic."..item.id]
    -- What an effect is worth, when somebody measured it, instead of the bare word that there is one (Facts.lua). trait: one
@@ -204,7 +204,7 @@ function V.env()
  local method,unit,blocked=S.method()
  -- A plan that carries item facts answers below level 60. Until it exists, the item waits.
  if S.facts.available() then blocked=nil end
- return {method=method,unit=unit,unavailable=blocked,context=S.context.current(),profile=S.ep and S.ep.profile().name or nil}
+ return {method=method,unit=unit,unavailable=blocked,context=S.context.current(),profile=S.ep and S.ep.profile().description or nil}
 end
 -- V.of reads exactly the plan it is given, nil meaning that nothing is known yet.
 function V.of(item,r,env)
@@ -228,6 +228,7 @@ end
 function V.sides(v)
  if v.open~="mixed" then return end
  if v.hands then return T(v.hands=="object" and "fact.handsObject" or "fact.hands") end
+ if v.unshielded then return T("fact.unshielded") end
  if v.swap then return T("fact.swap."..v.swap) end
  local job,hold,flow=S.path.sides(v.facts)
  local heals=S.path.job()=="heal"
@@ -317,7 +318,7 @@ end
 function V.sources(v)
  if not v.causes or not v.margin or math.abs(v.delta)<=v.margin then return end
  local way,gap,out,sum=v.delta>0 and 1 or -1,math.abs(v.delta),{},0
- local function say(c) local name,visual=source(c[1]);out[#out+1]={name=name,delta=c[2],icon=face(visual)} end
+ local function say(c) local name,visual=source(c[1]);out[#out+1]={name=name,delta=c[2],icon=face(visual),spell=not c[1]:find("^Extra Attack") and visual.spell or nil} end
  for _,c in ipairs(v.causes) do if #out<2 and c[2]*way>=.2*gap then say(c);sum=sum+c[2]*way end end
  -- "Mostly" is half of the gap at least. When the ones named bring more than the whole, something else paid for it.
  if sum<.5*gap then return end
@@ -331,8 +332,14 @@ end
 function V.because(v)
  local out=V.sources(v)
  if not out then return end
- for j,c in ipairs(out) do out[j]=c.name.." "..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
+ for j,c in ipairs(out) do out[j]=c.name.."\194\160"..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
  return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
+end
+-- What stands beside a number: an effect that nobody counts, or the hand of the shield (Roles.lua), said as it is.
+function V.beside(v)
+ local key=v.least and "tip.least" or v.partial and v.delta and "tip.partial"
+ local note=v.warnings[1]
+ return key and ((note==T("fact.hands") or note==T("fact.unshielded")) and note or T(key)) or nil
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)
@@ -423,8 +430,8 @@ function V.origin(v,later)
  return table.concat(out,"\n")
 end
 -- "Mieux que ta hache", with the answer that colours the number beside it. It follows V.answer.
--- required is the level of an item asked for later.
-function V.phrase(v,required)
+-- required is the level of an item asked for later. brief: "Mieux", when what stands beside says better than what.
+function V.phrase(v,required,brief)
  local face,word=V.answer(v)
  if v.cause=="level_item" then return T("tip.later",required),face end
  if v.cause=="untrained" then return v.reasons[1],face end
@@ -434,6 +441,8 @@ function V.phrase(v,required)
  if face=="none" then return v.delta and v.status~="stopped" and word or V.label(v),face end
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end
  if v.partial and not v.facts then return word,face end
+ -- An empty place is said: that is why the gap is wide.
+ if brief and v.old and v.old.id then return face=="up" and T("outfit.gain") or word,face end
  local key=face=="up" and "better" or face=="down" and "worse" or v.open=="mixed" and "mixed" or v.direction=="equal" and "same" or "close"
  return S.elide(T("tip."..key,S.yours(v.slot,v.old and v.old.id))),face
 end

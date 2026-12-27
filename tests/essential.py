@@ -221,7 +221,7 @@ assert(math.abs(delta-r.delta)<1e-9 and math.abs(margin-r.margin)<1e-9,"not the 
 -- It stands above the bags, and the piece that was read at first stays the one that is read.
 SlashCmdList.DELTASIM("");rest();E.navigate(1);S.Draw()
 local v=S.essentialModel()
-assert(v.items[1].free and not v.selected.free and seen("Sans nouvelle pièce")==S.native.tone.up)
+assert(v.items[1].free and not v.selected.free and seen("Avec ce que tu portes déjà")==S.native.tone.up)
 press(e.name);v=S.essentialModel();assert(v.selected.key==e.key and seen("Ce serait mieux") and seen("Aujourd’hui"))
 display=S.layout()
 -- Tried like a piece: the sheet changes, nothing of the character does, and one click goes back.

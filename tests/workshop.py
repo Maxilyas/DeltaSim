@@ -19,6 +19,17 @@ function enter()
  W,B,P,R=S.workshop,S.bench,S.planner,S.workshop.rooms.pieces
  E.navigate(5);S.Draw();settle()
 end
+-- From the biggest gain to the biggest loss. A gain that nobody knows where to find stands after the ones he can go for.
+function ordered(number)
+ local last,lost=math.huge,nil
+ for _,q in ipairs(R.shown) do
+  local v=number(q)
+  if v then
+   if q.lost and not lost and v.delta>0 then last,lost=math.huge,true end
+   assert(not (lost and not q.lost and v.delta>0),q.key);assert(v.delta<=last+1e-9,q.key);last=v.delta
+  end
+ end
+end
 function row(text) for _,q in ipairs(R.rows) do if q.id and S.describe.name(q.id)==text or q.enchant and q.enchant.name:find(text,1,true) then return q end end end
 '''
 def rogue(length=15,saved=None):
@@ -50,8 +61,7 @@ for _,q in ipairs(R.rows) do
 end
 assert(checked==6)
 -- The list is in the order of its numbers, and a sign never says more than the margin allows.
-local last=math.huge
-for _,q in ipairs(R.shown) do if q.value then assert(q.value.delta<=last+1e-9);last=q.value.delta end end
+ordered(function(q) return q.value end)
 assert(B.face({delta=5,margin=6,n=60})=="same" and B.face({delta=5,margin=4,n=60})=="up" and B.face({delta=-5,margin=4,n=60})=="down" and B.face(nil)=="none")
 assert(B.face({delta=5,margin=1,n=60,note="?"})=="same")
 ''')
@@ -83,7 +93,7 @@ settle()
 local fought,guessed=0,0
 for _,q in ipairs(R.rows) do if q.value and not q.value.same then fought=fought+1 elseif q.guess then guessed=guessed+1 else assert(q.value or q.error,q.key) end end
 assert(#R.rows>200 and fought<60 and guessed>150 and B.done==B.total,fought.." "..guessed)
-local last=math.huge;for _,q in ipairs(R.shown) do local v=q.value or q.guess;if v then assert(v.delta<=last+1e-9);last=v.delta end end
+ordered(function(q) return q.value or q.guess end)
 -- What the top of the list says: no estimated row would have beaten the settled ones by more than its margin.
 local best=R.shown[1];assert(best.value and best.value.n>=B.firm)
 local checked=0
@@ -124,7 +134,7 @@ local both=S.results.gain
 assert(#W.changes()==2 and S.sheet.ench[16]==crusader.enchant.id)
 local v=S.essentialModel()
 assert(v.gain==both and v.undo and v.reset and v.trying)
-assert(seen("Tes essais") and seen("À l’essai") and #v.trial.items==2)
+assert(seen(S.texts["work.trials"]) and #v.trial.items==2)
 -- One change goes back alone.
 local line;for _,c in ipairs(W.changes()) do if c.aspect=="enchant" then line=c end end
 W.change(line.run);settle();assert(#W.changes()==1 and not S.sheet.ench[16])

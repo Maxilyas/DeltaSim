@@ -126,7 +126,7 @@ for _,case in ipairs({
  assert(has(S.rollLayout(roll),label),label)
  L.pick=hat;assert(has(S.layout(),answer),answer)
  tip:hover(hat.link)
- assert(tip:body():find(V.phrase(v.rows[v.best]),1,true) and (tip:body():find("Mieux que",1,true)~=nil)==(label=="Gain probable"),tip:body())
+ assert(tip:body():find((V.phrase(v.rows[v.best],nil,true)),1,true) and (tip:body():find("Mieux",1,true)~=nil)==(label=="Gain probable"),tip:body())
  tip:Hide()
 end
 assert(S.live.ench[16]==1900 and S.live.ench[17]==2564)

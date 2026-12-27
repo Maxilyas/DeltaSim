@@ -17,6 +17,8 @@ local places={
 -- The targets of WoWSims, by creature. Zero is the raid boss without a name.
 local targets={[0]="spell_shadow_deathscream",[10184]=places[2159],[259913]="spell_shadow_metamorphosis",[265793]="spell_shadow_summonimp",
  [266100]="spell_shadow_demonictactics",[266079]="spell_shadow_summonfelhunter"}
+-- What a number is for, before the numbers of a tooltip: to kill, to hold, to heal, for the mana.
+E.sides={kill="inv_sword_04",hold="inv_shield_04",heal="spell_holy_flashheal",mana="inv_potion_76"}
 E.places,E.targets=places,targets
 -- key: a zone, or a kind of place of the map.
 function E.of(key) return places[key] end

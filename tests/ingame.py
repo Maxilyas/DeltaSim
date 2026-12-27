@@ -687,15 +687,16 @@ for i=1,60000 do
 end
 -- The answer, its gauge and its precision took the places that were held. The other hand came after the price.
 assert(grew and words(3)=="" and words(5)=="" and words(6):find("^À [%d,]+ DPS près, avec tes réglages$"),tip:body())
-assert(words(4):find("^Main %a+  .+ DPS$") and tip:NumLines()==8 and words(8):find("^Main %a+  .+ DPS$"),tip:body())
+-- One line a hand, with the picture of the weapon that it holds.
+for _,i in ipairs({4,8}) do assert(words(i):find(" DPS$") and tip.lines[i].text:find("|TInterface\\\\Icons",1,true),tip:body()) end;assert(tip:NumLines()==8,tip:body())
 -- Another addon rewrites one of ours: from then on none of them is touched.
 tip:hover(mockItem(18814),"GetLootItem");tip.lines[4]:SetText("Réécrit ailleurs");mockDrain(60000)
 assert(words(4)=="Réécrit ailleurs" and words(6)=="Combats simulés avec tes réglages")
 -- A tie keeps the same three lines, and Shift gives the details then takes them back.
 tip:hover(mockItem(15063))
-assert(words(4)=="Pareil que tes gants" and words(6)=="Aucun écart de DPS, avec tes réglages" and tip:NumLines()==6,tip:body())
+assert(words(4)=="Pareil" and words(6)=="Aucun écart de DPS, avec tes réglages" and tip:NumLines()==6,tip:body())
 function IsShiftKeyDown()return true end
-mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);assert(mockTold(tip:body(),"60 combats") and mockTold(tip:body(),"Pareil que tes gants") and tip:NumLines()>6,tip:body())
+mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);assert(mockTold(tip:body(),"Pareil") and not mockTold(tip:body(),"combats") and tip:NumLines()>6,tip:body())
 function IsShiftKeyDown()return false end
 mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0);for i=7,tip:NumLines() do assert(tip.lines[i].text=="") end
 -- A followed piece says so after the precision.

@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.39.1** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.39.2** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -52,7 +52,7 @@ La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle
 
 **Le plus simple d’abord : [le diagnostic](docs/DIAGNOSTIC.md).** Tuer deux créatures, ouvrir **Réglages**, puis **Un souci ?**, copier le texte et l’envoyer. Il répond à lui seul à une bonne part de ce qui suit : le compteur, les événements, les rangs, la compétence d’arme, le familier, les munitions, le personnage nu, les largeurs de texte. Un texte par classe suffit.
 
-**Puis l’infobulle de la 0.39.0**, dans un sac et sur chaque page de la fenêtre : Maj, puis relâcher. Les lignes sont-elles aérées, le filet et la barre vont-ils d’un bord à l’autre, le bas se referme-t-il quand Maj est relâchée ? Dans la fenêtre, son fond est-il opaque, et s’ouvre-t-elle à côté de la page ?
+**Puis l’infobulle de la 0.39.2**, dans un sac et sur chaque page de la fenêtre : Maj, puis relâcher. Les petites images (flèche, pièce portée, techniques) sont-elles nettes et posées sur la ligne du texte ? Les lignes sont-elles aérées, le filet et la barre vont-ils d’un bord à l’autre, le bas se referme-t-il quand Maj est relâchée ? Dans la fenêtre, son fond est-il opaque, et s’ouvre-t-elle à côté de la page ?
 
 Ensuite, le plus utile :
 

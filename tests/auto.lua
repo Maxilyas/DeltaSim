@@ -2,6 +2,13 @@ local S,L,E=DeltaSim,DeltaSim.loot,DeltaSimEngine
 local A=S.auto
 local tip=GameTooltip
 local function has(str) return tip:body():find(str,1,true) end
+-- The tooltip never says how many fights: the answer that it shows does.
+local function fights(link) return S.verdict.current(L.parse(link)).samples end
+-- Two places: the picture of the piece worn in each of them, in front of its answer.
+local function hands(first)
+ for slot=first or 16,(first or 16)+1 do if not tip:body():lower():find("icons\\"..DeltaSimCatalog.items[S.live.gear[slot]].icon:lower()..":",1,true) then return false end end
+ return true
+end
 assert(not S.frame and not S.live)
 mockEvent("ADDON_LOADED","DeltaSim")
 assert(DeltaSimDB.lootAuto and not DeltaSimDB.detailed)
@@ -29,9 +36,9 @@ for i=1,3500 do
  advance()
  assert(not A.lastError,A.lastError);assert(not A.lastTipError,A.lastTipError)
  if has("Estimation en cours") then preview=true end
- if has("60 combats") then break end
+ if fights(helm)==60 then break end
 end
-assert(has("60 combats") and has("Mieux que ton casque") and has("DPS") and preview,tip:body())
+assert(fights(helm)==60 and has("Mieux") and has("± ") and has("DPS") and preview,tip:body())
 assert(has("Perdu") and has("Darkmantle (4)") and has("Regain d’énergie"),tip:body())
 assert(not S.frame and not S.busy and not L.bags[1].result)
 mockDrain()
@@ -41,13 +48,13 @@ assert(L.bags[6].result.best and L.bags[7].result.error)
 assert(not S.results and #S.past==0 and S.live.gear[16]==S.sheet.gear[16])
 local calls=n
 tip:hover(weapon)
-assert(has("Main droite") and has("Main gauche") and has(" DPS près") and has("60 combats") and has("Crusader") and has("niv. 63"),tip:body())
+assert(hands() and has("± ") and fights(weapon)==60 and has("Crusader") and not has("combats") and not has("près"),tip:body())
 -- Without the details: a line, the answer, its gauge, its precision and the other hand.
 do
  local long=tip:body()
  DeltaSimDB.detailed=nil;A.refresh()
  local body=tip:body():gsub("\n+$","")
- assert(select(2,body:gsub("\n",""))==4 and not has("±") and not has("combats") and not has("Crusader") and has("Main droite") and has("Main gauche"),body)
+ assert(select(2,body:gsub("\n",""))==4 and not has("±") and not has("combats") and not has("Crusader") and hands(),body)
  DeltaSimDB.detailed=true;A.refresh();assert(tip:body()==long)
 end
 local predicted=tip:body()
@@ -81,7 +88,7 @@ do
  r.best,r.notes,r.preview=up,{},false
  tip:hover(weapon)
  -- A gain that its margin can cancel is amber, a loss outside its margin is red. Neither is green.
- assert(has(number("+3,5","same")) and has(number("-8,0","down")) and has("Trop proche") and has("Moins bien") and has("À 5 DPS près") and has("À 2 DPS près") and not has(number("+3,5","up")),tip:body())
+ assert(has(number("+3,5","same")) and has(number("-8,0","down")) and has("Trop proche") and has("Moins bien") and has("± 5 DPS") and has("± 2 DPS") and not has(number("+3,5","up")),tip:body())
  local roll=S.rollLayout({item=L.bags[1],seconds=25})
  label(roll,"+3,5",tone.same);label(roll,"Trop proche",tone.same);label(roll,"Écart incertain, à 5 DPS près",S.native.dim)
  label(roll,"+3,5 ± 5 DPS",tone.same);label(roll,"-8 ± 2 DPS",tone.down)
@@ -96,7 +103,7 @@ do
  r.notes={}
  up.delta,up.margin,down.delta=0,0,-0.01
  tip:hover(weapon)
- assert(has("Pareil que") and has("Aucun écart de DPS") and has(number("0,0","same")),tip:body())
+ assert(has("Pareil") and has("Aucun écart de DPS") and has(number("0,0","same")),tip:body())
  r.rows,r.best,r.preview,r.notes=rows,best,preview,notes
  tip:hover(weapon)
  assert(tip:body()==predicted)
@@ -113,7 +120,7 @@ end
 calls=n
 mockDrain()
 liveResult=L.bags[1].result
-assert(liveResult.n==600 and has("600 combats"),tip:body())
+assert(liveResult.n==600 and fights(weapon)==600,tip:body())
 assert(n-calls>=2*(600-60) and n-calls<=3*(600-60),n-calls)
 for _,row in ipairs(liveResult.rows) do
  local ref=E.Run(prepared[row.index],600,S.seed)
@@ -131,7 +138,7 @@ mockEvent("BANKFRAME_OPENED");mockDrain()
 assert(#L.bank==3 and A.total==7 and A.done==7)
 assert(L.bank[2].result==L.bags[2].result)
 tip:hover(mockBags[15][1])
-assert(has("Bijou 1") and has("Bijou 2") and has("DPS"))
+assert(hands(13) and has("DPS"),tip:body())
 mockBags[6][1]=mockItem(18821);mockEvent("PLAYERBANKSLOTS_CHANGED",1);mockDrain()
 assert(L.bank[1].id==18821 and L.bank[1].result.n==60)
 mockEvent("BANKFRAME_CLOSED");mockDrain()
@@ -164,7 +171,7 @@ tip:hover(weapon);local old=L.bags[1].result
 DeltaSimDB.target.armor=2600;S.changed()
 assert(has("Calcul en cours"))
 mockDrain()
-assert(L.bags[1].result~=old and has(L.bags[1].result.n.." combats"))
+assert(L.bags[1].result~=old and fights(weapon)==L.bags[1].result.n and has("DPS"))
 -- The client also sends these events when nothing changed, at each loading screen: no fight starts again.
 old=L.bags[1].result;local fought=engineCalls
 for _,e in ipairs({"PLAYER_TALENT_UPDATE","PLAYER_EQUIPMENT_CHANGED","TRAIT_CONFIG_LIST_UPDATED","PLAYER_ENTERING_WORLD"}) do mockEvent(e,16);mockDrain() end
@@ -175,7 +182,7 @@ GetInventoryItemLink=function(u,k)if k==16 then return weapon end;return readLin
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 assert(not L.bags[1].result)
 mockDrain()
-assert(S.live.gear[16]==17068 and has("Main droite") and has("Pareil que ta hache") and has("Aucun écart de DPS"),tip:body())
+assert(S.live.gear[16]==17068 and hands() and has("Pareil") and has("Aucun écart de DPS"),tip:body())
 GetInventoryItemID,GetInventoryItemLink=readID,readLink
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 -- Control priority. Hit the foreground button in the middle of background work.

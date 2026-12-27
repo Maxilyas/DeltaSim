@@ -647,7 +647,7 @@ assert(S.engine=="caster" and S.mana==S.class.combat and S.mana.caster and S.uni
 S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=100
 -- What a sentence must never say to somebody who fights with spells, whatever the page.
 local never={"dans le dos","de dos","coups blancs","coups automatiques","main droite et","poison","Voleur","Chasseur","Paladin","%f[%a]Mage%f[%A]","familier","Sceau","Débiter","Embuscade","combo","Attaque pernicieuse",
- "Cri de guerre","Force de la terre","Grâce aérienne","Marque de mort","à la mêlée","Je ne simule pas","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
+ "Cri de guerre","Force de la terre","Grâce aérienne","Marque de mort","à la mêlée","DeltaSim ne simule pas","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
 local seen={}
 function screen(where)
  S.Draw();assert(not S.lastDrawError,where..": "..tostring(S.lastDrawError));mockDrain(200000);S.Draw();assert(not S.lastDrawError,where..": "..tostring(S.lastDrawError))

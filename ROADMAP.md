@@ -16,6 +16,18 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.39.2 · 27 décembre 2026 · Des images plutôt que des phrases
+
+Aucun DPS ne change. Une remarque, « il y a beaucoup de texte », et une relecture de chaque écran avec l’œil d’un joueur qui ne connaît pas l’addon.
+
+- **L’infobulle répond d’une flèche, d’un mot et d’un nombre de la même couleur.** L’icône de la pièce portée dit de quelle main, de quel anneau ou de quel bijou il s’agit ([le détail](docs/FENETRE.md#une-seule-infobulle)).
+- **Avec Maj**, ce que tu gagnes est à gauche, ce que tu perds à droite. Tes techniques et ton enchantement ont leur icône. Une autre tenue ne montre que ce qui pèse le plus : l’infobulle est deux fois moins haute avec trois tenues.
+- **Un tank qui tient une arme à deux mains** lit ce qui lui manque, un bouclier. Une autre arme à deux mains n’est plus un gain sans réserve pour lui.
+- **Une pièce pour un autre rôle** dit lequel.
+- **Pour plus tard** : les deux pièces qui rapportent le plus, puis la plus proche. « À porter maintenant » montre une pièce par emplacement.
+- **Page d’un emplacement** : le signe de chaque pièce est au coin de sa colonne, et chaque grand nombre a son unité.
+- **Des mots plus simples** partout : « améliorations de raid », « dég./s », « Revenir en arrière », « à l’essai ».
+
 ### 0.39.1 · 27 décembre 2026 · Une relecture contre le vrai code du jeu
 
 Aucune fonction nouvelle, aucun calcul changé. La 0.39.0 a été relue par des yeux neufs, à côté du code de l’interface du jeu.

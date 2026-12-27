@@ -60,15 +60,20 @@ local function e(key,slot,gap,new,kind,...)
  for j,p in ipairs({...}) do list[j]={key=p[1],delta=p[2]} end
  return {key=key,slot=slot,gap=gap,new=new,kind=kind or "gain",list=list}
 end
-local function keys(list) local before=serialize(list);local t={} for _,x in ipairs(O(list,D)) do t[#t+1]=x.key end;assert(serialize(list)==before);return table.concat(t," ") end
+local function keys(list)
+ local before=serialize(list);local first,others=O(list,D);local t={}
+ for _,x in ipairs(first) do t[#t+1]=x.key end;if #others>0 then t[#t+1]="|" end;for _,x in ipairs(others) do t[#t+1]=x.key end
+ assert(serialize(list)==before);return table.concat(t," ")
+end
 assert(keys({e("old",5,9),e("new",7,1,true)})=="new old")
 assert(keys({e("trade",16,9,true,"trade",{"dps",3}),e("gain",7,1,true)})=="gain trade")
 assert(keys({e("small",7,2),e("wide",9,8)})=="wide small")
--- The weaker of two pieces for one slot disappears. Two different merits both stay.
+-- The weaker of two pieces for one slot disappears. Another merit is only counted: one piece for a place, two for the rings.
 assert(keys({e("a",7,2,true,"gain",{"agi",2}),e("b",7,3,true,"gain",{"agi",4},{"sta",1})})=="b")
-assert(keys({e("a",7,2,true,"gain",{"agi",2}),e("b",7,3,true,"gain",{"sta",9})})=="b a")
+assert(keys({e("a",7,2,true,"gain",{"agi",2}),e("b",7,3,true,"gain",{"sta",9})})=="b | a")
 assert(keys({e("a",11,2,true,"gain",{"agi",2}),e("b",12,3,true,"gain",{"agi",4})})=="b a")
-assert(keys({e("a",7,2,true,"trade",{"agi",2}),e("b",7,3,true,"gain",{"agi",4})})=="b a")
+assert(keys({e("a",7,2,true,"trade",{"agi",2}),e("b",7,3,true,"gain",{"agi",4})})=="b | a")
+assert(keys({e("a",13,2),e("b",14,3),e("c",13,1),e("d",11,4),e("e",7,5)})=="e d b a | c")
 assert(keys({})=="")
 ''',name="ordering")
     print("Order: new first, trade-offs after gains, weaker duplicate removed, pure OK")
@@ -89,21 +94,20 @@ assert(not shown(),"the level animation keeps the screen for two seconds")
 settle()
 assert(shown() and has("Niveau 23 : 1 nouvelle pièce, 1 oubliée") and has("À porter maintenant"),texts())
 assert(R.rows[1].id==720 and R.rows[1].new and has("Brawler Gloves") and has("+8 Force") and has("+2 Endurance, 2 autres") and has("Nouveau   Mains, sac à dos"),texts())
--- The forgotten piece is listed without that word.
-assert(R.rows[2].id==1978 and not R.rows[2].new and has("Mains, sac à dos"),texts())
--- The gloves already wearable are listed after, unless the new ones beat them everywhere.
+-- The gloves already wearable are for the same place: counted, not listed.
+assert(R.others[1].id==1978 and not R.others[1].new and not ids():find("1978") and has("+ 1 autre pièce dans tes sacs"),texts())
 for _,e in ipairs(R.rows) do assert(e.id==720 or not e.new) end
 assert(not ids():find("776") and not ids():find("8250") and not ids():find("118"))
 ''')
     picture(vm,"rappel-23")
     vm.execute('''
 local S,R=DeltaSim,DeltaSim.reminders
--- Same words as the tooltip: what counts at once, the greys for who holds Shift.
+-- Same words as the tooltip: what counts at once and with Shift, the greys in the window alone.
 local body=tooltip(R.rows[1].link)
 for _,fact in ipairs(R.rows[1].row.facts) do assert((body:find(S.facts.cell(fact).text,1,true)~=nil)==(not fact.neutral),S.facts.cell(fact).text..body) end
 function IsShiftKeyDown() return true end
 body=tooltip(R.rows[1].link)
-for _,fact in ipairs(R.rows[1].row.facts) do assert(body:find(S.facts.text(fact),1,true),body) end
+for _,fact in ipairs(R.rows[1].row.facts) do assert(fact.neutral or mockTold(body,S.facts.cell(fact).text),body) end
 function IsShiftKeyDown() return false end
 -- Wearing the piece removes it from the list, and an empty list closes.
 local n=#R.rows
@@ -216,10 +220,10 @@ assert(shown() and R.rows[1].id==720 and R.rows[1].where=="bank" and has("Nouvea
     again.execute('''
 login();settle()
 local S,R=DeltaSim,DeltaSim.reminders
--- Taken out of the bank since: listed once, in the bags.
+-- Taken out of the bank since: known once, in the bags.
 SlashCmdList.DELTASIM("oublis");settle()
 local n=0
-for _,e in ipairs(R.rows) do if e.id==720 then n=n+1;assert(e.where=="bag") end end
+for _,list in ipairs({R.rows,R.others}) do for _,e in ipairs(list) do if e.id==720 then n=n+1;assert(e.where=="bag") end end end
 assert(n==1,ids())
 -- A piece remembered in the bank opens its comparison without the bank.
 mockBags[0]={};mockEvent("BAG_UPDATE_DELAYED");settle()
@@ -238,7 +242,7 @@ def crowded():
 login();settle()
 local S,R=DeltaSim,DeltaSim.reminders
 SlashCmdList.DELTASIM("oublis");settle()
-assert(shown() and #R.rows>R.limit and has(#R.rows.." pièces oubliées") and has("+ "..(#R.rows-R.limit).." de plus. Clique pour comparer, rien n’est équipé pour toi."),texts())
+assert(shown() and #R.rows==R.limit and #R.others==1 and has(R.counts().." pièces oubliées") and has("+ "..(R.counts()-R.limit).." dans tes sacs. Clique pour comparer, rien n’est équipé pour toi."),texts())
 -- None of them is new: no word, no gold border.
 assert(not texts():find("Nouveau",1,true))
 for _,c in ipairs(S.reminderLayout(R.rows)) do assert(not (c.crop and c.k=="skin3" and c.crop[1]>=DeltaSimNative.well_hot[1] and c.crop[2]<=DeltaSimNative.well_hot[2]),"a forgotten piece is lit as new") end

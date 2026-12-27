@@ -93,8 +93,9 @@ class Inline(str):
         if self.path.startswith('Interface/Icons/'):
             from glyphs import glyph,emblem,EMBLEMS
             name=self.path.rpartition('/')[2].lower()
+            if 'shield' in name:name='inv_shield_04'
             if name in EMBLEMS:return emblem(size[0],name,False).convert('RGBA')
-            kind=13 if name.startswith('inv_') else 0
+            kind=next((k for word,k in (('_ring',11),('necklace',2),('amulet',2),('shoulder',3),('helm',1),('chest',5),('belt',6),('pants',7),('boots',8),('bracer',9),('gauntlet',10),('gloves',10),('talisman',12),('trinket',12),('_gem',12),('cape',4),('cloak',4)) if word in name),13 if name.startswith('inv_') else 0)
             return glyph(64,kind,'mace' if 'mace' in name or 'hammer' in name else 'axe' if '_axe' in name else 'dagger' if 'shortblade' in name else 'sword',sum(map(ord,name)),False).convert('RGBA').resize(size,Image.Resampling.LANCZOS)
         if self.path.isdigit():
             from PIL import ImageOps
@@ -202,11 +203,13 @@ def skin(img,v,scale,cache={}):
 def wrapped(p,text,font,width):
     # Widgets.lua keeps the French signs with their word.
     text=re.sub(' ([:;!?»%])','\u00a0\\1',text).replace('« ','«\u00a0')
-    lines=['']
-    for word in text.split(' '):
-        trial=(lines[-1]+' '+word).strip()
-        if lines[-1] and p.textlength(trial,font=font)*GAME>width+.5:lines.append(word)
-        else:lines[-1]=trial
+    lines=[]
+    for own in text.split('\n'):
+        lines.append('')
+        for word in own.split(' '):
+            trial=(lines[-1]+' '+word).strip()
+            if lines[-1] and p.textlength(trial,font=font)*GAME>width+.5:lines.append(word)
+            else:lines[-1]=trial
     return [line.replace('\u00a0',' ') for line in lines]
 def layout():
     """The commands of the main window, all inside it."""

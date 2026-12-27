@@ -210,10 +210,10 @@ function F.cell(fact)
  elseif fact.key=="mate" or fact.key=="bothHands" then text=T("brief."..fact.key)
  elseif not fact.delta then text=F.text(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] and T(key) or T("fact."..fact.key)) end
- local brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.key=="weaponType" and T("weapon."..tostring(fact.to)) or fact.key=="offHand" and T("brief.offHand")
+ local brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to),number(fact.from)) or fact.key=="weaponType" and T("weapon."..tostring(fact.to)) or fact.key=="offHand" and T("brief.offHand")
    or fact.key=="unskilled" and fact.rank and T("brief.unskilled",fact.rank,fact.max) or fact.delta and S.texts["brief."..fact.key..hand] and S.count(number(fact.delta,true),T("brief."..fact.key..hand)) or nil
  local rank=fact.key=="unskilled" and fact.rank or nil
- return {text=text,tip=F.text(fact),brief=brief,short=rank and T("short.unskilled",rank) or nil,start=rank and true or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
+ return {text=text,tip=F.text(fact),brief=brief,short=rank and T("short.unskilled",rank) or fact.key=="weaponSpeed" and T("cell.speedShort",number(fact.to)) or nil,start=rank and true or nil,frees=fact.key=="freeHand" or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
   tone=fact.key=="freeHand" and "gain" or (fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
@@ -440,6 +440,8 @@ function F.row(base,before,item,slot,mate)
   -- Between a dagger and another weapon the techniques change too: worse only when nothing can make up for it.
   elseif row.swap and row.direction=="loss" and row.tilt.told~="loss" then row.direction,row.open=nil,"mixed" end
   if role then S.roles.settle(row,base.gear,trial.gear) end
+  -- A two-hander whose numbers are all better still leaves a tank without his shield: never a plain gain to him.
+  if role and slot==16 and row.direction=="gain" and item.info.hand==4 and S.roles.shield(role) then row.direction,row.open,row.weighed,row.unshielded=nil,"mixed",nil,true end
   if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then
    -- Neither the claws of a Druid nor spells use the skill of a weapon: to them it is an errand to a weapon master, from
    -- level 20 for a polearm. The weapon that a class quest gives is worth the errand to everybody. once keeps what the

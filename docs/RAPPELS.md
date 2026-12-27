@@ -24,6 +24,7 @@ Une petite carte dit ce qu’un niveau apporte, dans l’ordre où l’on s’en
 - **Un point placé, une technique apprise** quittent la carte dès que le personnage est relu.
 - **Elle est prête deux secondes après le niveau**, ou après le combat. Plusieurs niveaux donnent une seule carte.
 - **Au niveau 60**, elle attend la simulation des sacs et ne garde que les gains nets, marge comprise. Le nouveau lieu n’est nommé que si la page Objectifs a déjà ses réponses.
+- **Une pièce par emplacement**, deux pour les anneaux et les bijoux : la meilleure. Les suivantes sont comptées en bas, « + 1 dans tes sacs », et la croix d’une ligne fait monter la prochaine (`R.order`).
 - **`/dsim oublis`** la rouvre, avec toutes les pièces oubliées.
 
 Quand seules des pièces sont nouvelles, elle s’appelle « À porter maintenant » :

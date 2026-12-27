@@ -6,7 +6,7 @@ Un Paladin frappe en solo, protège et soigne en donjon. La même hache est un g
 
 ## Ce que le joueur voit
 
-- **Dans l’infobulle.** D’abord la réponse pour ce qu’il porte, avec sa barre et son DPS. Puis une ligne par autre tenue : son image, son nom, une flèche, un mot. Quatre au plus, les gains d’abord. Maj les montre toutes, avec la pièce remplacée et ce qui change.
+- **Dans l’infobulle.** D’abord la réponse pour ce qu’il porte, avec sa barre et son DPS. Puis une ligne par autre tenue : son image, son nom, une flèche, un mot. Quatre au plus, les gains d’abord. Maj les montre toutes, avec l’image de la pièce remplacée et ce qui change le plus.
 - **Dans les sacs, sur une récompense et sur un jet de butin.** Une flèche bleue : pas mieux pour ce qu’il porte, mieux dans une autre tenue.
 - **Partout ailleurs**, le rôle suit la tenue portée.
 - **Dans Réglages, Tes tenues** : à quoi sert chacune, et un clic pour corriger ou ignorer.
