@@ -3,7 +3,7 @@
 -- place, the techniques to learn, a dungeon within reach. Nothing is ever done from here.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local L,F,V,T=S.loot,S.facts,S.verdict,S.text
-local R={rows={},lines={},limit=5}
+local R={rows={},others={},lines={},limit=5}
 S.reminders=R
 local frame,worker=CreateFrame("Frame"),CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -81,7 +81,8 @@ local function simulated(entry)
  end
 end
 -- Pure ordering. Newly wearable first, then gains, then the widest gap. A piece that another one
--- beats on every number in the same slot is left out.
+-- beats on every number in the same slot is left out. One piece for each place, two for the rings and the trinkets: the second list
+-- has the ones that come after, only counted.
 function R.order(found,dominates)
  local kept={}
  for i,a in ipairs(found) do
@@ -97,7 +98,14 @@ function R.order(found,dominates)
   if a.gap~=b.gap then return a.gap>b.gap end
   return a.key<b.key
  end)
- return kept
+ local first,others,held={},{},{}
+ for _,e in ipairs(kept) do
+  local place=e.slot==12 and 11 or e.slot==14 and 13 or e.slot
+  held[place]=(held[place] or 0)+1
+  local list=held[place]>((place==11 or place==13) and 2 or 1) and others or first
+  list[#list+1]=e
+ end
+ return first,others
 end
 local function search(from,pause)
  local level=S.live.level
@@ -123,9 +131,9 @@ local function search(from,pause)
   end
   pause()
  end
- found=R.order(found,S.quests.dominates)
+ local first,others=R.order(found,S.quests.dominates)
  -- The fields drawn by a line of the quest window.
- for _,e in ipairs(found) do
+ for _,list in ipairs({first,others}) do for _,e in ipairs(list) do
   local item=e.item
   local v=e.verdict or V.of(item,{facts={level=level,rows={e.row}}})
   e.verdict,e.row=v,e.shown or v.rows[1]
@@ -134,8 +142,8 @@ local function search(from,pause)
   e.place=item.origin and item.origin:match("^(.-)   ·") or item.origin or ""
   if e.where=="bank" and not e.place:find("^"..T("remind.bank")) then e.place=T("remind.bank") end
   e.kind="read"
- end
- return found
+ end end
+ return first,others
 end
 -- Never over the five steps of the first opening (Tour.lua).
 local function visible()
@@ -148,11 +156,11 @@ function R.read() R.asked=true;R.aside=nil;R.draw();S.Draw() end
 function R.draw() if S.paintReminder then S.paintReminder(visible() and R.rows or nil) end end
 function R.counts()
  local new=0
- for _,e in ipairs(R.rows) do if e.new then new=new+1 end end
- return #R.rows,new
+ for _,list in ipairs({R.rows,R.others}) do for _,e in ipairs(list) do if e.new then new=new+1 end end end
+ return #R.rows+#R.others,new
 end
-local function finish(rows,mode)
- R.rows=rows
+local function finish(rows,others,mode)
+ R.rows,R.others=rows,others
  -- A card that came by itself carries the button that stops it.
  if mode=="level" then R.came,R.asked=true,nil elseif mode=="ask" then R.came,R.asked=nil,true end
  local total,new=R.counts()
@@ -163,7 +171,7 @@ local function finish(rows,mode)
  local H=S.companion
  if mode=="level" then
   -- Old pieces only follow a new one. Without anything new the level stays silent.
-  if new==0 then R.rows={} end
+  if new==0 then R.rows,R.others={},{} end
   local from,to,token=R.from,S.live.level,{}
   R.to,R.token,R.lines=to,token,{}
   H.lines(from,to,function(lines)
@@ -178,7 +186,7 @@ local function finish(rows,mode)
  R.lines=H.refresh(R.lines,R.from or S.live.level,R.to or S.live.level)
  if mode=="ask" then R.active=total+#R.lines>0;if not R.active then say(T("remind.nothing")) end
  else
-  if R.bare then R.rows={} end
+  if R.bare then R.rows,R.others={},{} end
   if #R.rows+#R.lines==0 then R.active=nil end
  end
  R.draw()
@@ -202,9 +210,9 @@ function R.run(mode,from)
  worker:SetScript("OnUpdate",function(self)
   if combat() then self:SetScript("OnUpdate",nil);R.again={mode,from};return end
   deadline=clock()+(DeltaSimDB.budget or 5)
-  local ok,rows=coroutine.resume(job)
+  local ok,rows,others=coroutine.resume(job)
   if not ok then self:SetScript("OnUpdate",nil);R.error=rows;return end
-  if rows then self:SetScript("OnUpdate",nil);finish(rows,mode) end
+  if rows then self:SetScript("OnUpdate",nil);finish(rows,others,mode) end
  end)
  return true
 end
@@ -258,6 +266,8 @@ function R.ignore(e)
  S.state.reminded=S.state.reminded or {}
  S.state.reminded[e.key]=true
  for j=#R.rows,1,-1 do if R.rows[j].key==e.key then table.remove(R.rows,j) end end
+ -- The next one of this place takes the line.
+ for j,o in ipairs(R.others) do if o.slot==e.slot then R.rows[#R.rows+1]=table.remove(R.others,j);break end end
  if #R.rows+#R.lines==0 then R.active=nil end
  R.draw()
 end

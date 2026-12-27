@@ -469,7 +469,7 @@ H.choose(nil)
 SlashCmdList.DELTASIM("role chat");assert(R.now.key=="cat" and heard("Ton rôle : Chat."))
 SlashCmdList.DELTASIM("role auto");assert(R.now.key=="bear" and not S.state.role)
 SlashCmdList.DELTASIM("role");assert(E.page==3 and S.frame:IsShown())
-for _,cmd in ipairs({"dps","run","fresh","poison mh ip6"}) do printed={};SlashCmdList.DELTASIM(cmd);assert(heard("Je ne simule pas de combat"),cmd);assert(not S.busy and engineCalls==0) end
+for _,cmd in ipairs({"dps","run","fresh","poison mh ip6"}) do printed={};SlashCmdList.DELTASIM(cmd);assert(heard("DeltaSim ne simule pas de combat"),cmd);assert(not S.busy and engineCalls==0) end
 printed={};SlashCmdList.DELTASIM("points");assert(heard("Les points arrivent au niveau 60"))
 printed={};SlashCmdList.DELTASIM("nimporte");assert(heard("/dsim, sacs"));for _,line in ipairs(printed) do honest(line:gsub("||","/"),"help") end
 -- Whatever asks for a fight finds none.
@@ -527,6 +527,22 @@ S.state.gearProfile=nil
 -- From one weapon in each hand to a single one, the points say that they do not know.
 local two=S.loot.parse(mockItem(pick(16,57,2,4)));S.loot.calculate(two,60)
 local r=V.current(two).rows[1];assert(r.partial and V.answer(r)=="same" and r.warnings[1]:find("deux mains",1,true),serialize(r.warnings))
+-- A tank holds a shield. The weapon that fills both hands is never plainly better, the one that frees his shield gives more than its number.
+R.choose("tank");worn={[16]=pick(16,25,1,4)};reread();assert(S.ep and R.now.key=="tank")
+local both,one=0,0
+for _,hand in ipairs({4,2}) do for level=50,60 do for rank=1,2 do
+ local id=pick(16,level,rank,hand)
+ local item=id and S.loot.parse(mockItem(id))
+ if item then S.loot.calculate(item,60) end
+ local r=item and V.current(item).rows[1]
+ if r and r.slot==16 and r.delta and r.delta>0 then
+  if hand==4 then both=both+1;assert(V.answer(r)=="same" and r.partial and r.warnings[1]=="Sans bouclier avec elle" and V.beside(r)==r.warnings[1],serialize(r))
+  elseif r.warnings[1]=="Libère une main pour un bouclier" then
+   one=one+1;assert(V.answer(r)==(r.least and "up" or "same") and V.beside(r)==r.warnings[1],serialize(r))
+  end
+ end
+end end end
+assert(both>3 and one>3,both.." "..one)
 ''',name="level 60")
     print("Roles: choice, destination, talents, usual one; commands, saved file, level 60, two sets of weights OK")
 
@@ -1007,7 +1023,7 @@ assert(v.cause=="hands" and v.status=="unusable" and S.verdict.label(v)=="Mains 
 start();R=S.roles;gear(50);S.state.talentString=S.class.builds[1].code;reread()
 assert(R.now.key=="retribution" and R.why=="talents" and R.fights() and not S.engine and not S.mana and S.facts.available() and S.unit=="",R.why)
 E.navigate(3);local text=all()
-assert(text:find("Une bêta estime aussi ton DPS à ton niveau.",1,true) and text:find("Au niveau 60, je simule tes combats",1,true) and text:find("Ton vrai DPS se lit dans « Mes vrais combats ».",1,true),text)
+assert(text:find("Une bêta estime aussi ton DPS à ton niveau.",1,true) and text:find("Au niveau 60, DeltaSim simule tes combats",1,true) and text:find("Ton vrai DPS se lit dans « Mes vrais combats ».",1,true),text)
 assert(#S.essentialModel().contexts==3 and S.essentialModel().offer)
 -- The answer for later: only for the role that will have its fights.
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
@@ -1018,7 +1034,7 @@ H.choose(nil)
 for _,name in ipairs({"holy","tank"}) do
  R.choose(name);assert(not H.applies() and not R.fights())
  for _,item in ipairs(S.loot.bags) do assert(not S.verdict.current(item).ahead,"level 60 for a role without fights") end
- E.navigate(3);text=all();assert(text:find("Je ne simule pas de combat pour ce rôle",1,true) and text:find("WoWSims ne donne pas de poids pour ce rôle : au niveau 60 aussi",1,true) and not text:find("pour ta classe",1,true),text)
+ E.navigate(3);text=all();assert(text:find("DeltaSim ne simule pas de combat pour ce rôle",1,true) and text:find("Au niveau 60 aussi, DeltaSim comparera les statistiques",1,true) and not text:find("pour ta classe",1,true),text)
  assert(S.text("fact.limit")=="DeltaSim compare les statistiques. Il ne simule pas de combat pour ce rôle.",S.text("fact.limit"))
 end
 R.choose(nil);assert(S.text("fact.limit")==S.texts["fact.limit"])
@@ -1050,7 +1066,7 @@ for k,name in ipairs({"holy","tank"}) do
  assert(bar()==(name=="holy" and "Vindicte *Sacré Protection" or "Vindicte Sacré *Protection"),bar())
  E.navigate(4);E.settings=4;assert(#S.essentialModel().settings.rows==1,"no method to choose")
  S.simulate(false,true,true);assert(not S.busy);S.toggleMode(true);assert(not S.ep)
- printed={};SlashCmdList.DELTASIM("dps");assert(heard("pour ce rôle"));printed={};SlashCmdList.DELTASIM("points");assert(heard("WoWSims ne donne pas de poids pour ce rôle"))
+ printed={};SlashCmdList.DELTASIM("dps");assert(heard("pour ce rôle"));printed={};SlashCmdList.DELTASIM("points");assert(heard("Ce rôle n’a pas de note globale"))
  E.navigate(4);E.settings=2
 end
 -- Back in one click of the bar, from the page of a slot: what it offered to a tank leaves with him.
@@ -1106,9 +1122,9 @@ turnIn({{id=2549},{id=118}});assert(Q.entries[1].direction=="gain" and not Q.ent
 -- The same on a roll, and nothing once he is a healer: that is what he plays.
 worn[16],worn[17]=6691,273027;reread();S.frame:Hide()
 local function roll(n,id) mockStart(n,mockItem(id),40);for i=1,400 do advance() end;local t=read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2]);mockEnd(n);S.loot.active=nil;return t end
-assert(roll(1,6689):find("Pour soigner, elle peut servir.",1,true))
+assert(roll(1,6689):find("Elle peut servir à ton rôle Sacré.",1,true))
 -- In the bags: on the page of the piece that is read, and in its tooltip. Not on what he should wear today.
-local E,word=S.essential,"Pour soigner, elle peut servir."
+local E,word=S.essential,"Elle peut servir à ton rôle Sacré."
 mockBags[0]={mockItem(6689),mockItem(2549),mockItem(118)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
 local function read_(id)
  SlashCmdList.DELTASIM("");S.frame:Show();E.navigate(1)
@@ -1122,7 +1138,7 @@ local page,tip=read_(6689);assert(page and tip,tostring(page).." "..tostring(tip
 page,tip=read_(2549);assert(not page and not tip,tostring(page).." "..tostring(tip))
 mockBags[0]={};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000);S.frame:Hide()
 R.choose("holy");mockDrain(60000);S.frame:Hide()
-assert(not roll(2,6689):find("elle peut servir",1,true))
+assert(not roll(2,6689):find("Elle peut servir",1,true))
 assert(engineCalls==0)
 ''',name="other PRIEST")
     # A Warrior who kills keeps the plate of a tank. Three ways to kill are one side only: a Mage has no other.

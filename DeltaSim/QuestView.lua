@@ -420,7 +420,7 @@ local function level(ui,rows)
  local y=OUT+TOP
  for j=1,math.min(#rows,FIRST) do owned(ui,rows[j],X,y,wide,j==1);y=y+ROW end
  for j,line in ipairs(R.lines) do bring(ui,line,X,y,wide,R.lines[j-1]);y=y+ROW end
- local more=#rows-FIRST
+ local more=math.max(0,#rows-FIRST)+#R.others
  local stops=R.came and not R.asked
  F.text(ui,X,h-OUT-39,stops and wide-150 or wide,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("card.foot"),F.dim,13,not R.came and "CENTER" or nil)
  if stops then stop(ui,X+wide-138,h-OUT-39) end
@@ -456,7 +456,7 @@ local function reminders(ui,rows)
   hover(ui,e,X,y,wide-36,LINE-6,function() R.open(e) end)
   F.button(ui,X+wide-32,y+17,22,22,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
  end
- local more=#rows-shown
+ local more=#rows-shown+#R.others
  if R.came and not R.asked then
   F.text(ui,X,h-OUT-39,wide-150,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("remind.foot"),F.dim,14)
   stop(ui,X+wide-138,h-OUT-39)

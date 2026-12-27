@@ -98,7 +98,8 @@ function builders.item(b,slot)
   local key=id.."/"..(sid or 0)
   if R.filter=="mine" and not mine[key] then return end
   local v={id=id,info=i,suffix=sid}
-  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],order=facts and S.engine and i.ilvl or P.priority(v,sets,slot),
+  -- lost: nobody knows where it comes from. It stands after the ones that he can go for.
+  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],lost=not mine[key] and I.where(id)[1][1]==9 or nil,order=facts and S.engine and i.ilvl or P.priority(v,sets,slot),
    apply=function(sheet)
     local ok,err=M.equip(sheet,slot,id)
     if not ok then return err end
@@ -304,6 +305,7 @@ local reader=CreateFrame("Frame")
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function before(x,y)
  if (x.rank or 7)~=(y.rank or 7) then return (x.rank or 7)<(y.rank or 7) end
+ if x.lost~=y.lost then return y.lost end
  if x.order~=y.order then return x.order>y.order end
  return x.key<y.key
 end

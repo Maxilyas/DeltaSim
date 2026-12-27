@@ -152,6 +152,8 @@ for _,x in ipairs(examples) do
   end
  end
  -- Shift keeps the exact numbers and every reason, limit and slot. The chat gets the same in words.
+ -- A sum of points stands in two columns, without its dot.
+ local function told(long,text) return mockTold(long,x.env.method=="score" and text:gsub("%s+·%s+"," ") or text) end
  for _,plain in ipairs({false,true}) do
   local long=table.concat(V.lines(x.item,v,true,plain),"\n")
   if v.delta then
@@ -164,12 +166,12 @@ for _,x in ipairs(examples) do
       assert(near and mockTold(long,row.samples.." combats"),long)
      end
      if row.enchant then assert(mockTold(long,row.enchant),long) end
-     for _,list in ipairs({row.reasons,row.warnings}) do for _,text in ipairs(list) do assert(mockTold(long,text),x.name.." "..text.."\n"..long) end end
+     for _,list in ipairs({row.reasons,row.warnings}) do for _,text in ipairs(list) do assert(told(long,text),x.name.." "..text.."\n"..long) end end
     end
    end
-   if x.env.method=="score" then assert(not long:find("±",1,true) and not long:find("combats",1,true) and long:find("ensembles compris. Effets spéciaux exclus.",1,true),long) end
+   if x.env.method=="score" then assert(not long:find("±",1,true) and not long:find("combats",1,true) and long:find("Les effets spéciaux ne comptent pas.",1,true),long) end
   end
-  for _,text in ipairs(v.reasons) do assert(mockTold(long,text),x.name) end
+  for _,text in ipairs(v.reasons) do assert(told(long,text),x.name) end
   if plain then assert(not long:find("|T",1,true) and long:find("DeltaSim",1,true),long) end
  end
 end

@@ -440,6 +440,8 @@ function F.row(base,before,item,slot,mate)
   -- Between a dagger and another weapon the techniques change too: worse only when nothing can make up for it.
   elseif row.swap and row.direction=="loss" and row.tilt.told~="loss" then row.direction,row.open=nil,"mixed" end
   if role then S.roles.settle(row,base.gear,trial.gear) end
+  -- A two-hander whose numbers are all better still leaves a tank without his shield: never a plain gain to him.
+  if role and slot==16 and row.direction=="gain" and item.info.hand==4 and S.roles.shield(role) then row.direction,row.open,row.weighed,row.unshielded=nil,"mixed",nil,true end
   if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then
    -- Neither the claws of a Druid nor spells use the skill of a weapon: to them it is an errand to a weapon master, from
    -- level 20 for a polearm. The weapon that a class quest gives is worth the errand to everybody. once keeps what the
