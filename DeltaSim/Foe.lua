@@ -133,8 +133,17 @@ function F.judge(c,aim,life)
  end
 end
 
+-- Is a tank in place? Only at level 60 for now: below it nothing fights for him (Roles.lua, R.early).
+function F.on()
+ local S=DeltaSim
+ local now=S.roles and S.roles.now
+ return now~=nil and now.side=="hold" and not (S.live and (S.live.level or 60)<60)
+end
 -- A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more (target.go,
 -- spell_outcome.go). A creature strikes every two seconds for what Growth.lua says, a fifth more or less.
+-- What it reads there and that the fights of the others leave aside, with the step that measures each one (Estimate.lua).
+F.reads={maxHealth=500,strength=40,agility=40}
+F.reads.stats={armorValue=500,def=10,dodge=12,dodgep=1,parry=15,parryp=1,block=10,blockp=2,blockv=30,hp5=20}
 function F.sheet(p,own)
  local s,tgt=p.stats or {},p.target or {}
  local level=tgt.level or 63
