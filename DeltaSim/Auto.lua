@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.39.2"
+A.build="0.40.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -42,12 +42,20 @@ local guesses,gauge,vague={},nil,false
 function A.guess(item) return enabled() and not cache[item.key] and guesses[item.key] or nil end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function shown() return S.frame and S.frame:IsShown() and true or false end
--- What the player looks at can use what he allows. Behind a closed window the work stays gentle.
-local function pace() return shown() and DeltaSimDB.budget or 2 end
 local function redraw()
  if S.bags then S.bags.refresh() end
  if S.tracker then S.tracker.draw() end
  if S.frame and S.frame:IsShown() and S.essential and S.essential.watching() then S.Draw() end
+end
+-- An answer without a fight takes an instant: the bags have thirty of them at once. They are drawn four times a second, and with the
+-- last one.
+local painted=0
+local function drawAnswer()
+ for _,v in ipairs(queue) do if not cache[v.key] then
+  if math.abs(clock()-painted)<250 then return end
+  break
+ end end
+ painted=clock();redraw()
 end
 function A.cached(key) return enabled() and cache[key] or nil end
 function A.collect()
@@ -63,6 +71,13 @@ local function usable(v)
 end
 local function allowed(t)
  return (t==GameTooltip or t==ItemRefTooltip or t==AtlasLootTooltip) and not (t.IsForbidden and t:IsForbidden())
+end
+-- What the player looks at can use what he allows: the window, or the bags that wait for their signs. Under a tooltip, never more than
+-- the normal share. The rest of the time the work stays gentle.
+function A.pace()
+ if shown() or S.bags and S.bags.open() then return DeltaSimDB.budget end
+ for t in pairs(watching) do if allowed(t) and t:IsShown() then return math.min(5,DeltaSimDB.budget) end end
+ return 2
 end
 local function itemLink(t,data,info)
  if data and not usable(data.id) then return end
@@ -97,8 +112,16 @@ local function slotUnclear(r)
  local margin=math.sqrt(a.margin^2+b.margin^2)
  return margin>3*S.grain and math.abs(a.delta-b.delta)<=margin
 end
+-- Twenty-four fights are an answer when nothing can turn it round: the best place is known and gains half more than its margin, or each
+-- of them loses as much. The bags stop there. The number itself goes on to sixty fights under the mouse.
+local function clear(r)
+ if r.best.delta>1.5*r.best.margin then return not slotUnclear(r) end
+ for _,row in ipairs(r.rows) do if row.delta and row.delta>=-1.5*row.margin then return false end end
+ return true
+end
 function needsPrecision(r)
  if not r or r.preview or r.interrupted or r.final or not r.best then return false end
+ if r.n==24 then return 60 end
  if r.n==200 then
   if slotUnclear(r) then return 600 end
   for _,row in ipairs(r.rows) do
@@ -136,8 +159,9 @@ end
 local counted={}
 -- The unit of a role speaks for it: nobody else reads "% survie". Its name is only missing there when the talents say another one.
 local function spoken(role)
+ if S.measure==nil then return false end
  local base,why=S.roles.base()
- return S.measure~=nil and role==base and why~="first"
+ return role==base and why~="first"
 end
 local function hint(whole,key)
  local d,words=DeltaSimDB,{}
@@ -510,7 +534,11 @@ local function start(v,refine,later)
  end
  local r,jobs=L.plan(v)
  if S.ep and jobs then S.ep.scoreLoot(r,jobs);jobs=nil end
- if not jobs or #jobs==1 then A.publish(v,r);redraw();return end
+ if not jobs or #jobs==1 then
+  A.publish(v,r)
+  if groups[v.key] then drawAnswer() else redraw() end
+  return
+ end
  local function preview(results,n)
   L.score(r,results,n,60)
   notify(v.key,r)
@@ -586,7 +614,7 @@ local function work(dt)
   else
    local r=saved and S.companion and S.companion.value(focus.item) or saved
    if r and focus.refine~=needsPrecision(r) then
-    focus.refine=needsPrecision(r);focus.delay=r.n==200 and 1.5 or .65
+    focus.refine=needsPrecision(r);focus.delay=r.n==200 and 1.5 or r.n==60 and .65 or .2
    end
    focus.delay=focus.delay-dt
    if focus.delay>0 then return end
@@ -606,7 +634,7 @@ local function work(dt)
  -- Every waiting piece has its estimate before the first of them fights.
  if vague and not job and not focus and not wanted then
   gauge=gauge or {co=coroutine.create(estimate)}
-  gauge.deadline=clock()+pace()
+  gauge.deadline=clock()+A.pace()
   local ok,why=coroutine.resume(gauge.co)
   if not ok then A.lastGuessError=tostring(why) end
   if gauge and (not ok or coroutine.status(gauge.co)=="dead") then gauge,vague=nil,false;redraw() end
@@ -637,7 +665,7 @@ local function work(dt)
   if job and more then job.asked=true end
   if not job then return end
  end
- local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or pace())
+ local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or A.pace())
  if not ok then
   A.lastError=res
   if job.n>60 then
@@ -652,8 +680,7 @@ local function work(dt)
   L.score(job.result,res,job.n,job.n)
   if job.n==24 then
    local r=job.result
-   if #r.rows==1 and #r.notes==0 and math.abs(r.best.delta)>math.max(20,3*r.best.margin) then
-    r.fast=true
+   if clear(r) then r.fast=true
    else
     job.n=60;job.advance=S.makeSeries(job.profiles,60,24,nil,true)
     r.preview=true;if not job.ahead then notify(job.item.key,r) end

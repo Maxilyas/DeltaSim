@@ -36,14 +36,17 @@ local function around(level,k)
  if k and not a[k] then a,b=rows[2],rows[3] end
  return a,b,(level-a[1])/(b[1]-a[1])
 end
--- Without a piece, a talent or a buff. The seven words above, and ap, rap.
+-- Without a piece, a talent or a buff. The seven words above, and ap, rap. Asked for each profile: nobody writes in the answer.
+local naked,who,when
 function G.bare(race,level)
+ if naked and who==race and when==level then return naked end
  local a,b,x=around(level)
  local people,t=peoples[race] or peoples.Human,{}
  for i,word in ipairs(words) do t[word]=floor(a[i+1]+(b[i+1]-a[i+1])*x+.5)+(people[i] or 0) end
  if early[13] and level<25 then t.mana=early[level] or floor(65+(early[13]-65)*(level-1)/12+.5) end
  t.ap=power[1]*level-power[2]
  t.rap=power[3] and power[1]*level-power[3] or 0
+ naked,who,when=t,race,level
  return t
 end
 -- Percent of critical strikes for a point of Agility, of Intellect. What one per cent costs grows in a straight line.

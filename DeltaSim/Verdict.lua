@@ -83,15 +83,15 @@ function V.row(r,row,env)
 end
 local headline={"delta","margin","samples","base","value","percent","direction","settled","cause"}
 local rank={pending=1,stopped=2,unavailable=3,missing=4,unusable=5}
+-- With two slots, the one where the piece reads best comes first.
+local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
+local function place(v) return order[v.direction or v.open] or 6 end
 -- Below level 60: what the items alone say. No unit, no number that sums them up.
 -- plan comes from Facts.plan. required is the level the client asks, when it is known.
 local function factual(item,plan,required)
  local out={id=item.id,key=item.key,method="facts",partial=false,rows={},reasons={},warnings={},level=plan.level,required=required}
  local locked=required~=nil and plan.level~=nil and required>plan.level
  local first
- -- With two slots, the one where the piece reads best comes first.
- local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
- local function place(v) return order[v.direction or v.open] or 6 end
  for j,row in ipairs(plan.rows) do
   local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},remarks={},old={id=row.old}}
   -- What explains the number is no doubt about it: the tooltip writes it in grey.
@@ -341,7 +341,7 @@ function V.measures(v)
  for _,one in ipairs(v.beside or {}) do
   if math.abs(one.delta)>math.max(.05,one.margin) then
    local text=string.format("%+."..S.digits(one.delta).."f",one.delta)
-   text=one.word=="hold" and S.percent(text) or comma(text)
+   text=one.word=="hold" and S.percent(text) or one.word=="lasts" and string.format("%+.0f s",one.delta) or comma(text)
    out[#out+1]=T("beside."..one.word,text);list[#list+1]={word=one.word,delta=one.delta,text=text}
   end
  end
@@ -438,11 +438,12 @@ function V.origin(v,later)
    local digits="%+."..S.digits(v.margin).."f"
    add("margin",S.written(digits:format(v.delta-v.margin)),S.written(digits:format(v.delta+v.margin)))
   end
-  local proof=DeltaSimProof and S.class and DeltaSimProof[S.class.combat and S.class.combat.key or S.class.key]
+  local proof=DeltaSimProof and DeltaSimProof[S.beta.who() or ""]
   -- A tank has his own, for what he asks (tools/proof.py).
-  if S.mana and S.mana.aims and S.roles.now.side=="hold" then proof=DeltaSimProof[S.class.key..".tank"];proof=proof and (proof[S.mana.aim()] or proof) end
+  if DeltaSimProof and S.mana and S.mana.aims and S.roles.now.side=="hold" then proof=DeltaSimProof[S.class.key..".tank"];proof=proof and (proof[S.mana.aim()] or proof) end
   if proof then
    local several=c and c.targets>1
+   if S.measure=="heal" then several=S.sheet and S.sheet.options.group end -- how many he heals
    add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)
   end
  end

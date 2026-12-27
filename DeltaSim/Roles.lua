@@ -21,7 +21,12 @@ end
 function R.other() end
 function R.also() end
 -- An outfit kept for the other engine of the class: its pieces can be worn, its talents and its habits are not for this one.
-function R.foreign(o) return class~=nil and class.engines~=nil and o.engine~=nil and o.engine~=S.engine end
+-- The same for one that heals beside one that hurts, when one engine plays both (Healers.lua): its talents say which.
+function R.foreign(o)
+ if not class or o.engine==nil then return false elseif class.engines then return o.engine~=S.engine end
+ local role=R.now and R.guess(o.talents)
+ return role~=nil and (role.side=="heal")~=(R.now.side=="heal")
+end
 -- The time between two blows that an enchant or a stone adds its damage to. A paw takes it at every blow, one second for a
 -- cat, two and a half for a bear, whatever the weapon (sim/druid/forms.go, imbue_test.go).
 function R.pace(i)
@@ -169,10 +174,15 @@ R.least=1
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
 -- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
 function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
--- Does it play this role before level 60 too? Not a tank yet: nothing says what strikes him there (Foe.lua).
-function R.early(role) return R.fights(role) and (role or R.now).side~="hold" end
+-- Does it play this role before level 60 too? Not a tank yet: nothing says what strikes him there (Foe.lua). Nor a healer: his spells of these
+-- levels are not written yet (PriestHeal.lua).
+function R.early(role) return R.fights(role) and (role or R.now).side=="kill" end
 -- Is it the engine in place that plays it? A class with two engines only fights with one of them at a time (Stage.lua).
-function R.plays(role) return R.fights(role) and (not class.engines or class.engines[(role or R.now).key]==class.engine) end
+-- Those that strike, that hold and that heal are not measured by the same number: when his own role has fights, he sees those of its kind.
+function R.plays(role)
+ role=R.find((role or R.now).key)
+ return R.fights(role) and (not class.engines or class.engines[role.key]==class.engine) and (not R.fights() or role.side==R.now.side)
+end
 function R.sync()
  local role,why=R.read()
  local state=S.state or {}
@@ -182,7 +192,7 @@ function R.sync()
  local ep=R.scored(role) and (engine and state.useEP or not engine and not state.plain) and class.ep or nil
  local moved,voice=turned or R.now~=role or S.ep~=ep or S.engine~=engine,turned or S.engine~=engine or R.now==nil or R.fights(R.now)~=R.fights(role)
  R.now,R.why,S.ep,S.engine,S.mana=role,why,ep,engine,engine and class.combat or nil
- if class.combat and class.combat.turn then class.combat.turn() end
+ if class.combat and class.combat.turn then class.combat.turn(engine~=nil and role.side=="heal") end
  local measured=S.measure
  local unit=S.measured(engine and not ep and S.mana.measure and S.mana.measure() or nil)
  moved,voice=moved or S.measure~=measured,voice or S.measure~=measured
@@ -201,7 +211,8 @@ end
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 local function said(key)
  -- What measures something else than damage says so, or does not name it (S.measure).
- local other=S.measure and S.texts[key.."."..S.measure] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
+ -- A healer keeps his own words with points too: they never speak of damage.
+ local other=(S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
  if other then return other end
  if S.engine=="caster" then return S.texts[key.."."..class.key] or S.texts[key..".caster"] or nil end
  local own=S.engine and S.mana
@@ -301,8 +312,11 @@ function R.methods(rows)
  rows[1]={kind="choice",key="method",options={{label=T("points.name"),on=S.ep~=nil,run=function() R.method(false) end},{label=T("points.facts"),on=S.ep==nil,run=function() R.method(true) end}}}
 end
 function R.about(role)
+ -- What a role that strikes much less than another one of its class is worth beside it, at level 60 and before (docs/PRETRE.md).
+ local beside="role."..key.."."..role.key..(S.live and S.live.level==60 and ".worth" or ".young")
  return role.name.."\n"..T("role.side."..role.side).."\n"..T("role."..key.."."..role.key..".1").." "..T("role."..key.."."..role.key..".2")
   ..(role==R.now and "\n"..T("role.why."..R.why) or "\n"..T("role.pick"))
+  ..(S.texts[beside] and "\n"..T(beside) or "")
 end
 -- The names of what counts, on one side: "Force, Agilité, critique".
 local rates={cr=true,hr=true,er=true,haste=true,def=true,dodge=true,parry=true,block=true}

@@ -314,7 +314,7 @@ local function resume(self)
  local ok,done=pcall(R.reading,8)
  if ok and not done then return end
  R.reading=nil;self:SetScript("OnUpdate",nil)
- if not ok then S.lastDrawError=done else S.Draw() end
+ if not ok then S.lastDrawError=done else R.known=R.asked;S.Draw() end
 end
 local function read(b)
  local whole=S.facts.total(b)
@@ -388,14 +388,21 @@ local function list()
  if R.filter=="wish" then for _ in pairs(S.state.wishes or {}) do wishes=wishes+1 end end
  local id=table.concat({R.slot,R.aspect,R.aspect=="item" and R.filter or "",R.query,P.defaultPhase(),R.aspect~="item" and b.gear[R.slot] or "",R.whole=="bare" and "bare "..table.concat(S.tips.bare()," ") or R.whole and "whole" or "",R.aspect=="poison" and ((R.alone or not armed(b)) and "alone" or pair(b.poisons.mh,b.poisons.oh)) or "",S.ep and S.ep.profile().key or "",S.roles.now and S.roles.now.key or "",S.live.level,#bags,wishes},"|")
  if R.id~=id then
-  R.id,R.rows=id,(followed and builders.wish or builders[R.aspect])(b,R.slot)
+  R.id,R.known,R.rows=id,nil,(followed and builders.wish or builders[R.aspect])(b,R.slot)
   table.sort(R.rows,function(x,y) if x.order~=y.order then return x.order>y.order end return x.key<y.key end)
  end
  if not B.current(id) then
   for _,row in ipairs(R.rows) do row.fixed=current(b,row) and {n=0,delta=0,margin=0,same=true} or nil;row.error=nil end
   B.show(id,R.rows)
   R.reading=nil
-  if S.facts.available() and R.aspect=="item" then read(b) end
+  if S.facts.available() and R.aspect=="item" then
+   -- He only looked at another page: hundreds of pieces have their answer already, as long as nothing moved.
+   R.asked={version=S.version,fights=S.beta.turns,inputs=S.auto.inputs()}
+   if not R.known or not S.same(R.known,R.asked) then
+    R.known=nil;read(b)
+    if not R.reading then R.known=R.asked end
+   end
+  end
  end
  if R.reading then reader:SetScript("OnUpdate",resume) end
  -- Without a number to rank it, the piece of the player has nothing to do in the list: it stands above.

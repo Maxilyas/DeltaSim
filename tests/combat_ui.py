@@ -134,7 +134,7 @@ S.seed=234;S.stop();S.simulate(false,true);finish();assert(S.results.dps==dps,S.
     print("PALADIN fights, healing, holding and back: models of his fights only, no DPS without one, same numbers OK")
 
 def warrior():
-    """The Warrior: his fights for Arms and Fury, statistics for Protection, and nothing of a Rogue or of a caster."""
+    """The Warrior: his fights for Arms and Fury, those of Protection apart, and nothing of a Rogue or of a caster."""
     vm=display.session("WARRIOR",first=True)
     ui.bind(vm)
     vm.execute("""
@@ -213,14 +213,11 @@ W.reset();finish()
 -- The outfits of his role only, in both tiers.
 E.lab("sets");rooms.sets.models=true;S.Draw();finish()
 local n=0;for _,q in ipairs(rooms.sets.rows) do if q.model then n=n+1;assert(q.name:find("Fureur"),q.name) end end;assert(n==4,n)
--- Protection has no fight here: statistics and points, no DPS anywhere. And back.
+-- Protection fights to hold (tests/tank.py reads its pages): another measure, and none of it stays behind. And back.
 R.choose("tank");mockDrain(60000)
-assert(not S.engine and not S.mana and S.ep and S.unit=="pts" and not S.sheet.engine)
-for page=1,5 do
- E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
- for _,c in ipairs(S.layout()) do assert(not (c.text or ""):find("DPS",1,true) and not (c.tip or ""):find("DPS",1,true),page.." "..tostring(c.text)..tostring(c.tip)) end
-end
-R.choose(nil);mockDrain(60000);assert(S.engine=="rage" and S.unit=="DPS" and S.sheet.autoRaid)
+assert(S.engine=="rage" and S.measure=="hold" and S.unit~="DPS" and not S.ep)
+for page=1,5 do E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError) end
+R.choose(nil);mockDrain(60000);assert(S.engine=="rage" and not S.measure and S.unit=="DPS" and S.sheet.autoRaid)
 S.toggleMode(true);finish();assert(S.ep and S.unit=="EP" and not S.results);S.toggleMode(false);finish();assert(S.unit=="DPS")
 S.auto.set(true);finish()
 GameTooltip:hover(mockItem(17068));finish();assert(GameTooltip:body():find("DPS"),GameTooltip:body());GameTooltip:Hide()
@@ -241,7 +238,7 @@ for _,a in ipairs(found and found.answers or {}) do assert(a.delta>a.margin and 
 found=seek("talents")
 for _,a in ipairs(found and found.answers or {}) do assert(M.validTalents(a.talents) and M.points(a.talents)==51 and a.delta>a.margin) end
 """)
-    print("WARRIOR points to DPS, every page, habits of the three lists, builds, gains, potions, outfits, Protection by points, both searches OK")
+    print("WARRIOR points to DPS, every page, habits of the three lists, builds, gains, potions, outfits, Protection and back, both searches OK")
 if __name__=="__main__":
     import parallel
     parallel.run("combat_ui",[("test",(token,)) for token in ("HUNTER","PALADIN")]+[("paladin",()),("warrior",())])

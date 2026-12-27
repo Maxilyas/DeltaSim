@@ -1,6 +1,6 @@
 # Les neuf classes
 
-Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour ses trois rôles, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour Ombre, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Le Guerrier Protection se bat lui aussi, jugé sur [le temps qu’il tient](#les-coups-du-boss). Les autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
+Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour ses trois rôles, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour ses quatre rôles, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Le Guerrier Protection se bat lui aussi, jugé sur [le temps qu’il tient](#les-coups-du-boss), et le Prêtre Discipline ou Sacré sur [les soins que sa mana peut tenir](#les-soins). Les autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
 
 | Classe | Rôles | Points au niveau 60 | Destinations de talents |
 | --- | --- | --- | ---: |
@@ -8,7 +8,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 | Paladin | Vindicte, simulé au niveau 60 ; Sacré, Protection | Vindicte : avec ou sans Horion sacré. Aucun poids publié pour les deux autres | 4 |
 | Mage | Arcanes, Feu, Givre | des combats | 6 |
 | Démoniste | Affliction, Démonologie, Destruction, simulées au niveau 60 | aucun poids publié | 5 |
-| Prêtre | Ombre, simulée au niveau 60 ; Châtiment, Discipline, Sacré | tous : une cible ou tout le raid pour les soins | 3 |
+| Prêtre | tous, simulés au niveau 60 | tous : une cible ou tout le raid pour les soins | 4 |
 | Chaman | Élémentaire et Amélioration, simulés au niveau 60 ; Restauration | les deux premiers | 4 |
 | Druide | Équilibre et Chat, simulés au niveau 60 ; Ours, Restauration | les trois premiers | 4 |
 
@@ -31,7 +31,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 - Un rôle laissé de côté lit encore les pièces d’avant le niveau 60 : `Facts.sync` les garde pour lui et les retire quand un combat répond.
 - `db.sets`, vide pour une classe sans moteur, reçoit les bonus d’ensemble de la classe. Un effet qui manque à `Items.lua` s’ajoute dans `tools/effect_rules.py`. Ce qui n’est pas simulé doit rendre `M.partialItem` vrai : la pièce est alors annoncée « à vérifier ».
 - Les pièces que portent les classes qui frappent, armes à deux mains, bâtons, mailles, plaques et pièces de la classe, sont lues dans la référence par `tools/striker_effects.py`, avec les règles du Guerrier (`tools/warrior_effects.py`). Quatre listes par classe : ce que son fichier lit lui-même (`own`, puis `D.read`), ce qui ne change rien à ses combats (`asleep`), ce qui s’écrit à la main (`special`), ce que personne ne sait compter (`unread`). Une pièce que personne n’a rangée arrête la génération. `ManaProfiles.lua` charge ces lignes, `ManaEngine.lua` les joue, et `tools/class_wear.py` joue chacune dans la référence.
-- Un moteur : `E.Prepare(profil)`, puis `E.NewFight(c)` qui rend la fonction jouant un combat et rendant sa durée. `E.Run` joue les séries pour tous. Chaque décision a sa suite de hasard, nommée d’après ce qu’elle décide ([MOTEUR.md](MOTEUR.md)). `ManaEngine.lua` lit la classe par `class.combat.fight`. Pour un lanceur de sorts, `CasterEngine.lua` et `CasterProfiles.lua` font déjà tout ce qui n’est pas propre à la classe : suivre [MAGE.md](MAGE.md), puis [PRETRE.md](PRETRE.md) pour une classe dont un seul rôle se bat.
+- Un moteur : `E.Prepare(profil)`, puis `E.NewFight(c)` qui rend la fonction jouant un combat et rendant sa durée. `E.Run` joue les séries pour tous. Chaque décision a sa suite de hasard, nommée d’après ce qu’elle décide ([MOTEUR.md](MOTEUR.md)). `ManaEngine.lua` lit la classe par `class.combat.fight`. Pour un lanceur de sorts, `CasterEngine.lua` et `CasterProfiles.lua` font déjà tout ce qui n’est pas propre à la classe : suivre [MAGE.md](MAGE.md), puis [PRETRE.md](PRETRE.md) pour une classe dont tous les rôles ne se battent pas, ou dont deux rôles se partagent un moteur : `D.style` y choisit la liste, `D.who` le nom sous lequel ses preuves sont rangées.
 - L’écran : les poids de `UI.lua`, les techniques de `Icons.lua`, les habitudes de `RoomTarget.lua`, dont se sert la recherche de `Search.lua`, les potions de `RoomPrep.lua`, le détail d’`Insights.lua`. Chercher `S.mana` : sans `hunter` ni `warrior`, ces endroits supposent un Paladin, sauf si la classe répond elle-même (`weights`, `lines`, `caps`, `habits`, `lists`, `priority`, `help`, `drink`, `icon`, `cooldowns` de `CasterProfiles.lua` et `MageCombat.lua`).
 
 **Deux moteurs dans une classe.** Un Chaman lance ou frappe, un Druide est un sélénien ou un félin : deux façons de se battre qui n’ont rien en commun. Dans `PLAIN`, `engines=dict(elemental='caster',enhancement='mana')` donne un moteur à chaque rôle qui se bat, `fights` les nomme tous, et `engine` est celui du premier rôle. Un seul est en place à la fois (`Stage.lua`) :
@@ -47,9 +47,11 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 
 `tests/stage.py` vérifie le tout.
 
+**Deux côtés d’un même moteur.** Un Prêtre soigne et blesse avec les mêmes horloges, la même fiche et les mêmes pièces : ses soins ne sont pas un second moteur. `Healers.lua` garde à part ce qu’un soigneur lit autrement (`H.own(table, mot, valeur)`), et `R.sync` le met en place avec `class.combat.turn(true)` quand son rôle vient. Un rôle du même moteur qui lit autre chose suit le même chemin. Dans une classe qui a aussi deux moteurs, le Chaman par exemple, remettre l’autre côté (`turn(false)`) avant que `Stage.play` quitte celui des sorts : personne ne l’a encore essayé.
+
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. Ou lui donner son propre banc, comme `tools/warrior_bench.go` : caractéristiques, tenues, plusieurs cibles, habitudes, pièces et talents un par un. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
-`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py` celles d’une classe dont un seul rôle se bat, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
+`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
 ## Les coups du boss
 
@@ -135,6 +137,55 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, l’enchantement d
 - **Ce qui attend une vie basse** ne dépend que du soigneur, et n’est joué d’aucun côté : sinon l’écart monte à 3 % contre plusieurs cibles. Cela compte les capacités raciales, comme celle de l’Orc (1299026) : une seule, sur un combat de 45 secondes, faisait 1 % de menace. Dans le banc, leur numéro va dans `last`. La ligne reste dans la liste et ne part jamais (`never`) : ôtée, la technique partirait dès l’engagement, avec les recharges que la référence presse d’elle-même.
 - **Jamais la moyenne de combats divisés un par un** : un combat chanceux tiendrait toujours.
 
+## Les soins
+
+Un soigneur est jugé sur les soins par seconde qu’il peut **tenir** jusqu’à la fin du combat, boucliers compris. `Healers.lua` a ce que toutes les classes partagent, `PriestHeal.lua` ce qui est propre au Prêtre, et [sa page](PRETRE.md#discipline-et-sacré) les nombres et les mesures.
+
+**Ce que vaut une pièce.** Un seul nombre, et la durée du combat décide du reste. En quarante-cinq secondes sur une personne, un soigneur a plus de mana que de temps : la force d’un sort compte, la mana presque pas. En trois minutes, la même Intelligence vaut au moins cinq fois plus de points de soin, parce qu’elle devient un sort de plus. Sur un groupe, où il dépense davantage, elle compte dès quarante-cinq secondes ([les nombres du Prêtre](PRETRE.md#ce-que-vaut-un-point)). Personne n’a donc à choisir entre « force » et « mana » : il choisit son combat, comme tout le monde. À côté, tirés des mêmes combats, la force du sort qu’il répète (`beside.spell`) et le temps que durerait sa mana sans jamais attendre (`beside.lasts`).
+
+**Trois allures.** `H.plan` range ses sorts d’après ce qu’ils soignent, coûtent et durent, sur le personnage tel qu’il est habillé :
+
+1. **À fond**, tant que sa mana, avec la potion et la rune qui l’attendent, couvre les deux tiers de ce qu’il lui faudrait pour finir le combat ainsi : les sorts qui soignent le plus par seconde.
+2. **Économe**, tant qu’il lui reste plus de mana que de combat : ceux qui soignent le plus par point de mana.
+3. **Au plus juste**, sinon : le meilleur de ceux qui reviennent d’eux-mêmes, et il attend.
+
+La même règle s’écrit dans une liste de WoWSims, ce qui la rend comparable sort par sort. Elle fait au moins aussi bien que toutes les paires de listes essayées à la main, à 1,8 % près au pire.
+
+**Ce que personne ne sait.** L’excès de soin : la référence soigne des mannequins qui ne perdent jamais de vie. Le nombre est ce que ses sorts peuvent soigner, l’écran le dit, et aucun mot de DPS ne l’accompagne.
+
+**Pour qu’une autre classe soigne**, dans cet ordre. `PriestHeal.lua` est l’exemple à suivre.
+
+1. **Un moteur de lanceur de sorts.** Un Chaman et un Druide l’ont déjà, avec un second à côté : ajouter le rôle à `fights` et à `engines` dans `PLAIN` (`tools/gear_modules.py`). Le Paladin n’a que celui des coups : il lui en faut deux ([ci-dessus](#ce-quil-faut-à-une-classe-étape-par-étape)), et ses nombres dans la forme de `Casters.lua`.
+2. **Un fichier à la classe**, après `Healers.lua` dans `DeltaSim.toc`, qui commence par `if not … class.combat.healer then return end`. Il écrit `C.heals` (`base`, `gain`, `spread`, `coef`, `cost`, `cast`, `cd`, `dot`, `talents`) et les points de talents qui manquent à `C.talents`.
+3. **Son combat** : `H.own(D,"fight",…)`. `k.spell` prépare un sort, `k.send` le fait arriver, `k.burn` un soin sur la durée, `k.pulses` ce qui saute, `k.start` un canal, `k.wear` et `k.shed` un effet, `k.major` ce qui se lance sans prendre de temps, `k.gain` et `k.pay` la mana, `k.expect` ce qu’un sort soigne en moyenne. Le moteur appelle `own.list` (que lancer), `own.landed` (un soin arrive, critique ou non : Illumination), `own.done` (un sort est fini : Prompte guérison, Faveur divine), `own.free`, `own.sure`, `own.item` et `own.reset`.
+4. **Ce que chaque sort vaut** : `H.plan(options, p, k, H.springs(k))`, une ligne par sort. `back` pour ce qui revient tout seul, `hits`, `first` et `every` pour ce qui n’a pas fini de soigner quand le combat s’arrête. Les trois allures, la durée de la mana et la force d’un sort en sortent.
+5. **Sa fiche et ses choix** : `H.own(D,"finish",…)` finit par `H.settle`, qui prend la puissance de soin et retire le toucher. `H.own(D,"habits",…)` dit s’il soigne une personne ou un groupe, et ses livres. `H.own(D,"icon",…)` donne ses images.
+6. **Ses pièces** : ses ensembles, ses reliques et ses bijoux (`H.own(X,…)`). `Healers.lua` a ce que toutes les classes partagent, et `H.open` ce que rien ne mesure.
+7. **La preuve** : ses cas dans `tests/heal_check.py` (tenue, peuples, talents, noms des sorts, liste écrite pour WoWSims), ses règles dans une suite comme `tests/heals.py`, `engine --class CLASSE.role`, `tools/use_order.py CLASSE.role --save`, sa page dans `Exchange.lua`.
+
+```sh
+python tests/heal_check.py cases .ref/heal.cases.json                       # nos personnages et nos listes, pour WoWSims
+(cd .ref/forever && ../bin/heal_bench ../../.ref/heal.cases.json ../../tests/heal_refs.json)
+python tests/heal_check.py --only "holy 5 180"                              # un cas sort par sort
+(cd .ref/forever && TRACE_SEED=3 ../bin/heal_bench ../../.ref/heal.cases.json trace "holy 5 180" Renew Mana)
+```
+
+**Les pièges**, tous rencontrés avec le Prêtre :
+
+- `Stage.lua` garde ce qu’un moteur a changé la première fois qu’il le quitte. Quitter le moteur des sorts avec le côté soigneur en place le mélangerait à l’autre : `R.sync` doit appeler `turn(false)` avant `DeltaSimStage.play`. Et `PLACE`, dans `tests/modules.py`, ne met encore aucun soigneur en place dans une classe à deux moteurs.
+- Comparer une chose à la fois. Une erreur de la référence se voit là, jamais dans un total : dix points de critique qui ne valaient qu’un dixième de point, un bijou de cinq soins qui les renforçait tous.
+- Donner aux combats comparés une durée qui ne tombe pas sur la fin d’un sort (180,7 s) : sinon la moitié des soins arrivent avec la dernière seconde, et leur sort se joue au millième.
+- Garder un sort de remplissage dans chaque liste, et laisser le meilleur sort attendre sa mana : sans cela, un sort bon marché lui prend sa place.
+- Un trait, un saut ou un coup d’un soin ne compte pas comme un sort lancé pour les bijoux qui se déclenchent.
+
+**Où en est la référence**, essayée sur ce banc :
+
+| Classe | Ce qu’elle simule | Ce qu’elle annonce seulement | Peut-on comparer ? |
+| --- | --- | --- | --- |
+| Paladin Sacré | Lumière sacrée, Éclair lumineux, Horion sacré, Light’s Vigil, Faveur divine, Illumination, Infusion of Light, Holy Power. Avec sa page d’essai, sur une personne : 876 HPS en 45 s, 575 en trois minutes | Sa liste s’appelle « Holy Testing », sa tenue est « provisoire » | Oui, sort par sort |
+| Chaman Restauration | Salve de guérison, Vague de soins et sa version rapide, Remous, les totems, tous les talents qui changent un soin. Nu, sur cinq personnes : 494 HPS en 45 s, 274 en trois minutes | Deux listes pour un groupe, sans tenue ni liste pour une personne | Oui, avec une tenue à nous |
+| Druide Restauration | Aucun soin : le banc rend 0 | Huit talents y sont des fonctions vides, sa page n’a ni tenue, ni talents, ni liste | **Non.** Mais `docs/evidence/EV-0274` a mesuré en jeu ses sorts, leurs prix, leurs durées, leurs talents, Floraison et Prompte guérison, sur plus de 16 000 soins : chaque soin se contrôle contre ces formules, et le total reste sans témoin. Le dire à l’écran |
+
 ## Les poids de chaque classe avant le niveau 60
 
 Les nombres du [Guerrier](GUERRIER.md#avant-le-niveau-60), du [Mage](MAGE.md#avant-le-niveau-60), du [Démoniste](DEMONISTE.md#avant-le-niveau-60), du [Prêtre](PRETRE.md#avant-le-niveau-60), du [Chaman](CHAMAN.md#avant-le-niveau-60), du [Druide](DRUIDE.md#avant-le-niveau-60), du [Voleur](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60), du [Chasseur](VOLEUR-CHASSEUR-PALADIN.md#le-chasseur-avant-le-niveau-60) et du [Paladin](VOLEUR-CHASSEUR-PALADIN.md#le-paladin-avant-le-niveau-60) sont dans leur page.
@@ -161,6 +212,8 @@ Le moteur du Guerrier ajoute 8 ms à son chargement (94 → 102 ms, 0,2 Mo gard�
 
 Lue comme du Lua ordinaire, la même table demanderait 19 Mo au sommet à chaque classe. `Gear.lua` la garde donc en 61 textes, un par groupe de classes, et `Armory.lua` ne compile que ceux de la classe, avec `loadstring`, dont le client de Forever se sert aussi. S’il venait à le refuser, DeltaSim le dirait en une phrase et ne comparerait rien. Pour les trois premières classes, les tables obtenues sont identiques à celles d’avant, champ par champ.
 
+Beaucoup de pièces se ressemblent : le même emplacement, la même qualité, la même phase, parfois les mêmes statistiques ou la même source. `tools/gear.py` écrit chacun de ces groupes une seule fois, et une pièce y renvoie (`common`, `Armory.lua`). Elle répond aux mêmes questions qu’avant, mais `pairs` ne voit plus que ce qu’elle a en propre, et ses statistiques peuvent être celles d’une autre : on ne les modifie jamais. Gardée au niveau 27, en Mo, dans la 0.39.0 puis avec ce partage : Voleur 13,4 → 11,3, Chasseur 15,0 → 12,4, Paladin 16,1 → 13,7, Guerrier 17,0 → 14,4, Mage et Démoniste 11,1 → 9,9, Prêtre 11,5 → 10,2, Chaman 16,8 → 14,5, Druide 14,6 → 12,9.
+
 ## Ce qui s’écarte de la référence
 
 - Le Paladin Sacré compte aussi les dégâts des sorts, rangés **Pour tuer**. La référence ne les garde pas pour lui. Ses jugements s’en servent quand il avance seul, et ses pièces de soin en portent toutes un peu.
@@ -174,4 +227,4 @@ Lue comme du Lua ordinaire, la même table demanderait 19 Mo au sommet à chaque
 - **Un bonus d’ensemble fait de statistiques est compté**, avec celles des pièces : +10 en puissance d’attaque à trois pièces de l’Étreinte de la vipère, +15 en Endurance à trois du Garde défias. `tools/gear.py` les lit dans les sorts de la référence (`setGives`), et `tests/modules.py` vérifie que leurs infobulles disent la même chose. Un bonus qui fait autre chose reste un effet (`setOpen`).
 - Les effets spéciaux n’entrent ni dans les statistiques ni dans les points. Un effet non lu ne renforce jamais une réponse : il l’ouvre quand il pourrait la renverser.
 - Moins d’un point d’écart ne tranche rien.
-- La référence n’a pas de destination pour le Druide Restauration ni pour le Prêtre Châtiment. Elle n’a de poids ni pour le Mage, ni pour le Démoniste, ni pour le Paladin Sacré ou Protection, ni pour ces deux soigneurs : Chaman et Druide Restauration.
+- La référence n’a pas de destination pour le Druide Restauration. Le Prêtre Châtiment a gardé celle qu’elle a retirée ([d’où elle vient](PRETRE.md#doù-vient-sa-liste)). Elle n’a de poids ni pour le Mage, ni pour le Démoniste, ni pour le Paladin Sacré ou Protection, ni pour ces deux soigneurs : Chaman et Druide Restauration.

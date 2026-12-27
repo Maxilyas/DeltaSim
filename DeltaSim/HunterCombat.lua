@@ -124,7 +124,9 @@ function D.fight(c,f,own,k)
  local price,trapCD={},30*(1-.20*(T.survivalistsDiscipline or 0))-((p.sets[2101] or 0)>=3 and 3 or 0)
  do
   local function mana(word) return K[word] and K[word].mana or huge end
-  local cost,meleeCost=1-.03*(T.efficiency or 0),1-.30*(T.resourcefulness or 0)
+  local cost=1-.03*(T.efficiency or 0)
+  -- Efficiency reaches his melee techniques too, not his traps nor his mark (spell 19416, class mask 522818, 2148012032, 2105344).
+  local meleeCost=cost*(1-.30*(T.resourcefulness or 0))
   -- Thornrot Treads: his spells of a school of magic. Aimed Shot, Multi-Shot, Sniper Shot, a hawk and a kick are physical.
   local light=D.read[p.equipment[8] or 0] and .99 or 1
   local magicCost=cost*light

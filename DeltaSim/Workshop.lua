@@ -41,12 +41,13 @@ function W.real()
  end
  return b
 end
-local function same(a,b)
- for _,key in ipairs({"gear","ench","suffix","talents"}) do if not S.same(a[key],b[key]) then return false end end
- return true
+-- Is something on trial? What W.real would change, without making it: every drawing asks.
+function W.trying()
+ local b,live=S.sheet,S.live
+ if not b or not live then return false end
+ for _,key in ipairs({"gear","ench","suffix"}) do if not S.same(b[key],live[key]) then return true end end
+ return not live.unreadable and not live.fallback and next(live.talents or {})~=nil and not S.same(live.talents,b.talents)
 end
--- Is something on trial?
-function W.trying() return S.sheet and S.live and not same(S.sheet,W.real()) or false end
 -- The profile of the real character, for the difference shown with every total. Nil when it is the same.
 function W.own(p)
  if not S.live or not W.trying() then return end

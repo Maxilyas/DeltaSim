@@ -15,8 +15,12 @@ local FROM=10
 -- quarter of them does not reach, half of them, three quarters.
 B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
  ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
--- Their name in B.real and in the texts: the class, or the role of a class that has two engines.
-function B.who() return S.class and (S.class.combat and S.class.combat.key or S.class.key) end
+-- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
+-- (PriestCombat.lua).
+function B.who()
+ local D=S.class and S.class.combat
+ return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key)
+end
 function B.among() return B.real[B.who() or ""] end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
 -- seven of them were read, which is no crowd.
@@ -384,7 +388,7 @@ local function play(job)
   Q.measure(m,job.step,job.n,function(jobs,n,kept)
    local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)
    while true do
-    local ok,res=advance(job.budget or 2)
+    local ok,res=advance(job.budget)
     if not ok then error(res,0) end
     if res then return end
     coroutine.yield()
@@ -397,7 +401,7 @@ local function play(job)
   if (m.own.n or 0)<job.n then jobs[2],kept[2]=m.play,m.own end
   local advance=S.makeSeries(jobs,job.n,nil,nil,nil,nil,kept)
   while true do
-   local ok,res=advance(job.budget or 2)
+   local ok,res=advance(job.budget)
    if not ok then error(res,0) end
    if res then break end
    coroutine.yield()
@@ -409,6 +413,8 @@ end
 local told=0
 -- Changes with the worth of the statistics: every answer made before is read again (Auto.lua, Goals.lua).
 B.stamp=0
+-- Counts the fights that are over: a list that was read between two of them would read the same again (RoomPieces.lua).
+B.turns=0
 -- An oil, a poison, two weapons to swap, the piece to look for: nobody else draws the open window when their fights are over. Not at each
 -- one of them, a drawing takes a frame.
 local fresh,drawn=nil,0
@@ -430,13 +436,14 @@ local function tick()
   if not job then rest();show(true);return end
   running={job=job,co=coroutine.create(play)};B.holding=true
  end
- running.job.budget=S.frame and S.frame:IsShown() and DeltaSimDB.budget or 2
+ running.job.budget=S.auto.pace()
  local ok,why=coroutine.resume(running.co,running.job)
  if not ok then B.lastError=tostring(why);rest();return end
  running.turn=S.turn
  if coroutine.status(running.co)=="dead" then
   local job=running.job
   running,B.holding=nil,nil
+  B.turns=B.turns+1
   if job.step then told=told+1 else S.auto.renew(job.one.item);fresh=true;show() end
  end
 end

@@ -1,6 +1,6 @@
 # Un DPS avant le niveau 60
 
-Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Deux exceptions : un Druide Chat attend le niveau 20, où il apprend sa forme, et le Prêtre Châtiment n’en a pas. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank, un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
+Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank, un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
@@ -11,7 +11,7 @@ Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaq
 - **Son prochain point de talent** : dans les arbres, chaque talent où un point peut aller aujourd’hui dit ce que ce point ajouterait, sur sa route ou non (`R.worth`, `RoomTalents.lua`). Un talent qui ne rapporte rien dans ce combat ne porte aucun nombre : il peut servir ailleurs.
 - **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).
 - **Son total est en bas de la fenêtre**, « ≈ 93 DPS à ton niveau (bêta) », et la page Combat le détaille technique par technique.
-- **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer. Une barre verte y montre la moitié du milieu des vrais joueurs de la classe, ou du rôle quand elle en a deux (`B.real`), et une phrase le situe parmi eux. Un Chaman Élémentaire n’a pas cette barre : sept vrais joueurs ne disent pas assez. Elle attend une minute de combats : un seul combat court, c’est surtout de la chance.
+- **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer. Une barre verte y montre la moitié du milieu des vrais joueurs de la classe, ou du rôle quand elle en a deux (`B.real`), et une phrase le situe parmi eux. Un Chaman Élémentaire n’a pas cette barre : sept vrais joueurs ne disent pas assez. Un Prêtre Châtiment non plus : ses vrais combats n’ont pas été lus. Elle attend une minute de combats : un seul combat court, c’est surtout de la chance.
 - **Au niveau 60, rien n’en reste** : les combats simulés d’avant prennent la suite, au dernier chiffre près.
 
 ## Le combat joué
@@ -28,13 +28,14 @@ Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`
 | Druide Chat | Griffe, Griffure, Déchirure, Morsure féroce, Shifting Power, Lucioles à partir du niveau 30 | Lambeau, qui demande le dos de la créature, l’ouverture camouflée, et ce qui revient en deux minutes ou plus |
 | Démoniste | Bane of Agony, Corruption, Siphon de vie, Immolation, puis Trait de l’ombre. Wrack remplace les deux derniers. Douleur brûlante avec la Marque démoniaque, Conflagration et Brûlure de l’ombre en Destruction. Puis la baguette, avant le niveau 40 | Les malédictions, Drain de vie, et ce qui revient en deux minutes ou plus |
 | Prêtre Ombre | Mot de l’ombre : Douleur, Attaque mentale, puis Fouet mental, ou Châtiment avant de l’apprendre. Peste dévorante avec son talent. Puis la baguette, sauf en Forme d’Ombre | Mot de l’ombre : Mort, Étreinte vampirique, et ce qui revient en deux minutes ou plus |
+| Prêtre Châtiment | Mot de l’ombre : Douleur, Attaque mentale, Pénitence avec son talent, Flammes sacrées, Châtiment. Peste dévorante avec son talent. Puis la baguette | Mot de l’ombre : Mort, et ce qui revient en deux minutes ou plus |
 | Chaman Élémentaire | Horion de flammes, Chaîne d’éclairs, Éclair. Avant le niveau 30, aussi Horion de terre et Totem incendiaire | Ses coups d’arme ([ce qui en est compté](#ce-qui-reste-incertain)), ses autres totems, et ce qui revient en deux minutes ou plus |
 | Druide Équilibre | Éclat lunaire, Essaim d’insectes, puis Feu stellaire dès le niveau 20. Avec Éclipse, Colère la déclenche et Feu stellaire en profite | Lucioles, Ouragan, et ce qui revient en deux minutes ou plus |
 | Chasseur | Morsure de serpent, Tir des arcanes ou ses faucons, Visée, dans la première moitié du combat ; puis son arc et son familier. En mêlée avec Strider Kick, ses coups et ses pièges | Coupure d’ailes, Sniper Shot, et ce qui revient en deux minutes ou plus |
 
 « Ce qui revient en deux minutes ou plus » vaut aussi pour ce que l’on porte : un casque qui lance une boule de feu toutes les cinq minutes ne la lance pas à chaque créature. L’infobulle le dit avec Maj (`B.rare`), et `tests/beta.py rare` joue chacune de ces pièces avec et sans son pouvoir, pour chaque rôle.
 
-Ces choix sont ceux de vrais joueurs : seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
+Ces choix sont ceux de vrais joueurs, sauf pour le Prêtre Châtiment, que personne n’a pu lire : les siens sont ce qui prend [le moins de temps par créature](PRETRE.md#avant-le-niveau-60). Seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
 
 Un Voleur qui ouvre par un Garrot camouflé fait plus que son estimation : 14 à 21 % en vingt secondes entre les niveaux 18 et 30, 7 à 11 % ensuite. L’ordre de ses pièces reste le même calcul. Débiter lui ferait perdre 5 à 17 % avec les talents conseillés.
 
@@ -174,14 +175,14 @@ Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau
 - `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face. Elle pare, bloque un point et frappe alors toutes les deux secondes. Pour jouer le combat de WoWSims, qui ne frappe pas : `strikes=false`, et `block`, 54 pour un boss ;
 - `b.shots` : `{ammo=dégâts par seconde, quiver=pour cent}`, ce qu’un Chasseur porte pour son arc. Absents, ce que vendent les marchands de son niveau, et un carquois de 10 %, 12 % au niveau 30, 13 % au niveau 40.
 
-Ce que chaque classe a, et ce qu’il faudrait à un rôle de plus, le Prêtre Châtiment par exemple :
+Ce que chaque classe a, et ce qu’il faudrait à un rôle de plus :
 
 1. **Le personnage nu** à chaque niveau : `Growth.lua` l’a déjà pour les neuf classes, avec le critique d’un point d’Agilité et d’Intelligence.
 2. **Ses rangs**, écrits par un outil depuis la référence, comme `tools/paladin_ranks.py` et `tools/rogue_ranks.py` : le niveau qui les apprend, le coût, ce qu’un niveau y ajoute.
 3. **Au niveau 60, rien ne bouge** : `tests/engine.py` au dernier chiffre près.
 4. **L’écart avec WoWSims** aux niveaux 10 à 50, dans une copie qui accepte ces niveaux (`tools/below60/reference.py`), et une suite `tests/low_….py`.
 5. **De vrais combats** : `tools/below60/logs.py`, une fois ses talents nommés dans `logs.json`. Leur numéro dans un journal est celui du talent dans l’arbre du client (`def`, `DeltaSimData.talentTrees`) moins 4 801, ou un autre écart fixe pour les plus récents : 1 472 arbres de vrais joueurs n’en contredisent aucun.
-6. **Une façon de jouer qui est celle des joueurs**, puis sa ligne dans `B.real` (`Beta.lua`), dès une vingtaine de tenues.
+6. **Une façon de jouer qui est celle des joueurs**, puis sa ligne dans `B.real` (`Beta.lua`), dès une vingtaine de tenues. Le Prêtre Châtiment n’a pas passé ces deux dernières étapes : presque personne ne monte ainsi, et la fenêtre ne le situe parmi personne.
 
 Pour une classe à sorts, les rangs s’écrivent avec `tools/caster_ranks.py`, `CasterEngine.lua` et `CasterProfiles.lua` jouent chaque niveau et la baguette, et `tools/below60/spells.py` compare ses vrais sorts à la formule. `b.role` dit la page que le joueur lit : la liste suit son rôle, pas seulement ses talents.
 

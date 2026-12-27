@@ -47,8 +47,11 @@ assert(L.bags[1].result==L.bags[4].result and L.bags[1].result==L.bags[5].result
 assert(L.bags[6].result.best and L.bags[7].result.error)
 assert(not S.results and #S.past==0 and S.live.gear[16]==S.sheet.gear[16])
 local calls=n
+-- Sixty fights, or twenty-four that nothing can turn round.
+local function answered(r) return r.n>=60 or r.n==24 and r.fast and (r.best.delta>1.5*r.best.margin or r.best.delta<-1.5*r.best.margin) end
+for _,list in ipairs({L.bags,L.bank}) do for _,v in ipairs(list) do assert(v.result.error or #v.result.rows==0 or answered(v.result),v.name) end end
 tip:hover(weapon)
-assert(hands() and has("± ") and fights(weapon)==60 and has("Crusader") and not has("combats") and not has("près"),tip:body())
+assert(hands() and has("± ") and fights(weapon)==L.bags[1].result.n and has("Crusader") and not has("combats") and not has("près"),tip:body())
 -- Without the details: a line, the answer, its gauge, its precision and the other hand.
 do
  local long=tip:body()
@@ -72,7 +75,7 @@ local liveResult=L.bags[1].result
 -- Force both directions for one item. Confidence and preview status must not invert the colors.
 do
  local r=liveResult
- local rows,best,preview,notes=r.rows,r.best,r.preview,r.notes
+ local rows,best,preview,notes,fought=r.rows,r.best,r.preview,r.notes,r.n
  local tone=S.native.tone
  local function label(view,part,color)
   for _,v in ipairs(view) do
@@ -85,7 +88,7 @@ do
  local up,down=r.rows[1],r.rows[2]
  up.delta,up.margin,up.percent=3.5,5,0.35
  down.delta,down.margin,down.percent=-8,2,-0.8
- r.best,r.notes,r.preview=up,{},false
+ r.best,r.notes,r.preview,r.n=up,{},false,60
  tip:hover(weapon)
  -- A gain that its margin can cancel is amber, a loss outside its margin is red. Neither is green.
  assert(has(number("+3,5","same")) and has(number("-8,0","down")) and has("Trop proche") and has("Moins bien") and has("± 5 DPS") and has("± 2 DPS") and not has(number("+3,5","up")),tip:body())
@@ -104,24 +107,25 @@ do
  up.delta,up.margin,down.delta=0,0,-0.01
  tip:hover(weapon)
  assert(has("Pareil") and has("Aucun écart de DPS") and has(number("0,0","same")),tip:body())
- r.rows,r.best,r.preview,r.notes=rows,best,preview,notes
+ r.rows,r.best,r.preview,r.notes,r.n=rows,best,preview,notes,fought
  tip:hover(weapon)
  assert(tip:body()==predicted)
 end
 local _,prepared=L.plan(L.bags[1])
-local raw=E.Run(prepared[1],60,S.seed)
+local first=liveResult.n
+local raw=E.Run(prepared[1],first,S.seed)
 for _,row in ipairs(liveResult.rows) do
- local ref=E.Run(prepared[row.index],60,S.seed)
+ local ref=E.Run(prepared[row.index],first,S.seed)
  local delta,margin=S.pairedDiff(raw.samples,ref.samples)
  assert(ref.dps==row.dps and math.abs(row.delta-delta)<1e-8 and row.margin>=margin)
 end
--- A sustained hover on this noisy two-hand comparison should reuse all 60
+-- A sustained hover on this noisy two-hand comparison should reuse all these
 -- iterations and keep the result for the next appearance of the same item.
 calls=n
 mockDrain()
 liveResult=L.bags[1].result
 assert(liveResult.n==600 and fights(weapon)==600,tip:body())
-assert(n-calls>=2*(600-60) and n-calls<=3*(600-60),n-calls)
+assert(n-calls>=2*(600-first) and n-calls<=3*(600-first),n-calls)
 for _,row in ipairs(liveResult.rows) do
  local ref=E.Run(prepared[row.index],600,S.seed)
  assert(math.abs(ref.dps-row.dps)<1e-8)
@@ -140,7 +144,7 @@ assert(L.bank[2].result==L.bags[2].result)
 tip:hover(mockBags[15][1])
 assert(hands(13) and has("DPS"),tip:body())
 mockBags[6][1]=mockItem(18821);mockEvent("PLAYERBANKSLOTS_CHANGED",1);mockDrain()
-assert(L.bank[1].id==18821 and L.bank[1].result.n==60)
+assert(L.bank[1].id==18821 and answered(L.bank[1].result))
 mockEvent("BANKFRAME_CLOSED");mockDrain()
 assert(#L.bank==0 and A.total==5)
 -- A hover outside the inventory is computed without opening the simulator.
@@ -210,7 +214,7 @@ assert(L.active and S.rollFrame:IsShown());mockFinish()
 local result=L.active.item.result
 local _,profiles=L.plan(L.active.item)
 for _,row in ipairs(result.rows) do
- if row.index then assert(E.Run(profiles[row.index],60,S.seed).dps==row.dps) end
+ if row.index then assert(E.Run(profiles[row.index],result.n,S.seed).dps==row.dps) end
 end
 mockEnd(102);mockDrain()
 assert(A.total==A.done and not S.busy)

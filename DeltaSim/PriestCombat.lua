@@ -1,4 +1,4 @@
--- The Shadow Priest: its numbers, its talents and its list of priorities. The clock is in CasterEngine.lua, what every
+-- The Priest who fights, of the Shadow or with Smite: his numbers, his talents and his lists of priorities. The clock is in CasterEngine.lua, what every
 -- caster shares in Casters.lua. The numbers are those of WoWSims Forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT);
 -- tests/priest.py compares them with the spell rows of that revision. docs/PRETRE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
@@ -14,11 +14,19 @@ C.spells={
 darkSacrifice={id=1277328,name="Dark Sacrifice",school="shadow",gcd=1.5,cd=600,category=1144,dur=15,every=3},
 devouringPlague={id=19280,name="Devouring Plague",school="shadow",dot={tick=106,coef=.1,period=3,count=8},cost=985,gcd=1.5,cd=24,category=691,
  talents={direct={darkness=1,shadowform=1,twinDisciplines=2},hit={shadowFocus=1},bonus={shadowform=3},cost={devouringContagion=1,mentalAgility=1,shadowform=2}}},
+holyFire={id=15261,name="Holy Fire",school="holy",base=208,spread=.2338308,coef=.75,dot={tick=15,coef=.05,period=2,count=5},cost=255,cast=3.5,gcd=1.5,
+ talents={direct={searingLight=1},crit={holySpecialization=1},hit={holyPrecision=1},cast={divineFury=1},cost={mentalAgility=1}}},
+holyNova={id=27801,name="Holy Nova",school="holy",base=187,spread=.1435897,coef=.107,cost=750,gcd=1.5,category=431,
+ talents={direct={searingLight=1,twinDisciplines=1},crit={holySpecialization=1},hit={holyPrecision=1},cost={mentalAgility=1}}},
 innerFocus={id=14751,name="Inner Focus",school="holy",cd=180},
 mindBlast={id=10947,name="Mind Blast",school="shadow",base=485,gain=5.2,spread=.05415861,coef=.429,cost=350,cast=1.5,gcd=1.5,cd=8,category=19,
  talents={direct={darkness=1,shadowform=1},hit={shadowFocus=1},bonus={shadowform=3},cost={shadowform=2},cd={improvedMindBlast=1}}},
 mindFlay={id=18807,name="Mind Flay",school="shadow",dot={tick=130,coef=.167,period=1,count=3},cost=205,gcd=1.5,binary=true,
  talents={direct={darkness=1,shadowform=1,twinDisciplines=2},hit={shadowFocus=1},bonus={shadowform=3},cost={shadowform=2}}},
+-- Its three bolts are another spell: one as it starts, then one a second.
+penance={id=1316995,name="Penance",school="holy",cost=385,gcd=1.5,cd=12,category=2414,every=1,dur=2,talents={cost={improvedHealing=1}}},
+penanceBolt={id=1316993,name="Penance",school="holy",base=92,coef=.19,speed=40,
+ talents={direct={searingLight=1,twinDisciplines=1},crit={holySpecialization=1},hit={holyPrecision=1}}},
 shadowWordDeath={id=1309636,name="Shadow Word: Death",school="shadow",base=448,gain=10,spread=.0605,coef=.429,cost=340,gcd=1.5,cd=18,category=1169,binary=true,
  talents={direct={darkness=1,shadowform=1,twinDisciplines=1},hit={shadowFocus=1},bonus={shadowform=3},cost={shadowform=2}}},
 smite={id=10934,name="Smite",school="holy",base=170,gain=6.5,spread=.1119593,coef=.714,cost=280,cast=2.5,gcd=1.5,
@@ -30,6 +38,12 @@ starshards={id=19305,name="Starshards",school="arcane",dot={tick=300,coef=.167,p
 vampiricEmbrace={id=15286,name="Vampiric Embrace",school="shadow",cost=40,gcd=1.5,cd=30,dur=30,
  talents={hit={holyPrecision=1,shadowFocus=1},cost={mentalAgility=1,shadowform=2}}},
 }
+-- Low ranks that the list of Smite casts at level 60 too: little mana for all the spell power that their row says.
+for key,one in pairs({smite={id=591,name="Smite (R2)",base=27,gain=1.5,spread=.2142857,coef=.571,cost=30,cast=2},
+ holyNova={id=15237,name="Holy Nova (R1)",base=27,gain=1.2,spread=.1333333,cost=185}}) do
+ for field,v in pairs(C.spells[key]) do if one[field]==nil then one[field]=v end end
+ C.spells[key.."Low"]=one
+end
 -- Effects of each talent, rank by rank.
 C.talents={
 darkInspiration={{3,6,9,12,15}},
@@ -39,6 +53,7 @@ divineFury={{-100,-200,-300,-400,-500}},
 earlyDemise={{15,30}},
 holyPrecision={{6,12,18}},
 holySpecialization={{1,2,3,4,5}},
+improvedHealing={{-5,-10,-15}},
 improvedMindBlast={{-500,-1000,-1500,-2000,-2500}},
 improvedMindFlay={{18,35}},
 improvedShadowWordPain={{3000,6000}},
@@ -49,7 +64,7 @@ shadowFocus={{1,2,3,4,5}},
 shadowWeaving={{33,67,100}},
 shadowform={{10},{-50},{100}},
 powerInLight={{2,4,6,8,10}},
-searingLight={{2,5}},
+searingLight={{2,5},{5,10}},
 spiritualGuidance={{1,3,5,6,8},{5,10,15,20,25}},
 twinDisciplines={{1,2,3,4,5},{1,2,3,4,5}},
 wandSpecialization={{13,25}},
@@ -59,6 +74,7 @@ C.auras={
 darkInspiration={id=1326168,dur=10},
 darkSacrifice={id=1277328,mana={320,320}},
 eureka={id=1259823,e={-10,10,10}},
+holyPurpose={id=1284536,dur=10},
 innerFocus={id=14751,e={-100,25}},
 powerInfusion={id=10060,dur=15,cd=180,share=20,e={20}},
 shadowWeaving={id=15258,dur=15,stacks=5,e={3}},
@@ -88,7 +104,8 @@ for _,id in ipairs({14154,17596,17608,17620,18608,19345,19594,19958,19990,23288,
 -- Below level 60 his spells have the last rank that he learned (PriestRanks.lua), and so has what he casts on himself before a fight: the
 -- prayers of level 60 are a blessing of one person each there.
 D.ranks=DeltaSimCasterRanks
-D.taught={mindFlay=true,vampiricEmbrace=true} -- the talents that teach a spell of their name
+D.taught={mindFlay=true,vampiricEmbrace=true,penance=true} -- the talents that teach a spell of their name
+D.fires={penance="penanceBolt"}
 function D.gives(p,name)
  local known=D.known(p,C.spells)
  local one=name=="powerWordFortitude" and known.powerWordFortitude or name=="prayerOfSpirit" and known.divineSpirit
@@ -99,13 +116,13 @@ end
 -- water and the food, takes the least time with eight to twelve, and with none in the form (docs/AVANT-60.md).
 local function ending(level,T) return T.shadowform and 0 or level<30 and 8 or 5 end
 -- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he casts or does without.
-local shown={noPain="shadowWordPain",noPlague="devouringPlague",noBlast="mindBlast",noDeath="shadowWordDeath",embrace="vampiricEmbrace"}
+local shown={noPain="shadowWordPain",noPlague="devouringPlague",noBlast="mindBlast",noDeath="shadowWordDeath",noFire="holyFire",embrace="vampiricEmbrace",penance="penance"}
 function D.played(p,casts,fights)
  if p.bow then p.options.finishing=(casts[5019] or 0)*p.bow.speed/p.castSpeed/fights end
  for key,word in pairs(shown) do
   local n=0
   for _,row in ipairs(D.ranks[word]) do n=n+(casts[row[1]] or 0) end
-  p.options[key]=(n<.5*fights)==(key~="embrace")
+  p.options[key]=(n<.5*fights)==(key:find("^no")~=nil)
  end
 end
 function D.value(T)
@@ -120,6 +137,7 @@ function D.finish(p,b)
   -- Devouring Contagion halves its price: half of those who have it cast it, one in four of the others.
   if p.options.noDeath==nil then p.options.noDeath=true end
   if p.options.noPlague==nil then p.options.noPlague=not p.talents.devouringContagion end
+  if p.options.penance==nil then p.options.penance=true end
  end
  if b.race=="Dwarf" then p.spellHit=p.spellHit+1 end
  p.guidance=V(p.talents,"spiritualGuidance")/100
@@ -134,14 +152,35 @@ D.own={prayerOfSpirit=true,powerWordFortitude=true}
 DeltaSimProfiles.food={[13512]=true,[13935]=true,[12662]=true,[8423]=true,[9264]=true,[13454]=true,[250341]=true,[250337]=true,[250335]=true,[13444]=true,[250937]=true}
 
 -- ---- what the pages ask
-D.uses={shadow={shadow=1}}
+-- The list follows the talents (CasterProfiles.lua), and below level 60, where nobody has many yet, the role of the page (b.role, Beta.lua).
+local follow=D.style
+function D.style(b)
+ if b.at and b.at<60 and not (b.options and b.options.style) then return b.role=="smite" and "smite" or "shadow" end
+ return follow(b)
+end
+-- What was read or measured of Shadow Priests says nothing of him (Beta.lua, Proof.lua), and WoWSims has no page that plays him.
+function D.who(b) return b and D.style(b)=="smite" and "PRIEST.smite" or "PRIEST" end
+function D.homeless(b) return D.style(b)=="smite" end
+D.uses={shadow={shadow=1},smite={holy=.5,shadow=.5}}
 D.hurts={shadow=true}
--- The talent counts before the misses that gear must still take away.
+-- What adds damage to the Light alone, as an enchant of gloves, says nothing to a Shadow Priest.
+local drink=D.drink
+function D.drink(id,row)
+ local sheet=DeltaSim.sheet
+ D.hurts.holy=sheet~=nil and D.style(sheet)=="smite" or nil
+ return drink(id,row)
+end
+-- The talent counts before the misses that gear must still take away. With Smite there are two of them, one for each school.
 local caps=D.caps
 function D.caps(p)
  local before=p.spellHit
  p.spellHit=before+V(p.talents,"shadowFocus")
  local list=caps(p)
+ if p.options.style=="smite" then
+  p.spellHit=before+V(p.talents,"holyPrecision")
+  list[1][1]=DeltaSim.text("caps.shadow")
+  table.insert(list,1,{DeltaSim.text("caps.holy"),caps(p)[1][2]});list[5]=nil
+ end
  p.spellHit=before
  return list
 end
@@ -150,13 +189,15 @@ function D.habits(b,flag,words)
  local T,text=b.talents,DeltaSim.text
  local out={}
  local function add(...) out[#out+1]=flag(...) end
- if T.mindFlay then out[1]=words("flay",{{nil,text("play.flayWhole")},{2,text("play.flayTwo")}});out[1].spell=18807 end
+ local smites=D.style(b)=="smite"
+ if smites then if T.penance then add("penance",false,1316995) end
+ elseif T.mindFlay then out[1]=words("flay",{{nil,text("play.flayWhole")},{2,text("play.flayTwo")}});out[1].spell=18807 end
  add("noDeath",true,1309636);add("noPlague",true,19280)
- if T.innerFocus then add("noFocus",true,14751) end
- if T.vampiricEmbrace then add("embrace",false,15286);out[#out].shared=true end
+ if T.innerFocus then add("noFocus",true,14751);if smites then out[#out].tip=text("play.focusSmiteTip") end end
+ if T.vampiricEmbrace and not smites then add("embrace",false,15286);out[#out].shared=true end
  return out
 end
-local icons={Shoot=5019,Smite=10934,["Dark Sacrifice"]=1277328,["Devouring Plague"]=19280,["Inner Focus"]=14751,["Mind Blast"]=10947,["Mind Flay"]=18807,["Power Infusion"]=10060,
+local icons={Shoot=5019,Smite=10934,["Smite (R2)"]=591,["Holy Fire"]=15261,["Holy Fire burn"]=15261,["Holy Nova"]=27801,["Holy Nova (R1)"]=15237,Penance=1316995,["Dark Sacrifice"]=1277328,["Devouring Plague"]=19280,["Inner Focus"]=14751,["Mind Blast"]=10947,["Mind Flay"]=18807,["Power Infusion"]=10060,
  ["Shadow Word: Death"]=1309636,["Shadow Word: Pain"]=10894,Starshards=19305,["Vampiric Embrace"]=15286}
 function D.icon(name) return icons[name] end
 -- What a review of a real fight looks for: the spell, and the talent that gives it.
@@ -168,7 +209,7 @@ function D.fight(c,f,own,k)
  local BEFORE,AFTER,FREE,BUSY=D.BEFORE,D.AFTER,D.FREE,D.BUSY
  local min,max=math.min,math.max
  local spells,A=D.known(p,C.spells),C.auras
- local young=p.level<60
+ local young,smites=p.level<60,o.style=="smite"
  local roll,now,soon=k.roll,k.now,k.soon
  local usable,ready,others,left=k.usable,k.ready,k.others,k.left
  local count,wear,shed,touch,landed=k.count,k.wear,k.shed,k.touch,k.landed
@@ -187,9 +228,12 @@ function D.fight(c,f,own,k)
  local function tie(_,_,main)
   if chance>=1 or chance>0 and roll("shadow weaving")<chance then soon(main==false and webs[aim].weave or weave) end
  end
- -- What an item throws in the school of the shadows takes the talents too, and in that of the Light, Searing Light.
+ -- What an item throws in the school of the shadows takes the talents too, and in that of the Light, Searing Light. His own
+ -- Power Infusion raises all of it, as it raises his spells (sim/core/buffs, mask 126: every school but the physical one).
  local dark,light=(1+V(T,"darkness")/100)*(1+V(T,"shadowform")/100),1+V(T,"searingLight")/100
- own.bolt=function(school) return school=="shadow" and dark*web() or school=="holy" and light or 1 end
+ local infused=1+A.powerInfusion.e[1]/100
+ local might={mods={direct=infused,ticks=infused},dur=A.powerInfusion.dur}
+ own.bolt=function(school) return (might.on and school~="physical" and infused or 1)*(school=="shadow" and dark*web() or school=="holy" and light or 1) end
  -- Mind Blast, and the last tick of a Mind Flay: more Spirit for ten seconds. Only the strongest one counts.
  local inspired=V(T,"darkInspiration")>0 and not p.buffs.darkInspiration and {stats={spirit=V(T,"darkInspiration")},dur=A.darkInspiration.dur} or nil
  local function inspire() wear(inspired) end
@@ -230,8 +274,8 @@ function D.fight(c,f,own,k)
   local one=S[key]
   if not one then return {left=0,start=function() end,ends=function() return 0 end} end
   local d=one.row.dot
-  one.leaves=true
-  return k.burn(d.period,d.count+(longer or 0),{name=one.name,stream=i and one.name.." adds" or nil,critMult=one.critMult,crit=function() return one.critStatic end,
+  one.leaves=(one.row.base or 0)==0 -- Holy Fire strikes before it burns
+  return k.burn(d.period,d.count+(longer or 0),{name=one.leaves and one.name or one.name.." burn",stream=i and one.name.." adds" or nil,critMult=one.critMult,crit=function() return one.critStatic end,
    tick=function() return i and k.targets()<i and 0 or (d.tick+d.coef*k.spellPower(one.school))*one.mult*k.ticks()*scale() end})
  end
  local pain,plague
@@ -319,14 +363,16 @@ function D.fight(c,f,own,k)
  -- The ability of a Night Elf and that of a Gnome wait until both diseases last long enough.
  if f.racial and (p.race=="NightElf" or p.race=="Gnome") then
   local least=p.race=="NightElf" and 10 or 8
-  f.racial.fits=function() return burns(pain,least) and (not usePlague or not S.devouringPlague or burns(plague,least) or S.devouringPlague.clock.at-now()>=8) end
+  if not smites then f.racial.fits=function() return burns(pain,least) and (not usePlague or not S.devouringPlague or burns(plague,least) or S.devouringPlague.clock.at-now()>=8) end end
   if p.race=="Gnome" then f.racial.play=function() wear(eureka) end end
  end
  -- Power Infusion on himself, without a turn.
  if T.powerInfusion and D.quick(p,A.powerInfusion.cd) then
   local a=A.powerInfusion
-  local toll,might=math.floor(a.share*p.baseMana/100+.5)*(1+V(T,"mentalAgility")/100),{mods={direct=1+a.e[1]/100,ticks=1+a.e[1]/100},dur=a.dur}
+  local toll=math.floor(a.share*p.baseMana/100+.5)*(1+V(T,"mentalAgility")/100)
   k.major({name="Power Infusion",cd=a.cd,fits=function() return left()>=toll end,play=function() k.pay(toll);wear(might) end})
+  -- The one that another Priest gives waits for the end of his own (core/buffs, registerExternalConsecutiveCDApproximation).
+  if k.take("powerInfusions") then k.major({name="Power Infusion",cd=a.cd,fits=function() return not might.on end,play=function() wear(might) end}) end
  end
  local function go(one) local at=one and usable(one);if at then return one,at end end
  -- The seconds before a Mind Blast can start again. The cooldown of the running one begins as it lands.
@@ -368,16 +414,95 @@ function D.fight(c,f,own,k)
  -- The page drinks its potion of mana under a quarter of the bar, under half of it against several enemies (Mana Potion).
  for _,m in ipairs(k.majors) do if m.key=="potion" then m.fits=function() return left()<=(k.targets()>1 and .5 or .25)*k.full() end end end
 
+ -- ---- the Smite Priest (tools/kept/smite.siml, docs/PRETRE.md). Every dear spell is worth about the same for its mana, and a low rank of
+ -- Smite much more: he casts them while enough is left for that one until the end.
+ local flame
+ if smites then
+  f.after=1e-8 -- his casts and his pains beat on the same clock, 1.5 s: a tick goes before the choice of the same instant, as below level 60
+  -- No enemy resists a part of what is Holy: piercing gives it nothing. Smite and Penance hurt more an enemy that Shadow Word: Pain or
+  -- Holy Fire gnaws, the first one here, and of the Light only they hear Revelation.
+  local lit=1+V(T,"powerInLight")/100
+  local function shine() return bright*((pain.left>0 or flame.left>0) and lit or 1) end
+  local function gleam() return bright end
+  local function calm() return focused and sure or 0 end
+  -- Learned 32 levels ago or more, a rank never sets off Insight nor Revelation (sim/core, SpellLevelShare): both low ranks here.
+  for _,key in ipairs({"smite","smiteLow"}) do spell(key,{sure=focus,scale=shine,price=price,unpierced=true,worth=key=="smiteLow" and 0 or nil}) end
+  spell("holyFire",{sure=calm,scale=gleam,price=price,unpierced=true,land=function() flame.start() end})
+  -- A tick of Holy Fire can pay for the next Holy Nova.
+  local purpose,gift={dur=A.holyPurpose.dur},V(T,"searingLight",2)/100
+  flame=leaves("holyFire",0,function() if gift>0 and roll("holy purpose")<gift then soon(function() wear(purpose) end) end;return 1 end)
+  for _,key in ipairs(T.holyNova and {"holyNova","holyNovaLow"} or {}) do
+   spell(key,{sure=calm,scale=gleam,unpierced=true,worth=key=="holyNovaLow" and 0 or nil,price=function() return purpose.on and 0 or cheap end,act=function() k.sweep(S[key]) end,done=function() shed(purpose) end})
+  end
+  if T.penance then
+   local bolt=spell("penanceBolt",{sure=focus,scale=shine,harmful=false,proc=true,unpierced=true})
+   local row=spells.penance
+   spell("penance",{channeled=true,price=price,act=function(paid)
+    k.send(bolt)
+    k.start(S.penance,row.every,row.dur/row.every,function() k.send(bolt) end,function() unfocus();spent() end,paid>0)
+   end})
+  end
+  own.done=function(one) if surely.on and (one==S.smite or one==S.smiteLow or one==S.mindBlast or one==S.shadowWordDeath) then shed(surely) end end
+  local remain
+  local function spare(one,each) return one and left()-one.cost>=each*remain end
+  -- Inner Focus pays for the plague, the dearest one, or for a Mind Blast without it, once the running cast is over.
+  local dear=usePlague and S.devouringPlague or S.mindBlast
+  local function calmly()
+   if not S.innerFocus or focused then return end
+   local a,b=ready(S.innerFocus),ready(dear)
+   return a and b and max(a,b)
+  end
+  own.list=function(mode)
+   if mode==BUSY then return end
+   local one,at
+   if mode~=BEFORE then
+    if follow then
+     follow=false
+     one,at=go(dear);if one then return one,at end
+    end
+    if others() then return true end
+    if S.darkSacrifice and k.full()-left()>=A.darkSacrifice.mana[1]*spells.darkSacrifice.dur/spells.darkSacrifice.every+k.spirit() then one,at=go(S.darkSacrifice);if one then return one,at end end
+    if mode==AFTER then return end
+   end
+   local foes=k.targets()
+   remain=f.duration-now()
+   if pain.left==0 and remain>=6 then one,at=go(S.shadowWordPain);if one then aim=1;return one,at end end
+   if foes>1 and S.holyNova then
+    if purpose.on or foes>=5 and spare(S.holyNova,40) then one,at=go(S.holyNova);if one then return one,at end end
+   end
+   if remain>=6 then for i=2,min(5,foes) do if pains[i].left==0 then one,at=go(S.shadowWordPain);if one then aim=i;return one,at end end end end
+   if foes>=5 then one,at=go(S.holyNovaLow);if one then return one,at end end
+   if usePlague and plague.left==0 and remain>=9 then
+    at=dear==S.devouringPlague and calmly()
+    if at then return mode~=BEFORE and S.innerFocus or nil,at end
+    if spare(S.devouringPlague,15) then one,at=go(S.devouringPlague);if one then return one,at end end
+   end
+   at=dear==S.mindBlast and calmly()
+   if at then return mode~=BEFORE and S.innerFocus or nil,at end
+   if spare(S.mindBlast,15) then one,at=go(S.mindBlast);if one then return one,at end end
+   one,at=go(S.starshards);if one then return one,at end
+   if useDeath and spare(S.shadowWordDeath,15) then one,at=go(S.shadowWordDeath);if one then return one,at end end
+   if o.penance and spare(S.penance,15) then one,at=go(S.penance);if one then return one,at end end
+   if flame.left==0 and k.casting()~=S.holyFire and spare(S.holyFire,15) then one,at=go(S.holyFire);if one then return one,at end end
+   if spare(S.smite,60) then one,at=go(S.smite);if one then return one,at end end
+   return go(S.smiteLow)
+  end
+  for _,m in ipairs(k.majors) do if m.key=="potion" then m.fits=function() return left()<=.5*k.full() end end end
+ end
+
  -- ---- below level 60: what real Shadow Priests cast at one creature (docs/AVANT-60.md). Shadow Word: Pain opens, then Devouring Plague and
  -- Mind Blast; Mind Flay comes between, Smite before it is learned, and the wand ends it. An effect that has no time left to pay for its cast
- -- is not renewed. What comes back in three minutes stays aside.
+ -- is not renewed. What comes back in three minutes stays aside. No fight of one who levels with Smite was ever read: he has the same list, with
+ -- Penance and Holy Fire before a Smite that never leaves its place to Mind Flay.
  if young then
-  -- Smite hurts more a creature that Shadow Word: Pain gnaws.
-  local lit=1+V(T,"powerInLight")/100
-  spell("smite",{scale=function() return pain.left>0 and lit or 1 end})
+  if not smites then
+   -- Smite hurts more a creature that Shadow Word: Pain gnaws.
+   local lit=1+V(T,"powerInLight")/100
+   spell("smite",{scale=function() return pain.left>0 and lit or 1 end})
+  end
   local wand=k.wand(1+V(T,"wandSpecialization")/100)
   local finishing=wand and o.finishing or 0
-  local least={pain=9,plague=12}
+  local least={pain=9,plague=12,fire=9}
   own.list=function(mode)
    if mode==BUSY then return end
    if mode~=BEFORE then
@@ -392,7 +517,12 @@ function D.fight(c,f,own,k)
    if not o.noBlast then one,at=go(S.mindBlast);if one then return one,at end end
    if useDeath then one,at=go(S.shadowWordDeath);if one then return one,at end end
    if S.vampiricEmbrace then one,at=go(S.vampiricEmbrace);if one then return one,at end end
-   one,at=go(S.mindFlay or S.smite);if one then return one,at end
+   if smites then
+    one,at=go(S.starshards);if one then return one,at end
+    if o.penance then one,at=go(S.penance);if one then return one,at end end
+    if not o.noFire and flame.left==0 and k.casting()~=S.holyFire and remain>least.fire then one,at=go(S.holyFire);if one then return one,at end end
+   end
+   one,at=go(not smites and S.mindFlay or S.smite);if one then return one,at end
    return go(wand)
   end
  end
@@ -401,6 +531,8 @@ function D.fight(c,f,own,k)
  own.reset=function()
   focused,follow,whole,grown,beats,bright,cheap,aim=false,false,false,1,0,1,1,1
   k.regen()
-  if young then f.distance=5 else k.open(S.mindBlast) end -- the creature runs to him
+  if young then f.distance=5 -- the creature runs to him
+  elseif smites then f.distance=8;k.open(S.smite)
+  else k.open(S.mindBlast) end
  end
 end

@@ -17,9 +17,12 @@ local runSpeed={[911]=.04,[8737]=.08}
 local races={Human={0,0,0,0},Orc={3,-3,-3,3},Dwarf={2,-4,-1,-1},NightElf={-3,5,0,0},Undead={-1,-2,-2,5},Tauren={5,-5,-5,2},
  Troll={1,2,-4,1},HighOrderSkyborne={-3,4,4,-3},WindshaperSkyborne={-4,3,-1,3},Gnome={-5,3,3,0}}
 local skills={Axe=1,Mace=3,Sword=5,Polearm=7,Staff=8,Dagger=9,Fist=10}
+-- Their types in the game: with one hand, then with two.
+local single={Axe=0,Mace=4,Sword=7,Polearm=6,Staff=10,Fist=13,Dagger=15}
+local double={Axe=1,Mace=5,Sword=8,Polearm=6,Staff=10,Fist=13,Dagger=15}
 function M.stoneFits(i,stone)
  if not i or not i.speed or not stone or stone.kind~=6 then return false end
- local k=({Axe=i.hand==4 and 1 or 0,Mace=i.hand==4 and 5 or 4,Sword=i.hand==4 and 8 or 7,Polearm=6,Staff=10,Fist=13,Dagger=15})[i.wt]
+ local k=(i.hand==4 and double or single)[i.wt]
  return k and (not stone.mask or math.floor(stone.mask/2^k)%2==1)
 end
 if class.engine=="mana" then
@@ -282,7 +285,7 @@ function M.build(b,settings)
  p.target=M.copy(settings.target or M.target)
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
- p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
+ p.talents=M.share(b.talents);p.options=M.copy(b.options);p.buffs=M.share(b.buffs);p.consumes=M.share(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench)
  -- A Night Elf runs a fiftieth faster (core/racials.go).
@@ -318,7 +321,7 @@ function M.build(b,settings)
    if i.petBonus then p.petBonus=(p.petBonus or 1)*1.03 end
    if i.mobs then add(i.mobs[p.target.mob]) end
    M.areaStats(i,here,add)
-   for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
+   if i.skills then for k,v in pairs(i.skills) do skill[k]=(skill[k] or 0)+v end end
    local e=M.enchant(b,s)
    if e then
     flat[s]=e.flat;add(M.hunt(e,p.target,hunts))

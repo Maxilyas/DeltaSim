@@ -118,7 +118,7 @@ local pages={
  PALADIN=function() return "retributionPaladin","{}",25 end,
  WARRIOR=function(o) return "dpsWarrior",'{"queueDelay":250,"startingRage":50,"useBattleShout":true,"defaultStance":"WarriorStanceBerserker","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",25 end,
  MAGE=function() return "mage",'{"defaultMageArmor":"MageArmorMageArmor"}',20 end,
- PRIEST=function() return "dpsPriest",'{"armor":"InnerFire","preShadowform":true}',20 end,
+ PRIEST=function(_,b) return "dpsPriest",'{"armor":"InnerFire","preShadowform":true}',S.class.combat.homeless(b) and 8 or 20 end,
  WARLOCK=function(o,b)
   local D=S.class.combat
   local demon,gift
@@ -127,6 +127,8 @@ local pages={
  end,
  SHAMAN=function() return "elementalShaman","{}",20 end,
  DRUID=function() return "balanceDruid","{}",20 end,
+ -- A healer has the page of a healer: a prayer heals his group there, and one jump is enough for one person.
+ ["PRIEST.heal"]=function(o) return "healerPriest",'{"armor":"InnerFire"}',20,nil,',"prayerOfMendingJumps":'..(o.group or 1) end,
  -- The second engine of a class has a page of its own (Stage.lua). Then come its reaction, the options that are not those of the
  -- class, whether he stands in front, whether the enemy bleeds.
  ["SHAMAN.enhancement"]=function(o)

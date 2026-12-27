@@ -8426,6 +8426,3859 @@
   "reference": -40.98894745879113
  },
  {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 281.29855963385575,
+  "go": 281.0623013698355,
+  "error": 0.08405903704225004,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.736520682499984
+   ],
+   "Holy Fire": [
+    10.818,
+    31.679381491159447
+   ],
+   "Holy Fire burn": [
+    0,
+    10.373361844999977
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.335817440394514
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.43100648907095
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    70.07959266000009
+   ],
+   "Smite": [
+    1,
+    2.568719686805628
+   ],
+   "Smite (R2)": [
+    68.234,
+    97.09415933892508
+   ]
+  },
+  "delta": 0.0,
+  "reference": 0.0
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=19288",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 279.16492783922405,
+  "go": 278.9854663631088,
+  "error": 0.06432646060554603,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.291,
+    14.393450802500013
+   ],
+   "Holy Fire": [
+    10.964,
+    31.565545282758414
+   ],
+   "Holy Fire burn": [
+    0,
+    10.328377033333357
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.071,
+    37.18067817462581
+   ],
+   "Power Infusion": [
+    1.524,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.352,
+    21.32986122506478
+   ],
+   "Shadow Word: Pain": [
+    11.444,
+    69.33600057999996
+   ],
+   "Smite": [
+    1.004,
+    2.5387790306269244
+   ],
+   "Smite (R2)": [
+    66.796,
+    92.49223571031459
+   ]
+  },
+  "delta": -2.1336317946316967,
+  "reference": -2.0768350067266965
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=22268",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 282.63488148164333,
+  "go": 282.04808268474824,
+  "error": 0.20804920611745548,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.741360260833344
+   ],
+   "Holy Fire": [
+    10.818,
+    31.78432284304951
+   ],
+   "Holy Fire burn": [
+    0,
+    10.44416241458334
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.34740859972884
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.428768731440787
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    70.25576365499995
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    98.10733009818009
+   ]
+  },
+  "delta": 1.3363218477875876,
+  "reference": 0.9857813149127423
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=260205",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 279.79143767151595,
+  "go": 279.2140166056943,
+  "error": 0.20680232061454085,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.620608540000012
+   ],
+   "Highborne Research Tablet": [
+    0,
+    3.192661141471608
+   ],
+   "Holy Fire": [
+    10.818,
+    31.148485050947365
+   ],
+   "Holy Fire burn": [
+    0,
+    10.205837950000026
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.05767912737107
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.267247604529793
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    69.28921538000002
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    94.48393799836869
+   ]
+  },
+  "delta": -1.5071219623397951,
+  "reference": -1.8482847641411695
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=278304",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 284.5763491767443,
+  "go": 283.96237041999217,
+  "error": 0.21621835169358672,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.798739762500011
+   ],
+   "Holy Fire": [
+    10.861,
+    31.270439463310435
+   ],
+   "Holy Fire burn": [
+    0,
+    10.243451647916693
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.78,
+    36.72197299090598
+   ],
+   "Power Infusion": [
+    1.48,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    6.295618767846439
+   ],
+   "Shadow Word: Death": [
+    5.815,
+    19.863481562421544
+   ],
+   "Shadow Word: Pain": [
+    11.285,
+    69.48259420666673
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.145,
+    94.37428589634854
+   ]
+  },
+  "delta": 3.27778954288857,
+  "reference": 2.9000690501566737
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=280032",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 282.3886631967114,
+  "go": 281.66734012461075,
+  "error": 0.2560904192092428,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Bolt's Charged Eyeball": [
+    0,
+    5.789886666666648
+   ],
+   "Devouring Plague": [
+    2.158,
+    13.620608540000012
+   ],
+   "Holy Fire": [
+    10.818,
+    31.148485050947365
+   ],
+   "Holy Fire burn": [
+    0,
+    10.205837950000026
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.05767912737107
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.267247604529793
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    69.28921538000002
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    94.48393799836869
+   ]
+  },
+  "delta": 1.0901035628556315,
+  "reference": 0.6050387547752507
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=744",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 279.3902409014208,
+  "go": 278.95635430650236,
+  "error": 0.1555392405371281,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.162,
+    13.62807561500001
+   ],
+   "Holy Fire": [
+    10.848,
+    31.2315515967093
+   ],
+   "Holy Fire burn": [
+    0,
+    10.225143293750028
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.942,
+    36.72431112252466
+   ],
+   "Power Infusion": [
+    1.492,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.787,
+    19.36621617776251
+   ],
+   "Shadow Word: Pain": [
+    11.428,
+    69.29979774666666
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    67.865,
+    93.97955547017952
+   ],
+   "Thunderbrew's Boot Flask": [
+    1,
+    2.409825
+   ]
+  },
+  "delta": -1.9083187324349637,
+  "reference": -2.105947063333133
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=11819",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 282.26507204205865,
+  "go": 281.8424581623503,
+  "error": 0.14994684706621797,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.817,
+    17.634888681666656
+   ],
+   "Holy Fire": [
+    10.849,
+    31.537617366868158
+   ],
+   "Holy Fire burn": [
+    0,
+    10.31983741250003
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.683,
+    35.99621615606505
+   ],
+   "Power Infusion": [
+    1.46,
+    0
+   ],
+   "Second Wind": [
+    1,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.828,
+    19.71566312098992
+   ],
+   "Shadow Word: Pain": [
+    11.415,
+    69.62952843000012
+   ],
+   "Smite": [
+    1,
+    2.5504216705667173
+   ],
+   "Smite (R2)": [
+    67.447,
+    94.88089920340184
+   ]
+  },
+  "delta": 0.9665124082029024,
+  "reference": 0.7801567925147879
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=11905",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 275.0335358799426,
+  "go": 274.7867232032264,
+  "error": 0.0898197241260501,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.162,
+    13.62807561500001
+   ],
+   "Holy Fire": [
+    10.74,
+    30.931508937301594
+   ],
+   "Holy Fire burn": [
+    0,
+    10.152000512500038
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Linken's Boomerang": [
+    1,
+    0.506681352866284
+   ],
+   "Mind Blast": [
+    10.691,
+    35.9059556691758
+   ],
+   "Power Infusion": [
+    1,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.709,
+    19.19300706100702
+   ],
+   "Shadow Word: Pain": [
+    11.411,
+    68.64926067999994
+   ],
+   "Smite": [
+    1.001,
+    2.5281112495328517
+   ],
+   "Smite (R2)": [
+    67.552,
+    93.53893480255931
+   ]
+  },
+  "delta": -6.2650237539131695,
+  "reference": -6.27557816660908
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=13171",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 279.82828486337826,
+  "go": 279.11636542351687,
+  "error": 0.25506187671267,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.620608540000012
+   ],
+   "Holy Fire": [
+    10.818,
+    31.148485050947365
+   ],
+   "Holy Fire burn": [
+    0,
+    10.205837950000026
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.05767912737107
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.267247604529793
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    69.28921538000002
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    94.48393799836869
+   ],
+   "Smokey's Lighter": [
+    2.852,
+    3.229508333333334
+   ]
+  },
+  "delta": -1.470274770477488,
+  "reference": -1.9459359463186274
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=13965",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 277.4489706480522,
+  "go": 277.15500071131174,
+  "error": 0.10606697912214358,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Blackhand's Breadth": [
+    1,
+    0
+   ],
+   "Devouring Plague": [
+    2.158,
+    13.735020722499991
+   ],
+   "Holy Fire": [
+    10.818,
+    31.231276396373396
+   ],
+   "Holy Fire burn": [
+    0,
+    10.228714329166698
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.2305508550833
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.359679730989367
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    69.47000675999998
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    94.66795697511199
+   ]
+  },
+  "delta": -3.849588985803564,
+  "reference": -3.907300658523752
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=18371",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 279.043257987528,
+  "go": 278.6843953386027,
+  "error": 0.12877027021527265,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.685,
+    16.683519737500013
+   ],
+   "Holy Fire": [
+    10.957,
+    31.42262516582263
+   ],
+   "Holy Fire burn": [
+    0,
+    10.28409256875003
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.066,
+    37.0232771800537
+   ],
+   "Mindtap Talisman": [
+    1,
+    0
+   ],
+   "Power Infusion": [
+    1.498,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.963,
+    19.945649393853788
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    68.96517217333333
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    66.845,
+    92.1931568893868
+   ]
+  },
+  "delta": -2.255301646327723,
+  "reference": -2.377906031232783
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=18820",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 289.63611996018227,
+  "go": 289.33211048537544,
+  "error": 0.10507284321013,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    14.098499415000035
+   ],
+   "Holy Fire": [
+    10.818,
+    32.8932422856794
+   ],
+   "Holy Fire burn": [
+    0,
+    10.557428772916671
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.733978940761496
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.87583126443617
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    71.43495192166677
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    101.51642248089442
+   ],
+   "Talisman of Ephemeral Power": [
+    2.852,
+    0
+   ]
+  },
+  "delta": 8.337560326326525,
+  "reference": 8.269809115539942
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=19950",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 287.98950651773526,
+  "go": 287.7468431014105,
+  "error": 0.0843322601594032,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    14.00032544166669
+   ],
+   "Holy Fire": [
+    10.818,
+    32.489998297682384
+   ],
+   "Holy Fire burn": [
+    0,
+    10.534975091666677
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    37.00741124624993
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.833832374877
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    71.21745092000003
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    100.37974826676488
+   ],
+   "Zandalarian Hero Charm": [
+    2,
+    0
+   ]
+  },
+  "delta": 6.690946883879519,
+  "reference": 6.6845417315749955
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=20525",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 278.57832473416215,
+  "go": 278.20562681023773,
+  "error": 0.13396491228361285,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.637,
+    16.487135665000007
+   ],
+   "Earthen Sigil": [
+    1.901,
+    0
+   ],
+   "Holy Fire": [
+    10.835,
+    31.20394644769155
+   ],
+   "Holy Fire burn": [
+    0,
+    10.198496481250038
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.643,
+    35.78984679959621
+   ],
+   "Power Infusion": [
+    1.485,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.719,
+    19.181957615869027
+   ],
+   "Shadow Word: Pain": [
+    11.416,
+    69.2791899799999
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    67.816,
+    93.91198686592776
+   ]
+  },
+  "delta": -2.720234899693594,
+  "reference": -2.8566745595977636
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=21473",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 286.0305333605331,
+  "go": 285.6270599429482,
+  "error": 0.14125882108841914,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.164,
+    15.20709329699082
+   ],
+   "Eye of Moam": [
+    1.903,
+    0
+   ],
+   "Holy Fire": [
+    10.812,
+    31.7042255073997
+   ],
+   "Holy Fire burn": [
+    0,
+    10.339557272916684
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.699,
+    38.176728985206516
+   ],
+   "Power Infusion": [
+    1.479,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.759,
+    22.285088326343267
+   ],
+   "Shadow Word: Pain": [
+    11.422,
+    69.92474643000014
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.235,
+    95.86732866284818
+   ]
+  },
+  "delta": 4.731973726677381,
+  "reference": 4.5647585731127265
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=21891",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 280.94097530639596,
+  "go": 280.4830534776896,
+  "error": 0.1632618523752516,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.620608540000012
+   ],
+   "Holy Fire": [
+    10.818,
+    31.148485050947365
+   ],
+   "Holy Fire burn": [
+    0,
+    10.205837950000026
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.05767912737107
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.267247604529793
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    69.28921538000002
+   ],
+   "Shard of the Fallen Star": [
+    1.899,
+    4.3421987763516725
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    94.48393799836869
+   ]
+  },
+  "delta": -0.3575843274597901,
+  "reference": -0.5792478921458724
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=22678",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 302.3469198795671,
+  "go": 301.3447885477378,
+  "error": 0.3325530654300968,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    14.35102540666664
+   ],
+   "Holy Fire": [
+    10.818,
+    33.526720013215574
+   ],
+   "Holy Fire burn": [
+    0,
+    11.145982283333344
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    37.3652469689902
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.889659034561404
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    73.35490778
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.234,
+    110.18761351397187
+   ],
+   "Talisman of Ascendance": [
+    3.787,
+    0
+   ]
+  },
+  "delta": 21.048360245711365,
+  "reference": 20.282487177902283
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=23027",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 280.9630956884665,
+  "go": 280.7856074909546,
+  "error": 0.06321128746518134,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.793,
+    17.416371665000003
+   ],
+   "Holy Fire": [
+    10.939,
+    31.494400191030667
+   ],
+   "Holy Fire burn": [
+    0,
+    10.330552283333367
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.178,
+    37.4324648290712
+   ],
+   "Power Infusion": [
+    1.511,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.043,
+    20.260391300320876
+   ],
+   "Shadow Word: Pain": [
+    11.429,
+    69.29812684666665
+   ],
+   "Smite": [
+    1.001,
+    2.528481136809103
+   ],
+   "Smite (R2)": [
+    66.582,
+    92.20230743623453
+   ],
+   "Warmth of Forgiveness": [
+    1,
+    0
+   ]
+  },
+  "delta": -0.33546394538922186,
+  "reference": -0.2766938788809057
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=23046",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 311.289989843675,
+  "go": 310.9658407295922,
+  "error": 0.10423946029645137,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    14.549463389999978
+   ],
+   "Holy Fire": [
+    10.818,
+    34.91939442897442
+   ],
+   "Holy Fire burn": [
+    0,
+    11.403979445833329
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    38.093953035076986
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    20.37258003434424
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    74.78770324666668
+   ],
+   "Smite": [
+    1,
+    2.7230192127389494
+   ],
+   "Smite (R2)": [
+    68.234,
+    114.43989705004013
+   ],
+   "The Restrained Essence of Sapphiron": [
+    2,
+    0
+   ]
+  },
+  "delta": 29.99143020981927,
+  "reference": 29.903539359756678
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=219345",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 283.9531430255036,
+  "go": 283.36767410505786,
+  "error": 0.2066110477473515,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.158,
+    13.704881446666656
+   ],
+   "Holy Fire": [
+    10.818,
+    31.60795779638485
+   ],
+   "Holy Fire burn": [
+    0,
+    10.350345389999974
+   ],
+   "Infernal Lasso": [
+    1,
+    3.259564000000028
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.722,
+    36.26736911820114
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.73,
+    19.38576019667388
+   ],
+   "Shadow Word: Pain": [
+    11.419,
+    69.92782566
+   ],
+   "Smite": [
+    1,
+    2.565215745610052
+   ],
+   "Smite (R2)": [
+    68.234,
+    96.88422367196726
+   ]
+  },
+  "delta": 2.6545833916478614,
+  "reference": 2.305372735222363
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=249469",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 278.26872913656774,
+  "go": 277.9760681159892,
+  "error": 0.10528281177659693,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.156,
+    13.814036582500073
+   ],
+   "Frozen Heart of the Mountain": [
+    1,
+    0
+   ],
+   "Holy Fire": [
+    10.848,
+    31.23284834404461
+   ],
+   "Holy Fire burn": [
+    0,
+    10.229276268750027
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.761,
+    36.60708730061968
+   ],
+   "Power Infusion": [
+    1.473,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.799,
+    19.832753577209463
+   ],
+   "Shadow Word: Pain": [
+    11.324,
+    69.62888419666679
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.164,
+    94.39807798794973
+   ]
+  },
+  "delta": -3.0298304972880032,
+  "reference": -3.086233253846274
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=270226",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 276.60703730069775,
+  "go": 276.15592084019084,
+  "error": 0.16335570830219304,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.161,
+    13.62608439500001
+   ],
+   "Golden Banana": [
+    1,
+    0
+   ],
+   "Holy Fire": [
+    10.803,
+    31.113270058767668
+   ],
+   "Holy Fire burn": [
+    0,
+    10.181239497916703
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.851,
+    36.45499738155156
+   ],
+   "Power Infusion": [
+    1.507,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.634,
+    18.93943818248935
+   ],
+   "Shadow Word: Pain": [
+    11.429,
+    69.30269397333335
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.223,
+    94.46354893281172
+   ]
+  },
+  "delta": -4.691522333157991,
+  "reference": -4.90638052964465
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=272439",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 280.43689713002226,
+  "go": 280.1895602493167,
+  "error": 0.08827483810798231,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.211,
+    14.00924525000002
+   ],
+   "Holy Fire": [
+    10.776,
+    31.431729643528634
+   ],
+   "Holy Fire burn": [
+    0,
+    10.283007735000007
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.799,
+    36.40930939196464
+   ],
+   "Power Infusion": [
+    1.494,
+    0
+   ],
+   "Serenity Field": [
+    1,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.768,
+    19.464173576543462
+   ],
+   "Shadow Word: Pain": [
+    11.427,
+    69.85585979166578
+   ],
+   "Smite": [
+    1,
+    2.560284387262279
+   ],
+   "Smite (R2)": [
+    68.122,
+    96.42328735405668
+   ]
+  },
+  "delta": -0.861662503833486,
+  "reference": -0.8727411205188105
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=278975",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 276.49670093410344,
+  "go": 273.8358419955598,
+  "error": 0.9716985618656748,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.161,
+    13.643839440000018
+   ],
+   "Holy Fire": [
+    10.452,
+    30.101882331471103
+   ],
+   "Holy Fire burn": [
+    0,
+    9.988476093749988
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.365,
+    38.63700099223757
+   ],
+   "Power Infusion": [
+    1,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.156,
+    20.592395917485494
+   ],
+   "Shadow Word: Pain": [
+    10.623,
+    64.70649364666657
+   ],
+   "Smite": [
+    1.013,
+    2.5622093874327767
+   ],
+   "Smite (R2)": [
+    69.678,
+    96.26440312505996
+   ]
+  },
+  "delta": -4.801858699752302,
+  "reference": -7.2264593742756915
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "13=13503",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 276.7261134217653,
+  "go": 276.23250016970843,
+  "error": 0.178694850082306,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.161,
+    13.620608540000012
+   ],
+   "Holy Fire": [
+    10.806,
+    31.123802016067877
+   ],
+   "Holy Fire burn": [
+    0,
+    10.17737842916672
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.817,
+    36.311905127953096
+   ],
+   "Power Infusion": [
+    1.491,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.762,
+    19.346954138123696
+   ],
+   "Shadow Word: Pain": [
+    11.441,
+    69.32374731333324
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.102,
+    94.29595297829279
+   ]
+  },
+  "delta": -4.572446212090426,
+  "reference": -4.829801200127065
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "12=0,13=0",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 275.21933569027476,
+  "go": 275.10035245912707,
+  "error": 0.043250846494413686,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.124,
+    13.408626577500014
+   ],
+   "Holy Fire": [
+    10.782,
+    31.051980362690614
+   ],
+   "Holy Fire burn": [
+    0,
+    10.14357141875003
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.757,
+    36.0899430561249
+   ],
+   "Power Infusion": [
+    1.491,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.103,
+    17.282564136535164
+   ],
+   "Shadow Word: Pain": [
+    11.424,
+    69.30481044666666
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.91,
+    95.4120748131799
+   ]
+  },
+  "delta": -6.079223943580985,
+  "reference": -5.961948910708429
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "12=18820,13=22678",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 312.5062829976959,
+  "go": 312.1597516097391,
+  "error": 0.11101091225560467,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.124,
+    14.489440285833354
+   ],
+   "Holy Fire": [
+    10.782,
+    34.946239903007324
+   ],
+   "Holy Fire burn": [
+    0,
+    11.509534575000009
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.757,
+    38.067641658528345
+   ],
+   "Power Infusion": [
+    1.491,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.103,
+    18.641579859639066
+   ],
+   "Shadow Word: Pain": [
+    11.424,
+    75.33850157166657
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.91,
+    116.98758026519306
+   ],
+   "Talisman of Ascendance": [
+    3,
+    0
+   ],
+   "Talisman of Ephemeral Power": [
+    2,
+    0
+   ]
+  },
+  "delta": 31.20772336384016,
+  "reference": 31.097450239903594
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "12=278304,13=280032",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 289.08749588509284,
+  "go": 288.6343583085007,
+  "error": 0.15699363694874346,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Bolt's Charged Eyeball": [
+    0,
+    5.856289999999983
+   ],
+   "Devouring Plague": [
+    2.123,
+    13.580120400000014
+   ],
+   "Holy Fire": [
+    10.815,
+    31.145624761670714
+   ],
+   "Holy Fire burn": [
+    0,
+    10.187892137500025
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.836,
+    36.86320034443467
+   ],
+   "Power Infusion": [
+    1.483,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    6.319740973122334
+   ],
+   "Shadow Word: Death": [
+    5.193,
+    17.847536660828393
+   ],
+   "Shadow Word: Pain": [
+    11.281,
+    69.45753070666669
+   ],
+   "Smite": [
+    1,
+    2.525764878827827
+   ],
+   "Smite (R2)": [
+    68.823,
+    95.30379502204235
+   ]
+  },
+  "delta": 7.788936251237089,
+  "reference": 7.572056938665185
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "10=21190",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 286.989575846192,
+  "go": 286.5956811977505,
+  "error": 0.1374391431145483,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.089,
+    13.430827025000001
+   ],
+   "Holy Fire": [
+    10.774,
+    32.248373703930866
+   ],
+   "Holy Fire burn": [
+    0,
+    10.630026907500007
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.508,
+    35.86949697041559
+   ],
+   "Power Infusion": [
+    1.505,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.252,
+    18.0326578982712
+   ],
+   "Shadow Word: Pain": [
+    11.428,
+    71.24788324499997
+   ],
+   "Smite": [
+    1,
+    2.4935226522052316
+   ],
+   "Smite (R2)": [
+    69.078,
+    103.03678744386931
+   ]
+  },
+  "delta": 5.691016212336251,
+  "reference": 5.533379827914985
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "10=13143",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 271.5849553338081,
+  "go": 271.1551765946778,
+  "error": 0.15849918283976638,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.089,
+    13.145913164999968
+   ],
+   "Holy Fire": [
+    10.774,
+    30.66995651107088
+   ],
+   "Holy Fire burn": [
+    0,
+    10.017684022499889
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.508,
+    35.18445379101721
+   ],
+   "Power Infusion": [
+    1.505,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.252,
+    17.661539441013506
+   ],
+   "Shadow Word: Pain": [
+    11.428,
+    68.79319254499983
+   ],
+   "Smite": [
+    1,
+    2.4935226522052316
+   ],
+   "Smite (R2)": [
+    69.078,
+    93.61869320600175
+   ]
+  },
+  "delta": -9.71360430004762,
+  "reference": -9.907124775157683
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "3=9397",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 276.1882648652935,
+  "go": 274.3650478129733,
+  "error": 0.6645223459961436,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.353,
+    14.735265801666669
+   ],
+   "Energy Cloak": [
+    1,
+    0
+   ],
+   "Holy Fire": [
+    10.851,
+    31.05423969430697
+   ],
+   "Holy Fire burn": [
+    0,
+    10.174675376250063
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.969,
+    36.69017869572282
+   ],
+   "Power Infusion": [
+    1.482,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.791,
+    19.395076070130184
+   ],
+   "Shadow Word: Pain": [
+    11.428,
+    69.05872511999995
+   ],
+   "Smite": [
+    1,
+    2.5083302620176906
+   ],
+   "Smite (R2)": [
+    67.641,
+    92.57177384519878
+   ]
+  },
+  "delta": -5.110294768562255,
+  "reference": -6.697253556862222
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "3=14134",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 274.7830408565461,
+  "go": 274.50313196877204,
+  "error": 0.10196928747825407,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Cloak of Fire": [
+    2,
+    0.9851416666666667
+   ],
+   "Devouring Plague": [
+    2.099,
+    13.23406417666664
+   ],
+   "Holy Fire": [
+    10.808,
+    30.942657132033233
+   ],
+   "Holy Fire burn": [
+    0,
+    10.111679751250056
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.594,
+    35.498059909808205
+   ],
+   "Power Infusion": [
+    1.472,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.484,
+    18.425699892050623
+   ],
+   "Shadow Word: Pain": [
+    11.436,
+    69.09586991999993
+   ],
+   "Smite": [
+    1,
+    2.5083302620176906
+   ],
+   "Smite (R2)": [
+    68.655,
+    93.98153814605317
+   ]
+  },
+  "delta": -6.515518777309637,
+  "reference": -6.559169401063457
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "3=280205",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 280.8838715237316,
+  "go": 278.1383588653916,
+  "error": 0.9871032063106355,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.212,
+    14.064383666666677
+   ],
+   "Holy Fire": [
+    10.494,
+    30.692083096334223
+   ],
+   "Holy Fire burn": [
+    0,
+    10.185119944999984
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.26,
+    38.57580563428525
+   ],
+   "Power Infusion": [
+    1,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.565,
+    22.15556065278299
+   ],
+   "Shadow Word: Pain": [
+    10.556,
+    65.17060229166587
+   ],
+   "Smite": [
+    1.004,
+    2.5773433325875965
+   ],
+   "Smite (R2)": [
+    68.847,
+    97.46297290440843
+   ]
+  },
+  "delta": -0.414688110124132,
+  "reference": -2.9239425044439145
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "9=278501",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 279.5808100747748,
+  "go": 279.34644259829855,
+  "error": 0.08389850047714198,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.432,
+    15.270157787500052
+   ],
+   "Holy Fire": [
+    10.862,
+    31.47976751708468
+   ],
+   "Holy Fire burn": [
+    0,
+    10.306700250000041
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.679,
+    36.130400671536535
+   ],
+   "Power Infusion": [
+    1.482,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.791,
+    19.62797791964017
+   ],
+   "Shadow Word: Pain": [
+    11.427,
+    69.85428501333395
+   ],
+   "Smite": [
+    1,
+    2.5216844236920553
+   ],
+   "Smite (R2)": [
+    67.846,
+    94.38983649198775
+   ]
+  },
+  "delta": -1.7177495590809713,
+  "reference": -1.7158587715369436
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=278671",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 299.75347835964067,
+  "go": 296.58357990094856,
+  "error": 1.0688044360887217,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.213,
+    14.420974965833386
+   ],
+   "Holy Fire": [
+    10.554,
+    32.73997128014723
+   ],
+   "Holy Fire burn": [
+    0,
+    10.817852237500006
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.334,
+    39.80342042073989
+   ],
+   "Power Infusion": [
+    1,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.428,
+    22.28445024027082
+   ],
+   "Shadow Word: Pain": [
+    10.718,
+    68.1371039066665
+   ],
+   "Smite": [
+    1.011,
+    2.7615786848103174
+   ],
+   "Smite (R2)": [
+    69.702,
+    108.78812662367277
+   ]
+  },
+  "delta": 18.45491872578492,
+  "reference": 15.521278531113069
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=11750",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 280.1593747911303,
+  "go": 279.54246693094484,
+  "error": 0.22068484511794662,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.096,
+    13.342365575000013
+   ],
+   "Holy Fire": [
+    10.761,
+    31.27054440740229
+   ],
+   "Holy Fire burn": [
+    0,
+    10.235397768750046
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Kindling Stave": [
+    0,
+    2.0987718548316057
+   ],
+   "Mind Blast": [
+    10.46,
+    35.43846199633308
+   ],
+   "Power Infusion": [
+    1.474,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.582,
+    18.942133554888823
+   ],
+   "Shadow Word: Pain": [
+    11.416,
+    69.85505064999982
+   ],
+   "Smite": [
+    1,
+    2.547324386230546
+   ],
+   "Smite (R2)": [
+    68.807,
+    96.429324597694
+   ]
+  },
+  "delta": -1.1391848427254558,
+  "reference": -1.5198344388906548
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=9419/7942,15=5028",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 310.91204033779434,
+  "go": 310.54594382446055,
+  "error": 0.11788803576862072,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.312,
+    20.96053215666672
+   ],
+   "Galgann's Firehammer": [
+    0,
+    2.389250281658411
+   ],
+   "Holy Fire": [
+    11.378,
+    34.80098092367755
+   ],
+   "Holy Fire burn": [
+    0,
+    11.488231113333342
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Lord Sakrasis' Scepter": [
+    0,
+    1.8274615333333288
+   ],
+   "Mind Blast": [
+    12.675,
+    43.563603228630015
+   ],
+   "Power Infusion": [
+    1.425,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.71,
+    26.579360643375423
+   ],
+   "Shadow Word: Pain": [
+    11.482,
+    72.15072634000015
+   ],
+   "Smite": [
+    1.258,
+    3.3149954625542306
+   ],
+   "Smite (R2)": [
+    61.465,
+    93.83689865456536
+   ]
+  },
+  "delta": 29.613480703938592,
+  "reference": 29.483642454625056
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=17780/7942,15=5028",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 318.1828190894744,
+  "go": 318.0006119886984,
+  "error": 0.05729772016365153,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Blade of Eternal Darkness": [
+    0,
+    3.1021759999999983
+   ],
+   "Devouring Plague": [
+    3.618,
+    22.854750636666655
+   ],
+   "Holy Fire": [
+    11.472,
+    35.55837379223651
+   ],
+   "Holy Fire burn": [
+    0,
+    11.734908088750021
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Lord Sakrasis' Scepter": [
+    0,
+    1.8350793999999933
+   ],
+   "Mind Blast": [
+    13,
+    44.839253966946494
+   ],
+   "Power Infusion": [
+    1.447,
+    0
+   ],
+   "Shadow Word: Death": [
+    8.055,
+    27.86322116345528
+   ],
+   "Shadow Word: Pain": [
+    11.474,
+    72.75957997000015
+   ],
+   "Smite": [
+    1.311,
+    3.5375468624176087
+   ],
+   "Smite (R2)": [
+    60.213,
+    94.09792920900206
+   ]
+  },
+  "delta": 36.88425945561863,
+  "reference": 36.938310618862886
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=18321/7942",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 315.11051439613044,
+  "go": 314.11481532236286,
+  "error": 0.31698570879115096,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.466,
+    22.04102124583332
+   ],
+   "Holy Fire": [
+    11.452,
+    35.84663022893252
+   ],
+   "Holy Fire burn": [
+    0,
+    11.823455714583345
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    12.845,
+    44.577506884690486
+   ],
+   "Power Infusion": [
+    1.447,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.867,
+    27.431277859163547
+   ],
+   "Shadow Word: Pain": [
+    11.482,
+    73.23684419333325
+   ],
+   "Smite": [
+    1.285,
+    3.5000393880638754
+   ],
+   "Smite (R2)": [
+    60.808,
+    96.6537388815297
+   ]
+  },
+  "delta": 33.811954762274695,
+  "reference": 33.05251395252736
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=13937/7941",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 345.82636889200387,
+  "go": 345.86149390080664,
+  "error": -0.01015580208325595,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.651,
+    24.422608466666688
+   ],
+   "Holy Fire": [
+    11.478,
+    39.54806741836645
+   ],
+   "Holy Fire burn": [
+    0,
+    13.060845329583323
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    12.906,
+    46.75895932871128
+   ],
+   "Power Infusion": [
+    1.415,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.946,
+    28.94786822108757
+   ],
+   "Shadow Word: Pain": [
+    11.474,
+    78.04270319999999
+   ],
+   "Smite": [
+    1.339,
+    3.9564569817371544
+   ],
+   "Smite (R2)": [
+    60.34,
+    111.08885994585172
+   ]
+  },
+  "delta": 64.52780925814812,
+  "reference": 64.79919253097114
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=13937/7942",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 327.93754510224665,
+  "go": 327.4846969611373,
+  "error": 0.13828070297987605,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.662,
+    23.63387276250002
+   ],
+   "Holy Fire": [
+    11.488,
+    37.33918382265042
+   ],
+   "Holy Fire burn": [
+    0,
+    12.291130871249983
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    12.988,
+    45.804816607073526
+   ],
+   "Power Infusion": [
+    1.418,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.988,
+    28.321989772887683
+   ],
+   "Shadow Word: Pain": [
+    11.471,
+    75.13005884999994
+   ],
+   "Smite": [
+    1.291,
+    3.665324170289676
+   ],
+   "Smite (R2)": [
+    60.278,
+    101.75116824559507
+   ]
+  },
+  "delta": 46.6389854683909,
+  "reference": 46.42239559130178
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=13937/8216",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 298.66092634600994,
+  "go": 298.13407874934904,
+  "error": 0.17671498638163197,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.448,
+    15.751894812499991
+   ],
+   "Holy Fire": [
+    11.091,
+    33.87277848225542
+   ],
+   "Holy Fire burn": [
+    0,
+    11.105516633749986
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.501,
+    39.51570647421174
+   ],
+   "Power Infusion": [
+    1.506,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.94,
+    23.88049745114958
+   ],
+   "Shadow Word: Pain": [
+    11.45,
+    71.99473049999985
+   ],
+   "Smite": [
+    1.01,
+    2.722688443009818
+   ],
+   "Smite (R2)": [
+    65.303,
+    99.81711354913335
+   ]
+  },
+  "delta": 17.3623667121542,
+  "reference": 17.07177737951355
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=13937/8217",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 295.81626333083216,
+  "go": 295.2873160395441,
+  "error": 0.17912970268496586,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.161,
+    13.988137624999995
+   ],
+   "Holy Fire": [
+    10.879,
+    33.23472119107561
+   ],
+   "Holy Fire burn": [
+    0,
+    10.849909839999993
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.031,
+    38.32040349029083
+   ],
+   "Power Infusion": [
+    1.468,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.014,
+    20.756861163047628
+   ],
+   "Shadow Word: Pain": [
+    11.426,
+    71.95950299999987
+   ],
+   "Smite": [
+    1,
+    2.687234082348984
+   ],
+   "Smite (R2)": [
+    67.506,
+    104.0194929390688
+   ]
+  },
+  "delta": 14.517703696976412,
+  "reference": 14.225014669708628
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "0=13390,4=13388,8=13389",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 295.0817997361191,
+  "go": 294.7654162556476,
+  "error": 0.10733398934326122,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.86,
+    18.324046124999906
+   ],
+   "Holy Fire": [
+    10.794,
+    33.01030849345948
+   ],
+   "Holy Fire burn": [
+    0,
+    10.752627783333331
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.406,
+    35.96628751135235
+   ],
+   "Power Infusion": [
+    1.456,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.077,
+    17.622299237967937
+   ],
+   "Shadow Word: Pain": [
+    11.412,
+    72.0613106033332
+   ],
+   "Smite": [
+    1,
+    2.689640658386925
+   ],
+   "Smite (R2)": [
+    68.537,
+    104.6552793232851
+   ]
+  },
+  "delta": 13.783240102263335,
+  "reference": 13.703114885812113
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "0=13390,4=13388,8=13389,9=13391,10=13392",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 289.9170866573506,
+  "go": 289.5963522434452,
+  "error": 0.11075222854870503,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.931,
+    18.732168839999968
+   ],
+   "Holy Fire": [
+    10.844,
+    32.303284834611645
+   ],
+   "Holy Fire burn": [
+    0,
+    10.564769599999972
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.57,
+    36.59795714907874
+   ],
+   "Power Infusion": [
+    1.461,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.338,
+    18.554699791381616
+   ],
+   "Shadow Word: Pain": [
+    11.29,
+    71.0354103433333
+   ],
+   "Smite": [
+    1,
+    2.616387631986902
+   ],
+   "Smite (R2)": [
+    68.079,
+    99.51240846695832
+   ]
+  },
+  "delta": 8.618527023494835,
+  "reference": 8.534050873609715
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=14626,5=14629,9=14631",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 281.5841804740508,
+  "go": 281.30188871182855,
+  "error": 0.10035189010459966,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.593,
+    16.52975067333338
+   ],
+   "Holy Fire": [
+    10.813,
+    31.154702582052206
+   ],
+   "Holy Fire burn": [
+    0,
+    10.186870860833366
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.451,
+    35.807573475396325
+   ],
+   "Necropile Raiment": [
+    0,
+    2.198931777777777
+   ],
+   "Power Infusion": [
+    1.487,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.145,
+    17.682651043307462
+   ],
+   "Shadow Word: Pain": [
+    11.351,
+    70.50244817000022
+   ],
+   "Smite": [
+    1,
+    2.52288802832233
+   ],
+   "Smite (R2)": [
+    68.73,
+    94.99836386302785
+   ]
+  },
+  "delta": 0.2856208401950653,
+  "reference": 0.2395873419930581
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=14626,5=14629,9=14631,8=14632,2=14633",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 280.8994197267811,
+  "go": 280.8597541463871,
+  "error": 0.01412291359241813,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.847,
+    17.956309845833342
+   ],
+   "Holy Fire": [
+    10.845,
+    30.999803443631425
+   ],
+   "Holy Fire burn": [
+    0,
+    10.131672833333333
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.548,
+    35.883590617553544
+   ],
+   "Necropile Raiment": [
+    0,
+    2.185927333333331
+   ],
+   "Power Infusion": [
+    1.466,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.32,
+    18.169103457538586
+   ],
+   "Shadow Word: Pain": [
+    11.358,
+    70.06250482000006
+   ],
+   "Smite": [
+    1,
+    2.5033943920802066
+   ],
+   "Smite (R2)": [
+    68.141,
+    93.00711298347727
+   ]
+  },
+  "delta": -0.3991399070746411,
+  "reference": -0.20254722344839138
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=16690,9=16691,6=16692,0=16693,8=16694",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 276.4085428200642,
+  "go": 276.70432852535373,
+  "error": -0.10689594444216466,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.207,
+    19.786582200000073
+   ],
+   "Holy Fire": [
+    11.305,
+    30.885207277740186
+   ],
+   "Holy Fire burn": [
+    0,
+    10.149395795000009
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    12.138,
+    40.65919072487739
+   ],
+   "Power Infusion": [
+    1.492,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.242,
+    24.201765087335012
+   ],
+   "Shadow Word: Pain": [
+    11.443,
+    68.75192837333334
+   ],
+   "Smite": [
+    1.041,
+    2.499981496068451
+   ],
+   "Smite (R2)": [
+    63.141,
+    79.47449186570968
+   ]
+  },
+  "delta": -4.890016813791533,
+  "reference": -4.357972844481765
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=16690,9=16691,6=16692,0=16693,8=16694,2=16695,7=16696,5=16697",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 267.2069184932791,
+  "go": 267.18162796425565,
+  "error": 0.00946566918396119,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.604,
+    21.824401958333276
+   ],
+   "Holy Fire": [
+    11.436,
+    29.386989721260996
+   ],
+   "Holy Fire burn": [
+    0,
+    9.714526135416659
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    12.701,
+    41.842128808846915
+   ],
+   "Power Infusion": [
+    1.466,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.792,
+    25.619051363192604
+   ],
+   "Shadow Word: Pain": [
+    11.454,
+    67.35893780000019
+   ],
+   "Smite": [
+    1.07,
+    2.4102874696501213
+   ],
+   "Smite (R2)": [
+    61.291,
+    69.05059523657829
+   ]
+  },
+  "delta": -14.091641140576655,
+  "reference": -13.880673405579842
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=16688,9=16682,6=16684,0=16686,8=16687,2=16689,7=16685,5=16683",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 277.142967676306,
+  "go": 277.0342714001914,
+  "error": 0.03923567851920051,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.724,
+    23.21786081999998
+   ],
+   "Holy Fire": [
+    11.304,
+    30.21885958307916
+   ],
+   "Holy Fire burn": [
+    0,
+    9.92644912875002
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    12.391,
+    41.93303431722415
+   ],
+   "Power Infusion": [
+    1.492,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.314,
+    24.931399015658855
+   ],
+   "Shadow Word: Pain": [
+    11.343,
+    69.0461271500003
+   ],
+   "Smite": [
+    1.022,
+    2.391048186503907
+   ],
+   "Smite (R2)": [
+    62.434,
+    75.4781894750899
+   ]
+  },
+  "delta": -4.1555919575497455,
+  "reference": -4.028029969644081
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=16700,9=16704,6=16705,0=16698,8=16699,2=16701,7=16702,5=16703",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 265.8661596203126,
+  "go": 265.6720092383596,
+  "error": 0.07307897527843998,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.981,
+    18.57756349166667
+   ],
+   "Holy Fire": [
+    10.984,
+    29.185632152998224
+   ],
+   "Holy Fire burn": [
+    0,
+    9.59139373500001
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.133,
+    37.59200601112891
+   ],
+   "Power Infusion": [
+    1.512,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.871,
+    20.018641043424843
+   ],
+   "Shadow Word: Pain": [
+    11.3,
+    68.67530220833356
+   ],
+   "Smite": [
+    1,
+    2.3190337024605956
+   ],
+   "Smite (R2)": [
+    66.651,
+    79.90658727529998
+   ]
+  },
+  "delta": -15.432400013543145,
+  "reference": -15.390292131475917
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "9=272810,6=272812,0=272814,8=272815,4=272816,2=272817",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 273.95121090094705,
+  "go": 273.6868811488073,
+  "error": 0.09658108237786678,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.433,
+    15.466901450000016
+   ],
+   "Holy Fire": [
+    10.63,
+    30.533686210311163
+   ],
+   "Holy Fire burn": [
+    0,
+    9.921743370000042
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    9.484,
+    32.35529144289189
+   ],
+   "Power Infusion": [
+    1.456,
+    0
+   ],
+   "Shadow Word: Death": [
+    4.345,
+    14.991780121637541
+   ],
+   "Shadow Word: Pain": [
+    11.381,
+    70.457387
+   ],
+   "Smite": [
+    1,
+    2.5182020018926723
+   ],
+   "Smite (R2)": [
+    70.979,
+    97.70621930421353
+   ]
+  },
+  "delta": -7.347348732908699,
+  "reference": -7.375420221028207
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "0=272818,8=272819,2=272820,4=272821,9=272823,6=272824",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 297.77091303815837,
+  "go": 297.46477325040547,
+  "error": 0.10291631658017053,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.82,
+    18.454669309999954
+   ],
+   "Holy Fire": [
+    10.635,
+    32.88660660975283
+   ],
+   "Holy Fire burn": [
+    0,
+    10.6780513904167
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    9.496,
+    33.61851702204668
+   ],
+   "Power Infusion": [
+    1.425,
+    0
+   ],
+   "Shadow Word: Death": [
+    4.452,
+    15.91608036629113
+   ],
+   "Shadow Word: Pain": [
+    11.389,
+    73.97922531999978
+   ],
+   "Smite": [
+    1,
+    2.720609645010918
+   ],
+   "Smite (R2)": [
+    70.459,
+    109.51715337464019
+   ]
+  },
+  "delta": 16.472353404302623,
+  "reference": 16.402471880569976
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=19682,8=19683,9=19684",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 301.9210136453648,
+  "go": 301.46348895920715,
+  "error": 0.15176786009383214,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.649,
+    18.07401756416666
+   ],
+   "Holy Fire": [
+    10.83,
+    33.58963648740755
+   ],
+   "Holy Fire burn": [
+    0,
+    10.944584323750007
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.012,
+    36.69892637409519
+   ],
+   "Power Infusion": [
+    1.46,
+    0
+   ],
+   "Shadow Word: Death": [
+    4.693,
+    17.399474120037585
+   ],
+   "Shadow Word: Pain": [
+    10.986,
+    73.55410113333339
+   ],
+   "Smite": [
+    1,
+    2.7282123636837805
+   ],
+   "Smite (R2)": [
+    69.916,
+    108.93206127889049
+   ]
+  },
+  "delta": 20.622454011509035,
+  "reference": 20.40118758937166
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "14=21410/7942,10=21411,3=21412",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 307.59339463879934,
+  "go": 307.1167350916831,
+  "error": 0.15520468038772162,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.701,
+    23.03362715499999
+   ],
+   "Holy Fire": [
+    11.474,
+    34.36252573195877
+   ],
+   "Holy Fire burn": [
+    0,
+    11.386006554999986
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    13.076,
+    44.503851001749815
+   ],
+   "Power Infusion": [
+    1.41,
+    0
+   ],
+   "Shadow Word: Death": [
+    8.019,
+    27.41791134733057
+   ],
+   "Shadow Word: Pain": [
+    11.478,
+    74.84831207699996
+   ],
+   "Smite": [
+    1.28,
+    3.301128842900187
+   ],
+   "Smite (R2)": [
+    60.114,
+    88.74003192786013
+   ]
+  },
+  "delta": 26.294835004943593,
+  "reference": 26.0544337218476
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=22301,0=22302,8=22303,6=22304,2=22305",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 261.3587028755045,
+  "go": 260.94379718725946,
+  "error": 0.1590019355575123,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.358,
+    15.116882695947714
+   ],
+   "Holy Fire": [
+    10.69,
+    28.98185171093625
+   ],
+   "Holy Fire burn": [
+    0,
+    9.441584652499992
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    9.554,
+    32.94940686661211
+   ],
+   "Power Infusion": [
+    1.448,
+    0
+   ],
+   "Shadow Word: Death": [
+    4.556,
+    16.222380023810324
+   ],
+   "Shadow Word: Pain": [
+    11.279,
+    68.23336904999996
+   ],
+   "Smite": [
+    1,
+    2.3679614116989365
+   ],
+   "Smite (R2)": [
+    70.765,
+    88.04526646399941
+   ]
+  },
+  "delta": -19.939856758351254,
+  "reference": -20.118504182576032
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=22512,8=22513,0=22514,2=22515,9=22516,6=22517,7=22518,5=22519",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 245.51112556700636,
+  "go": 245.4540504641768,
+  "error": 0.023252866563683305,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    4.352,
+    25.13986013
+   ],
+   "Holy Fire": [
+    11.795,
+    26.554493791239498
+   ],
+   "Holy Fire burn": [
+    0,
+    8.862412790000011
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    13.462,
+    42.43862838039428
+   ],
+   "Power Infusion": [
+    1.517,
+    0
+   ],
+   "Shadow Word: Death": [
+    8.791,
+    27.566702093094573
+   ],
+   "Shadow Word: Pain": [
+    11.485,
+    62.889876151666876
+   ],
+   "Smite": [
+    1.046,
+    2.038986869333352
+   ],
+   "Smite (R2)": [
+    58.079,
+    50.02016536127793
+   ]
+  },
+  "delta": -35.787434066849386,
+  "reference": -35.60825090565871
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "4=226945,8=226946,0=226947,7=226948,5=226949,6=226950,9=226952",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 288.52504614301836,
+  "go": 288.74170575262076,
+  "error": -0.07503578640906117,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    3.259,
+    20.62035937499995
+   ],
+   "Holy Fire": [
+    11.439,
+    32.1608922115927
+   ],
+   "Holy Fire burn": [
+    0,
+    10.596162500000016
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    12.48,
+    42.83457768618156
+   ],
+   "Power Infusion": [
+    1.502,
+    0
+   ],
+   "Shadow Word: Death": [
+    7.816,
+    26.78857398374462
+   ],
+   "Shadow Word: Pain": [
+    11.463,
+    71.33016146666667
+   ],
+   "Smite": [
+    1.057,
+    2.615038349520611
+   ],
+   "Smite (R2)": [
+    61.852,
+    81.57928057031185
+   ]
+  },
+  "delta": 7.226486509162612,
+  "reference": 7.679404382785265
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "8=273920,6=273921,2=273922,9=273923",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 281.83328046031323,
+  "go": 281.5965450599051,
+  "error": 0.08406900033441911,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.838,
+    18.530448089999926
+   ],
+   "Holy Fire": [
+    10.89,
+    30.914295801981716
+   ],
+   "Holy Fire burn": [
+    0,
+    10.157878018750031
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.967,
+    38.4788785594343
+   ],
+   "Power Infusion": [
+    1.515,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.291,
+    18.87492897015944
+   ],
+   "Shadow Word: Pain": [
+    11.117,
+    70.80471924166636
+   ],
+   "Smite": [
+    1,
+    2.4878750168119437
+   ],
+   "Smite (R2)": [
+    67.898,
+    91.58425676150935
+   ]
+  },
+  "delta": 0.5347208264574874,
+  "reference": 0.5342436900696157
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "8=280922,6=280920,2=280923,9=280921",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 291.228868750071,
+  "go": 290.7873254474099,
+  "error": 0.15184406747499324,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.941,
+    19.608863397504955
+   ],
+   "Holy Fire": [
+    10.944,
+    31.81572752921163
+   ],
+   "Holy Fire burn": [
+    0,
+    10.430735411250067
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.062,
+    39.79156245370589
+   ],
+   "Power Infusion": [
+    1.482,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.686,
+    20.759151170144822
+   ],
+   "Shadow Word: Pain": [
+    11.081,
+    71.93680134666677
+   ],
+   "Smite": [
+    1,
+    2.54844281044416
+   ],
+   "Smite (R2)": [
+    67.231,
+    94.33758463114279
+   ]
+  },
+  "delta": 9.930309116215255,
+  "reference": 9.725024077574403
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "8=280922,6=280920,2=280923,9=280921,4=280919",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 300.7479092355804,
+  "go": 300.3471436087839,
+  "error": 0.13343413956967698,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.985,
+    20.62908572210396
+   ],
+   "Holy Fire": [
+    10.148,
+    30.40669662040177
+   ],
+   "Holy Fire burn": [
+    0,
+    9.905611869999987
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    10.896,
+    40.485297517474194
+   ],
+   "Power Infusion": [
+    1.445,
+    0
+   ],
+   "Shadow Word: Death": [
+    5.755,
+    21.698862223778164
+   ],
+   "Shadow Word: Pain": [
+    10.868,
+    73.31068154666676
+   ],
+   "Smite": [
+    1,
+    2.626313537989189
+   ],
+   "Smite (R2)": [
+    69.087,
+    101.68536019716619
+   ]
+  },
+  "delta": 19.449349601724634,
+  "reference": 19.284842238948386
+ },
+ {
+  "token": "PRIEST.smite",
+  "name": "smite",
+  "gear": "8=273924,6=273925,2=273926,9=273927",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 269.5344174424749,
+  "go": 269.40111236142326,
+  "error": 0.04948200840120265,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "actions": {
+   "Devouring Plague": [
+    2.923,
+    18.00117030250008
+   ],
+   "Holy Fire": [
+    11.045,
+    30.010599285862796
+   ],
+   "Holy Fire burn": [
+    0,
+    9.874367772500012
+   ],
+   "Inner Focus": [
+    1,
+    0
+   ],
+   "Mind Blast": [
+    11.383,
+    37.87728133364316
+   ],
+   "Power Infusion": [
+    1.528,
+    0
+   ],
+   "Shadow Word: Death": [
+    6.233,
+    20.693723989793003
+   ],
+   "Shadow Word: Pain": [
+    11.439,
+    68.42830045333339
+   ],
+   "Smite": [
+    1,
+    2.3750617737055184
+   ],
+   "Smite (R2)": [
+    65.827,
+    82.27391253113674
+   ]
+  },
+  "delta": -11.76414219138087,
+  "reference": -11.661189008412236
+ },
+ {
   "token": "SHAMAN",
   "name": "tide",
   "gear": "pre",

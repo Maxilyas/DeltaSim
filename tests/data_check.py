@@ -145,7 +145,12 @@ import sys
 sys.path.append('tools')
 from gear import PREY
 gear=Path("DeltaSim/Gear.lua").read_text(encoding="utf-8")
-sides={int(n):int(f) for n,f in re.findall(r"\ni\[(\d+)\]=\{.*?,faction=([12])[,}]",gear)}
+sides={}
+for text in gear.split("[==[")[1:]:
+    # A piece of Gear.lua says its side in the group that it shares, c.
+    groups=[re.search(r"faction=([12])",c) for c in re.findall(r"k\{([^{}]*)\}",text.split("\n",2)[1])]
+    for n,k in re.findall(r"\ni\[(\d+)\]=m\(.*?,c\[(\d+)\]\)",text):
+        if groups[int(k)-1]:sides[int(n)]=int(groups[int(k)-1][1])
 assert (sides[12584],sides[272452],sides[23467])==(1,2,2) and not any(k in sides for k in (15411,11815,13965,13361,12535))
 both=0
 for i in d['items']:
@@ -240,7 +245,7 @@ for f in Path(".ref/forever/sim").rglob("*.go"):
         if e or f_:ruledEnch.add(int(e or f_))
 # Threat and herbs change no fight. The spell damage of these leggings serves nobody who casts nothing.
 QUIET={2613,2621,8695};NOSPELL={"ROGUE","WARRIOR","DRUID.cat"}
-for token in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","WARLOCK","SHAMAN","DRUID","SHAMAN.enhancement","DRUID.cat"):
+for token in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","WARLOCK","SHAMAN","DRUID","SHAMAN.enhancement","DRUID.cat","PRIEST.smite"):
     vm=modules.load(token);v=vm.globals();v.ids,v.eids=vm.table_from(sorted(ruled)),vm.table_from(sorted(ruledEnch))
     silent=vm.execute('''
 local db,M,E,I,X=DeltaSimCatalog,DeltaSimProfiles,DeltaSimEffectInfo,DeltaSimItems,DeltaSimCasters

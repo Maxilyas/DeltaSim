@@ -109,10 +109,11 @@ local function search(deep)
  for _,b in ipairs(built) do check(b,have) end
  for _,r in ipairs(O.results) do
   check(r.base,have)
-  assert(#r.changes>0 and r.n==(deep and 1000 or 200) and r.margin>=0)
+  -- One that the best clearly beats after sixty fights stops there.
+  assert(#r.changes>0 and (r.n==(deep and 1000 or 200) or r.n==60 and r~=O.best and r.delta<O.best.delta+r.margin+O.best.margin) and r.margin>=0)
   for _,s in ipairs(r.changes) do assert(r.base.gear[s]~=worn.gear[s] or r.base.suffix[s]~=worn.suffix[s]) end
  end
- for j=2,#O.results do assert(O.results[j-1].delta>=O.results[j].delta) end
+ for j=2,#O.results do local a,b=O.results[j-1],O.results[j];assert(a.n>b.n or a.n==b.n and a.delta>=b.delta) end
  S.Draw();assert(not S.lastDrawError,S.lastDrawError)
  assert(not touched,touched)
  return frames

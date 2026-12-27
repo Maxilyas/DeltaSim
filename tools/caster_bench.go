@@ -1,7 +1,7 @@
 // Offline reference runner for the classes that cast. Run from the WoWSims checkout with -tags=with_db.
 //
 //	RS_TRIALS=4000 ../bin/caster_bench mage               every case of the class, tests/mage_refs.json. The others: priest,
-//	    shaman, druid, warlock
+//	    smite (the other Priest), shaman, druid, warlock
 //	RS_VARIATION=5 ../bin/caster_bench mage               the same with a length drawn within 5 s, tests/mage_varied_refs.json
 //	RS_TARGETS=1,2,3,4,5,8 ../bin/caster_bench mage       several identical targets, tests/mage_multi_refs.json
 //	RS_SWAPS="frost 12=18820;fire 14=944/7942" ../bin/caster_bench mage  the pre-raid outfit with other pieces, by the index of
@@ -80,7 +80,9 @@ type caster struct {
 	// A page that is one file (defaults.siml) holds the talents, a list, the raid outfit, the drinks and the raid.
 	page     bool
 	settings *proto.IndividualSimSettings
-	files    string // the folder of the page that has a file for each build, with its talents, its list and its demons
+	files    string  // the folder of the page that has a file for each build, with its talents, its list and its demons
+	sheet    string  // the file of a page that is one file, defaults.siml unless said
+	distance float64 // where he stands, twenty yards from the target unless said
 }
 
 const (
@@ -222,10 +224,19 @@ var classes = map[string]caster{
 	},
 }
 
+// The Smite Priest left the reference on 26 November 2026: tools/kept has his page. The other Priest in everything else, but for
+// Holy Nova, that strikes who stands ten yards around him.
+func init() {
+	smite := classes["priest"]
+	smite.dir, smite.sheet, smite.distance = "../../tools/kept", "smite.siml", 8
+	smite.builds = []build{{"smite", "defaults", "defaults", "smite", "defaults", 0}}
+	classes["smite"] = smite
+}
+
 // Reads the page of a class that has a single file for it.
 func (c caster) read() caster {
 	if c.page {
-		f, err := siml.ReadFile(c.dir + "/defaults.siml")
+		f, err := siml.ReadFile(c.dir + "/" + or(c.sheet, "defaults.siml"))
 		if err != nil {
 			panic(err)
 		}
@@ -236,7 +247,7 @@ func (c caster) read() caster {
 
 // The same class with other words on its page: other talents, a list with a line more or less.
 func (c caster) edit(pairs []string) caster {
-	path := c.dir + "/defaults.siml"
+	path := c.dir + "/" + or(c.sheet, "defaults.siml")
 	src, err := siml.ReadSource(path)
 	if err != nil {
 		panic(err)
@@ -336,6 +347,17 @@ func (c caster) dress(p *proto.Player, b build, gear string) {
 	p.Equipment = goproto.Clone(worn).(*proto.EquipmentSpec)
 }
 
+// Four lists of the Mage strike a single enemy, whatever their number. From three on, Flamestrike goes first when it lands on a ground that
+// burns no more, as in MageCombat.lua. The next spell is chosen before the one on its way has landed: that one counts too.
+func strike(p *proto.Player) {
+	line := &proto.APLAction{}
+	if err := protojson.Unmarshal([]byte(`{"castSpell":{"spellId":{"spellId":10216}},"condition":{"and":{"vals":[{"not":{"val":{"spellIsCasting":{"spellId":{"spellId":10216}}}}},
+		{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":10216}}},"rhs":{"spellCastTime":{"spellId":{"spellId":10216}}}}}]}}}`), line); err != nil {
+		panic(err)
+	}
+	p.Rotation.PriorityList = slices.Insert(p.Rotation.PriorityList, 0, &proto.APLListItem{Action: line})
+}
+
 // The drinks of the page, with what goes on the weapon of this build.
 func (c caster) drinks(b build) *proto.ConsumesSpec {
 	all := c.consumes
@@ -418,6 +440,9 @@ func player(c caster, name string, race proto.Race) *proto.Player {
 	p := &proto.Player{Name: name, Class: c.class, Race: race, Consumables: &proto.ConsumesSpec{}, Buffs: &proto.IndividualBuffs{},
 		ReactionTimeMs: 150, ReactionTimeMaxMs: 350, ChannelClipDelayMs: 100, ChannelClipDelayMaxMs: 250, DistanceFromTarget: 20,
 		Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Tailoring}
+	if c.distance > 0 {
+		p.DistanceFromTarget = c.distance
+	}
 	c.spec(p)
 	return p
 }
@@ -434,14 +459,14 @@ func scene(part string) (string, float64, bool) {
 
 // Other ranks of some talents ("eclipse=0,vengeance=2", by the names of the tree), the lines of the list that cast a spell left
 // out ("-9835"), or another rank of a spell everywhere in the list ("9876>25298").
-func (c caster) way(p *proto.Player, class, way string) {
+func (c caster) way(p *proto.Player, way string) {
 	if way == "" {
 		return
 	}
 	var trees []struct {
 		Talents []struct{ FieldName string }
 	}
-	raw, err := os.ReadFile("ui/sim/talents/trees/" + class + ".json")
+	raw, err := os.ReadFile("ui/sim/talents/trees/" + strings.ToLower(strings.TrimPrefix(c.class.String(), "Class")) + ".json")
 	if err == nil {
 		err = json.Unmarshal(raw, &trees)
 	}
@@ -668,7 +693,10 @@ func main() {
 			for _, count := range counts {
 				p := player(c, b.name, v.race)
 				c.dress(p, b, v.gear)
-				c.way(p, name, v.way)
+				c.way(p, v.way)
+				if name == "mage" && b.apl != "frost" && count > 2 {
+					strike(p)
+				}
 				// Hold the rotation fixed and change one slot. Keep the existing enchant on a replacement.
 				items := p.Equipment.Items
 				switch v.gear {
@@ -763,7 +791,7 @@ func trace(c caster, name string, words []string) {
 		}
 		p := player(c, name, race)
 		c.dress(p, b, setting("TRACE_GEAR"))
-		c.way(p, os.Args[1], setting("TRACE_WAY"))
+		c.way(p, setting("TRACE_WAY"))
 		change(p.Equipment.Items, setting("TRACE_GEAR"))
 		state, duration := or(setting("TRACE_STATE"), "raid"), number("TRACE_DURATION")
 		if duration == 0 {

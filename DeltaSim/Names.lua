@@ -83,6 +83,8 @@ function N.questLevel(ids)
 end
 -- How many answers changed the place of a quest: the goals start again (Goals.lua).
 N.tasks=0
+-- How many pieces and quests the client loaded, asked from here or not: what was written before is written again (Essential.lua).
+N.heard=0
 -- One drawing for all the answers of an instant. A quest that changes its place starts the search again: once, when no other
 -- one has answered for a second.
 local moved
@@ -157,6 +159,7 @@ for _,event in ipairs({"ITEM_DATA_LOAD_RESULT","QUEST_DATA_LOAD_RESULT"}) do pca
 frame:SetScript("OnEvent",function(_,event,id,ok)
  if issecretvalue and issecretvalue(id) then return end
  local list=event=="QUEST_DATA_LOAD_RESULT" and asked.quest or asked.item
+ if ok then N.heard=N.heard+1 end
  if ok and list[id]==true then
   list[id]="known"
   if list==asked.quest and (moved or N.task(id)) then moved=1 end

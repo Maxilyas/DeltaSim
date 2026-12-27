@@ -140,7 +140,7 @@ def build(key,c):
 # ---- the classes without an engine
 SPECS=repo/'ui/specs'
 def read(path):
-    """A file of the reference. The Warlock's SM/Ruin left it on 21 December 2026: tools/kept has what it was."""
+    """A file of the reference. The Smite Priest left it on 26 November 2026, the Warlock's SM/Ruin on 21 December: tools/kept has them."""
     p=SPECS/path
     return (p if p.exists() else root/'tools/kept'/p.name).read_text(encoding='utf8')
 # The numbers of the reference in the words of Gear.lua. A role also reads the percentages that a rating gives: the
@@ -315,12 +315,13 @@ PLAIN={
    # before them: Healing Light waited for level 20 instead of 15, Illumination ended at 31 instead of 24.
    ('holyRoad','holy','spiritualFocus=5 healingLight=3 reverence=2 illumination=5 divineFavor=1 infusionOfLight=2 oathOfLight=1 divinePrecision=1 holyShock=1 boundlessLight=2 divinePrecision=2 '
    'divineStrength=1 holyPower=5 lightsVigil=1 divineIntellect=5 divineStrength=5 precision=3 sacredDuty=2 toughness=5 anticipation=1')]),
- 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow',),roles=[
+ 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow','smite','disc','holy'),roles=[
   # The cap of a Priest is that of a school. Shadow Focus helps his Shadow spells; Holy Precision already leaves nothing to
   # miss to a Holy one, and the weights of Smite are those of who has it.
   dict(key='shadow',spec='priest/dps',tree=3,aim='shadowFocus',schools=['shadow'],weights=[('shadow','priest/dps/presets.ts','ShadowEpWeights')],
    builds=[('shadow',('priest/dps/defaults.siml',),dict(pre='priest/dps/gear_sets/pre_raid.gear.siml',bis='priest/dps/defaults.siml'))]),
-  dict(key='smite',spec='priest/dps',aim='shadowFocus',schools=['holy','shadow'],weights=[('smite','priest/dps/presets.ts','SmiteEpWeights')],builds=[]),
+  dict(key='smite',spec='priest/dps',aim='shadowFocus',schools=['holy','shadow'],weights=[('smite','priest/dps/presets.ts','SmiteEpWeights')],
+   builds=[('smite',('priest/dps/smite.siml',),dict(pre='priest/dps/gear_sets/smite.gear.json'))]),
   dict(key='disc',spec='priest/healer',tree=1,weights=[('discOne','priest/healer/presets.ts','DiscSingleTargetEpWeights'),('discRaid','priest/healer/presets.ts','DiscRaidHealingEpWeights')],
    builds=[('disc',('priest/healer/presets.ts','DiscTalents'),dict(pre='priest/healer/gear_sets/preraid.gear.json'))]),
   dict(key='holy',spec='priest/healer',tree=2,weights=[('holyOne','priest/healer/presets.ts','HolySingleTargetEpWeights'),('holyRaid','priest/healer/presets.ts','HolyRaidHealingEpWeights')],
@@ -328,7 +329,10 @@ PLAIN={
   # The raid build of the reference leaves out the two talents that every Priest levels with: a quarter more damage for the
   # wand, and Spirit Tap. Mind Flay at level 22, Shadowform at 42, then the mana of Discipline.
   roads=[('shadowRoad','shadow','wandSpecialization=2 spiritTap=5 improvedShadowWordPain=2 improvedMindBlast=3 mindFlay=1 improvedMindFlay=2 improvedMindBlast=5 '
-   'vampiricEmbrace=1 shadowWeaving=3 shadowFocus=5 shadowReach=1 darkness=5 shadowform=1 twinDisciplines=3 mentalStrength=5 meditation=3 twinDisciplines=5 innerFocus=1 mentalAgility=3 shadowReach=2')]),
+   'vampiricEmbrace=1 shadowWeaving=3 shadowFocus=5 shadowReach=1 darkness=5 shadowform=1 twinDisciplines=3 mentalStrength=5 meditation=3 twinDisciplines=5 innerFocus=1 mentalAgility=3 shadowReach=2'),
+   # With Smite, the talents of the raid from the first point on: only their order was searched.
+   ('smiteRoad','smite','powerInLight=5 twinDisciplines=5 wandSpecialization=2 holyPrecision=3 mentalStrength=5 penance=1 holySpecialization=5 divineFury=5 meditation=3 mentalAgility=3 '
+   'innerFocus=1 powerInfusion=1 twilightFocus=3 holyNova=1 spellWarding=1 searingLight=2 shadowFocus=3 silentResolve=2')]),
  # Both sets of talents of his page wear the same outfits.
  'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana'),fights=('elemental','enhancement'),roles=[
   dict(key='elemental',spec='shaman/elemental',tree=1,weights=[('elemental','shaman/elemental/presets.ts','DefaultEpWeights')],
@@ -462,7 +466,7 @@ def roads(key,c):
     talent up to this rank, in this order (Companion.lua). The code of the whole comes from the order."""
     trees=json.loads((repo/'ui/sim/talents/trees'/(key.lower()+'.json')).read_text(encoding='utf-8'))
     most={t['fieldName']:t['maxPoints'] for tree in trees for t in tree['talents']}
-    out=[]
+    out=[];strikes={r['key'] for r in c.get('roles',()) if spec(r['spec'])[1]=='kill' and r['key'] in c.get('fights',(r['key'],))}
     for name,role,order in c.get('roads',()):
         ranks={}
         for step in order.split():
@@ -470,7 +474,7 @@ def roads(key,c):
             ranks[word]=int(n)
         assert sum(ranks.values())==51,(name,sum(ranks.values()))
         # measured: tools/roads.py found no order that saves more than two per cent of the time. Its fights are those of who strikes.
-        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),**({} if role and role not in c.get('fights',(role,)) else {'measured':True}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
+        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),**({} if role and role not in strikes else {'measured':True}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
     return ['module.roads='+lua(out)] if out else []
 def plain(key,c):
     token=key.upper()

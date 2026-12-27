@@ -70,6 +70,8 @@ local function score(row)
  local note,floor=S.ep.note(ref,p)
  finish(row,{n=0,delta=p.score-ref.score,base=ref.score,dps=p.score,note=note,floor=floor})
 end
+-- The estimate being read: hundreds of lines, one after the other.
+local spare={}
 -- id names the list. The rows of the same list on the same sheet keep their numbers. ground: what these numbers
 -- depend on, when it is less than the whole sheet (History.lua).
 function B.show(id,rows,ground)
@@ -85,6 +87,7 @@ function B.show(id,rows,ground)
  -- sign of "about". The list stays readable and in its order.
  for _,row in ipairs(rows) do
   local old=row.value or row.guess
+  row.fights=nil
   row.value,row.guess=not row.fixed and B.memory.values[row.key] or row.fixed or nil,nil
   if not row.value and not S.ep and old and not old.same and old.delta and old.n~=0 then row.guess={delta=old.delta,margin=old.margin,old=true} end
  end
@@ -97,7 +100,7 @@ function B.show(id,rows,ground)
   for _,row in ipairs(rows) do byKey[row.key]=row end
   for _,one in ipairs(read.list) do
    one.row=byKey[one.row.key] or one.row
-   local v=S.guess.value(model,one.terms)
+   local v=S.guess.value(model,one.terms,nil,spare)
    if v then one.row.guess={delta=v.delta,margin=v.margin} end
   end
  end
@@ -135,12 +138,12 @@ function B.face(v)
 end
 
 -- ---- fights
-local function run(jobs,n,kept)
+local function run(jobs,n,kept,extend)
  while S.auto and S.auto.focused() do B.yielded=true;coroutine.yield() end
  -- A tooltip that closed leaves its series in the middle of a fight. It is lost: the next fight has other luck.
  if B.yielded then S.auto.preempt() end
  B.yielded,B.holding=nil,true
- local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)
+ local advance=S.makeSeries(jobs,n,n-1,nil,extend,nil,kept)
  local res
  repeat
   local ok,values=advance(math.max(.5,B.deadline-clock()))
@@ -151,11 +154,20 @@ local function run(jobs,n,kept)
  B.holding=nil
  return res
 end
+-- A row goes on from the fights that it has. The other side has the same ones for the whole list, that S.makeSeries remembers.
 local function measure(row,n)
  local ref,p=profiles(row)
  if not ref then row.error=p;return end
- local res=run({ref,p},n)
- local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,n)
+ row.fights=row.fights or {}
+ local res,delta,margin
+ -- A doubt gets two hundred fights, unless sixty end it by far. Otherwise these sixty are shown to nobody: each look at a series
+ -- announces a little more by mistake.
+ for _,upto in ipairs(n==B.last and not row.wanted and {60,n} or {n}) do
+  res=run({ref,p},upto,{[2]=row.fights},true)
+  delta,margin=S.pairedDiff(res[1].samples,res[2].samples,upto)
+  n=upto
+  if math.abs(delta)>1.25*margin then break end
+ end
  local note,floor=S.loot.limits(ref,p,row.id,row.slot and B.base.gear[row.slot])
  finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=note,floor=floor,causes=S.loot.causes(res[1],res[2]),more=row.tell and row.tell(res[1],res[2]) or nil})
 end
@@ -186,12 +198,12 @@ local function estimate(stage)
  local bar=-math.huge
  if stage==2 then
   local known={}
-  for _,one in ipairs(list) do local v=Q.value(model,one.terms);if v then known[#known+1]=v.delta-v.margin end end
+  for _,one in ipairs(list) do local v=Q.value(model,one.terms,nil,spare);if v then known[#known+1]=v.delta-v.margin end end
   table.sort(known,function(a,b) return a>b end)
   bar=known[12] or bar
  end
  for _,one in ipairs(list) do
-  local value=stage==2 and Q.value(model,one.terms,true)
+  local value=stage==2 and Q.value(model,one.terms,true,spare)
   local wanted=stage~=2 or value.delta+value.margin+Q.most()*S.scale(Q.dps(model))>=bar
   for _,t in ipairs(one.terms) do if wanted and (stage>1 or not t.step.light) then only[t.step]=true end end
  end
@@ -203,14 +215,14 @@ local function estimate(stage)
  end
  local news
  for _,one in ipairs(list) do
-  local v=(not one.row.guess or one.row.guess.old) and Q.value(model,one.terms)
+  local v=(not one.row.guess or one.row.guess.old) and Q.value(model,one.terms,nil,spare)
   if v then one.row.guess,news={delta=v.delta,margin=v.margin},true end
  end
  B.guessed=stage
  if news then B.count();B.moved,B.drawn=true,0;coroutine.yield() end
 end
 local function open(row,n) return not row.error and not row.fixed and (not row.value or row.value.n<n) end
-local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5 end
+local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5*S.grain end
 -- What to measure next: a first idea of what the player sees and of the rows that no estimate knows, then firm
 -- numbers for what he sees and for the likely best, then the doubts among the leaders.
 local function todo(quick)

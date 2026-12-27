@@ -18,7 +18,7 @@ Les deux moteurs ne sont jamais en place ensemble ([comment](CLASSES.md#ce-quil-
 
 ## Ce qui est simulé
 
-- **La liste de priorités** de sa page (`ui/specs/shaman/elemental/defaults.siml`), la même pour ses deux jeux de talents : Totem de vague de mana ou Focalisation chamanique. Dans l’ordre : la potion et la rune, Totem de vague de mana, les totems tombés, les bijoux, Maîtrise de la foudre et le pouvoir du peuple, Chaîne d’éclairs, Nova de feu à plusieurs cibles, Horion de flammes, Éclair. Sous 20 % de mana, Éclair de rang 8 remplace le dernier rang.
+- **La liste de priorités** de sa page (`ui/specs/shaman/elemental/defaults.siml`), la même pour ses deux jeux de talents : Totem de vague de mana ou Focalisation chamanique. Dans l’ordre : la potion et la rune, Totem de vague de mana, les totems tombés, les bijoux, Maîtrise de la foudre et le pouvoir du peuple, Chaîne d’éclairs, Nova de feu à plusieurs cibles, Horion de flammes, Éclair. Sous 20 % de mana, Éclair de rang 8 remplace le dernier rang. Sans le talent Maîtrise de la foudre, que cette liste suppose, Chaîne d’éclairs part encore sur une seule cible tant que la mana suffit à lancer des Éclairs jusqu’à la fin : 6 % de dégâts de plus en moyenne.
 - **Dix habitudes** se coupent à part dans l’Atelier. Horion de flammes de rang 6 vient d’un livre : le client dit s’il est appris.
 - **La foudre** : Éclair, Chaîne d’éclairs sur trois ennemis au plus, et leurs surcharges.
 - **Le feu** : Horion de flammes et sa brûlure, sur trois ennemis au plus, Totem incendiaire ou Totem de magma, Nova de feu.

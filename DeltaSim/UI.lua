@@ -14,7 +14,7 @@ RS.engine=not DeltaSimClasses and "rogue" or RS.class and RS.class.engine or nil
 RS.unit="DPS"
 -- What the number of a fight counts: damage, unless the role in place measures something else (Roles.lua): RS.measure is its word.
 -- How long a tank holds is counted in seconds. They say nothing to who never stands without heals: a gap is a share of the time that he
--- holds with what he wears, in percent (pairedDiff). RS.scale: what a gap is a share of. RS.total: the unit of the number itself.
+-- holds with what he wears, in percent (pairedDiff). RS.scale: what a gap is a share of. RS.whose: the unit of the number itself.
 -- RS.grain: a percent is worth ten DPS, the fights go on until they tell ten times less apart. Gives back the unit of a gap.
 RS.grain=1
 function RS.measured(word)
@@ -22,7 +22,7 @@ function RS.measured(word)
  return word and RS.text("unit."..word) or "DPS"
 end
 function RS.scale(v) return RS.measure=="hold" and 100 or v end
-function RS.total(unit) return RS.measure=="hold" and RS.text("unit.time") or unit or RS.unit end
+function RS.whose(unit) return RS.measure=="hold" and RS.text("unit.time") or unit or RS.unit end
 -- The number of an outfit from the one of another and their gap, then the way back.
 function RS.after(base,gap) return RS.measure=="hold" and base*(1+gap/100) or base+gap end
 function RS.before(total,gap) return RS.measure=="hold" and total/(1+gap/100) or total-gap end
@@ -416,7 +416,10 @@ local function series(p,n,fresh)
  end
  -- The worn equipment has fights already, played before the window opened (Worth.lua).
  local known=not fresh and RS.worth and RS.worth.fights(p,n)
- return {profile=M.copy(p),n=n,acc=known and M.copy(known) or {},fresh=fresh}
+ -- A series marks the profile that it plays: this one is its own, its tables are those of p, that nobody writes once it is built.
+ local own={}
+ for k,v in pairs(p) do own[k]=v end
+ return {profile=own,n=n,acc=known and M.copy(known) or {},fresh=fresh}
 end
 local function remember(entry,result)
  entry.result=result
@@ -452,7 +455,7 @@ local function publish(result,profile,own)
 end
 -- One cooperative runner. `fresh`: fights that no other series has seen. The best of many pieces is flattered by the
 -- few fights that chose it: its number comes from fresh ones. `kept`: the caller holds the finished fights of each job
--- and asks for more of them (Search.lua), the short memory of this file is left alone. early: the numbers of fights,
+-- and asks for more of them (Search.lua), the short memory of this file only serves a job without any. early: the numbers of fights,
 -- one or a list, after which preview receives what is known.
 local FRESH=2000003 -- beyond every seed the addon draws
 RS.fresh=FRESH
@@ -464,14 +467,15 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
  local seed=RS.seed+(fresh and FRESH or 0)
  local entries,work,total={},{},0
  for j,p in ipairs(jobs) do
-  local entry=kept and {profile=p,n=n,acc=kept[j]} or series(p,n,fresh)
-  if not kept then for _,other in ipairs(work) do if same(other.profile,p) then entry=other;break end end end
+  local held=kept and kept[j]
+  local entry=held and {profile=p,n=n,acc=held,held=true} or series(p,n,fresh)
+  if not held then for _,other in ipairs(work) do if same(other.profile,p) then entry=other;break end end end
   entries[j]=entry
   if not entry.result and not entry.enqueued then
    -- Resume the longest retained prefix for the same profile and seed.
-   if extend and early and n>early then
+   if extend and early and n>early and not held then
     for _,fast in ipairs(cache) do
-     if fast.n<=early and fast.fresh==fresh and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc) end
+     if fast.n<=early and fast.fresh==fresh and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc);E.Follow(fast.acc,entry.acc) end
     end
    end
    entry.enqueued=true;work[#work+1]=entry;total=total+n-(entry.acc.n or 0)
@@ -502,7 +506,7 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
     local result=E.Run(p,math.max(count,entry.acc.n or 0),seed,step,1,entry.acc)
     p.yieldFrame=nil
     if count<n then entry.preview=result
-    else E.Forget(entry.acc);if kept then entry.result=result else remember(entry,result) end end
+    else E.Forget(entry.acc);if entry.held then entry.result=result else remember(entry,result) end end
    end
    local results={}
    for j,entry in ipairs(entries) do results[j]=entry.result or entry.preview end

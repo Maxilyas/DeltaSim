@@ -363,13 +363,14 @@ local function under(p,v,o)
   local count=o.plain and o.expand and v.samples and T("tip.samples",v.samples)
   p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),count and ink(count,F.dim) or share and ink(share,F.tone[V.tone(v)]) or nil)
  elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
- -- The two other measures of a tank, side by side: a picture where one says it as well as the word.
+ -- The other measures of a tank or of a healer, side by side: a picture where one says it as well as the word.
  local text,measures=V.measures(v)
  if text and not o.plain then
   local cells={}
   for _,one in ipairs(measures) do
    local tone=one.delta>0 and F.tone.up or F.tone.down
-   cells[#cells+1]=one.word=="hold" and picture(S.emblem.sides.hold,16)..ink(one.text,tone) or cell(T("beside."..one.word,one.text),tone)
+   local seen=one.word=="hold" and "hold" or one.word=="lasts" and "mana"
+   cells[#cells+1]=seen and picture(S.emblem.sides[seen],16)..ink(one.text,tone) or cell(T("beside."..one.word,one.text),tone)
   end
   p:grid(cells)
  elseif text then p:say(text,F.dim) end

@@ -445,6 +445,10 @@ function D.fight(c,f,own,k)
  local function gone(element) return stood[element]+react()<=now() end
  local useShock,useChain,useNova,useLow=not o.noFlame,not o.noChain,not o.noNova,not o.noLowRank
  local useFire,useSpring,useGroup=not o.noFireTotem,not o.noSpring,not o.noGroupTotems
+ -- The page names Lightning Mastery in the line of Chain Lightning. Who does not have it casts it at a single target as long as his mana
+ -- pays for a Lightning Bolt after the other until the end: it costs twice as much for a fifth more damage.
+ local thrifty=not T.lightningMastery
+ local function rich() return left()>=(f.duration-now())/k.castTime(LB)*k.cost(LB) end
  own.list=function(mode)
   if mode==BUSY then return end
   local one,at
@@ -470,7 +474,7 @@ function D.fight(c,f,own,k)
    end
   end
   if mode==AFTER then return end
-  if useChain and (many or not (storm and storm.on and now()-stormAt>=react())) then one,at=go(CL);if one then return one,at end end
+  if useChain and (many or (not thrifty or rich()) and not (storm and storm.on and now()-stormAt>=react())) then one,at=go(CL);if one then return one,at end end
   if many and useNova and stood.fire>now() then one,at=go(FN);if one then return one,at end end
   if useShock then
    for i=1,min(#flames,targets()) do

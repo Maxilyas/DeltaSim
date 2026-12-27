@@ -1,0 +1,99 @@
+siml 1
+spec dps_priest
+talents "525235031030001001-30515100002-3"
+
+settings:
+  race human
+  profession1 enchanting
+  profession2 tailoring
+  reaction_time 150ms 350ms
+  channel_clip_delay 100ms 250ms
+  distance_from_target 8
+  armor inner_fire
+
+gear:
+  head       crown_of_the_hollow_queen + arcanum_of_focus
+  neck       shockseed_amulet + necklace_spell_power
+  shoulder   deepburn_mantle
+  back       decayers_drape + cloak_lesser_shadow_resistance
+  chest      vest_of_unshackled_beasts + mystic_rugged_armor_kit
+  wrist      bracers_of_the_unmade_king + bracer_greater_spellpower
+  hands      gloves_of_distant_self + mystic_rugged_armor_kit
+  waist      belt_of_the_archmage
+  legs       leggings_of_overwhelming_power + arcanum_of_focus
+  feet       shriekstep_slippers + mystic_rugged_armor_kit
+  finger1    signet_of_darkhallow
+  finger2    brilliant_watchers_signet_ilvl65
+  trinket1   weakness_analyzer
+  trinket2   prism_of_duality
+  main_hand  soulrip_staff + enchant_2h_weapon_spellblasting
+  ranged     wand_of_forgotten_wails
+
+consumables:
+  flask flask_of_supreme_power
+  food baked_salmon
+  conjured demonic_rune
+  mh_imbue wizard_oil
+  elixir elixir_of_shadow_power,
+      greater_arcane_elixir,
+      greater_mageblood_elixir,
+      elixir_of_the_owl,
+      elixir_of_greater_fortitude
+  resource_pot major_mana_potion
+  offensive_pot major_spellblasting_potion
+  extra cerebral_cortex_compound
+
+buffs:
+  greater_blessing_of_kings
+  greater_blessing_of_wisdom 1
+
+party_buffs: mana_spring_totem
+
+raid_buffs: arcane_intellect, prayer_of_spirit, mark_of_the_wild, power_word_fortitude, moonkin_aura
+
+debuffs: judgement_of_the_crusader, judgement_of_wisdom, curse_of_elements
+
+encounter:
+  duration 180
+  duration_variation 0
+
+apl:
+  // The Smite Priest, in the format of the pages of WoWSims Forever. Its page published these talents and the outfit of
+  // smite.gear.json from 7 October to 26 November 2026, under the name "Smite testing", then left Smite out. The raid outfit above
+  // is that of its Shadow Priest, for the references. This list was searched in the engine of WoWSims: docs/PRETRE.md says how.
+  var $left = remaining_time / 1s
+  def spare(cost) = current_mana - cost >= 15 * $left
+  def rich(cost) = current_mana - cost >= 60 * $left
+
+prepull:
+  -3s cast item.headmasters_charge
+  -2s cast smite
+
+priority:
+  group "Cooldowns"
+  cast shadow_word_pain if not dot(shadow_word_pain).is_active and remaining_time >= 6s
+  cast holy_nova if number_targets >= 2 and aura(holy_purpose).is_active
+  cast holy_nova if number_targets >= 5 and current_mana - 675 >= 40 * $left
+  multidot(shadow_word_pain, max_dots=5, max_overlap=0ms) if remaining_time >= 6s
+  cast holy_nova_rank1 if number_targets >= 5
+  strict_sequence(cast inner_focus, cast devouring_plague)
+      if not dot(devouring_plague).is_active
+      and remaining_time >= 9s
+  cast devouring_plague
+      if not dot(devouring_plague).is_active
+      and remaining_time >= 9s
+      and spare(890)
+  cast mind_blast if spare(350)
+  cast starshards
+  cast shadow_word_death if spare(340)
+  # cast penance if spare(385)
+  cast holy_fire if not dot(holy_fire).is_active and spare(230)
+  cast smite if rich(252)
+  cast smite_rank2
+
+group "Cooldowns":
+  cast item.weakness_analyzer
+  cast item.eye_of_the_beast
+  cast item.major_mana_potion if current_mana_percent <= 50%
+  cast item.major_spellblasting_potion
+  autocast_other_cooldowns

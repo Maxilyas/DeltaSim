@@ -51,7 +51,7 @@ Un bouton de la salle Préparation, au niveau 60 : la fiche prend les améliorat
 
 1. Les lignes visibles d’abord, sur une première série courte, en gris.
 2. Au-delà de huit lignes, toute la liste reçoit une [estimation](MOTEUR.md#lestimation), avec « ≈ » : ce que disent les statistiques, puis les effets qui pourraient atteindre la tête de la liste. Elle la classe, sans jamais prendre une couleur. Les quelque 460 armes d’un Voleur ont ainsi toutes un nombre, et une vingtaine seulement combattent.
-3. Les lignes visibles et les mieux placées passent à davantage de combats. Le nombre prend alors sa couleur.
+3. Les lignes visibles et les mieux placées passent à davantage de combats, sans rejouer ceux qu’elles ont déjà. Le nombre prend alors sa couleur.
 4. Les autres effets sont mesurés en dernier, une fois l’écran servi.
 5. Une ligne choisie par le joueur (`wanted`) va jusqu’à 200 combats, comme un nombre définitif.
 
@@ -59,7 +59,7 @@ La même ligne, le total de la barre et la comparaison d’un sac donnent le mê
 
 ### La longue liste se lit en plusieurs images
 
-Avant le niveau 60, la liste d’une main a six cents pièces, chacune lue en un cinquième de milliseconde. Lues ensemble, elles retenaient une image 116 ms dans le client simulé, et un joueur a eu deux images de plus de 100 ms. `read` (`RoomPieces.lua`) lit d’abord ce qui est à l’écran, 12 ms, puis le reste, 8 ms par image, et redessine à la fin. Une ligne pas encore lue a son nom, sans nombre. La liste finie est la même, ligne pour ligne : `tests/beta.py spread` la compare à une lecture d’un seul coup.
+Avant le niveau 60, la liste d’une main a six cents pièces, chacune lue en un cinquième de milliseconde. Lues ensemble, elles retenaient une image 116 ms dans le client simulé, et un joueur a eu deux images de plus de 100 ms. `read` (`RoomPieces.lua`) lit d’abord ce qui est à l’écran, 12 ms, puis le reste, 8 ms par image, et redessine à la fin. Une ligne pas encore lue a son nom, sans nombre. La liste finie est la même, ligne pour ligne : `tests/beta.py spread` la compare à une lecture d’un seul coup. Revenir sur cette page ne relit rien, tant que la fiche, les réglages et les combats de la bêta sont les mêmes (`R.known`).
 
 ### Un seul calcul à la fois
 

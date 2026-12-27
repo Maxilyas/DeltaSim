@@ -153,14 +153,15 @@ function I.zone(id)
  return zoneNames[id]
 end
 local unknown,sold={{9,0,"",0}},{{10,0,"",0}}
--- These ones do not bind before they are worn: somebody can sell them.
+-- These ones do not bind before they are worn: somebody can sell them. Thousands of names, one bit each, thirty-two in a number.
 local traded
 function I.traded(id)
  if not traded then
   traded={}
-  for n in (D.traded or ""):gmatch("%d+") do traded[tonumber(n)]=true end
+  for n in (D.traded or ""):gmatch("%d+") do local at=math.floor(n/32);traded[at]=(traded[at] or 0)+2^(n%32) end
  end
- return traded[id] or false
+ local bits=traded[math.floor(id/32)]
+ return bits~=nil and math.floor(bits/2^(id%32))%2==1
 end
 function I.where(id) return D.items[id] or I.traded(id) and sold or unknown end
 -- What a piece costs at the auction house, in gold, as Auctionator last saw it. Nil without it, without a price, or when

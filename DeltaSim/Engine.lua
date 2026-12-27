@@ -655,8 +655,8 @@ local function newLog(c, past)
 		if r then return r end
 		local old = past and past[name]
 		if old then
-			r = { name = name, dmg = 0, total = old.dmg, casts = old.casts, hits = old.hits, crits = old.crits, miss = old.miss,
-				dodge = old.dodge, glance = old.glance, ticks = old.ticks, stacks = old.stacks }
+			r = { name = name, dmg = 0, total = old[1], casts = old[2], hits = old[3], crits = old[4], miss = old[5],
+				dodge = old[6], glance = old[7], ticks = old[8], stacks = old[9] }
 		else
 			r = { name = name, dmg = 0, total = 0, casts = 0, hits = 0, crits = 0, miss = 0, dodge = 0, glance = 0, ticks = 0 }
 		end
@@ -673,6 +673,18 @@ local function newLog(c, past)
 	for name in pairs(past or {}) do c.record(name) end
 end
 
+-- What each technique did in a fight on average, made the first time somebody asks for it: most series only rank pieces.
+local late = { __index = function(res, key)
+	if key ~= "abilities" then return end
+	local list, n = {}, res.iterations
+	for name, a in pairs(res.sums) do
+		list[name] = { dmg = a[1] / n, casts = a[2] / n, hits = a[3] / n, crits = a[4] / n, miss = a[5] / n, dodge = a[6] / n,
+			glance = a[7] / n, ticks = a[8] / n, stacks = a[9] and a[9] / n, dps = a[1] / res.time }
+	end
+	res.abilities = list
+	return list
+end }
+
 -- Runs `n` iterations. Returns { dps, stdev, abilities = { name = per-fight averages } }.
 -- What one fight is worth is its damage per second, and every comparison reads that one number (`samples`). An engine that
 -- plays a healer or a tank gives another: c.worth(sum, duration) returns it, sum being what c.log holds. What it wants to show
@@ -683,12 +695,40 @@ end
 -- `accumulator` resumes a partial series: the identical profile and seed. The prepared fight of the last run waits
 -- here for it, as long as the accumulator lives, and only once that run was finished.
 local prepared = setmetatable({}, { __mode = "k" })
-function E.Forget(accumulator) prepared[accumulator] = nil end
+-- A series that reached its end often gets more fights a moment later: the last ones keep their prepared fight, that
+-- weighs a tenth of a megabyte.
+local KEPT, rested = 3, {}
+function E.Forget(accumulator)
+	if not prepared[accumulator] then return end
+	for j = #rested, 1, -1 do if rested[j] == accumulator then table.remove(rested, j) end end
+	table.insert(rested, 1, accumulator)
+	local old = table.remove(rested, KEPT + 1)
+	if old then prepared[old] = nil end
+end
+-- A copy of an accumulator goes on in its place.
+function E.Follow(accumulator, copy) prepared[copy], prepared[accumulator] = prepared[accumulator], nil end
+local function report(acc)
+	local n, total = acc.n, acc.total
+	local mean = total / n
+	local res = setmetatable({ dps = mean, stdev = math.sqrt(max(0, acc.sq / n - mean * mean)), iterations = n, samples = acc.samples,
+		duration = acc.duration / n, sums = acc.agg or {}, time = acc.duration }, late)
+	for word, kept in pairs(acc.aside) do
+		local all = 0
+		for i = 1, n do all = all + kept[i] end
+		res.beside = res.beside or {}
+		res.beside[word] = { mean = all / n, samples = kept }
+	end
+	-- Said when it happens in most fights, and well before the end: an empty bar as the enemy dies is mana well spent.
+	if acc.dried * 2 >= n and acc.dryAt / acc.dried < .85 * acc.duration / n then res.dry = acc.dryAt / acc.dried end
+	return res
+end
 function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local acc=accumulator or {}
+	-- Every fight is there already: nothing to prepare.
+	if acc.n and acc.n >= n then return report(acc) end
 	local c = prepared[acc]
 	prepared[acc] = nil
-	if not c or c.profile ~= profile then
+	if not c then
 		c = E.Prepare(profile)
 		newLog(c, acc.agg)
 	end
@@ -739,29 +779,11 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local agg = {}
 	for _, r in ipairs(log) do
 		if r.total ~= 0 or r.casts ~= 0 or r.hits ~= 0 or r.crits ~= 0 or r.miss ~= 0 or r.dodge ~= 0 or r.glance ~= 0 or r.ticks ~= 0 then
-			agg[r.name] = { dmg = r.total, casts = r.casts, hits = r.hits, crits = r.crits, miss = r.miss, dodge = r.dodge,
-				glance = r.glance, ticks = r.ticks, stacks = r.stacks }
+			agg[r.name] = { r.total, r.casts, r.hits, r.crits, r.miss, r.dodge, r.glance, r.ticks, r.stacks }
 		end
 	end
 	acc.total,acc.sq,acc.duration,acc.samples,acc.agg,acc.n=total,sq,totalDur,samples,agg,n
 	acc.dried,acc.dryAt,acc.aside=dried,dryAt,aside
 	if accumulator then prepared[acc] = c end
-	local mean = total / n
-	local res = { dps = mean, stdev = math.sqrt(max(0, sq / n - mean * mean)), iterations = n, samples = samples, duration = totalDur / n,
-		abilities = {}, effects = c.effects }
-	for word, kept in pairs(aside) do
-		local all = 0
-		for i = 1, n do all = all + kept[i] end
-		res.beside = res.beside or {}
-		res.beside[word] = { mean = all / n, samples = kept }
-	end
-	-- Said when it happens in most fights, and well before the end: an empty bar as the enemy dies is mana well spent.
-	if dried * 2 >= n and dryAt / dried < .85 * totalDur / n then res.dry = dryAt / dried end
-	for name, a in pairs(agg) do
-		local r = {}
-		for k, v in pairs(a) do r[k] = v / n end
-		r.dps = a.dmg / totalDur
-		res.abilities[name] = r
-	end
-	return res
+	return report(acc)
 end

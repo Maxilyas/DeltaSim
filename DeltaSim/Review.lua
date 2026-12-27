@@ -35,7 +35,8 @@ function R.choose(index)
  R.row=history()[index];R.error=nil;R.page=1;R.confirm=nil
 end
 -- Can this character fight in the simulation? Without it, a fight is shown for what it was.
-local function simulated() return S.engine and not S.ep and S.beta.plays() or false end
+-- The game measured damage: it says nothing of a healer's fight.
+local function simulated() return S.measure~="heal" and S.engine and not S.ep and S.beta.plays() or false end
 R.simulated=simulated
 local function copyBase()
  if not S.live or not S.state or not S.sheet or S.stale or not simulated() then return end

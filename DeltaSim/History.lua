@@ -421,7 +421,7 @@ function H.draw(ui,X,Y,w,h)
     face=face,note=q and (face=="up" or face=="down") and W.number(q.delta) or nil,weight=q and math.abs(q.delta) or 0,run=choose(p)}
    if q then value=S.before(value,q.delta) end
   end
-  stairs(ui,X,y,w,CHART,points,picked,S.total())
+  stairs(ui,X,y,w,CHART,points,picked,S.whose())
  else
   F.well(ui,X,y,w,CHART)
   F.text(ui,X+100,y+100,w-200,40,T("history.measuring"),F.ink,15,"CENTER",2)

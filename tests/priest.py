@@ -71,8 +71,8 @@ end
 still={shadowWeaving=false,darkInspiration=false}
 function with(...) local t={};for _,one in ipairs({...}) do for k,v in pairs(one) do t[k]=v end end;return t end
 '''
-def fights():
-    vm=modules.load("PRIEST");vm.execute(FIGHT,name="tests/priest.py");return vm
+def fights(token="PRIEST"):
+    vm=modules.load(token);vm.execute(FIGHT,name="tests/priest.py");return vm
 
 # ---- the changes of the page of WoWSims, one at a time: talents, then habits. The names are those of the files.
 PAGE="00530200103-3-50042201251312051"
@@ -94,15 +94,15 @@ def edits(kind):
         out.append("|".join((name,PAGE,C.TalentString(T),*(("race human","race night_elf") if name=="starshards" else ()))))
     return ";;".join(out)
 FILES=("","varied","multi","gear","talents","habits")
-def statistics():
+def statistics(token="PRIEST"):
     """Every sheet of the references: Intellect, Spirit, Stamina, mana, health, power, hit, crit, haste, to the last digit."""
-    vm=casters.load("PRIEST");M=vm.globals().DeltaSimProfiles;X=vm.globals().DeltaSimCasters;n=0
+    vm=casters.load(token);M=vm.globals().DeltaSimProfiles;X=vm.globals().DeltaSimCasters;n=0
     fields=dict(intellect=3,spirit=13,stamina=2,mana=30,mp5=31,sp=5,pierce=12,maxHealth=29)
     # The staff of the pre-raid outfit is used three seconds before the fight, once WoWSims has written its sheet.
     staff=dict(X.buffs.headmastersCharge.items());assert staff=={"int":20};X.buffs.headmastersCharge=vm.table()
     for kind in FILES:
-        for x in casters.cases("PRIEST",kind):
-            p=casters.profile(vm,"PRIEST",x);s,q=x["Stats"],x["Pseudo"]
+        for x in casters.cases(token,kind):
+            p=casters.profile(vm,token,x);s,q=x["Stats"],x["Pseudo"]
             want={k:s[i] for k,i in fields.items()}|dict(spellHit=q[13],spellCrit=q[15],castSpeed=q[19]*(1+s[19]/1000))
             have={k:p[k] for k in want}|{k:p.power[k] for k in ("arcane","fire","frost","holy","nature","shadow")}
             want|=dict(arcane=s[6],fire=s[7],frost=s[8],holy=s[9],nature=s[10],shadow=s[11])
@@ -519,20 +519,20 @@ end
 local r=E.Run(bare(60,{rich=true,talents={mindFlay=false,innerFocus=false,shadowform=false,vampiricEmbrace=false}}),4,1);assert(r.abilities[MB].casts>0 and not (r.abilities[MF] and r.abilities[MF].casts>0))
 ''',
 }
-def rules():
-    vm=fights()
-    for name,code in RULES.items():
+def rules(vm=None,every=RULES):
+    vm=vm or fights()
+    for name,code in every.items():
         vm.execute(code,name=name)
-    print("Rules:",len(RULES),"of them, one fight each, event by event: "+", ".join(RULES)+" OK")
+    print("Rules:",len(every),"of them, one fight each, event by event: "+", ".join(every)+" OK")
 
-def gaps():
+def gaps(token="PRIEST"):
     """Each talent and each habit alone, as the reference plays its page with that change: the numbers of a thousand fights, less
     than 1 % apart, and a change that counts goes the same way in both."""
-    vm=casters.load("PRIEST");g=vm.globals();worst=0;n=0
+    vm=casters.load(token);g=vm.globals();worst=0;n=0
     for kind in ("talents","habits"):
         base=None
-        for x in casters.cases("PRIEST",kind):
-            r=g.DeltaSimEngine.Run(casters.profile(vm,"PRIEST",x),1000,luck("PRIEST",x["Name"],x["Duration"],x["State"]));e=100*(r.dps/x["DPS"]-1)
+        for x in casters.cases(token,kind):
+            r=g.DeltaSimEngine.Run(casters.profile(vm,token,x),1000,luck(token,x["Name"],x["Duration"],x["State"]));e=100*(r.dps/x["DPS"]-1)
             base=base or (r.dps,x["DPS"]);mine,theirs=r.dps-base[0],x["DPS"]-base[1]
             print("%-19s %7.1f vs %7.1f %+5.2f%%   change %+7.1f vs %+7.1f"%(x["GearName"],r.dps,x["DPS"],e,mine,theirs))
             assert abs(e)<1 and (abs(theirs)<5 or mine*theirs>0),x["GearName"]
@@ -566,7 +566,7 @@ def numbers():
                 for field,want in dict(tick=R.base(e)+R.gain(e),coef=R.number(e,"SPCoef"),period=period,count=round(R.of(i,"DurationMs")/1000/period)).items():same((key,"dot",field),d.get(field),want)
         same((key,"cost"),s.get("cost"),R.number(price,"Cost"));same((key,"cast"),s.get("cast"),max(0,R.of(i,"CastTimeMs"))/1000)
         same((key,"cd"),s.get("cd"),R.of(i,"CooldownMs","CategoryCooldownMs")/1000);same((key,"gcd"),s.get("gcd"),R.of(i,"GCDMs")/1000)
-        if "dur" in s:same((key,"dur"),s["dur"],R.of(i,"DurationMs")/1000)
+        if "dur" in s:same((key,"dur"),s["dur"],R.of(402261 if key=="penance" else i,"DurationMs")/1000) # Penance hands its bolts to a channel of its own
         assert "school" in s and (key=="innerFocus" or R.number(R.head(i),"School")==SCHOOLS[s["school"]]),key
     # ---- talents: the points of each rank, then the spells that each effect names, by its mask or by its school
     have=lua(C.talents);mine={(k,f,t) for k,s in spells.items() for f,ts in s.get("talents",{}).items() for t in ts};reach=set()
@@ -584,7 +584,7 @@ def numbers():
     assert not mine-reach,mine-reach
     # What the rows name beside: buffs that the engine wears for a time, the shots of a wand, spells that cost nothing or hurt nobody.
     idle={"darkSacrifice","innerFocus"}
-    beside={q for q in reach-mine if q[2] not in ("innerFocus","powerInfusion","wandSpecialization") and q[0] not in idle and not (q[0]=="vampiricEmbrace" and q[1] in ("direct","bonus"))}
+    beside={q for q in reach-mine if q[2] not in ("innerFocus","powerInfusion","wandSpecialization") and q[0] not in idle and not (q[0] in ("vampiricEmbrace","penance") and q[1] in ("direct","bonus"))}
     assert not beside,beside
     # ---- auras and sets
     for key,a in lua(C.auras).items():
@@ -656,7 +656,7 @@ E.lab("prep");for _,part in ipairs({"group","drink","enemy"}) do W.rooms.prep.pa
 says("prep group","Infusion de puissance","Jugement de sagesse","Aura de sélénien");says("prep drink","dégâts d’Ombre");says("prep enemy","Malédiction des éléments")
 for _,word in ipairs({"dégâts de Feu","dégâts de Givre","dégâts des Arcanes","Dense Dynamite"}) do assert(not seen["prep drink"]:find(word,1,true),word.." for a Shadow Priest") end
 E.lab("target");says("target","Ratés des sorts","Critique des sorts","Fouet mental","Entier","Coupé à 2","Mot de l’ombre : Mort","Peste dévorante","Focalisation améliorée","Étreinte vampirique")
-W.rooms.target.more=true;screen("several enemies");W.rooms.target.more=nil;says("several enemies","Tu poses Mot de l’ombre : Douleur sur cinq au plus, tes autres sorts n’en frappent qu’une")
+W.rooms.target.more=true;screen("several enemies");W.rooms.target.more=nil;says("several enemies","Tu poses Mot de l’ombre : Douleur sur cinq au plus. Tes autres sorts n’en frappent qu’une, sauf Nova sacrée")
 -- What the talent gives is taken off the spells that miss.
 local miss=S.mana.caps(S.profile())[1][2];local bare=S.profile();bare.talents={};assert(math.abs(S.mana.caps(bare)[1][2]-miss-5)<1e-9 or miss==0,miss)
 -- Each habit can be changed and comes back.
@@ -690,26 +690,22 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(not line:find(word),c..": "..line) end end
 end
--- The three other roles keep their points, and their statistics beside: no fight, no DPS on any page.
-for _,name in ipairs({"smite","disc","holy"}) do
- R.choose(name);mockDrain(100000);assert(R.now.key==name and not S.engine and not S.mana and S.ep and S.unit=="pts" and not R.fights(),name)
- for page=1,5 do E.navigate(page);S.Draw();mockDrain(60000);S.Draw();for _,c in ipairs(S.layout()) do assert(not (c.text and tostring(c.text):find("DPS",1,true)),name.." page "..page..": "..tostring(c.text)) end end
- R.method(true);mockDrain(60000);assert(not S.ep and not S.engine and S.facts.available() and S.unit=="",name);R.method(nil)
-end
-R.choose("shadow");mockDrain(100000);assert(S.engine=="caster" and S.unit=="DPS")
+-- Those who smite and those who heal have their own side (tests/smite.py, tests/heals.py).
+for _,name in ipairs({"disc","holy"}) do R.choose(name);mockDrain(100000);assert(R.now.key==name and S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS" and R.fights(),name) end
+R.choose("shadow");mockDrain(100000);assert(S.engine=="caster" and S.unit=="DPS" and not S.mana.heals)
 mockEvent("PLAYER_LOGOUT")
 '''
 def pages():
-    '''Everything a level 60 Shadow Priest opens: names of spells, statistics of a caster, his habits, the searches. The roles without fights.'''
+    '''Everything a level 60 Shadow Priest opens: names of spells, statistics of a caster, his habits, the searches. The role without fights.'''
     import classes
     vm=classes.session("PRIEST",60)
     vm.execute(PAGES,name="pages shadow")
     # The sheet comes back at the next login, with the fights.
     again=classes.session("PRIEST",60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('start();assert(S.engine=="caster" and S.roles.now.key=="shadow" and S.sheet and not S.sheet.fallback)')
-    print("Pages of a level 60 Shadow Priest: five pages, five rooms, every habit, the searches, a real fight, three roles without fights, the next login OK")
+    print("Pages of a level 60 Shadow Priest: five pages, five rooms, every habit, the searches, a real fight, the next login OK")
 def arrival():
-    '''From 59 to 60: statistics and the fights to come, then fights with the whole sheet. A healer keeps his points.'''
+    '''From 59 to 60: statistics and the fights to come, then fights with the whole sheet, for who heals too.'''
     import classes
     vm=classes.session("PRIEST",59)
     vm.execute('''
@@ -727,8 +723,8 @@ assert(S.engine=="caster" and S.mana and S.unit=="DPS" and S.sheet.engine=="cast
 S.simulate(false,true,true);mockDrain(200000);assert(S.results and S.results.dps>50)
 ''',name="arrival")
     vm=classes.session("PRIEST",59)
-    vm.execute('start();S.state.talentString=learn("holy",59);dress(59);reread();levelUp(60);settle();S.state.talentString=learn("holy",60);reread();assert(S.roles.now.key=="holy" and not S.engine and not S.mana and S.ep and S.unit=="pts")',name="arrival of a healer")
-    print("From level 59 to 60: answers for later, then the fights of the shadows begin; a healer keeps his points OK")
+    vm.execute('start();S.state.talentString=learn("holy",59);dress(59);reread();levelUp(60);settle();S.state.talentString=learn("holy",60);reread();assert(S.roles.now.key=="holy" and S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS");S.simulate(false,true,true);mockDrain(200000);assert(S.results and S.results.dps>50 and S.results.beside.spell)',name="arrival of a healer")
+    print("From level 59 to 60: answers for later, then the fights begin, for who hurts and for who heals OK")
 
 if __name__=="__main__":
     if sys.argv[1:2]==["edits"]:print(edits(sys.argv[2]));sys.exit()

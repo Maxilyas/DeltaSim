@@ -69,7 +69,7 @@ Une pièce incertaine est toujours comptée à côté d’une pièce supérieure
 
 ![Un jet, la réponse et les deux emplacements](media/jet-de-butin.png)
 
-Chaque objet mis aux dés reçoit d’abord ses 60 combats. L’objet affiché est ensuite prolongé en premier, puis les autres. Un jet passe avant une quête ouverte en même temps, car son temps est limité. Sans comparaison automatique, il reste 60 combats et le bouton **Affiner**.
+Chaque objet mis aux dés reçoit d’abord sa première réponse : 60 combats, ou 24 quand l’écart est net. L’objet affiché est ensuite prolongé en premier, puis les autres. Un jet passe avant une quête ouverte en même temps, car son temps est limité. Sans comparaison automatique, il reste 60 combats et le bouton **Affiner**.
 
 ## Quand 60 combats ne suffisent pas
 
