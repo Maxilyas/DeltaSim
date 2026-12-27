@@ -16,7 +16,7 @@ local function groupRows()
  local rows={}
  for _,q in ipairs(D.buffs) do
   local k=q[1]
-  local text=S.mana and S.mana.help and not S.mana.help(k) and "" or D.buffTips[k] or D.item({stats=db.buffs[k] or {}})
+  local text=S.mana and S.mana.help and not S.mana.help(k) and "" or D.buffTips[k] or D.worn("buffs",k,D.item({stats=db.buffs[k] or {}}))
   -- One that changes nothing in this simulation only shows while an older sheet still holds it.
   if text~="" or S.sheet.buffs[k] then rows[#rows+1]={key="b"..k,buff=k,name=q[2],text=text,idle=text=="",
    base=function(b)
@@ -114,7 +114,7 @@ local function sorted(rows)
  local at={}
  for j,row in ipairs(rows) do
   local v=click(row)
-  local n=v and math.abs(v.delta)>=.05 and v.delta or 0
+  local n=v and math.abs(v.delta)>=.05*S.grain and v.delta or 0
   at[row]={on=active(row) and 1 or 0,n=n,j=j}
  end
  table.sort(rows,function(x,y)

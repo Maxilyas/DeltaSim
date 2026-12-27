@@ -26,11 +26,11 @@ end
 -- Before and after. Their difference is the number shown above, whatever the rounding.
 local function change(row)
  local unit=row.unit or S.unit
- if row.direction=="equal" then return T("small.stay",string.format("%.0f",row.base),unit) end
- local step=math.abs(row.delta)>=9.95 and 1 or 10
+ if row.direction=="equal" then return T("small.stay",S.grain<1 and S.figure(row.base) or string.format("%.0f",row.base),unit) end
+ local step=10^S.digits(row.delta)
  local before=math.floor(row.base*step+.5)/step
  local after=math.floor((before+row.delta)*step+.5)/step
- local form=step>1 and "%.1f" or "%.0f"
+ local form="%."..S.digits(row.delta).."f"
  return T("small.change",comma(form:format(before)),comma(form:format(after)),unit)
 end
 -- The piece worn in one slot, and what the item would change there. size: the letter of its name.

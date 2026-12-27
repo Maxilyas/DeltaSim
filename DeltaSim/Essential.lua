@@ -7,7 +7,7 @@ local E={page=1,first=1,count=0,rows=7,hands={}}
 S.essential=E
 local comma=S.comma
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
-local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.95 and "%+.1f" or "%+.0f") or (v<9.95 and "%.1f" or "%.0f"),v)) end
+local function whole(v,sign) return comma(string.format((sign and "%+." or "%.")..S.digits(v).."f",v)) end
 
 -- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat,
 -- 4 settings, 5 the workshop (Workshop.lua).
@@ -321,7 +321,7 @@ local function result(v,profile,blocked)
    local worn,trying=S.worth(),S.workshop.trying()
    if worn and worn.n>=r.iterations and not trying then
     v.value,v.rough=worn.dps,worn.rough
-    v.subtitle=T("essential.samples",worn.n,comma(string.format("%.1f",math.max(.1,worn.margin))))
+    v.subtitle=T("essential.samples",worn.n,S.tenth(worn.margin))
    else
     if worn and r.gain and not worn.rough and trying then v.value=worn.dps+r.gain end
     v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
@@ -332,7 +332,7 @@ local function result(v,profile,blocked)
    local worn=not S.workshop.trying() and S.worth()
    if worn then
     v.value,v.rough=worn.dps,worn.rough
-    v.subtitle=T("essential.samples",worn.n,comma(string.format("%.1f",math.max(.1,worn.margin))))
+    v.subtitle=T("essential.samples",worn.n,S.tenth(worn.margin))
     lines[1],lines[2]=T("fight.what.dps"),v.subtitle
    else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
   end
@@ -345,7 +345,7 @@ local function result(v,profile,blocked)
  if v.value then E.last={value=v.value,gain=v.gain,unit=v.unit}
  elseif S.busy and not S.comparing and E.last and E.last.unit==v.unit and not blocked and not profile.error then v.value,v.gain,v.stale=E.last.value,E.last.gain,true end
  if v.gain then
-  lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and whole(math.max(.1,v.gainMargin)) or "0")
+  lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and S.around(v.gainMargin) or "0")
   lines[#lines+1]=S.results and S.results.causes and V.because({delta=v.gain,margin=v.gainMargin,causes=S.results.causes}) or nil
  end
  if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
@@ -778,8 +778,8 @@ local function map(v,env)
   else
    local left=#t.left
    local tip=left==0 and T("goal.aimedAll") or left==1 and T("goal.aimedOne") or T("goal.aimedTip",left)
-   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),(string.format("%.0f",math.max(1,t.gap.margin)))) end
-   m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." DPS" or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
+   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),S.grain<1 and S.around(t.gap.margin) or string.format("%.0f",math.max(1,t.gap.margin))) end
+   m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." "..S.unit or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
     gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
   end
  end
@@ -866,7 +866,7 @@ pages[4]=function()
  if not S.engine then S.roles.methods(list)
  elseif not fights then list[1]={kind="note",key="low"}
  elseif (S.mana or S.ep) and not (S.roles.now and #S.roles.now.profiles==0) then
-  list[1]={kind="choice",key="method",options={{label="DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
+  list[1]={kind="choice",key="method",options={{label=S.mana and S.mana.aims and S.roles.now.side=="hold" and T("set.fought") or "DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
    {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
  end
  if fights and not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
@@ -904,9 +904,9 @@ local function most(v,slot)
  -- What the search found for another fight or another outfit waits for its new fights: three dots, not an old number.
  local one=not G.facts and G.current() and G.top(slot) or nil
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
- if top and top>=.05 then return {text=whole(top,true),sure=true} end
+ if top and top>=.05*S.grain then return {text=whole(top,true),sure=true} end
  -- Under a small picture an estimate has no decimal: seventeen of them stand side by side.
- if one and one.value.delta>=.05 then return {text="≈"..(one.value.delta>=.95 and string.format("%+.0f",one.value.delta) or whole(one.value.delta,true)),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
+ if one and one.value.delta>=.05*S.grain then return {text="≈"..(one.value.delta>=.95 and S.grain==1 and string.format("%+.0f",one.value.delta) or whole(one.value.delta,true)),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
  if one or G.awake and not G.ready or not G.facts and G.sign and not G.current() then return {text="…",tip=T("page.slotWait")} end
  -- Nothing better within reach is no equality: the page of the slot can still hold the piece of a raid.
  return G.ready and {text="0",tip=T("page.slotNone")} or nil

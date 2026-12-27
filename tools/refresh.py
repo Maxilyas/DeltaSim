@@ -109,6 +109,13 @@ def build(sha):
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/cat_bench.go',cwd=src)
     for old in (ref/'cat').glob('*.json'):old.unlink()
     env['CAT_BENCH']=str(bench);phase('tools/cat_wear.py')
+    # The tanks: their cases, then one change of gear at a time.
+    bench=ref/'bin/tank_bench.exe'
+    run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/tank_bench.go',cwd=src)
+    env['TANK_BENCH']=str(bench)
+    for name in ('warrior',):
+        for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='2,3,4'),dict(RS_WAYS='1')):run(str(bench),name,cwd=src,RS_TRIALS='5000',**settings)
+        phase('tools/tank_wear.py',name.upper())
     # The same for the Rogue, who has only this bench: his usual cases are those of go('Reference') below.
     bench=ref/'bin/rogue_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/rogue_bench.go',cwd=src)
@@ -122,7 +129,7 @@ def build(sha):
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
     (ref/'reference-check.json').write_text(json.dumps(data,indent=2),encoding='utf8')
 def inputs():
-    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','WarriorRotation.lua','Presets.lua','Sources.lua','Gear.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tools/caster_bench.go',root/'tools/warrior_bench.go',root/'tools/enhancement_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
+    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','WarriorRotation.lua','Presets.lua','Sources.lua','Gear.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tools/caster_bench.go',root/'tools/warrior_bench.go',root/'tools/enhancement_bench.go',root/'tools/tank_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
 def guard():
     data=json.loads((ref/'reference-check.json').read_text())
     if not git('rev-parse','HEAD')==pinned()==data['revision'] or data['inputs']!={str(x.relative_to(root)):digest(x) for x in inputs()}:
@@ -142,6 +149,7 @@ def package():
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
     phase('tools/gear.py')
     phase('tools/gear_modules.py')
+    phase('tools/tank_effects.py')
     phase('tests/data_check.py')
     phase('tests/combat_check.py','--save')
     phase('tests/pets.py','--save')
@@ -152,6 +160,7 @@ def package():
     phase('tests/enhancement_check.py','all','3000','--parallel','--save','--strict')
     phase('tests/enhancement_check.py','wear','any','1000','--strict')
     phase('tests/cat_check.py','--strict');phase('tests/cat_check.py','3000','--save')
+    phase('tests/tank_check.py','--strict');phase('tests/tank_check.py','refs','multi','3000','--save')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
     finish(local=True)
@@ -159,7 +168,7 @@ def package():
 def release(local=False):
     sys.path.insert(0,str(root/'tests'));import casters
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
-    for name in ('combat','pet','multi','varied',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')]):
+    for name in ('combat','pet','multi','varied',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')],*['warrior_tank'+n for n in ('','_varied','_multi','_ways','_wear')]):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
         # druid_effects_refs.json is one sheet and its changes: it names no revision.
         if not rows or isinstance(rows,list) and any(row['Revision']!=pinned() for row in rows):
@@ -170,9 +179,10 @@ def release(local=False):
     jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
     jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
     jobs.append(('tests/biomes.py','1000','--save'))
-    jobs.extend(('tests/'+name+'_check.py','--strict') for name in ('warrior','rogue','cat'))
+    jobs.extend(('tests/'+name+'_check.py','--strict') for name in ('warrior','rogue','cat','tank'))
     jobs.append(('tests/enhancement_check.py','all','3000','--parallel','--save','--strict'))
     jobs.append(('tests/cat_check.py','3000','--save'))
+    jobs.append(('tests/tank_check.py','refs','multi','3000','--save'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

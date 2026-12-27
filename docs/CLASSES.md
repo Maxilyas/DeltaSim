@@ -1,10 +1,10 @@
 # Les neuf classes
 
-Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour Armes et Fureur, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour Ombre, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Leurs autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
+Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour ses trois rôles, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour Ombre, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Le Guerrier Protection se bat lui aussi, jugé sur [le temps qu’il tient](#les-coups-du-boss). Les autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
 
 | Classe | Rôles | Points au niveau 60 | Destinations de talents |
 | --- | --- | --- | ---: |
-| Guerrier | Armes et Fureur, simulés au niveau 60 ; Protection | tous : deux armes ou une à deux mains, équilibré ou menace | 5 |
+| Guerrier | Armes, Fureur et Protection, simulés au niveau 60 | tous : deux armes ou une à deux mains, équilibré ou menace | 5 |
 | Paladin | Vindicte, simulé au niveau 60 ; Sacré, Protection | Vindicte : avec ou sans Horion sacré. Aucun poids publié pour les deux autres | 4 |
 | Mage | Arcanes, Feu, Givre | des combats | 6 |
 | Démoniste | Affliction, Démonologie, Destruction, simulées au niveau 60 | aucun poids publié | 5 |
@@ -50,6 +50,38 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. Ou lui donner son propre banc, comme `tools/warrior_bench.go` : caractéristiques, tenues, plusieurs cibles, habitudes, pièces et talents un par un. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
 `tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py` celles d’une classe dont un seul rôle se bat, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
+
+## Les coups du boss
+
+Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.lua`, un seul fichier pour le Guerrier Protection, le Paladin Protection et l’Ours ; un Guerrier seul devant une créature s’en sert aussi. Une classe n’écrit que ses techniques.
+
+**Ce que vaut un combat.** Le temps qu’il tiendrait sans soigneur : sa vie, divisée par ce qu’il prend chaque seconde. La vie, l’armure, l’esquive et le blocage s’y mesurent ensemble, dans la même unité. Sur 37 changements de pièce joués dans WoWSims avec le soigneur de sa page, ce temps suit les morts (corrélation 0,86) et les pointes de dégâts (TMI, 0,89) : chaque pièce qui l’allonge de plus de 2,1 % a fait baisser les morts, chaque pièce qui le raccourcit de plus de 1,9 % les a fait monter. Un second nombre pour les pointes n’aurait rien ajouté. C’est toujours la vie sur une moyenne, jamais la moyenne de combats divisés un par un ([pourquoi](MOTEUR.md#ce-que-vaut-un-combat)).
+
+**Son but.** Le joueur le choisit dans les Réglages, page **Mon combat**, à **Ton but** : tenir, la menace, ou ses dégâts. Il dit laquelle des trois mesures répond. Les deux autres restent écrites à côté, tirées des mêmes combats. Sans choix, il est jugé sur le temps qu’il tient, et seul devant une créature sur ses dégâts : elle ne le tue pas. Seuls les dégâts s’appellent DPS.
+
+**Un coup**, dans l’ordre de la référence (`sim/core/spell_outcome.go`) : raté, esquivé, paré, bloqué, critique, écrasant, normal, sur un seul jet.
+
+- Le boss est le seul dont la référence connaît les coups, « Raid Target » : 5 085 à 5 675 avant l’armure, toutes les trois secondes. Trois niveaux de plus lui donnent 15 % de coups écrasants, une fois et demie plus forts.
+- Un point de défense vaut 0,04 % à chacune des quatre défenses, et 0,04 % de critique en moins. Douze d’esquive, quinze de parade ou cinq de blocage valent 1 %.
+- Après une parade, son prochain coup vient plus tôt, comme après une parade du boss.
+- Le groupe du raid compte : Malédiction de faiblesse, Justification, Essaim d’insectes et l’Inspiration d’un soigneur 53 % du temps, ce que mettent les pages de la référence. Ils viennent avec les affaiblissements de la salle Préparation.
+- L’armure d’une potion, d’un parchemin ou d’une amélioration compte, sans que rien ne la multiplie.
+- Ce qu’il prend est la moyenne exacte de chaque coup, tel que le personnage se tient quand le coup part. Le jet ne décide que de la suite : la rage, une Vengeance. Deux pièces se séparent ainsi en bien moins de combats.
+
+**Ce qu’une pièce fait pour lui** est dans `FoePieces.lua`, écrit par `tools/tank_effects.py` depuis la référence : ce qui répond à un coup, ce qui l’absorbe, ce qui ralentit le boss, une armure de quelques secondes. L’infobulle le dit en toutes lettres (`F.tell`). Ce que la référence ne joue pas rend la pièce « à vérifier » (`F.unread`).
+
+**Ce qui n’est pas compté** : les techniques d’urgence (Mur protecteur, Dernier rempart), qui dépendent du soigneur ; les soins qu’il se donne ; un bonus de vie de quelques secondes ; Épines et l’Aura de vindicte d’un allié. Le boss ne lance pas de sort : une résistance ne vaut rien ici.
+
+**Pour qu’une autre classe tienne** :
+
+- Ses propres nombres à `F.sheet` : esquive, parade et blocage de base et de ses talents, sa défense, ce que multiplie sa forme ou sa posture, sa vie.
+- À `F.fight`, ce que le moteur de sa classe prête : le hasard, l’agenda, l’heure, et `met`, appelé à chaque coup.
+- `F.arm` après avoir lu les pièces avec `DeltaSimFoe`, et les listes `struck` et `blocked` à lancer quand un coup porte ou se bloque.
+- `F.judge(c, but, vie)`, puis à la fin de chaque combat `c.menace` (ce qui multiplie la menace de ses dégâts), `c.loud` (la menace qui ne vient pas d’eux) et `c.taken`.
+- Dans `class.combat` : `aims`, `aim`, `measure` (ceux de `Foe.lua`), `counts` (les statistiques pesées sur la page Combat), `guards` (ce que fait une pièce), `firm` (l’armure d’une potion), `turn` (sa préparation quand le rôle change).
+- Une destination dans `tests/tank_check.py`, une tenue dans `tools/tank_wear.py`, et sa page dans `Exchange.lua`. Le banc `tools/tank_bench.go` joue déjà les trois.
+
+`WarriorTank.lua` et `WarriorProfiles.lua` sont l’exemple à suivre, `tests/tank.py` la suite.
 
 ## Les poids de chaque classe avant le niveau 60
 

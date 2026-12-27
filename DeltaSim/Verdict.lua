@@ -60,7 +60,7 @@ function V.row(r,row,env)
  else
   local I=S.insights
   v.margin,v.samples,v.base,v.value=row.margin,r.n,r.dps,row.dps
-  v.causes=row.causes
+  v.causes,v.beside=row.causes,row.beside
   local shared=not r.slotNotes and #r.notes>0
   local _,direction=I.dpsVerdict(row)
   -- A floor on the side of the answer makes it surer, not weaker: at least that much.
@@ -292,7 +292,7 @@ function V.answer(v)
  if not v.delta then return "none",T("answer.unknown") end
  if v.partial then return "same",T("answer.check") end
  -- A simulated gap without its margin, or inside it, never becomes a yes or a no.
- if v.unit=="DPS" and not (v.margin and v.samples and v.samples>1) then return "none",T("answer.unknown") end
+ if (v.unit=="DPS" or S.measure and v.unit==S.unit) and not (v.margin and v.samples and v.samples>1) then return "none",T("answer.unknown") end
  if v.margin and v.delta~=0 and math.abs(v.delta)<=v.margin then return "same",T("answer.close") end
  local way=v.direction or v.delta>0 and "gain" or v.delta<0 and "loss" or "equal"
  if way=="gain" then return "up",T("answer.gain") end
@@ -334,9 +334,19 @@ function V.because(v)
  for j,c in ipairs(out) do out[j]=c.name.." "..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
  return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
 end
+-- What the answer pays for, or brings along: "+35 menace/s   ·   -4 DPS", in the words of what a tank can ask for. A gap within its
+-- margin is no gap.
+function V.beside(v)
+ local out={}
+ for j,one in ipairs(v.beside or {}) do
+  local fine,a=one.word=="hold",math.abs(one.delta)
+  out[j]=T("beside."..one.word,a<=one.margin and "=" or comma(string.format(a>=9.95 and "%+.0f" or fine and a<.995 and "%+.2f" or "%+.1f",one.delta)))
+ end
+ return out[1] and table.concat(out,"   ·   ") or nil
+end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)
- return math.max(1,.05*math.abs(v.base or 0),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
+ return math.max(S.grain,.05*math.abs(v.base or 0),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
 end
 -- What a gauge draws: the gap, how far it can go on each side, and what its half stands for. A fight and points give it as a
 -- number. Without them it is the balance of the statistics (W.tilt, Path.lua), that no page writes. Nil without an answer.
@@ -385,7 +395,7 @@ function V.unsure(v)
 end
 function V.amount(v,digits)
  if not v.delta then return end
- local amount,color=S.deltaDisplay(v.delta,digits)
+ local amount,color=S.deltaDisplay(v.delta,digits or S.grain<1 and math.max(1,S.digits(v.delta)) or nil)
  return comma(amount).." "..v.unit,color
 end
 
@@ -406,10 +416,12 @@ function V.origin(v,later)
   local buffs,drinks,group,bags=S.context.helped()
   add(buffs+drinks>0 and "with" or "without",group,bags)
   if v.margin and v.margin>0 then
-   local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
+   local digits="%+."..S.digits(v.margin).."f"
    add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))
   end
   local proof=DeltaSimProof and S.class and DeltaSimProof[S.class.combat and S.class.combat.key or S.class.key]
+  -- A tank has his own, for what he asks (tools/proof.py).
+  if S.mana and S.mana.aims and S.roles.now.side=="hold" then proof=DeltaSimProof[S.class.key..".tank"];proof=proof and (proof[S.mana.aim()] or proof) end
   if proof then
    local several=c and c.targets>1
    add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)
@@ -440,7 +452,7 @@ end
 -- Whole numbers from ten on, unless rounding would let the margin catch up with the gap.
 local function digits(v)
  local gap,margin=math.abs(v.delta),v.margin
- if not margin or gap<10 then return 1 end
+ if not margin or gap<10 then return S.grain<1 and math.min(gap,margin or gap)<.995 and 2 or 1 end
  local a,b=tonumber(string.format("%.0f",gap)),tonumber(string.format("%.0f",margin))
  return (a>b)==(gap>margin) and 0 or 1
 end

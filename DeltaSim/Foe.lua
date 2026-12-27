@@ -1,0 +1,378 @@
+-- The blows of who strikes the character: how often, how hard, and what becomes of each one. The same rules for a Warrior who
+-- fights alone in front of a creature and for the three tanks (docs/CLASSES.md, « Les coups du boss »). File names in the comments
+-- are those of the reference, github.com/wowsims/forever.
+--
+-- F.sheet(p,own) reads the statistics of a profile once, before the fights. own is what the class adds, in points of a hundred unless said:
+--   dodge, parry, block   talents and base chances. No parry: he cannot (a Bear). No block: he has no shield in hand
+--   def                   points of defense that a talent gives
+--   taken                 what multiplies all that he takes (Defensive Stance, a talent), 1 without it
+--   value                 what multiplies the block value (a talent), 1 without it
+--   life                  his health. With it the fight measures what he takes; without it (a Warrior who levels) it only plays the blows
+-- F.fight(x,f) plays them. f is what the engine of the class lends: roll(name), schedule(at,fn,data), now(), crowd and targets(at),
+-- busy(), moved() after an event changed its time, and met(what,raw,whole), called for each blow that the engine has something to do with:
+--   "dodge", "parry"      he avoided it
+--   "block"               his shield took a part of it. whole: all of it, then nothing hurts
+--   "hit", "crit", "crush"
+--   raw                   what the blow deals before his armor: that is what gives rage
+-- It gives back:
+--   start()               each one begins at its own point of its swing. To call at the start of every fight
+--   parried()             the first one parried a blow of the character: his next one comes sooner
+--   apply(stats,k)        a bonus begins (k=1) or ends (k=-1), in the words of the statistics of a piece
+--   weaken(j,seconds)     the shout of the class lies on the foe j (own.weakens: the attack power that it takes)
+--   slow(j,seconds)       his blows are slower (own.slows: 1.2 for a fifth)
+--   shield(points)        so many more points of blocking while a technique lasts, 0 at its end
+--   use(def,luck,broken)  what a piece does for whoever is struck (FoePieces.lua, rows of the kind "guard"): a bubble, a slower foe, a
+--                         bonus that so many blows use up. luck, from 0 to 1, sizes the bubble; broken is called when a blow empties it
+--   value()               what the shield takes from a blow, now
+--   taken()               what he took since the start: see "expected" below
+-- F.arm(c,x) reads those pieces once the engine has listed what is worn (Engine.lua, resolveItems, given F). c.hears.struck and
+-- c.hears.blocked are then the lists to roll when a blow lands and when the shield takes one. It gives back what they multiply his threat by.
+-- F.judge(c,aim,life) says what the fights of a tank are worth, for E.Run (Engine.lua). The engine of the class writes, for each fight:
+--   c.menace              what multiplies the threat of his damage (his stance, his talents, F.arm)
+--   c.loud                the threat of the fight that is not the damage of c.log
+--   c.taken               what he took, F.fight's taken()
+local class=DeltaSimClasses.active
+if not class or not (class.key=="WARRIOR" or class.key=="PALADIN" or class.key=="DRUID") then return end
+local E,G=DeltaSimEngine,DeltaSimGrowth
+local min,max,floor,huge=math.min,math.max,math.floor,math.huge
+local snap=E.snap
+local F={}
+DeltaSimFoe=F
+-- The only boss whose blows the reference knows (encounters/default_ai.go, "Default/Raid Target", with the melee of its raid,
+-- 1.05): what it deals before any armor, how far apart two blows are, its attack power and what a point of it adds.
+local BOSS={every=3,base=4843*1.05,spread=.116,ap=321.4*1.05,each=.00143/1.05}
+-- What a blow that he receives gives him: so much rage for each point that it deals before his armor, by the level of who strikes
+-- (rage.go). His own armor, his health and his level play no part. The logs of leveling Warriors say the same (docs/AVANT-60.md).
+local assumed={{38,.218},{42,.239},{44,.31},{46,.36},{47,.377},{50,.38},{55,.381},{59,.38},{63,.40}}
+local function anger(level)
+ local taken=assumed[#assumed][2]
+ if level<=assumed[1][1] then taken=assumed[1][2]
+ else for i=2,#assumed do
+  local a,b=assumed[i-1],assumed[i]
+  if level<=b[1] then taken=a[2]+(b[2]-a[2])*(level-a[1])/(b[1]-a[1]);break end
+ end end
+ return 2.5*(1-taken)/(.0091107836*level*level+3.225598133*level+4.2652911)
+end
+-- The armor of a buff or of a drink, which nothing multiplies (ArmorNoMods). The catalogue does not hold it: only a tank reads it.
+-- stoneskin: what the totem takes from a blow before the armor.
+F.firm={buffs={markOfTheWild=385,devotionAura=735},
+ consumes={[1177]=50,[5997]=50,[3389]=150,[8951]=250,[13445]=450,[250329]=500,[286152]=150,[3013]=60,[1478]=120,[4421]=180,[10305]=240}}
+F.stoneskin=30
+-- And the one drink that answers a blow: whoever strikes him takes eight more from every physical hit (consumables_gift_of_arthas.go).
+F.brew={id=9088,row={spell=11374,label="Gift of Arthas",hears="struck",chance=.3,icd=3,kind="taken",amount=8,stacks=1,dur=180,threat=90}}
+-- What a group puts on the boss, or on him, for him to live longer: the raid of the page of the reference (spec.ts). weakness and
+-- vindication take from the blow, swarm from its chance to land. inspired: how often a healer has quickened his armor by a quarter
+-- (buffs/inspiration.go, InspirationUptime).
+F.group={exposeArmor=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,curseOfWeakness=true,vindication=true,inspired=.53}
+-- A group that takes armor from the boss weakens his blows too, and heals: the player ticks the first ones (RoomPrep.lua), the others
+-- come with them. An answer that is already there stands.
+function F.helped(target)
+ if target.front or not (target.sunder or target.exposeArmor or target.curseOfRecklessness or target.faerieFire) then return end
+ for _,word in ipairs({"insectSwarm","curseOfWeakness","vindication","inspired"}) do if target[word]==nil then target[word]=F.group[word] end end
+end
+local WEAKNESS,VINDICATION,SWARM=37,204,.02
+
+-- ---- what a fight of a tank is worth
+-- What a piece is judged on: the choice of the player. Without one, how long he holds, and his damage alone in front of a creature that
+-- does not kill him. measure: the word of it when it is not his damage, for the unit and the sentences (Roles.lua).
+F.aims={"hold","threat","damage"}
+function F.aim(target)
+ local chosen=DeltaSim.state and DeltaSim.state.aim
+ return chosen or (target or DeltaSimDB.target).front and "damage" or "hold"
+end
+function F.measure()
+ local now=DeltaSim.roles.now
+ local aim=now and now.side=="hold" and F.aim()
+ return aim and aim~="damage" and aim or nil
+end
+-- How long he would hold without a healer: his life over what he takes in a second, on average. Never the average of the fights one by
+-- one: a lucky one, where nothing lands, would last for ever. Each keeps its part of the answer, which is a straight line around that
+-- average, so that their mean is the number and two outfits are compared fight by fight.
+local function holds(life,taken,out,n)
+ local all=0
+ for i=1,n do all=all+taken[i] end
+ local mean=max(1,all/n)
+ local lasts=life/mean
+ for i=1,n do out[i]=lasts*(2-taken[i]/mean) end
+end
+function F.judge(c,aim,life)
+ local beside={}
+ c.beside=beside
+ function c.worth(sum,d)
+  local threat,damage=(sum*c.menace+c.loud)/d,sum/d
+  beside.taken=c.taken/d
+  if aim~="threat" then beside.threat=threat end
+  if aim~="damage" then beside.damage=damage end
+  return aim=="threat" and threat or damage
+ end
+ function c.settle(samples,aside,n)
+  local mine=aim=="hold"
+  if not mine then aside.hold=aside.hold or {} end
+  holds(life,aside.taken,mine and samples or aside.hold,n)
+  return mine
+ end
+end
+
+-- A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more (target.go,
+-- spell_outcome.go). A creature strikes every two seconds for what Growth.lua says, a fifth more or less.
+function F.sheet(p,own)
+ local s,tgt=p.stats or {},p.target or {}
+ local level=tgt.level or 63
+ local gap=min(3,level-(p.level or 60))
+ local def,less=(s.def or 0)+(own.def or 0),.2*gap
+ local whole,agi=floor(def)*.04,p.agility or 0
+ local boss=not tgt.front
+ local x={boss=boss,rage=anger(level),def=def,perAgility=p.perAgility or .05,primary=p.primaryMult or 1,taken=own.taken or 1,times=own.value or 1,weakens=own.weakens,slows=own.slows,
+  missPlain=5-less,critPlain=({[0]=5,5.2,5.4,5.6})[max(0,gap)],parries=own.parry~=nil,shield=own.block~=nil,
+  miss=max(0,5-less+whole)/100,dodge=max(0,agi*(p.perAgility or .05)-less+(own.dodge or 0)+(s.dodge or 0)/12+(s.dodgep or 0)+(p.race=="NightElf" and 1 or 0)+.04*def)/100,
+  parry=own.parry and max(0,5-less+own.parry+(s.parry or 0)/15+(s.parryp or 0)+.04*def)/100 or 0,
+  block=own.block and max(0,5-less+own.block+(s.block or 0)/5+(s.blockp or 0)+.04*def)/100 or 0,
+  crit=max(0,({[0]=5,5.2,5.4,5.6})[max(0,gap)]-whole)/100,crush=gap>=3 and .15 or 0}
+ -- His armor, by who strikes. firm: the part that Inspiration leaves alone.
+ x.worn,x.constant,x.firm=(s.armorValue or 0)+2*agi,G.armor(level),0
+ for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+n end end
+ for id,n in pairs(F.firm.consumes) do if (p.consumes or {})[id] then x.firm=x.firm+n end end
+ x.strength,x.blockValue=p.strength or 0,s.blockv or 0
+ if boss then
+  if tgt.insectSwarm then x.swarm=100*SWARM;x.miss=x.miss+SWARM end
+  local flat=-(tgt.curseOfWeakness and WEAKNESS or 0)-((p.buffs or {}).stoneskinTotem and F.stoneskin or 0)
+  -- Only the strongest of what takes attack power counts.
+  local function low(gone) return BOSS.base*(1+max(0,BOSS.ap-gone)*BOSS.each)+flat end
+  local others=tgt.vindication and VINDICATION or 0
+  x.every,x.low,x.weak,x.span=BOSS.every,low(others),low(max(others,own.weakens or 0)),BOSS.base*BOSS.spread
+ else
+  local mean=2*G.blows(level)
+  x.every,x.low,x.weak,x.span=2,.8*mean,.8*mean,.4*mean
+ end
+ x.inspired=boss and tgt.inspired or 0
+ x.life=own.life
+ -- A blow that his shield stops whole gives nothing: what is left of it after his armor against what the shield takes away.
+ x.stops=x.shield and floor(max(0,.05*x.strength-1)+x.blockValue)*(x.worn+x.constant)/x.constant or 0
+ return x
+end
+-- What is left of a swing after a parry: four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste).
+F.sooner=G.sooner
+
+function F.arm(c,x)
+ local threat=1
+ for _,list in ipairs({c.hears.struck,c.hears.blocked}) do for _,l in ipairs(list) do
+  if l.pr.def.foePpm then l.chance=l.pr.def.foePpm*x.every/60 end -- by the speed of who strikes
+ end end
+ for _,id in pairs(c.profile.equipment or {}) do threat=threat*(1+((F.pieces[id] or {}).threat or 0)/100) end
+ return threat
+end
+
+function F.fight(x,f)
+ local roll,schedule,now,targets,busy,met,moved=f.roll,f.schedule,f.now,f.targets,f.busy,f.met,f.moved
+ local every,span,measured=x.every,x.span,x.life~=nil
+ local foes={}
+ local miss,dodge,parry,block,crit,crush=x.miss,x.dodge,x.parry,x.block,x.crit,x.crush
+ -- What the bonuses of the moment add, in points of a hundred; a technique of the shield apart.
+ local more={dodge=0,parry=0,block=0,def=0,armor=0,firm=0,str=0,blockv=0,less=0}
+ local raised,sum=0,0
+ local bubbles,charged={},{} -- what absorbs blows, the last one first; the bonuses that blows use up
+ local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
+ local function through(armor) armor=max(0,armor);return 1-armor/(armor+x.constant) end
+ local function settle()
+  local whole=floor(x.def+more.def)*.04
+  miss=max(0,x.missPlain+whole+(x.swarm or 0))/100
+  dodge=max(0,x.dodge+(more.dodge+.04*more.def)/100)
+  parry=x.parries and max(0,x.parry+(more.parry+.04*more.def)/100) or 0
+  block=x.shield and max(0,x.block+(more.block+.04*more.def+raised)/100) or 0
+  crit=max(0,x.critPlain-whole)/100
+  local worn=x.worn+more.armor
+  bare,quick=through(worn+x.firm+more.firm)*x.taken,through(1.25*worn+x.firm+more.firm)*x.taken
+  value=x.shield and floor(max(0,.05*(x.strength+more.str)-1)+(x.blockValue+more.blockv)*x.times) or 0
+ end
+ -- What a blow takes from him on average, as he stands when it leaves: every way that the one roll can go, with its chance. The roll
+ -- itself only decides what follows, his rage and what a dodge opens. The sum of these averages has the same mean as that of the
+ -- blows, and a tenth of its luck: two pieces are told apart in as many fights less.
+ local function expected(low)
+  local left=1-miss
+  left=left-min(left,dodge)
+  left=left-min(left,parry)
+  local blocked=min(left,block)
+  left=left-blocked
+  local critical=min(left,crit)
+  left=left-critical
+  local crushing=min(left,crush)
+  left=left-crushing
+  local mean,out=low+span/2,0
+  for i=1,x.inspired>0 and 2 or 1 do
+   local let=i==1 and bare or quick
+   -- What the shield leaves of a blow: some of the smallest may be stopped whole.
+   local a,b=let*low-value,let*(low+span)-value
+   local held=a>=0 and (a+b)/2 or b>0 and b*b/(2*(b-a)) or 0
+   out=out+(i==1 and 1-x.inspired or x.inspired)*(blocked*held+(2*critical+1.5*crushing+left)*let*mean)
+  end
+  return out
+ end
+ local function burst(blow,t)
+  for i=#bubbles,1,-1 do
+   local b=bubbles[i]
+   local n=t<b.untilT and min(b.left,blow) or 0
+   b.left,blow,sum=b.left-n,blow-n,sum-n
+   if b.left<=0 or t>=b.untilT then
+    table.remove(bubbles,i)
+    if b.left<=0 and b.broken then b.broken() end
+   end
+  end
+ end
+ -- A blow of the kind that it waits for takes one part of a bonus away, until nothing is left of it.
+ local apply
+ local function spend(what)
+  for i=#charged,1,-1 do
+   local b=charged[i]
+   if b.spent==what then
+    b.left=b.left-1
+    if b.each or b.left==0 then apply(b.stats,-1) end
+    if b.left==0 then b.ev.t=huge;table.remove(charged,i);moved() end
+   end
+  end
+ end
+ local function wane(ev)
+  local b=ev.data
+  for i=#charged,1,-1 do if charged[i]==b then table.remove(charged,i) end end
+  apply(b.stats,b.each and -b.left or -1);ev.t=huge
+ end
+ -- One roll: miss, dodge, parry, block, critical strike, crushing blow, hit (spell_outcome.go).
+ local function struck(ev)
+  local j,t=ev.data,now()
+  local foe=foes[j]
+  ev.t=snap(t+every*foe.slow)
+  if j>targets(t) then return end
+  local low=(foe.weakened>t and x.weak or x.low)-more.less
+  if measured then sum=sum+expected(low) end
+  local u,held=roll("foe hit"),busy() -- nothing is dodged, parried or blocked during a cast (gcd.go)
+  local at=miss
+  if u<at then return end
+  at=at+(held and 0 or dodge)
+  if u<at then
+   if charged[1] then spend("dodge") end
+   met("dodge");return
+  end
+  at=at+(held and 0 or parry)
+  if u<at then met("parry");return end
+  local raw,what=low+roll("foe damage")*span,"hit"
+  at=at+(held and 0 or block)
+  if u<at then what="block"
+  elseif u<at+crit then raw,what=2*raw,"crit"
+  elseif u<at+crit+crush then raw,what=1.5*raw,"crush" end
+  local whole
+  if measured then whole=what=="block" and raw*bare<=value else whole=what=="block" and raw<=x.stops end
+  if bubbles[1] then burst(max(0,raw*(bare+(quick-bare)*x.inspired)-(what=="block" and value or 0)),t) end
+  if charged[1] then spend("struck") end
+  met(what,raw,whole)
+ end
+ local out={}
+ function out.start()
+  for word in pairs(more) do more[word]=0 end
+  raised,sum=0,0
+  for i=#bubbles,1,-1 do bubbles[i]=nil end
+  for i=#charged,1,-1 do charged[i]=nil end
+  if measured then settle() end
+  for j=1,f.crowd do
+   local foe=foes[j] or {};foes[j]=foe
+   foe.slow,foe.weakened,foe.slowed,foe.chilled,foe.free=1,0,0,0,nil
+   foe.ev=schedule(roll(j==1 and "foe start" or "foe start others")*every,struck,j)
+  end
+ end
+ function out.parried()
+  local ev,t=foes[1].ev,now()
+  ev.t=snap(t+F.sooner(ev.t-t,every*foes[1].slow));moved()
+ end
+ function apply(st,k)
+  local agi=(st.agi or 0)*x.primary
+  more.str=more.str+k*(st.str or 0)*x.primary
+  more.dodge=more.dodge+k*(agi*x.perAgility+(st.dodge or 0)/12+(st.dodgep or 0))
+  more.parry=more.parry+k*((st.parry or 0)/15+(st.parryp or 0))
+  more.block=more.block+k*((st.block or 0)/5+(st.blockp or 0))
+  more.def=more.def+k*(st.def or 0)
+  more.armor=more.armor+k*(2*agi+(st.armorValue or 0))
+  more.firm=more.firm+k*(st.firm or 0)
+  more.blockv=more.blockv+k*(st.blockv or 0)
+  more.less=more.less+k*(st.less or 0)
+  settle()
+ end
+ out.apply=apply
+ function out.weaken(j,seconds) foes[j].weakened=snap(now()+seconds) end
+ -- A change of speed scales what is left of the running swing (attack.go, UpdateSwingTimers).
+ local function pace(foe,slow)
+  local t=now()
+  if foe.slow~=slow then foe.ev.t=snap(t+(foe.ev.t-t)*slow/foe.slow);foe.slow=slow;moved() end
+ end
+ -- The strongest slow alone counts (buffs/slows.go): that of the class, and that of a piece.
+ local function settles(ev)
+  local foe,t=ev.data,now()
+  local own,piece=foe.slowed>t,foe.chilled>t
+  pace(foe,max(own and x.slows or 1,piece and foe.chill or 1))
+  ev.t=min(own and foe.slowed or huge,piece and foe.chilled or huge)
+  if ev.t==huge then foe.free=nil end
+ end
+ local function slowed(foe)
+  if not foe.free then foe.free=schedule(huge,settles,foe) end
+  settles(foe.free);moved()
+ end
+ function out.slow(j,seconds)
+  foes[j].slowed=snap(now()+seconds)
+  slowed(foes[j])
+ end
+ -- Until when a piece slows the foe j.
+ function out.chilled(j) return foes[j].chilled end
+ function out.shield(points) raised=points;settle() end
+ function out.use(def,luck,broken)
+  local t=now()
+  local ends=snap(t+(def.dur or huge))
+  if def.absorb then
+   local b
+   for i,one in ipairs(bubbles) do if one.def==def then b=table.remove(bubbles,i);break end end
+   b=b or {def=def,broken=broken}
+   b.left,b.untilT=def.absorb*(1+(def.spread or 0)*(luck-.5)),ends
+   bubbles[#bubbles+1]=b
+  elseif def.slow then
+   foes[1].chill,foes[1].chilled=def.slow,ends
+   slowed(foes[1])
+  else
+   -- Three dodges end it whole, ten blows take a tenth each.
+   local b={stats=def.stats,each=def.stacks~=nil,left=def.stacks or def.charges,spent=def.stacks and "struck" or "dodge"}
+   apply(def.stats,b.each and b.left or 1)
+   charged[#charged+1]=b
+   b.ev=schedule(ends,wane,b)
+  end
+ end
+ function out.value() return value end
+ function out.taken() return sum end
+ return out
+end
+
+-- ---- what a piece does for a tank, in words, from the numbers that the engine plays (F.pieces, F.enchants)
+local function amount(low,high)
+ low,high=floor(low+.5),floor(high+.5)
+ return low==high and low or DeltaSim.text("effect.between",low,high)
+end
+local function told(e)
+ local T,l=DeltaSim.text,{}
+ if e.kind=="damage" then l[1]=DeltaSim.count(amount(e.min,e.max),T("fact."..(e.school=="Physical" and "phys" or e.school:lower())))
+ elseif e.absorb then local around=e.absorb*(e.spread or 0)/2;l[1]=T("effect.absorb",amount(e.absorb-around,e.absorb+around))
+ elseif e.slow then l[1]=T("effect.slow",floor(100*(e.slow-1)+.5)) end
+ local stats=e.stats or {}
+ for _,word in ipairs({"str","agi","def","dodgep","parryp","blockp"}) do
+  if stats[word] then l[#l+1]=DeltaSim.count("+"..stats[word]*(e.stacks or 1),T("fact."..word)) end
+ end
+ if stats.firm then l[#l+1]=DeltaSim.count("+"..stats.firm,T("fact.armorValue")) end
+ if stats.less then l[#l+1]=T("effect.less",stats.less) end
+ local text=table.concat(l,", ")
+ return e.dur and not e.absorb and T("effect.during",text,e.dur) or text
+end
+function F.tell(id,enchant)
+ local own,T,l=(enchant and F.enchants or F.pieces)[id],DeltaSim.text,{}
+ if not own then return end
+ for _,e in ipairs(own.procs or {}) do
+  local often=e.ppm or e.foePpm
+  l[#l+1]=often and T("effect.rate",DeltaSim.comma(tostring(often)),told(e)) or e.chance<1 and T("effect."..e.hears.."Chance",floor(100*e.chance+.5),told(e)) or T("effect."..e.hears,told(e))
+ end
+ local use=own.onUse
+ if use then l[#l+1]=T("effect.use",told(use),use.cd<=90 and T("effect.seconds",use.cd) or T("effect.minutes",DeltaSim.comma((("%.1f"):format(use.cd/60):gsub("%.0$",""))))) end
+ if own.threat then l[#l+1]=T("effect.threat",(own.threat>0 and "+" or "")..own.threat) end
+ return table.concat(l,"   ·   ")
+end

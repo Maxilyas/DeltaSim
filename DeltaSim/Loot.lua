@@ -232,9 +232,18 @@ function L.limits(ref,p,new,old)
  local floor=more and not less and silent(new) and "gain" or less and not more and silent(old) and "loss" or nil
  return more or less,floor,common
 end
--- The techniques behind a gap, the biggest first. Both sides fight with the same luck.
+-- What the same fights measured beside the answer (Engine.lua), for who asks for one thing and pays with another: a tank.
+function L.beside(a,b,n)
+ local out
+ for _,word in ipairs(a.beside and S.mana.aims or {}) do
+  local x,y=a.beside[word],b.beside[word]
+  if x and y then out=out or {};out[#out+1]={word=word};out[#out].delta,out[#out].margin=S.pairedDiff(x.samples,y.samples,n) end
+ end
+ return out
+end
+-- The techniques behind a gap, the biggest first. Both sides fight with the same luck. They are damage: they explain nothing else.
 function L.causes(a,b)
- if not a.abilities or not b.abilities then return end
+ if S.measure or not a.abilities or not b.abilities then return end
  local list={}
  local before,after=S.sources(a.abilities),S.sources(b.abilities)
  for name,v in pairs(after) do list[#list+1]={name,v.dps-(before[name] and before[name].dps or 0)} end
@@ -298,7 +307,7 @@ function L.score(r,results,count,n)
     row.dps=average(replacement,count)
     row.delta,row.margin=L.itemDiff(results[1].samples,replacement.samples,count,#results==3)
     row.percent=100*row.delta/math.max(.01,r.dps)
-    row.causes=L.causes(results[1],replacement)
+    row.causes,row.beside=L.causes(results[1],replacement),L.beside(results[1],replacement,count)
     if not r.best or row.delta>r.best.delta then r.best=row end
    end
   end

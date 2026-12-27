@@ -372,7 +372,7 @@ local function fresh(job,jobs)
  local n,res=200,go(200)
  for j=2,#jobs do
   local delta,margin=S.pairedDiff(res[1].samples,res[j].samples,n)
-  if n==200 and margin>.5 and abs(delta)<=1.5*margin then n=600;res=go(600,200);break end
+  if n==200 and margin>.5*S.grain and abs(delta)<=1.5*margin then n=600;res=go(600,200);break end
  end
  return res,n
 end

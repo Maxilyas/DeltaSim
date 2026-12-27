@@ -69,8 +69,9 @@ function I.explain(before,after,old,id)
  local info=DeltaSimEffectInfo
  for _,k in ipairs({id,old~=id and old or nil}) do
   -- An effect left out is told by the limits of the answer.
-  if k and not M.partialItem(k) and info.tips[k] then
-   local text=T(k==id and "biome.tested" or "biome.worn").."   ·   "..S.note(info.tips[k])
+  local tip=k and not M.partialItem(k) and (S.mana and S.mana.guards and S.mana.guards(k) or info.tips[k] and S.note(info.tips[k]))
+  if tip then
+   local text=T(k==id and "biome.tested" or "biome.worn").."   ·   "..tip
    -- The effects of a caster are told in whole sentences: the end goes on the next line.
    while wide and S.native.width(text,13)>400 do
     local at=0

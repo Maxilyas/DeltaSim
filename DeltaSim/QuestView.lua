@@ -22,14 +22,14 @@ end
 P.fit=fit
 -- Whole numbers from ten up: the margin of a simulation is wider than their decimals. The
 -- tooltips keep them.
-local function digits(v) return math.abs(v)>=9.95 and 0 or 1 end
+local digits=S.digits
 local function short(text) return comma((text:gsub("%.0$",""))) end
 function P.number(v) return short((S.deltaDisplay(v,digits(v)))) end
 -- A margin is never written as zero.
-function P.margin(v) return short(string.format("%."..digits(v).."f",math.max(.1,v))) end
+function P.margin(v) return short(string.format("%."..digits(v).."f",math.max(.1*S.grain,v))) end
 function P.exact(row)
  local amount=V.amount(row)
- return amount and amount..(row.margin and comma(string.format(" ± %.1f",math.max(.1,row.margin))) or "")
+ return amount and amount..(row.margin and " ± "..S.tenth(row.margin) or "")
 end
 -- The words of a comparison, then how far its number can be wrong.
 function P.sure(row,label)

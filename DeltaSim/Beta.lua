@@ -82,7 +82,7 @@ local function reached()
  local level=S.live and S.live.level
  return level~=nil and S.class~=nil and S.class.engine~=nil and level>=first() and level<60 or false
 end
-local function kills() return not S.roles.now or S.roles.fights() end
+local function kills() return not S.roles.now or S.roles.early() end
 function B.possible() return reached() and kills() or false end
 local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta~=false end
 function B.on() return wanted() and B.possible() end

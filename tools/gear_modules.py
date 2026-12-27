@@ -4,7 +4,7 @@ enchants and the suffixes are in Gear.lua (tools/gear.py), what a class may wear
 The Hunter has an engine and one way to be played (engine="mana", ManaProfiles.lua). For the others the module says how
 the class can be played (roles), which statistics count for each way (epStats of the reference) and the weights that the
 reference publishes for it, if any. Some of them have an engine too: the Paladin the Hunter's, for one role of his three,
-the Warrior his own (engine="rage"), for two, the Mage (engine="caster", CasterProfiles.lua). The Shaman has two, the Mage's and his own.
+the Warrior his own (engine="rage"), for all of his, the Mage (engine="caster", CasterProfiles.lua). The Shaman has two, the Mage's and his own.
 docs/CLASSES.md says what each step asks for."""
 import json,re
 from pathlib import Path
@@ -273,8 +273,8 @@ def code(path,marker=None):
 # styles: the saved sheets of a Paladin have always said that he has none.
 W,P,D,S='warrior','priest','druid','shaman'
 PLAIN={
- 'Warrior':dict(color='D9B48A',first='arms',engine='rage',fights=('arms','fury'),number=1,sets='tests/warrior_sets.json',
-  styles=dict(arms='arms',fury='fury',fury2h='fury_2h'),roles=[
+ 'Warrior':dict(color='D9B48A',first='arms',engine='rage',fights=('arms','fury','tank'),number=1,sets='tests/warrior_sets.json',
+  styles=dict(arms='arms',fury='fury',fury2h='fury_2h',balanced='tank',threat='tank'),roles=[
   dict(key='arms',spec='warrior/dps',tree=1,two=True,weights=[('arms','warrior/dps/presets.ts','PreBiSArmsEpWeights')],
    builds=[('arms',('warrior/dps/presets.ts','ArmsTalents'),dict(pre='warrior/dps/gear_sets/prebis_arms.gear.json',bis='warrior/dps/gear_sets/bis_arms.gear.json'))]),
   dict(key='fury',spec='warrior/dps',tree=2,weights=[('fury','warrior/dps/presets.ts','PreBiSFuryEpWeights'),('fury2h','warrior/dps/presets.ts','PreBiSFury2HEpWeights',True)],
