@@ -55,6 +55,8 @@ function M.partialItem(id)
  if i and (info.observed[id] or info.missing[id]) then return true end
  return i and i.special and not info.out[id] and (not I.items[id] or info.rate[id]) or false
 end
+-- The armor of a buff or of a drink, for who is struck.
+function D.firm(kind,id) return holds() and DeltaSimFoe.firm[kind][id] or nil end
 -- What a piece does for a tank: said in his role alone, in place of what the other fights say of it (Insights.lua, Describe.lua).
 function D.guards(id,enchant)
  local text=holds() and DeltaSimFoe.tell(id,enchant) or nil

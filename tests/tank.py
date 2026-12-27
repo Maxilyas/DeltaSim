@@ -213,8 +213,15 @@ R.aim("threat");mockDrain(200000);assert(S.unit=="menace/s" and S.measure=="thre
 local seen={};for _,x in ipairs(S.workshop.rooms.target.switches()) do seen[#seen+1]=x.key end
 assert(table.concat(seen," ")=="rend thunder demo sunder shoutRank7 heroicRank9",table.concat(seen," "))
 for page=1,5 do E.navigate(page);mockDrain(200000);sound("threat "..page) end
+-- What he drinks is told by its armor, and the fight that he copies opens the page of a tank, held by a healer.
+S.workshop.rooms.prep.part="drink";E.lab("prep");words()
+local armor;for _,x in ipairs(S.workshop.rooms.prep.rows) do if x.id==13445 then armor=x.text end end
+assert(armor=="+450 armure",tostring(armor))
+local copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB))
+assert(copied.player.protectionWarrior and copied.player.inFrontOfTarget and copied.tanks[1].type=="Player" and copied.player.healingModel.inspirationUptime==.53 and copied.debuffs.curseOfWeakness and copied.debuffs.vindication and copied.debuffs.insectSwarm)
 -- Another role, and back.
-R.choose("fury");mockDrain(200000);assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
+R.choose("fury");mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.dpsWarrior and not copied.tanks and not copied.player.healingModel.hps)
+assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
 R.choose("tank");mockDrain(200000);assert(S.unit=="menace/s")
 '''
 ENGLISH=START+r'''

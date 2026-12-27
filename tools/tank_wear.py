@@ -45,7 +45,7 @@ def main(token):
         lines,out=Path(folder)/'lines.txt',Path(folder)/'out.json'
         lines.write_text('\n'.join('%s %s'%(BUILD[token],x) for x in ['']+changes(token))+'\n',encoding='utf-8')
         env=dict(os.environ,RS_TRIALS=str(FIGHTS),RS_WEAR=str(lines),RS_OUT=str(out))
-        subprocess.run([str(ROOT/'.ref/bin/tank_bench'),dict(DRUID='bear').get(token,token.lower())],cwd=ROOT/'.ref/forever',env=env,check=True,stdout=subprocess.DEVNULL)
+        subprocess.run([os.environ.get('TANK_BENCH') or str(ROOT/'.ref/bin/tank_bench'),dict(DRUID='bear').get(token,token.lower())],cwd=ROOT/'.ref/forever',env=env,check=True,stdout=subprocess.DEVNULL)
         rows=[dict(Name=s['Name'],Change=s['GearName'],DPS=round(s['DPS'],2),TPS=round(s['TPS'],2),Taken=round(s['DTPS']-s['Own'],2),Life=s['Life'],N=s['N'],Revision=s['Revision']) for s in json.loads(out.read_text(encoding='utf-8'))]
     base.write_text('[\n'+',\n'.join(map(json.dumps,rows))+'\n]\n',encoding='utf-8',newline='\n')
     print(len(rows),'changes')

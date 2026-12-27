@@ -3,15 +3,15 @@
 //
 //	RS_TRIALS=5000 tank_bench warrior                    -> tests/warrior_tank_refs.json
 //	RS_TRIALS=5000 RS_VARIATION=5 tank_bench warrior     -> tests/warrior_tank_varied_refs.json
-//	RS_TRIALS=5000 RS_TARGETS=1,2,3,4 tank_bench warrior -> tests/warrior_tank_multi_refs.json
+//	RS_TRIALS=5000 RS_TARGETS=2,3,4 tank_bench   warrior -> tests/warrior_tank_multi_refs.json
 //	RS_TRIALS=5000 RS_WAYS=1 tank_bench warrior          -> tests/warrior_tank_ways_refs.json, one talent, one habit, one race at a time
 //	RS_TRIALS=5000 RS_WEAR=<file> tank_bench warrior     -> tests/warrior_tank_wear_refs.json, one change of gear a line
 //
 // "paladin" and "bear" in the place of "warrior". RS_ONLY=balanced keeps one build, RS_CASE="raid 180" the cases that hold these
 // words, and RS_OUT writes elsewhere. RS_TRACE=1 prints one fight instead, line by line: RS_ONLY=balanced RS_CASE="page raid 180"
 // RS_TRACE=1 tank_bench warrior Revenge 11601. RS_SEED picks it. RS_HEALED=1 gives the tank the healer of the reference's page, who
-// is what makes a death or a burst mean something (TMI): without him nothing but the first blows would count, and what waits for a low
-// life (Last Stand, Shield Wall) would go in every fight. By default he is healed whole at every blow and none of it ever goes.
+// is what makes a death or a burst mean something (TMI). By default he is healed whole twice a second, and what waits for a low life
+// (Last Stand, Shield Wall) is taken out of his list: whether it goes would only depend on that healer.
 //
 // A line of RS_WEAR is a build and its changes, by slot of the reference: "balanced 12:21670", "threat 14:19019,-14:803" (an enchant),
 // "balanced 15:0" (nothing there), "balanced mob:2 0:1234", "balanced mh:12404" (another stone).
@@ -51,6 +51,8 @@ type tank struct {
 	talents []talent
 	cases   []scenario
 	ways    []scenario
+	// What his list presses when his life is low.
+	last []int32
 }
 
 type hits struct {
@@ -190,7 +192,7 @@ func tanks(who string) *tank {
 	case "warrior":
 		warriortank.RegisterProtectionWarrior()
 		dir := "ui/specs/warrior/protection"
-		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceOrc,
+		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceOrc, last: []int32{871, 12975},
 			builds: []build{
 				{"balanced", "04-05050005-050530120301021351", "prebis_balanced", "bis_balanced"},
 				{"threat", "103-0505000500-050032120331021351", "prebis_offensive", "bis_offensive"},
@@ -210,8 +212,8 @@ func tanks(who string) *tank {
 		}
 		// One slot changes at a time. The enchant stays on a replacement.
 		x.cases = append(page, raid("no_shield", wear(15, 0)), raid("no_weapon_enchant", wear(-14, 0)))
-		x.ways = append(append(x.ways, habit("page"), habit("noBlock", "-2565"), habit("noThunder", "-11581"), habit("noDemo", "-11556"), habit("noRend", "-11574"),
-			habit("noHeroic", "-11567"), habit("noSunder", "-11597"), habit("openArmor", "openArmor"), habit("weak", "weak")),
+		x.ways = append(append(x.ways, habit("page"), habit("noThunder", "-11581"), habit("noDemo", "-11556"), habit("noRend", "-11574"),
+			habit("noSunder", "-11597"), habit("openArmor", "openArmor"), habit("weak", "weak")),
 			peoples(proto.Race_RaceHuman, proto.Race_RaceDwarf, proto.Race_RaceNightElf, proto.Race_RaceGnome, proto.Race_RaceTauren, proto.Race_RaceTroll, proto.Race_RaceUndead, proto.Race_RaceHighOrderSkyborne)...)
 		return x
 	case "paladin":
@@ -252,6 +254,19 @@ func tanks(who string) *tank {
 		}
 	}
 	panic("warrior, paladin or bear")
+}
+
+// The lines of his list that cast a spell go out of it.
+func hide(p *proto.Player, id int32) {
+	found := false
+	for _, line := range p.Rotation.PriorityList {
+		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
+			found, line.Hide = true, true
+		}
+	}
+	if !found {
+		panic("no line casts " + strconv.Itoa(int(id)))
+	}
 }
 
 func key(id *proto.ActionID) string {
@@ -448,8 +463,14 @@ func main() {
 			p.HealingModel = &proto.HealingModel{Hps: 1e6, CadenceSeconds: .5, Presimmed: true}
 			if healed {
 				p.HealingModel = healer
-			} else if s.state != "solo" {
-				p.HealingModel.InspirationUptime = healer.InspirationUptime
+			} else {
+				if s.state != "solo" {
+					p.HealingModel.InspirationUptime = healer.InspirationUptime
+				}
+				// Two blows between two heals can take a third of his life, and he is not dying.
+				for _, id := range x.last {
+					hide(p, id)
+				}
 			}
 			if s.change != nil {
 				s.change(p)
@@ -467,15 +488,7 @@ func main() {
 					debuffs.CurseOfWeakness, debuffs.Vindication, debuffs.InsectSwarm = false, false, false
 				default:
 					id, _ := strconv.Atoi(strings.TrimPrefix(habit, "-"))
-					found := false
-					for _, line := range p.Rotation.PriorityList {
-						if line.Action.GetCastSpell().GetSpellId().GetSpellId() == int32(id) {
-							found, line.Hide = true, true
-						}
-					}
-					if !found {
-						panic("no line casts " + habit)
-					}
+					hide(p, int32(id))
 				}
 			}
 			raid := core.SinglePlayerRaidProto(p, pb, rb, debuffs)

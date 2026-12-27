@@ -205,6 +205,11 @@ W.buffIcons={markOfTheWild=1126,greaterBlessingOfKings=25898,greaterBlessingOfMi
  greaterBlessingOfWisdom=25894,judgementOfWisdom=20355,innervates=29166,manaSpringTotem=10497,manaTideTotems=1325256,powerInfusions=10060,prayerOfSpirit=27681,stoneskinTotem=10408,thorns=9910,trueshotAura=20906}
 -- A buff that comes from an item shows that item.
 W.buffItems={headmastersCharge=13937}
+-- For a tank, the armor of a buff or of a drink comes first: the catalogue does not hold it (Foe.lua).
+function W.worn(kind,id,text)
+ local armor=S.mana and S.mana.firm and S.mana.firm(kind,id)
+ return armor and S.count("+"..armor,T("fact.armorValue"))..(text~="" and "   "..text or "") or text
+end
 -- What a consumable does in the simulation. Nil when nothing of it is simulated.
 function W.consume(id,i)
  local mana=S.mana and S.mana.potions[id]
@@ -216,7 +221,7 @@ function W.consume(id,i)
  -- Thistle Tea is for who has energy: a class with mana says itself whether it drinks some.
  if S.texts["use."..id] and not (S.mana and id==7676 and not (S.mana.drink and S.mana.drink(id,i))) then return T("use."..id) end
  if i.zone then return T("use.zone") end
- local text=W.item(i)
+ local text=W.worn("consumes",id,W.item(i))
  if i.mobs and text=="" then return T("use.target") end
  return text~="" and text or nil
 end
