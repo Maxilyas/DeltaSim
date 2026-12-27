@@ -307,7 +307,7 @@ CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precis
  **{"SHAMAN.enhancement":[(5,"Enhancement")]},
  WARLOCK=[(1,"Wrack"),(3,"Shadow and Ruin"),(5,"Demonology, Fire"),(7,"Demonology, Shadow"),(9,"Destruction")])
 CASES["DRUID.cat"]=[(3,"Cat"),(4,"Hybrid")] # the second engine of a class, by its key
-CASES["PRIEST.disc"]=[("PRIEST.disc","Discipline"),("PRIEST.holy","Holy")] # who heals with the engine of who hurts
+CASES["PRIEST.disc"]=[("PRIEST.holy","Holy"),("PRIEST.disc","Discipline")] # who heals with the engine of who hurts, the one whose fights are the most alike first
 CASES["WARRIOR.tank"]=[(7,"Protection"),(9,"Threat")] # the tank of an engine that strikes too
 def speed(vm,token):
     unit=vm.globals().yardstick()
