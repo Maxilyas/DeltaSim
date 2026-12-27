@@ -1,5 +1,6 @@
 """The healers beside WoWSims Forever: the healing per second of each case, and that of each spell. The reference casts the list that DeltaSim
 plays (Healers.lua, H.plan), written in its own language, on the same character: what is compared is what each heal does, costs and sets off.
+Here is the Priest, and what every healer shares; tests/heal_paladin.py changes what is his own and takes the same words.
 
 python tests/heal_check.py                 every stored case, DELTASIM_N fights each (3000), .5 % allowed, --save for tools/proof.py
 python tests/heal_check.py --only text     the cases whose name holds this text, with each spell
@@ -8,8 +9,8 @@ import itertools,json,os,sys
 from pathlib import Path
 import modules
 from check import luck
-REFS=Path("tests/heal_refs.json")
-TOKEN={"disc":"PRIEST","holy":"PRIEST"}
+REFS,RESULTS=Path("tests/heal_refs.json"),Path("tests/heal_results.json")
+TOKEN,RACE="PRIEST.heal","Undead"
 SLOTS=(1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18)
 RACES=dict(HighOrderSkyborne="RaceHighOrderSkyborne",WindshaperSkyborne="RaceWindshaperSkyborne")
 # ---- the cases: name -> (build, how). how: race, group, time, raid (False alone), talents {name: rank}, gear {slot: id}, ench, sets of
@@ -69,7 +70,7 @@ def load(token="PRIEST.disc"):
 def profile(vm,build,how):
     g=vm.globals();M=g.DeltaSimProfiles
     j=next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.name.endswith("."+build))
-    b=M.preset(j,False,how.get("race","Undead"));b.loose=True
+    b=M.preset(j,False,how.get("race",RACE));b.loose=True
     M.prepareRaid(b,how.get("raid",True))
     for word,table in (("talents",b.talents),("gear",b.gear),("ench",b.ench),("buffs",b.buffs),("consumes",b.consumes),("options",b.options)):
         for k,v in how.get(word,{}).items():table[k]=v or None
@@ -87,6 +88,7 @@ PLAN='''function(p)
  return out
 end'''
 # ---- the other side: a player as the pages of WoWSims save it
+def spec(how):return {"class":"ClassPriest","healerPriest":{"options":{"classOptions":{"armor":"InnerFire"},"prayerOfMendingJumps":5 if how["group"]>1 else 1}}}
 def player(vm,b,p,how,plan):
     g=vm.globals();db=g.DeltaSimCatalog
     items=[]
@@ -117,9 +119,8 @@ def player(vm,b,p,how,plan):
     mine.update({k:1 for k in on&{"innervates","powerInfusions"}})
     left=on-set(raid)-set(party)-set(mine)-{"judgementOfWisdom"}
     assert not left,left
-    options={"classOptions":{"armor":"InnerFire"},"prayerOfMendingJumps":5 if how["group"]>1 else 1}
-    who={"apiVersion":2,"name":"Player","race":RACES.get(p.race,"Race"+p.race),"class":"ClassPriest","equipment":{"items":items},"consumables":drinks,"buffs":mine,
-        "healerPriest":{"options":options},"talentsString":g.DeltaSimCharacter.TalentString(b.talents),"profession1":"Tailoring","profession2":"Enchanting",
+    who={"apiVersion":2,"name":"Player","race":RACES.get(p.race,"Race"+p.race),**spec(how),"equipment":{"items":items},"consumables":drinks,"buffs":mine,
+        "talentsString":g.DeltaSimCharacter.TalentString(b.talents),"profession1":"Tailoring","profession2":"Enchanting",
         "reactionTimeMs":150,"reactionTimeMaxMs":350,"channelClipDelayMs":100,"channelClipDelayMaxMs":250,"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":apl(b,p,how,plan,db)}}
     return who,raid,party
 def someone(i):return {"type":"Player","index":i}
@@ -176,15 +177,15 @@ def write(path):
     Path(path).write_text(json.dumps(rows),encoding="utf-8")
     print(len(rows),"cases")
 # ---- both
+NAMES={"10965":"Greater Heal","25314":"Greater Heal","10917":"Flash Heal","10961":"Prayer of Healing","25316":"Prayer of Healing",
+    "10927":"Renew","10929":"Renew","25315":"Renew","1240827":"Prayer of Mending","1316991":"Penance","10901":"Power Word: Shield","1328570":"Holy Binding"}
 def fold(x):
     """The spells of the reference by the names of DeltaSim."""
-    names={"10965":"Greater Heal","25314":"Greater Heal","10917":"Flash Heal","10961":"Prayer of Healing","25316":"Prayer of Healing",
-        "10927":"Renew","10929":"Renew","25315":"Renew","1240827":"Prayer of Mending","1316991":"Penance","10901":"Power Word: Shield","1328570":"Holy Binding"}
     out={}
     for key,a in x["Actions"].items():
         worth=a["Healing"]+a["Shielding"]
         if not worth and not a["Casts"]:continue
-        name=names.get(key.split("/")[0],key)
+        name=NAMES.get(key.split("/")[0],key)
         one=out.setdefault(name,[0,0]);one[0]+=a["Casts"];one[1]+=worth
     return out
 def compare(only=None,n=20000):
@@ -204,7 +205,7 @@ def main():
     only=sys.argv[sys.argv.index("--only")+1] if "--only" in sys.argv else None
     rows=[];base={};wrong=[];moved=[];n=int(os.environ.get("DELTASIM_N",3000))
     data=json.loads(REFS.read_text(encoding="utf-8"));known=cases()
-    assert len({x["Revision"] for x in data})==1 and [x["Name"] for x in data]==list(known),"tests/heal_refs.json is not that of these cases"
+    assert len({x["Revision"] for x in data})==1 and [x["Name"] for x in data]==list(known),str(REFS)+" is not that of these cases"
     for name,r,theirs,total,error,slack in compare([x for x in data if only in x["Name"]] if only else data,n):
         build,group,change=name.split(" ",2);group=int(group)
         rows.append(dict(name=name,group=group,error=error));line=""
@@ -225,8 +226,8 @@ def main():
     far=[(q["name"],round(q["error"],2)) for q in rows if size(q)>KNOWN.get(q["name"],.5)]
     assert not far and not wrong,(far,wrong)
     if "--save" in sys.argv and not only:
-        lines=[json.dumps(dict(token="PRIEST.heal",label=q["name"],group=q["group"],n=n,error=round(q["error"],3))) for q in rows if q["name"].split()[-1] in USUAL]
-        Path("tests/heal_results.json").write_text("[\n"+",\n".join(lines)+"\n]\n",encoding="utf-8",newline="\n")
+        lines=[json.dumps(dict(token=TOKEN,label=q["name"],group=q["group"],n=n,error=round(q["error"],3))) for q in rows if q["name"].split()[-1] in USUAL]
+        RESULTS.write_text("[\n"+",\n".join(lines)+"\n]\n",encoding="utf-8",newline="\n")
 if __name__=="__main__":
     if sys.argv[1:2]==["cases"]:write(sys.argv[2])
     else:main()

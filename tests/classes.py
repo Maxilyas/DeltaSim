@@ -1,7 +1,7 @@
 """The nine classes through the same pages. Warrior, Paladin, Warlock, Priest, Shaman and Druid are compared without a
 fight, at levels 1, 12, 27, 45 and 60: the bags, every slot, the places, the road of the talents, a quest, a loot roll,
 the card of a level, the points at 60. No fight, no DPS, no blank, no word of another class. The Warrior has fights at
-level 60 for two of his roles, the Paladin (tests/combat_ui.py), the Priest (tests/priest.py), the Shaman (tests/shaman.py)
+level 60 for two of his roles, the Paladin (tests/combat_ui.py, tests/heals.py), the Priest (tests/priest.py), the Shaman (tests/shaman.py)
 and the Druid (tests/druid.py) for one: only the others are walked there. The three roles of the Warlock fight: he is walked
 before level 60 only (tests/warlock.py at 60). The Rogue, the Hunter and the Mage follow the same way before level 60, where
 they have no fight either (tests/mage.py at 60). Add --zip <archive> to test a release, --draw to write the pictures in
@@ -22,7 +22,7 @@ CLASSES={
  "DRUID":("Druide",("balance","cat","bear","restoration"),"Idole"),
 }
 # The roles that an engine plays at level 60.
-FIGHTS={"WARRIOR":CLASSES["WARRIOR"][1],"PALADIN":("retribution",),"PRIEST":CLASSES["PRIEST"][1],"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat"),"WARLOCK":CLASSES["WARLOCK"][1]}
+FIGHTS={"WARRIOR":CLASSES["WARRIOR"][1],"PALADIN":("retribution","holy"),"PRIEST":CLASSES["PRIEST"][1],"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat"),"WARLOCK":CLASSES["WARLOCK"][1]}
 HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
@@ -953,7 +953,7 @@ end
     print("Talents: every known build of these classes is legal, reached point by point, and gives its role OK")
 
 def both():
-    """The Paladin has an engine for one of his three roles: fights at level 60 for Retribution, statistics for the two others,
+    """The Paladin has an engine for two of his three roles: fights at level 60 for Retribution and Holy (tests/heals.py), statistics for the third,
     points that no longer hide a statistic, and files from before his roles."""
     def session(level,saved=None):
         vm=display.session("PALADIN",first=saved is None,level=level,saved=saved)
@@ -1001,7 +1001,8 @@ for name,role in pairs({["Vindicte, pour monter de niveau"]="retribution",["Vind
  local found;for _,b in ipairs(H.builds()) do if b.name==name then found=b end end
  assert(found and found.role==role,name);H.choose(found);assert(R.now.key==role and R.why=="road",name)
 end
-assert(#H.builds()==4 and #H.builds(true)==2)
+-- The known builds of who fights are those of the way he plays.
+assert(#H.builds()==4);for role,n in pairs({retribution=2,holy=1}) do R.choose(role);assert(#H.builds(true)==n,role) end
 -- What each role is said to look at: words that a player knows, each once.
 local seen={}
 for _,role in ipairs(R.list) do
@@ -1031,7 +1032,11 @@ H.choose(H.builds()[1]);settle();assert(R.why=="road" and H.applies() and H.now 
 local later=0;for _,item in ipairs(S.loot.bags) do local v=S.verdict.current(item);assert(v.method=="facts" and not v.delta);if v.ahead then later=later+1;assert(v.ahead.row.unit=="DPS" and v.ahead.row.margin) end end
 assert(later>0,"no answer for level 60")
 H.choose(nil)
-for _,name in ipairs({"holy","tank"}) do
+-- Who heals has his own there, and nothing of them before (PaladinHeal.lua).
+R.choose("holy");assert(not H.applies() and R.fights() and not S.engine and S.unit=="")
+for _,item in ipairs(S.loot.bags) do assert(not S.verdict.current(item).ahead) end
+E.navigate(3);text=all();assert(text:find("À ton niveau, DeltaSim ne simule pas de combat pour ce rôle",1,true) and text:find("Au niveau 60, DeltaSim simule tes combats",1,true) and not text:find("Au niveau 60 aussi",1,true),text)
+for _,name in ipairs({"tank"}) do
  R.choose(name);assert(not H.applies() and not R.fights())
  for _,item in ipairs(S.loot.bags) do assert(not S.verdict.current(item).ahead,"level 60 for a role without fights") end
  E.navigate(3);text=all();assert(text:find("DeltaSim ne simule pas de combat pour ce rôle",1,true) and text:find("Au niveau 60 aussi, DeltaSim comparera les statistiques",1,true) and not text:find("pour ta classe",1,true),text)
@@ -1057,13 +1062,13 @@ S.simulate(false,true,true);mockDrain(100000);assert(S.results and S.results.dps
 S.Draw();press("Vindicte");assert(E.page==4 and E.settings==2);local rows=S.essentialModel().settings.rows
 assert(rows[1].key=="role" and rows[2].key=="context" and #rows[1].options==4 and rows[1].options[1].on)
 -- A role that the engine leaves out: its statistics, its page, no DPS anywhere.
-for k,name in ipairs({"holy","tank"}) do
- S.essentialModel().settings.rows[1].options[2+k].run();mockDrain(100000)
+for k,name in ipairs({"tank"}) do
+ S.essentialModel().settings.rows[1].options[3+k].run();mockDrain(100000)
  assert(R.now.key==name and not S.engine and not S.mana and S.facts.available() and S.unit=="" and not S.sheet.engine and not S.sheet.autoRaid and not S.results)
  for _,item in ipairs(S.loot.bags) do for _,row in ipairs(S.verdict.current(item).rows) do assert(not row.margin and not row.delta) end end
  for page=1,5 do E.navigate(page);mockDrain(60000);text=all();assert(not text:find("DPS",1,true),page.." "..text) end
  E.navigate(3);text=all();assert(not text:find("DPS",1,true) and text:find("pour ce rôle",1,true))
- assert(bar()==(name=="holy" and "Vindicte *Sacré Protection" or "Vindicte Sacré *Protection"),bar())
+ assert(bar()=="Vindicte Sacré *Protection",bar())
  E.navigate(4);E.settings=4;assert(#S.essentialModel().settings.rows==1,"no method to choose")
  S.simulate(false,true,true);assert(not S.busy);S.toggleMode(true);assert(not S.ep)
  printed={};SlashCmdList.DELTASIM("dps");assert(heard("pour ce rôle"));printed={};SlashCmdList.DELTASIM("points");assert(heard("Ce rôle n’a pas de note globale"))
@@ -1093,7 +1098,7 @@ SlashCmdList.DELTASIM("role protection");mockEvent("PLAYER_LOGOUT")
 start();R=S.roles;assert(R.now.key=="tank" and R.why=="chosen" and not S.engine and S.facts.available())
 S.roles.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS")
 ''',name="both, next session")
-    print("Paladin: role by his talents, his choice from the bar, the settings and the chat, fights for one role, statistics for two and before 60, points OK")
+    print("Paladin: role by his talents, his choice from the bar, the settings and the chat, fights for two roles at 60, statistics for the third, points OK")
 
 # What a client may answer to a text of code: no such function, an error, nothing, or a text that does not run.
 def other():

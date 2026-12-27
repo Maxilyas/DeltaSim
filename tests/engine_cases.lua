@@ -5,10 +5,10 @@ local class=DeltaSimClasses.active
 local presets=class.builds or DeltaSimPresets
 -- The Paladin's prints are older than his roles: they start from the builds that his engine plays, the first ones.
 local known=#presets
-if class.key=="PALADIN" then while not presets[known].style do known=known-1 end end
--- A class that casts with some of its roles only: their builds are the first ones too.
 -- One who heals beside one who hurts: the side that is in place, both of its roles (DeltaSim/Healers.lua).
 local healer=class.combat and class.combat.heals
+if class.key=="PALADIN" and not healer then while not presets[known].style do known=known-1 end end
+-- A class that casts with some of its roles only: their builds are the first ones too.
 local function plays(b) return class.fights[b.role] and (DeltaSim.roles.find(b.role).side=="heal")==(healer==true) end
 if DeltaSimCasters and class.fights and not class.engines then while not plays(presets[known]) do known=known-1 end end
 -- One engine of two only plays the builds of its own roles, wherever they are in the list (DeltaSim/Stage.lua).
@@ -185,7 +185,8 @@ function C.random(k)
   for _,name in ipairs({"noScorch","noFireBlast","noBlast","noMind","noCone","noLance","noBarrier","noBlizzard","noEvocation","noGems","bookFire","bookFrost","bookMissiles"}) do if maybe(.1) then o[name]=true end end
  elseif healer then
   if maybe(.5) then o.group=5 end
-  for _,name in ipairs({"bookGreaterHeal","bookPrayerOfHealing","bookRenew"}) do if maybe(.3) then o[name]=true end end
+  local books={};for name in pairs(class.combat.books) do books[#books+1]=name end;table.sort(books)
+  for _,name in ipairs(books) do if maybe(.3) then o[name]=true end end
   b.loose=true
   for _=1,range(0,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="PRIEST" then

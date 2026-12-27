@@ -112,7 +112,7 @@ if class.engine=="mana" then
  end)
  -- Cheaper spells for a moment, and mana that comes with a cure: true in the game, no rule in the reference.
  -- The Shaman counts them himself, and a paw has no use for spell damage.
- if not class.engines then info.missing[278970]="+15 dégâts des sorts quand tu n’as pas bougé depuis 5 s · effet non compté" end
+ if class.key~="SHAMAN" and class.key~="DRUID" then info.missing[278970]="+15 dégâts des sorts quand tu n’as pas bougé depuis 5 s · effet non compté" end
  info.missing[940]="Sorts moins chers pendant 12 s · la référence ne le simule pas"
  info.missing[11832]="Sorts moins chers pendant 10 s · la référence ne le simule pas"
  info.missing[18637]="Rend aussi du mana · la référence ne le compte pas"

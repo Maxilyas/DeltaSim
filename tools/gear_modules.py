@@ -297,7 +297,7 @@ PLAIN={
    'twohandedWeaponSpecialization=3 impale=2')]),
  # The four outfits of the first role are those of the fights stored with the tests (tests/combat_refs.json). They stay
  # first and in this order: ManaProfiles.lua finds his two rotations by their place.
- 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',fights=('retribution',),styles=dict(retribution='unsealed_wrath',shock='holy_shock'),pet='PetNone',roles=[
+ 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',engines=dict(retribution='mana',holy='caster'),fights=('retribution','holy'),styles=dict(retribution='unsealed_wrath',shock='holy_shock'),pet='PetNone',roles=[
   dict(key='retribution',spec='paladin/retribution',tree=3,two=True,weights=[('UnsealedWrath','paladin/retribution/presets.ts','UnsealedWrathEpWeights'),('HolyShock','paladin/retribution/presets.ts','HolyShockEpWeights')],
    builds=[('retribution',('paladin/retribution/builds/unsealed_wrath.siml',),dict(pre='paladin/retribution/gear_sets/default.gear.siml',bis='paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml')),
     ('shock',('paladin/retribution/builds/holy_shock.siml',),dict(pre='paladin/retribution/gear_sets/holy_shock.gear.siml',bis='paladin/retribution/gear_sets/p1_holy_shock.gear.siml'))]),

@@ -3,12 +3,17 @@ import ui,json,re
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 
-# A class can have two engines (DeltaSim/Stage.lua): "SHAMAN" is the one that casts, "SHAMAN.enhancement" the one of this role.
+# A class can have two engines (DeltaSim/Stage.lua): "SHAMAN" is the one that casts, "SHAMAN.enhancement" the one of this role. When the one
+# that casts only heals, "PALADIN" is that of his first role and "PALADIN.holy" the healer.
 # One engine can play two sides: "WARRIOR.tank" puts the tank in place, "PRIEST.disc" the healer, as their talents do in game (DeltaSim/Roles.lua).
 PLACE='''local class,way=DeltaSimClasses.active,"%s"
-for role,name in pairs(class and class.engines or {}) do if role==way or way=="" and name=="caster" then DeltaSimStage.play(role) end end
-if class and way~="" and not class.engines then DeltaSim.roles.now=assert(DeltaSim.roles.find(way)) end
-if class and class.combat and class.combat.healer then class.combat.turn(DeltaSim.roles.now~=nil and DeltaSim.roles.now.side=="heal") end'''
+local heals=true
+for _,role in ipairs(class and class.engines and class.roles or {}) do if class.engines[role.key]=="caster" and role.side~="heal" then heals=false end end
+for role,name in pairs(class and class.engines or {}) do
+ if role==way or way=="" and (heals and role==class.first or not heals and name=="caster") then DeltaSimStage.play(role) end
+end
+if class and way~="" and (not class.engines or heals) then DeltaSim.roles.now=assert(DeltaSim.roles.find(way)) end
+if class and class.combat and class.combat.turn and class.combat.healer then class.combat.turn(DeltaSim.roles.now~=nil and DeltaSim.roles.now.side=="heal") end'''
 def load(token,after=None):
     """after: more code for a file, {"Paladin.lua": "..."}, run as soon as this file is loaded."""
     token,_,way=token.partition('.')
