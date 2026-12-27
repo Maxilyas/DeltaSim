@@ -18,7 +18,7 @@ local function points() return DeltaSim.ep end
 -- point of Intellect (base_stats.go, base_stats_auto_gen.go).
 local bare=({
  MAGE={125,120,45,1213,1370,.2,.0168},PRIEST={120,125,50,1376,1397,.8,.0168},WARLOCK={110,115,65,1373,1414,1.7,.0165},
- SHAMAN={87,100,95,1520,1280,2.3,.0169},DRUID={100,110,70,1244,1483,1.8,.0167}})[class.key]
+ SHAMAN={87,100,95,1520,1280,2.3,.0169},PALADIN={70,75,100,1512,1381,3.5,.0167},DRUID={100,110,70,1244,1483,1.8,.0167}})[class.key]
 local races={Human={0,0,0},Orc={-3,3,2},Dwarf={-1,-1,3},NightElf={0,0,-1},Undead={-2,5,1},Tauren={-5,2,2},Gnome={3,0,-1},Troll={-4,1,1},
  HighOrderSkyborne={4,-3,-1},WindshaperSkyborne={-1,3,0}}
 -- The mana that totems and blessings give comes by itself: an Innervate does not raise it.
