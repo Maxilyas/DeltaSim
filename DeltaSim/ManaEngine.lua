@@ -1056,7 +1056,7 @@ function E.NewFight(c)
   local last=f.duration+.000001
   local steps,most=0,500+150*f.duration
   credited=0
-  local play,soon,first,yieldFrame=own.look,last,nil,c.yieldFrame
+  local play,soon,first,yieldFrame,times=own.look,last,nil,c.yieldFrame,times
   while true do
    if moved then
     soon,first,moved=last,nil,false

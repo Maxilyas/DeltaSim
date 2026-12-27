@@ -1041,16 +1041,18 @@ function E.NewFight(c)
  local function play()
   local last=f.duration+.000001
   local steps,most,yieldFrame=0,500+150*f.duration,c.yieldFrame
+  local times,since=times,since
   while true do
    local when,what,first=lookAt,0,lookFrom
    if channel and beat<=when then when,what,first=beat,-1,beat-pace end
+   local edge=when+SAME
    for i=1,flying do
     local at=arriveAt[i]
-    if at<when+SAME and (at<when-SAME or sent[i]<first) then when,what,first=at,i,sent[i] end
+    if at<edge and (at<when-SAME or sent[i]<first) then when,what,first,edge=at,i,sent[i],at+SAME end
    end
    for i=1,dates do
     local at=times[i]
-    if at<when+SAME and (at<when-SAME or since[i]<first) then when,what,first=at,-1-i,since[i] end
+    if at<edge and (at<when-SAME or since[i]<first) then when,what,first,edge=at,-1-i,since[i],at+SAME end
    end
    if when>last then return end
    if waiting>0 and soonAt[1]<=when then flush(when) end
