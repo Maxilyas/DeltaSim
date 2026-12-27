@@ -1,16 +1,16 @@
 [
 {"token": "PALADIN.heal", "label": "holy 1 15", "group": 1, "n": 3000, "error": 0.098},
-{"token": "PALADIN.heal", "label": "holy 1 45", "group": 1, "n": 3000, "error": -0.058},
-{"token": "PALADIN.heal", "label": "holy 1 180", "group": 1, "n": 3000, "error": 0.016},
-{"token": "PALADIN.heal", "label": "holy 1 300", "group": 1, "n": 3000, "error": -0.057},
-{"token": "PALADIN.heal", "label": "holy 1 45 alone", "group": 1, "n": 3000, "error": 0.145},
-{"token": "PALADIN.heal", "label": "holy 1 180 alone", "group": 1, "n": 3000, "error": 0.075},
-{"token": "PALADIN.heal", "label": "holy 1 raid gear", "group": 1, "n": 3000, "error": 0.186},
+{"token": "PALADIN.heal", "label": "holy 1 45", "group": 1, "n": 3000, "error": -0.107},
+{"token": "PALADIN.heal", "label": "holy 1 180", "group": 1, "n": 3000, "error": 0.164},
+{"token": "PALADIN.heal", "label": "holy 1 300", "group": 1, "n": 3000, "error": -0.106},
+{"token": "PALADIN.heal", "label": "holy 1 45 alone", "group": 1, "n": 3000, "error": -0.087},
+{"token": "PALADIN.heal", "label": "holy 1 180 alone", "group": 1, "n": 3000, "error": 0.016},
+{"token": "PALADIN.heal", "label": "holy 1 raid gear", "group": 1, "n": 3000, "error": 0.094},
 {"token": "PALADIN.heal", "label": "holy 5 15", "group": 5, "n": 3000, "error": 0.128},
-{"token": "PALADIN.heal", "label": "holy 5 45", "group": 5, "n": 3000, "error": 0.234},
-{"token": "PALADIN.heal", "label": "holy 5 180", "group": 5, "n": 3000, "error": 0.052},
-{"token": "PALADIN.heal", "label": "holy 5 300", "group": 5, "n": 3000, "error": -0.12},
-{"token": "PALADIN.heal", "label": "holy 5 45 alone", "group": 5, "n": 3000, "error": 0.371},
-{"token": "PALADIN.heal", "label": "holy 5 180 alone", "group": 5, "n": 3000, "error": 0.082},
-{"token": "PALADIN.heal", "label": "holy 5 raid gear", "group": 5, "n": 3000, "error": 0.131}
+{"token": "PALADIN.heal", "label": "holy 5 45", "group": 5, "n": 3000, "error": 0.185},
+{"token": "PALADIN.heal", "label": "holy 5 180", "group": 5, "n": 3000, "error": 0.239},
+{"token": "PALADIN.heal", "label": "holy 5 300", "group": 5, "n": 3000, "error": -0.188},
+{"token": "PALADIN.heal", "label": "holy 5 45 alone", "group": 5, "n": 3000, "error": 0.139},
+{"token": "PALADIN.heal", "label": "holy 5 180 alone", "group": 5, "n": 3000, "error": 0.023},
+{"token": "PALADIN.heal", "label": "holy 5 raid gear", "group": 5, "n": 3000, "error": 0.02}
 ]

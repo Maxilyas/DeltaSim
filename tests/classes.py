@@ -1035,7 +1035,7 @@ H.choose(nil)
 -- Who heals has his own there, and nothing of them before (PaladinHeal.lua).
 R.choose("holy");assert(not H.applies() and R.fights() and not S.engine and S.unit=="")
 for _,item in ipairs(S.loot.bags) do assert(not S.verdict.current(item).ahead) end
-E.navigate(3);text=all();assert(not text:find("pour ce rôle",1,true) and text:find("Au niveau 60, DeltaSim simule tes combats",1,true),text)
+E.navigate(3);text=all();assert(text:find("À ton niveau, DeltaSim ne simule pas de combat pour ce rôle",1,true) and text:find("Au niveau 60, DeltaSim simule tes combats",1,true) and not text:find("Au niveau 60 aussi",1,true),text)
 for _,name in ipairs({"tank"}) do
  R.choose(name);assert(not H.applies() and not R.fights())
  for _,item in ipairs(S.loot.bags) do assert(not S.verdict.current(item).ahead,"level 60 for a role without fights") end
@@ -1098,7 +1098,7 @@ SlashCmdList.DELTASIM("role protection");mockEvent("PLAYER_LOGOUT")
 start();R=S.roles;assert(R.now.key=="tank" and R.why=="chosen" and not S.engine and S.facts.available())
 S.roles.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS")
 ''',name="both, next session")
-    print("Paladin: role by his talents, his choice from the bar, the settings and the chat, fights for two roles, statistics for the third and before 60, points OK")
+    print("Paladin: role by his talents, his choice from the bar, the settings and the chat, fights for two roles at 60, statistics for the third, points OK")
 
 # What a client may answer to a text of code: no such function, an error, nothing, or a text that does not run.
 def other():

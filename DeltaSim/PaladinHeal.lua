@@ -1,7 +1,7 @@
 -- The Paladin who heals, at level 60: the numbers of his heals and the way he casts them. What every healer shares is in Healers.lua, the
 -- clock in CasterEngine.lua. When he strikes he has another engine (PaladinCombat.lua, Stage.lua). The numbers are those of WoWSims Forever
 -- a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT); tests/heals.py compares them with the spell rows of that revision, and
--- tests/heal_check.py the fights with its own. docs/VOLEUR-CHASSEUR-PALADIN.md
+-- tests/heal_paladin.py the fights with its own. docs/VOLEUR-CHASSEUR-PALADIN.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="PALADIN" or not class.combat or not class.combat.healer then return end
 local D,X=class.combat,DeltaSimCasters
@@ -62,9 +62,10 @@ DeltaSim.language.follow(function()
 end)
 
 -- ---- how he counts his mana. His Flash of Light of the fifth rank heals the most for its mana: what he can spend each second until the end
--- is weighed against what chaining it takes (need). A quarter more and he is at ease; three times as much and he gives everything to a
--- party; less than half of it and he rests in one go rather than between two heals, because his Spirit only comes back five seconds after a spell.
-local EASE,PLENTY,SHORT,REST=1.25,3,.5,.1
+-- is weighed against what chaining it takes (need). A quarter more and he is at ease, a little less (EARLY) while a potion drunk now would be
+-- back before the end; three times as much and he gives everything to a party; less than half of it and he rests in one go rather than between
+-- two heals, because his Spirit only comes back five seconds after a spell.
+local EASE,EARLY,PLENTY,SHORT,REST=1.25,.85,3,.5,.1
 -- The answer: spell, the last rank of Flash of Light, its strength (heal) and the seconds that his mana would last if he chained it (lasts);
 -- need and regen, in mana per second.
 function H.plan(options,p,k,springs)
@@ -93,8 +94,9 @@ function H.fight(c,f,own,k)
  local heart=(p.equipment[13]==249473 or p.equipment[14]==249473) and {stats={heal=40},dur=15}
  local function quick() return (span-(infused.on and sooner or 0)-(alacrity and alacrity.on and .2 or 0))/span end
  -- Divine Favor: the next heal is critical. aim: the one that he keeps it for. Revelation, the enchant, does the same for Holy Light and Flash of
- -- Light; the two others spend it for nothing (EV-0149).
- local favored,aim=false,nil
+ -- Light; the two others spend it for nothing (EV-0149). Its charge leaves an instant after the heal: a Holy Shock that follows at once is critical too.
+ local favored,kept,aim=false,false,nil
+ local function spent() favored=false end
  local surely={dur=15}
  own.sure=function(dur) wear(surely,dur) end
  local function sure() return (favored or surely.on) and 100 or 0 end
@@ -142,12 +144,12 @@ function H.fight(c,f,own,k)
   end
  end
  own.done=function(one)
-  if one.kind then favored=false end
+  if favored and one.kind then kept=false;k.soon(spent) end
   if one.raw>0 and one~=S.divineFavor then k.shed(surely) end
   if heart and one==light then k.wear(heart) end
   if alacrity then if one==light then k.shed(alacrity) elseif one==shock then wear(alacrity) end end
  end
- if T.divineFavor then S.divineFavor=k.spell(C.spells.divineFavor,{harmful=false,act=function() favored=true end}) end
+ if T.divineFavor then S.divineFavor=k.spell(C.spells.divineFavor,{harmful=false,act=function() favored,kept=true,true end}) end
 
  -- ---- the list
  local springs=H.springs(k)
@@ -159,19 +161,27 @@ function H.fight(c,f,own,k)
   return H.plan(options,p,k,springs)
  end
  local function usher(one) local at=one and usable(one);if at then return one,at end end
+ -- A potion, a rune or a trinket drunk now would be back before the end: he makes room for it sooner, and has it once more.
+ local function again(t,remain)
+  for i=1,#springs do
+   local m=springs[i].m
+   if m.at<=t and (not m.clock or m.clock.at<=t) and max(m.cd or 0,m.categoryCd or 0)<remain then return true end
+  end
+ end
  local resting
  own.list=function(mode)
   if mode==BUSY then return end
   if mode~=BEFORE then
+   if resting and plan.springs.ready(now())>0 then resting=false end -- a potion is back: it ends his rest, even drunk at once
    if k.others() then return true end
    if mode==AFTER then return end
   end
-  if favored and mode~=BEFORE then return usher(aim) end -- the running cast is the one that spends it
+  if kept and mode~=BEFORE then return usher(aim) end -- the running cast is the one that spends it
   local t=now()
   local remain,waits=f.duration-t,plan.springs.ready(t)
   local have=k.left()+waits
   local rate=(have/remain+plan.regen)/plan.need
-  local easy=rate>=EASE
+  local easy=rate>=EASE or rate>=EARLY and again(t,remain)
   -- Holy Shock is worth his Divine Favor: critical, it leaves fifteen seconds of quick Holy Lights behind it. When he counts, he keeps it for a
   -- Holy Light that is quick already.
   if S.divineFavor and S.divineFavor.clock.at<=t and have>=light.cost+S.divineFavor.cost then
@@ -203,7 +213,7 @@ function H.fight(c,f,own,k)
  local beside={}
  c.beside=beside
  own.reset=function()
-  favored,resting=false,false
+  favored,kept,resting=false,false,false
   k.regen()
   plan=plan or count()
   beside.spell,beside.lasts=plan.heal,floor(plan.lasts+.5)

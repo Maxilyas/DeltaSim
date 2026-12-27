@@ -45,7 +45,7 @@ def load():
     return vm
 C.load=load
 # ---- his list in the language of WoWSims (own.list, PaladinHeal.lua)
-EASE,PLENTY,SHORT,REST=1.25,3,.5,.1
+EASE,EARLY,PLENTY,SHORT,REST=1.25,.85,3,.5,.1
 def on(spell,who=0):return {"auraIsActive":{"sourceUnit":someone(who),"auraId":{"spellId":spell}}}
 def off(value):return {"not":{"val":value}}
 def ready(spell):return {"spellIsReady":{"spellId":{"spellId":spell}}}
@@ -57,19 +57,20 @@ def compare(op,a,b):return {"cmp":{"op":"Op"+op,"lhs":a,"rhs":b}}
 def apl(b,p,how,plan,db):
     T=b.talents;out=[{"action":{"autocastOtherCooldowns":{}}}]
     ids={**{db.consumes[i].name:{"itemId":i} for i in b.consumes},**{db["items"][i].name:{"itemId":i} for i in b.gear.values() if i}}
-    springs=[(one.gives,{"spellIsReady":{"spellId":ids[one.name]}}) for i,one in plan.springs.items() if isinstance(i,int)]
+    springs=[(one,{"spellIsReady":{"spellId":ids[one.name]}}) for i,one in plan.springs.items() if isinstance(i,int)]
     LIGHT,FLASH,LOW,SHOCK,VIGIL,FAVOR,INFUSED,VIGILED=25292 if b.options.bookHolyLight else 10329,19943,19942,25903,1311595,20216,437063,1311597
     # His mana, what waits for him counted: one line for each spring that is ready or not.
     def mana(test):
         """test(more): a condition on his mana with `more` points beside it."""
-        return either(*[both(test(sum(n for n,_ in some)),*[x for _,x in some]) for n in range(len(springs)+1) for some in itertools.combinations(springs,n)])
+        return either(*[both(test(sum(one.gives for one,_ in some)),*[x for _,x in some]) for n in range(len(springs)+1) for some in itertools.combinations(springs,n)])
     def rate(times):
         """What he can spend each second until the end is worth so many times the chain of his low rank."""
         need=times*plan.need-plan.regen
         return mana(lambda more:compare("Ge",math("Add",{"currentMana":{}},number(more)),math("Mul",{"remainingTime":{}},number(need))))
     def ahead(share):return compare("Ge",{"currentManaPercent":{}},math("Add",{"remainingTimePercent":{}},number(share)))
     waits=either(*[x for _,x in springs]) if springs else None
-    easy=rate(EASE)
+    again=[both(x,compare("Gt",{"remainingTime":{}},{"const":{"val":"%gs"%max(one.m.cd or 0,one.m.categoryCd or 0)}})) for one,x in springs]
+    easy=either(rate(EASE),both(rate(EARLY),either(*again))) if springs else rate(EASE)
     infusion=(T.infusionOfLight or 0)>0;shock=bool(T.holyShock);calls=[ahead(REST),easy]+([waits] if waits else []) # what ends a rest
     if T.divineFavor:
         # The heal that he keeps it for follows at once: without a sequence the reference would first cast the heal that it had chosen before.
@@ -85,10 +86,12 @@ def apl(b,p,how,plan,db):
     if infusion:out.append(action(LIGHT,1,easy,on(INFUSED)))
     if shock:out.append(action(SHOCK,1,easy))
     out.append(action(FLASH if infusion else LIGHT,1,easy))
-    # The reference looks through its list as soon as a cast begins: it would decide to rest one heal too early.
-    out.append(action(LOW,1,either(rate(SHORT),ahead(0),*([waits] if waits else []))))
+    # The reference looks through its list as soon as a cast begins: it would decide to rest one heal too early. Short of the mana of one heal,
+    # he only waits for that mana.
+    goes=either(rate(SHORT),ahead(0),*([waits] if waits else []))
+    out.append(action(LOW,1,goes))
     over=[{"gcdIsReady":{}},*(off({"spellIsCasting":{"spellId":{"spellId":i}}}) for i in (LOW,LIGHT,FLASH))]
-    out.append({"action":{"condition":both(*over),"waitUntil":{"condition":either(*calls)}}})
+    out.append({"action":{"condition":both(*over,off(goes)),"waitUntil":{"condition":either(*calls)}}})
     return out
 C.apl=apl
 plain=C.player
