@@ -259,7 +259,7 @@ local T={
  ["fight.tick"]="%s dégât périodique",["fight.ticks"]="%s dégâts périodiques",
  ["fight.extra"]="Attaques supplémentaires données par un objet ou un talent.",
  ["fight.average"]="Moyenne de %d combats simulés.",
- ["fight.estimate"]="estimation",["fight.helped"]="améliorations de raid",["fight.gainsNext"]="Mesuré juste après les combats de cette page.",
+ ["fight.estimate"]="estimation",["fight.helped"]="aidé par un raid",["fight.gainsNext"]="Mesuré juste après les combats de cette page.",
  ["fight.running"]="%d combats se jouent avec ta tenue.",
  ["fight.coming"]="Ces chiffres arrivent avec la mesure en cours.",
  ["fight.none"]="Lance le calcul pour voir ce qui fait tes dégâts.",
