@@ -140,7 +140,7 @@ def build(key,c):
 # ---- the classes without an engine
 SPECS=repo/'ui/specs'
 def read(path):
-    """A file of the reference. The Warlock's SM/Ruin left it on 21 December 2026: tools/kept has what it was."""
+    """A file of the reference. The Smite Priest left it on 26 November 2026, the Warlock's SM/Ruin on 21 December: tools/kept has them."""
     p=SPECS/path
     return (p if p.exists() else root/'tools/kept'/p.name).read_text(encoding='utf8')
 # The numbers of the reference in the words of Gear.lua. A role also reads the percentages that a rating gives: the
@@ -315,12 +315,13 @@ PLAIN={
    # before them: Healing Light waited for level 20 instead of 15, Illumination ended at 31 instead of 24.
    ('holyRoad','holy','spiritualFocus=5 healingLight=3 reverence=2 illumination=5 divineFavor=1 infusionOfLight=2 oathOfLight=1 divinePrecision=1 holyShock=1 boundlessLight=2 divinePrecision=2 '
    'divineStrength=1 holyPower=5 lightsVigil=1 divineIntellect=5 divineStrength=5 precision=3 sacredDuty=2 toughness=5 anticipation=1')]),
- 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow',),roles=[
+ 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow','smite'),roles=[
   # The cap of a Priest is that of a school. Shadow Focus helps his Shadow spells; Holy Precision already leaves nothing to
   # miss to a Holy one, and the weights of Smite are those of who has it.
   dict(key='shadow',spec='priest/dps',tree=3,aim='shadowFocus',schools=['shadow'],weights=[('shadow','priest/dps/presets.ts','ShadowEpWeights')],
    builds=[('shadow',('priest/dps/defaults.siml',),dict(pre='priest/dps/gear_sets/pre_raid.gear.siml',bis='priest/dps/defaults.siml'))]),
-  dict(key='smite',spec='priest/dps',aim='shadowFocus',schools=['holy','shadow'],weights=[('smite','priest/dps/presets.ts','SmiteEpWeights')],builds=[]),
+  dict(key='smite',spec='priest/dps',aim='shadowFocus',schools=['holy','shadow'],weights=[('smite','priest/dps/presets.ts','SmiteEpWeights')],
+   builds=[('smite',('priest/dps/smite.siml',),dict(pre='priest/dps/gear_sets/smite.gear.json'))]),
   dict(key='disc',spec='priest/healer',tree=1,weights=[('discOne','priest/healer/presets.ts','DiscSingleTargetEpWeights'),('discRaid','priest/healer/presets.ts','DiscRaidHealingEpWeights')],
    builds=[('disc',('priest/healer/presets.ts','DiscTalents'),dict(pre='priest/healer/gear_sets/preraid.gear.json'))]),
   dict(key='holy',spec='priest/healer',tree=2,weights=[('holyOne','priest/healer/presets.ts','HolySingleTargetEpWeights'),('holyRaid','priest/healer/presets.ts','HolyRaidHealingEpWeights')],

@@ -14,11 +14,12 @@ def results(kind):return Path("tests/caster_%sresults.json"%(kind and kind+"_"))
 # The builds of the runner and those of the addon.
 CLASSES={"MAGE":("mage",dict(arcane="arcane",arcane_fire="arcaneFire",fire="fire",ffb="frostfire",frost="frost",frost_med="frostMana")),
  "PRIEST":("priest",dict(shadow="shadow")),
+ "PRIEST.smite":("smite",dict(smite="smite")),
  "SHAMAN":("shaman",dict(tide="elemental",focus="focus")),
  "DRUID":("druid",dict(balance="balance")),
  "WARLOCK":("warlock",dict(sm_ruin="ruin",aff_wrack="wrack",demo_fire_brand="demoFire",demo_shadow_brand="demoShadow",destro="destruction"))}
 # How many fights of WoWSims stand behind each case, then behind each change of gear (tools/refresh.py).
-TRIALS={"MAGE":(4000,4000),"PRIEST":(10000,10000),"SHAMAN":(4000,8000),"DRUID":(4000,4000),"WARLOCK":(4000,4000)}
+TRIALS={"MAGE":(4000,4000),"PRIEST":(10000,10000),"PRIEST.smite":(10000,10000),"SHAMAN":(4000,8000),"DRUID":(4000,4000),"WARLOCK":(4000,4000)}
 WAYS={"PRIEST":dict(noDeath=True,noPlague=True,embrace=True,flay=2)}
 # The habit that a player gives up when the lines of the list that cast this spell are left out (RS_WAYS of the runner).
 # Then another rank of a spell, and an Innervate given to somebody else.
