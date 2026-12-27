@@ -143,23 +143,34 @@ D.ranks=DeltaSimCasterRanks
 D.taught={siphonLife=true,wrack=true,conflagrate=true,shadowburn=true,incinerate=true} -- the talents that teach a spell of their name
 function D.value(T) return {hit=V(T,"suppression"),arms=V(T,"suppression"),sta=V(T,"demonicEmbrace"),mana=V(T,"felVitality",2)} end
 -- One list serves the three trees there: the logs show the same spells in each of them (docs/AVANT-60.md).
--- At 60 it follows the talents that carry each list, rather than the published build that is the closest: a list with Wrack that has no Wrack
--- loses a tenth of its damage. The list of Shadow and Flame plays every other mix the best (docs/DEMONISTE.md).
-local follow=D.style
+-- At 60 it follows what the talents bring to each list, about one point for one percent of its damage, as measured on characters of all kinds
+-- who played the five of them. The published build that is the closest often has another heart (docs/DEMONISTE.md).
+local function has(T,key) return T[key] or 0 end
+local function carried(T)
+ if T.wrack then return "wrack" end
+ local shadow,brand=has(T,"improvedShadowBolt"),4*has(T,"demonicBrand")
+ -- Demonic Pact keeps a demon beside the gift of another one: the list of Destruction has the same for both, and gains nothing.
+ local burn=8+3*has(T,"shadowAndFlame")+5*has(T,"incinerate")+has(T,"fireAndBrimstone")-5*has(T,"demonicPact")
+ local ruin,dark=3+shadow+has(T,"bane"),1+shadow+brand
+ local imp=brand+3*has(T,"demonicEnergies")+2*has(T,"demonicKnowledge")+has(T,"improvedImp")+has(T,"aftermath")-9
+ local most=math.max(burn,ruin,dark,imp)
+ return most==burn and "destruction" or most==ruin and "ruin" or most==dark and "demoShadow" or "demoFire"
+end
 function D.style(b)
  if b.options and b.options.style then return b.options.style end
  if b.at and b.at<60 and not b.fallback then return "early" end
- local T,near=b.talents or {},follow(b)
- if T.demonicBrand then return T.demonicEnergies and T.improvedImp and "demoFire" or "demoShadow" end
- return T.wrack and "wrack" or near=="ruin" and DeltaSimProfiles.points(T,1)>29 and near or "destruction"
+ return carried(b.talents or {})
 end
--- Against several enemies, the two lists of Affliction stay at a distance and go on with their banes. The one of Destruction walks to them and
--- burns them all with Hellfire: with their own talents it does a quarter more against three, two fifths more against four, or an eighth where
--- it leaves Wrack aside, that keeps its list against three (docs/DEMONISTE.md). Who chose his list keeps it, and so does a fight where the
--- others only come for a while.
-local crowds={ruin=3,wrack=4}
+-- Against several enemies, the two lists of Affliction stay at a distance and go on with their banes. The one of Destruction gives Bane of Havoc
+-- to the second enemy, then walks to them and burns them all with Hellfire: with their own talents it does a tenth more against two. One with
+-- Wrack comes to it against four: he loses a twentieth at most in a long raid fight, and wins up to a third everywhere else. Demonic Pact lets
+-- the Shadow list of Demonology lead the Imp and give the Succubus away, that feeds the same Hellfire: a tenth more from three enemies on
+-- (docs/DEMONISTE.md). Who chose his list keeps it, and so does a fight where the others only come for a while.
+local crowds={ruin={2,"destruction"},wrack={4,"destruction"},demoShadow={3,"demoFire","demonicPact"}}
 local function among(b,style,target)
- return crowds[style] and not b.options.style and (target.count or 1)>=crowds[style] and not target.addStart and "destruction" or style
+ local other=crowds[style]
+ if not other or b.options.style or target.addStart or (target.count or 1)<other[1] or other[3] and not b.talents[other[3]] then return style end
+ return other[2]
 end
 
 -- ---- what the character has with him. By list: the demon that is out, the one that he sacrificed when he can, the stone
@@ -219,8 +230,8 @@ local needs={wrack=function(T) return T.wrack end,ruin=function() return true en
  demoShadow=function(T) return T.demonicBrand end,destruction=function(T) return T.incinerate or T.conflagrate end}
 -- The lists that these talents can play. The second one asks for no talent: it casts what is worth more than a Shadow Bolt.
 function D.lists(T)
- local out={}
- for _,name in ipairs(ways) do if needs[name](T) then out[#out+1]=name end end
+ local out,own={},carried(T)
+ for _,name in ipairs(ways) do if name==own or needs[name](T) then out[#out+1]=name end end
  return out
 end
 local kin={{"Imp",688},{"Succubus",712},{"Voidwalker",697},{"Felhunter",691}}
