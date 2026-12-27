@@ -485,9 +485,9 @@ for _,b in ipairs(DeltaSim.class.builds) do if b.role=="holy" then s.talentStrin
     vm.execute(PALADIN)
     run(vm,'''
 local S=DeltaSim
-assert(S.roles.now.key=="holy" and S.roles.why=="talents" and not S.engine and not S.ep and not S.lastDrawError)
+assert(S.roles.now.key=="holy" and S.roles.why=="talents" and S.engine=="caster" and S.unit=="HPS" and S.sheet.engine=="caster" and not S.ep and not S.lastDrawError)
 -- What was on trial was there for its fights: he starts from what he wears. What he kept is still in the file.
-assert(S.same(S.sheet.gear,S.live.gear) and S.state.saved[1].name=="DPS" and S.essentialModel().value==nil and not seen("DPS"))
+assert(S.same(S.sheet.gear,S.live.gear) and S.state.saved[1].name=="DPS" and not seen("DPS"))
 S.roles.choose("retribution");mockDrain(60000);S.simulate(false,true);mockDrain(60000)
 assert(S.engine=="mana" and S.results and S.results.dps>0 and seen("DPS"))
 -- His outfit, in the list where he left it.

@@ -16,4 +16,5 @@ DeltaSimProof={fights=1000,
  ["PALADIN.tank"]={cases=26,gap=0.17,worst=0.80,several=6,severalGap=0.07,threat={cases=26,gap=0.15,worst=0.42,several=6,severalGap=0.08},damage={cases=26,gap=0.14,worst=0.41,several=6,severalGap=0.10}},
  ["DRUID.tank"]={cases=26,gap=0.22,worst=0.57,several=6,severalGap=0.21,threat={cases=26,gap=0.11,worst=0.55,several=6,severalGap=0.06},damage={cases=26,gap=0.12,worst=0.57,several=6,severalGap=0.09}},
  ["PRIEST.heal"]={cases=14,gap=0.14,worst=0.68,several=14,severalGap=0.07},
+ ["PALADIN.heal"]={cases=7,gap=0.10,worst=0.16,several=7,severalGap=0.13},
 }

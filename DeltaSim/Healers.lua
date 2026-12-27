@@ -108,7 +108,12 @@ function H.settle(p,guidance)
  p.buffs.judgementOfWisdom,p.target.curseOfElements,p.bomb=nil,nil,nil
 end
 
--- ---- how a healer counts his mana. When it is enough for the end of the fight, or nearly (two thirds of it, a potion that waits included),
+-- The mana that a heal cast again and again takes each second, what comes back meanwhile taken off.
+function H.burn(mana,time,p,k)
+ local spirit=min(k.spirit(),50)/4+max(0,k.spirit()-50)/8 -- as in CasterEngine.lua
+ return mana/time-p.mp5/5-min(1,p.castingRegen)*spirit
+end
+-- ---- how a healer counts his mana, unless his class has a way of its own (PaladinHeal.lua). When it is enough for the end of the fight, or nearly (two thirds of it, a potion that waits included),
 -- he casts what heals the fastest (fast). Otherwise he keeps a pace: while the share of his mana that is left is above the share of the fight
 -- that is left, or while a potion waits, he casts what heals the most for its mana (rich); below it, only the best heal among those that come
 -- back on their own (poor), and he waits. So a short fight is all strength, and a long one spares itself.
@@ -140,8 +145,7 @@ function H.plan(options,p,k,springs)
   local need=one.back and one.hits and math.ceil(one.hits*max(strong.fast*one.time,strong.thrifty*one.mana)/one.heal-1e-9)
   one.least=need and one.first+(min(need,one.hits)-1)*one.every or 0
  end
- local spirit=min(k.spirit(),50)/4+max(0,k.spirit()-50)/8 -- as in CasterEngine.lua
- local burn=max(1e-6,strong.mana/strong.time-p.mp5/5-min(1,p.castingRegen)*spirit)
+ local burn=max(1e-6,H.burn(strong.mana,strong.time,p,k))
  plan.pace,plan.lasts=burn*2/3,min(600,k.left()/burn)
  return plan
 end

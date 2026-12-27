@@ -81,6 +81,7 @@ DruidCombat.lua
 WarlockCombat.lua
 Healers.lua
 PriestHeal.lua
+PaladinHeal.lua
 UI.lua
 Roles.lua
 Modes.lua

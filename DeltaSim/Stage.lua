@@ -33,9 +33,18 @@ local function deep(t)
  for k,v in pairs(t) do out[k]=deep(v) end
  return out
 end
+-- The drinks are many and an engine changes a few of them: once its files are read, the others are the rows of everybody again.
+local function same(a,b)
+ if type(a)~="table" or type(b)~="table" then return a==b end
+ for k,v in pairs(a) do if not same(v,b[k]) then return false end end
+ for k in pairs(b) do if a[k]==nil then return false end end
+ return true
+end
+local function share(mine,all) for id,row in pairs(mine) do if same(row,all[id]) then mine[id]=all[id] end end end
 local function leave()
  if not on then return end
  if not kept[on] then
+  share(db.consumes,before[3].consumes)
   local own={}
   for j,t in ipairs(owners) do
    own[j]={}
