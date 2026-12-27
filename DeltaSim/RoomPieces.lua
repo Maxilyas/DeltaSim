@@ -395,7 +395,7 @@ local function list()
   R.reading=nil
   if S.facts.available() and R.aspect=="item" then
    -- He only looked at another page: hundreds of pieces have their answer already, as long as nothing moved.
-   R.asked={version=S.version,played=S.beta.played,inputs=S.auto.inputs()}
+   R.asked={version=S.version,fights=S.beta.turns,inputs=S.auto.inputs()}
    if not R.known or not S.same(R.known,R.asked) then
     R.known=nil;read(b)
     if not R.reading then R.known=R.asked end
