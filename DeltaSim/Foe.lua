@@ -312,6 +312,7 @@ function F.fight(x,f)
   foes[j].slowed=snap(now()+seconds)
   slowed(foes[j])
  end
+ -- Until when a piece slows the foe j.
  function out.chilled(j) return foes[j].chilled end
  function out.shield(points) raised=points;settle() end
  function out.use(def,luck,broken)
@@ -337,4 +338,36 @@ function F.fight(x,f)
  function out.value() return value end
  function out.taken() return sum end
  return out
+end
+
+-- ---- what a piece does for a tank, in words, from the numbers that the engine plays (F.pieces, F.enchants)
+local function amount(low,high)
+ low,high=floor(low+.5),floor(high+.5)
+ return low==high and low or DeltaSim.text("effect.between",low,high)
+end
+local function told(e)
+ local T,l=DeltaSim.text,{}
+ if e.kind=="damage" then l[1]=DeltaSim.count(amount(e.min,e.max),T("fact."..(e.school=="Physical" and "phys" or e.school:lower())))
+ elseif e.absorb then local around=e.absorb*(e.spread or 0)/2;l[1]=T("effect.absorb",amount(e.absorb-around,e.absorb+around))
+ elseif e.slow then l[1]=T("effect.slow",floor(100*(e.slow-1)+.5)) end
+ local stats=e.stats or {}
+ for _,word in ipairs({"str","agi","def","dodgep","parryp","blockp"}) do
+  if stats[word] then l[#l+1]=DeltaSim.count("+"..stats[word]*(e.stacks or 1),T("fact."..word)) end
+ end
+ if stats.firm then l[#l+1]=DeltaSim.count("+"..stats.firm,T("fact.armorValue")) end
+ if stats.less then l[#l+1]=T("effect.less",stats.less) end
+ local text=table.concat(l,", ")
+ return e.dur and not e.absorb and T("effect.during",text,e.dur) or text
+end
+function F.tell(id,enchant)
+ local own,T,l=(enchant and F.enchants or F.pieces)[id],DeltaSim.text,{}
+ if not own then return end
+ for _,e in ipairs(own.procs or {}) do
+  local often=e.ppm or e.foePpm
+  l[#l+1]=often and T("effect.rate",DeltaSim.comma(tostring(often)),told(e)) or e.chance<1 and T("effect."..e.hears.."Chance",floor(100*e.chance+.5),told(e)) or T("effect."..e.hears,told(e))
+ end
+ local use=own.onUse
+ if use then l[#l+1]=T("effect.use",told(use),use.cd<=90 and T("effect.seconds",use.cd) or T("effect.minutes",DeltaSim.comma((("%.1f"):format(use.cd/60):gsub("%.0$",""))))) end
+ if own.threat then l[#l+1]=T("effect.threat",(own.threat>0 and "+" or "")..own.threat) end
+ return table.concat(l,"   ·   ")
 end

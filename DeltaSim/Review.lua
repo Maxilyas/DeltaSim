@@ -199,6 +199,8 @@ function R.compare()
  if snap.sheet.at and r.casts and not p.error then S.beta.played(p,r.casts,r.fights,r.petCasts) end
  if p.error or not S.beta.plays() or snap.sheet.needsTalents then R.error=p.error or T("review.sheet");return end
  R.error=nil
+ -- The game measured damage, whatever a tank asks of his pieces.
+ if S.mana and S.mana.aims then p.options.aim="damage" end
  local n=DeltaSimDB.iterations
  local icons=S.damageIcons(snap.sheet)
  S.runSeries({p},n,nil,nil,function(results)

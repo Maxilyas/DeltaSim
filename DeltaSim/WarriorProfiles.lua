@@ -55,6 +55,12 @@ function M.partialItem(id)
  if i and (info.observed[id] or info.missing[id]) then return true end
  return i and i.special and not info.out[id] and (not I.items[id] or info.rate[id]) or false
 end
+-- What a piece does for a tank: said in his role alone, in place of what the other fights say of it (Insights.lua, Describe.lua).
+function D.guards(id,enchant)
+ local text=holds() and DeltaSimFoe.tell(id,enchant) or nil
+ local also=text and (enchant and I.enchants[id] and info.enchTips[id] or not enchant and I.items[id] and info.tips[id])
+ return also and DeltaSim.note(also).."   ·   "..text or text
+end
 function M.partialEnchant(e)
  if DeltaSim and DeltaSim.ep then return partialEnchant(e) end
  if e and holds() and DeltaSimFoe.enchants[e.id] then return false end

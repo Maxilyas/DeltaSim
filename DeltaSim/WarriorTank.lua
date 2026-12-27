@@ -166,7 +166,8 @@ function D.stand(c,K,f)
    if known[23925] and slamAt<=soon and rage_>=cost[23925] then return 23925 end
    if known[23894] and slamAt<=soon and rage_>=cost[23894] then return 23894 end
    if known[21553] and slamAt<=soon and rage_>=cost[21553] then return 21553 end
-   if clap_ and (foes>1 or clapUntil-t<=6) then return 11581 end
+   -- Alone, not over a slower foe that a weapon already holds (Thunderfury): the strongest of the two counts.
+   if clap_ and (foes>1 or clapUntil-t<=6 and foe.chilled(1)<=t) then return 11581 end
    local bare=not exposed and rage_>=cost[11597]
    if bare and f.sunders()<5 then return 11597 end
    if known[11556] and shoutUntil-t<=6 and rage_>=cost[11556] then return 11556 end

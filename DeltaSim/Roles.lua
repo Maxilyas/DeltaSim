@@ -169,7 +169,7 @@ R.least=1
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
 -- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
 function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
--- Does it play this role before level 60 too? Not for a tank yet: what strikes him was only measured by a boss (Foe.lua).
+-- Does it play this role before level 60 too? Not a tank yet: nothing says what strikes him there (Foe.lua).
 function R.early(role) return R.fights(role) and (role or R.now).side~="hold" end
 -- Is it the engine in place that plays it? A class with two engines only fights with one of them at a time (Stage.lua).
 function R.plays(role) return R.fights(role) and (not class.engines or class.engines[(role or R.now).key]==class.engine) end

@@ -338,7 +338,7 @@ end
 local FIRST=50
 function H.applies()
  local level=S.live and S.live.level
- return level~=nil and level>=FIRST and level<60 and S.class~=nil and S.class.engine~=nil and (not S.roles.now or S.roles.fights()) and not S.ep and DeltaSimDB~=nil
+ return level~=nil and level>=FIRST and level<60 and S.class~=nil and S.class.engine~=nil and (not S.roles.now or S.roles.early()) and not S.ep and DeltaSimDB~=nil
 end
 -- Without a destination, the known build that keeps most of the points already placed, among those the
 -- weapons in hand allow. Its name is always told.

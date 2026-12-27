@@ -252,5 +252,5 @@ function W.bonus(e)
  end
  if #l>0 then return table.concat(l,"   ") end
  -- Armor, resistances, a trade: nothing that the fights of this class count.
- return S.texts["enchant."..e.id] or S.note(DeltaSimEffectInfo.enchTips[e.id]) or T(e.proc and "enchant.proc" or "enchant.idle")
+ return S.mana and S.mana.guards and S.mana.guards(e.id,true) or S.texts["enchant."..e.id] or S.note(DeltaSimEffectInfo.enchTips[e.id]) or T(e.proc and "enchant.proc" or "enchant.idle")
 end
