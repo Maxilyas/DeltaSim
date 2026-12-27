@@ -5259,102 +5259,102 @@
   {
    "id": 270226,
    "name": "Golden Banana",
-   "cost": 6.14,
-   "margin": 0.36,
-   "kept": 6.1,
+   "cost": 3.14,
+   "margin": 0.38,
+   "kept": 3.1,
    "builds": {
     "PRIEST.disc": [
-     4.0,
-     0.57
+     -0.67,
+     0.59
     ],
     "PRIEST.holy": [
-     8.29,
-     0.45
-    ]
-   }
-  },
-  {
-   "id": 272439,
-   "name": "Serenity Field",
-   "cost": 2.08,
-   "margin": 0.26,
-   "kept": 2.1,
-   "builds": {
-    "PRIEST.disc": [
-     2.27,
-     0.26
-    ],
-    "PRIEST.holy": [
-     1.9,
-     0.44
+     6.94,
+     0.47
     ]
    }
   },
   {
    "id": 19950,
    "name": "Zandalarian Hero Charm",
-   "cost": 1.45,
-   "margin": 0.17,
-   "kept": 1.5,
+   "cost": 2.61,
+   "margin": 0.12,
+   "kept": 2.6,
    "builds": {
     "PRIEST.disc": [
-     1.9,
-     0.26
+     3.1,
+     0.17
     ],
     "PRIEST.holy": [
-     1.0,
-     0.23
-    ]
-   }
-  },
-  {
-   "id": 22678,
-   "name": "Talisman of Ascendance",
-   "cost": 1.35,
-   "margin": 0.16,
-   "kept": 1.3,
-   "builds": {
-    "PRIEST.disc": [
-     0.32,
-     0.3
-    ],
-    "PRIEST.holy": [
-     2.38,
-     0.08
-    ]
-   }
-  },
-  {
-   "id": 23046,
-   "name": "The Restrained Essence of Sapphiron",
-   "cost": 0.47,
-   "margin": 0.06,
-   "kept": 0.5,
-   "builds": {
-    "PRIEST.disc": [
-     0.58,
-     0.1
-    ],
-    "PRIEST.holy": [
-     0.36,
-     0.07
+     2.12,
+     0.15
     ]
    }
   },
   {
    "id": 18820,
    "name": "Talisman of Ephemeral Power",
-   "cost": 0.3,
-   "margin": 0.09,
-   "kept": 0.3,
+   "cost": 1.85,
+   "margin": 0.18,
+   "kept": 1.8,
    "builds": {
     "PRIEST.disc": [
-     0.61,
-     0.12
+     2.1,
+     0.27
     ],
     "PRIEST.holy": [
-     -0.02,
-     0.14
+     1.59,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": 1.42,
+   "margin": 0.16,
+   "kept": 1.4,
+   "builds": {
+    "PRIEST.disc": [
+     1.33,
+     0.19
+    ],
+    "PRIEST.holy": [
+     1.5,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": 272439,
+   "name": "Serenity Field",
+   "cost": 1.06,
+   "margin": 0.27,
+   "kept": 1.1,
+   "builds": {
+    "PRIEST.disc": [
+     2.08,
+     0.44
+    ],
+    "PRIEST.holy": [
+     0.05,
+     0.32
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": 1.01,
+   "margin": 0.14,
+   "kept": 1.0,
+   "builds": {
+    "PRIEST.disc": [
+     1.12,
+     0.22
+    ],
+    "PRIEST.holy": [
+     0.89,
+     0.18
     ]
    }
   },
@@ -5362,12 +5362,12 @@
    "id": 272438,
    "name": "Weakness Analyzer",
    "cost": 0.22,
-   "margin": 0.14,
+   "margin": 0.15,
    "kept": 0,
    "builds": {
     "PRIEST.disc": [
-     0.57,
-     0.21
+     0.56,
+     0.22
     ],
     "PRIEST.holy": [
      -0.13,

@@ -491,9 +491,18 @@ local function list(name,change)
  return D.style({talents=T,options={}})
 end
 for _,name in ipairs({"arcane","arcaneFire","fire","frostfire","frost"}) do assert(list(name)==name,name) end
-for _,q in ipairs({{"arcane",{missileBarrage=false},"arcaneFire"},{"arcane",{arcaneBlast=false},"fire"},{"frostfire",{fingersOfFrost=false},"fire"},{"frost",{wintersChill=false},"frost"}}) do
+for _,q in ipairs({{"arcane",{missileBarrage=false},"arcaneFire"},{"arcane",{arcaneBlast=false,arcaneWrath=false},"fire"},{"frostfire",{fingersOfFrost=false},"arcaneFire"},{"frost",{wintersChill=false},"frost"},{"frost",{improvedFrostbolt=false},"frost"}}) do
  assert(list(q[1],q[2])==q[3],q[1].." becomes "..list(q[1],q[2]))
 end
+-- Without Arcane Blast, the list of Arcane and Fire throws Scorch: the scroll and the worth of a piece are those of Fire, and it has its name.
+local b=M.preset(presetOf("frostfire"),true,"Human");b.talents.fingersOfFrost=nil
+assert(D.style(b)=="arcaneFire" and D.heart(b)=="fire" and D.uses[D.heart(b)].fire>.8)
+M.prepareRaid(b,true);assert(b.consumes[277500] and not b.consumes[277502],"the scroll of Greater Flame")
+DeltaSimDB=DeltaSimDB or {target={}}
+local names={};for _,v in ipairs(D.habits(b,function() return {} end,function(key,values) return values end)[1]) do names[v[1] or "auto"]=v[2] end
+assert(names.arcaneFire==DeltaSim.text("play.list.scorch"))
+b=M.preset(presetOf("arcaneFire"),true,"Human");assert(D.heart(b)=="arcaneFire")
+b.at,b.role,b.talents.arcaneBlast=30,"arcane",nil;assert(D.heart(b)=="arcane","Arcane Missiles lead the list of a lower level")
 ''',
 "the full raid":r'''
 -- The button puts on the drinks, the oil and the scroll of the page of WoWSims, whatever the build; nothing without it.

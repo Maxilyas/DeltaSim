@@ -209,31 +209,31 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-châtiment). Le
 
 Au niveau 60, un Prêtre qui soigne lit des **HPS** : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat, boucliers compris. C’est ce que ses sorts peuvent soigner, pas ce qu’affichera un compteur : personne ne sait d’avance combien de vie sera perdue. [Ce que vaut une pièce pour un soigneur](CLASSES.md#les-soins), et pourquoi un seul nombre suffit, vaut pour toutes les classes.
 
-Avec les tenues d’essai de WoWSims, en raid, en HPS :
+Avec les tenues d’essai de WoWSims, en raid, en HPS, chaque durée à un cinquième près :
 
 | | 15 s | 45 s | 180 s | 300 s |
 | --- | ---: | ---: | ---: | ---: |
-| Discipline, une personne | 1 096 | 1 036 | 755 | 672 |
-| Discipline, un groupe | 1 642 | 1 364 | 824 | 739 |
-| Sacré, une personne | 1 136 | 1 083 | 656 | 580 |
-| Sacré, un groupe | 1 555 | 1 613 | 953 | 852 |
+| Discipline, une personne | 1 108 | 1 028 | 751 | 663 |
+| Discipline, un groupe | 1 544 | 1 378 | 835 | 738 |
+| Sacré, une personne | 1 038 | 1 063 | 656 | 570 |
+| Sacré, un groupe | 1 512 | 1 547 | 969 | 863 |
 
 Sans jamais attendre, il viderait sa mana en 29 à 34 secondes sur une personne, en 17 sur un groupe : au-delà d’une minute, c’est elle qui décide.
 
 ### Ce que vaut un point
 
-En points de soin, avec la même tenue, en raid. « 2,4 » : un point d’Intelligence soigne autant que 2,4 points de soin. Lu sur cent combats de plus par statistique, à 0,3 près pour l’Intelligence et l’Esprit, à un point ou deux près pour la mana, à trois ou quatre près pour le critique en trois minutes, au double en quarante-cinq secondes.
+En points de soin, avec la même tenue, en raid. « 2,6 » : un point d’Intelligence soigne autant que 2,6 points de soin. Lu sur deux cents combats par statistique, à 0,4 près au plus pour l’Intelligence et l’Esprit, à un point près pour la mana, à un à six points près pour le critique.
 
 | | Durée | Intelligence | Esprit | Mana par 5 s | 1 % de critique |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Discipline, une personne | 45 s | 0,5 | 0 | 0 | 23 |
-| | 180 s | 2,4 | 1,4 | 4 | 19 |
-| Discipline, un groupe | 45 s | 2,1 | 0 | 0 | 16 |
-| | 180 s | 2,5 | 1,0 | 2 | 13 |
-| Sacré, une personne | 45 s | 0,3 | 0,3 | 0 | 16 |
-| | 180 s | 2,0 | 1,8 | 3 | 12 |
-| Sacré, un groupe | 45 s | 1,3 | 0,3 | 0 | 10 |
-| | 180 s | 1,1 | 0,9 | 2 | 8 |
+| Discipline, une personne | 45 s | 0,4 | 0 | 0 | 21 |
+| | 180 s | 2,6 | 1,8 | 5 | 18 |
+| Discipline, un groupe | 45 s | 1,5 | 0,1 | 1 | 19 |
+| | 180 s | 2,4 | 1,5 | 4 | 11 |
+| Sacré, une personne | 45 s | 0,3 | 0,3 | 0 | 14 |
+| | 180 s | 1,8 | 1,5 | 3 | 12 |
+| Sacré, un groupe | 45 s | 1,0 | 0,4 | 0 | 10 |
+| | 180 s | 1,1 | 0,9 | 2 | 7 |
 
 Ces points disent où regarder. DeltaSim ne s’en sert pas pour répondre : il joue les combats avec la pièce.
 
@@ -245,7 +245,9 @@ Les relevés de vrais raids déjà téléchargés ne montrent que 95 combats de 
 
 ### Ce qui est simulé
 
-- **Ses sorts**, au dernier rang appris : Soins supérieurs, Soins rapides, Prière de soins, Rénovation, Prière de guérison, Pénitence, Mot de pouvoir : Bouclier. Trois livres donnent un rang de plus, à cocher dans l’Atelier, page Adversaire. Un rang plus bas de Soins supérieurs ne gagne jamais plus de 1,2 %, même avec mille points de soins : la liste n’en a pas.
+- **La durée du combat**, à un cinquième près : 180 ± 36 s pour un raid ([pourquoi](CLASSES.md#les-soins)). Le bouton « Fixe » des Réglages n’existe donc pas pour lui.
+- **Ses sorts**, au dernier rang appris : Soins supérieurs, Soins rapides, Prière de soins, Rénovation, Prière de guérison, Pénitence, Mot de pouvoir : Bouclier. Trois livres donnent un rang de plus, à cocher dans l’Atelier, page Adversaire. Un rang plus bas de Soins supérieurs ne gagne jamais plus de 1,2 %, même avec mille points de soins, et ceux de Soins rapides et de Prière de soins jamais plus d’un demi pour cent : la liste n’en a pas.
+- **Rénovation rang 7**, dans un groupe, quand il économise sa mana : ce rang garde tout son coefficient au niveau 60 (`EV-0243`, mesuré en jeu) pour deux tiers du prix. En Sacré, il fait gagner de 2,4 à 3 % dès une minute et demie, et perdre de 0,6 à 0,8 % sous une minute ; en Discipline, gagner de 0,5 à 2,2 % dès deux minutes, et perdre un demi pour cent vers une minute. Sur une seule personne il ne change rien : la liste n’en a pas.
 - **Une personne ou un groupe de cinq**, au choix. Avec une seule personne, Prière de guérison ne soigne qu’une fois, et ce que Lien sacré rend au Prêtre ne sert à personne.
 - **Trois allures**, selon la mana qui reste ([la règle](CLASSES.md#les-soins)). À fond, il enchaîne Soins supérieurs sur une personne ou Prière de soins sur un groupe, avec Pénitence ou Prière de guérison dès qu’elles reviennent. Économe, il ajoute Rénovation et Bouclier, qui soignent plus pour leur mana. Au plus juste, il ne lance que le meilleur de ceux qui reviennent, et laisse l’Esprit travailler.
 - **La mana** : l’Esprit et la règle des cinq secondes, Méditation, Focalisation améliorée, Litany of Light, la potion et la rune, le totem et la bénédiction du raid, Innervation, Infusion de puissance, Dark Sacrifice d’un Mort-vivant.
@@ -258,17 +260,17 @@ Une recherche de talents trouve, pour un Prêtre Sacré qui ne soigne qu’une p
 
 ### Ses écarts
 
-Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_check.py`), 3 000 combats de chaque côté :
+Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_check.py`), 3 000 combats de chaque côté, d’une seule durée :
 
 | | Cas | Écart moyen | Le plus grand |
 | --- | ---: | ---: | ---: |
 | Une personne : 15 à 300 s, seul ou en raid, deux tenues | 14 | 0,15 % | 0,68 % |
-| Un groupe de cinq, de même | 14 | 0,07 % | 0,18 % |
-| Un talent retiré, un autre peuple, une aide du raid, les livres | 45 | 0,05 % | 0,23 % |
+| Un groupe de cinq, de même | 14 | 0,07 % | 0,33 % |
+| Un talent retiré, un autre peuple, une aide du raid, les livres | 45 | 0,07 % | 0,52 % |
 | Un bijou, un bâton, un enchantement | 42 | 0,06 % | 0,44 % |
-| Un ensemble | 14 | 0,10 % | 0,46 % |
+| Un ensemble | 14 | 0,11 % | 0,46 % |
 
-- **Ce qu’un changement rapporte**, en pour cent du total : à 0,08 point près en moyenne sur 101 changements, 0,50 au pire, et aucun dans le mauvais sens. Revelation, le pire : +9,1 % contre +9,6 %.
+- **Ce qu’un changement rapporte**, en pour cent du total : à 0,10 point près en moyenne sur 101 changements, 0,61 au pire, et aucun dans le mauvais sens. Le pire est le Totem de vague de mana sur un groupe : +3,7 % contre +3,1 %. Les deux côtés lancent les mêmes quarante et un soins pendant 66 secondes, puis sa mana passe un seuil d’un cheveu d’un seul côté. L’écart monte à 1,4 % à 172 secondes ; à 150, 188, 195, 210 ou 240 il est de 0,14 % au plus.
 - **Le plus grand écart**, Discipline sur une personne pendant cinq minutes, −0,68 %, est compris. Après une Focalisation améliorée, WoWSims croit encore le sort suivant gratuit quand il choisit, puis le paie : il pose un bouclier de plus sur vingt et un. Sans ce talent, l’écart disparaît.
 - **La force d’un sort** (« soins par sort ») : dix personnages, 0,07 % au plus.
 - **La durée de la mana** : un joueur de WoWSims qui ne lance que son sort le plus fort, sans potion, attend sa mana pour la première fois à quatre secondes au plus de l’instant annoncé, soit un ou deux sorts, sur des durées de 17 à 57 s. Le plus souvent un peu plus tôt : le dernier sort ne se paie pas à moitié. Ce nombre sert à comparer deux pièces, pas à régler une montre.
@@ -294,6 +296,7 @@ Chacune vient du code Go ou de ses traces, et `tests/heals.py` en vérifie dix s
 ### Ce qui n’est pas compté
 
 - **L’excès de soin**, les blessés, les déplacements, la mort. Le combat suppose toujours quelqu’un à soigner.
+- **Une chaîne de Prière de guérison interrompue.** Dans un groupe, elle soigne toujours cinq fois, ici comme sur la page de WoWSims. En jeu elle attend un coup pour sauter : la moitié des chaînes vont au bout, et la moyenne est de 3,7 soins (`EV-0242`, 21 803 chaînes). Un Prêtre Sacré de groupe lit donc jusqu’à 7 % de trop en quarante-cinq secondes et 12 % en trois minutes. Son choix n’y perd rien : sur 708 pièces de cinq emplacements en quarante-cinq secondes, et 408 de trois emplacements en trois minutes, aucune ne passe de « mieux » à « moins bien » de plus d’un demi pour cent, et la valeur de ses talents ne bouge que d’un demi-point, un point et demi pour Méditation.
 - **Quelques effets** : les sorts moins chers de Robes of Insight et de Burst of Knowledge, ce que soignent toutes les cinq minutes Ankh of Life, Major Recombobulator, Blessed Prayer Beads et Behemoth Bones, le bouclier de Scarab Brooch, les soins reçus de Seed of Eternity, trois bonus d’ensemble (Garments of the Oracle à trois pièces, Vestments of Faith à quatre, Rotmender’s Raiment à quatre et cinq). Ces pièces sont « à vérifier ».
 - **Atiesh** donne 62 soins à ceux du groupe. Ni WoWSims ni DeltaSim ne le comptent pour celui qui la porte.
 - **Nova sacrée**, Prière du désespoir, Puits de lumière et les rangs bas ne sont jamais lancés.

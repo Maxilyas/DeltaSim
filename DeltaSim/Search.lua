@@ -517,7 +517,7 @@ local function habits(job)
  for _,o in ipairs(R.switches(base)) do
   if not o.plain and not o.pets and not (o.shared and o.on(base)) then
    for _,v in ipairs(o.values or {{true},{false}}) do choices[#choices+1]={option=o,value=v[1]} end
-   if o.key=="stand" then R.stand(start,R.place({options={style=S.class.builds[S.mana.detect(base.talents)].style}})) else start.options[o.key]=nil end
+   if o.key=="stand" then R.stand(start,R.place({options={style=S.class.builds[S.mana.detect(base.talents,base)].style}})) else start.options[o.key]=nil end
   end
  end
  local function has(q,one) local z=sheet(q);if one.option.values then return one.option.read(z)==one.value end return one.option.on(z)==one.value end

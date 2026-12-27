@@ -20,27 +20,34 @@ end
 function D.gives(p,name) local rank=name=="arcaneIntellect" and D.known(p,spells).arcaneIntellect;return rank and {int=rank.given} or nil end
 -- Below level 60 the list follows the role of the page (b.role, Beta.lua), else the tree that holds the most points, Frost when none does:
 -- half of the Mages who level are there (docs/AVANT-60.md).
--- At level 60 it follows the talents that carry each list: the published build that is the closest often has another heart. A Frostfire
--- Bolt without Fingers of Frost, an Arcane list without Arcane Blast lose a tenth of their damage and more. Played with every list, 460
--- characters of all kinds lose 1.9 % to the best of them, 8.5 % with the closest build (docs/MAGE.md).
+-- At level 60 it follows what the talents bring to each list, about one point for one percent of its damage, as measured on characters of
+-- all kinds who played the five of them: the points of the trees alone do not say whether Frostbolt or Fire has been fed (docs/MAGE.md).
 local follow=D.style
+local function has(T,key) return T[key] or 0 end
 local function carried(T)
- local points=DeltaSimProfiles.points
- local arcane,fire,frost,chill=points(T,1),points(T,2),points(T,3),T.wintersChill or 0
+ local arcane,fire=DeltaSimProfiles.points(T,1),DeltaSimProfiles.points(T,2)
+ local barrage=has(T,"missileBarrage")
+ local cold=3*has(T,"improvedFrostbolt")+3*has(T,"wintersChill")+15*has(T,"iceBarrier")+6*has(T,"fingersOfFrost")+2*has(T,"iceShards")
+ local hot=10+fire/3+5*has(T,"improvedScorch")+12*has(T,"heatingUp")+2*has(T,"ignite")+2*has(T,"firePower")+has(T,"accelerant")+4*barrage
+ -- Arcane Blast feeds the lists that cast it with the points of its own tree.
  if T.arcaneBlast then
+  if cold>hot+6+arcane/3+2*barrage then return "frost" end
   if fire>=arcane then return "fire" end
-  if chill>1 or frost>31 then return "frost" end
   return T.arcaneWrath and T.missileBarrage and not T.pyroblast and "arcane" or "arcaneFire"
  end
- if (T.fingersOfFrost or 0)>1 and fire>19 and frost>14 then return "frostfire" end
- if (chill>2 or T.fingersOfFrost and T.iceLance) and (T.improvedFrostbolt or 0)>2 or frost>31 then return "frost" end
- return fire<11 and (T.arcaneWrath or T.missileBarrage) and "arcane" or "fire"
+ -- Without it there is no Arcane Wrath either, and the Arcane list fills its time with Frostbolt.
+ local mixed=8+2*has(T,"improvedFrostbolt")+3*has(T,"fingersOfFrost")+has(T,"iceShards")+6*barrage
+ if cold>hot and cold>=mixed then return "frost" end
+ if mixed>hot then return "arcane" end
+ -- Frostfire Bolt asks for nearly all that Frost can give it, and Scorch replaces Fireball when Heating Up makes a Pyroblast of its blows.
+ if has(T,"iceShards")+2*has(T,"fingersOfFrost")+has(T,"shatter")+has(T,"frostChanneling")>13 then return "frostfire" end
+ return 5*has(T,"heatingUp")+has(T,"incineration")/2>has(T,"accelerant")+6*barrage and "arcaneFire" or "fire"
 end
 function D.style(b)
  if b.options and b.options.style then return b.options.style end
  if not b.at or b.at>=60 then
-  local style,near=carried(b.talents or {}),follow(b)
-  return style=="frost" and near=="frostMana" and near or style
+  local style=carried(b.talents or {})
+  return style=="frost" and follow(b)=="frostMana" and "frostMana" or style
  end
  if b.role then return b.role end
  local best,most="frost",DeltaSimProfiles.points(b.talents or {},3)
@@ -66,6 +73,12 @@ end
 D.scrolls={arcane=277502,arcaneFire=277502,fire=277500,frostfire=277500,frost=277501,frostMana=277501}
 -- A Mage empties its mana fast: an Innervate comes at forty percent.
 D.innervateAt=function(full) return .4*full end
+-- The list whose school feeds his spells: without Arcane Blast, the one of Arcane and Fire throws Scorch and the one of Arcane Frostbolt.
+local school={arcaneFire="fire",arcane="frost"}
+function D.heart(b)
+ local style=D.style(b)
+ return not (b.at and b.at<60) and not (b.talents or {}).arcaneBlast and school[style] or style
+end
 -- The share of the damage that each school makes, list by list: what a piece for one school is worth.
 D.uses={arcane={arcane=.85,fire=.15},arcaneFire={arcane=.6,fire=.4},fire={arcane=.1,fire=.9},frostfire={fire=1},frost={frost=1},frostMana={frost=1}}
 
@@ -73,16 +86,17 @@ D.uses={arcane={arcane=.85,fire=.15},arcaneFire={arcane=.6,fire=.4},fire={arcane
 local ways={"arcane","arcaneFire","fire","frostfire","frost"}
 local needs={arcane=function(T) return T.arcaneBlast or T.arcaneWrath end,arcaneFire=function(T) return T.arcaneBlast and T.pyroblast end,
  fire=function(T) return T.pyroblast or T.improvedScorch end,frostfire=function(T) return T.ignite and T.iceShards end,frost=function(T) return T.iceShards or T.improvedFrostbolt end}
--- The lists that these talents can play: the others have nothing to live on.
+-- The lists that these talents can play, the one that they carry first of all: the others have nothing to live on.
 function D.lists(T)
- local out={}
- for _,name in ipairs(ways) do if needs[name](T) then out[#out+1]=name end end
+ local out,own={},carried(T)
+ for _,name in ipairs(ways) do if name==own or needs[name](T) then out[#out+1]=name end end
  return out
 end
+local bare={arcane="frostArcane",arcaneFire="scorch"} -- their names without Arcane Blast
 function D.habits(b,flag,words)
  local T,text=b.talents,DeltaSim.text
  local lists={{nil,text("play.auto")}}
- for _,name in ipairs(D.lists(T)) do lists[#lists+1]={name,text("play.list."..name)} end
+ for _,name in ipairs(D.lists(T)) do lists[#lists+1]={name,text("play.list."..(not T.arcaneBlast and bare[name] or name))} end
  local style=D.style(b)
  -- One list only is no choice, unless an older sheet still names another one.
  local out={(#lists>2 or b.options.style) and words("style",lists) or nil}

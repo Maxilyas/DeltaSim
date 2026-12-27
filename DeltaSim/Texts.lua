@@ -226,7 +226,7 @@ local T={
 
  -- Combat page.
  ["fight.title"]="Ton combat",["fight.sub"]="Ce que tu fais aujourd’hui, d’où ça vient, et ce qui t’aiderait.",
- ["fight.during"]="%s, pendant %s",
+ ["fight.during"]="%s, pendant %s",["fight.duringRange"]="%s, pendant %s à %d s près.",
  ["fight.monster"]="Un monstre de ton niveau",
  ["fight.boss"]="Un boss de niveau %d",
  ["fight.one"]="Une cible de niveau %d",
@@ -1068,7 +1068,7 @@ local T={
 ["play.noHammer"]="Marteau de courroux",["play.noHammerTip"]="Sous 20 % de vie.",
 ["play.noShock"]="Horion sacré",["play.noShockTip"]="Avec Faveur divine.",
 ["play.style"]="Priorités",["play.styleTip"]="L’ordre de tes sorts. Auto suit tes talents.",
-["play.list.arcane"]="Arcanes",["play.list.arcaneFire"]="Arc./Feu",["play.list.fire"]="Feu",["play.list.frostfire"]="Givrefeu",["play.list.frost"]="Givre",
+["play.list.arcane"]="Arcanes",["play.list.arcaneFire"]="Arc./Feu",["play.list.frostArcane"]="Givre/Arc.",["play.list.scorch"]="Brûlure",["play.list.fire"]="Feu",["play.list.frostfire"]="Givrefeu",["play.list.frost"]="Givre",
 ["play.noScorch"]="Brûlure",["play.noScorchTip"]="Entretient les cinq cumuls qui augmentent tes dégâts de feu.",
 ["play.noFireBlast"]="Trait de feu",["play.noFireBlastTip"]="Dès qu’il est prêt.",
 ["play.noBlast"]="Déflagration des Arcanes",["play.noBlastTip"]="Une seule à la fois : sa charge renforce tous tes sorts.",

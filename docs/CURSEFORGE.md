@@ -57,7 +57,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Discipline and Holy Priests fight at level 60. The answer is the healing per second that your mana can keep up until the end of the fight, so Intellect and Spirit weigh more in a long one.
 - Smite Priests fight at every level from 10 to 60. The simulator has no spell order for them, so DeltaSim searched for one and says so.
 - Unusual builds: Mages, Warlocks, Shamans, Druids and Hunters whose talents are not those of a guide now play the spells that these talents make strong, and fight several enemies better.
-- Faster: a sure answer stops earlier and gives its turn to the next item. Fights already played are used again.
+- Faster: a sure answer stops earlier and gives its turn to the next item. Fights already played are used again. In our tests, the longest frame while it searches for an outfit goes from 19 to 7 ms.
 - Lighter: opening the window leaves three times less memory behind, changing an item half as much.
 - Fixed: turning the automatic search off could break the Gear page once some enchants had been tried.
 

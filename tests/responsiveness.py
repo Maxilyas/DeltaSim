@@ -1,11 +1,12 @@
 """Measure real addon callbacks in the mock client. No waiting for a real display frame.
 
 The settings page is on screen for the total of the sheet, the best outfit of the bags for the other one.
---baseline compares with another revision that has the workshop (0.24 or later)."""
+--baseline measures another revision beside this one, 0.24 or later. The time is the one that the processor gave to this program: another
+one that runs at the same time changes nothing."""
 import argparse
 import math
 from statistics import median
-from time import perf_counter
+from time import process_time
 from zipfile import ZipFile
 import modules, ui
 
@@ -56,24 +57,24 @@ def measure(token, outfit, budget):
     vm=modules.load(token)
     g=vm.globals()
     # The mock's os.clock can round to whole milliseconds on Windows.
-    g.debugprofilestop=lambda: perf_counter()*1000
+    g.debugprofilestop=lambda: process_time()*1000
     vm.execute(SETUP)
     g.DeltaSimDB.budget=budget
     s=g.DeltaSim
     step=g.step
-    start=perf_counter()
+    start=process_time()
     if outfit:
         vm.execute('DeltaSim.essential.lab("sets");DeltaSim.workshop.rooms.sets.view="best";DeltaSim.Draw();DeltaSim.planner.run()')
     else:
         s.simulate(False,True,True)
-    launch=(perf_counter()-start)*1000
+    launch=(process_time()-start)*1000
     assert (s.planner.running if outfit else s.busy)
     frames=[]
     first=None
     for _ in range(50000):
-        before=perf_counter()
+        before=process_time()
         busy=step()
-        frames.append((perf_counter()-before)*1000)
+        frames.append((process_time()-before)*1000)
         if first is None and (s.outfit.best if outfit else s.results):
             first=len(frames)
         if not busy:
@@ -95,9 +96,10 @@ def measure(token, outfit, budget):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeat",type=int,default=3)
-    parser.add_argument("--classes",nargs="+",default=["ROGUE","HUNTER","PALADIN","WARRIOR"],choices=["ROGUE","HUNTER","PALADIN","WARRIOR"])
+    parser.add_argument("--classes",nargs="+",default=["ROGUE","HUNTER","PALADIN","WARRIOR"],choices=["ROGUE","HUNTER","PALADIN","WARRIOR","MAGE"])
     parser.add_argument("--budget",type=int,choices=[3,5,8],default=5)
-    parser.add_argument("--baseline",help="Optional git archive ZIP for an exact comparison with a prior revision")
+    parser.add_argument("--baseline",help="Optional git archive ZIP of a prior revision, measured the same way")
+    parser.add_argument("--same",action="store_true",help="The prior revision must give the same numbers")
     args=parser.parse_args()
     if args.repeat<1:
         parser.error("--repeat must be positive")
@@ -106,12 +108,18 @@ if __name__=="__main__":
             # Each measurement starts with a new Lua VM and empty fight cache.
             expected=None
             if args.baseline:
+                before=[]
                 with ZipFile(args.baseline) as z:
                     ui.archive=z
                     try:
-                        expected,_=measure(token,outfit,args.budget)
+                        for _ in range(args.repeat):
+                            old,times=measure(token,outfit,args.budget)
+                            before.append(times)
                     finally:
                         ui.archive=None
+                expected=old if args.same else None
+                print(token,"outfit" if outfit else "sheet","before",
+                      " ".join(f"{k}={median(r[k] for r in before):.3f}" for k in before[0]),flush=True)
             rows=[]
             for _ in range(args.repeat):
                 signature,times=measure(token,outfit,args.budget)
