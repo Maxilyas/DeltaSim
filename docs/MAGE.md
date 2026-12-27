@@ -18,7 +18,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 
 ## Ce qui est simulé
 
-- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Un talent qui porte une liste compte plus que la ressemblance avec un modèle : sans Doigts de givre, Givrefeu laisse la place au Feu ; sans Déflagration des Arcanes, la liste des Arcanes finit par Éclair de givre. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
+- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Un talent qui porte une liste compte plus que la ressemblance avec un modèle : sans Doigts de givre, Givrefeu laisse la place au Feu ; sans Déflagration des Arcanes, la liste des Arcanes finit par Éclair de givre. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Choc de flammes, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
 - **Le temps** : incantation, recharge globale d’une seconde au moins, hâte arrondie à la milliseconde, distance de vol, temps de réaction du joueur, file d’attente des sorts.
 - **Les dégâts** : part de la puissance, écart autour de la moyenne, critiques, ratés (17 % sur un boss, 4 à 6 % en dessous), pénétration, Malédiction des éléments.
 - **Le mana** : Esprit et règle des cinq secondes, Armure du mage, Méditation des arcanes, Évocation, quatre gemmes, potions, runes, Totem de vague de mana, Innervation, Jugement de sagesse, Maître des éléments, Idées claires.
@@ -27,7 +27,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 - **Les Arcanes** : charges de Déflagration, Barrage de projectiles, Pouvoir des Arcanes, Présence spirituelle, Courroux des Arcanes.
 - **Les pièces** : 13 effets qui se déclenchent, 29 pièces à activer, 4 enchantements d’arme, 21 ensembles de statistiques et 6 bonus d’ensemble qui changent le combat. Les peuples que le Mage peut jouer, avec leurs pouvoirs : six sont comparés à WoWSims.
 - **La préparation** : la fiche du niveau 60 et le bouton « Raid complet » mettent les améliorations, les boissons, l’huile et le parchemin de la page de WoWSims, un parchemin par façon de jouer.
-- **Plusieurs cibles**, comme WoWSims : Blizzard à partir de trois ennemis et Cône de froid sur tous pour le Givre. Les autres listes frappent une seule cible.
+- **Plusieurs cibles**, à partir de trois ennemis. Le Givre lance Blizzard, et Cône de froid sur tous, comme WoWSims. Les listes de la page ne frappent qu’une cible pour les quatre autres façons de jouer : DeltaSim y ajoute Choc de flammes, dès qu’il retombe sur un sol qui ne brûle plus. Un coup et quatre brûlures sur chacun, un Enflammer par ennemi. Une habitude l’enlève.
 
 ## Écarts mesurés
 
@@ -62,6 +62,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 ## Limites
 
 - Personne ne bouge et rien n’interrompt un sort. Au niveau 60, la baguette n’est jamais utilisée, comme dans les listes de WoWSims.
+- **Vague explosive, Explosion des arcanes et Nova de givre** ne sont dans aucune liste : elles demandent d’être au contact.
 - La cible n’a aucune résistance propre, comme celle de WoWSims : un boss qui résiste au feu n’est pas connu. Le gain de la pénétration vaut sa moyenne au lieu d’être tiré.
 - « Un effet n’est pas compté » s’affiche pour : Robes of Insight, Burst of Knowledge, Fire Ruby, Glacial Spike, Major Recombobulator, Skum’s Bucket, Six Demon Bag, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Mysticbloom Seed, Chained Essence of Eranikus, Everlook Pathcarver, Everlook Delivery Bot, Left Tusk of Umbrinoth, Scented Runewood Brooch, Farraki Kris, Spire of Hakkar, Cookie’s Stirring Rod, Zum’rah’s Vexing Cane, Blade of Necromancy, les pièces qui invoquent, et trois bonus d’ensemble (2133 à 4 pièces, 2134 à 4 et 5). Une invocation compte si le joueur entre ses dégâts.
 - D’autres effets sont ignorés sans avertissement, car ils ne changent aucun sort dans un combat : la liste `S.idle` de `Casters.lua` dit pourquoi.

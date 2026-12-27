@@ -347,6 +347,17 @@ func (c caster) dress(p *proto.Player, b build, gear string) {
 	p.Equipment = goproto.Clone(worn).(*proto.EquipmentSpec)
 }
 
+// Four lists of the Mage strike a single enemy, whatever their number. From three on, Flamestrike goes first when it lands on a ground that
+// burns no more, as in MageCombat.lua.
+func strike(p *proto.Player) {
+	line := &proto.APLAction{}
+	if err := protojson.Unmarshal([]byte(`{"castSpell":{"spellId":{"spellId":10216}},"condition":{"cmp":{"op":"OpLe",
+		"lhs":{"dotRemainingTime":{"spellId":{"spellId":10216}}},"rhs":{"spellCastTime":{"spellId":{"spellId":10216}}}}}}`), line); err != nil {
+		panic(err)
+	}
+	p.Rotation.PriorityList = slices.Insert(p.Rotation.PriorityList, 0, &proto.APLListItem{Action: line})
+}
+
 // The drinks of the page, with what goes on the weapon of this build.
 func (c caster) drinks(b build) *proto.ConsumesSpec {
 	all := c.consumes
@@ -683,6 +694,9 @@ func main() {
 				p := player(c, b.name, v.race)
 				c.dress(p, b, v.gear)
 				c.way(p, v.way)
+				if name == "mage" && b.apl != "frost" && count > 2 {
+					strike(p)
+				}
 				// Hold the rotation fixed and change one slot. Keep the existing enchant on a replacement.
 				items := p.Equipment.Items
 				switch v.gear {
