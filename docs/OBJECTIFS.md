@@ -55,14 +55,14 @@ Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les aff
 `Ideal.lua` procède ainsi :
 
 1. Pour chaque emplacement, les meilleures pièces mesurées une par une, puis les mieux placées sur le papier, les ensembles complets et les pièces des modèles publiés par WoWSims.
-2. Un tour de tous les emplacements. Chaque candidat est essayé à côté du reste de la tenue, les trois meilleurs une seconde fois. Les deux armes sont aussi essayées ensemble, et les pièces d’ensemble échangées par groupes. On recommence dans l’autre sens tant que quelque chose s’améliore.
+2. Un tour de tous les emplacements. Chaque candidat est essayé à côté du reste de la tenue, les trois meilleurs une seconde fois. Les deux armes sont aussi essayées ensemble, et les pièces d’ensemble échangées par groupes. On recommence dans l’autre sens tant que quelque chose s’améliore, avec les six candidats arrivés le plus près. Un combat déjà joué n’est jamais rejoué.
 3. Deux départs éloignés : la meilleure pièce de chaque emplacement, puis le meilleur modèle publié. Partir d’un seul côté laissait parfois la recherche sur une tenue moyenne (674 au lieu de 703 DPS pour le Paladin).
 4. Un dernier choix entre les pièces retenues des deux côtés, sur davantage de combats.
 5. Le résultat est mesuré sur 200 combats qui n’ont pas servi à le choisir.
 
 **Comparée à des tenues que l’addon ne connaît pas.** Le 26 décembre 2026, WoWSims a publié deux nouvelles tenues de raid du Guerrier, plus récentes que la révision épinglée. Mêmes talents, mêmes enchantements, mêmes améliorations, 180 s, 5 000 combats joués par WoWSims : la tenue cherchée par DeltaSim vaut 1 227 DPS contre 1 180 en Armes, et 1 202 contre 1 200 en Fureur à deux armes. L’écart vient surtout d’un bijou donné par une quête, Blackhand’s Breadth. La recherche n’est pas parfaite pour autant : en Fureur, trois pièces changées ensemble auraient encore donné 1,4 %, moins que sa marge.
 
-Mesuré hors jeu avec la 0.24.0, sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. La recherche demande 15 à 27 secondes de calcul, soit une à deux minutes en jeu à la vitesse normale.
+Mesuré hors jeu avec la 0.24.0, sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. Depuis que rien n’est rejoué, la recherche demande 9 à 20 secondes de calcul, soit 25 à 55 secondes en jeu à 60 images par seconde (Voleur, Paladin, Guerrier et Mage, quatre tirages chacun).
 
 | Personnage | Tenue portée | Modèle pré-raid de WoWSims | Trouvée hors raid | Avec honneur, réputations et jetons |
 | --- | ---: | ---: | ---: | ---: |
