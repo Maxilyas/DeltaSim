@@ -885,6 +885,7 @@ local T={
 ["origin.margin"]="Margin: the exact gap is between %s and %s, 95 times out of 100.",
 ["origin.proof"]="The engine is checked against WoWSims, the reference simulator: %s%% apart on average over %d cases for your class.",
 ["origin.proof.PALADIN"]="The engine is checked against WoWSims, the reference simulator: %s%% apart on average over %d cases. WoWSims has no spell order for this healer: DeltaSim searched for its own.",
+["origin.proof.SHAMAN.heal"]="The engine is checked against WoWSims, the reference simulator: %s%% apart on average over %d cases. WoWSims has no outfit for this healer, and its spell orders are for a group only: DeltaSim put his outfits together and searched for his order.",
 ["origin.facts"]="These are the stats written on both items. In green and red, the ones that matter for your class: the others are only shown.",["origin.with"]="Your preparation counts too: %s, %s. Set it in the Workshop, under Preparation.",["count.buffs"]="%d group buffs",["count.buff"]="1 group buff",["count.noBuff"]="no group buff",["count.drinks"]="%d consumables",["count.drink"]="1 consumable",["count.noDrink"]="no consumable",["origin.without"]="Without any group buff or consumable. Set them in the Workshop, under Preparation.",
 ["origin.bar"]="The bar weighs each difference for your class and your level. Its dark part shows how far these weights can be wrong: when it reaches the other side, the answer is uncertain.",
 ["origin.score"]="A score: each stat is multiplied by a weight, then everything is added up. No fight is simulated.",
@@ -1924,6 +1925,12 @@ local T={
  ["source.Holy Light"]="Holy Light",["source.Flash of Light"]="Flash of Light",["source.Flash of Light (R5)"]="Flash of Light (R5)",["source.Light's Vigil"]="Light’s Vigil",
  ["play.bookHolyLight"]="Holy Light Rank 9 learned",["play.bookHolyLightTip"]="The book that gives the last rank.",
  ["play.groupTip.PALADIN"]="One person: the one who takes the blows. A group: your heals stay on them, and Light’s Vigil heals all five.",
+ -- The Shaman who heals.
+ ["source.Healing Wave"]="Healing Wave",["source.Lesser Healing Wave"]="Lesser Healing Wave",["source.Chain Heal"]="Chain Heal",["source.Riptide"]="Riptide",["source.Healing Stream Totem"]="Healing Stream Totem",
+ ["play.bookHealingWave"]="Healing Wave Rank 10 learned",["play.bookHealingWaveTip"]="The book that gives the last rank.",
+ ["play.waterTotem"]="Your water totem",["play.waterTotemTip"]="Mana Spring gives you mana back. Healing Stream heals your group: it is only better when all five are hurt.",["play.waterSpring"]="Mana Spring",["play.waterStream"]="Healing Stream",
+ ["play.groupTip.SHAMAN"]="One person: Healing Wave, and Riptide on them. A group: Chain Heal, on somebody who already has your Riptide.",
+ ["relic.22396"]="Lesser Healing Wave heals up to 80 more.",["relic.23005"]="Lesser Healing Wave gives you 10 mana back.",["relic.280605"]="+2% critical strike for Healing Wave and Lesser Healing Wave.",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
  ["plain.cell.sp"]="spell dmg",
  ["plain.tab.fight"]="Role",["plain.fight.title"]="Your role",["plain.home.play"]="I play",

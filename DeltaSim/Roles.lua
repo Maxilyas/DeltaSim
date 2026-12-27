@@ -213,8 +213,8 @@ end
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 local function said(key)
  -- What measures something else than damage says so, or does not name it (S.measure).
- -- A healer keeps his own words with points too: they never speak of damage.
- local other=(S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
+ -- A healer keeps his own words with points too: they never speak of damage. Those that are true of his class alone end with his name, SHAMAN.heal.
+ local other=S.mana and S.mana.heals and S.texts[key.."."..S.mana.key] or (S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
  if other then return other end
  if S.engine=="caster" then return S.texts[key.."."..class.key] or S.texts[key..".caster"] or nil end
  local own=S.engine and S.mana

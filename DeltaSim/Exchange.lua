@@ -130,6 +130,7 @@ local pages={
  -- A healer has the page of a healer: a prayer heals his group there, and one jump is enough for one person.
  ["PRIEST.heal"]=function(o) return "healerPriest",'{"armor":"InnerFire"}',20,nil,',"prayerOfMendingJumps":'..(o.group or 1) end,
  ["PALADIN.heal"]=function() return "holyPaladin","{}",20 end,
+ ["SHAMAN.heal"]=function() return "restorationShaman","{}",20 end,
  -- The second engine of a class has a page of its own (Stage.lua). Then come its reaction, the options that are not those of the
  -- class, whether he stands in front, whether the enemy bleeds.
  ["SHAMAN.enhancement"]=function(o)
