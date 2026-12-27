@@ -1839,7 +1839,7 @@ function E.NewFight(c)
  if trace then
   for id,play_ in pairs(press) do press[id]=function() local at,before=t,rage;local done=play_();trace.press(at,id,done,before,rage);return done end end
   local plain=gain
-  gain=function(n) plain(n);trace.rage(t,n,rage) end
+  gain=function(n,made) plain(n,made);trace.rage(t,n,rage) end
  end
  -- Techniques of the weapon that the run to the boss still keeps out of reach at the first look.
  local far=K and {} or {23894,21553,11585,20662,11574,7373,11597}

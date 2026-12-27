@@ -70,24 +70,31 @@ def techniques():
     off=tank(options=dict(sunder="none"));assert not any(off.times(i) for i in (11581,11556,11574,11597))
     print("Techniques: damage, cost and cooldown, what opens Revenge, what asks for a shield OK")
 def threat():
-    """Threat: the damage, what a technique adds when it lands, and five a point of rage that his shield gives (spell_data_auto_gen.go)."""
-    def total(f,stance,shielded=0):
+    """Threat: the damage, what a technique adds when it lands, and five a point of rage that something gives him (spell_data_auto_gen.go)."""
+    def given(f,stance):
+        """That of his rage: his stance adds to the ticks of Bloodrage alone."""
+        return 5*sum(n*(stance if n==1 else 1) for n in (round(n,4) for _,n,rage in f.gains if rage<100) if n in (1,5,10))
+    def total(f,stance):
         flat=lambda name,n:n*(lambda a:a.hits+a.crits if a else 0)(f.r.abilities[name])
         revenge=f.r.abilities["Revenge"]
-        return stance*(beside(f,"damage")*f.seconds+flat("Shield Slam",254)+flat("Heroic Strike",145)+flat("Demoralizing Shout",47)+(1.25*revenge.dps*f.seconds if revenge else 0)+5*shielded)
+        return stance*(beside(f,"damage")*f.seconds+flat("Shield Slam",254)+flat("Heroic Strike",145)+flat("Demoralizing Shout",47)+(1.25*revenge.dps*f.seconds if revenge else 0))+given(f,stance)
     f=tank(dict(shieldSlam=1),options=dict(demo=True))
     near(beside(f,"threat")*f.seconds,total(f,1.8),"Defensive Stance")
     g=tank(dict(shieldSlam=1,defiance=3),options=dict(demo=True))
     near(beside(g,"threat")*g.seconds,total(g,1.8*1.2),"Defiance")
-    # Every blow is blocked: five points of rage each, five of threat for a point.
-    k=tank(dict(shieldSlam=1,shieldSpecialization=5),options=dict(demo=True),rolls={"foe hit":.2})
-    fed=beside(k,"threat")*k.seconds/1.8-total(k,1)
-    near(fed,20*5*5,"Shield Specialization: twenty blocks, five points of rage each")
+    # Every blow is blocked: five points of rage each, five of threat for a point, whatever his stance.
+    k=tank(dict(shieldSlam=1,shieldSpecialization=5),options=dict(demo=True),rolls={"foe hit":.2},seconds=30)
+    assert sum(n==5 for _,n,_ in k.gains)==10,"ten blocks, five points of rage each"
+    near(beside(k,"threat")*k.seconds,total(k,1.8),"Shield Specialization")
+    # What does not fit in the bar makes none (rage.go, AddRage): his swings all miss and spend nothing, and it is full at times.
+    full=tank(dict(shieldSpecialization=5),options=dict(sunder="none"),rolls={"foe hit":.2,"mh hit":.01},seconds=120)
+    lost=sum(n for _,n,rage in full.gains if n==5 and rage>=100);made=beside(full,"threat")*full.seconds-total(full,1.8)
+    assert lost>=10 and -1<made<5*lost-1,("a full bar",lost,made)
     # A sunder has 206, and a twentieth of his attack power.
     with_,without=tank(dict(shieldSlam=1),options=dict(sunder=None),seconds=20),tank(dict(shieldSlam=1),seconds=20)
     n=with_.r.abilities["Sunder Armor"];near(beside(with_,"threat")*20,total(with_,1.8)+1.8*(n.hits+n.crits)*(206+.05*AP),"Sunder Armor")
     assert without.r.abilities["Sunder Armor"] is None
-    print("Threat: the stance, Defiance, five techniques, the rage of the shield OK")
+    print("Threat: the stance, Defiance, five techniques, the rage that he is given, a full bar OK")
 def answer():
     """One fight, three measures: whatever he asks, the two others are the same numbers beside it."""
     vm=load();g=vm.globals();E,M=g.DeltaSimEngine,g.DeltaSimProfiles
