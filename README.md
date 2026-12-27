@@ -1,12 +1,12 @@
 [![DeltaSim, l’addon qui dit si une pièce améliore ton personnage](docs/media/deltasim.gif)](docs/GUIDE.md)
 
 <p align="center">
-  <strong>0.40.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="docs/GUIDE.en.md">English guide</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
+  <strong>0.41.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="docs/GUIDE.en.md">English guide</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
 </p>
 
 **DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage, où trouver mieux, et ce que donnerait n’importe quelle tenue. Les neuf classes, du niveau 1 au niveau 60.
 
-- **Au survol d’un objet**, deux lignes : mieux ou moins bien, de combien de DPS, et une barre de couleur. Dans tes sacs, sur un butin, devant une récompense de quête. **Tu n’as rien d’autre à faire.** Le nombre vient de combats simulés dans le jeu, à ton niveau, [dès le niveau 10](docs/GUIDE.md#un-dps-à-ton-niveau-en-bêta) et pour tous les rôles qui font des dégâts. Un Guerrier Protection de niveau 60 lit combien de temps il tient sans soins, sa menace et son DPS. Un Prêtre Discipline ou Sacré et un Paladin Sacré de niveau 60 lisent les soins par seconde que leur mana peut tenir. Avant, et pour les autres tanks et les autres soigneurs, ce sont [les statistiques de ton rôle](docs/GUIDE.md#ta-classe-et-ton-rôle) qui répondent.
+- **Au survol d’un objet**, deux lignes : mieux ou moins bien, de combien de DPS, et une barre de couleur. Dans tes sacs, sur un butin, devant une récompense de quête. **Tu n’as rien d’autre à faire.** Le nombre vient de combats simulés dans le jeu, à ton niveau, [dès le niveau 10](docs/GUIDE.md#un-dps-à-ton-niveau-en-bêta) et pour tous les rôles qui font des dégâts. Un Guerrier ou un Paladin Protection et un Druide Ours de niveau 60 lisent combien de temps ils tiennent sans soins, leur menace et leur DPS. Un Prêtre Discipline ou Sacré et un Paladin Sacré de niveau 60 lisent les soins par seconde que leur mana peut tenir. Avant, et pour les autres soigneurs, ce sont [les statistiques de ton rôle](docs/GUIDE.md#ta-classe-et-ton-rôle) qui répondent.
 - **Rien ne s’ouvre tout seul.** Une flèche marque la récompense à prendre et ce qui est mieux dans tes sacs. Tu préfères être accompagné ? [Un seul bouton](docs/GUIDE.md#être-accompagné) ouvre une fenêtre devant une quête, un jet de butin et à chaque niveau.
 - **Dans tes vrais combats**, ton DPS lu dans le compteur du jeu, à tous les niveaux : technique par technique, arme par arme, niveau après niveau.
 - **Sur la carte des objectifs**, les lieux du plus facile au plus dur, selon ce que tu as déjà vaincu. Et la meilleure tenue de tout le jeu pour ton personnage.
@@ -31,7 +31,7 @@ DeltaSim n’équipe rien, n’achète rien et ne lance aucun jet de dés à ta 
 ### Premier essai
 
 1. Le plus simple : installe **DeltaSim** avec l’application CurseForge, depuis [sa fiche](https://www.curseforge.com/wow/addons/deltasim). Les versions suivantes arrivent toutes seules.
-2. À la main : ferme WoW, prends **DeltaSim-0.40.0.zip** dans les [versions publiées](https://github.com/Maxilyas/DeltaSim/releases) et décompresse-le dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+2. À la main : ferme WoW, prends **DeltaSim-0.41.0.zip** dans les [versions publiées](https://github.com/Maxilyas/DeltaSim/releases) et décompresse-le dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Connecte ton personnage et tape **`/dsim`** hors combat. Cinq étapes te font visiter.
 
 | Tu veux… | Commande |

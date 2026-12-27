@@ -473,16 +473,15 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(c:find("poison") or not line:find(word),c..": "..line) end end
 end
--- The bear and the healer keep their statistics, the Balance its own fights, and the same number is there when he comes back.
+-- The healer keeps his statistics, the bear and the Balance have fights of their own, and the same number is there when he comes back.
 S.auto.set(false);S.seed=234;S.stop();S.simulate(false,true);mockDrain(200000);local dps=S.results.dps
-for name,points in pairs({bear=true,restoration=false}) do
- R.choose(name);mockDrain(100000)
- assert(not S.engine and not S.mana and (S.ep~=nil)==points and S.unit==(points and "pts" or "") and not S.sheet.engine,name)
- for page=1,5 do
-  E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
-  for _,c in ipairs(S.layout()) do for _,word in ipairs({c.text or "",c.tip or ""}) do assert(not word:find("DPS",1,true) or word:find("Équilibre",1,true) or word:find("Chat",1,true),name.." "..page.." "..word) end end
- end
+R.choose("restoration");mockDrain(100000)
+assert(not S.engine and not S.mana and not S.ep and S.unit=="" and not S.sheet.engine)
+for page=1,5 do
+ E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+ for _,c in ipairs(S.layout()) do for _,word in ipairs({c.text or "",c.tip or ""}) do assert(not word:find("DPS",1,true) or word:find("Équilibre",1,true) or word:find("Chat",1,true),page.." "..word) end end
 end
+R.choose("bear");mockDrain(100000);assert(S.engine=="mana" and S.mana.key=="DRUID.bear" and S.unit=="survie" and not S.ep and S.sheet.engine=="mana",tostring(S.unit))
 R.choose("balance");mockDrain(100000);S.read(true);assert(S.engine=="caster" and S.mana.caster and S.unit=="DPS",tostring(S.engine))
 E.navigate(1);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
 R.choose(nil);mockDrain(100000);assert(S.engine=="mana" and S.unit=="DPS" and S.mana.key=="DRUID.cat" and S.sheet.autoRaid and R.now.key=="cat")
@@ -523,8 +522,8 @@ assert(later>0,"no answer for level 60");H.choose(nil)
 levelUp(60);settle();S.state.talentString=learn("cat",60);reread()
 assert(S.engine=="mana" and S.mana and S.unit=="DPS" and S.sheet.engine=="mana" and not S.facts.available(),tostring(S.engine))
 S.simulate(false,true,true);mockDrain(200000);assert(S.results and S.results.dps>100)
--- A bear reaches level 60 with his points, as before.
-S.roles.choose("bear");mockDrain(60000);assert(not S.engine and S.ep and S.unit=="pts")
+-- A bear has his fights there too.
+S.roles.choose("bear");mockDrain(60000);assert(S.engine=="mana" and not S.ep and S.unit=="survie")
 """,name="arrival")
     print("From level 59 to 60: answers for later, then the fights begin OK")
 

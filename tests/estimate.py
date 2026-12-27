@@ -15,14 +15,14 @@ played=0
 function run(jobs,n,kept) for j,p in ipairs(jobs) do played=played+n-(kept[j].n or 0);X.Run(p,n,S.seed,nil,nil,kept[j]) end end
 function measure(cost) while true do local s,n=Q.next(model,Q.first(),cost or 2*Q.first());if not s then return end;Q.measure(model,s,n,run) end end
 '''
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","PRIEST.smite","PRIEST.disc","PRIEST.holy","SHAMAN","SHAMAN.enhancement","DRUID","DRUID.cat","WARLOCK","WARRIOR.tank")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","PRIEST.smite","PRIEST.disc","PRIEST.holy","SHAMAN","SHAMAN.enhancement","DRUID","DRUID.cat","WARLOCK","WARRIOR.tank","PALADIN.tank","DRUID.tank")
 # The second engine of a class (DeltaSim/Stage.lua) speaks when its first build is worn, or when the player chooses its role.
 SECOND={"DRUID.cat":3}
 def session(token):
     name,_,role=token.partition(".")
     vm=display.session(name,first=True)
     vm.execute(display.ROGUE_LOGIN if name=="ROGUE" else display.CLASS_LOGIN.replace("useEP=useEP or nil","").replace("builds[1]","builds[%d]"%SECOND.get(token,1)),name="login")
-    if role and token not in SECOND:vm.execute('DeltaSim.roles.choose("%s");mockDrain(60000)'%role)
+    if role and token not in SECOND:vm.execute('DeltaSim.roles.choose("%s");mockDrain(60000)'%{"DRUID.tank":"bear"}.get(token,role))
     vm.execute(SHEET,name="sheet")
     return vm
 

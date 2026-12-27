@@ -52,13 +52,18 @@ def texts(step):
             v=c[key]
             if isinstance(v,str) and (key!="text" or c.k=="label"):out.append(v)
     return out
+NAMED=re.compile(r"(?<![\w./])([a-z][A-Za-z]*)(?:\.[A-Za-z0-9_]+)+(?![\w/])")
+def unnamed(text,families):
+    """The name of a text instead of the text: "folk.DRUID.bear" once stood in a sentence, because nobody had written it."""
+    return next((m[0] for m in NAMED.finditer(text) if m[1] in families),None)
 def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,content,chat",draw=(),locale="enUS",saved=None):
     """No French and nothing out of its box, on every screen of one character. In French, only the boxes. saved: what his settings were."""
     level=int(level)
     vm=client(token,level=level,locale=locale,saved=saved)
     ui.bind(vm)
     own=locale=="frFR"
-    steps,found,wide=0,{},{}
+    steps,found,wide,bare=0,{},{},{}
+    families={k.split(".")[0] for k in vm.eval("DeltaSim.language.list.en") if "." in k}
     walker=vm.globals().walk(token,level,mode,vm.table_from(parts.split(",")))
     while True:
         step=walker()
@@ -67,6 +72,8 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
         for text in texts(step):
             word=not own and french(text)
             if word:found.setdefault(text,(name,word))
+            key=unnamed(text,families)
+            if key:bare.setdefault(key,name)
             if ui.lost(re.sub(r"\|c[0-9a-fA-F]{8}|\|r","",text)):wide.setdefault("cut: "+text,name)
         if kind=="window" and ui.FONTS:
             commands,dims=list(data.values()),(step[3],step[4])
@@ -76,6 +83,7 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
                 try:ui.draw(None,"en-%s-%d-%s"%(token.lower(),level,re.sub(r"\W+","-",name)),commands=commands,dims=dims,scale=2)
                 except AssertionError:pass
     assert not found,"French left:\n"+"\n".join("%s: %r in %r"%(where,word,text[:200]) for text,(where,word) in list(found.items())[:60])+"\n%d texts"%len(found)
+    assert not bare,"Texts that nobody wrote:\n"+"\n".join("%s: %s"%(where,key) for key,where in bare.items())
     assert not wide,"Out of its box:\n"+"\n".join("%s: %s"%(where,why[:260]) for why,where in list(wide.items())[:60])+"\n%d texts"%len(wide)
     if saved:assert vm.eval("DeltaSim.beta.on() or DeltaSim.live.level==60"),"the beta went off on the way"
     print("%s, level %d, %s: %d screens in %s%s, every text in its box OK"%(token,level,mode,steps,"French" if own else "English"," with the beta" if saved else ""))
@@ -186,10 +194,12 @@ LOW="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,cha
 WALKS=[(t,l,"DPS",LOW) for t in ("ROGUE","HUNTER","PALADIN") for l in (1,12,27,45,57)]
 WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat","content")]
 WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"content")]+[("ROGUE",27,"DPS","content")]
-# The Paladin who heals and the one who holds have no fight at level 60 either.
-WALKS+=[("PALADIN",60,role,LOW) for role in ("holy","tank")]
-# The Druid has two engines, for the cat, his usual role, and for Balance. The bear has no fight.
-WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("DRUID",60,"bear",LOW)]
+# The Paladin who heals has no fight at level 60. The one who holds has his, in English, and the Warrior who holds in French: what a
+# tank reads is a share, wider than a DPS.
+WALKS+=[("PALADIN",60,"holy",LOW)]+[("PALADIN",60,"tank",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
+WALKS+=[("WARRIOR",60,"tank",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
+# The Druid has two engines, one for the cat, his usual role, and the bear, one for Balance. The healer has no fight.
+WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat","bear") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("DRUID",60,"restoration",LOW)]
 # The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.
 PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60) if t!="WARRIOR" or l<60]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("PRIEST","DRUID")]

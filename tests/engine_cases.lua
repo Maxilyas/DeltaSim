@@ -3,11 +3,11 @@
 local M,db=DeltaSimProfiles,DeltaSimCatalog
 local class=DeltaSimClasses.active
 local presets=class.builds or DeltaSimPresets
--- The Paladin's prints are older than his roles: they start from the builds that his engine plays, the first ones.
+-- The Paladin's prints are older than his roles: they start from the builds of his fights, the first ones.
 local known=#presets
 -- One who heals beside one who hurts: the side that is in place, both of its roles (DeltaSim/Healers.lua).
 local healer=class.combat and class.combat.heals
-if class.key=="PALADIN" and not healer then while not presets[known].style do known=known-1 end end
+if class.key=="PALADIN" and way=="" then while presets[known].role~="retribution" do known=known-1 end end
 -- A class that casts with some of its roles only: their builds are the first ones too.
 local function plays(b) return class.fights[b.role] and (DeltaSim.roles.find(b.role).side=="heal")==(healer==true) end
 if DeltaSimCasters and class.fights and not class.engines then while not plays(presets[known]) do known=known-1 end end
@@ -15,7 +15,7 @@ if DeltaSimCasters and class.fights and not class.engines then while not plays(p
 local own={}
 -- The role that the tests put in place (tests/modules.py, way: the word after the class) only plays its own builds, and wears what answers a blow.
 -- Without a word, a Priest is the one of the shadows. Who holds also wears what answers a blow, and has an aim.
-local role=not class.engines and not healer and (way~="" and DeltaSim.roles.now or DeltaSimClasses.active.key=="PRIEST" and DeltaSim.roles.find("shadow")) or nil
+local role=not healer and (way~="" and DeltaSim.roles.now or DeltaSimClasses.active.key=="PRIEST" and DeltaSim.roles.find("shadow")) or nil
 local tank=role and role.side=="hold"
 for j=1,known do if (not role or presets[j].role==role.key) and (not healer or plays(presets[j])) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"
@@ -116,7 +116,8 @@ local consumes={}
 for id in pairs(db.consumes) do consumes[#consumes+1]=id end
 table.sort(consumes)
 local buffs={}
-for name in pairs(db.buffs) do buffs[#buffs+1]=name end
+-- The judgement of another Paladin helps the ones who hold and who heal: the prints of the one who strikes are older than it.
+for name in pairs(db.buffs) do if name~="judgementOfWisdom" or class.key~="PALADIN" or way~="" then buffs[#buffs+1]=name end end
 table.sort(buffs)
 local strikes=class.key=="SHAMAN" and class.engine=="mana" -- the second engine of the Shaman
 local races=(class.key=="WARRIOR" or strikes) and M.races or class.key=="DRUID" and {"NightElf","Tauren","HighOrderSkyborne","WindshaperSkyborne"} or {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
@@ -211,6 +212,7 @@ function C.random(k)
   -- The cat: where he stands, a target that bleeds or cannot, techniques left out, and points moved without a look at the tree.
   for _,name in ipairs({"bleeding","bloodless","noRip","noRake","noShift","noInnervate","noFaerie","ready","bookBite"}) do if maybe(.12) then o[name]=true end end
   if maybe(.3) then o.place=pick({"side","front"}) end
+  if tank then for _,name in ipairs({"noRoar","noLacerate","noEnrage"}) do if maybe(.12) then o[name]=true end end;o.aim=pick({"hold","threat","damage"}) end
   b.loose=true
   for _=1,range(0,6) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="DRUID" then

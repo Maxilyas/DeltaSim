@@ -286,6 +286,8 @@ function L.pairs(r,item,b,ref)
    local e=M.enchant(z,slot)
    row.enchantName,row.enchantLost=e and S.describe.enchant(e),lost and S.describe.enchant(lost)
    row.index=#jobs+1;jobs[row.index]=p
+   -- How long a tank holds beside a creature that one of the two calls is to be checked, whatever he asks for (Foe.lua, calls).
+   row.called=S.mana and DeltaSimFoe and DeltaSimFoe.on() and not ref.target.front and (DeltaSimFoe.called(item.id) or DeltaSimFoe.called(row.old)) or nil
    if not S.ep then
     row.note,row.floor,r.common=L.limits(ref,p,item.id,row.old)
     if row.note and not seen[row.note] then seen[row.note]=true;r.notes[#r.notes+1]=row.note end

@@ -22,7 +22,15 @@ function G.wanted()
 end
 -- fn fills the words that a file keeps in a table of its own. Called now, and again if the language changes.
 function G.follow(fn) users[#users+1]=fn;fn() end
-function G.again() for _,fn in ipairs(users) do fn() end end
+-- What was said is forgotten first: those files read it again.
+local heard={}
+function G.again() heard={};for _,fn in ipairs(users) do fn() end end
+-- A page asks for hundreds of sentences: said looks for each one once, until another role or another language speaks (Roles.lua).
+function G.heard(key,said)
+ local text=heard[key]
+ if text==nil then text=said(key) or false;heard[key]=text end
+ return text or nil
+end
 function G.speak()
  local key=G.wanted()
  if key==G.key then return end

@@ -229,7 +229,8 @@ function M.live(state)
   -- No point placed yet: that is a tree like another, not an unreadable one.
   b.talents,b.bare={},true;D.auto(b)
  else
-  D.choose(b,1);b.fallback=true
+  local closest=D.detect({})
+  D.choose(b,closest);b.fallback=closest
  end
  b.beast=beast()
  if b.beast then
@@ -283,8 +284,8 @@ function M.build(b,settings)
  local p=aggregate(b,settings,not points())
  if points() then return p end
  -- What only the other roles of a Paladin look at stays out of his fights.
- local vigor=p.stats.hp or 0
- if class.key=="PALADIN" then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] and word~="phys" then p.stats[word]=nil end end end
+ local vigor,tank=p.stats.hp or 0,class.key=="PALADIN" and DeltaSimFoe.on()
+ if class.key=="PALADIN" and not tank then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] and word~="phys" then p.stats[word]=nil end end end
  settings=settings or {}
  local level=(not D.sheet or D.levels) and b.at or 60 -- D.levels: an engine that builds its sheet from here and knows every level
  local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
@@ -292,7 +293,9 @@ function M.build(b,settings)
  p.target=M.copy(settings.target or M.target)
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
- p.talents=M.share(b.talents);p.options=M.copy(b.options);p.buffs=M.share(b.buffs);p.consumes=M.share(b.consumes)
+ p.talents=M.share(b.talents);p.options=M.copy(b.options)
+ if class.key=="PALADIN" then p.options.style=tank and "tank" or p.options.style~="tank" and p.options.style or nil end
+ p.buffs=M.share(b.buffs);p.consumes=M.share(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench)
  -- A Night Elf runs a fiftieth faster (core/racials.go).
@@ -372,7 +375,10 @@ function M.build(b,settings)
   if a then
    if a.kind==1 then
     p.potion=a;p.potionID=id
-    if not D.potions[id] and not a.damage and id~=250951 and not next(a.stats) then warn(T("warn.potion",a.name)) end
+    -- The armor that one of them gives helps a tank alone.
+    local firm=DeltaSimFoe and DeltaSimFoe.on() and DeltaSimFoe.potions[id]
+    if firm then p.potion={name=a.name,cd=a.cd,duration=a.duration,stats={firm=firm}}
+    elseif not D.potions[id] and not a.damage and id~=250951 and not next(a.stats) then warn(T("warn.potion",a.name)) end
    elseif id==12450 then p.juju=true
    elseif a.kind==5 and a.damage and ((id~=13180 and id~=22151) or p.target.mob==8) then
     if a.stun and p.target.level>=63 then warn(T("warn.stun",a.name)) else p.bomb=a end
@@ -396,7 +402,7 @@ function M.build(b,settings)
  p.mh,p.oh,p.bow=weapon(16),weapon(17),weapon(18)
  if D.sheet then return D.sheet(p,b,skill,skills) end
  local style=p.options.style
- if has.shieldsworn then warn(T("warn.shield")) end
+ if has.shieldsworn and not tank then warn(T("warn.shield")) end
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  if hunter and style~="sv_melee" and not p.bow then p.error=T("error.ranged") end
  if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=T("error.mainHand") end
@@ -445,5 +451,6 @@ function M.build(b,settings)
  -- The same pieces shorten the global cooldown of his spells. The counterweight only quickens the weapon.
  p.castHaste=p.hasteMult/(b.ench[16]==34 and 1.03 or 1)
  p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(hunter and bare and 1+select(2,D.supplies(p))/100 or p.options.noQuiver and 1 or 1.15)
+ if tank then D.armed(p,b) end
  return p
 end

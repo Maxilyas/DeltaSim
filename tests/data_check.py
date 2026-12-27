@@ -270,11 +270,9 @@ print("Rules of the reference: %d pieces and %d enchants, each counted or told f
 # What a tank wears: every step of every set that he can reach is played, said, or worth nothing to him, and the addon has what is written.
 import tank_effects
 from modules import load
-steps=tank_effects.sets(d)
-v=load("WARRIOR.tank").globals()
-F=v.DeltaSimFoe
-assert {i:{n:dict(x.items()) for n,x in t.items()} for i,t in F.sets.items()}==steps
-assert {i:list(t.values()) for i,t in F.setUnread.items()}==tank_effects.SET_UNREAD
-missing=[(i,n) for i,t in tank_effects.SET_UNREAD.items() for n in t if "unread.%d.%d"%(i,n) not in v.DeltaSim.texts]
-assert not missing,missing
+assert eol.read("DeltaSim/FoePieces.lua")==tank_effects.text()[2],"python tools/tank_effects.py"
+for token in ("WARRIOR.tank","PALADIN.tank","DRUID.tank"):
+    v=load(token).globals()
+    missing=[(i,n) for i,t in v.DeltaSimFoe.setUnread.items() for n in t.values() if "unread.%d.%d"%(i,n) not in v.DeltaSim.texts]
+    assert not missing,(token,missing)
 print("Sets of a tank: each step played, said, or worth nothing to him OK")

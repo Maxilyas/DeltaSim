@@ -14,7 +14,6 @@ local snap=E.snap
 -- What Defensive Stance multiplies (stances.go), and Defiance over it with a shield, by rank (talents_protection.go).
 D.STANCE={dealt=.9,taken=.9,threat=1.8}
 local DEFIANCE={[0]=1,1.07,1.13,1.2}
-D.aims,D.aim,D.measure,D.holds=DeltaSimFoe.aims,DeltaSimFoe.aim,DeltaSimFoe.measure,DeltaSimFoe.lines
 -- Rage before the talents, then the threat that a technique adds when it lands (spell_data_auto_gen.go). Revenge has 2.25 times that of
 -- its damage, and a point of rage that a technique or his shield gives him five.
 local COST={[23925]=20,[11601]=5,[11581]=20,[11556]=10,[2565]=10}

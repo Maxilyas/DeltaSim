@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def load(name):return json.loads((ROOT/'tests'/name).read_text(encoding='utf-8'))
 # The second engine of a class (DeltaSim/Stage.lua) has files of its own, and the name of its role: SHAMAN.enhancement.
 SECOND=('enhancement','cat')
-TANKS=('warrior_tank',)
+TANKS=('warrior_tank','paladin_tank','druid_tank')
 def more(kind):return [x for name in SECOND if (ROOT/'tests'/(name+kind)).exists() for x in load(name+kind)]
 def text():
     rogue=[{'token':'ROGUE','error':100*(x['dps']/x['wow']-1),'n':x['n']} for x in load('comparison.json')]

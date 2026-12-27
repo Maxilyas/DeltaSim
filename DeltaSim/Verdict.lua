@@ -60,7 +60,7 @@ function V.row(r,row,env)
  else
   local I=S.insights
   v.margin,v.samples,v.base,v.value=row.margin,r.n,r.dps,row.dps
-  v.causes,v.beside=row.causes,row.beside
+  v.causes,v.beside,v.called=row.causes,row.beside,row.called
   local shared=not r.slotNotes and #r.notes>0
   local _,direction=I.dpsVerdict(row)
   -- A floor on the side of the answer makes it surer, not weaker: at least that much.
@@ -347,17 +347,22 @@ function V.measures(v)
  end
  return out[1] and table.concat(out,"   ·   ") or nil,list
 end
--- "Mais -12 % de menace": the worst of what a better piece costs, under the shortest answer, when it is worth a second thought.
+-- "Mais -12 % de menace": the worst of what a better piece costs, under the shortest answer, when it is worth a second thought. Damage
+-- is most of the threat of a tank: a weapon that costs both says the threat, which he lives by.
 local DEAR=5
 function V.price(v)
  -- Nothing threatens him with either piece: that is why both are worth the same (Foe.lua, SAFE).
  if S.measure=="hold" and v.margin and v.base and v.value and math.min(v.base,v.value)>=DeltaSimFoe.SAFE then return T("safe.hold") end
  if V.answer(v)~="up" then return end
- local worst
+ local worst,threat
  for _,one in ipairs(v.beside or {}) do
-  if -one.delta>one.margin and one.share<=-DEAR and not (worst and worst.share<=one.share) then worst=one end
+  if -one.delta>one.margin and one.share<=-DEAR then
+   if one.word=="threat" then threat=one end
+   if not (worst and worst.share<=one.share) then worst=one end
+  end
  end
- return worst and T("price."..worst.word,S.percent(string.format("%.0f",worst.share))) or nil
+ if worst and worst.word=="damage" then worst=threat or worst end
+ return worst and T(worst.word=="hold" and v.called and "price.called" or "price."..worst.word,S.percent(string.format("%.0f",worst.share))) or nil
 end
 -- What stands beside a number: an effect that nobody counts, or the hand of the shield (Roles.lua), said as it is.
 function V.beside(v)

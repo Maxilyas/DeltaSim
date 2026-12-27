@@ -3,7 +3,7 @@ enchants and the suffixes are in Gear.lua (tools/gear.py), what a class may wear
 
 The Hunter has an engine and one way to be played (engine="mana", ManaProfiles.lua). For the others the module says how
 the class can be played (roles), which statistics count for each way (epStats of the reference) and the weights that the
-reference publishes for it, if any. Some of them have an engine too: the Paladin the Hunter's, for one role of his three,
+reference publishes for it, if any. Some of them have an engine too: the Paladin the Hunter's, for two of his three roles,
 the Warrior his own (engine="rage"), for all of his, the Mage (engine="caster", CasterProfiles.lua). The Shaman has two, the Mage's and his own.
 docs/CLASSES.md says what each step asks for."""
 import json,re
@@ -298,7 +298,7 @@ PLAIN={
    'twohandedWeaponSpecialization=3 impale=2')]),
  # The four outfits of the first role are those of the fights stored with the tests (tests/combat_refs.json). They stay
  # first and in this order: ManaProfiles.lua finds his two rotations by their place.
- 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',engines=dict(retribution='mana',holy='caster'),fights=('retribution','holy'),styles=dict(retribution='unsealed_wrath',shock='holy_shock'),pet='PetNone',roles=[
+ 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',engines=dict(retribution='mana',holy='caster',tank='mana'),fights=('retribution','holy','tank'),styles=dict(retribution='unsealed_wrath',shock='holy_shock',tank='tank',threat='tank'),pet='PetNone',roles=[
   dict(key='retribution',spec='paladin/retribution',tree=3,two=True,weights=[('UnsealedWrath','paladin/retribution/presets.ts','UnsealedWrathEpWeights'),('HolyShock','paladin/retribution/presets.ts','HolyShockEpWeights')],
    builds=[('retribution',('paladin/retribution/builds/unsealed_wrath.siml',),dict(pre='paladin/retribution/gear_sets/default.gear.siml',bis='paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml')),
     ('shock',('paladin/retribution/builds/holy_shock.siml',),dict(pre='paladin/retribution/gear_sets/holy_shock.gear.siml',bis='paladin/retribution/gear_sets/p1_holy_shock.gear.siml'))]),
@@ -387,9 +387,9 @@ PLAIN={
    'demonicKnowledge=3 demonicEmbrace=1 masterDemonologist=5 demonicPact=1 improvedCorruption=5 improvedLifeTap=2 improvedDrains=3 suppression=5 pandemic=3 malevolence=2'),
    ('destructionRoad','destruction','bane=5 aftermath=5 shadowburn=1 ruin=4 conflagrate=1 agonizingFlames=3 ruin=5 fireAndBrimstone=3 baneOfHavoc=1 cataclysm=1 shadowAndFlame=5 incinerate=1 '
    'cataclysm=3 suppression=5 improvedCorruption=5 improvedLifeTap=2 improvedBaneOfAgony=2 pandemic=3 amplifyCurse=1')]),
- # The Balance Druid fights with spells (DruidCombat.lua), the cat with an engine of his own (DruidCat.lua). The bear and the
- # healer keep statistics and points.
- 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana'),fights=('balance','cat'),styles=dict(cat='cat',hybrid='hybrid'),roles=[
+ # The Balance Druid fights with spells (DruidCombat.lua), the cat and the bear with an engine of their own (DruidCat.lua, DruidBear.lua).
+ # The healer keeps statistics.
+ 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana',bear='mana'),fights=('balance','cat','bear'),styles=dict(cat='cat',hybrid='hybrid',bear='bear'),roles=[
   dict(key='balance',spec='druid/balance',tree=1,weights=[('balance','druid/balance/presets.ts','DefaultEpWeights')],
    builds=[('balance',('druid/balance/defaults.siml',),dict(pre='druid/balance/gear_sets/pre_raid.gear.siml',bis='druid/balance/defaults.siml'))]),
   dict(key='cat',spec='druid/feralcat',tree=2,weights=[('cat','druid/feral_ep.ts','CatEp')],forms=True,

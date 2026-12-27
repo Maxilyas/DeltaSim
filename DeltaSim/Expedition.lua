@@ -119,10 +119,11 @@ local function strip(ui,v,X,Y)
   if mark.mark then F.mark(ui,mark.mark,x+34,Y+2,17) end
   local best=mark.best
   -- Without a number, one place alone says something: its words can go past it.
-  -- A share takes the place of its sign: its space goes, and a point of its size.
+  -- A share takes the place of its sign, in both languages: its space goes, and two points of its size when it is an estimate.
   if best then
-   local text,share=best.text:gsub("(%d) %%$","%1%%")
-   F.text(ui,x-(best.weak and 17 or 4),Y+37,best.weak and 70 or 44,17,text,best.sure and tone.up or best.weak and tone.same or dim,(best.weak or share>0) and 12 or 13,"CENTER")
+   local text=best.text:gsub("(%d) %%$","%1%%")
+   local share=text:find("%%$")
+   F.text(ui,x-(best.weak and 17 or 4),Y+37,best.weak and 70 or 44,17,text,best.sure and tone.up or best.weak and tone.same or dim,share and not best.sure and 11 or (best.weak or share) and 12 or 13,"CENTER")
   end
   hover(ui,data,x-4,Y-3,44,58,mark.fn,told(data,mark,s)..(best and (best.tip or best.sure and T("page.slotMost",best.text.." "..v.unit)) and "\n"..(best.tip or T("page.slotMost",best.text.." "..v.unit)) or ""))
  end
@@ -930,7 +931,8 @@ local function detail(ui,v,X,Y)
  elseif r.delta then
   gauge(ui,r,X+354,Y+22,250,o.rough)
   local text=o.rough and T("items.rough",short(r.delta).." "..r.unit) or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
-  F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
+  local size;text,size=F.snug(text,14,250)
+  F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],size)
   local limit=r.partial and r.warnings[1] and V.limit(plain(r.warnings[1]),o.id,r.old and r.old.id) or not o.rough and V.because(r) or r.least and V.beside(r) or r.reasons[1] and S.numbers(r.reasons[1])
   -- Two lines of statistics when there are two: the second one often holds what makes the difference. The points of each are in the
   -- tooltip: here they would push a unit alone on the next line.
@@ -1047,7 +1049,9 @@ local function reward(ui,o,x,y,w)
  F.text(ui,x+48,y,text,22,fit(name(o),14,text),quality(ui,o),14)
  -- A piece of the next levels says so before anything else.
  F.text(ui,x+48,y+22,text,18,whence(o,o.later and T("view.level",o.later).."  ·  " or "",12,text),o.later and "D9A441" or dim,12)
- if value~="" then F.text(ui,x+w-66,y,66,42,value,color,o.rough and 15 or 19,"RIGHT")
+ if value~="" then
+  local size;value,size=F.snug(value,o.rough and 15 or 19,66)
+  F.text(ui,x+w-66,y,66,42,value,color,size,"RIGHT")
  elseif cell then F.text(ui,x+w-112,y,112,42,fit(F.word(cell,13,112),13,112),shade(cell),13,"RIGHT") end
  hover(ui,o,x-4,y-1,w+6,44,o.open,o.from.."\n"..rowTip(r),r,o.from).slot=o.slot
 end
@@ -1070,7 +1074,8 @@ local function chosen(ui,v,X,Y)
  if all then text,size=F.snug(text,12,108,10) end
  F.text(ui,X+16,Y+8,all and 110 or 250,18,text,color,size)
  if all then
-  F.text(ui,X+126,Y+8,168,18,T("goal.together",all.amount),tone.up,12)
+  text,size=F.snug(T("goal.together",all.amount),12,168,10)
+  F.text(ui,X+126,Y+8,168,18,text,tone.up,size)
   ui.hit(X+124,Y+6,170,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
  end
  F.medal(ui,X+12,Y+22,38,p.icon,p.reach and tier[p.tier] or "8C857A")
