@@ -8,7 +8,8 @@
 //	RS_TRIALS=5000 RS_WEAR=<file> tank_bench warrior     -> tests/warrior_tank_wear_refs.json, one change of gear a line
 //
 // "paladin" and "bear" in the place of "warrior". RS_ONLY=balanced keeps one build, RS_CASE="raid 180" the cases that hold these
-// words, and RS_OUT writes elsewhere. RS_TRACE=1 prints one fight instead, line by line: RS_ONLY=balanced RS_CASE="page raid 180"
+// words, and RS_OUT writes elsewhere. A short fight is mostly luck: 45 seconds are played four times as often.
+// RS_TRACE=1 prints one fight instead, line by line: RS_ONLY=balanced RS_CASE="page raid 180"
 // RS_TRACE=1 tank_bench warrior Revenge 11601. RS_SEED picks it, or another luck for a whole table: what a gap keeps from one to the
 // next is a cause, the rest is luck. RS_HEALED=1 gives the tank the healer of the reference's page, who is what makes a death or a
 // burst mean something (TMI). By default he is healed whole twice a second, and what waits for a low life (Last Stand, Shield Wall,
@@ -591,6 +592,10 @@ func main() {
 				stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
 				if seed == 0 {
 					seed = 12345
+				}
+				n := n
+				if s.duration < 180 {
+					n = int(float64(n) * 180 / s.duration)
 				}
 				r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: seed}})
 				if r.Error != nil {
