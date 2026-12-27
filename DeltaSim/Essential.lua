@@ -215,14 +215,14 @@ local function reading(item,plan,env)
  if not plan or not plan.facts and env.unavailable then return V.of(item,plan,env) end
  local old,required=said[plan],plan.facts and S.facts.required(item)
  if old and old.n==plan.n and old.dps==plan.dps and old.preview==plan.preview and old.interrupted==plan.interrupted and old.unit==env.unit and old.key==S.language.key
-  and old.required==required and old.role==S.roles.now then
+  and old.required==required and old.role==S.roles.now and old.heard==S.names.heard then
   local v=old.verdict
   v.favorite=I.has(item.id) or nil
   if plan.facts then v.ahead=S.companion and S.companion.reading(item,v.rows[v.best or 1]) else v.context=env.context end
   return v
  end
  local verdict=V.of(item,plan,env)
- said[plan]={n=plan.n,dps=plan.dps,preview=plan.preview,interrupted=plan.interrupted,unit=env.unit,key=S.language.key,required=required,role=S.roles.now,verdict=verdict}
+ said[plan]={n=plan.n,dps=plan.dps,preview=plan.preview,interrupted=plan.interrupted,unit=env.unit,key=S.language.key,required=required,role=S.roles.now,heard=S.names.heard,verdict=verdict}
  return verdict
 end
 local function entry(item,index,env)
