@@ -462,6 +462,26 @@ for _,n in pairs(cones) do assert(n==4,n) end
 local p=bare("frost",600,{rich=true,options={noLance=true},talents={fingersOfFrost=2,frostbite=3,improvedBlizzard=3,shatter=3},target={count=4},crit=true,change=function(p) p.spellCrit=0 end})
 local n,all=0,only(play(p).landed,"Cone of Cold");for _,e in ipairs(all) do if e.critical then n=n+1 end end
 assert(n/#all>.4,n.." of "..#all)
+-- The other lists strike one enemy only: from three on, Flamestrike goes first, a blow on each of them, then four burns two seconds apart,
+-- on a ground that burns no more. What a critical strike leaves burns on the enemy that took it.
+local function burning(count,options) local p=bare("fire",120,{rich=true,options=options,target={count=count},change=function(p) p.spellHit=20 end});return p,play(p) end
+for _,q in ipairs({{2},{4,{noFlamestrike=true}}}) do local _,log=burning(q[1],q[2]);assert(not log.r.abilities.Flamestrike) end
+local p,log=burning(3)
+local function waves(name)
+ local out={}
+ for _,e in ipairs(only(log.landed,name)) do local w=out[#out];if w and e.t-w.t<1e-6 then w.n=w.n+1 else out[#out+1]={t=e.t,n=1} end end
+ for _,w in ipairs(out) do assert(w.n==3,name.." on "..w.n) end
+ return out
+end
+local blows,burns=waves("Flamestrike"),waves("Flamestrike burn")
+assert(#blows>=9)
+for i,w in ipairs(blows) do
+ if blows[i+1] then assert(blows[i+1].t-w.t>=8-1e-6) end
+ for j=1,4 do local e=burns[4*(i-1)+j];if w.t+2*j<120 then near(e.t,w.t+2*j,"burn "..j) end end
+end
+local lit,burnt=0,0
+for _,e in ipairs(log.landed) do if e.name=="Ignite" then burnt=burnt+e.amount elseif e.critical and e.t<116 then lit=lit+.4*e.amount end end
+assert(burnt>=lit*.97,burnt.." of "..lit)
 ''',
 "lists":r'''
 -- The talents that carry a list choose it, a build of the page its own; without them another one takes over (docs/MAGE.md).
@@ -583,8 +603,9 @@ def numbers():
                 f,b=R.mask(R.head(s["id"]))
                 if field and f==family and any(b.get(w,0)&v for w,v in bits.items()):reach.add((name,field,key,n))
     assert not mine-reach,mine-reach
-    # What the masks name beside: three buffs that the engine wears for a time, and Blizzard, whose cast hurts nobody and whose ticks are blows.
-    beside={q for q in reach-mine if q[2] not in ("arcanePower","presenceOfMind","iceBarrier") and not q[0].startswith("blizzard")}
+    # What the masks name beside: three buffs that the engine wears for a time, Blizzard, whose cast hurts nobody, and the damage over time
+    # of the two spells whose ticks are blows.
+    beside={q for q in reach-mine if q[2] not in ("arcanePower","presenceOfMind","iceBarrier") and not q[0].startswith("blizzard") and not (q[0].startswith("flamestrike") and q[1]=="ticks")}
     assert not beside,beside
     # ---- auras
     for key,a in lua(C.auras).items():

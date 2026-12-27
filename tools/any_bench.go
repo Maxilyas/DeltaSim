@@ -131,6 +131,7 @@ func rotation(c character) *proto.APLRotation {
 		return core.GetAplRotation(filepath.Dir(c.List), filepath.Base(c.List)).Rotation
 	}
 	list, siphons := strings.CutSuffix(c.Style, "_siphon")
+	list, strikes := strings.CutSuffix(list, "_strike")
 	name := func(names map[string]string) string {
 		if v, ok := names[list]; ok {
 			return v
@@ -157,13 +158,18 @@ func rotation(c character) *proto.APLRotation {
 	case "WARRIOR":
 		return apl("ui/specs/warrior/dps", name(map[string]string{"fury": "fury", "fury_2h": "fury_2h", "arms": "arms"}))
 	case "MAGE":
-		if c.Style == "arcane_bolt" {
+		r := apl("ui/specs/mage/dps", name(map[string]string{"arcane": "arcane", "arcane_bolt": "arcane", "arcaneFire": "arcaneFireFill", "frostfire": "ffb", "fire": "deepFire", "frost": "frost", "frostMana": "frost"}))
+		if list == "arcane_bolt" {
 			// The list of the page ends with Arcane Blast: who does not have it casts Frostbolt instead, as in MageCombat.lua.
-			r := apl("ui/specs/mage/dps", "arcane")
 			r.PriorityList = append(r.PriorityList, &proto.APLListItem{Action: action(`{"castSpell":{"spellId":{"spellId":10181}}}`)})
-			return r
 		}
-		return apl("ui/specs/mage/dps", name(map[string]string{"arcane": "arcane", "arcaneFire": "arcaneFireFill", "frostfire": "ffb", "fire": "deepFire", "frost": "frost", "frostMana": "frost"}))
+		if strikes {
+			// These lists strike a single enemy, whatever their number. From three on, Flamestrike goes first when it lands on a
+			// ground that burns no more, as in MageCombat.lua.
+			r.PriorityList = slices.Insert(r.PriorityList, 0, &proto.APLListItem{Action: action(`{"castSpell":{"spellId":{"spellId":10216}},"condition":
+				{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":10216}}},"rhs":{"spellCastTime":{"spellId":{"spellId":10216}}}}}}`)})
+		}
+		return r
 	case "PRIEST":
 		return page("ui/specs/priest/dps/defaults.siml")
 	case "WARLOCK":
@@ -264,7 +270,7 @@ func instead(c character, r *proto.APLRotation, spells map[int32]bool) {
 		}
 	}
 	first := map[string][2]int32{"arcane": {1326082, 10181}, "arcane_bolt": {1326082, 10181}, "arcaneFire": {1326082, 10207}, "fire": {18809, 10151}, "frostfire": {18809, 10151},
-		"destruction": {1293813, 11661}}[strings.TrimSuffix(c.Style, "_siphon")]
+		"destruction": {1293813, 11661}}[strings.TrimSuffix(strings.TrimSuffix(c.Style, "_siphon"), "_strike")]
 	if !spells[first[0]] {
 		return
 	}

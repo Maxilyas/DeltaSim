@@ -441,10 +441,11 @@ function E.NewFight(c)
   return crowd
  end
  -- The same spell on every enemy, at once.
- -- True when it struck somebody critically.
+ -- True when it struck somebody critically. S.foe: the one that it is hitting.
  local function sweep(S)
   local struck=false
   for i=1,targets() do
+   S.foe=i
    local amount,critical=strike(S,i==1 and S.main or S.adds)
    if amount then deal(S,amount,critical,i==1);struck=struck or critical
    else
