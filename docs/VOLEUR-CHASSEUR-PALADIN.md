@@ -381,9 +381,9 @@ Au niveau 60, il se bat contre le même boss que le Guerrier Protection, qui le 
 | Les mêmes, durée tirée | 26 | 0,20 %, 0,81 % | 0,09 %, 0,25 % | 0,08 %, 0,24 % |
 | Deux, trois et quatre cibles | 6 | 0,07 %, 0,15 % | 0,08 %, 0,22 % | 0,10 %, 0,20 % |
 | Un talent, une habitude ou un peuple à la fois | 74 | 0,13 %, 0,35 % | 0,14 %, 0,67 % | 0,12 %, 0,53 % |
-| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 212 | @wear |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 212 | 0,20 %, 0,73 % | 0,11 %, 0,41 % | 0,10 %, 0,37 % |
 
-Ce qu’un changement apporte s’écarte en moyenne de @gainhold point pour la tenue et de @gainrest point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe. Le pire vient de ses combats de 45 secondes au bâti équilibré, où il encaisse 0,3 à 0,6 % de moins que dans WoWSims, sur 100 000 combats. De la cinquième à la quinzième seconde, la référence donne l’Inspiration de son soigneur un peu moins souvent que plus tard : c’est environ un quart de l’écart. Le reste n’est pas expliqué.
+Ce qu’un changement apporte s’écarte en moyenne de 0,15 point pour la tenue et de 0,10 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe. Le pire vient de ses combats de 45 secondes au bâti équilibré, où il encaisse 0,3 à 0,6 % de moins que dans WoWSims, sur 100 000 combats. De la cinquième à la quinzième seconde, la référence donne l’Inspiration de son soigneur un peu moins souvent que plus tard : c’est environ un quart de l’écart. Le reste n’est pas expliqué.
 
 **Sa rotation** est la liste de la page de la référence (`default.apl`). Il engage avec le Sceau du croisé et le juge aussitôt, puis garde le Sceau de fureur. Le jugement part dès qu’il est prêt, hors du temps de recharge global. Ensuite, dans l’ordre : Consécration, Horion sacré s’il l’a, Bouclier sacré, Frappe sacrée, Exorcisme contre un mort-vivant ou un démon. Templar’s Bulwark part tout de suite.
 
