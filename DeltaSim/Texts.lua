@@ -1349,7 +1349,7 @@ local T={
  ["relic.272431"]="Vague de soins te coûte 5 % de mana de moins.",["relic.272432"]="Éclair donne aussi des charges d’Arme du Maelström, deux fois moins souvent que ton arme.",
  ["relic.272433"]="Horion de flammes dure 3 secondes de plus.",["relic.279249"]="+4 % de critique pour Vague de soins inférieurs.",
  ["relic.280604"]="+10 % de dégâts pour Frappe-tempête.",["relic.19344"]="+20 % de dégâts pour tes sorts, qui coûtent 20 % de mana de plus, 20 s toutes les 5 min.",
- ["relic.278963"]="Nova de feu prolonge ton Horion de flammes d’une seconde, de trois sur une Bête.",["relic.278440"]="Contre un Mort-vivant, un horion avance Frappe-tempête d’une demi-seconde.",["relic.278970"]="+15 dégâts des sorts quand tu n’as pas bougé depuis 5 s.",
+ ["relic.278963"]="Nova de feu prolonge ton Horion de flammes d’une seconde, de trois sur une Bête.",["relic.278440"]="Contre un Mort-vivant, un horion avance Frappe-tempête d’une demi-seconde.",["relic.278970"]="+44 soins et +15 dégâts des sorts quand tu n’as pas bougé depuis 5 s.",
  ["page.slotFilled"]="Ton arme à deux mains prend aussi cette main. Essaie d’abord une arme à une main.",
  ["page.slotGrip"]="Un tank tient un bouclier. Choisis d’abord une arme à une main dans « Toutes les pièces ».",
  ["page.slotFree"]="Un tank tient un bouclier. Ces armes à une main lui laissent la place : ce qu’elles changent face à %s.",

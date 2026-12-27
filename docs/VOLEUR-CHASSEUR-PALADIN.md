@@ -432,10 +432,10 @@ Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_pa
 | Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,10 % | 0,16 % |
 | Un groupe de cinq, de même | 7 | 0,13 % | 0,24 % |
 | Un talent, un autre peuple, une aide du raid, le livre | 24 | 0,22 % | 0,49 % |
-| Un bijou, un libram, un enchantement, une pièce | 27 | 0,21 % | 0,36 % |
+| Un bijou, un libram, un enchantement, une pièce | 28 | 0,21 % | 0,36 % |
 | Un ensemble | 5 | 0,17 % | 0,30 % |
 
-Ce qu’un changement rapporte, en pour cent du total : à 0,10 point près en moyenne sur 56 changements, 0,34 au pire, et aucun dans le mauvais sens.
+Ce qu’un changement rapporte, en pour cent du total : à 0,10 point près en moyenne sur 57 changements, 0,34 au pire. Aucun changement d’au moins 1 % n’a le mauvais signe. Deux, presque nuls, n’ont pas le même des deux côtés : Green Dragon Mail (+0,03 contre −0,10 %) et le retrait de Horion sacré avec ce qui en dépend (+0,15 contre −0,04 %).
 
 ### Ses règles à ne pas reperdre
 

@@ -1417,7 +1417,7 @@ local T={
  ["relic.272431"]="Healing Wave costs you 5% less mana.",["relic.272432"]="Lightning Bolt gives stacks of Maelstrom Weapon too, half as often as your weapon.",
  ["relic.272433"]="Flame Shock lasts 3 seconds longer.",["relic.279249"]="+4% critical strike for Lesser Healing Wave.",
  ["relic.280604"]="+10% damage for Stormstrike.",["relic.19344"]="+20% damage for your spells, which cost 20% more mana, 20 sec every 5 min.",
- ["relic.278963"]="Fire Nova makes your Flame Shock last one second longer, three on a Beast.",["relic.278440"]="Against an Undead, a shock brings Stormstrike back half a second sooner.",["relic.278970"]="+15 spell damage when you have not moved for 5 sec.",
+ ["relic.278963"]="Fire Nova makes your Flame Shock last one second longer, three on a Beast.",["relic.278440"]="Against an Undead, a shock brings Stormstrike back half a second sooner.",["relic.278970"]="+44 healing and +15 spell damage when you have not moved for 5 sec.",
  ["page.slotFilled"]="Your two-handed weapon fills this hand too. Try a one-handed weapon first.",
  ["page.slotGrip"]="A tank holds a shield. First choose a one-handed weapon in “All items”.",
  ["page.slotFree"]="A tank holds a shield. These one-handed weapons leave room for it: what they change against %s.",

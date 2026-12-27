@@ -31,7 +31,7 @@ def cases():
 TALENTS="divineIntellect reverence healingLight divineFavor illumination infusionOfLight oathOfLight boundlessLight oathOfLight+boundlessLight holyPower lightsVigil holyShock+boundlessLight+lightsVigil"
 TRINKETS={**{i:n for i,n in C.TRINKETS.items() if i!=19958},19343:"Scrolls of Blinding Light",19952:"Gri'lek's Charm",20512:"Sanctified Orb"}
 RELICS={0:"no libram",23006:"Libram of Light",228175:"Libram of Holy Alacrity",279248:"Libram of Infusion"}
-PIECES={"Flash gloves":{10:273329},"Thornrot Treads":{8:278238}}
+PIECES={"Flash gloves":{10:273329},"Thornrot Treads":{8:278238},"Gathering Flame":{7:278970}}
 SETS={"Lightforge":{10:16724,1:16727,3:16729,5:16726,6:16723},"Soulforge":{10:226975,1:226976,3:226969,5:226973},"Justice":{10:273913,1:280936,3:273914,5:280934,7:273912},
     "Freethinker":{2:19588,5:19825,6:19826},"Green Dragon Mail":{10:20296,5:15045,7:15046}}
 RAID={1:22428,2:23058,3:22429,15:21583,5:21663,9:21604,10:22426,6:21582,7:21667,8:22430,11:23066,12:19382,13:19395,14:23047,16:21839,17:21610,18:23006}

@@ -384,8 +384,8 @@ function M.build(b,settings)
   end
   for step in pairs(X.unread[id] or {}) do if n>=step then warn(T("warn.set",db.setNames[id] or T("warn.anySet")));break end end
  end
- -- These leggings give their spell damage twice to somebody who does not walk, from before the pull (items_armor.go).
- if b.gear[7]==278970 then add({sp=15}) end
+ -- These leggings give what they give to spells and to heals twice to somebody who does not walk, from before the pull (items_armor.go).
+ if b.gear[7]==278970 then add({sp=15,heal=44}) end
  -- 13937 is used before every fight, and two of them in a group give their Intellect once (items_party_test.go). Atiesh gives its
  -- wearer what it gives the group.
  if b.gear[16]==13937 and not p.buffs.headmastersCharge then add(X.buffs.headmastersCharge) end
