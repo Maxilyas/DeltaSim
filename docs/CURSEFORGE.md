@@ -50,6 +50,16 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.39.2
+
+- Tooltips in pictures. The answer is now an arrow, one word and a number of the same colour, and the icon of the piece you wear says which hand, ring or trinket it is about. No calculation changes.
+- With Shift: what you gain on the left, what you lose on the right, icons for your abilities and your enchant, and about half the height when you have several outfits.
+- Tanks: another two-handed weapon is no longer a plain "better" while you tank without a shield. The addon says that a shield is what you miss.
+- A piece that suits another role names that role.
+- "Keep for later" lists the two best pieces first, then the nearest one. "Wear now" shows one piece for each slot.
+- Item pages: the sign of each piece stands on its column, and each big number has its unit.
+- Clearer words everywhere: raid buffs, damage per second, going back, trying a piece.
+
 ## Changelog · 0.39.1
 
 - Corrections only, from a fresh review of 0.39.0 against the real interface code of the game.

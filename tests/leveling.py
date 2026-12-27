@@ -905,7 +905,8 @@ r=row(f({"str",-4},{"sta",3}));assert(V.phrase(r)=="Mieux pour tenir, moins bien
 r=row(f({"str",4},{"agi",-3},{"sta",3}));assert(V.phrase(r)=="Incertain face à tes gants" and V.label(r)=="Compromis")
 -- A clear gain or loss never becomes a trade-off, and its lines stay as they were.
 r=row(f({"str",4},{"sta",3},{"armorValue",-12}));assert(r.direction=="gain" and V.phrase(r)=="Mieux que tes gants" and not W.parted(r))
--- Real pieces: every number of the comparison is written once, behind the word of its side.
+-- Real pieces: every number that counts is written once, behind the picture of its side.
+local function sided(text,side) return text:find("Icons\\\\"..S.emblem.sides[side]..":",1,true)~=nil end
 local n=0
 for id,i in pairs(DeltaSimCatalog.items) do
  if i.kind==7 and (DeltaSimLevels[id] or 99)<=27 and not i.suffix and n<200 then
@@ -915,8 +916,14 @@ for id,i in pairs(DeltaSimCatalog.items) do
    n=n+1;local seen=0 for _,g in ipairs(groups) do seen=seen+#g.facts end;assert(seen==#one.facts)
    -- With Shift. The short tooltip keeps the sides for who has to choose, and what counts for everybody.
    local body,short=table.concat(V.lines(item,v,true),"\\n"),table.concat(V.lines(item,v,"stats"),"\\n")
-   assert(body:find("Pour tuer",1,true) and body:find("Pour tenir",1,true));for _,fact in ipairs(one.facts) do assert(mockTold(body,S.facts.text(fact,true))) end
-   assert((short:find("Pour tuer",1,true)~=nil)==(one.open=="mixed"),short)
+   -- A side whose only number already ends the first line has no line of its own.
+   for _,g in ipairs(groups) do
+    local counted=0;for _,fact in ipairs(g.facts) do if not fact.neutral then counted=counted+1 end end
+    assert(counted==0 or S.emblem.sides[g.name] and (sided(body,g.name) or counted==1 and mockTold(body:match("^[^\\n]+\\n([^\\n]+)"),S.facts.cell(V.lead(one)).text)),body)
+   end
+   assert(not body:find("Pour tuer",1,true),body)
+   for _,fact in ipairs(one.facts) do assert(fact.neutral and (fact.delta or fact.key=="weaponSpeed" or fact.key=="weaponType") or mockTold(body,S.facts.cell(fact).text) or mockTold(body,S.facts.text(fact,true)),body) end
+   assert(one.open=="mixed" or not sided(short,"kill"),short)
    for _,fact in ipairs(one.facts) do if fact.delta and not fact.neutral then assert(mockTold(short,S.facts.cell(fact).text),short) end end
    if V.sides(one) and not sample then sample=id end
   end

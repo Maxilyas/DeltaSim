@@ -102,12 +102,12 @@ assert(not ids():find("776") and not ids():find("8250") and not ids():find("118"
     picture(vm,"rappel-23")
     vm.execute('''
 local S,R=DeltaSim,DeltaSim.reminders
--- Same words as the tooltip: what counts at once, the greys for who holds Shift.
+-- Same words as the tooltip: what counts at once and with Shift, the greys in the window alone.
 local body=tooltip(R.rows[1].link)
 for _,fact in ipairs(R.rows[1].row.facts) do assert((body:find(S.facts.cell(fact).text,1,true)~=nil)==(not fact.neutral),S.facts.cell(fact).text..body) end
 function IsShiftKeyDown() return true end
 body=tooltip(R.rows[1].link)
-for _,fact in ipairs(R.rows[1].row.facts) do assert(body:find(S.facts.text(fact),1,true),body) end
+for _,fact in ipairs(R.rows[1].row.facts) do assert(fact.neutral or mockTold(body,S.facts.cell(fact).text),body) end
 function IsShiftKeyDown() return false end
 -- Wearing the piece removes it from the list, and an empty list closes.
 local n=#R.rows
