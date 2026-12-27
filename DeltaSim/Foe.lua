@@ -199,11 +199,10 @@ function F.fight(x,f)
  -- What a blow takes from him on average, as he stands when it leaves: every way that the one roll can go, with its chance. The roll
  -- itself only decides what follows, his rage and what a dodge opens. The sum of these averages has the same mean as that of the
  -- blows, and a tenth of its luck: two pieces are told apart in as many fights less.
- local function expected(low)
+ local function expected(low,held)
   local left=1-miss
-  left=left-min(left,dodge)
-  left=left-min(left,parry)
-  local blocked=min(left,block)
+  if not held then left=left-min(left,dodge);left=left-min(left,parry) end
+  local blocked=held and 0 or min(left,block)
   left=left-blocked
   local critical=min(left,crit)
   left=left-critical
@@ -214,8 +213,8 @@ function F.fight(x,f)
    local let=i==1 and bare or quick
    -- What the shield leaves of a blow: some of the smallest may be stopped whole.
    local a,b=let*low-value,let*(low+span)-value
-   local held=a>=0 and (a+b)/2 or b>0 and b*b/(2*(b-a)) or 0
-   out=out+(i==1 and 1-x.inspired or x.inspired)*(blocked*held+(2*critical+1.5*crushing+left)*let*mean)
+   local passed=a>=0 and (a+b)/2 or b>0 and b*b/(2*(b-a)) or 0
+   out=out+(i==1 and 1-x.inspired or x.inspired)*(blocked*passed+(2*critical+1.5*crushing+left)*let*mean)
   end
   return out
  end
@@ -254,8 +253,8 @@ function F.fight(x,f)
   ev.t=snap(t+every*foe.slow)
   if j>targets(t) then return end
   local low=(foe.weakened>t and x.weak or x.low)-more.less
-  if measured then sum=sum+expected(low) end
   local u,held=roll("foe hit"),busy() -- nothing is dodged, parried or blocked during a cast (gcd.go)
+  if measured then sum=sum+expected(low,held) end
   local at=miss
   if u<at then return end
   at=at+(held and 0 or dodge)

@@ -554,7 +554,7 @@ function E.NewFight(c)
    if shielded then five() end
   end
   foe=DeltaSimFoe.fight(x,{roll=roll,schedule=schedule,targets=targets,crowd=crowd,met=met,
-   now=function() return t end,busy=function() return castUntil>t end,moved=function() eventsMoved=true end})
+   now=function() return t end,busy=function() return castUntil>t or rare.thrown>t end,moved=function() eventsMoved=true end})
   if K then K.foe=foe end
   c.meet=function()
    rare.enraged,enrage,strong=nil,nil,nil
@@ -1799,7 +1799,7 @@ function E.NewFight(c)
   if not c.raidShout then buffAP=buffAP+c.shout end
  end
  local function clearClocks()
-  t,gcdUntil,castUntil=0,0,0
+  t,gcdUntil,castUntil,rare.thrown=0,0,0,0
   form=K and 2 or arms and 1 or 3
   battle,berserk,berserkFrom,auraAt=form==1,form==3,-9,huge
   if berserk then buffCrit,rare.spellCrit=buffCrit+3,rare.spellCrit+3 end
@@ -1825,9 +1825,9 @@ function E.NewFight(c)
   move=function(ev,at) ev.t=snap(at);eventsMoved=true end,
   power=function(n) rare.sp=rare.sp+(n or 0);return rare.sp end,
   totem=function() end,juju=function(at) jujuUntil=at end,
-  -- Throwing an explosive takes a moment and loses the attack kept for the next swing.
+  -- Throwing an explosive takes a moment and loses the attack kept for the next swing. Until then he avoids no blow (Foe.lua, busy).
   gcd=function(at)
-   if at then gcdUntil,lookAt=at,at;nextSwing,pressing=nil,nil;pressReady=max(pressReady,at) end
+   if at then gcdUntil,lookAt,rare.thrown=at,at,at;nextSwing,pressing=nil,nil;pressReady=max(pressReady,at) end
    return t<STILL and huge or gcdUntil
   end,
   restart=function(at)
