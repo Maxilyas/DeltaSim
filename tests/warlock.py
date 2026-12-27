@@ -381,6 +381,26 @@ for _,q in ipairs({{"ruin",1,"ruin"},{"ruin",2,"destruction"},{"wrack",3,"wrack"
  local function list() return M.build(b,{duration=60,target={level=63,armor=3731,count=q[2]}}).options.style end
  assert(list()==q[3],q[1].." against "..q[2]);b.options.style=q[1];assert(list()==q[1])
 end
+-- In less than a minute, Shadow Bolts fed by Affliction are cast by the list that starts all its banes at once, that comes to several enemies
+-- as soon as three are there. The length is the one that was asked for: neither the seconds drawn around it nor the clothes change it.
+for _,q in ipairs({{"ruin",15,1,"wrack"},{"ruin",45,1,"wrack"},{"ruin",60,1,"ruin"},{"ruin",30,2,"destruction"},{"ruin",15,2,"wrack"},{"ruin",15,3,"destruction"},{"wrack",15,1,"wrack"},{"wrack",45,3,"destruction"},{"wrack",55,3,"wrack"},{"wrack",60,3,"wrack"},{"demoFire",15,1,"demoFire"},{"destruction",15,1,"destruction"}}) do
+ local b=M.preset(presetOf(q[1]),true,"Human")
+ for _,around in ipairs({0,5,10}) do for _,gear in ipairs({b.gear,{}}) do
+  b.gear=gear
+  local p=M.build(b,{duration=q[2],durationVariation=around,target={level=60,armor=3000,count=q[3]}})
+  assert(p.options.style==q[4],q[1].." "..q[2].." s: "..p.options.style)
+ end end
+end
+do
+ local kept,b=DeltaSimDB,M.preset(presetOf("ruin"),true,"Human")
+ for seconds,name in pairs({[30]="wrack",[180]="ruin"}) do DeltaSimDB={duration=seconds,target={}};assert(D.style(b)==name and D.lists(b.talents)[1]==name) end
+ DeltaSimDB=kept
+end
+-- Whoever plays it without Wrack keeps his demon: it brings more than its sacrifice.
+do
+ local out,gift=D.demons({demonicSacrifice=1},"wrack",{});assert(out=="Succubus" and not gift)
+ out,gift=D.demons({demonicSacrifice=1,wrack=1},"wrack",{});assert(not out and gift=="Imp")
+end
 assert(table.concat(D.lists(of("wrack")),",")=="wrack,ruin" and table.concat(D.lists(of("demoFire")),",")=="ruin,demoFire,demoShadow" and table.concat(D.lists(of("destruction")),",")=="ruin,destruction")
 -- Every list plays with any talents, however few.
 for _,name in ipairs({"wrack","ruin","demoFire","demoShadow","destruction"}) do for count=1,8,7 do
