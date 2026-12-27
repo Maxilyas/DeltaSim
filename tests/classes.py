@@ -22,7 +22,7 @@ CLASSES={
  "DRUID":("Druide",("balance","cat","bear","restoration"),"Idole"),
 }
 # The roles that an engine plays at level 60.
-FIGHTS={"WARRIOR":CLASSES["WARRIOR"][1],"PALADIN":CLASSES["PALADIN"][1],"PRIEST":CLASSES["PRIEST"][1],"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat","bear"),"WARLOCK":CLASSES["WARLOCK"][1]}
+FIGHTS={"WARRIOR":CLASSES["WARRIOR"][1],"PALADIN":CLASSES["PALADIN"][1],"PRIEST":CLASSES["PRIEST"][1],"SHAMAN":CLASSES["SHAMAN"][1],"DRUID":("balance","cat","bear"),"WARLOCK":CLASSES["WARLOCK"][1]}
 HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
@@ -955,7 +955,7 @@ end
 def both():
     """The Paladin fights in his three roles at level 60, with two engines (Stage.lua): from one to another and back, statistics for all of them
     before, points that no longer hide a statistic, and files from before his roles. What each role answers has its suite: combat_ui.py,
-    paladin_holy.py, paladin_tank.py. Then a Shaman, for a role that no engine plays beside one that fights."""
+    paladin_holy.py, paladin_tank.py. Then a Druid, for a role that no engine plays beside one that fights."""
     def session(level,saved=None,token="PALADIN"):
         vm=display.session(token,first=saved is None,level=level,saved=saved)
         vm.execute(leveling.CLIENT+quests.QUEST+HEARD,name="classes client");vm.execute("level=%d;R=DeltaSim.roles"%level)
@@ -1102,18 +1102,18 @@ S.roles.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS")
 ''',name="both, next session")
     print("Paladin: role by his talents, his choice from the bar, the settings and the chat, fights for three roles with two engines, statistics before 60, points OK")
     # A role that the engines leave out, beside one that fights.
-    low=session(52,token="SHAMAN")
+    low=session(52,token="DRUID")
     low.execute('''
 start();R=S.roles;gear(50);reread();R.choose("restoration");assert(not H.applies() and not R.fights())
 for _,item in ipairs(S.loot.bags) do assert(not S.verdict.current(item).ahead,"level 60 for a role without fights") end
 E.navigate(3);local text=all();assert(text:find("DeltaSim ne simule pas de combat pour ce rôle",1,true) and text:find("Au niveau 60 aussi, DeltaSim comparera les statistiques",1,true) and not text:find("pour ta classe",1,true),text)
 assert(S.text("fact.limit")=="DeltaSim compare les statistiques. Il ne simule pas de combat pour ce rôle.",S.text("fact.limit"))
-R.choose("enhancement");assert(S.text("fact.limit")==S.texts["fact.limit"])
+R.choose("cat");assert(S.text("fact.limit")==S.texts["fact.limit"])
 ''',name="aside, before 60")
-    vm=session(60,token="SHAMAN")
+    vm=session(60,token="DRUID")
     vm.execute('''
-start();R=S.roles;gear(60);for _,b in ipairs(S.class.builds) do if b.role=="enhancement" then S.state.talentString=b.code;break end end;reread();open()
-assert(R.now.key=="enhancement" and S.engine=="mana" and S.unit=="DPS")
+start();R=S.roles;gear(60);for _,b in ipairs(S.class.builds) do if b.role=="cat" then S.state.talentString=b.code;break end end;reread();open()
+assert(R.now.key=="cat" and S.engine=="mana" and S.unit=="DPS")
 local function answered() for _,item in ipairs(S.loot.bags) do for _,row in ipairs(S.verdict.current(item).rows) do if row.margin then return row end end end end
 -- Its statistics, its page, no DPS anywhere.
 E.navigate(4);E.settings=2;local own=0;for j,role in ipairs(R.list) do if role.key=="restoration" then own=1+j end end
@@ -1128,14 +1128,14 @@ S.simulate(false,true,true);assert(not S.busy);S.toggleMode(true);assert(not S.e
 printed={};SlashCmdList.DELTASIM("dps");assert(heard("pour ce rôle"));printed={};SlashCmdList.DELTASIM("points");assert(heard("Ce rôle n’a pas de note globale"))
 -- Back in one click of the bar, from the page of a slot: what it offered to him leaves with him.
 E.enter(1);E.pickSlot(5);S.Draw();mockDrain(100000);assert(S.goals.facts and #S.goals.list(5)>0 and S.essentialModel().chart.facts)
-press(R.find("enhancement").name);assert(not S.lastDrawError and #S.goals.list(5)==0 and not S.essentialModel().chart.facts,S.lastDrawError);mockDrain(100000)
+press(R.find("cat").name);assert(not S.lastDrawError and #S.goals.list(5)==0 and not S.essentialModel().chart.facts,S.lastDrawError);mockDrain(100000)
 assert(S.engine=="mana" and S.sheet.autoRaid and S.unit=="DPS" and answered())
 -- Other talents learned while that page is open: the same, without a word from the player.
-R.choose(nil);local code=S.state.talentString;for _,b in ipairs(S.class.roads) do if b.role=="restoration" then S.state.talentString=b.code;break end end;S.read();S.Draw();mockDrain(100000);S.Draw()
+R.choose(nil);local code=S.state.talentString;S.state.talentString="--555";S.read();S.Draw();mockDrain(100000);S.Draw()
 assert(R.now.key=="restoration" and #S.goals.list(5)>0 and S.essentialModel().chart.facts and not S.lastDrawError)
-S.state.talentString=code;S.read();S.Draw();assert(R.now.key=="enhancement" and S.engine=="mana" and S.sheet.autoRaid and not S.lastDrawError,S.lastDrawError)
+S.state.talentString=code;S.read();S.Draw();assert(R.now.key=="cat" and S.engine=="mana" and S.sheet.autoRaid and not S.lastDrawError,S.lastDrawError)
 ''',name="aside, at 60")
-    print("Shaman: who heals without fights beside who strikes, statistics without a DPS on any page, and back OK")
+    print("Druid: who heals without fights beside who strikes, statistics without a DPS on any page, and back OK")
 
 # What a client may answer to a text of code: no such function, an error, nothing, or a text that does not run.
 def other():
