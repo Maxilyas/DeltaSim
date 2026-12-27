@@ -83,15 +83,15 @@ function V.row(r,row,env)
 end
 local headline={"delta","margin","samples","base","value","percent","direction","settled","cause"}
 local rank={pending=1,stopped=2,unavailable=3,missing=4,unusable=5}
+-- With two slots, the one where the piece reads best comes first.
+local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
+local function place(v) return order[v.direction or v.open] or 6 end
 -- Below level 60: what the items alone say. No unit, no number that sums them up.
 -- plan comes from Facts.plan. required is the level the client asks, when it is known.
 local function factual(item,plan,required)
  local out={id=item.id,key=item.key,method="facts",partial=false,rows={},reasons={},warnings={},level=plan.level,required=required}
  local locked=required~=nil and plan.level~=nil and required>plan.level
  local first
- -- With two slots, the one where the piece reads best comes first.
- local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
- local function place(v) return order[v.direction or v.open] or 6 end
  for j,row in ipairs(plan.rows) do
   local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},remarks={},old={id=row.old}}
   -- What explains the number is no doubt about it: the tooltip writes it in grey.

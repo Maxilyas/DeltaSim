@@ -187,7 +187,9 @@ end
 L.mobNotes=mobNotes
 -- Build exactly one replacement from worn gear. Also used by the single-item
 -- planner, including when a filter only shows one of two possible slots.
--- The sheet with this one piece replaced, before any profile is built.
+-- The sheet with this one piece replaced, before any profile is built. Only what a piece can move is its own, the rest is that of b:
+-- a search builds a thousand of them.
+local moved={"gear","ench","suffix","poisons","stones"}
 function L.trial(b,item,slot)
  local old=b.gear[slot]
  local worn=db.items[old]
@@ -196,7 +198,9 @@ function L.trial(b,item,slot)
  if worn and worn.suffix and not b.suffix[slot] then return nil,T("error.wornSuffix"),"worn_suffix" end
  if b.pendingLinks and b.pendingLinks[slot] then return nil,T("error.enchantWait"),"enchant_pending" end
  if enchant and not M.enchant(b,slot) then return nil,T("part.enchant"),"enchant_unknown" end
- local z=M.copy(b)
+ local z={}
+ for k,v in pairs(b) do z[k]=v end
+ for _,k in ipairs(moved) do z[k]=M.copy(b[k]) end
  local keep,lost=L.enchant(b,item,slot)
  local err,code=swap(z,item,slot,keep)
  if err then return nil,err,code end

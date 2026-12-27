@@ -169,9 +169,22 @@ local function worths(t,profile,already)
  end
  return out
 end
+-- Their sum alone, in the same order: read for every piece of a search.
 local function points(t,profile,already)
- local score=0
- for _,q in ipairs(worths(t,profile,already)) do score=score+q.value end
+ local score,capped,caps=0,nil,already and profile.caps
+ for k,weight in pairs(profile.weights) do
+  local word=kin[k] or k
+  if caps and caps[word] then
+   capped=capped or {}
+   capped[word]=(capped[word] or 0)+(t[k] or 0)*weight/profile.weights[word]
+  else score=score+(t[k] or 0)*weight end
+ end
+ if capped then
+  for word,amount in pairs(capped) do
+   local from=already[word] or 0
+   score=score+climb(caps[word],profile.weights[word],from,from+amount/PER)
+  end
+ end
  return score
 end
 -- For the pages: what each statistic of an outfit brings, and what more of it would (weight, or ten when it is capped).

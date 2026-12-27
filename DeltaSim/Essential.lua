@@ -168,8 +168,7 @@ local function order(a,b)
  return a.index<b.index
 end
 -- Words and colors of a comparison without a fight, for Expedition.lua.
-local function present(row,required,reach)
- if row.method~="facts" then return end
+local function describe(row)
  local view={cells={}}
  row.view=view
  if not row.facts then
@@ -189,11 +188,16 @@ local function present(row,required,reach)
  end
  view.reading=V.sides(row) or V.reading(row)
  view.parted=S.path.parted(row)~=nil or nil
- if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
- elseif reach then view.label,view.tone=T("view.reach",reach),"later"
+ if row.cause=="level_item" then view.label,view.tone=T("view.required",row.required),"later"
+ elseif row.reach then view.label,view.tone=T("view.reach",row.reach),"later"
  else view.label,view.tone=view.reading,row.direction or row.open=="aside" and "equal" or "mixed" end
  if row.open=="armor" or row.plain or row.swap or row.open=="type" and #row.warnings>1 then view.note=row.warnings[1] elseif row.open=="untrained" then view.note=row.reasons[row.cause=="level_item" and 2 or 1]..(row.learn and " "..T("reason.learn") or "") end
  if #view.cells==0 then view.note=row.tells or T("fact.none") end
+end
+-- A page shows a few pieces of a long list: each one is put into words when it is drawn.
+local drawn={__index=function(row,key) if key=="view" then describe(row);return rawget(row,key) end end}
+local function present(row,required,reach)
+ if row.method=="facts" then row.required,row.reach=required,reach;setmetatable(row,drawn) end
 end
 local function itemLevel(item,required)
  local parts={}
@@ -736,13 +740,14 @@ local function reasons(p)
  return first..(second and " "..second or "")
 end
 local function map(v,env)
+ local current=not G.facts and G.current()
  local m={places={},progress=G.total>0 and G.done/G.total or 0,ready=G.ready,facts=G.facts or S.facts.available() or nil,hidden=G.hidden,error=G.error}
  local key=E.place
  for j,p in ipairs(G.shown) do
   local place={key=p.key,icon=S.emblem.of(p.key) or "inv_misc_spyglass_01",index=j,name=G.name(p),tier=p.tier,effort=p.effort,reach=p.reach and not (G.facts and p.gain==0) or false,rough=p.rough,seen=p.seen,at=p.at,kind=p.kind,
    recommended=p.key==G.recommended or nil,followed=G.following(p.key) and true or nil,count=#p.pieces,gain=p.gain,
    -- A leader that more fights can still move says so. Without any piece yet, three dots.
-   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and G.current() and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
+   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and current and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
   -- Under the mouse, a pin says why it is for now or for later.
   place.tip=place.name.."\n"..reasons(p)
   place.open=function() E.place=p.key;E.first=1 end
@@ -902,17 +907,19 @@ local function most(v,slot)
  end
  -- Just after level 60, the places still hold what they said in statistics.
  -- What the search found for another fight or another outfit waits for its new fights: three dots, not an old number.
- local one=not G.facts and G.current() and G.top(slot) or nil
+ local one=v.current and G.top(slot) or nil
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
  if top and top>=.05 then return {text=whole(top,true),sure=true} end
  -- Under a small picture an estimate has no decimal: seventeen of them stand side by side.
  if one and one.value.delta>=.05 then return {text="≈"..(one.value.delta>=.95 and string.format("%+.0f",one.value.delta) or whole(one.value.delta,true)),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
- if one or G.awake and not G.ready or not G.facts and G.sign and not G.current() then return {text="…",tip=T("page.slotWait")} end
+ if one or G.awake and not G.ready or not G.facts and G.sign and not v.current then return {text="…",tip=T("page.slotWait")} end
  -- Nothing better within reach is no equality: the page of the slot can still hold the piece of a raid.
  return G.ready and {text="0",tip=T("page.slotNone")} or nil
 end
 local function marks(v)
  local out={}
+ -- One question for the seventeen places: a search that starts again would build its answer for each.
+ v.current=not G.facts and G.current()
  local lit={}
  if v.map and v.map.selected then for _,o in ipairs(v.map.selected.pieces) do lit[o.slot]=o end end
  for _,slot in ipairs(M.slots) do
@@ -974,7 +981,8 @@ function E.model()
  if not S.engine or not blocked and not v.missing then contexts(v) end
  v.offer=S.fight.ways().dps
  if v.missing then repair(v,profile) end
- v.hold=owned()
+ -- The verdict of each piece of the bags is read for the page that shows them.
+ if v.page==1 then v.hold=owned() end
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
  elseif v.page==3 then
   local both=S.engine and not S.ep and v.level==60

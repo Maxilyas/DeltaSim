@@ -206,18 +206,17 @@ function Q.read(m,p)
  end
  -- What a piece holds can leave with it: seen once. What it would bring fights.
  local function holds(e,f,name,bare)
-  if e==f then return end
   if charm(f) then dark(name.." enchant") elseif charm(e) then add(terms,step(m,name.." bare",bare),1) end
  end
  if S.engine=="mana" or S.engine=="caster" then
-  for _,slot in ipairs(M.slots) do if not (slot==17 and empty) then
+  for _,slot in ipairs(M.slots) do if ref.ench[slot]~=p.ench[slot] and not (slot==17 and empty) then
    holds(ref.ench[slot],p.ench[slot],"slot "..slot,function(q)
     q.ench[slot]=nil
     for h,at in pairs(slotOf) do if at==slot then q.enchants[h]=nil end end
    end)
   end end
  else
-  for _,h in ipairs(hands) do if not (h=="oh" and empty) then holds(ref.enchants[h],p.enchants[h],h,function(q) q.enchants[h]=nil;if q.ench then q.ench[slotOf[h]]=nil end end) end end
+  for _,h in ipairs(hands) do if ref.enchants[h]~=p.enchants[h] and not (h=="oh" and empty) then holds(ref.enchants[h],p.enchants[h],h,function(q) q.enchants[h]=nil;if q.ench then q.ench[slotOf[h]]=nil end end) end end
  end
  for _,slot in ipairs(M.slots) do
   if ref.equipment[slot]~=p.equipment[slot] and not (slot==17 and empty) then
@@ -285,6 +284,8 @@ function Q.measure(m,s,n,run)
   jobs[#jobs+1],kept[#kept+1]=p,s.held
  end
  if #jobs>0 then run(jobs,n,kept) end
+ -- What each technique did weighs ten times what the fights are worth, and nobody asks it of a step.
+ s.held.agg=nil
  note(m,s)
 end
 -- The step whose fights would help the most: the one that most questions wait for, then the largest part of the

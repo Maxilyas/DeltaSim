@@ -491,12 +491,13 @@ end
 -- beside it when it has more to give. In a dungeon, what a boss carries stands the same way beside what a quest gives, and
 -- after both what its ordinary monsters drop. So does the sword of a Rogue who holds a dagger, or the reverse. Read at every
 -- drawing for all the slots: the answer stays until the next summary.
+local kinds={"quest","plain","luck","swap","mate","check","learn"}
 function G.list(slot)
  if lists[slot] then return lists[slot] end
  local list,seen={},{}
  lists[slot]=list
  for _,p in ipairs(G.places) do
-  local tops={{},{}}
+  local tops
   -- Quests and craftsmen are many places in one: below level 60 their second piece has its chance too, when it is worth
   -- half of the first one. It can be much nearer. Two rewards of one quest are one choice.
   local many=G.low and (p.key=="quests" or p.key=="party" or p.key=="craft")
@@ -505,15 +506,17 @@ function G.list(slot)
    if v and not seen[row.key] and (clear(v) or check(v) or open(v) and v.delta>0) then
     local src=row.where[p.key]
     local rare=(p.zone or p.key=="auction") and chance(src)
+    tops=tops or {{},{}}
     local top,kind=tops[v.later and 2 or 1],v.facts and (v.facts.errand and "learn" or check(v) and "check" or v.facts.mate and "mate" or v.facts.swap and "swap" or rare) or "plain"
-    local one={row=row,value=v,place=p,src=src,luck=kind=="luck" or kind=="swap" and rare=="luck" or nil}
-    if not top[kind] or weight(v)>weight(top[kind].value) then one,top[kind]=top[kind],one end
+    local better=not top[kind] or weight(v)>weight(top[kind].value)
+    local one=(better or many and kind=="plain") and {row=row,value=v,place=p,src=src,luck=kind=="luck" or kind=="swap" and rare=="luck" or nil} or nil
+    if better then one,top[kind]=top[kind],one end
     if many and one and kind=="plain" then top.rest=top.rest or {};table.insert(top.rest,one) end
    end
   end
-  for when=1,2 do
+  for when=1,tops and 2 or 0 do
    local more
-   for _,kind in ipairs({"quest","plain","luck","swap","mate","check","learn"}) do
+   for _,kind in ipairs(kinds) do
     local one=tops[when][kind]
     if one and (not more or (one.value.gap or 0)>more) then more=one.value.gap or 0;seen[one.row.key]=true;list[#list+1]=one end
    end

@@ -8,29 +8,51 @@ F.gold,F.ink,F.dim="FFD21A","FFFFFF","C4BCAE"
 F.tone={up="45E650",down="FF6A55",same="FFC04D",none="C6BFB2"}
 -- What it takes to get a piece: already owned, easy, medium, hard.
 F.effort={[0]="8FC7FF","7FE07F","FFD21A","FF8F70"}
+-- crop: the place in the atlas, the first four numbers of a piece. Shared by all the drawings that show it, never written.
+local function skin(ui,k,x,y,w,h,crop,color,alpha)
+ local t=S.command(k)
+ t.asset,t.crop,t.color,t.alpha="native",crop,color,alpha
+ return ui.add(k,x,y,w,h,t)
+end
 local function piece(ui,k,name,x,y,scale,color,alpha)
  local p=A[name]
- return ui.add(k,x,y,p[5]*(scale or 1),p[6]*(scale or 1),{asset="native",crop={p[1],p[2],p[3],p[4]},color=color,alpha=alpha})
+ return skin(ui,k,x,y,p[5]*(scale or 1),p[6]*(scale or 1),p,color,alpha)
 end
 F.piece=piece
 -- Stretch a whole piece to a rectangle.
+local flipped={}
 function F.stretch(ui,k,name,x,y,w,h,color,alpha,flip)
  local p=A[name]
- return ui.add(k,x,y,w,h,{asset="native",crop=flip and {p[2],p[1],p[3],p[4]} or {p[1],p[2],p[3],p[4]},color=color,alpha=alpha})
+ if flip then flipped[name]=flipped[name] or {p[2],p[1],p[3],p[4]};p=flipped[name] end
+ return skin(ui,k,x,y,w,h,p,color,alpha)
 end
 -- Cut a piece in nine: corners keep their shape, the rest stretches. l, t, r, b are the sizes of
 -- the corners inside the piece, scale is what they become on screen. hollow leaves the middle out.
-local function nine(ui,k,name,x,y,w,h,m,scale,color,alpha,hollow)
+-- The nine places in the atlas do not depend on the size on screen: a piece is cut once.
+local cuts={}
+local function cut(name,l,t,r,b)
+ local c=cuts[name]
+ if c and c.l==l and c.t==t and c.r==r and c.b==b then return c end
  local p=A[name]
- local l,t,r,b=m[1],m[2],m[3] or m[1],m[4] or m[2]
- scale=math.min(scale or 1,w/(l+r),h/(t+b))
  local ux,uy=(p[2]-p[1])/p[5],(p[4]-p[3])/p[6]
- local cols={{0,l*scale,p[1],p[1]+l*ux},{l*scale,w-(l+r)*scale,p[1]+l*ux,p[2]-r*ux},{w-r*scale,r*scale,p[2]-r*ux,p[2]}}
- local rows={{0,t*scale,p[3],p[3]+t*uy},{t*scale,h-(t+b)*scale,p[3]+t*uy,p[4]-b*uy},{h-b*scale,b*scale,p[4]-b*uy,p[4]}}
- for i,c in ipairs(cols) do
-  for j,q in ipairs(rows) do
-   if c[2]>.01 and q[2]>.01 and not (hollow and i==2 and j==2) then
-    ui.add(k,x+c[1],y+q[1],c[2],q[2],{asset="native",crop={c[3],c[4],q[3],q[4]},color=color,alpha=alpha})
+ local xs,ys={p[1],p[1]+l*ux,p[2]-r*ux,p[2]},{p[3],p[3]+t*uy,p[4]-b*uy,p[4]}
+ c={l=l,t=t,r=r,b=b}
+ for i=1,3 do for j=1,3 do c[3*i+j-3]={xs[i],xs[i+1],ys[j],ys[j+1]} end end
+ cuts[name]=c
+ return c
+end
+local function nine(ui,k,name,x,y,w,h,m,scale,color,alpha,hollow)
+ local l,t,r,b=m[1],m[2],m[3] or m[1],m[4] or m[2]
+ local c=cut(name,l,t,r,b)
+ scale=math.min(scale or 1,w/(l+r),h/(t+b))
+ for i=1,3 do
+  local left=i==1 and 0 or i==2 and l*scale or w-r*scale
+  local wide=i==1 and l*scale or i==2 and w-(l+r)*scale or r*scale
+  if wide>.01 then
+   for j=1,3 do
+    local top=j==1 and 0 or j==2 and t*scale or h-b*scale
+    local high=j==1 and t*scale or j==2 and h-(t+b)*scale or b*scale
+    if high>.01 and not (hollow and i==2 and j==2) then skin(ui,k,x+left,y+top,wide,high,c[3*i+j-3],color,alpha) end
    end
   end
  end
@@ -38,7 +60,9 @@ end
 F.nine=nine
 -- top: the first line stands at the top of the box, beside a heading, however many lines the letters of the game make.
 function F.text(ui,x,y,w,h,text,color,size,align,lines,top)
- return ui.add("label",x,y,w,h,{text=tostring(text),color=color or F.ink,size=size or 14,align=align,shadow=true,lines=lines,top=top})
+ local t=S.command("label")
+ t.text,t.color,t.size,t.align,t.shadow,t.lines,t.top=tostring(text),color or F.ink,size or 14,align,true,lines,top
+ return ui.add("label",x,y,w,h,t)
 end
 -- Widths of the letters from space to tilde, in hundredths of their size, for a font like the one
 -- of the client. The letters of the game are up to 16 % wider: measured on a player's screenshot.
@@ -142,12 +166,14 @@ function F.window(ui,x,y,w,h,title,sub)
  if title then F.text(ui,x+50,y+11,w-100,26,title,F.gold,18,"CENTER") end
  if sub then F.text(ui,x+30,y+37,w-60,20,sub,F.dim,13,"CENTER") end
 end
-function F.well(ui,x,y,w,h,hot) nine(ui,"skin3",hot and "well_hot" or "well",x,y,w,h,{6,6},1) end
+-- The corners of the pieces that a page shows by dozens.
+local WELL,BUTTON,TAB,BAR={6,6},{6,7},{8,10},{4,4}
+function F.well(ui,x,y,w,h,hot) nine(ui,"skin3",hot and "well_hot" or "well",x,y,w,h,WELL,1) end
 -- kind: red for what the player came for, dark for the rest.
 function F.button(ui,x,y,w,h,text,fn,kind,tip,size)
  -- A tooltip that begins with the words of its button says only the rest.
  if tip and text~="" and tip:sub(1,#text+1)==text.."\n" then tip=tip:sub(#text+2) end
- nine(ui,"skin4","button_"..(kind=="red" and "red" or "dark"),x,y,w,h,{6,7},1)
+ nine(ui,"skin4","button_"..(kind=="red" and "red" or "dark"),x,y,w,h,BUTTON,1)
  local letter=text=="×" and h*.7 or size or math.min(15,h*.46)
  if text~="" then F.text(ui,x+4,y,w-8,h,text,kind=="red" and "FFE28A" or "EFE8DA",letter,"CENTER") end
  local area=ui.hit(x,y,w,h,fn,tip or text)
@@ -157,7 +183,7 @@ end
 -- The tabs hang under the window, like those of the character.
 function F.tab(ui,x,y,w,text,on,fn)
  local h=on and 38 or 34
- nine(ui,"skin3",on and "tab_on" or "tab",x,y,w,h,{8,10},1)
+ nine(ui,"skin3",on and "tab_on" or "tab",x,y,w,h,TAB,1)
  F.text(ui,x+4,y,w-8,h-2,text,on and F.gold or "D8CFBE",14,"CENTER")
  local area=ui.hit(x,y,w,h,fn,text)
  area.echo=true
@@ -200,7 +226,7 @@ local shade={up="3FD14A",down="E5503C",same="F0A93A",none="8C857A"}
 function F.gauge(ui,x,y,w,h,kind,delta,margin,full,lowest,highest)
  local middle=x+w/2
  local function at(v) return math.max(x+1,math.min(x+w-1,middle+v/full*(w/2-1))) end
- nine(ui,"skin4","bar",x,y,w,h,{4,4},1)
+ nine(ui,"skin4","bar",x,y,w,h,BAR,1)
  local a,b=math.min(middle,at(delta)),math.max(middle,at(delta))
  local low,high=at(lowest or delta-(margin or 0)),at(highest or delta+(margin or 0))
  -- A sure answer is always seen, however small.
@@ -212,7 +238,7 @@ function F.gauge(ui,x,y,w,h,kind,delta,margin,full,lowest,highest)
 end
 -- live: the bar follows the running simulation between two drawings.
 function F.timer(ui,x,y,w,h,part,live)
- nine(ui,"skin4","bar",x,y,w,h,{4,4},1)
+ nine(ui,"skin4","bar",x,y,w,h,BAR,1)
  part=math.max(0,math.min(1,part))
  if live then
   F.stretch(ui,"skin5","gloss",x+1,y+1,math.max(1,(w-2)*part),h-2,"FFD94F").progressBar=w-2;return

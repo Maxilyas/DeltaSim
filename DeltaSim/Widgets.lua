@@ -12,8 +12,12 @@ local pools,counts={},{}
 local rollSet={pools={},counts={}}
 local questSet={pools={},counts={}}
 local remindSet={pools={},counts={}}
+-- A few dozen colors serve every page: each one is read once.
+local colors={}
 local function rgb(hex)
- return tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255
+ local c=colors[hex]
+ if not c then c={tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255};colors[hex]=c end
+ return c[1],c[2],c[3]
 end
 local pending,hover,activeTip
 local preview,worn
@@ -440,6 +444,7 @@ local function paint(recovering)
  local w,h=S.extent()
  S.frame:SetSize(w,h);if not S.dock.active() then S.frame:SetScale(scaled(w,h)) end
  for _,v in ipairs(commands) do widget(v) end
+ S.recycle(commands)
  for k,p in pairs(pools) do for j=(counts[k] or 0)+1,#p do p[j]:Hide() end end
 end
 function S.Draw()
@@ -477,7 +482,7 @@ function S.open()
   f:SetScript("OnReceiveDrag",dropped);f:SetScript("OnMouseUp",dropped)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
   -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
-  f:SetScript("OnHide",function(self) closeTip();S.paintTour();S.planner.stop();if not self:IsShown() then S.dock.detach();S.reminders.back();S.quests.back() end end)
+  f:SetScript("OnHide",function(self) closeTip();S.paintTour();S.unload();S.planner.stop();if not self:IsShown() then S.dock.detach();S.reminders.back();S.quests.back() end end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
  -- Closed while the interface was hidden, it sent no OnHide.
@@ -504,6 +509,7 @@ local function show(set,commands,w,h)
  f:SetScale(scaled(w,h))
  set.counts={}
  for _,v in ipairs(commands) do widget(v,set) end
+ S.recycle(commands)
  for k,p in pairs(set.pools) do for j=(set.counts[k] or 0)+1,#p do p[j]:Hide() end end
  local new=not f:IsShown()
  f:Show()

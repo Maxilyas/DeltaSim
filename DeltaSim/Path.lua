@@ -173,10 +173,16 @@ function W.weights()
  local kind=not role and "strike" or role.side=="kill" and (role.caster and "cast" or "strike") or role.side
  local row=role and basis[key.."."..role.key] or basis[W.strikes() and key.."."..W.strikes() or kind=="strike" and key or kind]
  local learned=S.live and not S.live.fallback and not S.live.unreadable and S.live.talents or {}
- local sign=key..(role and role.key or W.strikes() or "")..level
- for word in pairs(row.talents or {}) do sign=sign.."/"..(learned[word] or 0) end
- for word in pairs(row.types or {}) do sign=sign.."/"..(learned[word] or 0) end
- if known==sign then return scale,first end
+ -- Asked for each statistic of each piece: the same row, the same level and the same talents give the same weights.
+ local way=role or W.strikes()
+ if known and known.row==row and known.way==way and known.level==level then
+  local new
+  for word,n in pairs(known.ranks) do if (learned[word] or 0)~=n then new=true;break end end
+  if not new then return scale,first end
+ end
+ local ranks={}
+ for word in pairs(row.talents or {}) do ranks[word]=learned[word] or 0 end
+ for word in pairs(row.types or {}) do ranks[word]=learned[word] or 0 end
  -- A row has its weights by the name of the statistic, {20,...} for what changes from that level on, and these marks:
  -- rates, what a hundredth of the blows is worth beside the usual one, word by word; quiet, the numbers written in grey that
  -- still order two close pieces; effect and slow, for the weapons (W.extra); talents, what each rank of a talent adds to a
@@ -199,7 +205,7 @@ function W.weights()
  for _,v in pairs({w.str or 0,w.agi or 0,w.sp or 0,w.heal or 0,w.sta or 0}) do main=math.max(main,v) end
  for word,share in pairs({sta=.27,hp=.027,int=.1,spi=.1,mp5=.6,hp5=.4,mana=.005}) do w[word]=w[word] or share*main end
  for word,rating in pairs(percent) do w[word]=w[word] or (w[rating] or 0)*(rated[rating] or 12)*(mark.rates[word] or 1) end
- known,scale,first=sign,w,main
+ known,scale,first={row=row,way=way,level=level,ranks=ranks},w,main
  return w,main
 end
 -- Does this class look at a number that its role does not count?
