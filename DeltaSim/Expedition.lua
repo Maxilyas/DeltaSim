@@ -1130,9 +1130,9 @@ local function settings(ui,v,X,Y)
  local x,w=X+206,WIDE-224
  if set.index==5 then S.checkup.draw(ui,x,Y+66,w,508);return end
  F.text(ui,x,Y+66,w,30,set.title,gold,18)
- -- Six rows still end above the bar.
+ -- Six rows still end above the bar. A seventh one, the aim of a tank, brings the words of each under its name.
  local pitch=math.min(94,math.floor(474/math.max(1,#set.rows)))
- local up=pitch<94 and 5 or 0
+ local up,low=pitch<94 and 5 or 0,pitch<72 and 7 or 0
  for k,row in ipairs(set.rows) do
   local y=Y+102+(k-1)*pitch
   F.well(ui,x,y,w,pitch-8+up/2)
@@ -1144,13 +1144,13 @@ local function settings(ui,v,X,Y)
   for j,q in ipairs(row.options or {}) do wide[j]=row.fit and math.ceil(long(q.label,13))+18 or width;total=total+wide[j]+6 end
   local taken=row.kind=="switch" and 96 or total+20
   F.text(ui,x+18,y+10,w-taken-22,26,row.title,ink,15)
-  F.text(ui,x+18,y+38,w-taken-22,38,row.text,dim,12,nil,2)
+  F.text(ui,x+18,y+38-low,w-taken-22,38,row.text,dim,12,nil,2)
   if row.kind=="switch" then
-   F.switch(ui,x+w-82,y+24,row.on,row.run,row.title)
+   F.switch(ui,x+w-82,y+24-low,row.on,row.run,row.title)
   end
   local at=x+w-14-total
   for j,q in ipairs(row.options or {}) do
-   F.button(ui,at,y+26,wide[j],34,q.label,q.run,q.on and "red" or "dark",q.tip or row.title,13);at=at+wide[j]+6
+   F.button(ui,at,y+26-low,wide[j],34,q.label,q.run,q.on and "red" or "dark",q.tip or row.title,13);at=at+wide[j]+6
   end
  end
 end

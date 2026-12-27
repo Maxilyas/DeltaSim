@@ -1808,7 +1808,7 @@ local T={
  -- A tank (WarriorTank.lua): what his fights measure, and the sentences that speak of damage for everybody else. ".hold" and ".threat" are
  -- for one of his aims, ".measure" for both (Roles.lua). With his third aim, damage, he reads those of everybody.
  ["unit.hold"]="survival",["unit.threat"]="TPS",["unit.time"]="s",["set.fought"]="Fights",
- ["set.aim"]="Your aim",["set.aimText"]="What the numbers say. Shift shows the two others. Without a choice of yours: survive, or your damage in solo play.",
+ ["set.aim"]="Your aim",["set.aimText"]="What the numbers say. Shift shows the two others. By default: survive, or your damage in solo play.",
  ["aim.hold"]="Survive",["aim.hold.tip"]="How long you would last without heals.",["aim.hold.now"]="+4% survival: without heals, you would last 4% longer.",
  ["aim.threat"]="Threat",["aim.threat.tip"]="The threat you make every second (TPS).",["aim.threat.now"]="TPS: the threat you make every second.",
  ["aim.damage"]="Damage",["aim.damage.tip"]="Your damage per second, while you tank.",["aim.damage.now"]="The numbers say your damage per second.",

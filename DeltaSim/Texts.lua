@@ -1742,7 +1742,7 @@ local T={
  -- A tank (WarriorTank.lua): what his fights measure, and the sentences that speak of damage for everybody else. ".hold" and ".threat" are
  -- for one of his aims, ".measure" for both (Roles.lua). With his third aim, damage, he reads those of everybody.
  ["unit.hold"]="survie",["unit.threat"]="TPS",["unit.time"]="s",["set.fought"]="Combats",
- ["set.aim"]="Ton but",["set.aimText"]="Ce que disent les nombres. Les deux autres se lisent avec Maj. Sans choix de ta part : tenir, ou tes dégâts en solo.",
+ ["set.aim"]="Ton but",["set.aimText"]="Ce que disent les nombres. Avec Maj, les deux autres. Sans choix : tenir, ou tes dégâts en solo.",
  ["aim.hold"]="Tenir",["aim.hold.tip"]="Combien de temps tu tiendrais sans soins.",["aim.hold.now"]="+4 % survie : sans soins, tu tiendrais 4 % plus longtemps.",
  ["aim.threat"]="Menace",["aim.threat.tip"]="La menace que tu crées chaque seconde (TPS).",["aim.threat.now"]="TPS : la menace que tu crées chaque seconde.",
  ["aim.damage"]="Dégâts",["aim.damage.tip"]="Tes dégâts par seconde, à ta place de tank.",["aim.damage.now"]="Les nombres disent tes dégâts par seconde.",
