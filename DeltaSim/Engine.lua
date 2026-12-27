@@ -680,8 +680,25 @@ function E.Forget(accumulator)
 end
 -- A copy of an accumulator goes on in its place.
 function E.Follow(accumulator, copy) prepared[copy], prepared[accumulator] = prepared[accumulator], nil end
+local function report(acc)
+	local n, total = acc.n, acc.total
+	local mean = total / n
+	local res = setmetatable({ dps = mean, stdev = math.sqrt(max(0, acc.sq / n - mean * mean)), iterations = n, samples = acc.samples,
+		duration = acc.duration / n, sums = acc.agg or {}, time = acc.duration }, late)
+	for word, kept in pairs(acc.aside) do
+		local all = 0
+		for i = 1, n do all = all + kept[i] end
+		res.beside = res.beside or {}
+		res.beside[word] = { mean = all / n, samples = kept }
+	end
+	-- Said when it happens in most fights, and well before the end: an empty bar as the enemy dies is mana well spent.
+	if acc.dried * 2 >= n and acc.dryAt / acc.dried < .85 * acc.duration / n then res.dry = acc.dryAt / acc.dried end
+	return res
+end
 function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local acc=accumulator or {}
+	-- Every fight is there already: nothing to prepare.
+	if acc.n and acc.n >= n then return report(acc) end
 	local c = prepared[acc]
 	prepared[acc] = nil
 	if not c then
@@ -737,16 +754,5 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	acc.total,acc.sq,acc.duration,acc.samples,acc.agg,acc.n=total,sq,totalDur,samples,agg,n
 	acc.dried,acc.dryAt,acc.aside=dried,dryAt,aside
 	if accumulator then prepared[acc] = c end
-	local mean = total / n
-	local res = setmetatable({ dps = mean, stdev = math.sqrt(max(0, sq / n - mean * mean)), iterations = n, samples = samples, duration = totalDur / n,
-		sums = agg, time = totalDur, effects = c.effects }, late)
-	for word, kept in pairs(aside) do
-		local all = 0
-		for i = 1, n do all = all + kept[i] end
-		res.beside = res.beside or {}
-		res.beside[word] = { mean = all / n, samples = kept }
-	end
-	-- Said when it happens in most fights, and well before the end: an empty bar as the enemy dies is mana well spent.
-	if dried * 2 >= n and dryAt / dried < .85 * totalDur / n then res.dry = dryAt / dried end
-	return res
+	return report(acc)
 end
