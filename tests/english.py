@@ -188,8 +188,8 @@ WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR") for p
 WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"content")]+[("ROGUE",27,"DPS","content")]
 # The Paladin who heals has no fight at level 60. The one who holds has his.
 WALKS+=[("PALADIN",60,"holy",LOW)]+[("PALADIN",60,"tank",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
-# The Druid has two engines, for the cat, his usual role, and for Balance. The bear has no fight.
-WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("DRUID",60,"bear",LOW)]
+# The Druid has two engines, one for the cat, his usual role, and the bear, one for Balance. The healer has no fight.
+WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat","bear") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("DRUID",60,"restoration",LOW)]
 # The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.
 PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60) if t!="WARRIOR" or l<60]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("PRIEST","DRUID")]

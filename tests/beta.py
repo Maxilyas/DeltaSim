@@ -620,7 +620,7 @@ return string.format("%s: %.1f DPS from an old sheet as from a new one, %.1f wit
 
 def trial():
     """A Shaman or a Druid of level 60 who heals: his sheet of 0.28 was for statistics, and the piece that he tries stays on it."""
-    for token,role in (('SHAMAN','restoration'),('DRUID','bear')):
+    for token,role in (('SHAMAN','restoration'),('DRUID','restoration')):
         vm=advice.session(token,role,60,'Alliance')
         vm.execute(LUA,name='tests/beta.py')
         vm.execute('''

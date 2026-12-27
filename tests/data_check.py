@@ -271,7 +271,7 @@ print("Rules of the reference: %d pieces and %d enchants, each counted or told f
 import tank_effects
 from modules import load
 assert eol.read("DeltaSim/FoePieces.lua")==tank_effects.text()[2],"python tools/tank_effects.py"
-for token in ("WARRIOR.tank","PALADIN.tank"):
+for token in ("WARRIOR.tank","PALADIN.tank","DRUID.tank"):
     v=load(token).globals()
     missing=[(i,n) for i,t in v.DeltaSimFoe.setUnread.items() for n in t.values() if "unread.%d.%d"%(i,n) not in v.DeltaSim.texts]
     assert not missing,(token,missing)

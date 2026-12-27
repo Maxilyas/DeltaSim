@@ -5,7 +5,7 @@
 -- What he exposes, for the windows (docs/DRUIDE.md, « L'Ours »), is what Foe.lua says of every tank.
 local class=DeltaSimClasses.active
 if not class or class.key~="DRUID" or class.engine~="mana" then return end
-local E,D,F,db=DeltaSimEngine,class.combat,DeltaSimFoe,DeltaSimCatalog
+local E,M,D,F,db,S=DeltaSimEngine,DeltaSimProfiles,class.combat,DeltaSimFoe,DeltaSimCatalog,DeltaSim
 local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local snap=E.snap
 
@@ -18,12 +18,87 @@ local held={{},{arcaneIntellect=true,prayerOfSpirit=true,markOfTheWild=true,powe
  battleShout=true,devotionAura=true,manaSpringTotem=true,retributionAura=true,greaterBlessingOfKings=true,greaterBlessingOfMight=true,thorns=true,judgementOfWisdom=true}}
 for _,id in ipairs({274275,250068,10646,12460,8411,12451,21151,9088,250329,13452,3826,13455}) do held[1][id]=true end
 F.join(D,held)
+-- What the windows read of a cat and of a bear, whose engine is the same one: each role finds its own when it comes (Roles.lua). Nothing of
+-- the last one stays. read, setTexts, steps, cooldowns: as in DruidCat.lua. Without a priority of his own, a bear tries first what the weights
+-- of his page say (Planner.lua).
+local mine={bear={key="DRUID.bear",read={[8345]=true,[23198]=true,[272428]=true,[279251]=true},cooldowns={},
+ setTexts={[141]={[3]="bonus.141.3"},[142]={[2]="bonus.142.2"},[161]={[3]="bonus.161.3",[4]="bonus.161.4"},[185]={[5]="bonus.struck"},[479]={[3]="bonus.faerie"},[1667]={[4]="bonus.struck"},
+  [2115]={[4]="bonus.demons"},[2136]={[5]="bonus.2136.5"}},
+ steps={[161]={3},[185]={5},[261]={2},[479]={3},[1667]={4},[2115]={4}}},cat={}}
+local words={"key","read","cooldowns","setTexts","steps","priority"}
+for _,word in ipairs(words) do mine.cat[word]=D[word] end
 local turn=D.turn
--- Another role is in place: the words of the windows follow it too (Roles.lua).
 function D.turn()
- D.key=F.on() and "DRUID.bear" or "DRUID.cat"
  turn()
+ local now=F.on() and mine.bear or mine.cat
+ if D.key==now.key then return end
+ for _,word in ipairs(words) do D[word]=now[word] end
+ S.language.again()
 end
+S.language.follow(function()
+ local out,tips,bear=DeltaSimEffectInfo.out,DeltaSimEffectInfo.tips,F.on()
+ for id in pairs(mine.bear.read) do if not mine.cat.read[id] then out[id]=not bear or nil;if not bear then tips[id]=nil end end end
+ for id in pairs(mine.cat.read) do if not mine.bear.read[id] then out[id]=bear and S.text("relic.feline") or nil;if bear then tips[id]=nil end end end
+end)
+local step=D.step
+function D.step(id,n)
+ local own=F.on() and mine.bear.setTexts[id]
+ return own and own[n] and S.text(own[n]) or step(id,n)
+end
+-- What he chooses among the helps of a group and the drinks: whatever his weights count, armor, and what answers a blow.
+local weights={}
+for _,x in ipairs(class.profiles) do if x.role=="bear" then weights=x.weights end end
+local function useful(stats)
+ for word in pairs(stats or {}) do if weights[word] then return true end end
+ return false
+end
+local helps={windfuryTotem=true,flametongueTotem=true,greaterBlessingOfKings=true,campFishBowl=true,thorns=true,retributionAura=true,stoneskinTotem=true}
+local works={[3824]=true,[3829]=true,[8956]=true,[12217]=true,[250951]=true}
+local help,drink,habits,icon=D.help,D.drink,D.habits,D.icon
+function D.help(name)
+ if not F.on() then return help(name) end
+ return helps[name] or F.firm.buffs[name]~=nil or useful(db.buffs[name])
+end
+function D.drink(id,row)
+ if not F.on() then return drink(id,row) end
+ if class.barred[id] then return false end
+ return works[id] or F.firm.consumes[id]~=nil or F.potions[id]~=nil or F.brew.id==id or row.rage~=nil or row.damage~=nil or row.flat~=nil or row.mobs~=nil or row.zone~=nil or useful(row.stats)
+end
+-- What he can leave to another of his group, or not play, and what his target is.
+function D.habits(b,flag,words)
+ if not F.on() then return habits(b,flag,words) end
+ local t,o,out=b.talents,b.options,{}
+ local function add(...) out[#out+1]=flag(...) end
+ local target=M.copy(DeltaSimDB.target);F.helped(target)
+ if not (target.curseOfRecklessness or target.faerieFire) then add("noFaerie",true,9907);out[#out].shared=true end
+ if not (target.vindication or target.shout) then add("noRoar",true,9898);out[#out].shared=true end
+ if t.lacerate and not o.bloodless then add("noLacerate",true,414647) end
+ add("noEnrage",true,5229)
+ if t.rendAndTear and not o.bloodless then add("bleeding",false,12162,true) end
+ add("bloodless",false,9896,true)
+ return out
+end
+local icons={Paw=9634,Maul=9881,["Primal Bite"]=1238070,Lacerate=414647,Swipe=9908,["Demoralizing Roar"]=9898}
+function D.icon(name,b) return F.on() and icons[name] or icon(name,b) end
+-- The statistics that the Combat page weighs for him (UI.lua, RS.variants): what keeps him alive, or what strikes.
+local function more(word,n) return function(p) p.stats[word]=(p.stats[word] or 0)+n end end
+local function strong(p)
+ local n=50*p.primaryMult
+ p.strength,p.ap=p.strength+n,p.ap+2*n
+end
+local function quick(p)
+ local n=50*p.primaryMult
+ p.agility=p.agility+n;p.agiCrit,p.crit=p.agiCrit+n*(p.perAgility or .05),p.crit+n*(p.perAgility or .05)
+end
+local lasts={{label="Endurance",unit="End",delta=50,change=function(p)
+  p.maxHealth=p.maxHealth+50*p.primaryMult*(1+.04*(p.talents.heartOfTheWild or 0))*15*(p.race=="Tauren" and 1.05 or 1)
+ end},
+ {label="Armure",unit="armure",by=100,delta=1000,change=more("armorValue",1000)},{label="Défense",unit="déf",delta=20,change=more("def",20)},{label="Agilité",unit="Agi",delta=50,change=quick},
+ {label="Esquive",unit="%",delta=2,change=more("dodgep",2)}}
+local strikes={{label="Force",unit="For",delta=50,change=strong},{label="Agilité",unit="Agi",delta=50,change=quick},
+ {label="Critique",unit="%",delta=2,change=function(p) p.crit,p.spellCrit=p.crit+2,p.spellCrit+2 end},{label="Toucher",unit="%",delta=2,change=function(p) p.hit,p.spellHit=p.hit+2,p.spellHit+2 end},
+ {label="Expertise",unit="%",delta=2,change=function(p) p.expertise=p.expertise+2 end},{label="Hâte",unit="%",delta=3,change=function(p) p.hasteMult=p.hasteMult*1.03 end}}
+function D.counts() return F.on() and (F.aim()=="hold" and lasts or strikes) or nil end
 -- The health that Dire Bear Form gives, and what it multiplies the armor of the pieces by (forms.go, spell 9634's passive).
 D.thick=1240
 local HIDE=4.6
@@ -31,7 +106,6 @@ local HIDE=4.6
 function D.armed(p,b)
  p.enchants.chest,p.enchants.hands,p.enchants.back=b.ench[5],b.ench[10],b.ench[15] -- some absorb a blow, or change his threat
  p.options.aim=p.options.aim or F.aim(p.target)
- for id,steps in pairs(F.setVersus) do for n,mobs in pairs(steps) do if (p.sets[id] or 0)>=n then p.ap=p.ap+(mobs[p.target.mob] or 0) end end end
  F.helped(p.target);F.dressed(p)
  if p.options.aim=="hold" and not p.target.front then F.calls(p) end
 end
@@ -61,7 +135,7 @@ function D.guard(c,p)
  -- He dodges .9 % without Agility (base_stats.go), and Feral Swiftness gives him two points a rank. The armor of Thick Hide, sixty points a rank and one for each point of defense, is
  -- multiplied as that of his pieces is.
  c.creature=F.sheet(p,{dodge=.9+2*t"feralSwiftness"+2*t"naturalReaction",life=p.maxHealth,weakens=205,
-  hide=HIDE*(idol==263435 and 1.04 or 1),tough=HIDE*t"thickHide",skin=60*HIDE*t"thickHide"})
+  hide=HIDE,tough=HIDE*t"thickHide",skin=60*HIDE*t"thickHide"})
  c.menace=FORM*F.arm(c,c.creature)
  local cheaper=t"ferocity"+(idol==23198 and 2 or 0)
  c.price={maul=COST.maul-cheaper,swipe=COST.swipe-cheaper,bite=COST.bite-t"ferocity",lacerate=COST.lacerate-t"shreddingAttacks",roar=COST.roar}
@@ -69,6 +143,7 @@ function D.guard(c,p)
  c.sweeps=1+.1*t"feralInstinct"
  c.hush=.1*t"subtlety" -- quieter spells of nature and of the arcane, those that he does not cast himself too (talents_restoration.go)
  c.instinct=.2*t"naturalReaction"
+ c.twins=idol==279251 and .1 or 0 -- a Lacerate that lands makes Primal Bite ready again (item_idols.go)
  -- The Feralheart and the Wildheart: one blow received in thirty gives ten points of rage (items_sets.go).
  c.wild=(sets[1667] or 0)>=4 or (sets[185] or 0)>=5
  -- Before the pull: Enrage ten seconds sooner, its points at once and two a second, half as much again at once with the Wolfshead Helm, one
@@ -140,7 +215,9 @@ function D.stand(c,K,f)
  K.gain=gain
  function K.adds(n) flat=flat+n end
  local frenzy=c.frenzy
- local function critical() if frenzy>0 and (frenzy>=1 or roll("frenzy")<frenzy) then gain(5,1) end end
+ local function critical()
+  if frenzy>0 and (frenzy>=1 or roll("frenzy")<frenzy) then gain(5,1) end
+ end
  function K.struck(crit)
   gain(crit and 2*c.anger or c.anger)
   if crit then critical() end
@@ -196,6 +273,7 @@ function D.stand(c,K,f)
    deals(r,result=="crits",f.paw(damageRoll)+points,mult,loud)
   end
  end
+ local bitten=T.primalBite
  local mauls,bites=strike("Maul",MAUL,c.fury,LOUD.maul),strike("Primal Bite",BITE,c.might,LOUD.bite)
  local function bite()
   local n=spend(price.bite)
@@ -238,6 +316,7 @@ function D.stand(c,K,f)
   local word=crit and "crits" or "hits"
   torn[word]=torn[word]+1
   deals(torn,crit,f.paw("Lacerate damage")*STACK*one.stacks,c.might,LOUD.lacerate,one.j)
+  if bitten and c.twins>0 and roll("twins")<c.twins then biteAt=0 end
   if not one.ev then one.ev=schedule(now()+3,tick,one) elseif ended then one.ev.t=snap(now()+3);f.moved() end
  end
  local function first() return lacerate(bleeds[1]) end
@@ -279,6 +358,20 @@ function D.stand(c,K,f)
    end
   end
  end
+ -- The tests follow him as they follow a cat, his rage before and after (DruidCatCombat.lua).
+ local trace=E.trace
+ if trace then
+  local function seen(name,play)
+   return function(n)
+    local before=rage+(n or 0)
+    local done=play(n)~=false
+    trace.press(now(),name,done,before,rage)
+    return done
+   end
+  end
+  mauls,bite,first,second=seen("Maul",mauls),seen("Primal Bite",bite),seen("Lacerate",first),seen("Lacerate",second)
+  swipe,faerie,roar=seen("Swipe",swipe),seen("Faerie Fire",faerie),seen("Demoralizing Roar",roar)
+ end
  -- The next swing of his paw, or one more that a piece gives: Maul in its place when he asked for it and can still pay.
  function K.swing(u,white)
   if pressed and pressed<=now() then
@@ -290,7 +383,7 @@ function D.stand(c,K,f)
 
  -- ---- his list (ui/specs/druid/feralbear/apls/adaptive.apl.siml). What waits for a low life never goes: he is healed.
  local target=c.encounter
- local tears,bitten=T.lacerate and not O.noLacerate,T.primalBite
+ local tears=T.lacerate and not O.noLacerate
  local dry=O.bloodless
  local glows=c.minorArmor==0 and not O.noFaerie
  -- He leaves the boss as weak as another one of his group makes it.

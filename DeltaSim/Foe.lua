@@ -149,6 +149,12 @@ function F.judge(c,aim,life)
  end
 end
 
+-- A form multiplies the armor of the pieces, not what their set gives beside it (character.go, ApplyEquipScaling).
+local function granted(p)
+ local sum=0
+ for id,steps in pairs(DeltaSimCatalog.setGives) do for n,gives in pairs(steps) do if ((p.sets or {})[id] or 0)>=n then sum=sum+(gives.armorValue or 0) end end end
+ return sum
+end
 -- A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more (target.go,
 -- spell_outcome.go). A creature strikes every two seconds for what Growth.lua says, a fifth more or less.
 -- What it reads there and that the fights of the others leave aside, with the step that measures each one (Estimate.lua).
@@ -169,7 +175,8 @@ function F.sheet(p,own)
   block=own.block and max(0,5-less+own.block+(s.block or 0)/5+(s.blockp or 0)+.04*def)/100 or 0,
   crit=max(0,({[0]=5,5.2,5.4,5.6})[max(0,gap)]-whole)/100,crush=gap>=3 and .15 or 0}
  -- His armor, by who strikes. firm: the part that Inspiration leaves alone.
- x.worn,x.constant,x.firm=(s.armorValue or 0)*x.hide+def*x.tough+(own.skin or 0)+2*agi,G.armor(level),0
+ local plain=own.hide and granted(p) or 0
+ x.worn,x.constant,x.firm=((s.armorValue or 0)-plain)*x.hide+plain+def*x.tough+(own.skin or 0)+2*agi,G.armor(level),0
  for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+n end end
  for id,n in pairs(F.firm.consumes) do if (p.consumes or {})[id] then x.firm=x.firm+n end end
  x.strength,x.blockValue=p.strength or 0,s.blockv or 0

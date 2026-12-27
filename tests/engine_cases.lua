@@ -211,6 +211,7 @@ function C.random(k)
   -- The cat: where he stands, a target that bleeds or cannot, techniques left out, and points moved without a look at the tree.
   for _,name in ipairs({"bleeding","bloodless","noRip","noRake","noShift","noInnervate","noFaerie","ready","bookBite"}) do if maybe(.12) then o[name]=true end end
   if maybe(.3) then o.place=pick({"side","front"}) end
+  if tank then for _,name in ipairs({"noRoar","noLacerate","noEnrage"}) do if maybe(.12) then o[name]=true end end;o.aim=pick({"hold","threat","damage"}) end
   b.loose=true
   for _=1,range(0,6) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="DRUID" then

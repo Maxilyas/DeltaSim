@@ -143,6 +143,7 @@ local pages={
 local holders={
  WARRIOR=function(o) return "protectionWarrior",'{"queueDelay":250,"useBattleShout":true,"defaultStance":"WarriorStanceDefensive","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",0,nil,nil,true end,
  PALADIN=function() return "protectionPaladin","{}",5,nil,nil,true end,
+ DRUID=function(o) return "feralBearDruid","{}",25,nil,o.bleeding and not o.bloodless and ',"assumeBleedActive":true' or "",true,o.bloodless end,
 }
 X.pages=pages
 local function object(t) local keys={};for k in pairs(t) do keys[#keys+1]=k end;table.sort(keys);for j,k in ipairs(keys) do keys[j]=quote(k)..":"..t[k] end;return "{"..table.concat(keys,",").."}" end

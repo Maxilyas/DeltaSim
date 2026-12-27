@@ -99,11 +99,12 @@ end
 local live=M.live
 function M.live(state,found)
  local b=live(state)
- -- Talents that nobody can read: his usual build, when it is this one that is asked for.
+ -- Talents that nobody can read: the usual build of the role, when it is one of these two that is asked for.
  if b.fallback then
+  local role=state and state.role or found or DeltaSimFoe.on() and "bear" or class.first
   b.fallback,b.talents,b.options=nil,{},{}
-  if b.level==60 and class.engines[state and state.role or found or class.first]=="mana" then
-   local i=known("cat");D.choose(b,i);b.fallback=i
+  if b.level==60 and class.engines[role]=="mana" then
+   local i=known(role);D.choose(b,i);b.fallback=i
   end
  end
  for key,id in pairs(D.books) do if knows(id) then b.options[key]=true end end
