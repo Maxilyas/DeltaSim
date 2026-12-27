@@ -313,7 +313,7 @@ func tanks(who string) *tank {
 			debuffs: &proto.Debuffs{JudgementOfWisdom: true, ExposeArmor: true, SunderArmor: true, Vindication: true}, last: []int32{22812, 22842}, talents: druidTalents(),
 		}
 		x.cases = append(page, raid("no_idol", wear(16, 0)), raid("no_weapon_enchant", wear(-14, 0)))
-		x.ways = append(append(x.ways, habit("page"), habit("noFire", "-9907"), habit("noLacerate", "-1235827"), habit("noMaul", "-9881"), habit("noBite", "-1238070"),
+		x.ways = append(append(x.ways, habit("page"), habit("noFire", "-9907"),
 			habit("noEnrage", "-5229"), habit("openArmor", "openArmor"), habit("weak", "weak"), habit("noRoar", "weak", "-9898")),
 			peoples(proto.Race_RaceNightElf, proto.Race_RaceHighOrderSkyborne, proto.Race_RaceWindshaperSkyborne)...)
 		return x

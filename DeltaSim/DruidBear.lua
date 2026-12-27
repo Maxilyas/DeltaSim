@@ -67,6 +67,7 @@ function D.guard(c,p)
  c.price={maul=COST.maul-cheaper,swipe=COST.swipe-cheaper,bite=COST.bite-t"ferocity",lacerate=COST.lacerate-t"shreddingAttacks",roar=COST.roar}
  c.anger=ANGER*c.mh.speed
  c.sweeps=1+.1*t"feralInstinct"
+ c.hush=.1*t"subtlety" -- quieter spells of nature and of the arcane, those that he does not cast himself too (talents_restoration.go)
  c.instinct=.2*t"naturalReaction"
  -- The Feralheart and the Wildheart: one blow received in thirty gives ten points of rage (items_sets.go).
  c.wild=(sets[1667] or 0)>=4 or (sets[185] or 0)>=5
@@ -83,6 +84,7 @@ end
 -- The fight
 ------------------------------------------------------------------------------
 -- K is what DruidCatCombat.lua asks. What a piece does for a bear alone is needed first, before anything is lent.
+local SOFT={Nature=true,Arcane=true}
 function D.rises(c)
  local K={}
  local wounds={}
@@ -90,6 +92,7 @@ function D.rises(c)
  -- One trigger of a piece, nil when both forms play it alike.
  function K.effect(pr,r)
   local def,kind=pr.def,pr.def.kind
+  if SOFT[def.school] then c.called[r]=c.hush end
   if kind=="energy" or kind=="mana" then return function() end
   elseif kind=="rage" then return function() K.gain(def.amount,2);r.casts=r.casts+1 end
   elseif kind=="guard" then
@@ -146,6 +149,8 @@ function D.stand(c,K,f)
  -- ---- what a blow of the boss brings
  local buffs=p.buffs or {}
  local aura,thorns=buffs.retributionAura and record("Retribution Aura"),buffs.thorns and record("Thorns")
+ if thorns then c.called[thorns]=c.hush end
+ for _,u in ipairs(c.onUse) do if u.def.breaks and SOFT[u.def.breaks.school] then c.called[record(u.def.breaks.label)]=c.hush end end
  local function met(what,raw)
   if what=="dodge" then
    if c.instinct>0 and roll("natural reaction")<c.instinct then gain(5,2) end
@@ -170,9 +175,9 @@ function D.stand(c,K,f)
   return n
  end
  local function rend() return f.open() and c.rend or 1 end
- -- What a landed technique deals: its points, what multiplies it, how loud it is.
- local function deals(r,crit,dmg,mult,loud)
-  dmg=((dmg*rend()+f.flat())*mult+f.thorn())*f.armor()
+ -- What a landed technique deals: its points, what multiplies it, how loud it is, the enemy that it reaches.
+ local function deals(r,crit,dmg,mult,loud,j)
+  dmg=((dmg*rend()+f.flat())*mult+f.thorn())*f.armor(j or 1)
   if crit then dmg=dmg*c.critMult end
   r.dmg=r.dmg+dmg
   over=over+(loud-1)*dmg
@@ -206,6 +211,8 @@ function D.stand(c,K,f)
  local mult=c.might*c.genesis
  local function tick(ev)
   local one=ev.data
+  -- It ends at its own time, that its rhythm may not meet: until then another stack still finds the others.
+  if now()>one.untilT+1e-9 then ev.t=huge;one.ev,one.stacks=nil,0;return end
   if targets(now())>=one.j then
    local dmg=TICK*one.stacks*rend()*mult
    if roll("Lacerate tick")<f.critical() then dmg=dmg*c.critMult end
@@ -214,7 +221,6 @@ function D.stand(c,K,f)
    if hears.ticks[1] then f.hits(hears.ticks) end
   end
   ev.t=snap(now()+3)
-  if ev.t>one.untilT+1e-9 then ev.t=huge;one.ev,one.stacks=nil,0 end
  end
  local function lacerate(one)
   local n=spend(price.lacerate)
@@ -224,14 +230,15 @@ function D.stand(c,K,f)
   local result=outcome(roll("Lacerate hit"))
   K.aimed=1
   if result~="hits" then torn[result]=torn[result]+1;gain(.8*n);return end
-  one.stacks=min(5,one.stacks+1)
+  local ended=now()>=one.untilT
+  one.stacks=ended and 1 or min(5,one.stacks+1)
   one.untilT=snap(now()+15)
   if one.j==1 then f.wound(one.untilT) end
   local crit=roll("Lacerate crit")<f.critical()
   local word=crit and "crits" or "hits"
   torn[word]=torn[word]+1
-  deals(torn,crit,f.paw("Lacerate damage")*STACK*one.stacks,c.might,LOUD.lacerate)
-  if not one.ev then one.ev=schedule(now()+3,tick,one) end
+  deals(torn,crit,f.paw("Lacerate damage")*STACK*one.stacks,c.might,LOUD.lacerate,one.j)
+  if not one.ev then one.ev=schedule(now()+3,tick,one) elseif ended then one.ev.t=snap(now()+3);f.moved() end
  end
  local function first() return lacerate(bleeds[1]) end
  local function second() return lacerate(bleeds[2]) end
@@ -246,7 +253,7 @@ function D.stand(c,K,f)
    local result=sweeping(roll(j==1 and "Swipe hit" or "Swipe others"))
    K.aimed=1
    swept[result]=swept[result]+1
-   if result=="hits" or result=="crits" then deals(swept,result=="crits",dmg,c.fury*c.sweeps,LOUD.swipe) end
+   if result=="hits" or result=="crits" then deals(swept,result=="crits",dmg,c.fury*c.sweeps,LOUD.swipe,j) end
   end
  end
  local lit
@@ -256,7 +263,7 @@ function D.stand(c,K,f)
   f.gcd(snap(now()+1.5));glowAt=snap(now()+6)
   if f.missed(roll("Faerie Fire")) then lit.miss=lit.miss+1;return end
   f.glow(snap(now()+c.faerieTime))
-  flat=flat+GLOW
+  flat=flat+GLOW*(1-c.hush)
  end
  local shout
  local function roar()

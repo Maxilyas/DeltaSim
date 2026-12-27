@@ -333,6 +333,11 @@ function E.NewFight(c)
   rare.bare=a -- before his own penetration
   a=max(0,a-c.armorPen-rare.pen)
   armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+c.armorConstant)),till
+  if K then
+   -- His Faerie Fire lies on the first enemy alone.
+   local b=max(0,c.targetArmor-c.armorReduction-max(c.minorArmor,rare.minor)-max(major,rare.major)-rare.item-c.armorPen-rare.pen)
+   rare.others=max(E.mech.minArmorMult,1-b/(b+c.armorConstant))
+  end
  end
  -- A harmful spell: a miss chance, then a separate crit chance of what lands.
  local function spellTable()
@@ -1447,7 +1452,7 @@ function E.NewFight(c)
    now=function() return t end,casting=function() return castUntil end,moved=function() eventsMoved=true end,
    missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,critical=function() return meleeCrit(0) end,
    paw=function(name) return low+roll(name)*span+(baseAP+buffAP)/14*speed end,power=function() return baseAP+buffAP end,flat=function() return phys end,
-   armor=function() if t>=armorUntil then setArmor() end return armor end,
+   armor=function(j) if t>=armorUntil then setArmor() end return j>1 and rare.others or armor end,
    thorn=function(n) thorn=thorn+(n or 0);return thorn end,
    -- Until when: the global cooldown, the next look, Faerie Fire, his own bleed. Clearcasting: is it there, or it goes.
    gcd=function(at) if at then gcdUntil=at end return gcdUntil end,

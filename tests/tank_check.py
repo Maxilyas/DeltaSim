@@ -18,7 +18,8 @@ FILES=("refs","varied","multi","ways","wear")
 TANKS=("WARRIOR","PALADIN","DRUID")
 # What the bench took out of the list of the reference or off the boss, by its name there.
 HABITS={"-11581":dict(thunder=False),"-11556":dict(demo=False),"-11574":dict(rend=False),"-11597":dict(sunder="none"),
- "-20924":dict(noConsecration=True),"-20308":dict(noCrusader=True),"righteous":dict(seal="righteous")}
+ "-20924":dict(noConsecration=True),"-20308":dict(noCrusader=True),"righteous":dict(seal="righteous"),
+ "-9907":dict(noFaerie=True),"-9898":dict(noRoar=True),"-5229":dict(noEnrage=True)}
 GROUP=dict(WARRIOR=("powerWordFortitude","markOfTheWild","strengthOfEarthTotem","windfuryTotem","graceOfAirTotem","leaderOfThePack","greaterBlessingOfKings","greaterBlessingOfMight"),
  PALADIN=("arcaneIntellect","prayerOfSpirit","powerWordFortitude","markOfTheWild","windfuryTotem","graceOfAirTotem","battleShout","leaderOfThePack","manaSpringTotem","thorns",
   "greaterBlessingOfKings","greaterBlessingOfMight","greaterBlessingOfWisdom","judgementOfWisdom"),
