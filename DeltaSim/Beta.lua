@@ -15,8 +15,12 @@ local FROM=10
 -- quarter of them does not reach, half of them, three quarters.
 B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
  ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
--- Their name in B.real and in the texts: the class, or the role of a class that has two engines.
-function B.who() return S.class and (S.class.combat and S.class.combat.key or S.class.key) end
+-- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
+-- (PriestCombat.lua).
+function B.who()
+ local D=S.class and S.class.combat
+ return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key)
+end
 function B.among() return B.real[B.who() or ""] end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
 -- seven of them were read, which is no crowd.

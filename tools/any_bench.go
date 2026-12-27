@@ -100,6 +100,9 @@ func rotation(c character) *proto.APLRotation {
 	case "MAGE":
 		return apl("ui/specs/mage/dps", name(map[string]string{"arcane": "arcane", "arcaneFire": "arcaneFireFill", "frostfire": "ffb", "fire": "deepFire", "frost": "frost", "frostMana": "frost"}))
 	case "PRIEST":
+		if c.Style == "smite" {
+			return page("../../tools/kept/smite.siml")
+		}
 		return page("ui/specs/priest/dps/defaults.siml")
 	case "WARLOCK":
 		return build(name(map[string]string{"wrack": "aff_wrack", "ruin": "sm_ruin", "demoFire": "demo_fire_brand", "demoShadow": "demo_shadow_brand", "destruction": "destro"}))

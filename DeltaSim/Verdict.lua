@@ -409,7 +409,7 @@ function V.origin(v,later)
    local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
    add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))
   end
-  local proof=DeltaSimProof and S.class and DeltaSimProof[S.class.combat and S.class.combat.key or S.class.key]
+  local proof=DeltaSimProof and DeltaSimProof[S.beta.who() or ""]
   if proof then
    local several=c and c.targets>1
    add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)

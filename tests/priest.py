@@ -656,7 +656,7 @@ E.lab("prep");for _,part in ipairs({"group","drink","enemy"}) do W.rooms.prep.pa
 says("prep group","Infusion de puissance","Jugement de sagesse","Aura de sélénien");says("prep drink","dégâts d’Ombre");says("prep enemy","Malédiction des éléments")
 for _,word in ipairs({"dégâts de Feu","dégâts de Givre","dégâts des Arcanes","Dense Dynamite"}) do assert(not seen["prep drink"]:find(word,1,true),word.." for a Shadow Priest") end
 E.lab("target");says("target","Ratés des sorts","Critique des sorts","Fouet mental","Entier","Coupé à 2","Mot de l’ombre : Mort","Peste dévorante","Focalisation améliorée","Étreinte vampirique")
-W.rooms.target.more=true;screen("several enemies");W.rooms.target.more=nil;says("several enemies","Tu poses Mot de l’ombre : Douleur sur cinq au plus, tes autres sorts n’en frappent qu’une")
+W.rooms.target.more=true;screen("several enemies");W.rooms.target.more=nil;says("several enemies","Tu poses Mot de l’ombre : Douleur sur cinq au plus. Tes autres sorts n’en frappent qu’une, sauf Nova sacrée")
 -- What the talent gives is taken off the spells that miss.
 local miss=S.mana.caps(S.profile())[1][2];local bare=S.profile();bare.talents={};assert(math.abs(S.mana.caps(bare)[1][2]-miss-5)<1e-9 or miss==0,miss)
 -- Each habit can be changed and comes back.
@@ -690,8 +690,8 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(not line:find(word),c..": "..line) end end
 end
--- The three other roles keep their points, and their statistics beside: no fight, no DPS on any page.
-for _,name in ipairs({"smite","disc","holy"}) do
+-- The two who heal keep their points, and their statistics beside: no fight, no DPS on any page.
+for _,name in ipairs({"disc","holy"}) do
  R.choose(name);mockDrain(100000);assert(R.now.key==name and not S.engine and not S.mana and S.ep and S.unit=="pts" and not R.fights(),name)
  for page=1,5 do E.navigate(page);S.Draw();mockDrain(60000);S.Draw();for _,c in ipairs(S.layout()) do assert(not (c.text and tostring(c.text):find("DPS",1,true)),name.." page "..page..": "..tostring(c.text)) end end
  R.method(true);mockDrain(60000);assert(not S.ep and not S.engine and S.facts.available() and S.unit=="",name);R.method(nil)
@@ -707,7 +707,7 @@ def pages():
     # The sheet comes back at the next login, with the fights.
     again=classes.session("PRIEST",60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('start();assert(S.engine=="caster" and S.roles.now.key=="shadow" and S.sheet and not S.sheet.fallback)')
-    print("Pages of a level 60 Shadow Priest: five pages, five rooms, every habit, the searches, a real fight, three roles without fights, the next login OK")
+    print("Pages of a level 60 Shadow Priest: five pages, five rooms, every habit, the searches, a real fight, two roles without fights, the next login OK")
 def arrival():
     '''From 59 to 60: statistics and the fights to come, then fights with the whole sheet. A healer keeps his points.'''
     import classes

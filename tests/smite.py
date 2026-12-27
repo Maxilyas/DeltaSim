@@ -223,11 +223,52 @@ local b=M.preset(shadow,false,"Human");b.talents={powerInLight=1};b.loose=true
 local r=E.Run(M.build(b,{duration=60,durationVariation=0}),4,1);assert(r.abilities[SL].casts>0 and r.abilities[SWP].casts>0)
 ''',
 }
+# ---- the pages at level 60, with the words that no caster must read there (tests/priest.py)
+PAGES=r'''
+E.navigate(1);screen("bags");says("bags","DPS")
+for _,item in ipairs(S.loot.bags) do E.navigate(1);E.pick=item.key;screen("piece "..item.id) end
+for _,slot in ipairs({2,5,13,16,18}) do E.navigate(1);E.pickSlot(slot);screen("slot "..slot) end
+E.enter(1);E.navigate(3);screen("fight")
+says("fight","Châtiment","Flammes sacrées","Attaque mentale","Mot de l’ombre : Douleur","Mot de l’ombre : Mort","Peste dévorante")
+assert(not seen.fight:find("Fouet mental",1,true))
+S.context.write(DeltaSimDB,"raid");S.changed();screen("raid fight");says("raid fight","Châtiment (rang 2)");S.context.write(DeltaSimDB,"dungeon");S.changed()
+for _,name in ipairs({"Smite","Smite (R2)","Holy Fire","Holy Nova","Holy Nova (R1)","Penance"}) do assert(S.mana.icon(name,S.sheet),name) end
+for _,q in ipairs({{"pieces",16},{"talents"},{"prep"},{"target"},{"sets"}}) do E.lab(q[1],q[2]);screen(q[1]) end
+for _,aspect in ipairs({"enchant","stone"}) do E.lab("pieces",16);W.rooms.pieces.pick(16,aspect);screen(aspect) end
+-- What each school misses by itself: of the Light, nothing with Holy Precision.
+says("target","Ratés du Sacré","Ratés de l’Ombre","Critique des sorts","Mot de l’ombre : Mort","Peste dévorante","Focalisation améliorée","Avant Peste dévorante, qui devient gratuite")
+local p=S.profile();p.spellHit=0;p.target=DeltaSimProfiles.copy(p.target);p.target.level=63
+local caps=S.mana.caps(p);assert(caps[1][2]==0 and caps[2][2]==14,caps[1][2].." "..caps[2][2])
+for _,o in ipairs(S.mana.habits(S.sheet,function(key) return {key=key} end)) do
+ assert(S.texts["play."..o.key] and S.texts["play."..o.key.."Tip"],o.key)
+ W.change(function(b) b.options[o.key]=true end);assert(S.sheet.options[o.key]);screen("habit "..o.key);W.reset()
+end
+E.lab("talents");W.rooms.talents.show("best");S.search.start("talents");screen("best talents");assert(S.search.found("talents"),"no answer about talents")
+W.rooms.talents.show("models");screen("known builds");says("known builds","Ombre","Châtiment");W.rooms.talents.show("trees")
+E.lab("target");W.rooms.target.tune=true;S.search.start("habits");screen("best habits");assert(S.search.found("habits"),"no answer about habits");W.rooms.target.tune=nil;W.reset()
+E.lab("sets");W.rooms.sets.view="best";P.run();screen("best outfit");assert(#S.outfit.results>0)
+-- No page of WoWSims plays him: his whole fight is not offered to it, his outfit is.
+W.rooms.sets.view="trade";screen("trade");assert(not seen.trade:find("Tout le combat",1,true) and seen.trade:find("Emporter cette tenue",1,true))
+for i=1,4 do E.navigate(4);E.settings=i;screen("settings "..i) end
+-- What his role is worth beside the other one is told where he chooses it, at level 60, and nowhere else.
+for _,role in ipairs(R.list) do assert((R.about(role):find("la moitié des dégâts d’une Ombre",1,true)~=nil)==(role.key=="smite"),role.key) end
+local proof=DeltaSimProof["PRIEST.smite"];assert(S.beta.who()=="PRIEST.smite" and proof and S.beta.among()==nil)
+-- With the talents of the other one, his fights are those of the other one: the list follows the talents, as for every caster.
+S.state.talentString=learn("shadow",60);reread();R.choose("smite");mockDrain(100000);assert(S.engine=="caster" and S.mana.style(S.sheet)=="shadow" and S.beta.who()=="PRIEST")
+mockEvent("PLAYER_LOGOUT")
+'''
+def pages():
+    """Everything a level 60 Priest who fights with Smite opens, then the next login."""
+    import classes
+    vm=classes.session("PRIEST",60)
+    head,_,_=priest.PAGES.partition('E.navigate(1);screen("bags")')
+    vm.execute(head.replace('"PRIEST","shadow",60','"PRIEST","smite",60')+PAGES,name="pages smite")
+    print("Pages of a level 60 Smite Priest: five pages, five rooms, every habit, the searches, what his role is worth OK")
 def rules():
     vm=priest.fights(TOKEN);vm.execute(LIGHT,name="tests/smite.py");priest.rules(vm,RULES)
 if __name__=="__main__":
     if sys.argv[1:2]==["edits"]:print(edits(sys.argv[2]));sys.exit()
     import parallel
     wanted=[a for a in sys.argv[1:] if not a.startswith("-") and not a.endswith(".zip")]
-    parallel.run("smite",[(name,args) for name,args in (("rules",()),("gaps",(TOKEN,)),("statistics",(TOKEN,))) if not wanted or name in wanted])
+    parallel.run("smite",[(name,args) for name,args in (("pages",()),("rules",()),("gaps",(TOKEN,)),("statistics",(TOKEN,))) if not wanted or name in wanted])
     print("Smite Priest OK")

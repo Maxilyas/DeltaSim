@@ -485,8 +485,8 @@ end
 -- ---- text in, text out
 local function trade(ui,X0,Y,w,h)
  F.text(ui,X0+4,Y,w-300,24,T("trade.out"),F.gold,16)
- -- At level 60 the whole fight can leave too: what WoWSims needs to find this DPS again.
- local all=S.engine and not S.ep and S.live.level==60 and not S.profile().error
+ -- At level 60 the whole fight can leave too: what WoWSims needs to find this DPS again, when a page there plays this character.
+ local all=S.engine and not S.ep and S.live.level==60 and not S.profile().error and not (S.mana and S.mana.homeless and S.mana.homeless(S.sheet))
  if all then
   for j,kind in ipairs({"outfit","fight"}) do
    F.button(ui,X0+w-292+(j-1)*148,Y-3,144,27,T("trade."..kind),function() R.whole=kind=="fight" or nil end,(R.whole or false)==(kind=="fight") and "red" or "dark",T("trade."..kind.."Tip"),13)

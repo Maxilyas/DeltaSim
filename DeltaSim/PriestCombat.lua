@@ -158,6 +158,9 @@ function D.style(b)
  if b.at and b.at<60 and not (b.options and b.options.style) then return b.role=="smite" and "smite" or "shadow" end
  return follow(b)
 end
+-- What was read or measured of Shadow Priests says nothing of him (Beta.lua, Proof.lua), and WoWSims has no page that plays him.
+function D.who(b) return b and D.style(b)=="smite" and "PRIEST.smite" or "PRIEST" end
+function D.homeless(b) return D.style(b)=="smite" end
 D.uses={shadow={shadow=1},smite={holy=.5,shadow=.5}}
 D.hurts={shadow=true}
 -- What adds damage to the Light alone, as an enchant of gloves, says nothing to a Shadow Priest.
@@ -167,12 +170,17 @@ function D.drink(id,row)
  D.hurts.holy=sheet~=nil and D.style(sheet)=="smite" or nil
  return drink(id,row)
 end
--- The talent counts before the misses that gear must still take away.
+-- The talent counts before the misses that gear must still take away. With Smite there are two of them, one for each school.
 local caps=D.caps
 function D.caps(p)
  local before=p.spellHit
  p.spellHit=before+V(p.talents,"shadowFocus")
  local list=caps(p)
+ if p.options.style=="smite" then
+  p.spellHit=before+V(p.talents,"holyPrecision")
+  list[1][1]=DeltaSim.text("caps.shadow")
+  table.insert(list,1,{DeltaSim.text("caps.holy"),caps(p)[1][2]});list[5]=nil
+ end
  p.spellHit=before
  return list
 end
@@ -185,7 +193,7 @@ function D.habits(b,flag,words)
  if smites then if T.penance then add("penance",false,1316995) end
  elseif T.mindFlay then out[1]=words("flay",{{nil,text("play.flayWhole")},{2,text("play.flayTwo")}});out[1].spell=18807 end
  add("noDeath",true,1309636);add("noPlague",true,19280)
- if T.innerFocus then add("noFocus",true,14751) end
+ if T.innerFocus then add("noFocus",true,14751);if smites then out[#out].tip=text("play.focusSmiteTip") end end
  if T.vampiricEmbrace and not smites then add("embrace",false,15286);out[#out].shared=true end
  return out
 end

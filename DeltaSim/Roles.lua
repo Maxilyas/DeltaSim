@@ -283,6 +283,8 @@ end
 function R.about(role)
  return role.name.."\n"..T("role.side."..role.side).."\n"..T("role."..key.."."..role.key..".1").." "..T("role."..key.."."..role.key..".2")
   ..(role==R.now and "\n"..T("role.why."..R.why) or "\n"..T("role.pick"))
+  -- What a role that strikes much less than another one of its class is worth at level 60 (docs/PRETRE.md).
+  ..(R.scored(role) and S.texts["role."..key.."."..role.key..".worth"] and "\n"..T("role."..key.."."..role.key..".worth") or "")
 end
 -- The names of what counts, on one side: "Force, Agilité, critique".
 local rates={cr=true,hr=true,er=true,haste=true,def=true,dodge=true,parry=true,block=true}
