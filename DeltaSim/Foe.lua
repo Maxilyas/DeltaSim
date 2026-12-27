@@ -215,7 +215,11 @@ end
 -- What the sets of a class give to whoever is struck. Those who strike never read it: their tables leave it out.
 local GIVES={"def","armorValue","blockp","hp5"}
 function F.outfit(sets)
- local whole,given=DeltaSimProfiles.copy(sets),DeltaSimCatalog.setGives
+ local copy,given=DeltaSimProfiles.copy,DeltaSimCatalog.setGives
+ local whole=copy(sets)
+ -- A class whose table only holds a few sets reads the others where nothing fights: tools/tank_effects.py knows every step of them.
+ for id,steps in pairs(given) do if not whole[id] then whole[id]=copy(steps) end end
+ for id,steps in pairs(F.setStats) do for n,stats in pairs(steps) do whole[id][n]=stats end end
  for id,steps in pairs(whole) do for n,stats in pairs(given[id] or {}) do
   for _,word in ipairs(GIVES) do if stats[word] then steps[n]=steps[n] or {};steps[n][word]=stats[word] end end
  end end
@@ -232,7 +236,12 @@ end
 -- In words, what a number of pieces gives to a tank and to nobody else. Nil when it is nothing, or only statistics.
 function F.step(id,n)
  local T=DeltaSim.text
- if (F.sets[id] or {})[n] then return T("bonus."..id.."."..n) end
+ local one=F.setProcs[id]==true and DeltaSimItems.sets[id].bonuses[n]
+ if one and one.procs[1].kind~="energy" then return T("bonus."..id.."."..n) end
+ for _,word in ipairs({"sets","setStats","setVersus","setProcs"}) do
+  local steps=F[word][id]
+  if type(steps)=="table" and steps[n] then return T("bonus."..id.."."..n) end
+ end
  for _,k in ipairs(F.setUnread[id] or {}) do if k==n then return T("unread."..id.."."..n) end end
 end
 -- A creature that a piece calls strikes beside him, and the reference lets the boss parry it: the next blow comes sooner (sim/core/pet.go).
@@ -509,6 +518,7 @@ local function told(e)
  if e.kind=="damage" then l[1]=DeltaSim.count(amount(e.min,e.max),T("fact."..(e.school=="Physical" and "phys" or e.school:lower())))
  elseif e.absorb then local around=e.absorb*(e.spread or 0)/2;l[1]=T("effect.absorb",amount(e.absorb-around,e.absorb+around))
  elseif e.slow then l[1]=T("effect.slow",floor(100*(e.slow-1)+.5)) end
+ if e.kind=="mana" then l[1]=DeltaSim.count(e.amount,T("fact.mana")) end
  local stats=e.stats or {}
  for _,word in ipairs({"str","agi","def","dodgep","parryp","blockp"}) do
   if stats[word] then l[#l+1]=DeltaSim.count("+"..stats[word]*(e.stacks or 1),T("fact."..word)) end
@@ -527,6 +537,7 @@ function F.tell(id,enchant)
  end
  local use=own.onUse
  if use then l[#l+1]=T("effect.use",told(use),use.cd<=90 and T("effect.seconds",use.cd) or T("effect.minutes",DeltaSim.comma((("%.1f"):format(use.cd/60):gsub("%.0$",""))))) end
+ if own.shieldValue then l[#l+1]=T("relic."..id) end
  if own.threat then l[#l+1]=T("effect.threat",(own.threat>0 and "+" or "")..own.threat) end
  return table.concat(l,"   ·   ")
 end

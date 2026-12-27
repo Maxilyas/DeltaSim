@@ -65,10 +65,11 @@ function E.Prepare(p)
  if F and p.consumes[F.brew.id] and not p.target.giftOfArthas then effect({procs={F.brew.row}}) end
  -- The bonuses that every class shares, always in the same order.
  local worn={}
- for id in pairs(p.sets or {}) do if I.sets[id] and I.sets[id].shared then worn[#worn+1]=id end end
+ for id in pairs(p.sets or {}) do if I.sets[id] and I.sets[id].shared or F and F.setProcs[id] then worn[#worn+1]=id end end
  table.sort(worn)
  for _,id in ipairs(worn) do
-  local bonuses=DeltaSimProfiles.setEffect(id,p.target).bonuses
+  local own=F and F.setProcs[id]
+  local bonuses=type(own)=="table" and own or DeltaSimProfiles.setEffect(id,p.target).bonuses
   for pieces=1,p.sets[id] do if bonuses[pieces] then effect(bonuses[pieces],16) end end
  end
  -- Touch of the Grave: a share of the health of the Undead, that nothing strengthens, on what he does himself and never on what

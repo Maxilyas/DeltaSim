@@ -142,6 +142,7 @@ local pages={
 -- Who holds the enemy has the page of a tank: he is the one it looks at, and somebody heals him (defaults.siml, presets.ts).
 local holders={
  WARRIOR=function(o) return "protectionWarrior",'{"queueDelay":250,"useBattleShout":true,"defaultStance":"WarriorStanceDefensive","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",0,nil,nil,true end,
+ PALADIN=function() return "protectionPaladin","{}",5,nil,nil,true end,
 }
 X.pages=pages
 local function object(t) local keys={};for k in pairs(t) do keys[#keys+1]=k end;table.sort(keys);for j,k in ipairs(keys) do keys[j]=quote(k)..":"..t[k] end;return "{"..table.concat(keys,",").."}" end
@@ -168,7 +169,7 @@ function X.fight(b,d)
  for id,on in pairs(b.consumes) do
   local x=on and db.consumes[id]
   local kind=x and x.kind
-  local place=kind==1 and ((x.mana or D and D.potions and D.potions[id]) and "resourcePotId" or "offensivePotId") or kind==2 and "flaskId" or kind==3 and id~=12217 and "foodId"
+  local place=kind==1 and (holds and DeltaSimFoe.potions[id] and "defensivePotId" or (x.mana or D and D.potions and D.potions[id]) and "resourcePotId" or "offensivePotId") or kind==2 and "flaskId" or kind==3 and id~=12217 and "foodId"
    or kind==5 and id~=10646 and "explosiveId" or kind==12 and "conjuredId" or (kind==13 or kind==6) and "mhWeaponImbueId"
   if kind==11 then elixirs[#elixirs+1]=id elseif place and not drinks[place] then drinks[place]=tostring(id) elseif x then rest[#rest+1]=id end
  end

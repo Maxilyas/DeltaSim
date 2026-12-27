@@ -73,6 +73,7 @@ function D.fight(c,f,own,k)
  local twist=T.unsealedWrath and primary=="command" and known.righteous and not O.seal
  local useShock=T.holyShock and known.shock and not O.noShock
  local judgementCD=10-(T.improvedJudgement or 0)-((p.sets[2106] or 0)>=5 and .5 or 0)
+ local shockCD=10+(K and DeltaSimFoe.set(p,"shock")/1000 or 0)
  local sanctified=T.sanctifiedJudgement or 0
  local conviction=-2*(T.conviction or 0)
  local exorcismCD=15*(1-({[0]=0,.17,.33})[T.purifyingPower or 0])
@@ -338,7 +339,7 @@ function D.fight(c,f,own,k)
   if sure>t then sure=0 end
   local dealt,critical=shockHit(t,shockLow+shockWidth*roll("Holy Shock damage")+.429*f.sp,certain and 100 or libram=="shock" and 6 or 0)
   reveal(t,dealt,critical)
-  shockReady=t+10
+  shockReady=t+shockCD
   return true,dealt>0
  end
  local exorcismHit=holy("Exorcism",.429)

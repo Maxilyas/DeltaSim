@@ -84,7 +84,11 @@ F.enchants={
  [2621]={threat=-2}
 }
 -- What they do for a tank and that no fight counts: it is said.
-F.unread={[5197]=true,[5443]=true,[6907]=true,[7939]=true,[7960]=true,[12469]=true,[12532]=true,[12628]=true,[13164]=true,[13966]=true,[19169]=true,[19341]=true,[21488]=true,[273046]=true,[273842]=true,[274430]=true}
+F.unread={[833]=true,[1713]=true,[4262]=true,[5197]=true,[5443]=true,[6660]=true,[6907]=true,[7939]=true,[7960]=true,[8346]=true,[10750]=true,[11923]=true,[12469]=true,[12532]=true,[12628]=true,[12641]=true,[12790]=true,[13164]=true,[13361]=true,[13505]=true,[13955]=true,[13966]=true,[16768]=true,[18637]=true,[19169]=true,[19287]=true,[19341]=true,[20130]=true,[21488]=true,[273046]=true,[273842]=true,[274430]=true,[275645]=true,[278250]=true,[278476]=true,[280065]=true}
 -- Sets: what a number of pieces adds to one of his techniques, then the numbers whose bonus no fight counts.
-F.sets={[496]={[5]={clap=50}},[523]={[2]={revenge=75}}}
-F.setUnread={[163]={6},[523]={8},[2103]={5},[2135]={4,5}}
+F.sets={[496]={[5]={clap=50}},[523]={[2]={revenge=75}},[2107]={[5]={shock=-1000}},[506]={[3]={eternal=100}}}
+F.setUnread={[163]={6},[523]={8},[2103]={5},[2135]={4,5},[528]={2,4}}
+-- What a step sets off or adds, for a class whose engine has no table of its own: true when Items.lua holds the effect.
+F.setProcs,F.setStats,F.setVersus={},{},{}
+-- What one class alone reads.
+for word,rows in pairs(({PALADIN={setProcs={[1]={[4]={procs={{spell=1301124,label="Roar of the Crowd",hears={mhWhite=true,mhSpecial=true,ohWhite=true,ohSpecial=true},chance=0.072,kind="buff",stats={haste=5},dur=10}}}},[65]=true,[123]={[3]={procs={{spell=1299739,label="Bloodmail",hears={mhWhite=true,ohWhite=true},chance=0.107,kind="damage",school="Physical",dot={tick=7,period=1,dur=10}}}}},[124]={[3]={procs={{spell=1299746,label="Deathbone Surge",hears="struck",kind="buff",stats={sp=70},dur=10,chance=0.15,icd=60}}}},[141]=true,[142]=true,[161]=true,[2071]=true,[2130]=true},setStats={[123]={[5]={cr=21}},[2108]={[4]={er=12}}},setVersus={[161]={[3]={[6]=15}},[163]={[3]={[8]=30}}},sets={[188]={[5]={}},[1673]={[4]={}},[2106]={[5]={}}},setUnread={[163]={4,6},[261]={4},[2131]={2},[2136]={4},[533]={3},[534]={3},[535]={3},[536]={3}},pieces={[274651]={name="Zealot Plate",procs={{spell=1294666,label="Zealotry",hears="struck",kind="mana",amount=88,chance=0.05,icd=15}}},[279247]={name="Steadfast Libram",shieldValue=1.3}},unread={[22401]=true,[23201]=true,[274290]=true}}})[DeltaSimClasses.active and DeltaSimClasses.active.key] or {}) do for id,row in pairs(rows) do F[word][id]=row end end

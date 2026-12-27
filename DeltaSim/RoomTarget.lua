@@ -163,6 +163,13 @@ local function hunter(b)
  return list
 end
 local function paladin(b)
+ -- He who holds has a seal that only he plays, and no hammer in his list. Another Paladin of his group can bring the judgement.
+ if S.roles.now.side=="hold" then
+  local list={words("seal",{{nil,T("play.auto")},{"righteous",T("play.righteous")}}),flag("noCrusader",true,20308),flag("noConsecration",true,20924)}
+  list[1].tip=T("play.sealHold")
+  if b.talents.holyShock then list[4]=flag("noShock",true,20930) end
+  return list
+ end
  local list={words("seal",{{nil,T("play.auto")},{"command",T("play.command")},{"righteous",T("play.righteous")}}),
   flag("noCrusader",true,20308),flag("noConsecration",true,20924),flag("noHammer",true,24239)}
  if b.talents.holyShock then list[#list+1]=flag("noShock",true,20930) end

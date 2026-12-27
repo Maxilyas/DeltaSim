@@ -41,6 +41,7 @@ function D.armed(p,b)
  p.enchants.chest,p.enchants.hands,p.enchants.back=b.ench[5],b.ench[10],b.ench[15] -- some absorb a blow, or change his threat
  for id,rune in pairs(RUNES) do if b.consumes[id] then p.rune=rune end end
  p.options.aim=p.options.aim or F.aim(p.target)
+ for id,steps in pairs(F.setVersus) do for n,mobs in pairs(steps) do if (p.sets[id] or 0)>=n then p.ap=p.ap+(mobs[p.target.mob] or 0) end end end
  F.helped(p.target);F.dressed(p)
  if p.options.aim=="hold" and not p.target.front then F.calls(p) end
 end
@@ -99,7 +100,7 @@ local QUEUE,LATER,STRIKE=.4,.01,.010001
 function D.stand(c,f,own,k,K,s)
  local p,x=c.profile,c.creature
  local T,O=p.talents,p.options
- local roll,record,attack,weapon,at,now,spend,gain,holy=k.roll,k.record,k.attack,k.weapon,k.at,k.now,k.spend,k.gain,s.holy
+ local roll,record,attack,weapon,at,now,spend,gain,fill,holy=k.roll,k.record,k.attack,k.weapon,k.at,k.now,k.spend,k.gain,k.fill,s.holy
  local function rank(name) return T[name] or 0 end
  local w,shield,costs=s.w,c.shielded,s.costs
  local mine=O.seal=="righteous" and "righteous" or "fury"
@@ -107,7 +108,8 @@ function D.stand(c,f,own,k,K,s)
  do local known=D.known(p);if known.righteous then sealCost.righteous=known.righteous.mana*s.thrift end end
  local shieldCost,bulwarkCost,furyCost=COST.shield*s.cost,COST.bulwark*s.cost,COST.fury*s.cost
  local sworn=T.shieldsworn and shield
- local steadfast=1
+ local steadfast=(F.pieces[p.equipment[18] or 0] or {}).shieldValue or 1
+ local eternal=F.set(p,"eternal")
  local gap=min(3,(p.target.level or 63)-(p.level or 60))
 
  local flat,fed=0,0 -- threat that is no damage, and mana that is threat
@@ -261,6 +263,7 @@ function D.stand(c,f,own,k,K,s)
  local function judgement(t,swift)
   if not swift and not spend(costs.judge) then return false end
   if roll("sanctified")<s.often then gain(sealCost[seal]*s.refund) end
+  if eternal>0 and not swift and roll("eternal")<.2 then fill(eternal) end -- item_sets.go
   if seal=="fury" then
    if furyJudge(t,(125.32+11.48*roll("Judgement damage")+.352*f.sp)*s.improved*s.law,s.sure(t) and 100 or s.conviction)>0 then wise() end
   elseif seal=="righteous" then if s.judged(t)>0 then wise() end end
