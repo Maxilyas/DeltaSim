@@ -17,6 +17,7 @@ DeltaSimUseOrder={delay={
  ["DRUID.cat"]={[13171]=0.3,[274759]=-0.5,[23570]=-0.5},
  ["PRIEST.heal"]={[270226]=3.1,[19950]=2.6,[18820]=1.8,[22678]=1.4,[272439]=1.1,[23046]=1.0},
  ["PALADIN.heal"]={[18820]=3.3,[270226]=2.1,[19343]=0.7,[19950]=-1.1,[23046]=-1.5,[22678]=-2.0},
+ ["SHAMAN.heal"]={[22678]=4.0,[19950]=-1.7},
 }}
 function DeltaSimUseOrder.sort(uses)
  local class=DeltaSimClasses and DeltaSimClasses.active

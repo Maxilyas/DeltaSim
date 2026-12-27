@@ -122,7 +122,7 @@ local out={}
 local class=DeltaSimClasses.active
 local side=class.combat and class.combat.heals and "heal" or "kill"
 local function plays(role)
- if class.engines then return class.engines[role]==class.engine end
+ if class.engines and class.engines[role]~=class.engine then return false end
  if not class.fights then return true end
  for _,r in ipairs(class.roles) do if r.key==role then return class.fights[role] and r.side==side end end
 end

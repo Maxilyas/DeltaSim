@@ -9,7 +9,7 @@ import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 import modules,ui
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK","SHAMAN.enhancement","DRUID.cat","PRIEST.smite","WARRIOR.tank","PRIEST.disc","PALADIN.holy")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK","SHAMAN.enhancement","DRUID.cat","PRIEST.smite","WARRIOR.tank","PRIEST.disc","PALADIN.holy","SHAMAN.restoration")
 ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","PriestCombat","Healers","PriestHeal","ShamanCombat","DruidCombat","WarlockCombat","WarriorRotation","WarriorCombat","WarriorTank","Foe","ShamanProfiles","ShamanStrikes","DruidCatCombat")
 PRINTS=Path("tests/engine_prints.json")
 STAGES=(12,24,60,200,600,1000) # every length at which the addon can read one comparison
@@ -310,6 +310,7 @@ CASES["PRIEST.smite"]=[(3,"Smite")]
 CASES["DRUID.cat"]=[(3,"Cat"),(4,"Hybrid")] # the second engine of a class, by its key
 CASES["PRIEST.disc"]=[("PRIEST.holy","Holy"),("PRIEST.disc","Discipline")] # who heals with the engine of who hurts, the one whose fights are the most alike first
 CASES["PALADIN.holy"]=[("PALADIN.holy","Holy")]
+CASES["SHAMAN.restoration"]=[("SHAMAN.riptide","Restoration")]
 CASES["WARRIOR.tank"]=[(7,"Protection"),(9,"Threat")] # the tank of an engine that strikes too
 def speed(vm,token):
     unit=vm.globals().yardstick()

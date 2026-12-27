@@ -5494,5 +5494,98 @@
     ]
    }
   }
+ ],
+ "SHAMAN.heal": [
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": 3.98,
+   "margin": 0.19,
+   "kept": 4.0,
+   "builds": {
+    "SHAMAN.riptide": [
+     7.8,
+     0.21
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": 0.01,
+   "margin": 0.29,
+   "kept": 0,
+   "builds": {
+    "SHAMAN.riptide": [
+     0.2,
+     0.46
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": -0.06,
+   "margin": 0.17,
+   "kept": 0,
+   "builds": {
+    "SHAMAN.riptide": [
+     -0.01,
+     0.27
+    ]
+   }
+  },
+  {
+   "id": 272439,
+   "name": "Serenity Field",
+   "cost": -0.19,
+   "margin": 0.09,
+   "kept": 0,
+   "builds": {
+    "SHAMAN.riptide": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": -0.28,
+   "margin": 0.25,
+   "kept": 0,
+   "builds": {
+    "SHAMAN.riptide": [
+     0.02,
+     0.44
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": -0.31,
+   "margin": 0.25,
+   "kept": 0,
+   "builds": {
+    "SHAMAN.riptide": [
+     -0.18,
+     0.39
+    ]
+   }
+  },
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": -1.67,
+   "margin": 0.13,
+   "kept": -1.7,
+   "builds": {
+    "SHAMAN.riptide": [
+     -1.81,
+     0.19
+    ]
+   }
+  }
  ]
 }
