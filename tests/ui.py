@@ -95,7 +95,7 @@ class Inline(str):
             name=self.path.rpartition('/')[2].lower()
             if 'shield' in name:name='inv_shield_04'
             if name in EMBLEMS:return emblem(size[0],name,False).convert('RGBA')
-            kind=next((k for word,k in (('_ring',11),('necklace',2),('amulet',2),('shoulder',3),('helmet',1),('chest',5),('belt',6),('boots',8)) if word in name),13 if name.startswith('inv_') else 0)
+            kind=next((k for word,k in (('_ring',11),('necklace',2),('amulet',2),('shoulder',3),('helm',1),('chest',5),('belt',6),('pants',7),('boots',8),('bracer',9),('gauntlet',10),('gloves',10),('talisman',12),('trinket',12),('_gem',12),('cape',4),('cloak',4)) if word in name),13 if name.startswith('inv_') else 0)
             return glyph(64,kind,'mace' if 'mace' in name or 'hammer' in name else 'axe' if '_axe' in name else 'dagger' if 'shortblade' in name else 'sword',sum(map(ord,name)),False).convert('RGBA').resize(size,Image.Resampling.LANCZOS)
         if self.path.isdigit():
             from PIL import ImageOps
