@@ -211,18 +211,23 @@ local function worn(row)
 end
 -- A page is drawn again at each answer of the other pieces: the words of a comparison stay as long as its numbers do.
 local said=setmetatable({},{__mode="k"})
+local function unmoved(old,plan)
+ for j,row in ipairs(plan.rows or {}) do if old[3*j-2]~=row.delta or old[3*j-1]~=row.margin or old[3*j]~=row.note then return false end end
+ return old.n==plan.n and old.dps==plan.dps and old.facts==plan.facts and old.preview==plan.preview and old.interrupted==plan.interrupted
+end
 local function reading(item,plan,env)
  if not plan or not plan.facts and env.unavailable then return V.of(item,plan,env) end
  local old,required=said[plan],plan.facts and S.facts.required(item)
- if old and old.n==plan.n and old.dps==plan.dps and old.preview==plan.preview and old.interrupted==plan.interrupted and old.unit==env.unit and old.key==S.language.key
-  and old.required==required and old.role==S.roles.now and old.heard==S.names.heard then
+ if old and unmoved(old,plan) and old.unit==env.unit and old.key==S.language.key and old.required==required and old.role==S.roles.now and old.heard==S.names.heard then
   local v=old.verdict
   v.favorite=I.has(item.id) or nil
   if plan.facts then v.ahead=S.companion and S.companion.reading(item,v.rows[v.best or 1]) else v.context=env.context end
   return v
  end
  local verdict=V.of(item,plan,env)
- said[plan]={n=plan.n,dps=plan.dps,preview=plan.preview,interrupted=plan.interrupted,unit=env.unit,key=S.language.key,required=required,role=S.roles.now,heard=S.names.heard,verdict=verdict}
+ old={n=plan.n,dps=plan.dps,facts=plan.facts,preview=plan.preview,interrupted=plan.interrupted,unit=env.unit,key=S.language.key,required=required,role=S.roles.now,heard=S.names.heard,verdict=verdict}
+ for j,row in ipairs(plan.rows or {}) do old[3*j-2],old[3*j-1],old[3*j]=row.delta,row.margin,row.note end
+ said[plan]=old
  return verdict
 end
 local function entry(item,index,env)
