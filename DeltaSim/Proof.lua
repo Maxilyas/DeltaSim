@@ -14,5 +14,6 @@ DeltaSimProof={fights=1000,
  ["SHAMAN.enhancement"]={cases=28,gap=0.12,worst=0.37,several=20,severalGap=0.09},
  ["WARRIOR.tank"]={cases=26,gap=0.13,worst=0.64,several=6,severalGap=0.09,threat={cases=26,gap=0.13,worst=0.43,several=6,severalGap=0.08},damage={cases=26,gap=0.17,worst=0.60,several=6,severalGap=0.06}},
  ["PALADIN.tank"]={cases=26,gap=0.17,worst=0.80,several=6,severalGap=0.07,threat={cases=26,gap=0.15,worst=0.42,several=6,severalGap=0.08},damage={cases=26,gap=0.14,worst=0.41,several=6,severalGap=0.10}},
+ ["DRUID.tank"]={cases=26,gap=0.22,worst=0.57,several=6,severalGap=0.21,threat={cases=26,gap=0.11,worst=0.55,several=6,severalGap=0.06},damage={cases=26,gap=0.12,worst=0.57,several=6,severalGap=0.09}},
  ["PRIEST.heal"]={cases=14,gap=0.14,worst=0.68,several=14,severalGap=0.07},
 }

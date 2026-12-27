@@ -116,13 +116,14 @@ def the_page():
     names=dict(ROGUE='Rogue',HUNTER='Hunter',PALADIN='Retribution Paladin',MAGE='Mage',WARRIOR='Arms and Fury Warrior',PRIEST='Shadow Priest',SHAMAN='Elemental Shaman',DRUID='Balance Druid',WARLOCK='Warlock',**{'SHAMAN.enhancement':'Enhancement Shaman','DRUID.cat':'Cat Druid','PRIEST.smite':'Smite Priest'})
     # A class of which only some roles fight says which: the lists of the modules are those of the page.
     fights={t:set(re.findall(r'\["(\w+)"\]=true',m[1])) for t in names if '.' not in t for m in [re.search(r'fights=\{(.*?)\}',Path('DeltaSim/%s.lua'%t.capitalize()).read_text(encoding='utf-8')) if t!='ROGUE' else None] if m}
-    assert fights==dict(PALADIN={'retribution','tank'},WARRIOR={'arms','fury','tank'},PRIEST={'shadow','smite','disc','holy'},SHAMAN={'elemental','enhancement'},DRUID={'balance','cat'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
+    assert fights==dict(PALADIN={'retribution','tank'},WARRIOR={'arms','fury','tank'},PRIEST={'shadow','smite','disc','holy'},SHAMAN={'elemental','enhancement'},DRUID={'balance','cat','bear'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
     gaps={token:float(gap) for token,gap in re.findall(r'([A-Z]+(?:\.[a-z]+)?)(?:"\])?=\{cases=\d+,gap=([\d.]+)',proof.text())}
     assert proof.fresh() and max(gaps.values())<.5,gaps
     # Kinds of warriors share a name: commas part the classes.
     said=re.search('<strong>(Rogue, .*?):</strong>',page)[1].split(', ')
     # A tank and a healer are asked for something else than damage: they have their own lines.
-    others={'WARRIOR.tank':'Protection Warrior and Paladin at level 60','PALADIN.tank':'Protection Warrior and Paladin at level 60','PRIEST.heal':'Discipline and Holy Priest at level 60'}
+    holds='Protection Warrior and Paladin, Bear Druid at level 60'
+    others={'WARRIOR.tank':holds,'PALADIN.tank':holds,'DRUID.tank':holds,'PRIEST.heal':'Discipline and Holy Priest at level 60'}
     assert all('<strong>%s:</strong>'%others[t] in page for t in gaps if t not in names),(list(others.values()),list(gaps))
     assert sorted(said)==sorted(names[t] for t in gaps if t in names),('docs/curseforge/page.html names the classes that fight, in both languages',said,list(gaps))
     # The fields to copy.

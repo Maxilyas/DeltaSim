@@ -1,10 +1,10 @@
-# Le Druide : Équilibre et Chat
+# Le Druide : Équilibre, Chat et Ours
 
-Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
+Trois de ses quatre rôles se battent au niveau 60, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. [L’Ours](#lours) tient le boss avec sa rage, sur le moteur du Chat, et il est jugé sur ce qu’il encaisse. Restauration soigne et garde ses statistiques ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
 
-En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
+En bref : pour les deux premiers, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et sous 0,4 % pour chacune des trois mesures de l’Ours. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
 
-D’ici aux mesures à faire en jeu, tout parle d’Équilibre. Le Chat a les mêmes parties [plus bas](#le-chat).
+D’ici aux mesures à faire en jeu, tout parle d’Équilibre. Le Chat a les mêmes parties [plus bas](#le-chat), l’Ours [après lui](#lours).
 
 ## Les fichiers
 
@@ -209,6 +209,75 @@ De vrais félins en montée de niveau ont déjà répondu : Griffure ignore bien
 - Qu’une charge gobeline parte bien en félin, et pas une dynamite.
 - Le nom français de Shifting Power, de Predatory Discipline et des autres talents nouveaux.
 - Le rythme d’un vrai joueur, avec « Mes vrais combats ».
+
+## L’Ours
+
+Au niveau 60, l’Ours tient le boss des pages de WoWSims, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien une pièce le ferait tenir plus longtemps sans soins, « +2,3 % survie », et avec Maj ce qu’elle change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
+
+**Pourquoi le moteur du Chat.** Les deux partagent la patte, ce que fait une arme en forme, Idées claires, le totem Furie-des-vents, Lucioles, les idoles, les ensembles et la fiche, déjà justes chez le Chat. Celui du Guerrier aurait apporté des postures, deux mains et une garde dont un ours n’a que faire. `DruidCatCombat.lua` garde l’horloge et ce qui est commun ; `DruidBear.lua` apporte la rage, ses techniques, sa liste, sa peau et les coups du boss.
+
+**Chat ou Ours ?** Les talents hybrides sont les mêmes au point près : aucun calcul ne les sépare. L’addon suit donc, dans l’ordre : le rôle que le joueur a choisi (Réglages, barre du bas ou `/dsim role ours`), la tenue enregistrée qu’il porte si son nom dit « Ours », « Bear » ou « Tank », la destination de ses talents, puis ses talents, qui ne disent Ours que s’ils ressemblent plus au bâti de sa page. Sans rien de tout cela, un hybride est un Chat. Passer de l’un à l’autre ne garde rien du précédent (`roles`, `tests/druid_tank.py`).
+
+### Ses écarts
+
+En moyenne et au pire, contre 5 000 combats de WoWSims par cas (`python tests/tank_check.py DRUID`) :
+
+| | Cas | Ce qu’il encaisse | Menace | Dégâts |
+| --- | ---: | ---: | ---: | ---: |
+| Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,22 %, 0,57 % | 0,11 %, 0,55 % | 0,12 %, 0,58 % |
+| Les mêmes, durée tirée | 26 | 0,18 %, 0,55 % | 0,11 %, 0,54 % | 0,13 %, 0,63 % |
+| Deux, trois et quatre cibles | 6 | 0,21 %, 0,27 % | 0,06 %, 0,12 % | 0,09 %, 0,12 % |
+| Un talent, une habitude ou un peuple à la fois | 60 | 0,32 %, 0,56 % | 0,15 %, 0,39 % | 0,16 %, 0,37 % |
+
+Une pièce, un talent ou une habitude qui changent quelque chose dans WoWSims le changent ici dans le même sens, à 0,3 point près en moyenne.
+
+Son premier bâti est celui de sa page, l’autre celui du Chat hybride. Sa page n’a qu’une tenue pour chacun, d’avant les raids : la seconde est la nôtre, avec les pièces de tank des raids.
+
+### Ses combats
+
+**Sa liste** est la seule de sa page (`apls/adaptive.apl.siml`) : Lucioles et Rugissement démoralisant dès qu’ils manquent, Primal Bite dès qu’il est prêt, Lacérer jusqu’à cinq points puis pour les entretenir, et Mutiler quand il lui reste de quoi payer Primal Bite. Contre deux ennemis il fait saigner les deux, contre trois il entretient le premier et passe à Balayage. Sans Lacérer, Balayage prend sa place.
+
+| | Rage | Recharge | Dégâts avant l’armure | Menace |
+| --- | ---: | ---: | --- | ---: |
+| Mutiler | 15 | coup suivant | la patte et 128 | 1,2 fois ses dégâts |
+| Primal Bite | 20 | 6 s | la patte et 77 | 2,1 fois |
+| Lacérer | 15 | | un cinquième de la patte par point, puis 15 par point toutes les trois secondes | 1,5 fois, 2,3 pour les battements |
+| Balayage | 20 | | 83 et 3 % de la puissance d’attaque, trois cibles | 1,75 fois |
+| Rugissement démoralisant | 10 | | 205 de puissance d’attaque en moins, 30 s | 48 par cible |
+| Lucioles | | 6 s | 505 d’armure en moins | 120 |
+
+Sa forme multiplie le tout par 2,15. Un point de rage que lui rend un talent, une potion ou Enrager vaut cinq de menace ; celle des coups, donnés ou reçus, aucune.
+
+**Ses règles à ne pas reperdre**, contrôlées une par une par `tests/druid_tank.py` :
+
+- **Sa peau** multiplie par 4,6 l’armure de ses pièces, les 60 points par rang de Peau épaisse et le point qu’elle ajoute à chaque point de défense. L’armure d’un ensemble, d’une potion, d’un buff ou de son Agilité reste telle quelle (`sim/druid/forms.go`, `sim/core/character.go`). En raid, la tenue de sa page arrête 71 % d’un coup, 75 % quand un soigneur l’inspire : c’est le plafond, [trois quarts d’un coup au plus](CLASSES.md#les-coups-du-boss).
+- **Il esquive, sans parer ni bloquer.** Il part de 0,9 % d’esquive, Vivacité farouche et Natural Reaction en ajoutent.
+- **Sa rage** : quatre points et demi par seconde de sa patte, qui frappe toutes les deux secondes et demie, le double pour un coup critique, rien pour un Mutiler ; celle d’un coup reçu suit ce qu’il aurait fait avant l’armure. Une technique manquée rend quatre cinquièmes de son prix, Balayage rien.
+- **Enrager** part dix secondes avant le combat : dix points tout de suite, deux par seconde ensuite. Wolfshead Helm en ajoute cinq, Enraged Idol un par seconde. L’armure qu’il enlève est revenue au premier coup. La charge farouche raccourcit la course, contre cinq de rage.
+- **Lacérer** garde ses points jusqu’à sa propre fin, quinze secondes après le dernier, même si son dernier battement est passé. Un point de plus ne change pas le rythme des battements.
+- **Lucioles** n’enlève de l’armure qu’à la première cible.
+- **Feralheart à 4 pièces, Wildheart à 5** : un coup reçu sur trente rend dix points de rage.
+- **Idol of the Ursine Twins** : un Lacérer qui touche a une chance sur dix de rendre Primal Bite prêt.
+
+**Ses habitudes**, dans la salle Adversaire : laisser Lucioles ou Rugissement à un autre (l’addon ne les montre que si le groupe choisi ne les met pas déjà), se passer de Lacérer ou d’Enrager, une cible qui saigne déjà, une cible qui ne peut pas saigner.
+
+**Sa préparation** est celle de sa page : potions, repas, élixirs d’armure et de force, avec le groupe qu’elle lui donne, dont Épines et l’Aura de vindicte.
+
+### Ce qui n’est pas compté
+
+En plus de [ce qui ne l’est pour aucun tank](CLASSES.md#les-coups-du-boss) :
+
+- **Régénération frénétique et Écorce**, que sa liste garde pour une vie basse : elles dépendent de son soigneur. Grovekeeper Rage à 5 pièces, qui rend Écorce plus tôt, est « à vérifier ».
+- **Six bijoux que sa liste garde pour une vie basse** (Vigilance Charm, Defiler’s Talisman, Arathor’s Talisman, Adaptive Combat Assistant, Smoking Heart of the Mountain, Arena Grand Master) partent ici dès qu’ils sont prêts, comme chez les autres tanks, des deux côtés de la comparaison.
+- **41 pièces** portent « Un effet n’est pas compté » : celles du Chat, et celles dont la référence ne joue pas ce qu’elles font pour qui est frappé. Eskhandar à 4 pièces et les deux ensembles contre les morts-vivants à 3 sont dits de même.
+- **Une idole absente de la base de WoWSims**, Mark of Urs’endris, trouvée en montant de niveau (+4 % d’armure) : elle se compare sans son effet.
+
+### Ce qu’il reste à mesurer en jeu pour l’Ours
+
+- Les 0,9 % d’esquive de départ et le plafond des trois quarts : la feuille de personnage donne les deux.
+- La menace de Lacérer et de Primal Bite : `/dsim` ne la lit pas, un addon de menace oui.
+- Que Lacérer entretenu à cinq points passe bien avant Balayage contre une seule cible.
+- Les noms français de Primal Bite, de Natural Reaction et des autres techniques nouvelles.
 
 ## Avant le niveau 60
 

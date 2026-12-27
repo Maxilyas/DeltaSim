@@ -132,8 +132,8 @@ function D.guard(c,p)
  local function t(name) return T[name] or 0 end
  local idol=gear[18]
  c.tank=true
- -- He dodges .9 % without Agility (base_stats.go), and Feral Swiftness gives him two points a rank. The armor of Thick Hide, sixty points a rank and one for each point of defense, is
- -- multiplied as that of his pieces is.
+ -- He dodges .9 % without Agility (base_stats_auto_gen.go), and Feral Swiftness gives him two points a rank. The armor of Thick Hide,
+ -- sixty points a rank and one for each point of defense, is multiplied as that of his pieces is.
  c.creature=F.sheet(p,{dodge=.9+2*t"feralSwiftness"+2*t"naturalReaction",life=p.maxHealth,weakens=205,
   hide=HIDE,tough=HIDE*t"thickHide",skin=60*HIDE*t"thickHide"})
  c.menace=FORM*F.arm(c,c.creature)

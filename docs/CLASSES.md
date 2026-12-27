@@ -1,6 +1,6 @@
 # Les neuf classes
 
-Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour ses trois rôles, le [Paladin](VOLEUR-CHASSEUR-PALADIN.md) pour Vindicte et Protection, le [Prêtre](PRETRE.md) pour ses quatre rôles, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Le Guerrier et le Paladin Protection se battent eux aussi, jugés sur [le temps qu’ils tiennent](#les-coups-du-boss), et le Prêtre Discipline ou Sacré sur [les soins que sa mana peut tenir](#les-soins). Les autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
+Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour ses trois rôles, le [Paladin](VOLEUR-CHASSEUR-PALADIN.md) pour Vindicte et Protection, le [Prêtre](PRETRE.md) pour ses quatre rôles, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre, Chat et Ours. Le Guerrier et le Paladin Protection et l’Ours sont jugés sur [le temps qu’ils tiennent](#les-coups-du-boss), et le Prêtre Discipline ou Sacré sur [les soins que sa mana peut tenir](#les-soins). Les autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
 
 | Classe | Rôles | Points au niveau 60 | Destinations de talents |
 | --- | --- | --- | ---: |
@@ -10,7 +10,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 | Démoniste | Affliction, Démonologie, Destruction, simulées au niveau 60 | aucun poids publié | 5 |
 | Prêtre | tous, simulés au niveau 60 | tous : une cible ou tout le raid pour les soins | 4 |
 | Chaman | Élémentaire et Amélioration, simulés au niveau 60 ; Restauration | les deux premiers | 4 |
-| Druide | Équilibre et Chat, simulés au niveau 60 ; Ours, Restauration | les trois premiers | 4 |
+| Druide | Équilibre, Chat et Ours, simulés au niveau 60 ; Restauration | les trois premiers | 4 |
 
 **Le rôle.** `Roles.lua` retient, dans l’ordre : le choix du joueur, [la tenue qu’il porte](TENUES.md), la destination de ses talents, ses talents (l’arbre qui a le plus de points, puis la destination la plus proche entre Chat et Ours), et sinon le rôle habituel de la classe. Tant que rien ne se lit, à la connexion ou devant le maître qui reprend les points, le rôle des derniers talents lus reste (`state.known`) : en changer referait la fiche. La page dit d’où il vient. Quelques talents du [Prêtre](PRETRE.md#son-rôle) ne comptent pas, d’autres désignent le Châtiment. Choisir une nouvelle destination remplace le choix : le dernier geste gagne. Au niveau 60, une classe qui se bat n’a plus de page pour sa destination : celle qu’elle gardait de ses niveaux ne compte plus, ses talents parlent. La barre du bas montre toujours le rôle : un clic en change avant le niveau 60, ou ouvre le choix dans les Réglages quand un combat répond.
 
@@ -51,7 +51,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. Ou lui donner son propre banc, comme `tools/warrior_bench.go` : caractéristiques, tenues, plusieurs cibles, habitudes, pièces et talents un par un. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
-`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont deux rôles se battent et un non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
+`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont deux rôles se battent et un non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py`, `tests/cat.py` et `tests/druid_tank.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
 ## Les coups du boss
 
@@ -71,8 +71,8 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 - La référence a aussi Onyxia et Umbrinoth, la rencontre par défaut de sa page Protection. Umbrinoth a le même niveau et la même armure, frappe toutes les deux secondes, et la moitié de ce qu’il prend à un tank vient de sorts, que l’addon ne simule pas. Sur 20 pièces jouées dans WoWSims contre l’un puis l’autre, aucune ne change de sens et 12 couples sur 190 changent d’ordre. L’armure et le blocage y valent un peu moins, l’Endurance un peu plus.
 - Un point de défense vaut 0,04 % à chacune des quatre défenses, et 0,04 % de critique en moins. Douze d’esquive, quinze de parade ou cinq de blocage valent 1 %.
 - Après une parade, son prochain coup vient plus tôt, comme après une parade du boss.
-- Le groupe du raid compte : Essaim d’insectes et l’Inspiration d’un soigneur 53 % du temps, puis Malédiction de faiblesse et Justification pour le Guerrier, Cri démoralisant pour le Paladin, ce que met la page de chacun dans la référence (`F.group`). Ils viennent avec les affaiblissements de la salle Préparation.
-- L’armure d’une potion, d’un parchemin ou d’une amélioration compte, sans que rien ne la multiplie.
+- Le groupe du raid compte : Essaim d’insectes et l’Inspiration d’un soigneur 53 % du temps, puis Malédiction de faiblesse et Justification pour le Guerrier, Cri démoralisant pour le Paladin, Justification pour l’Ours, ce que met la page de chacun dans la référence (`F.group`). Ils viennent avec les affaiblissements de la salle Préparation.
+- L’armure d’une potion, d’un parchemin ou d’une amélioration compte, sans que rien ne la multiplie. Aucune armure n’arrête plus des trois quarts d’un coup : au-delà de 17 265, elle ne sert plus. L’Ours de la page de référence y arrive en raid, inspiré par un soigneur, avec une potion d’armure.
 - Ce qu’il prend est la moyenne exacte de chaque coup, tel que le personnage se tient quand le coup part. Le jet ne décide que de la suite : la rage, une Vengeance. Deux pièces se séparent ainsi en bien moins de combats.
 
 **Ce qu’une pièce fait pour lui** est dans `FoePieces.lua`, écrit par `tools/tank_effects.py` depuis la référence : ce qui répond à un coup, ce qui l’absorbe, ce qui ralentit le boss, une armure de quelques secondes. L’infobulle le dit en toutes lettres (`F.tell`). Ce que la référence ne joue pas rend la pièce « à vérifier » (`F.unread`).
@@ -81,13 +81,13 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 
 **Une créature appelée par une pièce** (Gnomish Battle Chicken, Arcanite Dragonling, Book of the Dead…) frappe à côté de lui. Dans la référence, le boss la pare et frappe alors plus tôt : la première fait perdre 5 % de tenue. Personne ne l’a vu en jeu. La pièce reste « à vérifier » pour qui veut tenir, et l’infobulle dit pourquoi (`F.calls`). Pour qui a un autre but, seul le prix le dit : « Mais -5 % de survie, à vérifier en jeu » (`price.called`).
 
-**Ce qui n’est pas compté** : les techniques d’urgence (Mur protecteur, Dernier rempart), qui dépendent du soigneur ; les soins qu’il se donne ; un bonus de vie de quelques secondes. Épines et l’Aura de vindicte d’un allié répondent aux coups chez le Paladin, dont la page les a ; pas chez le Guerrier. Le boss ne lance pas de sort : une résistance ne vaut rien ici.
+**Ce qui n’est pas compté** : les techniques d’urgence (Mur protecteur, Dernier rempart), qui dépendent du soigneur ; les soins qu’il se donne ; un bonus de vie de quelques secondes. Épines et l’Aura de vindicte d’un allié répondent aux coups chez le Paladin et chez l’Ours, dont les pages les ont ; pas chez le Guerrier. Le boss ne lance pas de sort : une résistance ne vaut rien ici.
 
 ## Ajouter un tank
 
-Deux exemples. Le Guerrier a son propre moteur : `WarriorTank.lua` pour ce qu’il fait, `WarriorProfiles.lua` pour sa fiche, `tests/tank.py` pour ses contrôles et ceux de tout tank. Le Paladin partage `ManaEngine.lua` avec ceux qui frappent : `PaladinTank.lua` et `tests/paladin_tank.py`. Tout ce qui les frappe, les juge ou s’affiche est commun.
+Trois exemples, et plus aucun tank à ajouter au niveau 60 : ces pages servent à corriger ceux-là, puis à les faire se battre plus tôt. Le Guerrier a son propre moteur : `WarriorTank.lua` pour ce qu’il fait, `WarriorProfiles.lua` pour sa fiche, `tests/tank.py` pour ses contrôles et ceux de tout tank. Le Paladin partage `ManaEngine.lua` avec ceux qui frappent : `PaladinTank.lua` et `tests/paladin_tank.py`. L’Ours partage `DruidCatCombat.lua` avec le Chat : `DruidBear.lua` et `tests/druid_tank.py`. Tout ce qui les frappe, les juge ou s’affiche est commun.
 
-**1. La référence d’abord.** `tools/tank_bench.go` joue déjà l’Ours avec les bâtis, le groupe et la liste de sa page.
+**1. La référence d’abord.** `tools/tank_bench.go` joue les trois avec les bâtis, le groupe et la liste de leur page.
 
 ```
 bash tools/setup_reference.sh                                   # construit .ref/bin/tank_bench
@@ -98,7 +98,9 @@ python tools/tank_wear.py PALADIN 0 40                          # une pièce à 
 python tests/tank_check.py PALADIN refs 2000 --case="page raid 180" --detail    # chaque technique : lancers, dégâts, menace
 ```
 
-**2. Le brancher.** Dans `tools/gear_modules.py`, `fights` reçoit son rôle, `styles` ses bâtis, et `engines` pour l’Ours, dont la classe a deux moteurs ; puis relancer l’outil. `Roles.lua` met alors le moteur en place au niveau 60, et montre **Ton but** dès que la classe a `aims`.
+**2. Le brancher.** Dans `tools/gear_modules.py`, `fights` reçoit son rôle, `styles` ses bâtis, et `engines` le nom de son moteur si la classe en a deux ; puis relancer l’outil. `Roles.lua` met alors le moteur en place au niveau 60, et montre **Ton but** dès que la classe a `aims`. Le mot du rôle n’est pas toujours `tank`, celui d’un Druide est `bear` : le code demande `role.side=="hold"` ou `F.on()`, jamais le mot. Les tests, l’écart affiché et les empreintes disent `CLASSE.tank` pour tous.
+
+**Quand un moteur sert deux rôles**, comme celui du Chat et de l’Ours, `DeltaSimStage` ne voit pas passer de l’un à l’autre. Ce que les fenêtres lisent dans `class.combat` (`key`, `read`, `setTexts`, `steps`, `cooldowns`, `priority`) est alors échangé dans `D.turn`, que `R.sync` appelle à chaque lecture, et les phrases gardées par les fichiers sont redites (`S.language.again()`) : `R.sync` ne le fait que si le moteur ou la mesure change, et un Ours jugé sur ses dégâts a la même mesure qu’un Chat. Une phrase propre à ce rôle finit par `.DRUID.bear`. `roles` dans `tests/druid_tank.py` compare chaque rôle, après treize changements, à ce qu’il est dans une session neuve.
 
 **3. Ce que donne sa classe**, dans `class.combat`. `F.join(D,held)` en remplit presque tout, une fois les tables de la classe lues : les trois buts, l’unité, ce qu’une pièce, un ensemble ou une potion fait pour lui, et sa préparation quand il devient le rôle joué (`held`, ce que boit sa page et ce que lui donne son groupe). Restent à écrire `counts`, les statistiques pesées sur la page Combat selon le but, et son groupe s’il n’est pas celui du Guerrier (`F.group`). Partout, `F.on()` dit si un tank est en place : ce qu’il lit autrement ne doit rien changer à ceux qui frappent.
 
@@ -110,7 +112,7 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, les enchantements 
 
 | Quand | Quoi |
 | --- | --- |
-| Avant | `c.creature=F.sheet(p, own)`. `own` : `dodge`, `parry`, `block`, `def`, `taken`, `value`, `life`, et `weakens`, `slows` pour son cri et son ralentissement. Pas de `parry` ni de `block` pour l’Ours. Le premier chiffre d’`own.dodge` vient de sa classe (`sim/core/base_stats_auto_gen.go`) |
+| Avant | `c.creature=F.sheet(p, own)`. `own` : `dodge`, `parry`, `block`, `def`, `taken`, `value`, `life`, et `weakens`, `slows` pour son cri et son ralentissement. Pas de `parry` ni de `block` pour l’Ours, mais `hide`, `tough` et `skin`, ce que sa forme fait de l’armure de ses pièces, d’un point de défense et d’un talent. Le premier chiffre d’`own.dodge` vient de sa classe (`sim/core/base_stats_auto_gen.go`) |
 | Avant | `F.judge(c, but, vie)`, puis `c.menace=c.menace*F.arm(c, c.creature)`. Un moteur à lui appelle entre les deux `E.resolveItems(p, c, DeltaSimFoe)` ; `ManaEngine.lua` le fait seul |
 | Une fois | `foe=F.fight(x, f)`. `f` prête `roll`, `schedule`, `now`, `targets`, `crowd`, `busy`, `moved`, et `met(quoi, brut, entier)` : ce que rend un coup esquivé, paré, bloqué ou reçu (rage, mana, une technique qui s’ouvre, `c.hears.struck` et `c.hears.blocked` à lancer) |
 | Pendant | `foe.weaken`, `foe.slow`, `foe.shield`, `foe.eased` (il prend moins pendant quelques secondes), `foe.apply`, `foe.use`, et `foe.parried()` quand le boss pare un de ses coups. Quand c’est lui qui pare, `F.sooner` dit quand part son propre coup |
@@ -124,9 +126,9 @@ Avec `ManaEngine.lua`, `F.clock` règle les rendez-vous du boss sur l’horloge 
 **5. Ce que chacun a eu à résoudre.**
 
 - Paladin : [sa page](VOLEUR-CHASSEUR-PALADIN.md#le-paladin-protection) dit ses règles. Sa mana borne sa menace. Ce qu’une potion, une rune ou le jugement d’un autre lui rend fait une demi-menace par point, ce que rend sa propre régénération aucune.
-- Ours : sa forme multiplie l’armure de ses objets, qu’Enrager diminue (`sim/druid/forms.go`, `sim/druid/enrage.go`). `F.sheet` ne prend que l’armure de la fiche : lui donner ce facteur. Son moteur compte de l’énergie, pas de la rage ; celle des coups reçus est dans `x.rage`. Dans le banc, `last` doit nommer Écorce et Régénération frénétique, comme Dernier rempart et Mur protecteur chez le Guerrier.
+- Ours : [sa page](DRUIDE.md#lours) dit ses règles. Sa forme multiplie l’armure de ses pièces, pas celle que donne un ensemble, une potion ou son Agilité. Le Chat compte de l’énergie, lui de la rage : `DruidCatCombat.lua` lui laisse sa liste, ses techniques et son prochain coup (`K`), et garde ce qu’ils partagent. Enrager lui prend de l’armure, mais dix secondes avant le combat : elle est revenue au premier coup.
 
-**6. Les contrôles.** Son nom dans `TANKS` de `tests/tank_check.py`, avec ses habitudes et le nom de ses techniques, `BUILD`, `PLAIN` et `SETS` de `tools/tank_wear.py`, `TANKS` de `tools/proof.py`, un cas `CLASSE.tank` dans `tests/engine.py` (puis `--save`) et dans `tests/estimate.py`, ses règles dans une suite à lui, qui appelle `answer`, `safe`, `coverage` et `screens` de `tests/tank.py`, sa page dans `holders` d’`Exchange.lua`, ses images dans `Icons.lua`, ses noms dans `Review.lua`, ses habitudes dans `RoomTarget.lua`, son rôle dans `FIGHTS` de `tests/classes.py`. Les empreintes des autres rôles de la classe ne doivent pas bouger (`engine --class PALADIN`) : `tests/engine_cases.lua` tire ses bâtis dans la liste de la classe, un bâti de tank n’y entre que pour un tank. Le but : 0,5 % d’écart sur chacune des trois mesures, et le même signe pour chaque pièce.
+**6. Les contrôles.** Son nom dans `TANKS` de `tests/tank_check.py`, avec ses habitudes et le nom de ses techniques, `BUILD`, `PLAIN` et `SETS` de `tools/tank_wear.py`, `TANKS` de `tools/proof.py`, un cas `CLASSE.tank` dans `tests/engine.py` (puis `--save`) et dans `tests/estimate.py`, ses règles dans une suite à lui, qui appelle `answer`, `safe`, `coverage` et `screens` de `tests/tank.py`, sa page dans `holders` d’`Exchange.lua`, ses images dans `Icons.lua`, ses noms dans `Review.lua`, ses habitudes dans `RoomTarget.lua` (`D.habits`), son rôle dans `FIGHTS` de `tests/classes.py` et dans les écrans de `tests/english.py`. Chercher aussi les suites qui disaient qu’il n’a pas de combats, et la fiche CurseForge, que `tests/publish.py` relit. Les empreintes des autres rôles de la classe ne doivent pas bouger (`engine --class PALADIN`) : `tests/engine_cases.lua` tire ses bâtis dans la liste de la classe, un bâti de tank n’y entre que pour un tank. Le but : 0,5 % d’écart sur chacune des trois mesures, et le même signe pour chaque pièce.
 
 **Les pièges rencontrés.**
 
@@ -137,13 +139,15 @@ Avec `ManaEngine.lua`, `F.clock` règle les rendez-vous du boss sur l’horloge 
 - **Ce qui réveille une pièce** : le coup d’un sceau et la réponse d’un bouclier n’en réveillent aucune, la pose de Consécration si (`own.hushed`, `k.hears`). Le masque de chaque sort est dans son fichier (`ProcMask`, `spelldata.Proc()`).
 - **Le critique que les niveaux enlèvent** ne se retire qu’une fois : un coup à qui un talent ne donne rien, comme un jugement, le perdait deux fois.
 - **Un explosif part pendant le temps de recharge global**, quand il laisse la place de le lancer, et rien n’est évité pendant ce lancer.
-- **Le banc ne joue que ce que l’addon joue** : ni le jugement d’un autre Paladin sur les autres créatures, ni un métier que la page n’a pas.
+- **Le banc ne joue que ce que l’addon joue** : un bijou part dès qu’il est prêt, même ceux que la liste de l’Ours garde pour une vie basse ; ni le jugement d’un autre Paladin sur les autres créatures, ni un métier que la page n’a pas.
 - **L’estimation rapide** de la première page ne lit que ce qu’on lui nomme : la vie, l’armure, la défense et l’esquive lui manquaient (`F.reads`). `tests/estimate.py` le voit, la comparaison avec la référence non.
 - **Une créature appelée par un bijou** ajoute à ses dégâts, jamais à sa menace. Lame-tonnerre a la sienne (`F.odd`).
 - **Une aura écrite dans `Items.lua` et dans `FoePieces.lua`** doit rester un seul effet (`joined`, Engine.lua) : la seconde effaçait la première, un tiers du temps de Quel’Serrar.
 - **Les compteurs d’une technique** s’ajoutent d’un combat à l’autre quand une série reprend : retenir ceux du départ avant de compter les coups d’un seul combat.
 - **Une question de la liste sur une aura qui n’existe pas** est supprimée sans rien dire par la référence. Lire la trace, pas seulement la liste.
 - **Ce qui attend une vie basse** ne dépend que du soigneur, et n’est joué d’aucun côté : sinon l’écart monte à 3 % contre plusieurs cibles. Cela compte les capacités raciales, comme celle de l’Orc (1299026) : une seule, sur un combat de 45 secondes, faisait 1 % de menace. Dans le banc, leur numéro va dans `last`. La ligne reste dans la liste et ne part jamais (`never`) : ôtée, la technique partirait dès l’engagement, avec les recharges que la référence presse d’elle-même.
+- **Tous les cas du banc jouent avec la même graine.** Sans parade ni blocage, 4 000 combats laissent un demi-pour-cent de chance sur ce qu’un Ours encaisse, la même pour toutes les pièces qui ne changent que des statistiques : le changement est alors juste, et faux de 0,6 % pour celles qui décalent les tirages. Trois fois plus de combats (`MORE`, `tools/tank_wear.py`) l’enlèvent, une autre graine le montre.
+- **Lucioles n’enlève de l’armure qu’à la première cible**, et les points d’un saignement restent jusqu’à sa fin, pas jusqu’à son dernier battement : deux règles que seules plusieurs cibles montrent.
 - **Jamais la moyenne de combats divisés un par un** : un combat chanceux tiendrait toujours.
 
 ## Les soins
