@@ -55,6 +55,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Protection Paladins and Bear Druids fight at level 60, as Protection Warriors do since 0.40: how much longer you hold without heals, then your threat and your damage with Shift. Choose what decides in the settings.
 - Druids: a cat and a bear often have the same talents. DeltaSim follows the role that you choose, then the name of the outfit that you wear.
 - Holy Paladins fight at level 60: the healing per second that your mana can keep up until the end of the fight. The simulator only has a draft of a spell order for them, so DeltaSim searched for a better one and says so.
+- Restoration Shamans fight at level 60 too, for one person or a group: Riptide, Chain Heal and Healing Wave, their water totem, Water Shield and Mana Tide. The simulator has no outfit for them and two spell orders, both for a group, so DeltaSim put outfits together, searched for an order and says so.
 - Mages and Warlocks: short fights play another spell order. In fifteen seconds alone, a Frostfire Mage goes from 679 to 760 DPS in WoWSims, an Affliction and Destruction Warlock from 499 to 610.
 - Fixed: Legwraps of Gathering Flame only doubled their damage, not their healing. They are worth more to every healer.
 - Fixed: on the Combat page, the chosen fight and the bottom of the page could differ by a tenth for the same outfit.

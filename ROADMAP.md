@@ -7,7 +7,7 @@ Sans date. L’ordre peut changer avec les retours des joueurs.
 1. **Confirmer la 0.41 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
-4. **Les autres soigneurs** au niveau 60, puis les tanks et les soigneurs avant. Les trois tanks, le Prêtre et le Paladin Sacré ont ouvert la voie ([tanks](docs/CLASSES.md#les-coups-du-boss), [soigneurs](docs/CLASSES.md#les-soins)). WoWSims ne joue aucun soin du Druide : lui se contrôlera contre des mesures faites en jeu.
+4. **Le Druide Restauration** au niveau 60, le dernier rôle sans combats, puis les tanks et les soigneurs avant. Les trois tanks et les trois autres soigneurs ont ouvert la voie ([tanks](docs/CLASSES.md#les-coups-du-boss), [soigneurs](docs/CLASSES.md#les-soins)). WoWSims ne joue aucun soin du Druide : il se contrôlera contre des mesures faites en jeu.
 5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
@@ -16,10 +16,11 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
-### 0.41.0 · 27 décembre 2026 · Les trois tanks, un deuxième soigneur, et les combats courts
+### 0.41.0 · 27 décembre 2026 · Les trois tanks, deux soigneurs de plus, et les combats courts
 
 - **Le Paladin Protection et le Druide Ours se battent au niveau 60**, comme le Guerrier depuis la 0.40 : de combien une pièce les fait tenir, puis leur menace et leurs dégâts avec Maj. Le but se choisit dans les Réglages ([le Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-protection), [l’Ours](docs/DRUIDE.md#lours)). Un Chat et un Ours ont souvent les mêmes talents : le rôle choisi, puis le nom de la tenue, disent lequel jouer.
 - **Le Paladin Sacré aussi** : les soins par seconde que sa mana peut tenir. WoWSims n’a qu’une ébauche de liste pour lui ; la sienne a été cherchée ici, et la page le dit ([d’où elle vient](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-sacré)).
+- **Le Chaman Restauration aussi**, pour une personne ou un groupe : Remous, Salve de guérison, Vague de soins, son totem d’eau, Bouclier d’eau et Vague de mana. WoWSims n’a pas de tenue pour lui, et ses deux listes ne visent qu’un groupe : ses tenues ont été composées ici, sa liste cherchée ici, et la page le dit ([d’où elle vient](docs/CHAMAN.md#le-chaman-restauration)).
 - **Mage et Démoniste jouent une autre liste dans un combat court.** Une Déflagration des Arcanes chère vaut mieux quand la mana n’a pas le temps de manquer, et un fléau qui attend son tour arrive trop tard. En Solo, un Mage Givrefeu passe de 679 à 760 DPS dans WoWSims, un Démoniste Affliction et Destruction de 499 à 610 ([Mage](docs/MAGE.md#ce-qui-est-simulé), [Démoniste](docs/DEMONISTE.md#écarts-mesurés)).
 - **Legwraps of Gathering Flame** ne doublait que ses dégâts, pas ses soins : tous les soigneurs, Prêtre compris, la voyaient moins bonne qu’elle n’est.
 - **Un seul nombre pour la tenue portée** : sur la page Combat, la carte choisie et le bas de la page pouvaient différer d’un dixième.

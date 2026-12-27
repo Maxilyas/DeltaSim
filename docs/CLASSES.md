@@ -9,7 +9,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 | Mage | Arcanes, Feu, Givre | des combats | 6 |
 | Démoniste | Affliction, Démonologie, Destruction, simulées au niveau 60 | aucun poids publié | 5 |
 | Prêtre | tous, simulés au niveau 60 | tous : une cible ou tout le raid pour les soins | 4 |
-| Chaman | Élémentaire et Amélioration, simulés au niveau 60 ; Restauration | les deux premiers | 4 |
+| Chaman | Élémentaire, Amélioration, Restauration, simulés au niveau 60 | les deux premiers | 4 |
 | Druide | Équilibre, Chat et Ours, simulés au niveau 60 ; Restauration | les trois premiers | 4 |
 
 **Le rôle.** `Roles.lua` retient, dans l’ordre : le choix du joueur, [la tenue qu’il porte](TENUES.md), la destination de ses talents, ses talents (l’arbre qui a le plus de points, puis la destination la plus proche entre Chat et Ours), et sinon le rôle habituel de la classe. Tant que rien ne se lit, à la connexion ou devant le maître qui reprend les points, le rôle des derniers talents lus reste (`state.known`) : en changer referait la fiche. La page dit d’où il vient. Quelques talents du [Prêtre](PRETRE.md#son-rôle) ne comptent pas, d’autres désignent le Châtiment. Choisir une nouvelle destination remplace le choix : le dernier geste gagne. Au niveau 60, une classe qui se bat n’a plus de page pour sa destination : celle qu’elle gardait de ses niveaux ne compte plus, ses talents parlent. La barre du bas montre toujours le rôle : un clic en change avant le niveau 60, ou ouvre le choix dans les Réglages quand un combat répond.
@@ -47,11 +47,11 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 
 `tests/stage.py` vérifie le tout.
 
-**Deux côtés d’un même moteur.** Un Prêtre soigne et blesse avec les mêmes horloges, la même fiche et les mêmes pièces : ses soins ne sont pas un second moteur. `Healers.lua` garde à part ce qu’un soigneur lit autrement (`H.own(table, mot, valeur)`), et `R.sync` le met en place avec `class.combat.turn(true)` quand son rôle vient. Un rôle du même moteur qui lit autre chose suit le même chemin. Dans une classe à deux moteurs, tout dépend de celui des sorts. S’il ne fait que soigner, comme celui du Paladin, son côté est mis en place une fois pour toutes au chargement (`D.turn(true)`, puis `D.turn=nil`), et `Stage.lua` le garde ainsi. S’il blesse aussi, comme celui du Chaman, remettre l’autre côté (`turn(false)`) avant que `Stage.play` le quitte : personne ne l’a encore essayé.
+**Deux côtés d’un même moteur.** Un Prêtre soigne et blesse avec les mêmes horloges, la même fiche et les mêmes pièces : ses soins ne sont pas un second moteur. `Healers.lua` garde à part ce qu’un soigneur lit autrement (`H.own(table, mot, valeur)`), et `R.sync` le met en place avec `class.combat.turn(true)` quand son rôle vient. Un rôle du même moteur qui lit autre chose suit le même chemin. Dans une classe à deux moteurs, tout dépend de celui des sorts. S’il ne fait que soigner, comme celui du Paladin, son côté est mis en place une fois pour toutes au chargement (`D.turn(true)`, puis `D.turn=nil`), et `Stage.lua` le garde ainsi. S’il blesse aussi, comme celui du Chaman, `R.sync` remet l’autre côté (`turn(false)`) avant que `Stage.play` le quitte.
 
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. Ou lui donner son propre banc, comme `tools/warrior_bench.go` : caractéristiques, tenues, plusieurs cibles, habitudes, pièces et talents un par un. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
-`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont les trois rôles se battent avec deux moteurs : talents, barre, réglages, commandes, points, et l’aller-retour d’un rôle à l’autre, où chacun retrouve sa préparation et ses nombres. Elle finit par un Chaman, dont un rôle ne se bat pas. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py`, `tests/cat.py` et `tests/druid_tank.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
+`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont les trois rôles se battent avec deux moteurs : talents, barre, réglages, commandes, points, et l’aller-retour d’un rôle à l’autre, où chacun retrouve sa préparation et ses nombres. Elle finit par un Druide, dont un rôle ne se bat pas. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py`, `tests/cat.py` et `tests/druid_tank.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
 ## Les coups du boss
 
@@ -180,7 +180,7 @@ La même règle s’écrit dans une liste de WoWSims, ce qui la rend comparable 
 8. **Ses mots** : `play.groupTip.CLASSE` si celui du Prêtre est faux pour lui, `origin.proof.CLASSE.heal` si sa liste ou ses tenues viennent d’ici, le nom de ses sorts (`source.`), `later.role.noFight` avant le niveau 60, dans les deux langues.
 
 ```sh
-python tests/heal_check.py cases .ref/heal.cases.json                       # nos personnages et nos listes, pour WoWSims (tests/heal_paladin.py pour le Paladin)
+python tests/heal_check.py cases .ref/heal.cases.json                       # nos personnages et nos listes, pour WoWSims (tests/heal_paladin.py, tests/heal_shaman.py pour les deux autres)
 (cd .ref/forever && ../bin/heal_bench ../../.ref/heal.cases.json ../../tests/heal_refs.json)
 python tests/heal_check.py --only "holy 5 180"                              # un cas sort par sort
 (cd .ref/forever && TRACE_SEED=3 ../bin/heal_bench ../../.ref/heal.cases.json trace "holy 5 180" Renew Mana)
@@ -188,7 +188,7 @@ python tests/heal_check.py --only "holy 5 180"                              # un
 
 **Les pièges**, tous rencontrés avec le Prêtre ou le Paladin :
 
-- `Stage.lua` garde ce qu’un moteur a changé la première fois qu’il le quitte. Quitter le moteur des sorts avec le côté soigneur en place le mélangerait à l’autre : `R.sync` doit appeler `turn(false)` avant `DeltaSimStage.play`.
+- `Stage.lua` garde ce qu’un moteur a changé la première fois qu’il le quitte. Quitter le moteur des sorts avec le côté soigneur en place le mélangerait à l’autre : `R.sync` appelle `turn(false)` avant `DeltaSimStage.play`, et qui joue un rôle sans passer par lui doit faire de même (`tests/shaman_heal.py`, `sides`).
 - Comparer une chose à la fois. Une erreur de la référence se voit là, jamais dans un total : dix points de critique qui ne valaient qu’un dixième de point, un bijou de cinq soins qui les renforçait tous.
 - Donner aux combats comparés avec WoWSims une seule durée (`p.durationVariation=0`), qui ne tombe pas sur la fin d’un sort (180,7 s) : sinon la moitié des soins arrivent avec la dernière seconde, et leur sort se joue au millième.
 - Garder un sort de remplissage dans chaque liste, et laisser le meilleur sort attendre sa mana : sans cela, un sort bon marché lui prend sa place.

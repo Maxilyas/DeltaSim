@@ -252,6 +252,8 @@ Il compare ce qu’il a, et ce qui reviendra avant les quinze dernières seconde
 
 Les deux seuils ont été déplacés. Entre 0,75 et 0,85, rien ne change de plus de 0,1 % ; à 0,9, il perd 0,4 %, à 1, 1,1 %. Cinq ou vingt secondes au lieu de quinze ne changent rien de mesurable.
 
+Ses réponses ne vont pas et viennent avec la durée. Sur 57 pièces, pour une personne puis pour un groupe, d’une minute à cinq et demie, aucune ne change de sens deux fois. Cinq en changent une fois : quatre passent de « moins bien » à « mieux » et une fait l’inverse, parce que la mana finit par compter. Dans un groupe, deux d’entre elles se retournent entre une minute et une minute et demie, quand il cesse d’avoir plus de mana que de temps.
+
 **D’où vient cette liste.** WoWSims en publie deux, « Chain Heal » et « Mana First », pour un groupe seulement. Le même personnage, dans le même moteur, celui de WoWSims, avec la liste de DeltaSim puis avec la meilleure des deux :
 
 | Tenue d’avant les raids | 45 s | 90 s | 180 s | 300 s |
@@ -278,7 +280,13 @@ Un soin d’un rang bas garde moins de sa puissance de soin : la référence l�
 
 Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_shaman.py`), 3 000 combats de chaque côté, d’une seule durée :
 
-@TABLE@
+| | Cas | Écart moyen | Le plus grand |
+| --- | ---: | ---: | ---: |
+| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,11 % | 0,19 % |
+| Un groupe de cinq, de même | 7 | 0,06 % | 0,15 % |
+| Un talent, un autre peuple, une aide du raid, le livre | 43 | 0,07 % | 0,18 % |
+| Un bijou, un totem, un enchantement, une pièce | 34 | 0,09 % | 0,32 % |
+| Un ensemble | 10 | 0,04 % | 0,09 % |
 
 Ce qu’un changement rapporte, en pour cent du total : à 0,07 point près en moyenne sur 87 changements, 0,34 au pire. Aucun changement d’au moins 0,5 % n’a le mauvais signe.
 
