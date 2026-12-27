@@ -247,7 +247,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Below level 60, spell damage counts for a Paladin, and an item that costs a little is offered when it clearly pays. Items that ask for a higher level stand apart, and the workshop opens on “My level”.
 - The Paladin has three roles: Retribution, with its fights at level 60, Holy and Protection. Healing power, armor and defense are now compared. Your talents choose the role, one click changes it.
 - Fixed: “Try it” on an item to go and get lost the enchant of the one it replaces, so the trial total was too low. The enchant now follows everywhere, and the page names it.
-- Gear, “Without a new item”: what other poisons than those on your blades would bring, or your two weapons swapped, plus a line for missing enchants and talent points.
+- Gear, “With what you already wear”: what other poisons than those on your blades would bring, or your two weapons swapped, plus a line for missing enchants and talent points.
 - Workshop: every item of the list has its estimate at once, in grey, before the first fight.
 - With Auctionator, the auction house is a place of the map: items sold by other players, at a known price, within your gold.
 - Gear that only the other faction can get is no longer listed. Items without a known source say when the auction house sells them.

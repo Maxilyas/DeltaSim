@@ -242,8 +242,8 @@ r=fight("Un raid court",53344,40);r.advice,r.warn=nil,nil;S.Draw();assert(r.raid
 -- Simulated against something else than a boss alone, it is not the fight that was measured.
 r.snapshot.target.count=3;S.Draw();assert(not texts():find(folk,1,true));r.snapshot.target.count=nil
 -- The number of the character window says it too, for the preparation of a raid only.
-S.context.apply("raid");mockDrain(60000);assert(S.beta.crowd() and S.beta.crowd():find("en raid",1,true))
-S.context.apply("solo");mockDrain(60000);assert(S.beta.crowd()==nil)
+S.context.apply("raid");mockDrain(60000);assert(S.beta.crowd(100) and S.beta.crowd(100):find("en raid",1,true))
+S.context.apply("solo");mockDrain(60000);assert(S.beta.crowd(100)==nil)
 ''',name="present dungeon")
     # The note under the bars has four lines: the sentence is whole, or left to the tooltip of the number.
     said=[]
@@ -257,8 +257,8 @@ for j=1,#DeltaSimPresets do
  if not style and not M.build(z,DeltaSimDB).error then style=q end
 end
 for _,b in ipairs({S.sheet,S.live}) do b.talents,b.options,b.needsTalents,b.fallback=M.copy(style.talents),M.copy(style.options),nil,nil end
-S.context.apply("raid");real();press(T["real.view.sim"]);mockDrain(900000);S.Draw()
-local brief,all=S.beta.crowd(true),texts()
+S.context.apply("raid");real();press(T["fight.title"]);mockDrain(900000);S.Draw()
+local brief,all=S.beta.crowd(S.results.dps,true),texts()
 assert(all:find(T["fight.from"],1,true))
 return brief and (all:find(brief,1,true) and "says it" or "leaves it to the tooltip") or "has no raiders"''',name="present note"))
         logbook.drawn(vm,"note-"+token.lower())

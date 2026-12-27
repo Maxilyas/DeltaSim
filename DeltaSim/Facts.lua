@@ -210,10 +210,10 @@ function F.cell(fact)
  elseif fact.key=="mate" or fact.key=="bothHands" then text=T("brief."..fact.key)
  elseif not fact.delta then text=F.text(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] and T(key) or T("fact."..fact.key)) end
- local brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.key=="weaponType" and T("weapon."..tostring(fact.to)) or fact.key=="offHand" and T("brief.offHand")
+ local brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to),number(fact.from)) or fact.key=="weaponType" and T("weapon."..tostring(fact.to)) or fact.key=="offHand" and T("brief.offHand")
    or fact.key=="unskilled" and fact.rank and T("brief.unskilled",fact.rank,fact.max) or fact.delta and S.texts["brief."..fact.key..hand] and S.count(number(fact.delta,true),T("brief."..fact.key..hand)) or nil
  local rank=fact.key=="unskilled" and fact.rank or nil
- return {text=text,tip=F.text(fact),brief=brief,short=rank and T("short.unskilled",rank) or nil,start=rank and true or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
+ return {text=text,tip=F.text(fact),brief=brief,short=rank and T("short.unskilled",rank) or fact.key=="weaponSpeed" and T("cell.speedShort",number(fact.to)) or nil,start=rank and true or nil,frees=fact.key=="freeHand" or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
   tone=fact.key=="freeHand" and "gain" or (fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that

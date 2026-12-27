@@ -15,7 +15,7 @@ Une seule fenêtre et cinq pages, dans la matière du jeu. Ce document dit ce qu
 | Atelier | Et si je changeais ceci ? | `Workshop.lua`, [les cinq salles](ATELIER.md) |
 | Réglages | Quand et comment être prévenu ? | `Essential.lua` |
 
-**La rangée des emplacements** surmonte la page Équipement et celle d’un emplacement : ce que porte chacun, et le plus grand gain connu parmi les affaires du joueur et ce qui est à sa portée (`G.top`). En couleur, il est établi. Personne n’a à deviner que le personnage se clique. Sur la page d’un emplacement, la pièce du joueur se tient à zéro, à gauche : tout lui est comparé.
+**La rangée des emplacements** surmonte la page Équipement et celle d’un emplacement : ce que porte chacun, et le plus grand gain connu parmi les affaires du joueur et ce qui est à sa portée (`G.top`). En couleur, il est établi. Sans combat ni points, aucun nombre : seul le point faible porte un mot, « à changer » ou « à remplir ». Personne n’a à deviner que le personnage se clique. Sur la page d’un emplacement, la pièce du joueur se tient à zéro, à gauche : tout lui est comparé.
 
 **Une pièce tenue par la souris** se dépose n’importe où sur la fenêtre (`L.drop`). Elle reçoit sa réponse, ou va à l’essai dans la salle Pièces. Le curseur est vidé : la pièce n’a jamais quitté son sac.
 
@@ -37,7 +37,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 - Le total et l’écart, puis une image par changement : un clic ne retire que lui.
 - « Reprendre ma tenue » retire tout (`W.reset`). Pour des talents seuls : « Reprendre mes talents ».
-- « Essayer » devient « Remettre la mienne » tant que cette pièce est à l’essai.
+- « Essayer » devient « Remettre la mienne » tant que cette pièce est à l’essai. « Revenir en arrière » défait le dernier changement, et n’est là que pendant un essai.
 - **L’enchantement suit.** Une pièce essayée reprend celui de la pièce qu’elle remplace, et le nombre affiché le compte déjà : une seule règle, `L.enchant` dans `Loot.lua`. S’il ne va pas dessus, l’essai et le nombre se font sans lui, et la page le dit (`V.charm`). Il attend alors de côté (`M.follow`) : la pièce suivante le reprend, même après un emplacement laissé vide. `tests/goals.py` clique chaque « Essayer » et compare le profil obtenu à celui qui a été mesuré.
 - Sur le personnage, l’emplacement essayé ou vidé porte « essai », et le clic droit remet la pièce (`W.back`). Partout ailleurs, le clic droit reste celui du jeu.
 - Une arme à deux mains emmène l’autre main, un anneau unique qui a changé de doigt emmène l’autre doigt (`W.mine`).
@@ -59,7 +59,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 `Hover.lua` compose toutes les infobulles : sacs, banque, équipement porté, pages de la fenêtre, quêtes, butin et progression. Une page ne décrit pas une réponse, elle la donne (`area.answer`), et le bloc a la même tête partout.
 
-- **Avec Maj, une ligne par idée**, dans cet ordre : la marge, sa part des dégâts et le nombre de combats ; ce qui n’est pas compté ; les statistiques, deux par ligne ; ce que ça fait à tes techniques ; les bonus d’ensemble perdus ou gagnés ; l’enchantement compté ; et, tout en bas, le combat supposé. Ce qui est déjà en haut n’est pas répété, et ce que le jeu écrit lui-même non plus : les dégâts d’une arme, son type.
+- **Avec Maj, une ligne par idée**, dans cet ordre : la marge, sa part des dégâts et le nombre de combats ; ce qui n’est pas compté ; les statistiques, deux par ligne, ou une par ligne avec ses points quand la réponse est en points ; ce que ça fait à tes techniques ; les bonus d’ensemble perdus ou gagnés ; l’enchantement compté ; et, tout en bas, le combat supposé. Ce qui est déjà en haut n’est pas répété, et ce que le jeu écrit lui-même non plus : les dégâts d’une arme, son type.
 - **Largeur** : une ligne trop longue passe à la suivante, jamais plus de 290 unités. Quand un autre addon élargit l’infobulle du jeu, le filet et la barre s’élargissent avec elle à l’image suivante (`fit`, `Auto.lua`).
 - **Air** : le client pose ses lignes à 0,97 fois leur taille, plus serré que nos dessins qui comptent 1,18. Les textes de plusieurs lignes et nos infobulles reçoivent la différence (`SetSpacing`, `Widgets.lua`).
 - **Dans la fenêtre**, l’infobulle est celle de DeltaSim (`DeltaSimPreviewTooltip`), jamais celle du jeu, qui reste libre pour le reste de l’écran, et son fond est opaque. Les addons qui écrivent dans toutes les infobulles d’objet, un prix ou un lieu, y écrivent aussi. Une pièce s’ouvre à côté de la page ; le reste aussi, dès que la zone est à moins de 40 unités d’un bord et que l’écran a la place (`outside`).
@@ -72,7 +72,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 - le rôle pour lequel la réponse vaut, sur quinze pièces par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
 - « Maj : le détail », sur quinze pièces ou jusqu’au premier appui ;
-- « Plusieurs rôles ? Enregistre une tenue pour chacun dans le jeu », sur huit pièces, à qui a choisi son rôle à la main sans avoir [de tenue](TENUES.md) (`lonely`, `DeltaSimDB.outfits`) ;
+- « Plusieurs rôles ? Une tenue pour chacun. », sur huit pièces, à qui a choisi son rôle à la main sans avoir [de tenue](TENUES.md) (`lonely`, `DeltaSimDB.outfits`) ;
 - « /dsim : objectifs, talents, combat », sur quinze pièces, seulement tant que la fenêtre n’a jamais été ouverte (`DeltaSimDB.tour`).
 
 Le jeu remplit la même infobulle cinq fois par seconde : une pièce ne compte qu’une fois, et garde sa ligne tant qu’elle est survolée (`counted`).

@@ -296,10 +296,10 @@ local function sources(r)
  end
  return out
 end
-local function note(c)
+local function note(c,r)
  -- What real players of his class did beside the same estimate (docs/AVANT-60.md).
  if c.key=="beta" then
-  local real=S.beta.crowd()
+  local real=S.beta.crowd(r and r.dps)
   return T(S.mana and S.mana.caster and "beta.noteCast" or S.mana and S.mana.hunter and "beta.notePet" or "beta.note")..(real and " "..real or "")
  end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
@@ -334,7 +334,7 @@ local function tile(key,c,current,r,why)
  local on=key==current
  local running=S.busy and not S.comparing and not S.weighing
  local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..((key=="custom" or key=="beta") and "solo" or key),tint=key=="custom" and GREY or nil,
-  lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and key~="raid" and " · "..T("fight.helped") or "")}}
+  lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and " · "..T("fight.helped") or "")}}
  if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
  if on and running and not r then t.busy,t.part=true,S.progress or 0
  elseif not on and not r and job and job.key==key then t.busy,t.part=true,job.part
@@ -358,7 +358,8 @@ local function tiles(m,current,r)
   end
   m.contexts[j]=tile(key,c,current.key,found,m.blocked and m.blocked.text[1])
  end
- m.sub=T("fight.during",who(current),length(current.duration))
+ -- One fight alone: its tile says all of it, and this line what the page is for.
+ m.sub=current.key=="beta" and T("fight.sub") or T("fight.during",who(current),length(current.duration))
 end
 local function gains(m,p)
  local g={title=T("fight.gains"),rows={}}
@@ -412,11 +413,11 @@ local function simulated(m,p)
  local r=S.results
  if not r or r.preview then r=find(known,p) or r end
  tiles(m,current,r)
- m.from,m.note=T("fight.from"),note(current)
+ m.from,m.note=T("fight.from"),note(current,r)
  -- When the mana is nearly gone: from there on, the fight lives on what comes back.
  if r and r.dry then m.note=m.note.." "..T("fight.dry",length(floor(r.dry+.5))) end
  -- What real raiders do of it, when the four lines of the note have room left: the tooltip of the number always says it.
- local real=current.key=="raid" and current.targets==1 and S.beta.crowd(true)
+ local real=current.key=="raid" and current.targets==1 and S.beta.crowd(r and r.dps,true)
  if real and letters(m.note)+letters(real)<200 then m.note=m.note.." "..real end
  if r then m.total,m.rough,m.bars=r.dps,r.preview,sources(r)
  elseif S.busy and not S.comparing then m.empty={text=S.weighing and T("fight.coming") or T("fight.running",DeltaSimDB.iterations),label=T("home.stop"),run=stop,busy=true}
@@ -582,8 +583,9 @@ local function drawTile(ui,t,x,y,w,unit)
  -- Gold alone would not tell the chosen fight to everyone.
  if t.on then for _,side in ipairs({-1,1}) do N.stretch(ui,"skin6","dot",x+w/2+side*(letters(t.label)*5+17)-4,y+15,8,8,N.gold) end end
  if t.value then
-  N.text(ui,x+8,y+29,w-16,40,whole(t.value),t.rough and N.dim or N.ink,30,"CENTER")
-  local side=N.width(whole(t.value),30)/2+9
+  local number=(t.key=="beta" and "≈ " or "")..whole(t.value)
+  N.text(ui,x+8,y+29,w-16,40,number,t.rough and N.dim or N.ink,30,"CENTER")
+  local side=N.width(number,30)/2+9
   N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(unit,12,w/2-side-4),N.dim,12)
  elseif t.busy then N.timer(ui,x+w/2-70,y+43,140,12,t.part,true)
  else N.text(ui,x+8,y+34,w-16,28,t.locked or T("fight.wait"),N.dim,15,"CENTER") end

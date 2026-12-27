@@ -102,8 +102,8 @@ assert(m.title=="Ton combat" and m.sub=="Un boss de niveau 63, pendant 3 min" an
 assert(#m.contexts==3 and m.contexts[3].on and not m.contexts[1].on)
 m.contexts[3].run();assert(not S.busy and S.results and serialize(DeltaSimDB)==db,"the chosen fight is not started again")
 for j,q in ipairs({{"Solo","Un monstre de ton niveau","15 s"},{"Donjon","Un boss de niveau 62","45 s"},{"Raid","Un boss de niveau 63","3 min"}}) do
- -- A raid stands behind these three fights: the two that are not one say it.
- local t=m.contexts[j];assert(t.label==q[1] and t.lines[1]==q[2] and t.lines[2]==q[3]..(j<3 and " · "..S.texts["fight.helped"] or ""),t.label.." "..t.lines[2])
+ -- A raid stands behind these three fights: each of them says it.
+ local t=m.contexts[j];assert(t.label==q[1] and t.lines[1]==q[2] and t.lines[2]==q[3].." · "..S.texts["fight.helped"],t.label.." "..t.lines[2])
 end
 -- The chosen fight reads the common result. The others wait for the page to be open.
 assert(m.contexts[3].value==S.results.dps and m.total==S.results.dps and not m.contexts[1].value and not m.contexts[2].value)
@@ -420,7 +420,9 @@ assert(#widths==1 and widths[1]==(140-2)*.5,#widths);S.stop();S.Draw();widths={}
 set.SetWidth=old
 -- Notes: true for the fight and the preparation.
 local function note(key) S.context.write(DeltaSimDB,key);S.changed();return F.model().note end
-assert(note("raid")=="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter. "..S.beta.crowd(true) and S.beta.crowd(true):find("De vrais Voleurs, en raid",1,true),note("raid"))
+local alone="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter."
+assert(note("raid")==alone,note("raid"));S.simulate(false,true,true);mockDrain(400000)
+local m=F.model();local real=S.beta.crowd(m.total,true);assert(m.note==alone.." "..real and real:find("Avec ton équipement, de vrais Voleurs font souvent entre ",1,true),m.note)
 assert(note("solo")=="Le monstre est seul et te fait face : il pare, il bloque et il te frappe. Le calcul suppose qu’il ne bouge pas. Il compte aussi 9 améliorations de groupe et les affaiblissements de raid.",note("solo"))
 S.sheet.buffs={battleShout=true};assert(note("solo"):find("Il compte aussi 1 amélioration de groupe et les",1,true),note("solo"))
 S.sheet.buffs={};assert(note("solo"):find("ne bouge pas. Il compte aussi les affaiblissements de raid.",1,true))
@@ -481,7 +483,7 @@ def low_level(token):
         # A class with several roles has its choice there, at every level (tests/classes.py checks that page).
         vm.execute('assert(not model().blocked and engineCalls==0);DeltaSim.essential.navigate(3);DeltaSim.Draw();assert(not DeltaSim.lastDrawError)')
         text=told(vm)
-        assert "DPS" not in text and "Je compare tes statistiques." in text,text
+        assert "DPS" not in text and "DeltaSim compare tes statistiques." in text,text
         print(token,": level 27 shows its roles, no number, no fight OK")
         return
     vm.execute('''
@@ -498,7 +500,7 @@ for _,g in ipairs(m.known.groups) do for _,word in ipairs(token=="ROGUE" and {"I
 -- Page 1 holds the equipment, page 2 the goals.
 local asked,navigate={},S.essential.navigate
 S.essential.navigate=function(i) asked[#asked+1]=i end
-press("Mes pièces");press("Où trouver mieux ?");S.essential.navigate=navigate
+press("Équipement");press("Où trouver mieux ?");S.essential.navigate=navigate
 assert(#asked==2 and asked[1]==1 and asked[2]==2)
 ''')
     picture(vm)

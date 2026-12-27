@@ -124,7 +124,7 @@ local both=S.results.gain
 assert(#W.changes()==2 and S.sheet.ench[16]==crusader.enchant.id)
 local v=S.essentialModel()
 assert(v.gain==both and v.undo and v.reset and v.trying)
-assert(seen("Tes essais") and seen("À l’essai") and #v.trial.items==2)
+assert(seen(T["work.trials"]) and #v.trial.items==2)
 -- One change goes back alone.
 local line;for _,c in ipairs(W.changes()) do if c.aspect=="enchant" then line=c end end
 W.change(line.run);settle();assert(#W.changes()==1 and not S.sheet.ench[16])

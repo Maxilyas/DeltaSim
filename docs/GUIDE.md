@@ -152,7 +152,7 @@ La rangée du haut montre chaque pièce que tu portes et, dessous, ce que tu peu
 
 En dessous, ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte.
 
-**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, le meilleur enchantement de chaque pièce qui n’en a pas, avec son gain et son prix, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce. Avec **Mon DPS (bêta)**, chacun dit combien de DPS il rapporte, et DeltaSim te prévient quand tes deux armes sont dans la mauvaise main.
+**Avec ce que tu portes déjà.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, le meilleur enchantement de chaque pièce qui n’en a pas, avec son gain et son prix, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce. Avec **Mon DPS (bêta)**, chacun dit combien de DPS il rapporte, et DeltaSim te prévient quand tes deux armes sont dans la mauvaise main.
 
 Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 
@@ -198,7 +198,7 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 | **Adversaire** | Une cible ou un lieu en image, la durée, le niveau, l’armure, le nombre de cibles, et tes habitudes de jeu. **Régler ma façon de jouer** trouve celles qui rapportent le plus |
 | **Tenues** | Comparer des tenues entières et ce que rapporte chaque pièce, lire celle d’un autre joueur, chercher la meilleure, puis les talents qui lui vont, importer et exporter |
 
-**Annuler** revient en arrière, jusqu’à vingt fois. La croix d’un essai n’annule que lui. Dans **Pièces**, ta pièce reste toujours au-dessus de la liste : un clic la remet.
+**Revenir en arrière** défait le dernier changement, jusqu’à vingt fois. La croix d’un essai n’annule que lui. Dans **Pièces**, ta pièce reste toujours au-dessus de la liste : un clic la remet.
 
 **Avant de chercher tes meilleurs talents**, choisis ton combat : un talent marqué « = » ne rapporte rien dans celui-ci, mais il peut servir ailleurs. Clique dessus pour le garder. La réponse nomme les points que tu perds. **Garder l’utilitaire**, quand il reste un gain, n’en perd aucun.
 
@@ -223,7 +223,7 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 | Raid | Un boss de niveau 63, 3 minutes |
 | Autre | Tes propres réglages, faits dans **Adversaire** |
 
-**Ton DPS en raid est un sommet.** Il suppose toutes les améliorations du groupe et aucun temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,5 et 0,8 fois ce nombre, et DeltaSim écrit à côté les bornes de ton rôle. Faire moins que lui est normal. Pour choisir une pièce, c’est l’écart entre les deux qui compte. Sur Ancient of Decay et Chillhowl, **Mes vrais combats** te place parmi eux ([ce qui a été vérifié](MOTEUR.md#de-vrais-raids)).
+**Ton DPS en raid est un sommet.** Il suppose toutes les améliorations du groupe et aucun temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,5 et 0,8 fois ce nombre, et DeltaSim écrit à côté ce que cela donne avec ton équipement. Faire moins que lui est normal. Pour choisir une pièce, c’est l’écart entre les deux qui compte. Sur Ancient of Decay et Chillhowl, **Mes vrais combats** te place parmi eux ([ce qui a été vérifié](MOTEUR.md#de-vrais-raids)).
 
 **Peut-on s’y fier ?** Les règles de combat sont vérifiées contre WoWSims, le simulateur de référence de la communauté : quelques dixièmes de pour cent d’écart en moyenne selon la classe, détaillés dans [VALIDATION.md](../VALIDATION.md). La simulation suppose un joueur qui enchaîne bien ses techniques, toujours au contact, sans déplacement ni mort. Le DPS affiché est donc un maximum raisonnable. L’**écart** entre deux pièces, lui, est ce que DeltaSim mesure le mieux : les deux tenues jouent le même combat.
 
@@ -263,7 +263,7 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 
 ## Si quelque chose ne va pas
 
-- **« Il me manque une information »** : la page dit laquelle. Le plus souvent, les talents n’ont pas pu être lus. Choisis une spécialisation dans l’Atelier, ou colle un code WoWSims.
+- **« Il manque une information »** : la page dit laquelle. Le plus souvent, les talents n’ont pas pu être lus. Choisis une spécialisation dans l’Atelier, ou colle un code WoWSims.
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
 - **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.

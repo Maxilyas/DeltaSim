@@ -337,7 +337,7 @@ local function result(v,profile,blocked)
    else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
   end
  end
- if v.value then lines[#lines+1]=S.beta.crowd() end
+ if v.value then lines[#lines+1]=S.beta.crowd(v.value) end
  for j=1,math.min(4,#(profile.warnings or {})) do
   if profile.warnings[j]~=profile.error then lines[#lines+1]=profile.warnings[j] end
  end
@@ -982,10 +982,10 @@ function E.model()
   local way=S.history.kind()
   if E.past and way then
    v.past=true;v.title,v.sub=T("history.title"),S.history.sub()
-   v.back={label=T(both and "real.view.sim" or "fight.title"),run=function() E.face() end}
+   v.back={label=T("fight.title"),run=function() E.face() end}
   elseif E.real then
    v.real=true;v.title,v.sub=T("real.view.real"),T(both and "real.view.realTip" or "real.view.low")
-   v.back={label=T(both and "real.view.sim" or "fight.title"),run=function() E.face() end}
+   v.back={label=T("fight.title"),run=function() E.face() end}
   else
    v.fight=S.fight.model()
    v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
