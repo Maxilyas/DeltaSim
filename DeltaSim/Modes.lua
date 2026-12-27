@@ -85,11 +85,16 @@ function X.strikes()
  local own=S.mana or S.class and S.class.combat
  return not (own and (own.caster or own.hunter))
 end
+-- By how many seconds a fight of these settings can be longer or shorter. A healer has his own answer (Healers.lua).
+function X.around(saved)
+ local own=S.mana and S.mana.around
+ return own and own(saved.duration,saved.durationVariation) or saved.durationVariation
+end
 -- Pure reading of the settings. Target levels are offsets from the player's level.
 function X.describe(saved,sheet,level)
  local t=saved.target
  local follow=saved.followTarget
- local c={key="custom",duration=saved.duration,variation=saved.durationVariation,level=t.level,armor=t.armor,
+ local c={key="custom",duration=saved.duration,variation=X.around(saved),level=t.level,armor=t.armor,
   targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,front=t.front or nil,follow=follow or nil,warnings={},
   biomes=S.biomes.label(t)}
  -- Solo, dungeon and raid are no place in particular. A fight with a biome is the player's own, and says it.

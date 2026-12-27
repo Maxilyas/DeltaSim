@@ -206,7 +206,7 @@ function X.fight(b,d)
    healingModel=holds and '{"hps":550,"cadenceSeconds":0.63,"cadenceVariation":1.45,"absorbFrac":0.033,"burstWindow":6,"inspirationUptime":'..(t.inspired or 0).."}" or "{}",profession1=quote("Engineering"),profession2=(b.gear[13]==13503 or b.gear[14]==13503) and quote("Alchemy") or nil,reactionTimeMs=reaction or "150",reactionTimeMaxMs=reaction or "350",channelClipDelayMs="100",channelClipDelayMaxMs="250",distanceFromTarget=tostring(away)}),
   tanks=holds and '[{"type":"Player"}]' or nil,
   raidBuffs=object(sides.raidBuffs),partyBuffs=object(sides.partyBuffs),debuffs=object(sides.debuffs),
-  encounter=object({duration=tostring(d.duration or 180),durationVariation=tostring(d.durationVariation or 0),executeProportion20="0.2",executeProportion35="0.35",targets="["..table.concat(foes,",").."]"}),
+  encounter=object({duration=tostring(d.duration or 180),durationVariation=tostring(S.context.around(d) or 0),executeProportion20="0.2",executeProportion35="0.35",targets="["..table.concat(foes,",").."]"}),
  })
 end
 

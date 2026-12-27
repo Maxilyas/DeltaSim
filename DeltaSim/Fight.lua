@@ -323,7 +323,7 @@ end
 local function describe(c,t,why)
  local span=c.variation and c.variation>0
  local heals=S.measure=="heal" -- nobody to strike: neither armor nor debuffs
- local tip={t.label,heals and T("fight.during",who(c),length(c.duration)).."." or who(c)..", "..T(span and "fight.armorRange" or "fight.armor",whole(c.armor),length(c.duration),c.variation)}
+ local tip={t.label,heals and T("fight.duringRange",who(c),length(c.duration),c.variation) or who(c)..", "..T(span and "fight.armorRange" or "fight.armor",whole(c.armor),length(c.duration),c.variation)}
  if c.pause then tip[#tip+1]=T("fight.pause",c.pause) end
  if c.follow then tip[#tip+1]=T("fight.follow") end
  if c.biomes then tip[#tip+1]=T("biome.context",c.biomes) end
