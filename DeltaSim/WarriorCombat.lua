@@ -177,11 +177,12 @@ function E.Prepare(p)
  c.bloodShare=min(1,(p.duration or 180)/60)
  if tank then D.guard(c,p,foe) elseif tgt.front and tgt.strikes~=false then c.creature=foe(p,{}) end
  c.angry=t"angerManagement">0
- E.resolveItems(p,c)
+ E.resolveItems(p,c,tank and DeltaSimFoe)
  if not c.long then for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end end
  -- The bleed of a weapon has the weapon's name: Rend is one of his techniques.
  for _,pr in ipairs(c.procs) do if pr.label=="Rend" then pr.label=pr.source end end
  E.listeners(c)
+ if tank then c.menace=c.menace*DeltaSimFoe.arm(c,c.creature) end
  for _,m in ipairs(c.mods) do D.setBonus(c,m) end
  E.prepareExtras(c,p)
  c.duration,c.durationVariation=p.duration or 180,p.durationVariation or 0
@@ -538,10 +539,10 @@ function E.NewFight(c)
     spared();return
    end
    if what=="block" then
-    if K then K.blocks() end
+    if K then K.blocks();hits(false,c.hears.blocked) end
     if x.blocks>0 and roll("foe blocked")<x.blocks then five() end
    end
-   if K then K.answers() end
+   if K then K.answers();hits(false,c.hears.struck) end
    if whole then return end
    if c.enrage>1 and (what=="crit" or roll("enrage")<.3) then enraging(what=="crit") end
    -- What makes him take more damage gives him more rage: Berserker Stance, Death Wish.
@@ -886,7 +887,10 @@ function E.NewFight(c)
      if spellStats~=stats then spellTable() end
      if not always and u<spellMiss then result="miss"
      elseif canCrit and u>=(always and 1-spellCrit or spellTop) then result="crits";dmg=dmg*1.5 end
-     dmg=dmg*magicTaken
+     if physical then
+      if armorUntil<0 then setArmor() end
+      dmg=dmg*might*armor
+     else dmg=dmg*magicTaken end
     end
     r[result]=r[result]+1
     if torture and result=="hits" then
@@ -978,6 +982,9 @@ function E.NewFight(c)
     if not d.ev then d.ev=schedule(d.untilT,heals) end
     r.casts=r.casts+1
    end
+  elseif kind=="guard" then
+   local size=pr.id.." size"
+   return function() K.foe.use(def,def.spread and roll(size) or .5);r.casts=r.casts+1 end
   elseif kind=="strike" then return strikeEffect(pr,r)
   elseif kind=="shahram" then
    -- 34, 25 and 10 times in a hundred: flames, will, fist. The other three do nothing for him, or stun (ManaEngine.lua). Each will
@@ -1013,6 +1020,15 @@ function E.NewFight(c)
  for _,pr in ipairs(c.procs) do
   local fire,enemy=effect(pr),pr.def.enemyChance
   pr.fire=enemy and function(u,main) if u<enemy then fire(u/enemy,main) end end or fire
+ end
+ -- What a bubble does when a blow empties it.
+ for _,u in ipairs(c.onUse) do
+  local def=u.def.breaks
+  if def then
+   local id="use"..u.id
+   local strikes=damageEffect({id=id,key=id,def=def},def,record(def.label))
+   u.broken=function() strikes(roll(id)) end
+  end
  end
  end
 
@@ -1324,7 +1340,8 @@ function E.NewFight(c)
  -- line, when nothing else can (autocastOtherCooldowns): a creature that a piece calls, a bomb, a brew. His list below level 60 presses
  -- them all as they come.
  local first={[10725]=true,[13965]=true,[21670]=true,[21891]=true,[274759]=true}
- for _,u in ipairs(uses) do u.waits=not solo and u.def.custom~=nil and not first[u.id] end
+ local tanks={[21670]=true,[22954]=true,[23041]=true,[272440]=true,[272437]=true,[13965]=true,[10725]=true}
+ for _,u in ipairs(uses) do if K then u.waits=not tanks[u.id] else u.waits=not solo and u.def.custom~=nil and not first[u.id] end end
  local shared={} -- the cooldown a category of items shares
  -- When something that lasts `lasts` can be used again: at once if it comes back before the end, otherwise with the
  -- end of the fight (apl_values_spell.go, Can use CD multiple times).
@@ -1370,7 +1387,7 @@ function E.NewFight(c)
   -- The Gnomish Battle Chicken fights the end of the fight (his lists, Can use CD multiple times).
   if u.id==10725 then return worthIt(at,def.cd,def.dur) end
   -- Blackhand's Breadth waits for the end when the fight does not leave room for a second use.
-  if u.id==13965 then
+  if u.id==13965 and not K then
    if reckless then return beside(at,320,35) end
    if duration-at<=310 and duration-at>20 then return duration-20 end
   end
@@ -1384,6 +1401,7 @@ function E.NewFight(c)
   local r=u.log
   r.casts=r.casts+1
   if def.custom=="rage" then gain(def.rage);return end
+  if def.custom=="guard" then K.foe.use(def,def.spread and roll(u.key) or .5,u.broken);return end
   if u.id==13965 then rare.mark,rare.markUntil=def.stats.crit,snap(t+def.dur) end
   if def.custom then X.use(def,r,"use"..u.id);return end
   if def.every then

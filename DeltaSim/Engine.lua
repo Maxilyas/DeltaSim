@@ -199,7 +199,8 @@ function DeltaSimEngine.faced(def, target)
 	end
 	return def
 end
-local function resolveItems(p, c)
+-- guards: what pieces do for whoever is struck, for a tank alone (Foe.lua). A Warrior's fight then has two more lists of listeners.
+local function resolveItems(p, c, guards)
 	c.procs, c.onUse, c.mods, c.effects = {}, {}, {}, {}
 	local I = DeltaSimItems
 	if not I then return end
@@ -210,9 +211,9 @@ local function resolveItems(p, c)
 		-- What waits for a harmful spell never starts here: a poison is a proc of the weapon, and only its ticks are heard
 		-- by an aura that cannot proc from procs (aura_helpers.go, canProcFrom).
 		if def.harmfulCast or def.hears=="spell" or def.hears=="rangedAuto" or def.kind=="mana" and not c.mana then return end
-		if def.stats and (def.stats.haste or 0)<0 then return end -- slow on the target
+		if def.stats and (def.stats.haste or 0)<0 then return end -- slow on the target: a tank has it from Foe.lua
 		if def.mob and (not p.target or p.target.mob~=def.mob) then return end
-		def = DeltaSimEngine.faced(def, p.target)
+		def = DeltaSimEngine.faced(def, guards and c or p.target)
 		if not def then return end
 		local ppm=def.ppm
 		if def.rateKey then
@@ -262,8 +263,10 @@ local function resolveItems(p, c)
 	local usedOnUse = {}
 	for _, slot in ipairs(slots) do
 		local id = p.equipment[slot]
-		local it = DeltaSimProfiles.itemEffect(id, p.target)
-		if it then
+		for turn = 1, guards and 2 or 1 do
+			local it
+			if turn == 1 then it = DeltaSimProfiles.itemEffect(id, p.target) else it = guards.pieces[id] end
+			it = it or {}
 			for _, def in ipairs(it.procs or {}) do addProc(def, HAND_OF_SLOT[slot], it.name) end
 			-- What is thrown from eight yards at least never is in melee.
 			if it.onUse and not usedOnUse[id] and not it.onUse.minRange and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
@@ -280,6 +283,10 @@ local function resolveItems(p, c)
 		if e then
 			for _, def in ipairs(e.procs) do addProc(def, hand, e.name) end
 		end
+	end
+	for _, hand in ipairs(guards and { "mh", "oh", "chest" } or {}) do
+		local e = guards.enchants[p.enchants and p.enchants[hand]]
+		if e then addProc(e.procs[1], hand, e.procs[1].label) end
 	end
 	-- An oil on both weapons is one effect: one internal cooldown.
 	for _, id in ipairs({ 3824, 3829 }) do
@@ -316,7 +323,7 @@ end
 -- Sorts the procs by the kind of hit they listen to. A listener is a proc on one hand: its chance and its stream.
 local function listeners(c)
 	local lists = { mhWhite = {}, mhSpecial = {}, mhCounted = {}, ohWhite = {}, ohSpecial = {}, shank = {}, mhMiss = {}, ohMiss = {},
-		mhOwn = {}, bled = {}, bared = {}, marked = {}, ticks = {} }
+		mhOwn = {}, bled = {}, bared = {}, marked = {}, ticks = {}, struck = {}, blocked = {} }
 	c.hears = lists
 	for _, pr in ipairs(c.procs) do
 		local mh = { pr = pr, chance = pr.mhChance, stream = pr.id .. " mh" }
@@ -340,6 +347,7 @@ local function listeners(c)
 				hear("bared", mh, pr.hand or lands)
 				hear("marked", mh, dots or lands)
 			end
+			if pr.def.hears == "struck" or pr.def.hears == "blocked" then hear(pr.def.hears, mh, true) end
 			-- def.ticks: the ticks are heard too, those of a poison, a technique or a weapon's wound. The other effects of
 			-- items carry no proc mask.
 			hear("ticks", { pr = pr, chance = pr.mhChance, stream = pr.id .. " ticks" }, pr.def.ticks)

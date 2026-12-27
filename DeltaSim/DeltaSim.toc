@@ -51,6 +51,7 @@ Profiles.lua
 Rotation.lua
 Engine.lua
 Foe.lua
+FoePieces.lua
 Abilities.lua
 Extras.lua
 UseOrder.lua

@@ -21,9 +21,12 @@
 --   weaken(j,seconds)     the shout of the class lies on the foe j (own.weakens: the attack power that it takes)
 --   slow(j,seconds)       his blows are slower (own.slows: 1.2 for a fifth)
 --   shield(points)        so many more points of blocking while a technique lasts, 0 at its end
---   absorb(n)             a bubble of n, in the place of the last one
+--   use(def,luck,broken)  what a piece does for whoever is struck (FoePieces.lua, rows of the kind "guard"): a bubble, a slower foe, a
+--                         bonus that so many blows use up. luck, from 0 to 1, sizes the bubble; broken is called when a blow empties it
 --   value()               what the shield takes from a blow, now
 --   taken()               what he took since the start: see "expected" below
+-- F.arm(c,x) reads those pieces once the engine has listed what is worn (Engine.lua, resolveItems, given F). c.hears.struck and
+-- c.hears.blocked are then the lists to roll when a blow lands and when the shield takes one. It gives back what they multiply his threat by.
 local class=DeltaSimClasses.active
 if not class or not (class.key=="WARRIOR" or class.key=="PALADIN" or class.key=="DRUID") then return end
 local E,G=DeltaSimEngine,DeltaSimGrowth
@@ -97,14 +100,24 @@ end
 -- What is left of a swing after a parry: four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste).
 F.sooner=G.sooner
 
+function F.arm(c,x)
+ local threat=1
+ for _,list in ipairs({c.hears.struck,c.hears.blocked}) do for _,l in ipairs(list) do
+  if l.pr.def.foePpm then l.chance=l.pr.def.foePpm*x.every/60 end -- by the speed of who strikes
+ end end
+ for _,id in pairs(c.profile.equipment or {}) do threat=threat*(1+((F.pieces[id] or {}).threat or 0)/100) end
+ return threat
+end
+
 function F.fight(x,f)
  local roll,schedule,now,targets,busy,met,moved=f.roll,f.schedule,f.now,f.targets,f.busy,f.met,f.moved
  local every,span,measured=x.every,x.span,x.life~=nil
  local foes={}
  local miss,dodge,parry,block,crit,crush=x.miss,x.dodge,x.parry,x.block,x.crit,x.crush
  -- What the bonuses of the moment add, in points of a hundred; a technique of the shield apart.
- local more={dodge=0,parry=0,block=0,def=0,armor=0,firm=0,str=0,blockv=0}
- local raised,bubble,sum=0,0,0
+ local more={dodge=0,parry=0,block=0,def=0,armor=0,firm=0,str=0,blockv=0,less=0}
+ local raised,sum=0,0
+ local bubbles,charged={},{} -- what absorbs blows, the last one first; the bonuses that blows use up
  local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
  local function through(armor) armor=max(0,armor);return 1-armor/(armor+x.constant) end
  local function settle()
@@ -136,19 +149,50 @@ function F.fight(x,f)
   end
   return out
  end
+ local function burst(blow,t)
+  for i=#bubbles,1,-1 do
+   local b=bubbles[i]
+   local n=t<b.untilT and min(b.left,blow) or 0
+   b.left,blow,sum=b.left-n,blow-n,sum-n
+   if b.left<=0 or t>=b.untilT then
+    table.remove(bubbles,i)
+    if b.left<=0 and b.broken then b.broken() end
+   end
+  end
+ end
+ -- A blow of the kind that it waits for takes one part of a bonus away, until nothing is left of it.
+ local apply
+ local function spend(what)
+  for i=#charged,1,-1 do
+   local b=charged[i]
+   if b.spent==what then
+    b.left=b.left-1
+    if b.each or b.left==0 then apply(b.stats,-1) end
+    if b.left==0 then b.ev.t=huge;table.remove(charged,i);moved() end
+   end
+  end
+ end
+ local function wane(ev)
+  local b=ev.data
+  for i=#charged,1,-1 do if charged[i]==b then table.remove(charged,i) end end
+  apply(b.stats,b.each and -b.left or -1);ev.t=huge
+ end
  -- One roll: miss, dodge, parry, block, critical strike, crushing blow, hit (spell_outcome.go).
  local function struck(ev)
   local j,t=ev.data,now()
   local foe=foes[j]
   ev.t=snap(t+every*foe.slow)
   if j>targets(t) then return end
-  local low=foe.weakened>t and x.weak or x.low
+  local low=(foe.weakened>t and x.weak or x.low)-more.less
   if measured then sum=sum+expected(low) end
   local u,held=roll("foe hit"),busy() -- nothing is dodged, parried or blocked during a cast (gcd.go)
   local at=miss
   if u<at then return end
   at=at+(held and 0 or dodge)
-  if u<at then met("dodge");return end
+  if u<at then
+   if charged[1] then spend("dodge") end
+   met("dodge");return
+  end
   at=at+(held and 0 or parry)
   if u<at then met("parry");return end
   local raw,what=low+roll("foe damage")*span,"hit"
@@ -158,20 +202,20 @@ function F.fight(x,f)
   elseif u<at+crit+crush then raw,what=1.5*raw,"crush" end
   local whole
   if measured then whole=what=="block" and raw*bare<=value else whole=what=="block" and raw<=x.stops end
-  if bubble>0 then
-   local left=min(bubble,max(0,raw*(bare+(quick-bare)*x.inspired)-(what=="block" and value or 0)))
-   bubble,sum=bubble-left,sum-left
-  end
+  if bubbles[1] then burst(max(0,raw*(bare+(quick-bare)*x.inspired)-(what=="block" and value or 0)),t) end
+  if charged[1] then spend("struck") end
   met(what,raw,whole)
  end
  local out={}
  function out.start()
   for word in pairs(more) do more[word]=0 end
-  raised,bubble,sum=0,0,0
+  raised,sum=0,0
+  for i=#bubbles,1,-1 do bubbles[i]=nil end
+  for i=#charged,1,-1 do charged[i]=nil end
   if measured then settle() end
   for j=1,f.crowd do
    local foe=foes[j] or {};foes[j]=foe
-   foe.slow,foe.weakened,foe.slowed,foe.free=1,0,0,nil
+   foe.slow,foe.weakened,foe.slowed,foe.chilled,foe.free=1,0,0,0,nil
    foe.ev=schedule(roll(j==1 and "foe start" or "foe start others")*every,struck,j)
   end
  end
@@ -179,7 +223,7 @@ function F.fight(x,f)
   local ev,t=foes[1].ev,now()
   ev.t=snap(t+F.sooner(ev.t-t,every*foes[1].slow));moved()
  end
- function out.apply(st,k)
+ function apply(st,k)
   local agi=(st.agi or 0)*x.primary
   more.str=more.str+k*(st.str or 0)*x.primary
   more.dodge=more.dodge+k*(agi*x.perAgility+(st.dodge or 0)/12+(st.dodgep or 0))
@@ -189,23 +233,54 @@ function F.fight(x,f)
   more.armor=more.armor+k*(2*agi+(st.armorValue or 0))
   more.firm=more.firm+k*(st.firm or 0)
   more.blockv=more.blockv+k*(st.blockv or 0)
+  more.less=more.less+k*(st.less or 0)
   settle()
  end
+ out.apply=apply
  function out.weaken(j,seconds) foes[j].weakened=snap(now()+seconds) end
  -- A change of speed scales what is left of the running swing (attack.go, UpdateSwingTimers).
  local function pace(foe,slow)
   local t=now()
   if foe.slow~=slow then foe.ev.t=snap(t+(foe.ev.t-t)*slow/foe.slow);foe.slow=slow;moved() end
  end
- function out.slow(j,seconds)
-  local foe=foes[j]
-  foe.slowed=snap(now()+seconds)
-  pace(foe,x.slows)
-  if foe.free then foe.free.t=foe.slowed;moved()
-  else foe.free=schedule(foe.slowed,function() foe.free=nil;pace(foe,1) end) end
+ -- The strongest slow alone counts (buffs/slows.go): that of the class, and that of a piece.
+ local function settles(ev)
+  local foe,t=ev.data,now()
+  local own,piece=foe.slowed>t,foe.chilled>t
+  pace(foe,max(own and x.slows or 1,piece and foe.chill or 1))
+  ev.t=min(own and foe.slowed or huge,piece and foe.chilled or huge)
+  if ev.t==huge then foe.free=nil end
  end
+ local function slowed(foe)
+  if not foe.free then foe.free=schedule(huge,settles,foe) end
+  settles(foe.free);moved()
+ end
+ function out.slow(j,seconds)
+  foes[j].slowed=snap(now()+seconds)
+  slowed(foes[j])
+ end
+ function out.chilled(j) return foes[j].chilled end
  function out.shield(points) raised=points;settle() end
- function out.absorb(n) bubble=n end
+ function out.use(def,luck,broken)
+  local t=now()
+  local ends=snap(t+(def.dur or huge))
+  if def.absorb then
+   local b
+   for i,one in ipairs(bubbles) do if one.def==def then b=table.remove(bubbles,i);break end end
+   b=b or {def=def,broken=broken}
+   b.left,b.untilT=def.absorb*(1+(def.spread or 0)*(luck-.5)),ends
+   bubbles[#bubbles+1]=b
+  elseif def.slow then
+   foes[1].chill,foes[1].chilled=def.slow,ends
+   slowed(foes[1])
+  else
+   -- Three dodges end it whole, ten blows take a tenth each.
+   local b={stats=def.stats,each=def.stacks~=nil,left=def.stacks or def.charges,spent=def.stacks and "struck" or "dodge"}
+   apply(def.stats,b.each and b.left or 1)
+   charged[#charged+1]=b
+   b.ev=schedule(ends,wane,b)
+  end
+ end
  function out.value() return value end
  function out.taken() return sum end
  return out
