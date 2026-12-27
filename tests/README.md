@@ -48,11 +48,12 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `bar` | Avant le niveau 60, la barre : l’échange montré par un joueur le 23 décembre, ce qui doit être net, ce qui doit rester incertain, et un échantillon contre les combats du niveau 60 (`tools/tilt.py`) |
 | `beta` | Les talents placés, repris, placés ailleurs, dans une ou deux spécialisations (`tree`), et la fiche d’une vieille version (`kept`). Le DPS bêta avant le niveau 60 : éteint, les mêmes mots qu’avant ; allumé, chaque estimation contre ses propres combats, une huile, un poison et deux armes échangées aussi, un vrai combat à côté du sien, et rien n’en reste au niveau 60 |
 | **Les calculs** | |
-| `engine --class ROGUE`, puis les huit autres et `SHAMAN.enhancement` | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
+| `engine --class ROGUE`, puis les huit autres, `SHAMAN.enhancement`, `DRUID.cat` et `WARRIOR.tank` | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
 | `low_rogue` | Le Voleur à tout niveau : 112 combats de WoWSims aux niveaux 1 à 59, le niveau 60 intact au dernier chiffre, aucune erreur avec n’importe quels talents et n’importe quelles armes |
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
+| `tank` | Les tanks : un coup du boss contre sa formule, chaque technique et sa menace, les trois mesures d’un même combat, chaque pièce jouée ou annoncée, puis toutes les pages d’un tank de niveau 60, où DPS ne veut dire que dégâts |
 | `swings` | Ce qui relance le coup d’arme dans les six moteurs qui frappent, huile, lasso et Heurtoir : chaque attente, événement par événement |
 | `low_paladin` | Le Paladin à tout niveau : 167 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, les nombres mesurés en jeu. Au niveau 60, ce que les fiches publiées ne montrent pas : un arbre sans Champion de la Lumière complet, un Nain contre une bête, un départ sans Jugement du Croisé |
 | `low_warrior` | Le Guerrier qui tue, avant le niveau 60 : 134 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques, la rage mesurée dans de vrais combats, et le niveau 60 qui ne bouge pas |
@@ -81,6 +82,7 @@ Les combats de la référence sont enregistrés. Ces scripts rejouent les mêmes
 | `varied_check.py` | Les mêmes cas, durée tirée à ± 5 s |
 | `pets.py` | Les dix-neuf familles de familiers |
 | `warrior_check.py --strict` | Habitudes, races, talents et chaque pièce du Guerrier |
+| `tank_check.py --strict` | Les tanks, sur ce qu’ils encaissent, leur menace et leurs dégâts : leurs cas, la durée tirée, plusieurs cibles, un talent, une habitude ou un peuple à la fois, puis un changement de pièce à la fois (`wear`). `WARRIOR refs 2000 --only=balanced --case="page raid 45" --detail` montre un cas technique par technique |
 | `enhancement_check.py all 3000 --save --strict` | Le Chaman Amélioration : ses cas, plusieurs cibles, la durée tirée, puis chaque changement de pièce, d’habitude et de talent. `wear` joue ses pièces à effet une par une, `--case="pre raid 180" --detail` montre un cas technique par technique |
 | `priest.py gaps` | Talents et choix de jeu du Prêtre, un par un. La suite `priest` le joue aussi |
 | `rogue_check.py --strict` | Chaque pièce, enchantement, huile et ensemble du Voleur, un par un, pour trois façons de jouer. `--only=hemo --id=17075,s184,e803,o3824` en choisit |
@@ -139,10 +141,11 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
 | `tools/paladin_ranks.py`, `tools/below60/paladin.py` | Les rangs des sorts du Paladin (`PaladinRanks.lua`), puis les combats de référence de `low_paladin` |
 | `tools/hunter_ranks.py`, `tools/below60/hunter.py` | Les rangs des techniques du Chasseur et de son familier, les carquois (`HunterRanks.lua`), puis les combats de référence de `low_hunter` |
+| `tools/tank_effects.py` | Ce qu’une pièce fait pour qui est frappé (`FoePieces.lua`), lu dans la référence |
 | `tools/warrior_ranks.py`, `tools/below60/warrior.py` | Les rangs des techniques du Guerrier (`WarriorRanks.lua`), puis les combats de référence de `low_warrior`. `warrior_ranks.py --check` relit aussi les coups des créatures (`Growth.lua`) |
 | `tools/caster_ranks.py`, `tools/below60/mage.py`, `warlock.py`, `priest.py`, `shaman.py`, `druid.py` | Les rangs des sorts des cinq classes à sorts (`MageRanks.lua`, `WarlockRanks.lua`, `PriestRanks.lua`, `ShamanRanks.lua`, `DruidRanks.lua`) et l’école de chaque baguette, puis les combats de référence de `low_mage` et de `low_casters`. Les quatre derniers partagent `casters.py`. `tools/below60/spells.py` lit les vrais combats de ces classes pour `logs.py` ; `rules SHAMAN --spells` n’y garde que les Chamans qui lancent des sorts |
 | `tools/striker_ranks.py`, `tools/below60/enhancement.py`, `tools/below60/cat.py` | Les rangs des sorts du Chaman qui frappe (`ShamanStrikeRanks.lua`) et des techniques du félin (`CatRanks.lua`), puis les combats de référence de `low_enhancement` et de `low_cat` |
-| `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py`, `tools/enhancement_wear.py`, `tools/cat_wear.py` | Les pièces du Guerrier, du Voleur, du Chasseur et du Paladin, puis du Chaman Amélioration et du Druide Chat, jouées une par une dans la référence |
+| `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py`, `tools/enhancement_wear.py`, `tools/cat_wear.py`, `tools/tank_wear.py` | Les pièces du Guerrier, du Voleur, du Chasseur et du Paladin, puis du Chaman Amélioration, du Druide Chat et des tanks, jouées une par une dans la référence |
 
 `Data.lua` et `Items.lua` viennent d’un premier outil qui n’est pas dans le dépôt : ils se corrigent à la main. Les effets écrits depuis sont dans `tools/effect_rules.py`. Un poids ou une phase que ces outils ne reconnaissent pas arrête la génération.
 

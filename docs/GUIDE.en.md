@@ -84,7 +84,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ![A level 27 Rogue](media/en/niveau-27.jpg)
 
-From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in-beta). Before that, and for a tank or a healer, DeltaSim compares the stats of both items, on the same bar.
+From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in-beta). Before that, and at these levels for a tank or a healer, DeltaSim compares the stats of both items, on the same bar.
 
 - **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. Without a DPS, the difference that weighs the most stands on its right.
 
@@ -117,7 +117,9 @@ In the Workshop, under **Talents**, choose **the build you want**. The trees sho
 
 ![The Role page of a level 27 Druid](media/en/role.jpg)
 
-At level 60, DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage** and the **Warlock**, the Arms or Fury **Warrior**, the Retribution **Paladin**, the Shadow **Priest**, the Elemental or Enhancement **Shaman** and the Balance or Cat **Druid**. For tanks, healers and the Smite Priest, it compares items by their stats, at every level. It says so and gives no DPS.
+At level 60, DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage** and the **Warlock**, the **Warrior**, the Retribution **Paladin**, the Shadow **Priest**, the Elemental or Enhancement **Shaman** and the Balance or Cat **Druid**. For the other tanks, healers and the Smite Priest, it compares items by their stats, at every level. It says so and gives no DPS.
+
+**A Protection Warrior** of level 60 reads how long he would hold without heals: “+0.8 s” means that with this item, he holds almost one more second. His threat and his DPS stand beside it, from the same fights. Would you rather keep the enemy on you, or hit harder while tanking? **Settings**, **My fight**, then **Your aim**: that measure then judges every item. Alone in front of a creature, it is your damage.
 
 Without simulated fights, a **Role** page takes the place of **Combat**. A Druid can be a cat, a bear, a caster or a healer, a Paladin can kill, heal or tank, and each of them looks at other stats.
 

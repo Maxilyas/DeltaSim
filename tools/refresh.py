@@ -149,6 +149,7 @@ def package():
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
     phase('tools/gear.py')
     phase('tools/gear_modules.py')
+    phase('tools/tank_effects.py')
     phase('tests/data_check.py')
     phase('tests/combat_check.py','--save')
     phase('tests/pets.py','--save')
