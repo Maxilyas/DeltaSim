@@ -73,6 +73,9 @@ H.own(X,"unread",{[507]={[3]=true},[525]={[4]=true},[2133]={[4]=true,[5]=true}})
 -- ---- what the pages ask, in the words of a healer (CasterProfiles.lua has those of who hurts). His numbers are healing per second (S.measure).
 H.own(D,"measure",function() return "heal" end)
 H.own(D,"key",class.key..".heal") -- his name where each engine has its own: UseOrder.lua, Proof.lua, the pages of Exchange.lua
+-- A healer's fights are alike, and one heal more before the end is worth more than what sets them apart: a few paired fights may not have met
+-- it. The margin keeps room for five of them (UI.lua, docs/MOTEUR.md).
+H.own(D,"reserve",5)
 H.own(D,"aims",{"spell","lasts"}) -- what a comparison writes beside its answer (Loot.lua, Verdict.lua)
 H.own(D,"rough",{heal=1,int=.8,spi=.7,mp5=1.5,sc=11,cr=.8,cast=8,haste=.8,mana=.04,sta=.01})
 H.own(D,"lines",{{"sp","fact.heal"},{"spellCrit","sc",true},{"cast","cast",true},{"intellect","fact.int"},{"spirit","fact.spi"},{"mana","mana",false,"intellect"},{"mp5","fact.mp5"}})

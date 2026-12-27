@@ -220,6 +220,23 @@ Avec les tenues d’essai de WoWSims, en raid, en HPS :
 
 Sans jamais attendre, il viderait sa mana en 29 à 34 secondes sur une personne, en 17 sur un groupe : au-delà d’une minute, c’est elle qui décide.
 
+### Ce que vaut un point
+
+En points de soin, avec la même tenue, en raid. « 2,4 » : un point d’Intelligence soigne autant que 2,4 points de soin. Lu sur cent combats de plus par statistique, à 0,3 près pour l’Intelligence et l’Esprit, à un point ou deux près pour la mana, à trois ou quatre près pour le critique en trois minutes, au double en quarante-cinq secondes.
+
+| | Durée | Intelligence | Esprit | Mana par 5 s | 1 % de critique |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Discipline, une personne | 45 s | 0,5 | 0 | 0 | 23 |
+| | 180 s | 2,4 | 1,4 | 4 | 19 |
+| Discipline, un groupe | 45 s | 2,1 | 0 | 0 | 16 |
+| | 180 s | 2,5 | 1,0 | 2 | 13 |
+| Sacré, une personne | 45 s | 0,3 | 0,3 | 0 | 16 |
+| | 180 s | 2,0 | 1,8 | 3 | 12 |
+| Sacré, un groupe | 45 s | 1,3 | 0,3 | 0 | 10 |
+| | 180 s | 1,1 | 0,9 | 2 | 8 |
+
+Ces points disent où regarder. DeltaSim ne s’en sert pas pour répondre : il joue les combats avec la pièce.
+
 ### Ce qui est vraiment joué dans WoWSims
 
 Ses deux destinations de soin s’appellent « Testing », et leurs listes méritent ce nom. Elles visent au hasard dix personnes d’un raid, avec des rangs bas (Soins rang 3, Rénovation rang 8), sans regarder la durée du combat ni la mana qui reste. Le même personnage, dans WoWSims, soigne un tiers à quatre cinquièmes de plus en trois minutes avec la liste de DeltaSim, et 70 à 105 % de plus en quarante-cinq secondes. Le calcul des sorts, lui, est sérieux : `docs/evidence` y garde des mesures faites en jeu. DeltaSim prend donc les nombres de WoWSims et ses tenues d’essai, pas ses listes.

@@ -98,6 +98,8 @@ La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-
 
 **Une réserve plus grande pour les classes qui lancent des sorts** : deux combats et demi (`reserve`, `CasterProfiles.lua`). Leurs coups sont rares et lourds, et un sort qui ne rate plus déplace toute la suite du combat. Avec un combat et demi, quelques pièces étaient annoncées à tort jusqu’à 14 fois sur cent pour le Démoniste, 12 pour le Mage et le Prêtre, 9 pour le Druide. Avec deux et demi, aucune ne dépasse 8 fois sur cent, et la moyenne va de 2 à 3.
 
+**Cinq combats pour un soigneur** (`Healers.lua`). Ses combats se ressemblent tant qu’un seul soin de plus avant la fin compte davantage que tout ce qui les sépare : 50 HPS sur 45 secondes, pour un écart type de 22 à 40. Avec deux et demi, dix pièces sur cent vingt étaient annoncées à tort plus de 8 fois sur cent, et la pire 21 fois. Avec quatre et demi, la pire est à 8, avec six à 6, et la moyenne va de 2 à 4.
+
 Marge moyenne (quadratique) selon le nombre de combats, en DPS :
 
 | Combats | 8 | 12 | 24 | 40 | 60 | 100 | 200 |

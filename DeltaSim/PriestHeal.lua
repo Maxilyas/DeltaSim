@@ -7,7 +7,7 @@ if not class or class.key~="PRIEST" or not class.combat or not class.combat.heal
 local D,X=class.combat,DeltaSimCasters
 local H,C,V=D.healer,X.class,D.V
 local min,max,floor,ceil=math.min,math.max,math.floor,math.ceil
--- The same layout as C.spells. Only the last rank and the page of a book: a lower rank of Greater Heal never wins by more than one per cent, even
+-- The same layout as C.spells. Only the last rank and the page of a book: a lower rank of Greater Heal never wins by more than 1.2 per cent, even
 -- with a thousand points of healing power, and waiting for the Spirit of the last one is as good (docs/PRETRE.md). A Prayer of Mending
 -- heals .87 s after its cast, then jumps every 1.55 s. Penance is a channel, whose three bolts are another spell.
 C.heals={

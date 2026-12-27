@@ -138,7 +138,7 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, l’enchantement d
 
 Un soigneur est jugé sur les soins par seconde qu’il peut **tenir** jusqu’à la fin du combat, boucliers compris. `Healers.lua` a ce que toutes les classes partagent, `PriestHeal.lua` ce qui est propre au Prêtre, et [sa page](PRETRE.md#discipline-et-sacré) les nombres et les mesures.
 
-**Ce que vaut une pièce.** Un seul nombre, et la durée du combat décide du reste. En quarante-cinq secondes, un soigneur a plus de mana que de temps : la force d’un sort compte, la mana presque pas. En trois minutes, la même Intelligence vaut cinq fois plus, parce que chaque point devient un sort de plus. Personne n’a donc à choisir entre « force » et « mana » : il choisit son combat, comme tout le monde. À côté, tirés des mêmes combats, la force du sort qu’il répète (`beside.spell`) et le temps que durerait sa mana sans jamais attendre (`beside.lasts`).
+**Ce que vaut une pièce.** Un seul nombre, et la durée du combat décide du reste. En quarante-cinq secondes sur une personne, un soigneur a plus de mana que de temps : la force d’un sort compte, la mana presque pas. En trois minutes, la même Intelligence vaut au moins cinq fois plus de points de soin, parce qu’elle devient un sort de plus. Sur un groupe, où il dépense davantage, elle compte dès quarante-cinq secondes ([les nombres du Prêtre](PRETRE.md#ce-que-vaut-un-point)). Personne n’a donc à choisir entre « force » et « mana » : il choisit son combat, comme tout le monde. À côté, tirés des mêmes combats, la force du sort qu’il répète (`beside.spell`) et le temps que durerait sa mana sans jamais attendre (`beside.lasts`).
 
 **Trois allures.** `H.plan` range ses sorts d’après ce qu’ils soignent, coûtent et durent, sur le personnage tel qu’il est habillé :
 
@@ -162,9 +162,9 @@ La même règle s’écrit dans une liste de WoWSims, ce qui la rend comparable 
 
 ```sh
 python tests/heal_check.py cases .ref/heal.cases.json                       # nos personnages et nos listes, pour WoWSims
-(cd .ref/forever && ../bin/heal_bench ../heal.cases.json ../../tests/heal_refs.json)
+(cd .ref/forever && ../bin/heal_bench ../../.ref/heal.cases.json ../../tests/heal_refs.json)
 python tests/heal_check.py --only "holy 5 180"                              # un cas sort par sort
-(cd .ref/forever && TRACE_SEED=3 ../bin/heal_bench ../heal.cases.json trace "holy 5 180" Renew Mana)
+(cd .ref/forever && TRACE_SEED=3 ../bin/heal_bench ../../.ref/heal.cases.json trace "holy 5 180" Renew Mana)
 ```
 
 **Les pièges**, tous rencontrés avec le Prêtre :
