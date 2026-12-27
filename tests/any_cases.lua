@@ -21,8 +21,58 @@ local function pool(slot)
  table.sort(list);pools[slot]=list
  return list
 end
-local builds={}
+local builds,odd={}
 for j,x in ipairs(presets) do if not class.engines and (not class.fights or not x.role or class.fights[x.role]) or class.engines and class.engines[x.role]==class.engine then builds[#builds+1]=j end end
+-- anyCases.odd: talents that no guide advises. Twenty-one points or more in one tree, most of the others in a second one, each way
+-- in its turn; a talent is most often taken to its last rank. Two times in three his weapons come from the whole catalogue too, and
+-- a Hunter has any beast. The list of priorities is then the one that the addon settles for these talents.
+local WAYS={{1,2},{2,1},{3,1},{1,3},{2,3},{3,2}}
+function odd(k,b)
+ local seed=(k*104729+7)%2147483647
+ local function u() seed=seed*16807%2147483647;return seed/2147483647 end
+ local function pick(t) return t[math.floor(u()*#t)+1] end
+ for _=1,4 do u() end
+ local t,way=C.talents and C.talents[k] or {},WAYS[(k-1)%6+1]
+ if not next(t) then
+  local first=21+math.floor(u()*16)
+  local second=math.min(51-first,math.floor((.6+.4*u())*(51-first)+.5))
+  for j,points in pairs({[way[1]]=first,[way[2]]=second,[6-way[1]-way[2]]=51-first-second}) do
+   local spent,list=0,DeltaSimData.talentTrees[j].talents
+   while spent<points do
+    local open={}
+    for _,v in ipairs(list) do
+     local root=DeltaSimPrereqs[v.key]
+     local most
+     for _,w in ipairs(list) do if w.key==root then most=w.max end end
+     if (t[v.key] or 0)<v.max and spent>=5*v.row and (not root or t[root]==most) then for _=1,1+v.row do open[#open+1]=v end end
+    end
+    if #open==0 then break end
+    local v=pick(open)
+    local n=math.min(points-spent,v.max-(t[v.key] or 0))
+    if u()<.2 then n=math.min(n,1+math.floor(u()*n)) end
+    t[v.key]=(t[v.key] or 0)+n;spent=spent+n
+   end
+  end
+ end
+ if not M.validTalents(t) then return end
+ b.talents=t
+ if D then D.auto(b) else b.options={} end
+ if D and D.beside then b.options.pet=pick({"Cat","Wolf","Boar","Raptor","WindSerpent","Bear","CarrionBird","Scorpid","Crab","PetNone"}) end
+ for _,slot in ipairs({16,17}) do
+  local daggers=class.key=="ROGUE" and t.Mutilate
+  if daggers or u()<.66 then
+   local list={}
+   for _,id in ipairs(pool(slot)) do if not daggers or db.items[id].wt=="Dagger" then list[#list+1]=id end end
+   if #list>0 and (slot==16 or db.items[b.gear[16]].hand~=4) then
+    local z=M.copy(b)
+    if M.equip(z,slot,pick(list)) then for key,v in pairs(z) do b[key]=v end end
+   end
+  end
+ end
+ if db.items[b.gear[16]].hand==4 then b.gear[17],b.ench[17],b.suffix[17]=nil,nil,nil end
+ return true
+end
+function C.points(t) return M.points(t,1).."/"..M.points(t,2).."/"..M.points(t,3) end
 function C.draw(k,change)
  local seed=(k*7919+13)%2147483647
  local function u() seed=seed*16807%2147483647;return seed/2147483647 end
@@ -50,6 +100,7 @@ function C.draw(k,change)
   if i and i.suffixes and maybe(.8) then b.suffix[slot]=pick(i.suffixes) end
  end
  -- ---- the group and the drinks.
+ if C.odd and not odd(k,b) then return end
  local names={};for name in pairs(b.buffs) do names[#names+1]=name end;table.sort(names)
  -- What he casts on himself stays: the list of the page casts it whatever its settings say.
  for _,name in ipairs(names) do if maybe(.25) and drawn("buffs") and not (D and D.own and D.own[name]) then M.toggleBuff(b,name) end end
@@ -68,18 +119,48 @@ function C.draw(k,change)
  for _,word in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do if maybe(.7) or not drawn("debuffs") then t[word]=true end end
  if maybe(C.only and .8 or .15) and drawn("count") then t.count=math.floor(u()*3)+2 end
  local length=pick({60,90,120,180,240})
+ if C.odd then length,t.count=k%4<2 and 180 or 45,k%3==0 and 4 or nil end
  local d={duration=drawn("length") and length or 180,durationVariation=0,rates={},target=t}
+ -- anyCases.turn: the same character with one piece changed, another one for each number.
+ if C.turn then
+  seed=(k*15485863+C.turn*7919+3)%2147483647
+  local z
+  for _=1,40 do
+   u()
+   local slot=pick(M.slots)
+   local list=pool(slot)
+   local id=#list>0 and pick(list)
+   if id and id~=b.gear[slot] and b.gear[slot] and (slot<16 or (db.items[id].hand==4)==(db.items[b.gear[slot]].hand==4)) then
+    z=M.copy(b)
+    if M.equip(z,slot,id) and not M.build(z,d).error then C.turned={slot,b.gear[slot],id};break end
+    z=nil
+   end
+  end
+  if not z then return end
+  b=z
+ end
  local p=M.build(b,d)
  if p.error then return end
  return b,d,p
 end
 local function style(b,p)
- if class.key=="ROGUE" then local o=b.options or {};return (o.useSnD and "slice" or "plain")..(o.backstab and not (p and p.target.front) and "backstab" or "") end
+ if class.key=="ROGUE" then local o=p and p.options or b.options or {};return ((o.useSnD==nil and (b.talents.ImprovedSliceAndDice or 0)>=3 or o.useSnD) and "slice" or "plain")..(o.backstab and not (p and p.target.front) and "backstab" or "") end
  if class.combat and class.combat.key and class.combat.key:find("%.") then return class.combat.key:match("%.(.*)") end
  -- A list that follows the talents and the weapon is settled in the profile.
  return p.options and p.options.style or D and D.style and D.style(b)
 end
 C.races,C.builds,C.style=races,builds,style -- for tests/short.py
+-- One talent more or less than a build of the page, raid and drinks of the page: what each one is worth on both sides. Its row and its
+-- root do not count (`loose`).
+function C.each(j,key,rank,seconds,count)
+ local b=M.preset(builds[j],true,races[1])
+ if key then b.talents[key]=rank>0 and rank or nil;b.loose=true end
+ if class.key=="ROGUE" then b.options={} end
+ local d={duration=seconds or 180,durationVariation=0,rates={},target={level=63,armor=3731,sunder=true,curseOfRecklessness=true,curseOfElements=true,giftOfArthas=true,count=count}}
+ local p=M.build(b,d)
+ if p.error then return end
+ return S.exchange.fight(b,d),style(b,p),p,(b.talents[key] or 0)
+end
 -- The text for the reference, and what this engine makes of the same character.
 function C.text(k,change)
  local b,d,p=C.draw(k,change)
@@ -108,5 +189,7 @@ function C.words(k,change)
  for slot,id in pairs(b.stones) do names[#names+1]=slot..":"..db.consumes[id].name end
  for word in pairs(d.target) do if d.target[word]==true then names[#names+1]=word end end
  table.sort(names)
- return table.concat(out," | ").." | "..table.concat(names,", ")
+ local own={};if C.odd then for key,n in pairs(b.talents) do own[#own+1]=key..":"..n end end
+ table.sort(own)
+ return table.concat(out," | ").." | "..table.concat(names,", ")..(#own>0 and " | "..C.points(b.talents).." "..table.concat(own," ") or "")
 end
