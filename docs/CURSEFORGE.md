@@ -50,6 +50,16 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.41.0
+
+- Protection Paladins and Bear Druids fight at level 60, as Protection Warriors do since 0.40: how much longer you hold without heals, then your threat and your damage with Shift. Choose what decides in the settings.
+- Druids: a cat and a bear often have the same talents. DeltaSim follows the role that you choose, then the name of the outfit that you wear.
+- Holy Paladins fight at level 60: the healing per second that your mana can keep up until the end of the fight. The simulator only has a draft of a spell order for them, so DeltaSim searched for a better one and says so.
+- Mages and Warlocks: short fights play another spell order. In fifteen seconds alone, a Frostfire Mage goes from 679 to 760 DPS in WoWSims, an Affliction and Destruction Warlock from 499 to 610.
+- Fixed: Legwraps of Gathering Flame only doubled their damage, not their healing. They are worth more to every healer.
+- Fixed: on the Combat page, the chosen fight and the bottom of the page could differ by a tenth for the same outfit.
+- Fixed: for a tank of level 60, some percentages did not fit in their box.
+
 ## Changelog · 0.40.0
 
 - Protection Warriors fight at level 60. The answer is how long you would stay up without heals: "+4% survival". With Shift, your threat and your damage from the same fights. A better item that costs you a lot of threat or damage says so.
