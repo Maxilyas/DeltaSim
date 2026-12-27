@@ -540,15 +540,18 @@ function E.NewFight(c)
     if mhNext>t then mhNext=snap(t+DeltaSimFoe.sooner(mhNext-t,mhSpeed/haste())) end
     spared();return
    end
+   local shielded
    if what=="block" then
     if K then K.blocks();hits(false,c.hears.blocked) end
-    if x.blocks>0 and roll("foe blocked")<x.blocks then five() end
+    shielded=x.blocks>0 and roll("foe blocked")<x.blocks
    end
    if K then K.answers();hits(false,c.hears.struck) end
-   if whole then return end
+   if whole then if shielded then five() end return end
    if c.enrage>1 and (what=="crit" or roll("enrage")<.3) then enraging(what=="crit") end
    -- What makes him take more damage gives him more rage: Berserker Stance, Death Wish.
    gain(raw*x.rage*x.taken*(berserk and 1.1 or 1)*(wishUntil>t and 1.05 or 1))
+   -- After the rage of the blow: a bar that it has filled takes nothing more, and what does not fit is no threat.
+   if shielded then five() end
   end
   foe=DeltaSimFoe.fight(x,{roll=roll,schedule=schedule,targets=targets,crowd=crowd,met=met,
    now=function() return t end,busy=function() return castUntil>t end,moved=function() eventsMoved=true end})
@@ -858,7 +861,7 @@ function E.NewFight(c)
    if ev.t>d.untilT+1e-9 then ev.t=huge;d.ev=nil end
   end
   return function(u,_,white)
-   local result="hits"
+   local result,parried="hits"
    local n=reach and E.reached(reach,targets(t)) or 1
    local part=n>1 and reach.split and (low+span*roll(damageRoll))/n
    if n>1 then
@@ -879,7 +882,7 @@ function E.NewFight(c)
     if power then dmg=dmg+power*(c.sp+rare.sp) end
     if torture then dmg=dmg+(rare.tortureEnd>t and rare.tortureStacks or 0) end
     if outcome then
-     result=outcome(u)
+     result,parried=outcome(u)
      if physical then
       if armorUntil<0 then setArmor() end
       dmg=(dmg*(fatal and t>=duration*.75 and might*fatal or might)+thorn)*armor
@@ -900,7 +903,7 @@ function E.NewFight(c)
      rare.tortureEnd=t+def.dur
     end
     if result~="miss" and result~="dodge" then r.dmg=r.dmg+dmg end
-   elseif outcome then result=outcome(u)
+   elseif outcome then result,parried=outcome(u)
    elseif not always then
     if spellStats~=stats then spellTable() end
     if u<spellMiss then result="miss" end
@@ -908,6 +911,7 @@ function E.NewFight(c)
    -- Damage over time lands with its blow, or rolls for itself without one.
    if result=="miss" or result=="dodge" then
     if not direct then r[result]=r[result]+1 end
+    if parried and c.creature then avoided(true) end
     return
    end
    if wears then wears() end
@@ -962,8 +966,9 @@ function E.NewFight(c)
    local wears=wearing(pr.key,def)
    local strike=pr.hand and E.wounds.strikes[def.spell] and special(mhT,c.mhCritBonus,false)
    return function(u,_,white)
-    local result=strike and strike(u)
-    if result=="miss" or result=="dodge" then r[result]=r[result]+1;return end
+    local result,parried
+    if strike then result,parried=strike(u) end
+    if result=="miss" or result=="dodge" then r[result]=r[result]+1;if parried and c.creature then avoided(true) end;return end
     wears();r.casts=r.casts+1
     if strike and white then hits(true,hears.mhOwn) end
    end
@@ -976,8 +981,9 @@ function E.NewFight(c)
    end
    local strike=pr.hand and E.wounds.strikes[def.spell] and special(mhT,c.mhCritBonus,false)
    return function(u,_,white)
-    local result=strike and strike(u)
-    if result=="miss" or result=="dodge" then r[result]=r[result]+1;return end
+    local result,parried
+    if strike then result,parried=strike(u) end
+    if result=="miss" or result=="dodge" then r[result]=r[result]+1;if parried and c.creature then avoided(true) end;return end
     if strike and white then hits(true,hears.mhOwn) end
     if d.stacks<def.stacks then d.stacks=d.stacks+1;thorn=thorn+def.amount end
     d.untilT=snap(t+def.dur)
