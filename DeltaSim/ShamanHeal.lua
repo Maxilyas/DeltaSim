@@ -28,8 +28,25 @@ for _,key in ipairs({"riptide","riptideTwo","riptideOne"}) do C.heals[key].talen
 C.heals.healingStream.talents={direct={restorativeTotems=2},cost={totemicFocus=1}}
 for name,points in pairs({healingWay={{8,17,25}},improvedHealingWave={{-100,-200,-300,-400,-500}},purification={{2,4,6,8,10},{2,4,6,8,10},{-100,-200,-300,-400,-500}},tidalMastery={{1,2,3,4,5}}}) do C.talents[name]=points end
 C.talents.restorativeTotems[2]={10,20,30,40,50}
-local RELIC={tides=22345,life=22396,flowing=23005,tidal=272431,urgency=279249,sustaining=23200}
-local CLAW,VISION,BOOTS=280605,19609,278238
+local RELIC={tides=22345,life=22396,flowing=23005,tidal=272431,urgency=279249,sustaining=23200,icon=249398}
+local CLAW,VISION,BOOTS,HEART=280605,19609,278238,249473
+-- What is read by number in his fight, and what gives nothing to who heals: a blow, a mirror, a seed that points to a flower.
+local read={[CLAW]=true,[VISION]=true,[BOOTS]=true,[HEART]=true}
+for _,id in pairs(RELIC) do read[id]=true end
+for id in pairs(read) do H.idle[id]=true end
+for _,id in ipairs({867,277844,277910}) do H.idle[id]=true end
+H.own(X,"read",read)
+DeltaSim.language.follow(function()
+ local tips,texts=DeltaSimEffectInfo.tips,DeltaSim.texts
+ for _,id in pairs(RELIC) do tips[id]=texts["relic."..id] end
+ tips[CLAW]=texts["relic.280605"]
+end)
+-- His sets: mana or healing power, once a minute on average for who casts. Of the Earthshatterer, what helps somebody else (6) and what asks for
+-- Lightning Shield, which leaves no room for Water Shield (8), are not counted.
+H.bonuses[185]=X.bonuses[185]
+H.bonuses[187]={[5]={id=450626,on="cast",ppm=1,every=true,kind="buff",spell=27775,stats={heal=65},dur=10}}
+H.bonuses[1679]={[4]=H.bonuses[187][5]}
+H.unread[527]={[6]=true,[8]=true}
 
 -- ---- how he counts his mana. While what he has and what will still come back before the end pay for the heal that gives the most each second, he
 -- gives everything: EASE of its price is enough, for his Riptides cost less and his critical heals give some back. Otherwise each heal is the one
@@ -64,6 +81,8 @@ function H.fight(c,f,own,k)
  local S={}
  local swift=false -- Nature's Swiftness: the next heal takes no time
  local surely={dur=15} -- Revelation: the next heal is critical
+ -- Dormant Heart of the Mountain: each Healing Wave gives healing power to the next heals.
+ local heart=(p.equipment[13]==HEART or p.equipment[14]==HEART) and {stats={heal=40},dur=15}
  own.sure=function(dur) wear(surely,dur) end
  local function sure() return surely.on and 100 or 0 end
  local function quick() return swift and 0 or 1 end
@@ -78,7 +97,7 @@ function H.fight(c,f,own,k)
  local lesser=heal("lesserHealingWave",{kind="lesser",sure=sure,quick=quick})
  if relic==RELIC.tidal then big.cost,thrifty.cost=big.cost*.95,thrifty.cost*.95 end
  if relic==RELIC.urgency then lesser.critStatic=lesser.critStatic+4 end
- if relic==RELIC.life then lesser.power=function() return 80 end end
+ if relic==RELIC.life then lesser.gain=lesser.gain+80 end -- the reference gives it nothing yet; its text says as much as that of its twin (23006)
  if has(CLAW) then for _,one in ipairs({big,thrifty,lesser}) do one.critStatic=one.critStatic+2 end end
  -- Riptide: what stays on somebody, one of each rank at most, and eight seconds between two casts of any rank (EV-0281).
  local tides,ranks,aim={},{},1
@@ -163,6 +182,7 @@ function H.fight(c,f,own,k)
    swift=false
   end
   if relic==RELIC.flowing and one==lesser then k.gain(10) end
+  if heart and one.kind=="wave" then wear(heart) end
  end
  local calm=T.naturesSwiftness and k.spell({name="Nature's Swiftness",cd=A.naturesSwiftness.cd},{harmful=false,act=function() swift=true end}) or nil
 
@@ -264,7 +284,7 @@ H.own(D,"icon",function(name,b) return name=="Healing Wave" and b.options.bookHe
 H.own(D,"books",{bookHealingWave=25357})
 H.own(D,"fight",H.fight)
 H.own(D,"finish",function(p)
- if p.equipment[18]==249398 then p.castingRegen=p.castingRegen+.08 end -- Polished Driftwood Icon
+ if p.equipment[18]==RELIC.icon then p.castingRegen=p.castingRegen+.08 end
  H.settle(p)
  p.sp=p.sp+V(p.talents,"mentalQuickness")/100*p.intellect
 end)

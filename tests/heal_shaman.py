@@ -75,9 +75,10 @@ def apl(b,p,how,plan,db):
     for i,one in plan.springs.items():
         if isinstance(i,int):
             what=ids[one.name];have=again(have,what,one.gives,max(one.m.cd or 0,one.m.categoryCd or 0,1));waiting.append({"spellIsReady":{"spellId":what}})
+    need=math("Mul",{"remainingTime":{}},number(plan.pace));dry=compare("Lt",have,need)
     if T.manaTideTotem:have=again(have,{"spellId":TIDE},EBB,300)
-    ease=compare("Ge",have,math("Mul",{"remainingTime":{}},number(plan.pace)));count=off(ease)
-    if T.manaTideTotem:out.append(action(TIDE,0,count,*map(off,waiting),until(13),compare("Ge",math("Sub",{"maxMana":{}},{"currentMana":{}}),number(EBB))))
+    ease=compare("Ge",have,need);count=off(ease)
+    if T.manaTideTotem:out.append(action(TIDE,0,dry,*map(off,waiting),until(13),compare("Ge",math("Sub",{"maxMana":{}},{"currentMana":{}}),number(EBB))))
     out.append(action(STREAM if b.options.waterTotem=="stream" else SPRING,0,compare("Le",{"totemRemainingTime":{"totemType":"Water"}},seconds(0)),until(30)))
     if T.waterShield:out.append(action(SHIELD,0,count,until(10),{"auraIsInactive":{"sourceUnit":someone(0),"auraId":{"spellId":SHIELD}}}))
     strong,low=plan.strong.row.id,plan.low.row.id
