@@ -78,15 +78,17 @@ for j,item in ipairs(L.bags) do
  local best=v.rows[v.best]
  assert(tip:NumLines()==2+4+(best.partial and 1 or 0)+(#item.slots==1 and 0 or 1),body)
  local first=body:match("^[^\\n]+\\n([^\\n]+)")
- assert(first:find((V.phrase(best)),1,true) and first:find(best.delta<0 and "-%d+[%d,]* DPS|r$" or "+%d+[%d,]* DPS|r$"),body)
- assert(#item.slots==1 or first:find(DeltaSimProfiles.slotNames[v.slot],1,true),body)
+ assert(first:find((V.phrase(best,nil,true)),1,true) and first:find(best.delta<0 and "-%d+[%d,]* DPS|r$" or "+%d+[%d,]* DPS|r$"),body)
+ -- One place of two: the picture of the piece that is worn there, or the name of the place.
+ local worn=best.old.id and DeltaSimCatalog.items[best.old.id].icon
+ assert(#item.slots==1 or first:lower():find("icons\\\\"..tostring(worn):lower()..":",1,true) or first:find(DeltaSimProfiles.slotNames[v.slot],1,true),body)
  assert(body:find("À [%d,]+ DPS près, avec tes réglages") and not body:find("combats",1,true) and not body:find("±",1,true),body)
  -- Shift adds the precision, the enchant used, the reasons and the context.
  function IsShiftKeyDown()return true end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1)
  local long=tip:body()
- assert(mockTold(long,v.samples.." combats") and mockSaid(long):find("À [%d,]+ DPS près") and mockTold(long,"% de tes dégâts") and mockTold(long,"niv. 63"),long)
- assert(mockTold(long,V.phrase(v.rows[v.best])) and mockTold(long,V.amount(v)) and (#item.slots==1 or mockTold(long,DeltaSimProfiles.slotNames[v.slot])),long)
+ assert(mockSaid(long):find("^[^±]*Personnalisé · ± [%d,]+ DPS") and mockSaid(long):find("[%+%-][%d,]+ %%") and not mockTold(long,"combats") and not mockTold(long,"niv. 63"),long)
+ assert(mockTold(long,(V.phrase(v.rows[v.best],nil,true))) and mockTold(long,V.amount(v)),long)
  function IsShiftKeyDown()return false end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0)
  -- The lines added for the detail are emptied. The setting keeps them without holding Shift.

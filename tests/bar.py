@@ -39,9 +39,10 @@ assert(face=="down" and row.weighed and row.direction=="loss" and V.reading(v)==
 assert(V.phrase(v)=="Moins bien que ton épée" and select(2,V.answer(v))=="Moins bien" and V.lead(v).key=="dps")
 -- The short tooltip: the answer, the number that weighs the most, the bar, then what counts. The rest waits for Shift.
 local short,whole=lines(863,12751),lines(863,12751,true)
-assert(short:find("Moins bien que ton épée   -16,9 dégâts/s",1,true) and short:find("#",1,true) and short:find("+2 Agilité",1,true) and short:find("-11 Endurance",1,true),short)
+assert(short:find("Moins bien   -16,9 dégâts/s",1,true) and short:find("#",1,true) and short:find("+2 Agilité",1,true) and short:find("-11 Endurance",1,true),short)
 assert(not short:find("Esprit",1,true) and not short:find("vitesse",1,true) and not short:find("et non",1,true) and not short:find("DPS",1,true),short)
-assert(whole:find("-10 Esprit",1,true) and whole:find("vitesse 2,7 au lieu de 3,3",1,true) and not whole:find("hache, et non épée",1,true) and whole:find("sans simuler de combat",1,true),whole)
+-- What counts for nobody of his role, like the speed that the tooltip of the worn piece has beside, stays in the window.
+assert(whole:find("-11 Endurance",1,true) and whole:find("+2 Agilité",1,true) and not whole:find("vitesse",1,true) and not whole:find("hache, et non épée",1,true) and whole:find("sans combat",1,true),whole)
 -- The other way round, and a real upgrade that costs some Stamina.
 assert(ask(870,16)=="up")
 -- An hour of practice that costs more than the piece brings leaves the answer open: today it is no gain.

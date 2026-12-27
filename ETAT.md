@@ -52,7 +52,7 @@ La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle
 
 **Le plus simple d’abord : [le diagnostic](docs/DIAGNOSTIC.md).** Tuer deux créatures, ouvrir **Réglages**, puis **Un souci ?**, copier le texte et l’envoyer. Il répond à lui seul à une bonne part de ce qui suit : le compteur, les événements, les rangs, la compétence d’arme, le familier, les munitions, le personnage nu, les largeurs de texte. Un texte par classe suffit.
 
-**Puis l’infobulle de la 0.39.0**, dans un sac et sur chaque page de la fenêtre : Maj, puis relâcher. Les lignes sont-elles aérées, le filet et la barre vont-ils d’un bord à l’autre, le bas se referme-t-il quand Maj est relâchée ? Dans la fenêtre, son fond est-il opaque, et s’ouvre-t-elle à côté de la page ?
+**Puis l’infobulle de la 0.39.2**, dans un sac et sur chaque page de la fenêtre : Maj, puis relâcher. Les petites images (flèche, pièce portée, techniques) sont-elles nettes et posées sur la ligne du texte ? Les lignes sont-elles aérées, le filet et la barre vont-ils d’un bord à l’autre, le bas se referme-t-il quand Maj est relâchée ? Dans la fenêtre, son fond est-il opaque, et s’ouvre-t-elle à côté de la page ?
 
 Ensuite, le plus utile :
 

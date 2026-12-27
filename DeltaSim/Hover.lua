@@ -359,7 +359,8 @@ local function under(p,v,o)
  if o.expand and v.delta and not v.margin then note=nil end
  if o.expand and o.alone and twin(v.slot) then note=slots[v.slot]..(note and " · "..note or "") end
  if note then
-  p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),share and ink(share,F.tone[V.tone(v)]) or nil)
+  local count=o.plain and o.expand and v.samples and T("tip.samples",v.samples)
+  p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),count and ink(count,F.dim) or share and ink(share,F.tone[V.tone(v)]) or nil)
  elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
  -- The detail gives this one with the others.
  local beside=V.beside(v)

@@ -73,12 +73,12 @@ local function shoulder(mob)
  assert(math.abs(prepared.mhTable.hit-ref.hit/100)<1e-8 and math.abs(prepared.ohTable.hit-ref.hit/100)<1e-8)
  tip:hover(red,"GetBagItem",{0,3})
  -- Sixty fights can already settle it: whether the hover asks for more depends on the draw.
- if not mob then assert(has("60 combats") and has("DPS"),tip:body()) end
+ if not mob then assert(S.verdict.current(L.bags[3]).samples==60 and has("DPS"),tip:body()) end
  mockDrain()
- assert((has("60 combats") or has("200 combats") or has("600 combats")) and not has("Affinage"),tip:body())
+ assert(({[60]=true,[200]=true,[600]=true})[S.verdict.current(L.bags[3]).samples] and not has("Affinage") and not has("combats"),tip:body())
  assert(has("Draconien") and has(mob==3 and "+18 PA (actif)" or "+18 PA (inactif)"),tip:body())
  local result=L.bags[3].result
- assert(result.best and has(result.n.." combats") and result.best.delta<0)
+ assert(result.best and result.best.delta<0)
  local left=DeltaSimEngine.Run(ref,result.n,S.seed)
  local right=DeltaSimEngine.Run(rep,result.n,S.seed)
  local diff,margin=S.pairedDiff(left.samples,right.samples)

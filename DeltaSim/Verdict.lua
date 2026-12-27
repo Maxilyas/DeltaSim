@@ -441,7 +441,8 @@ function V.phrase(v,required,brief)
  if face=="none" then return v.delta and v.status~="stopped" and word or V.label(v),face end
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end
  if v.partial and not v.facts then return word,face end
- if brief then return face=="up" and T("outfit.gain") or word,face end
+ -- An empty place is said: that is why the gap is wide.
+ if brief and v.old and v.old.id then return face=="up" and T("outfit.gain") or word,face end
  local key=face=="up" and "better" or face=="down" and "worse" or v.open=="mixed" and "mixed" or v.direction=="equal" and "same" or "close"
  return S.elide(T("tip."..key,S.yours(v.slot,v.old and v.old.id))),face
 end
