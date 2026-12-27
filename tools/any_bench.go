@@ -4,7 +4,7 @@
 //	RS_TRIALS=1000 RS_LIST=list.json RS_OUT=out.json ../bin/any_bench
 //
 // The list: [{"Token":"HUNTER","Style":"mm","Text":"{...}"}, ...]. A word of the text that the reference does not know stops
-// everything. tests/any_check.py writes the list and reads the answer. RS_TRACE=7 prints fight 7 of the first of them line by line
+// everything. "List", the path of an .apl file without its two last words, plays another list of priorities than the one of the page. tests/any_check.py writes the list and reads the answer. RS_TRACE=7 prints fight 7 of the first of them line by line
 // instead, the lines that hold one of the words of the command line. RS_WHEN=200 says how often each spell goes off, twenty seconds
 // after twenty seconds, on the average of so many fights.
 package main
@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -35,7 +36,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-type character struct{ Token, Style, Text string }
+type character struct{ Token, Style, Text, List string }
 type answer struct {
 	DPS, SD       float64
 	Stats, Pseudo []float64
@@ -72,6 +73,9 @@ func build(name string) *proto.APLRotation {
 	return own.Rotation
 }
 func rotation(c character) *proto.APLRotation {
+	if c.List != "" {
+		return core.GetAplRotation(filepath.Dir(c.List), filepath.Base(c.List)).Rotation
+	}
 	name := func(names map[string]string) string {
 		if v, ok := names[c.Style]; ok {
 			return v
@@ -107,7 +111,17 @@ func rotation(c character) *proto.APLRotation {
 		if c.Style == "enhancement" {
 			return page("ui/specs/shaman/enhancement/defaults.siml")
 		}
-		return page("ui/specs/shaman/elemental/defaults.siml")
+		r := page("ui/specs/shaman/elemental/defaults.siml")
+		if c.Style == "elemental_chain" {
+			// The line of Chain Lightning names Lightning Mastery. Without this talent the reference drops the half of the
+			// condition that it cannot read, and never casts the spell on a single target.
+			for _, item := range r.PriorityList {
+				if item.Action.GetCastSpell().GetSpellId().GetSpellId() == 10605 {
+					item.Action.Condition = nil
+				}
+			}
+		}
+		return r
 	case "DRUID":
 		if c.Style == "cat" {
 			return apl("ui/specs/druid/feralcat", "adaptive")

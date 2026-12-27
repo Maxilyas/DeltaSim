@@ -120,6 +120,8 @@ function C.draw(k,change)
  if maybe(C.only and .8 or .15) and drawn("count") then t.count=math.floor(u()*3)+2 end
  local length=pick({60,90,120,180,240})
  if C.odd then length,t.count=k%4<2 and 180 or 45,k%3==0 and 4 or nil end
+ if C.seconds then length=C.seconds end
+ if C.count then t.count=C.count>1 and C.count or nil end
  local d={duration=drawn("length") and length or 180,durationVariation=0,rates={},target=t}
  -- anyCases.turn: the same character with one piece changed, another one for each number.
  if C.turn then
@@ -139,6 +141,7 @@ function C.draw(k,change)
   if not z then return end
   b=z
  end
+ for key,v in pairs(C.habits or {}) do b.options[key]=v end
  local p=M.build(b,d)
  if p.error then return end
  return b,d,p
@@ -146,6 +149,7 @@ end
 local function style(b,p)
  if class.key=="ROGUE" then local o=p and p.options or b.options or {};return ((o.useSnD==nil and (b.talents.ImprovedSliceAndDice or 0)>=3 or o.useSnD) and "slice" or "plain")..(o.backstab and not (p and p.target.front) and "backstab" or "") end
  if class.combat and class.combat.key and class.combat.key:find("%.") then return class.combat.key:match("%.(.*)") end
+ if class.key=="SHAMAN" and not b.talents.lightningMastery and not (b.options or {}).noChain then return "elemental_chain" end
  -- A list that follows the talents and the weapon is settled in the profile.
  return p.options and p.options.style or D and D.style and D.style(b)
 end

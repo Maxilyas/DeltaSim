@@ -10,6 +10,9 @@ The usual comparisons hold chosen cases; this one looks for what they do not see
     python tests/any_check.py HUNTER --jit --trials=20000           faster, for a small gap: a few last digits differ from Lua 5.1
     python tests/any_check.py ROGUE --odd --swaps=1                 talents that no guide advises, any weapon, and what one other
                                                                     piece changes, on both sides
+    python tests/any_check.py SHAMAN --each --build=1 --talent=..   each talent alone, taken or left, on a build of the page
+    ... --seconds=45 --count=4                                      the same length and as many targets for everybody
+    ... --habit=noChain,spam:2 --list=/path/name                    a habit of the workshop here, another list of priorities there
 
 The bench is tools/any_bench.go, the text it reads is the one that the player copies (X.fight, Exchange.lua)."""
 import json,os,statistics as st,subprocess,sys
@@ -44,6 +47,9 @@ def detail(r,x,seconds):
 def check(token,count,options):
     vm=load(token,options.get('jit'));C=vm.globals().anyCases
     if options.get('only'):C.only=vm.table_from({w:True for w in str(options['only']).split(',')})
+    if options.get('habit'):C.habits=vm.table_from({w.split(':')[0]:(w.split(':')+[True])[1] for w in str(options['habit']).split(',')})
+    for word in('seconds','count'):
+        if options.get(word):C[word]=int(options[word])
     C.odd=bool(options.get('odd'));swaps=int(options.get('swaps') or 0)
     trials=int(options.get('trials') or 1000);change=float(options.get('change') or .33)
     k=int(options.get('one') or options.get('from') or 1);wanted=1 if options.get('one') else count
@@ -59,7 +65,7 @@ def check(token,count,options):
             got=C.text(k,change)
             if got and got[0]:turned.append((k,turn,got[0],got[1]))
         C.turn=None
-    refs=reference([dict(Token=token.split('.')[0],Style=s,Text=t) for *_,t,s in cases+turned],trials,token)
+    refs=reference([dict(Token=token.split('.')[0],Style=s,Text=t,List=options.get('list') or '') for *_,t,s in cases+turned],trials,token)
     refs,others=refs[:len(cases)],refs[len(cases):]
     rows=[]
     for (k,text,style),x in zip(cases,refs):
@@ -82,16 +88,16 @@ def check(token,count,options):
         C.turn=turn;r,p,b,d=C.run(k,trials,change);slot,old,new=(C.turned[j] for j in (1,2,3));C.turn=None
         there=refs[[c[0] for c in cases].index(k)]
         name=vm.globals().DeltaSimCatalog['items']
-        shifts.append((r.dps-first[3]-x['DPS']+first[4],k,style,r.dps-first[3],x['DPS']-first[4],1.96*((x['SD']**2+there['SD']**2)/trials)**.5,'%d: %s -> %s'%(slot,name[old].name,name[new].name)))
+        shifts.append((r.dps-first[3]-x['DPS']+first[4],1.96*((x['SD']**2+there['SD']**2)/trials)**.5,k,style,r.dps-first[3],x['DPS']-first[4],'%d: %s -> %s'%(slot,name[old].name,name[new].name)))
     good=[r for r in rows if len(r)==6]
     if options.get('one') or not good:return rows
     print('%s: %d characters, mean gap %.2f %%, %d beyond the noise and 1 %%, noise %.2f %%'%(token,len(good),st.mean(abs(r[0]) for r in good),sum(abs(r[0])>max(1,r[5]) for r in good),st.mean(r[5] for r in good)))
     for r in sorted(good,key=lambda r:-abs(r[0]))[:int(options.get('show') or 6)]:
         if abs(r[0])>max(.8,r[5]):print('  %+5.2f %% ± %.2f  n° %d %s  %.1f contre %.1f  %s'%(r[0],r[5],r[1],r[2],r[3],r[4],C.words(r[1],change)[:420]))
     if shifts:
-        print('  a piece changed: %d, mean error %.2f DPS, noise %.2f, worth %.1f'%(len(shifts),st.mean(abs(r[0]) for r in shifts),st.mean(r[5] for r in shifts),st.mean(abs(r[4]) for r in shifts)))
+        print('  a piece changed: %d, mean error %.2f DPS, noise %.2f, worth %.1f'%(len(shifts),st.mean(abs(r[0]) for r in shifts),st.mean(r[1] for r in shifts),st.mean(abs(r[5]) for r in shifts)))
         for r in sorted(shifts,key=lambda r:-abs(r[0]))[:int(options.get('show') or 6)]:
-            if abs(r[0])>max(1,r[5]):print('  %+6.1f DPS ± %.1f  n° %d %s  %+.1f contre %+.1f  %s'%r)
+            if abs(r[0])>max(1,r[1]):print('  %+6.1f DPS ± %.1f  n° %d %s  %+.1f contre %+.1f  %s'%r)
     return rows
 def each(token,options):
     """Each talent alone, in each way to fight of the class: taken when the build of the page leaves it, left when it has it.
@@ -99,7 +105,7 @@ def each(token,options):
     vm=load(token,options.get('jit'));C=vm.globals().anyCases;trials=int(options.get('trials') or 1000);seconds=int(options.get('seconds') or 180);foes=int(options.get('count') or 0) or None
     trees=vm.globals().DeltaSimData.talentTrees;keys=[(v.key,v.max) for t in trees.values() for v in t.talents.values()]
     run=vm.globals().DeltaSimEngine.Run;rows=[]
-    ask=lambda cases,n,word:reference([dict(Token=token.split('.')[0],Style=g[1],Text=g[0]) for _,g in cases],n,'%s-each-%s'%(token,word))
+    ask=lambda cases,n,word:reference([dict(Token=token.split('.')[0],Style=g[1],Text=g[0],List=options.get('list') or '') for _,g in cases],n,'%s-each-%s'%(token,word))
     for j in [int(x) for x in str(options['build']).split(',')] if options.get('build') else range(1,len(list(C.builds.values()))+1,2):
         got=C.each(j,None,0,seconds,foes)
         if not got or not got[0]:continue
