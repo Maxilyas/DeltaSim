@@ -60,6 +60,12 @@ F.brew={id=9088,row={spell=11374,label="Gift of Arthas",hears="struck",chance=.3
 -- vindication take from the blow, swarm from its chance to land. inspired: how often a healer has quickened his armor by a quarter
 -- (buffs/inspiration.go, InspirationUptime).
 F.group={exposeArmor=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,curseOfWeakness=true,vindication=true,inspired=.53}
+-- A group that takes armor from the boss weakens his blows too, and heals: the player ticks the first ones (RoomPrep.lua), the others
+-- come with them. An answer that is already there stands.
+function F.helped(target)
+ if target.front or not (target.sunder or target.exposeArmor or target.curseOfRecklessness or target.faerieFire) then return end
+ for _,word in ipairs({"insectSwarm","curseOfWeakness","vindication","inspired"}) do if target[word]==nil then target[word]=F.group[word] end end
+end
 local WEAKNESS,VINDICATION,SWARM=37,204,.02
 
 -- A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more (target.go,

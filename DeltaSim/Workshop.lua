@@ -136,14 +136,14 @@ function W.changes()
 end
 
 -- ---- one line of a list: a picture, a name, what it brings. Shared by the rooms.
-local function whole(v) return S.comma(string.format(math.abs(v)<9.95 and "%+.1f" or "%+.0f",v)) end
+local whole=S.signed
 W.number=whole
 W.LINE=46
 -- What a value says in a tooltip: the number, its margin, the fights behind it, and its limits.
 function W.explain(v)
  if not v or v.same then return "" end
  local text=whole(v.delta).." "..S.unit
- if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.comma(string.format("%.1f",v.margin))) end
+ if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.grain<1 and S.tenth(v.margin) or S.comma(string.format("%.1f",v.margin))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
  local why=S.verdict.because(v)
  return text..(why and "\n"..why or "")..(v.more and "\n"..v.more or "")..(v.note and "\n"..v.note or "")
@@ -183,7 +183,7 @@ end
 function W.scale(rows)
  local full=0
  for _,row in ipairs(rows) do local v=row.value;if v and (v.n>=S.bench.first or S.ep) or not v and row.guess then full=math.max(full,math.abs((v or row.guess).delta)) end end
- return math.max(1,full*1.05)
+ return math.max(S.grain,full*1.05)
 end
 -- right is where the numbers end. Dimmed, a number still waits for more fights. guess is what the row is estimated at
 -- before them: grey as well, with its sign of "about", and no word of better or worse.
@@ -201,7 +201,7 @@ end
 function W.note(v)
  if not v then return "…",F.dim end
  local rough=v.n>0 and v.n<S.bench.firm
- if math.abs(v.delta)<.05 then return "=",F.dim,rough end
+ if math.abs(v.delta)<.05*S.grain then return "=",F.dim,rough end
  return (rough and "≈" or "")..whole(v.delta),rough and F.dim or F.tone[S.bench.face(v)],rough
 end
 -- The answer of a search: a sign, what to do and what it brings, then how sure it is. without: nothing worth a change
@@ -216,7 +216,7 @@ function W.head(ui,x,y,w,value,title,without,text,rough)
 end
 -- "+12 DPS, à 2,1 près, sur 200 combats."
 function W.precise(v)
- return T("items.precise",whole(v.delta).." "..S.unit,S.comma(string.format((v.margin or 0)<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin or 0))),v.n or 0)
+ return T("items.precise",whole(v.delta).." "..S.unit,S.around(v.margin or 0),v.n or 0)
 end
 function W.picture(ui,q,x,y,size,color)
  if q.spell or q.enchant then

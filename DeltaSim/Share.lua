@@ -38,8 +38,8 @@ local function numbers(delta,margin)
  local gap=math.abs(delta)
  local function round(v) return tonumber(string.format("%.0f",v)) end
  local fine=gap<9.95 or margin and (round(gap)>round(margin))~=(gap>margin)
- local function write(v,sign) return S.comma((string.format((sign and "%+" or "%")..(fine and ".1f" or ".0f"),v):gsub("%.0$",""))) end
- return write(delta,true).." "..S.unit,margin and margin>0 and write(math.max(.1,margin)) or nil
+ local function write(v,sign) return S.comma((string.format((sign and "%+" or "%")..(fine and "."..math.max(1,S.digits(v)).."f" or ".0f"),v):gsub("%.0$",""))) end
+ return write(delta,true).." "..S.unit,margin and margin>0 and write(math.max(.1*S.grain,margin)) or nil
 end
 -- "en raid". The fight of the player's own is told by its length and its enemies.
 local function fight(key)

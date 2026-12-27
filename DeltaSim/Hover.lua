@@ -260,7 +260,7 @@ local function sure(v,context,expand)
  if v.margin then
   if v.status=="equal" then return T("tip.tie",v.unit)..(context and ", "..T("tip.in."..context.key) or "") end
   local whole=V.digits(v)==0 and v.margin>=1 or math.abs(v.delta)<10 and v.margin>=10
-  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",comma((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
+  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",S.grain<1 and S.tenth(v.margin) or comma((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
   if not expand then return text..(context and ", "..T("tip.in."..context.key) or "") end
   return text..(v.percent and math.abs(v.percent)>=.05 and " · "..T("tip.percent",comma(string.format("%+.1f",v.percent))) or "")
  end
@@ -284,6 +284,7 @@ local function under(p,v,o)
   local count=o.expand and v.samples and ink(T("tip.samples",v.samples),F.dim) or nil
   p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),count)
  elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
+ if V.beside(v) then p:say(V.beside(v),F.dim) end
  if v.least then p:say(T("tip.least"),F.dim) end
  if v.partial and v.delta then p:say(T("tip.partial"),F.tone.same) end
 end
@@ -418,6 +419,7 @@ function V.lines(item,verdict,expand,plain,room,tail)
   if gauged then
    p:gauge(v)
    o.after=j==1 and favorite~="" and favorite or nil
+   if short and V.beside(v) then p:say(V.beside(v),F.dim) end
    if not short then under(p,v,o) elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
   end
   if v.facts and not short then facts(p,v,lead,expand or plain) end

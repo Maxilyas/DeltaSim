@@ -95,21 +95,21 @@ local function slotUnclear(r)
  local a,b=r.rows[1],r.rows[2]
  if not (a and b and a.delta and b.delta and a.margin and b.margin) then return false end
  local margin=math.sqrt(a.margin^2+b.margin^2)
- return margin>3 and math.abs(a.delta-b.delta)<=margin
+ return margin>3*S.grain and math.abs(a.delta-b.delta)<=margin
 end
 function needsPrecision(r)
  if not r or r.preview or r.interrupted or r.final or not r.best then return false end
  if r.n==200 then
   if slotUnclear(r) then return 600 end
   for _,row in ipairs(r.rows) do
-   if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 600 end
+   if row.margin and row.margin>.5*S.grain and math.abs(row.delta)<=row.margin then return 600 end
   end
   return false
  end
  if r.n~=60 then return false end
  if slotUnclear(r) then return 200 end
  for _,row in ipairs(r.rows) do
-  if row.margin and row.margin>1.5 and math.abs(row.delta)<1.5*row.margin then return 200 end
+  if row.margin and row.margin>1.5*S.grain and math.abs(row.delta)<1.5*row.margin then return 200 end
  end
  return false
 end

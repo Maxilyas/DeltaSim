@@ -194,8 +194,8 @@ local function called(c)
  if not c.piece then return c.enchant and D.enchant(c.enchant) or T("work.noEnchant") end
  return c.id and name(c.id) or T("history.without",name(c.old))
 end
-local function near(v) return S.comma(string.format(v.margin<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin))) end
-local function inside(v) return math.abs(v.delta)<=v.margin or math.abs(v.delta)<.05 end
+local function near(v) return S.around(v.margin) end
+local function inside(v) return math.abs(v.delta)<=v.margin or math.abs(v.delta)<.05*S.grain end
 -- "+31 DPS, à 4 près". A gap inside its margin is told as one that cannot be told, and an effect that the calculation
 -- leaves out is told too, unless it can only make the answer surer.
 local function result(row,list)

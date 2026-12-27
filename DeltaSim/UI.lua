@@ -12,6 +12,13 @@ RS.mana=RS.class and RS.class.combat
 -- has roles sets both again with each reading: its engine may leave some of them out, or wait for level 60 (Roles.lua).
 RS.engine=not DeltaSimClasses and "rogue" or RS.class and RS.class.engine or nil
 RS.unit="DPS"
+-- What the number of a fight counts: damage, unless the role in place measures something else (Roles.lua): RS.measure is its word.
+-- RS.grain: a second is worth thirty DPS, so every difference in seconds is read and written ten times finer. Gives the unit back.
+RS.grain=1
+function RS.measured(word)
+ RS.measure,RS.grain=word,word=="hold" and .1 or 1
+ return word and RS.text("unit."..word) or "DPS"
+end
 function RS.supported()
  local _,key=UnitClass("player")
  return RS.class and key==RS.class.key or not DeltaSimClasses and key=="ROGUE"
@@ -23,6 +30,14 @@ function RS.deltaDisplay(value, digits)
  if tonumber(amount)==0 then return amount:sub(2),"9cb2ca" end
  return amount,value>0 and "00ff00" or "ff3333"
 end
+
+-- A difference on a page: whole from ten up, else a tenth, a hundredth under one second. A margin is never written as zero.
+function RS.digits(v) v=math.abs(v);return v>=9.95 and 0 or RS.grain<1 and v<.995 and 2 or 1 end
+function RS.signed(v) return RS.comma(string.format("%+."..RS.digits(v).."f",v)) end
+function RS.around(v) v=math.max(.1*RS.grain,v);return RS.comma(string.format("%."..RS.digits(v).."f",v)) end
+-- The same number where a page keeps its tenth whatever its size, then a total.
+function RS.tenth(v) v=math.max(.1*RS.grain,v);return RS.comma(string.format(RS.grain<1 and v<.995 and "%.2f" or "%.1f",v)) end
+function RS.figure(v) return RS.grain<1 and RS.comma(string.format("%.1f",v)) or RS.whole(v) end
 
 local DEFAULTS = {
 	duration = 180,
@@ -64,7 +79,7 @@ local WEIGHTS = {
 }
 
 local M,db=DeltaSimProfiles,DeltaSimCatalog
-local function weights() return RS.mana and RS.mana.weights or WEIGHTS end
+local function weights() return RS.mana and (RS.mana.counts and RS.mana.counts() or RS.mana.weights) or WEIGHTS end
 function RS.statistics() return #weights() end
 if RS.mana and RS.mana.warrior then
  -- Strength gives him two attack power, Agility only critical strikes.
@@ -95,7 +110,7 @@ function RS.weigh(base,others,n)
  local rows={n=n}
  for j,w in ipairs(weights()) do
   local mean,margin=RS.pairedDiff(base,others[j],n)
-  rows[j]={name=w.label,unit=w.unit,value=mean/w.delta,margin=margin/w.delta}
+  rows[j]={name=w.label,unit=w.unit,by=w.by,value=mean/w.delta,margin=margin/w.delta}
  end
  return rows
 end
@@ -323,7 +338,9 @@ function RS.toggleMode(use)
  if not RS.mana or combat() or not RS.state then return end
  if use and RS.roles and RS.roles.now and not RS.roles.scored() then return end
  if RS.planner then RS.planner.stop() end
- RS.state.useEP=use or nil;RS.ep=use and RS.class.ep or nil;RS.unit=use and "EP" or "DPS"
+ RS.state.useEP=use or nil;RS.ep=use and RS.class.ep or nil
+ local unit=RS.measured(not use and RS.mana.measure and RS.mana.measure() or nil)
+ RS.unit=use and "EP" or unit
  RS.last=nil;RS.past={}
  RS.changed(RS.text(use and "ui.modeEP" or "ui.modeDPS"))
  if RS.auto then RS.auto.reset() end
@@ -403,7 +420,7 @@ local function gain(r,result,own)
  end
 end
 local function publish(result,profile,own)
- local r={dps=result.dps,stdev=result.stdev,iterations=result.iterations,abilities=result.abilities,dry=result.dry}
+ local r={dps=result.dps,stdev=result.stdev,iterations=result.iterations,abilities=result.abilities,dry=result.dry,beside=result.beside}
  gain(r,result,own)
  local last=RS.last
  if last and last.result.iterations==result.iterations and not same(last.profile,profile)

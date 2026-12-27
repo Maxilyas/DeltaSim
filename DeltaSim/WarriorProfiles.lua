@@ -1,4 +1,4 @@
--- What only the Warrior has in a profile: his three ways to fight, his races, his numbers. The rest is in
+-- What only the Warrior has in a profile: his four ways to fight, his races, his numbers. The rest is in
 -- ManaProfiles.lua. File names in the comments are those of the reference, github.com/wowsims/forever.
 local class=DeltaSimClasses.active
 if not class or class.key~="WARRIOR" then return end
@@ -17,27 +17,54 @@ D.potions={}
 for id,x in pairs(class.consumes) do db.consumes[id]=x;D.potions[id]=x.rage end
 -- What the reference drinks for him (presets.ts), first in the list of consumables, and the stone it puts on both weapons.
 M.food={[274274]=true,[20452]=true,[13452]=true,[12451]=true,[12460]=true,[8410]=true,[5206]=true,[12217]=true,[260814]=true,[13442]=true}
-function D.oil() return 18262 end
+-- The tank of the reference has a page of his own: armor and life beside what strikes, and he shouts himself. His stones add to the
+-- blows, the one for blades has the same worth as his weightstone.
+local usual={M.food,M.raid}
+local held={M.copy(M.food),M.copy(M.raid)}
+for _,id in ipairs({274274,13442}) do held[1][id]=nil end
+for _,id in ipairs({274275,250943,17048,9088,250335,13445}) do held[1][id]=true end
+held[2].battleShout=nil
+-- Is the tank in place? Only at level 60 for now: below it nothing fights for him (Roles.lua, R.early).
+local function holds()
+ local now=S.roles and S.roles.now
+ return now~=nil and now.side=="hold" and not (S.live and (S.live.level or 60)<60)
+end
+function D.oil(b) return not holds() and 18262 or M.stoneFits(db.items[b.gear[16]],db.consumes[12643]) and 12643 or 12404 end
+-- Another role is in place. A preparation that nobody touched becomes the one of this role.
+function D.turn()
+ local new=holds() and held or usual
+ if M.food==new[1] then return end
+ local old={M.food,M.raid}
+ M.food,M.raid=new[1],new[2]
+ local b=S.state and S.state.sheet
+ if b and S.same(b.consumes,old[1]) and S.same(b.buffs,old[2]) then M.prepareRaid(b,true) end
+end
 -- Strength, Agility and Stamina beside a Human's (base_stats_auto_gen.go).
 local races={Human={0,0,0},Orc={3,-3,2},Dwarf={2,-4,3},NightElf={-3,5,-1},Undead={-1,-2,1},Tauren={5,-5,2},
  Gnome={-5,3,-1},Troll={1,2,1},HighOrderSkyborne={-3,4,-1},WindshaperSkyborne={-4,3,0}}
 
 -- ---- what is not counted is said. As for the Rogue (Profiles.lua): his fights know the same effects.
+-- A tank also reads what a piece does for whoever is struck (Foe.lua): what the reference does not play is said, the rest is played.
 local partialItem,partialEnchant=M.partialItem,M.partialEnchant
 function M.partialItem(id)
  if DeltaSim and DeltaSim.ep then return partialItem(id) end
+ if holds() then
+  if DeltaSimFoe.unread[id] then return true elseif DeltaSimFoe.pieces[id] and not I.items[id] then return false end
+ end
  local i=db.items[id]
  if i and (info.observed[id] or info.missing[id]) then return true end
  return i and i.special and not info.out[id] and (not I.items[id] or info.rate[id]) or false
 end
 function M.partialEnchant(e)
  if DeltaSim and DeltaSim.ep then return partialEnchant(e) end
+ if e and holds() and DeltaSimFoe.enchants[e.id] then return false end
  return e and e.proc and not info.enchOut[e.id] and (not I.enchants[e.id] or e.id==7940) or false
 end
 
 -- ---- how he fights. The priority list follows the talents and the weapon, so that a change of weapon is judged with
--- the list that suits it; the player can also choose one himself (options.style).
+-- the list that suits it; the player can also choose one himself (options.style). A tank is a role, not a tree (Roles.lua).
 function D.style(t,two)
+ if holds() then return "tank" end
  if t.mortalStrike then return "arms" end
  if t.bloodthirst or not two then return two and "fury_2h" or "fury" end
  return M.points(t,1)>M.points(t,2) and "arms" or "fury_2h"
@@ -113,6 +140,11 @@ function D.sheet(p,b)
  end end
  if p.target.mob==8 then for _,id in ipairs(class.slayer) do if (p.sets[id] or 0)>=3 then p.slayer=1.02 end end end
  p.options.style=p.options.style or D.style(has,p.mh and p.mh.two)
+ if p.options.style=="tank" then
+  p.options.aim=p.options.aim or D.aim()
+  p.enchants.chest=b.ench[5] -- some of them absorb a blow
+  DeltaSimFoe.helped(p.target)
+ end
  -- Berserker Stance adds 3 % of critical strikes, which the fight counts by itself.
  p.stanceCrit=(p.options.style=="fury" or p.options.style=="fury_2h") and 3 or 0
  return p

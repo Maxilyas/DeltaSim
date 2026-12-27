@@ -288,7 +288,7 @@ function S.method()
  -- No fight for this class: points at level 60 when its role has some, else the statistics.
  if not S.engine then return S.ep and "score" or "statistics",S.unit,not S.ep and {code="level",text=T("reason.level")} or nil end
  local method=S.ep and "score" or "simulation"
- local unit=S.ep and "EP" or "DPS"
+ local unit=S.unit
  if level and level~=60 and not S.beta.on() then return method,unit,{code="level",text=T("reason.level")} end
  return method,unit
 end

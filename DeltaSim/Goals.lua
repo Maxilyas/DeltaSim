@@ -313,7 +313,7 @@ local function clear(v)
  if check(v) then return false end
  if v.facts then return true end
  if not S.engine and v.delta<S.roles.least then return false end
- return v.delta>=.05 and (not v.margin or v.delta>v.margin)
+ return v.delta>=.05*S.grain and (not v.margin or v.delta>v.margin)
 end
 -- A gap just inside its margin: a few more fights usually settle it.
 local function doubtful(v) return v.n<200 and v.delta<=v.margin and v.delta>.6*v.margin end
@@ -1123,8 +1123,8 @@ local function learn(work)
  local sifted
  local function fights(jobs,n,kept) return run(jobs,n,kept) end
  while true do
-  local s,n=Q.next(m,first,2*first,math.max(.5,.002*Q.dps(m)))
-  if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5,.002*Q.dps(m))) end
+  local s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*Q.dps(m)))
+  if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*Q.dps(m))) end
   if not G.ready and (not s or s.n>0) then
    appraise(work);G.ready=true
    summarize();choose();show();choose();G.moved,G.drawn=true,0
@@ -1388,7 +1388,7 @@ end
 -- ---- the followed place, shown on screen by Tracker.lua
 local function amount(v)
  if v.facts then return nil end
- return S.comma((S.deltaDisplay(v.delta,math.abs(v.delta)<9.95 and 1 or 0)))
+ return S.comma((S.deltaDisplay(v.delta,S.digits(v.delta))))
 end
 G.amount=amount
 local function lines(p)

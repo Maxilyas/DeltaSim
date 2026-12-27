@@ -14,13 +14,44 @@ local snap=E.snap
 -- What Defensive Stance multiplies (stances.go), and Defiance over it with a shield, by rank (talents_protection.go).
 D.STANCE={dealt=.9,taken=.9,threat=1.8}
 local DEFIANCE={[0]=1,1.07,1.13,1.2}
+-- What a piece is judged on: the choice of the player, else how long he holds. measure: the word of it when it is not his damage,
+-- for the unit and the sentences (Roles.lua).
 D.aims={"hold","threat","damage"}
+function D.aim() return DeltaSim.state and DeltaSim.state.aim or "hold" end
+function D.measure()
+ local now=DeltaSim.roles.now
+ local aim=now and now.side=="hold" and D.aim()
+ return aim and aim~="damage" and aim or nil
+end
 -- Rage before the talents, then the threat that a technique adds when it lands (spell_data_auto_gen.go). Revenge has 2.25 times that of
 -- its damage, and a point of rage that a technique or his shield gives him five.
 local COST={[23925]=20,[11601]=5,[11581]=20,[11556]=10,[2565]=10}
 local SLAM,HEROIC,CLEAVE,SUNDER,SHOUT,REVENGE,FED=254,145,100,206,47,2.25,5
 -- A press is remembered during the last 0.4 s of a cooldown (spell_queueing.go).
 local QUEUE=.4
+
+-- The statistics that the Combat page weighs for him (UI.lua, RS.variants): what keeps him alive, or what strikes.
+local function more(word,n) return function(p) p.stats[word]=(p.stats[word] or 0)+n end end
+local function strong(p)
+ local n=50*p.primaryMult
+ p.strength,p.ap=p.strength+n,p.ap+2*n
+end
+local function quick(p)
+ local n=50*p.primaryMult
+ p.agility=p.agility+n;p.agiCrit,p.crit=p.agiCrit+n*(p.perAgility or .05),p.crit+n*(p.perAgility or .05)
+end
+local both={label="Force",unit="For",delta=50,change=strong}
+local lasts={{label="Endurance",unit="End",delta=50,change=function(p) p.maxHealth=p.maxHealth+50*p.primaryMult*15*(p.race=="Tauren" and 1.05 or 1) end},
+ {label="Armure",unit="armure",by=100,delta=1000,change=more("armorValue",1000)},{label="Défense",unit="déf",delta=20,change=more("def",20)},{label="Agilité",unit="Agi",delta=50,change=quick},
+ {label="Esquive",unit="%",delta=2,change=more("dodgep",2)},{label="Parade",unit="%",delta=2,change=more("parryp",2)},{label="Blocage",unit="%",delta=2,change=more("blockp",2)},
+ {label="Valeur de blocage",unit="VB",delta=50,change=more("blockv",50)}}
+local strikes={both,{label="Critique",unit="%",delta=2,change=function(p) p.crit,p.spellCrit=p.crit+2,p.spellCrit+2 end},
+ {label="Toucher",unit="%",delta=2,change=function(p) p.hit,p.spellHit=p.hit+2,p.spellHit+2;if p.ohHit then p.ohHit=p.ohHit+2 end end},{label="Expertise",unit="%",delta=2,change=function(p) p.expertise=p.expertise+2 end},
+ {label="Hâte",unit="%",delta=3,change=function(p) p.hasteMult=p.hasteMult*1.03 end},lasts[8]}
+function D.counts()
+ local now=DeltaSim.roles.now
+ return now and now.side=="hold" and (D.aim()=="hold" and lasts or strikes) or nil
+end
 
 function D.guard(c,p,foe)
  local T,known,price=c.talents,c.known,c.price
@@ -38,7 +69,7 @@ function D.guard(c,p,foe)
  for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield,[11556]=boss,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
  c.revenge=1+.2*t"improvedRevenge"
  c.counters=boss -- Retaliation, once in a quarter of an hour
- local aim=p.options and p.options.aim or "hold"
+ local aim=p.options.aim or "hold"
  local x,beside=c.creature,{}
  c.beside=beside
  -- loud: the threat of the fight that is not the damage of c.log, taken: what he took (D.stand).
