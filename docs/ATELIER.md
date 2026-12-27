@@ -57,6 +57,12 @@ Un bouton de la salle Préparation, au niveau 60 : la fiche prend les améliorat
 
 La même ligne, le total de la barre et la comparaison d’un sac donnent le même nombre, parce qu’ils rejouent les mêmes combats. `tests/workshop.py` le vérifie. Huit listes restent en mémoire, et les estimations des trois dernières : revenir en arrière est immédiat. `B.join` ajoute des lignes à la liste affichée : les pièces d’une tenue que le joueur vient de choisir. Une liste dont les nombres ne dépendent pas de toute la fiche le dit avec `ground` : [la progression](FENETRE.md#ma-progression) ne refait que la marche nouvelle.
 
+### La longue liste se lit en plusieurs images
+
+Avant le niveau 60, la liste d’une main a six cents pièces, chacune lue en un cinquième de milliseconde. Lues ensemble, elles retenaient une image 116 ms dans le client simulé, et un joueur a eu deux images de plus de 100 ms. `read` (`RoomPieces.lua`) lit d’abord ce qui est à l’écran, 12 ms, puis le reste, 8 ms par image, et redessine à la fin. Une ligne pas encore lue a son nom, sans nombre. La liste finie est la même, ligne pour ligne : `tests/beta.py spread` la compare à une lecture d’un seul coup.
+
+### Un seul calcul à la fois
+
 Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. Si elle se ferme au milieu d’un combat, sa série est perdue. En combat, tout s’arrête.
 
 Les longues recherches (la meilleure tenue, les meilleurs talents, les meilleures habitudes) se partagent un seul ouvrier, `Planner.lua`. Tant que `P.running` est vrai, tous les autres attendent. `P.run(tâche)` lance une recherche, et l’arrête d’elle-même si la fiche ou le combat change.

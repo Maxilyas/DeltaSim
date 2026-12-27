@@ -24,8 +24,9 @@ Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, pui
 | `meter`, `fights`, `last` | Le compteur de dégâts (`off` : éteint dans les options du jeu), les combats gardés, ce que le dernier a laissé |
 | `heard` | Combien de fois chaque événement est arrivé, et la forme du premier |
 | `absent` | Les fonctions et les événements que ce client n’a pas |
-| `dps`, `memory`, `time`, `work` | Le total du moment, la mémoire, les temps par image que mesure le client, les pièces en attente |
+| `dps`, `memory`, `time`, `work` | Le total du moment, la mémoire, les temps par image que mesure le client, les pièces en attente. `weighed in` : le temps que le client a pris pour peser tous les addons, compté dans la plus longue image du texte suivant |
 | `screen`, `font`, `beside` | L’écran, l’échelle, si les lettres sont mesurées, les autres addons qui dessinent sur les mêmes fenêtres |
+| `bags` | Au dernier dessin des sacs : les emplacements du jeu + ceux d’un autre addon, puis les signes posés |
 | `blocked`, `error …` | Ce que le client a refusé à DeltaSim, et les erreurs gardées |
 
 `absent` : la fonction n’existe pas. `refused` : elle a échoué. `hidden` : le client cache la valeur. `text12` : un texte de douze signes. `list3` : une table de trois éléments.

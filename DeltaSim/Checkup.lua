@@ -94,9 +94,9 @@ GetLootRollTimeLeft GetLootSlotLink GetMeleeHaste GetMoney GetNumGroupMembers Ge
 GetOffhandHitModifier GetProfessionInfo GetProfessions GetQuestID GetQuestItemInfo GetQuestItemInfoLootType GetQuestItemLink GetQuestLogItemLink
 GetRangedCritChance GetRangedHitModifier GetShapeshiftFormID GetSpellBonusDamage GetSpellCritChance GetSpellHitModifier GetSpellInfo GetStatistic
 GetStatisticsCategoryList GetSubZoneText GetTime GetUIPanel HandleModifiedItemClick InCombatLockdown InRepairMode IsInGroup IsModifiedClick
-IsModifierKeyDown IsShiftKeyDown IsSpellKnown UnitAffectingCombat UnitAttackPower UnitAttackSpeed UnitCanAttack UnitCastingInfo UnitChannelInfo
-UnitClass UnitClassification UnitCreatureType UnitDamage UnitExists UnitFactionGroup UnitGUID UnitIsDeadOrGhost UnitIsPlayer UnitLevel UnitName
-UnitPlayerControlled UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
+IsModifierKeyDown IsShiftKeyDown IsSpellKnown SetItemButtonCount UnitAffectingCombat UnitAttackPower UnitAttackSpeed UnitCanAttack UnitCastingInfo
+UnitChannelInfo UnitClass UnitClassification UnitCreatureType UnitDamage UnitExists UnitFactionGroup UnitGUID UnitIsDeadOrGhost UnitIsPlayer UnitLevel
+UnitName UnitPlayerControlled UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
 -- Other addons that draw on the same windows, or give prices.
 local others={"Auctionator","Baganator","Bagnon","AdiBags","BetterBags","ArkInventory","ElvUI","Pawn","Zygor","RestedXP","Questie","Leatrix_Plus","DejaCharacterStats","Details","WeakAuras","OPie","ConsolePort"}
 local function sheet(out)
@@ -133,6 +133,7 @@ local function plate()
  for id,heavy in pairs(DeltaSimHeavyArmor) do if heavy==kind and (DeltaSimLevels[id] or 99)<=level and (not least or id<least) then least=id end end
  return least
 end
+K.weighing={}
 -- The whole text, on one line: "name=value; name=value".
 function K.text()
  local out={}
@@ -184,9 +185,15 @@ function K.text()
  -- Numbers and time.
  local worth=S.worth()
  add("dps",worth and ("%.1f ± %.1f, %d fights"):format(worth.dps,worth.margin or 0,worth.n or 0))
- if UpdateAddOnMemoryUsage and GetTime()>=(K.weighed or 0) then K.weighed=GetTime()+60;pcall(UpdateAddOnMemoryUsage) end -- slow with many addons
+ -- The client weighs every addon at once, a tenth of a second with many of them, on the account of the one that asks. The time it took is
+ -- told beside the longest images, and this text asks for it once in ten minutes.
+ if UpdateAddOnMemoryUsage and GetTime()>=(K.weighed or 0) then
+  local start=debugprofilestop and debugprofilestop() or 0
+  K.weighed=GetTime()+600;pcall(UpdateAddOnMemoryUsage)
+  K.weighing[#K.weighing+1]=("%.0f"):format((debugprofilestop and debugprofilestop() or 0)-start)
+ end
  local ok,memory=pcall(GetAddOnMemoryUsage or function() end,"DeltaSim")
- add("memory",ok and type(memory)=="number" and ("%.1f MB"):format(memory/1024) or nil)
+ add("memory",ok and type(memory)=="number" and ("%.1f MB, weighed in %s ms"):format(memory/1024,table.concat(K.weighing,"+")) or nil)
  local metrics={}
  if C_AddOnProfiler and C_AddOnProfiler.GetAddOnMetric and Enum.AddOnProfilerMetric then
   for _,word in ipairs({"RecentAverageTime","SessionAverageTime","PeakTime","CountTimeOver10Ms","CountTimeOver50Ms","CountTimeOver100Ms"}) do
@@ -204,7 +211,7 @@ function K.text()
  local near={}
  local loaded=C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
  for _,name in ipairs(others) do if loaded and select(2,pcall(loaded,name))==true then near[#near+1]=name end end
- add("beside",table.concat(near," "))
+ add("beside",table.concat(near," "));add("bags",S.bags.told())
  -- What went wrong. A path says nothing of the player once the folder of the game is taken away.
  local names={};for what,n in pairs(blocked) do names[#names+1]=what.." "..n end
  table.sort(names);add("blocked",table.concat(names,", "))

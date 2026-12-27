@@ -1,4 +1,4 @@
-# DeltaSim 0.38.3 • Guide de jeu
+# DeltaSim 0.38.4 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -19,7 +19,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | Où | Ce que DeltaSim ajoute |
 | --- | --- |
 | Au survol d’un objet | « Mieux que ta hache », le DPS gagné ou perdu, et la barre. **Maj** montre tout le reste : la marge, les statistiques, l’enchantement utilisé, les bonus d’ensemble et les limites |
-| Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, une bleue sur ce qui améliore [une autre de tes tenues](#plusieurs-tenues), un signe ambre sur ce qui mérite un regard |
+| Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, une bleue sur ce qui améliore [une autre de tes tenues](#plusieurs-tenues), un signe ambre sur ce qui mérite un regard. Aussi dans les sacs de Bagnon, BetterBags ou ElvUI |
 | Sur les récompenses d’une quête | La même flèche, sur celle à prendre, quand tu acceptes la quête comme quand tu la rends |
 | Sur un jet de butin | La même flèche, sur l’objet mis aux dés |
 | En combat | L’infobulle garde les réponses déjà connues. Rien n’est calculé |

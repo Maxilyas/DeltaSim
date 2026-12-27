@@ -16,6 +16,14 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.38.4 · 27 décembre 2026 · Les flèches dans tous les sacs
+
+Aucune fonction nouvelle : ce que le même joueur a vu avec la 0.38.3.
+
+- **Les flèches des sacs** ne se posaient que sur les sacs du jeu : avec Bagnon, il n’y en avait aucune. Elles suivent maintenant les cases de Bagnon, BetterBags et ElvUI, sans réglage, et ne se posent jamais sur les sacs d’un autre personnage ([comment](docs/FENETRE.md#dans-les-sacs)).
+- **L’Atelier** estimait 600 pièces dans une seule image, un dixième de seconde ou plus. Il les lit en plusieurs images, ce qui est à l’écran d’abord.
+- **Le diagnostic** compte les cases et les signes des sacs, et dit le temps que prend le client pour peser les addons : ce temps passait pour une lenteur de DeltaSim.
+
 ### 0.38.3 · 26 décembre 2026 · Le premier essai en jeu
 
 Aucune fonction nouvelle : ce qu’un Paladin de niveau 42 a montré avec la 0.38.2.
