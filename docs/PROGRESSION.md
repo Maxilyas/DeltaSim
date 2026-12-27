@@ -163,6 +163,8 @@ Un addon qui n’écrit qu’un nombre donne en général le second. DeltaSim ga
 
 L’Intelligence d’un soigneur est donc rangée sous « Pour la mana », et non sous « Pour soigner ».
 
+Au niveau 60, un Prêtre qui soigne n’a plus à deviner : [ses combats](PRETRE.md#discipline-et-sacré) comptent sa mana, et la durée choisie dit ce qu’elle vaut.
+
 ## Pour tuer, pour tenir
 
 Une réponse incertaine range ses écarts sur deux lignes, et dit pourquoi sous la barre. Si tous les écarts de dégâts vont dans un sens et tous ceux d’Endurance, de points de vie et d’armure dans l’autre, elle porte leur nom : « Mieux pour tuer, moins bien pour tenir ». Sinon c’est un « Compromis », plutôt favorable, plutôt défavorable, ou aucun des deux.

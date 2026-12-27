@@ -1,6 +1,6 @@
 # Les neuf classes
 
-Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour ses trois rôles, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour Ombre, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Le Guerrier Protection se bat lui aussi, jugé sur [le temps qu’il tient](#les-coups-du-boss). Les autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
+Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour ses trois rôles, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour Ombre, Discipline et Sacré, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Le Guerrier Protection se bat lui aussi, jugé sur [le temps qu’il tient](#les-coups-du-boss), et le Prêtre Discipline ou Sacré sur [les soins que sa mana peut tenir](#les-soins). Les autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
 
 | Classe | Rôles | Points au niveau 60 | Destinations de talents |
 | --- | --- | --- | ---: |
@@ -8,7 +8,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 | Paladin | Vindicte, simulé au niveau 60 ; Sacré, Protection | Vindicte : avec ou sans Horion sacré. Aucun poids publié pour les deux autres | 4 |
 | Mage | Arcanes, Feu, Givre | des combats | 6 |
 | Démoniste | Affliction, Démonologie, Destruction, simulées au niveau 60 | aucun poids publié | 5 |
-| Prêtre | Ombre, simulée au niveau 60 ; Châtiment, Discipline, Sacré | tous : une cible ou tout le raid pour les soins | 3 |
+| Prêtre | Ombre, Discipline et Sacré, simulés au niveau 60 ; Châtiment | tous : une cible ou tout le raid pour les soins | 3 |
 | Chaman | Élémentaire et Amélioration, simulés au niveau 60 ; Restauration | les deux premiers | 4 |
 | Druide | Équilibre et Chat, simulés au niveau 60 ; Ours, Restauration | les trois premiers | 4 |
 
@@ -47,9 +47,11 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 
 `tests/stage.py` vérifie le tout.
 
+**Deux côtés d’un même moteur.** Un Prêtre soigne et blesse avec les mêmes horloges, la même fiche et les mêmes pièces : ses soins ne sont pas un second moteur. `Healers.lua` garde à part ce qu’un soigneur lit autrement (`H.own(table, mot, valeur)`), et `R.sync` le met en place avec `class.combat.turn(true)` quand son rôle vient. Un rôle du même moteur qui lit autre chose suit le même chemin. Dans une classe qui a aussi deux moteurs, le Chaman par exemple, remettre l’autre côté (`turn(false)`) avant que `Stage.play` quitte celui des sorts : personne ne l’a encore essayé.
+
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. Ou lui donner son propre banc, comme `tools/warrior_bench.go` : caractéristiques, tenues, plusieurs cibles, habitudes, pièces et talents un par un. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
-`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py` celles d’une classe dont un seul rôle se bat, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
+`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
 ## Les coups du boss
 
@@ -82,6 +84,38 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 - Une destination dans `tests/tank_check.py`, une tenue dans `tools/tank_wear.py`, et sa page dans `Exchange.lua`. Le banc `tools/tank_bench.go` joue déjà les trois.
 
 `WarriorTank.lua` et `WarriorProfiles.lua` sont l’exemple à suivre, `tests/tank.py` la suite.
+
+## Les soins
+
+Un soigneur est jugé sur les soins par seconde qu’il peut **tenir** jusqu’à la fin du combat, boucliers compris. `Healers.lua` a ce que toutes les classes partagent, `PriestHeal.lua` ce qui est propre au Prêtre, et [sa page](PRETRE.md#discipline-et-sacré) les nombres et les mesures.
+
+**Ce que vaut une pièce.** Un seul nombre, et la durée du combat décide du reste. En quarante-cinq secondes, un soigneur a plus de mana que de temps : la force d’un sort compte, la mana presque pas. En trois minutes, la même Intelligence vaut cinq fois plus, parce que chaque point devient un sort de plus. Personne n’a donc à choisir entre « force » et « mana » : il choisit son combat, comme tout le monde. À côté, tirés des mêmes combats, la force du sort qu’il répète (`beside.spell`) et le temps que durerait sa mana sans jamais attendre (`beside.lasts`).
+
+**Trois allures.** `H.plan` range ses sorts d’après ce qu’ils soignent, coûtent et durent, sur le personnage tel qu’il est habillé :
+
+1. **À fond**, tant que sa mana, avec la potion et la rune qui l’attendent, couvre les deux tiers de ce qu’il lui faudrait pour finir le combat ainsi : les sorts qui soignent le plus par seconde.
+2. **Économe**, tant qu’il lui reste plus de mana que de combat : ceux qui soignent le plus par point de mana.
+3. **Au plus juste**, sinon : le meilleur de ceux qui reviennent d’eux-mêmes, et il attend.
+
+La même règle s’écrit dans une liste de WoWSims, ce qui la rend comparable sort par sort. Elle fait au moins aussi bien que toutes les paires de listes essayées à la main, à 1,8 % près au pire.
+
+**Ce que personne ne sait.** L’excès de soin : la référence soigne des mannequins qui ne perdent jamais de vie. Le nombre est ce que ses sorts peuvent soigner, l’écran le dit, et aucun mot de DPS ne l’accompagne.
+
+**Pour qu’une autre classe soigne** :
+
+- Son rôle dans `fights` (`PLAIN` de `tools/gear_modules.py`), et un moteur de lanceur de sorts : `CasterProfiles.lua` et `CasterEngine.lua`. Si la classe en a déjà un autre, il lui en faut deux ([ci-dessus](#ce-quil-faut-à-une-classe-étape-par-étape)).
+- Ses sorts, dans la forme de `Casters.lua` : un soin direct, un soin sur la durée, un canal et ce qui saute de l’un à l’autre existent déjà. Ce qu’un talent change s’écrit à côté du sort.
+- `H.own(D, "fight", …)` : ses sorts, sa liste (`own.list`), ce qui rend de la mana (`H.springs`), et `H.plan` avec ce que chacun soigne en moyenne. `H.own(D, "finish", …)` finit la fiche par `H.settle`.
+- Ce que ses pièces, ses ensembles et ses reliques donnent à un soin. `Healers.lua` a celles de tous, et `H.open` ce que rien ne mesure.
+- Ses cas dans `tests/heal_check.py` et ses règles dans une suite, comme `tests/heals.py`. Le banc `tools/heal_bench.go` joue déjà les quatre.
+
+**Où en est la référence**, essayée sur ce banc :
+
+| Classe | Ce qu’elle joue | Ce qui manque |
+| --- | --- | --- |
+| Paladin Sacré | Tout : Horion sacré, Lumière sacrée, Éclair lumineux, Faveur divine, avec une liste d’essai, une tenue provisoire et ses propres contrôles. Sur une personne, 876 HPS en 45 s et 575 en trois minutes | Le Paladin a le moteur des coups : il lui faut le second. Une liste qui règle son allure |
+| Chaman Restauration | Salve de guérison, Vague de soins et sa version rapide, Remous, les totems, ses talents, deux listes d’essai pour un groupe. Nu, sur cinq personnes : 494 HPS en 45 s, 274 en trois minutes | Une tenue, une liste pour une personne. Le Chaman a déjà deux moteurs : ses soins entrent dans celui d’Élémentaire |
+| Druide Restauration | Rien : aucun de ses soins n’est écrit, et huit de ses talents sont laissés vides. Le banc rend 0 | La preuve existe autrement : `docs/evidence/EV-0274` de la référence a mesuré en jeu ses sorts, leurs coûts, leurs durées, leurs talents, Floraison et Prompte guérison, sur plus de 16 000 soins. Un combat se contrôle donc contre ces formules, pas contre un total |
 
 ## Les poids de chaque classe avant le niveau 60
 

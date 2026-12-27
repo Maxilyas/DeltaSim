@@ -15,7 +15,7 @@ played=0
 function run(jobs,n,kept) for j,p in ipairs(jobs) do played=played+n-(kept[j].n or 0);X.Run(p,n,S.seed,nil,nil,kept[j]) end end
 function measure(cost) while true do local s,n=Q.next(model,Q.first(),cost or 2*Q.first());if not s then return end;Q.measure(model,s,n,run) end end
 '''
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","SHAMAN.enhancement","DRUID","DRUID.cat","WARLOCK")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","PRIEST.disc","PRIEST.holy","SHAMAN","SHAMAN.enhancement","DRUID","DRUID.cat","WARLOCK")
 # The second engine of a class (DeltaSim/Stage.lua) speaks when its first build is worn, or when the player chooses its role.
 SECOND={"DRUID.cat":3}
 def session(token):

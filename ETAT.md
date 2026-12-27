@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.39.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les soigneurs et deux tanks sur trois se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Le [Guerrier Protection](docs/GUERRIER.md#protection) se bat : le temps qu’il tient, sa menace, ses dégâts. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.39.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, trois soigneurs sur quatre et deux tanks sur trois se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Le [Guerrier Protection](docs/GUERRIER.md#protection) se bat : le temps qu’il tient, sa menace, ses dégâts. Le [Prêtre Discipline ou Sacré](docs/PRETRE.md#discipline-et-sacré) aussi : les soins par seconde que sa mana peut tenir. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -87,5 +87,7 @@ Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce va
 - **Un sort retardé par les coups reçus**, dans la bêta : [il baisse le total, presque jamais le choix d’une pièce](docs/AVANT-60.md#ce-qui-reste-incertain). Pas prioritaire.
 - **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités. Il aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
 - **Le Paladin Protection et le Druide Ours** n’ont pas encore de combats. Les coups qu’ils reçoivent sont prêts : [ce qu’il leur reste à écrire](docs/CLASSES.md#les-coups-du-boss). Le Guerrier Protection n’a les siens qu’au niveau 60.
+- **Le Paladin Sacré, le Chaman et le Druide Restauration** n’ont pas encore de combats. Ce que tous les soigneurs partagent est prêt, et le banc joue déjà les deux premiers : [ce qu’il leur reste à écrire](docs/CLASSES.md#les-soins). Le Prêtre n’a les siens qu’au niveau 60.
+- **Les vrais combats d’un soigneur** : le compteur du jeu compte aussi les soins, « Mes vrais combats » ne les lit pas encore.
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).
 - **Les renforts et la pause** de l’adversaire suivent des règles que personne n’a pu comparer.

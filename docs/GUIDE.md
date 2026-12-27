@@ -115,9 +115,11 @@ Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres
 
 ![La page Rôle d’un Druide de niveau 27](media/role.jpg)
 
-Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier**, du **Paladin** Vindicte, du **Prêtre** Ombre, du **Chaman** Élémentaire ou Amélioration et du **Druide** Équilibre ou Chat. Pour les autres tanks, les soigneurs et le Prêtre Châtiment, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
+Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier**, du **Paladin** Vindicte, du **Prêtre** Ombre, Discipline ou Sacré, du **Chaman** Élémentaire ou Amélioration et du **Druide** Équilibre ou Chat. Pour les autres tanks, les autres soigneurs et le Prêtre Châtiment, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
 
 **Un Guerrier Protection** de niveau 60 lit combien de temps il tiendrait sans soins : « +0,8 s » veut dire qu’avec cette pièce, il tient presque une seconde de plus. Sa menace et son DPS sont écrits juste à côté, tirés des mêmes combats. Tu veux d’abord tenir l’ennemi, ou frapper plus fort en restant tank ? **Réglages**, **Mon combat**, puis **Ton but** : c’est cette mesure qui juge alors chaque pièce. Seul devant une créature, ce sont tes dégâts.
+
+**Un Prêtre Discipline ou Sacré** de niveau 60 lit des HPS : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat. La durée décide donc de ce que vaut la mana : choisis ton combat en bas de la page **Combat**. En quinze secondes, seule la force compte ; en trois minutes, l’Intelligence, l’Esprit et la mana pèsent autant que les soins. Un clic sur **Atelier**, puis **Adversaire**, dit si tu soignes une personne ou un groupe de cinq. C’est ce que tu peux soigner, pas ce qu’affichera un compteur : l’addon ne sait pas qui sera blessé.
 
 Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide peut être un chat, un ours, un lanceur de sorts ou un soigneur, un Paladin peut tuer, soigner ou tenir, et chacun regarde d’autres statistiques.
 
