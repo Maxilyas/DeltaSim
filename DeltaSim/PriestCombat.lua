@@ -228,9 +228,12 @@ function D.fight(c,f,own,k)
  local function tie(_,_,main)
   if chance>=1 or chance>0 and roll("shadow weaving")<chance then soon(main==false and webs[aim].weave or weave) end
  end
- -- What an item throws in the school of the shadows takes the talents too, and in that of the Light, Searing Light.
+ -- What an item throws in the school of the shadows takes the talents too, and in that of the Light, Searing Light. His own
+ -- Power Infusion raises all of it, as it raises his spells (sim/core/buffs, mask 126: every school but the physical one).
  local dark,light=(1+V(T,"darkness")/100)*(1+V(T,"shadowform")/100),1+V(T,"searingLight")/100
- own.bolt=function(school) return school=="shadow" and dark*web() or school=="holy" and light or 1 end
+ local infused=1+A.powerInfusion.e[1]/100
+ local might={mods={direct=infused,ticks=infused},dur=A.powerInfusion.dur}
+ own.bolt=function(school) return (might.on and school~="physical" and infused or 1)*(school=="shadow" and dark*web() or school=="holy" and light or 1) end
  -- Mind Blast, and the last tick of a Mind Flay: more Spirit for ten seconds. Only the strongest one counts.
  local inspired=V(T,"darkInspiration")>0 and not p.buffs.darkInspiration and {stats={spirit=V(T,"darkInspiration")},dur=A.darkInspiration.dur} or nil
  local function inspire() wear(inspired) end
@@ -366,8 +369,10 @@ function D.fight(c,f,own,k)
  -- Power Infusion on himself, without a turn.
  if T.powerInfusion and D.quick(p,A.powerInfusion.cd) then
   local a=A.powerInfusion
-  local toll,might=math.floor(a.share*p.baseMana/100+.5)*(1+V(T,"mentalAgility")/100),{mods={direct=1+a.e[1]/100,ticks=1+a.e[1]/100},dur=a.dur}
+  local toll=math.floor(a.share*p.baseMana/100+.5)*(1+V(T,"mentalAgility")/100)
   k.major({name="Power Infusion",cd=a.cd,fits=function() return left()>=toll end,play=function() k.pay(toll);wear(might) end})
+  -- The one that another Priest gives waits for the end of his own (core/buffs, registerExternalConsecutiveCDApproximation).
+  if k.take("powerInfusions") then k.major({name="Power Infusion",cd=a.cd,fits=function() return not might.on end,play=function() wear(might) end}) end
  end
  local function go(one) local at=one and usable(one);if at then return one,at end end
  -- The seconds before a Mind Blast can start again. The cooldown of the running one begins as it lands.
