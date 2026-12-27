@@ -12,7 +12,7 @@ for _,role in ipairs(class and class.engines and class.roles or {}) do if class.
 for role,name in pairs(class and class.engines or {}) do
  if role==way or way=="" and (heals and role==class.first or not heals and name=="caster") then DeltaSimStage.play(role) end
 end
-if class and way~="" and (not class.engines or heals) then DeltaSim.roles.now=assert(DeltaSim.roles.find(way)) end
+if class and way~="" and (not class.engines or heals or assert(DeltaSim.roles.find(way)).side=="heal") then DeltaSim.roles.now=assert(DeltaSim.roles.find(way)) end
 if class and class.combat and class.combat.turn and class.combat.healer then class.combat.turn(DeltaSim.roles.now~=nil and DeltaSim.roles.now.side=="heal") end'''
 def load(token,after=None):
     """after: more code for a file, {"Paladin.lua": "..."}, run as soon as this file is loaded."""

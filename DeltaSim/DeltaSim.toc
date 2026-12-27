@@ -80,6 +80,7 @@ WarlockCombat.lua
 Healers.lua
 PriestHeal.lua
 PaladinHeal.lua
+ShamanHeal.lua
 UI.lua
 Roles.lua
 Modes.lua

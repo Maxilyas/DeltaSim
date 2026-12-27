@@ -186,6 +186,8 @@ end
 function R.sync()
  local role,why=R.read()
  local state=S.state or {}
+ -- The healer's side leaves before his engine does: the stage keeps an engine as its files left it (Stage.lua).
+ if role.side~="heal" and class.combat and class.combat.turn then class.combat.turn(false) end
  local turned=DeltaSimStage.play(role.key)
  local engine=S.live and (S.live.level==60 and R.fights(role) or S.beta.level() and R.early(role)) and class.engine or nil
  -- Points are a choice beside a fight, and the first answer without one.

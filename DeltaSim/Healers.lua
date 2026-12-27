@@ -44,8 +44,8 @@ for id,n in pairs({[20744]=8,[20745]=10,[20746]=16,[20747]=20,[20750]=24,[22239]
  if row then row.stats=M.copy(row.stats or {});row.stats.heal=n end
 end
 for name,n in pairs({atieshPriest=62,atieshWarlock=33}) do db.buffs[name].heal=n end
--- The page of a healer in WoWSims (ui/specs/priest/healer/builds): who is with him, what he drinks.
-H.own(M,"raid",{arcaneIntellect=true,markOfTheWild=true,powerWordFortitude=true,prayerOfSpirit=true,greaterBlessingOfKings=true,greaterBlessingOfWisdom=true,manaSpringTotem=true})
+-- The page of a healer in WoWSims (ui/specs/priest/healer/builds): who is with him, what he drinks. A Shaman brings his own totem.
+H.own(M,"raid",{arcaneIntellect=true,markOfTheWild=true,powerWordFortitude=true,prayerOfSpirit=true,greaterBlessingOfKings=true,greaterBlessingOfWisdom=true,manaSpringTotem=class.key~="SHAMAN" or nil})
 H.own(M,"food",{[12662]=true,[13444]=true,[249869]=true,[250328]=true,[250333]=true,[250337]=true,[250338]=true,[250341]=true,[250351]=true})
 H.own(D,"oil",20747)
 -- Pieces and enchants, in the layout of Casters.lua: what a heal sets off in WoWSims, and what it gives to a heal. What hurts somebody gives

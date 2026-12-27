@@ -140,9 +140,10 @@ def build(key,c):
 # ---- the classes without an engine
 SPECS=repo/'ui/specs'
 def read(path):
-    """A file of the reference. The Smite Priest left it on 26 November 2026, the Warlock's SM/Ruin on 21 December: tools/kept has them."""
+    """A file of the reference. The Smite Priest left it on 26 November 2026, the Warlock's SM/Ruin on 21 December: tools/kept has them.
+    What it never had is ours, in tools/ours: the outfits of a Shaman who heals."""
     p=SPECS/path
-    return (p if p.exists() else root/'tools/kept'/p.name).read_text(encoding='utf8')
+    return next(q for q in (p,root/'tools/kept'/p.name,root/'tools/ours'/p.name) if q.exists()).read_text(encoding='utf8')
 # The numbers of the reference in the words of Gear.lua. A role also reads the percentages that a rating gives: the
 # melee ones, the spell ones, or both. The Paladin's page also weighs a point of skill with the weapon in his hand: no spec
 # lists it (epPseudoStats), so no role keeps it, and a piece that adds one says that this part is not counted.
@@ -334,13 +335,13 @@ PLAIN={
    ('smiteRoad','smite','powerInLight=5 twinDisciplines=5 wandSpecialization=2 holyPrecision=3 mentalStrength=5 penance=1 holySpecialization=5 divineFury=5 meditation=3 mentalAgility=3 '
    'innerFocus=1 powerInfusion=1 twilightFocus=3 holyNova=1 spellWarding=1 searingLight=2 shadowFocus=3 silentResolve=2')]),
  # Both sets of talents of his page wear the same outfits.
- 'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana'),fights=('elemental','enhancement'),roles=[
+ 'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana',restoration='caster'),fights=('elemental','enhancement','restoration'),roles=[
   dict(key='elemental',spec='shaman/elemental',tree=1,weights=[('elemental','shaman/elemental/presets.ts','DefaultEpWeights')],
    builds=[('elemental',('shaman/elemental/defaults.siml',),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml')),
     ('focus',('shaman/elemental/presets.ts','ShamanisticFocusTalents'),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml'))]),
   dict(key='enhancement',spec='shaman/enhancement',tree=2,two=True,mind=True,weights=[('enhancement','shaman/enhancement/presets.ts','PreRaidEpWeights')],
    builds=[('enhancement',('shaman/enhancement/defaults.siml',),dict(pre='shaman/enhancement/gear_sets/pre_raid.gear.siml',bis='shaman/enhancement/defaults.siml'))]),
-  dict(key='restoration',spec='shaman/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[('riptide',('shaman/restoration/presets.ts','RestorationTalents'),{})])],
+  dict(key='restoration',spec='shaman/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[('riptide',('shaman/restoration/presets.ts','RestorationTalents'),dict(pre='shaman_healer_pre_raid.gear.siml',bis='shaman_healer_raid.gear.siml'))])],
   # From the top of the trees, the raid builds of the reference learn Stormstrike at level 32 and Water Shield at 43. Here
   # each talent comes the day it opens: Mental Dexterity at 17, Stormstrike at 25, Flurry at 30, then what heals and refills;
   # Elemental Alacrity at 17, Clearcasting at 20; Water Shield at 20, Mana Tide at 25, Purification at 39, Riptide at 40.
