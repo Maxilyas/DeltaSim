@@ -98,10 +98,10 @@ def threat():
 def answer():
     """One fight, three measures: whatever he asks, the two others are the same numbers beside it."""
     vm=load();g=vm.globals();E,M=g.DeltaSimEngine,g.DeltaSimProfiles
-    index=next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role=="tank")
+    index,race=home(g)
     def preset():
         # The wall of a Paladin is as thick as his health: with it, a tenth more health is more than a tenth more time.
-        b=M.preset(index,True,"Human");b.talents.templarsBulwark=None;return b
+        b=M.preset(index,True,race);b.talents.templarsBulwark=None;return b
     def runs(aim):
         b=preset();b.options.aim=aim
         return E.Run(M.build(b,vm.table_from(dict(duration=60,durationVariation=5))),40,3)
@@ -124,10 +124,14 @@ def answer():
     near(g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40,1,"threat")[0],delta,"another measure",1e-9)
     vm.execute('DeltaSim.measured()')
     print("One fight, three measures: the same whatever is asked, his health over what he takes OK")
+def home(g):
+    """The first build of the role that holds, and a people of his class."""
+    key=next(r.key for r in g.DeltaSim.roles.list.values() if r.side=="hold")
+    return next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role==key),"Tauren" if g.DeltaSimClasses.active.key=="DRUID" else "Human"
 def outfit(vm,pieces,**target):
     """The sheet of the first build in the raid, with a few pieces by slot, and what is said of it."""
-    g=vm.globals();M=g.DeltaSimProfiles
-    b=M.preset(next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role=="tank"),False,"Human");b.options.aim=target.pop("aim","hold")
+    g=vm.globals();M=g.DeltaSimProfiles;index,race=home(g)
+    b=M.preset(index,False,race);b.options.aim=target.pop("aim","hold")
     for slot,id in pieces.items():
         if slot<0:b.ench[-slot]=id or None
         else:b.gear[slot]=id
@@ -176,13 +180,14 @@ def safe():
 def coverage():
     """Every piece, enchant and drink that he can wear: it is played, or the player reads that it is not."""
     vm=load()
+    vm.globals().INDEX,vm.globals().RACE=home(vm.globals())
     n,open_,bad=vm.eval('''(function()
  local db,M,I,info,F,D,E=DeltaSimCatalog,DeltaSimProfiles,DeltaSimItems,DeltaSimEffectInfo,DeltaSimFoe,DeltaSimClasses.active.combat,DeltaSimEngine
- local tank;for j,b in ipairs(DeltaSimClasses.active.builds) do if b.role=="tank" then tank=tank or j end end
+ local tank,race=INDEX,RACE
  local n,open,bad=0,0,{}
  local set={duration=20,durationVariation=0}
  local function try(what,change)
-  local b=M.preset(tank,true,"Human");change(b)
+  local b=M.preset(tank,true,race);change(b)
   local ok,why=pcall(function()
    local p=M.build(b,set);assert(not p.error,p.error)
    local r=E.Run(p,2,5)
@@ -196,47 +201,54 @@ def coverage():
    for _,s in ipairs({17,16,18,1,2,3,15,5,9,10,6,7,8,11,13}) do if M.fits(i,s) then
     if M.partialItem(id) then open=open+1 end
     if F.pieces[id] and not F.tell(id):find("%w") then bad[#bad+1]=id.." says nothing" end
-    if (I.items[id] or F.pieces[id] or i.special) and M.canEquip(M.preset(tank,true,"Human").gear,s,id) then try("piece "..id,function(b) M.equip(b,s,id) end) end
+    if (I.items[id] or F.pieces[id] or i.special) and M.canEquip(M.preset(tank,true,race).gear,s,id) then try("piece "..id,function(b) M.equip(b,s,id) end) end
     break
    end end
   end
  end
  for id in pairs(F.enchants) do assert(F.tell(id,true):find("%w"));for _,e in ipairs(db.enchants) do if e.id==id then for _,s in ipairs({5,16,17}) do
-  local b=M.preset(tank,true,"Human");if M.enchantFits(e,db.items[b.gear[s]]) then try("enchant "..id,function(z) z.ench[s]=id end);break end end end end end
+  local b=M.preset(tank,true,race);if M.enchantFits(e,db.items[b.gear[s]]) then try("enchant "..id,function(z) z.ench[s]=id end);break end end end end end
  for id in pairs(db.consumes) do try("drink "..id,function(b) b.consumes[id]=true end) end
  return n,open,table.concat(bad,"\\n")
 end)()''')
     assert not bad,bad
     assert n>400 and open_<80,(n,open_)
     print("%d pieces, enchants and drinks played by a tank, %d pieces named as not counted OK"%(n,open_))
-# What a class says otherwise: its engine, the role that strikes, its habits, its page on the site, the word of a step of a set that only
-# a tank reads, and the pictures of some of its techniques.
-WARRIOR=r"""ENGINE,STRIKES,PAGE,OTHER="rage","fury","protectionWarrior","dpsWarrior";GROUP={"curseOfWeakness","vindication","insectSwarm"}
+# What a class says otherwise: its engine, the role that holds and the one that strikes, its habits, its page on the site, a piece that
+# answers a blow, one that brings nothing else, a set that gives defense, the word of a step of a set that only a tank reads, and the pictures
+# of some of its techniques.
+PLATE='ROLE,PIECE,GUARD,SETTLED,DEFENSE,GIVEN="tank",1168,13243,19024,19695,"+20 score de défense";'
+WARRIOR=PLATE+r"""ENGINE,STRIKES,PAGE,OTHER="rage","fury","protectionWarrior","dpsWarrior";GROUP={"curseOfWeakness","vindication","insectSwarm"}
 HABITS="rend thunder demo sunder shoutRank7 heroicRank9";STEPS={{275006,"non compté"},{21331,"Coup de tonnerre"}}
 ICONS={["Shield Slam"]=23925,Revenge=11601,["Thunder Clap"]=11581,["Demoralizing Shout"]=11556,Retaliation=20230}
 """
-PALADIN=r"""ENGINE,STRIKES,PAGE,OTHER="mana","retribution","protectionPaladin","retributionPaladin";GROUP={"demoralizingShout","sunderArmor","insectSwarm"}
+PALADIN=PLATE+r"""ENGINE,STRIKES,PAGE,OTHER="mana","retribution","protectionPaladin","retributionPaladin";GROUP={"demoralizingShout","sunderArmor","insectSwarm"}
 HABITS="seal noCrusader noConsecration";STEPS={{10328,"non comptés",6},{14622,"70 dégâts des sorts"}}
 ICONS={["Holy Shield"]=1239570,["Seal of Fury"]=20423,["Judgement of Fury"]=20414,Shieldsworn=1328544,["Templar's Bulwark"]=1311015,["Retribution Aura"]=10301}
+"""
+DRUID=r"""ROLE,PIECE,GUARD,SETTLED,DEFENSE,GIVEN="bear",3475,11669,19024,21353,"+15 score de défense"
+ENGINE,STRIKES,PAGE,OTHER="mana","cat","feralBearDruid","feralCatDruid";GROUP={"sunderArmor","vindication"}
+HABITS="noLacerate noEnrage bleeding bloodless";STEPS={{273898,"non comptée"},{226801,"points de rage"}}
+ICONS={Paw=9634,Maul=9881,["Primal Bite"]=1238070,Lacerate=414647,["Demoralizing Roar"]=9898,Thorns=9910}
 """
 def screens(token="WARRIOR"):
     """Everything a level 60 tank opens: his answers in percent, the two other measures, his aim, and no DPS where nothing is damage."""
     import classes
-    words=dict(WARRIOR=WARRIOR,PALADIN=PALADIN)[token]
+    words=dict(WARRIOR=WARRIOR,PALADIN=PALADIN,DRUID=DRUID)[token]
     def session(*more):vm=classes.session(token,60,*more);vm.execute(words,name="words");return vm
     vm=session();vm.execute(SCREENS,name="screens")
     session().execute(MEASURES,name="measures")
     again=session(vm.eval("serialize(DeltaSimDB)"))
-    again.execute('start();assert(S.engine==ENGINE and S.roles.now.key=="tank" and S.measure=="threat" and S.unit==S.text("unit.threat"),tostring(S.measure))')
+    again.execute('start();assert(S.engine==ENGINE and S.roles.now.key==ROLE and S.measure=="threat" and S.unit==S.text("unit.threat"),tostring(S.measure))')
     session('{language="en"}').execute(ENGLISH,name="english")
     print("Pages of a level 60 tank: survival, threat, damage, solo, the settings, five pages, five rooms, both languages, no number kept under another unit OK")
 START=r'''
 start();R,E,H=S.roles,S.essential,S.companion
 DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=45,0,60
-local b;for _,x in ipairs(S.class.builds) do if x.role=="tank" then b=b or x end end
+local b;for _,x in ipairs(S.class.builds) do if x.role==ROLE then b=b or x end end
 worn={};for k,v in pairs(b.gear) do worn[k]=v end
 S.state.talentString=b.code;reread()
-assert(R.now.key=="tank" and R.why=="talents" and S.engine==ENGINE and S.measure=="hold" and S.unit==S.text("unit.hold") and S.sheet and not S.ep)
+assert(R.now.key==ROLE and R.why=="talents" and S.engine==ENGINE and S.measure=="hold" and S.unit==S.text("unit.hold") and S.sheet and not S.ep)
 -- Words: every text on the screen, and what the mouse says over it.
 local function words()
  S.Draw();assert(not S.lastDrawError,S.lastDrawError)
@@ -258,8 +270,8 @@ local function sound(where)
 end
 '''
 SCREENS=START+r'''
--- A shield against his: the answer in percent, then his threat and his damage on one line, for who asks.
-local item=S.loot.parse(mockItem(1168));S.loot.calculate(item,60);mockDrain(200000)
+-- A piece against his: the answer in percent, then his threat and his damage on one line, for who asks.
+local item=S.loot.parse(mockItem(PIECE));S.loot.calculate(item,60);mockDrain(200000)
 local v=S.verdict.current(item);local row=v.rows[1]
 assert(row.unit=="survie" and not row.percent and row.beside and #row.beside==2 and row.beside[1].word=="threat" and row.beside[2].word=="damage" and not row.causes,serialize(row))
 row.beside={{word="threat",delta=-11,margin=2,share=-1},{word="damage",delta=.4,margin=.5,share=.1}}
@@ -277,12 +289,12 @@ row.delta,row.direction=-math.abs(kept),"loss";assert(not S.verdict.price(row))
 -- The unit of his role speaks for it under a piece of the bags. Not when his talents say another one, nor in DPS.
 DeltaSimDB.tips,DeltaSimDB.hinted=nil,99
 local function under()
- GameTooltip:hover(mockItem(1168));mockDrain(200000);local t=GameTooltip:body();GameTooltip:Hide();assert(mockTold(t,S.unit),t)
+ GameTooltip:hover(mockItem(PIECE));mockDrain(200000);local t=GameTooltip:body();GameTooltip:Hide();assert(mockTold(t,S.unit),t)
  return mockTold(t,S.text("tip.role",R.now.name)),t
 end
 S.loot.scanBags();S.state.told=nil;local named,t=under();assert(not named,t)
--- What his shield does is said for a tank.
-assert(S.mana.guards(1168):find("par coup reçu",1,true) and S.mana.guards(13243))
+-- What it does is said for a tank.
+assert(S.mana.guards(PIECE):find("coup reçu",1,true) and S.mana.guards(GUARD))
 for page=1,5 do E.navigate(page);open();mockDrain(200000);sound("page "..page) end
 for _,room in ipairs({"talents","prep","target","sets","bench"}) do if S.workshop.rooms[room] then E.lab(room);mockDrain(200000);sound("room "..room) end end
 -- The page of the fight: seconds in front of a boss, his damage alone in front of a creature.
@@ -318,17 +330,17 @@ for _,word in ipairs(GROUP) do assert(copied.debuffs[word],word) end
 -- Another role, and back.
 R.choose(STRIKES);mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player[OTHER] and not copied.tanks and not copied.player.healingModel.hps)
 assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
-R.choose("tank");mockDrain(200000);assert(S.unit=="TPS")
+R.choose(ROLE);mockDrain(200000);assert(S.unit=="TPS")
 -- Alone, nothing wears him out: the same answer for every piece, why it is so, and never a share of thousands of seconds.
 R.aim("hold");S.context.apply("solo");mockDrain(200000);assert(S.unit=="survie")
-item=S.loot.parse(mockItem(19024));S.loot.calculate(item,60);mockDrain(200000);v=S.verdict.current(item);row=v.rows[1]
+item=S.loot.parse(mockItem(SETTLED));S.loot.calculate(item,60);mockDrain(200000);v=S.verdict.current(item);row=v.rows[1]
 assert(row.delta==0 and row.margin==0 and row.direction=="equal" and row.base==DeltaSimFoe.SAFE,serialize(row))
 assert(mockTold(lines(true),S.text("safe.hold")) and S.figure(row.base)==">\194\160600",lines(true))
 -- What a set gives to whoever is struck, and what it does not count. Another role does not read it.
 local function reads(id) local sid=DeltaSimCatalog.items[id].set;return S.describe.sets({[sid]=3},id) end
-assert(reads(19695):find("+20 score de défense",1,true))
+assert(reads(DEFENSE):find(GIVEN,1,true),reads(DEFENSE))
 for _,x in ipairs(STEPS) do assert(reads(x[1]):find(x[2],1,true),reads(x[1])) end
-R.choose(STRIKES);mockDrain(200000);assert(not reads(19695):find("score de défense",1,true) and not reads(STEPS[2][1]):find(STEPS[2][2],1,true),reads(19695));R.choose("tank");mockDrain(200000)
+R.choose(STRIKES);mockDrain(200000);assert(not reads(DEFENSE):find("score de défense",1,true) and not reads(STEPS[2][1]):find(STEPS[2][2],1,true),reads(DEFENSE));R.choose(ROLE);mockDrain(200000)
 -- A creature called beside the boss: he may parry it, so its answer is to be checked.
 S.context.apply("raid");mockDrain(200000)
 item=S.loot.parse(mockItem(10725));S.loot.calculate(item,60);mockDrain(200000);v=S.verdict.current(item)

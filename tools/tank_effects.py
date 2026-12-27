@@ -27,7 +27,7 @@ def menace(code):
 # ---- sets, for the classes whose tank fights. What they give in armor, defense, blocking and health every five seconds is read from their
 # spells (Gear.lua, F.outfit in Foe.lua). Every other step that such a class can reach is in one of these lists, in those of its blows
 # (warrior_effects.py), or in those of its own (MINE): a new one stops the generation.
-FIGHTS=('WARRIOR','PALADIN')
+FIGHTS=('WARRIOR','PALADIN','DRUID')
 # What a step adds to a technique of the tank: Thunder Clap in percent, Revenge in damage (sim/warrior/items.go), the milliseconds of Holy
 # Shock, the mana of a Judgement (sim/paladin/item_sets.go).
 SET_PLAYED={496:{5:('clap',26110)},523:{2:('revenge',28844)},2107:{5:('shock',1301694)},506:{3:('eternal',26975)}}
@@ -36,15 +36,18 @@ SET_UNREAD={163:[6],523:[8],2103:[5],2135:[4,5],528:[2,4]}
 # Counted by the shared tables: procs of the weapon, skills, ratings (Items.lua, Catalog.lua).
 SET_SHARED={65:[2],122:[2],123:[5],141:[3],142:[2],161:[4,5],2071:[2],2103:[4],2130:[3],2131:[2],2136:[4,5],261:[2]}
 # Nothing for a tank: speed on foot, control, Intercept and the shouts that nobody waits for, taunts, energy, mana, spells, creatures of a caster.
-SET_IDLE={1:[2],81:[2,4],121:[3],122:[3],142:[3],162:[4,5],181:[4,5],182:[4,5],183:[4,5],184:[4,5],185:[4,5],186:[4,5],187:[4,5],188:[4],189:[4],241:[2],281:[4],
- 282:[4],321:[4],401:[4],402:[3],475:[3,5],505:[3],528:[6,8],544:[4],1673:[5],2082:[4],2083:[3],2084:[4],2085:[3],2086:[4],2087:[3],2106:[3,4],2107:[3],2108:[3,5],383:[3],384:[3],441:[3],474:[3],490:[3],492:[3],495:[3],523:[4],537:[4],545:[4],1778:[5],2102:[3],2103:[3],2130:[2],2132:[2],2133:[4,5],2134:[4,5]}
+SET_IDLE={1:[2],81:[2,4],121:[3],122:[3],142:[3],162:[4,5],181:[4,5],182:[4,5],183:[4,5],184:[4,5],185:[4],186:[4,5],187:[4,5],188:[4],189:[4],241:[2],281:[4],
+ 282:[4],321:[4],401:[4],402:[3],475:[3,5],505:[3],528:[6,8],544:[4],1673:[5],2082:[4],2083:[3],2084:[4],2085:[3],2086:[4],2087:[3],2106:[3,4],2107:[3],2108:[3,5],383:[3],384:[3],441:[3],474:[3],490:[3],492:[3],495:[3],523:[4],537:[4],545:[4],1778:[5],381:[4],382:[4],397:[3],398:[3],479:[5],493:[5],494:[3],521:[2,4,6,8],539:[4],551:[4],1667:[5],
+ 2076:[3],2077:[3],2078:[3],2079:[3],2080:[4],2081:[4],2112:[3,5],2113:[3],2114:[3,4,5],2115:[3,5],2102:[3],2103:[3],2130:[2],2132:[2],2133:[4,5],2134:[4,5]}
 # What a class whose engine has no table of sets of its own takes from here instead of warrior_effects.py. procs: what a step sets off, None
 # when Items.lua holds it. stats: a rating. versus: attack power against one kind of creature. unread: as above, for him alone. read: his
-# spells look at the step themselves (PaladinCombat.lua).
+# spells look at the step themselves (PaladinCombat.lua, DruidBear.lua). heard: what his engine already takes from the shared tables.
 MINE=dict(PALADIN=dict(procs={1:[4],65:[2],123:[3],124:[3],141:[3],142:[2],161:[4],2071:[2],2130:[3]},stats={123:{5:'cr'},2108:{4:'er'}},versus={161:[3],163:[3]},
- unread={163:[4],261:[4],2131:[2],2136:[4],533:[3],534:[3],535:[3],536:[3]},read={188:[5],1673:[4],2106:[5]}))
+ unread={163:[4],261:[4],2131:[2],2136:[4],533:[3],534:[3],535:[3],536:[3]},read={188:[5],1673:[4],2106:[5]}),
+ DRUID=dict(procs={},stats={},versus={},unread={261:[4],534:[3],536:[3],2113:[5]},read={185:[5],479:[3],1667:[4]},
+ heard={65:[2],141:[3],142:[2],161:[3,4],2071:[2],2113:[4],2115:[4],2130:[3],2131:[2]}))
 # Nothing for the one: rage, daggers, the spells of the other.
-OTHERS=dict(WARRIOR={188:[5],124:[3]},PALADIN={189:[5],161:[5]})
+OTHERS=dict(WARRIOR={188:[5],124:[3],185:[5]},PALADIN={189:[5],161:[5],185:[5]},DRUID={161:[5],2136:[4]})
 # So many points in a hundred more or less threat on all that he does.
 THREAT={278540:1292683,279493:1292684,13959:1298501,14576:1298501,18308:1298505,278299:1298505,278929:1298502}
 # Known and not counted: his health for a while, thorns for a while, a rate that the reference does not know, less than he can use.
@@ -55,7 +58,7 @@ UNREAD|=HEALS
 # A tank never presses what takes his threat away; the others stop spells alone, need a place, or do nothing for him.
 IDLE={21647,23001,2802,8367,10543,18047,18340,282778,10418,15867,15873,23042,18351,22191,9509,18706,191312,21119,21120,280074,273824,1489,6629,273839}
 # Of one class alone: what its engine reads by the number of the piece, what wakes mana, and what it lacks.
-PROPER=dict(PALADIN=dict(unread={22401,23201,274290},mana={274651:(1294668,1294666)},times={279247:('shieldValue','holyShieldBlockValueMultiplier')}))
+PROPER=dict(PALADIN=dict(unread={22401,23201,274290},mana={274651:(1294668,1294666)},times={279247:('shieldValue','holyShieldBlockValueMultiplier')}),DRUID=dict(unread=set(),mana={},times={}))
 ALONE={id for own in PROPER.values() for rows in own.values() for id in rows}
 KNOWN=set(BLOCKED)|set(STRUCK)|set(WEAPON)|set(THORNS)|USED|set(THREAT)|UNREAD|IDLE|ALONE
 DEFENSIVE={'A_SCHOOL_ABSORB','A_MOD_DODGE_PERCENT','A_MOD_PARRY_PERCENT','A_MOD_BLOCK_PERCENT','A_MOD_SHIELD_BLOCKVALUE','A_DAMAGE_SHIELD','A_MOD_DAMAGE_PERCENT_TAKEN','A_MOD_INCREASE_HEALTH_2','A_MOD_THREAT','A_DAMAGE_IMMUNITY','A_SCHOOL_IMMUNITY','A_PERIODIC_HEAL','A_MOD_REGEN','E_HEAL'}

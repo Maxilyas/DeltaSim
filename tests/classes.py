@@ -22,7 +22,7 @@ CLASSES={
  "DRUID":("Druide",("balance","cat","bear","restoration"),"Idole"),
 }
 # The roles that an engine plays at level 60.
-FIGHTS={"WARRIOR":CLASSES["WARRIOR"][1],"PALADIN":CLASSES["PALADIN"][1],"PRIEST":CLASSES["PRIEST"][1],"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat"),"WARLOCK":CLASSES["WARLOCK"][1]}
+FIGHTS={"WARRIOR":CLASSES["WARRIOR"][1],"PALADIN":CLASSES["PALADIN"][1],"PRIEST":CLASSES["PRIEST"][1],"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat","bear"),"WARLOCK":CLASSES["WARLOCK"][1]}
 HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
@@ -474,7 +474,7 @@ printed={};SlashCmdList.DELTASIM("points");assert(heard("Les points arrivent au 
 printed={};SlashCmdList.DELTASIM("nimporte");assert(heard("/dsim, sacs"));for _,line in ipairs(printed) do honest(line:gsub("||","/"),"help") end
 -- Whatever asks for a fight finds none.
 S.simulate(false,true);S.planner.run();S.total();assert(not S.busy and not S.planner.running and engineCalls==0)
-assert(not pcall(S.makeSeries,{{}},10))
+R.choose("restoration");assert(not pcall(S.makeSeries,{{}},10));R.choose(nil)
 ''',name="roles")
     # The role and the method come back with the saved file, and the last level brings the points.
     vm.execute('R.choose("bear");mockEvent("PLAYER_LOGOUT")')
@@ -482,10 +482,10 @@ assert(not pcall(S.makeSeries,{{}},10))
     again=session("DRUID",60,saved)
     again.execute('''
 start();R=S.roles
-assert(R.now.key=="bear" and R.why=="chosen" and S.ep and S.unit=="pts" and not S.facts.available() and S.state.role=="bear")
+assert(R.now.key=="bear" and R.why=="chosen" and S.engine=="mana" and not S.ep and S.unit=="survie" and not S.facts.available() and S.state.role=="bear")
 R.choose("restoration");assert(not S.ep and S.facts.available() and S.unit=="")
-R.choose("bear");R.method(true);assert(not S.ep and S.state.plain);printed={};SlashCmdList.DELTASIM("points");assert(S.ep and heard("Comparaison par points.") and not S.state.plain)
-SlashCmdList.DELTASIM("stats");assert(not S.ep);R.method(false)
+R.choose("bear");printed={};SlashCmdList.DELTASIM("points");assert(S.ep and S.unit=="EP" and heard("Comparaison par points."))
+R.method(true);assert(not S.ep and S.unit=="survie")
 ''',name="roles again")
     # A Priest: the points of the wand do not make a healer, nor do those that only raise Holy damage.
     vm=session("PRIEST",27)
@@ -498,12 +498,12 @@ for code,want in pairs({["02"]="shadow first",["02--005"]="shadow first",["025"]
 end
 for _,b in ipairs(S.class.builds) do assert(R.guess(DeltaSimCharacter.ParseTalentString(b.code)).key==b.role,b.name) end
 ''',name="priest")
-    # The levels: statistics, then points for a role without a fight, in the same session.
+    # The levels: statistics, then the fights of a role that has none before, in the same session.
     up=session("DRUID",59)
     up.execute('''
--- The cat, his first role, has fights played in advance from level 50 on; the bear has none, neither then nor at level 60.
+-- The cat, his first role, has fights played in advance from level 50 on; the bear has none before level 60.
 begin();R.choose("bear");settle();assert(not S.ep and S.facts.available() and R.now.key=="bear");local calls=engineCalls
-levelUp(60);settle();assert(S.live.level==60 and S.ep and not S.facts.available() and engineCalls==calls,engineCalls-calls)
+levelUp(60);settle();assert(S.live.level==60 and S.engine=="mana" and S.unit=="survie" and not S.ep and not S.facts.available() and engineCalls>calls,engineCalls-calls)
 ''',name="level 60")
     # The Shaman who strikes, the first role of his class, has his fights there.
     up=session("SHAMAN",59)

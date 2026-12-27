@@ -1,0 +1,8 @@
+[
+{"token": "DRUID.tank", "label": "bear page raid 180 x2", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.229, "threat": -0.061, "damage": -0.118},
+{"token": "DRUID.tank", "label": "bear page raid 180 x3", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.274, "threat": 0.122, "damage": 0.119},
+{"token": "DRUID.tank", "label": "bear page raid 180 x4", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.187, "threat": 0.069, "damage": 0.096},
+{"token": "DRUID.tank", "label": "hybrid page raid 180 x2", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.119, "threat": 0.013, "damage": -0.017},
+{"token": "DRUID.tank", "label": "hybrid page raid 180 x3", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.186, "threat": 0.06, "damage": 0.109},
+{"token": "DRUID.tank", "label": "hybrid page raid 180 x4", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.24, "threat": 0.01, "damage": 0.056}
+]

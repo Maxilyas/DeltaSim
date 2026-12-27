@@ -1,4 +1,4 @@
--- One fight of a Druid in cat form, at level 60 or, alone in front of a creature, from the level that teaches him this form (D.known,
+-- One fight of a Druid in cat form, or in that of a bear at level 60 (DruidBear.lua says what he alone does), at level 60 or, alone in front of a creature, from the level that teaches him this form (D.known,
 -- docs/AVANT-60.md). E.Prepare and E.NewFight replace the Rogue's (Engine.lua, Abilities.lua) and are
 -- built like the Warrior's: what a profile decides is settled once, everything a fight reads often is a local. The profile is
 -- DruidCat.lua, unusual effects of items are in Extras.lua. File names in the comments are those of the reference,
@@ -51,6 +51,7 @@ function E.Prepare(p)
  c.known=known
  local function rank(word,k) return known[word] and known[word][k or 3] or 0 end
  c.targetLevel=tgt.level or 63
+ local bear=D.bears(p)
  -- The paw is his main hand, and the skill of his form stands for that of a weapon (weapon_skill.go).
  c.mh,c.dw=p.mh,false
  local tbl=E.attackTable(diff,p.mh.skill)
@@ -59,8 +60,9 @@ function E.Prepare(p)
  -- In front of him the boss also parries, 14 % of the time, and blocks one blow in twenty, which cannot be critical then
  -- (target.go, newAttackTableHand).
  local gap=5*diff
- tbl.parry=O.place=="front" and max(0,.05+gap*(gap>10 and .006 or .001)-tbl.expertise) or 0
- tbl.block=O.place=="front" and min(.05,.05+(gap-p.mh.skill)*.001) or 0
+ local front=bear or O.place=="front"
+ tbl.parry=front and max(0,.05+gap*(gap>10 and .006 or .001)-tbl.expertise) or 0
+ tbl.block=front and min(.05,.05+(gap-p.mh.skill)*.001) or 0
  c.behind=not O.place -- where he stands: behind it, beside it, or in front of it
  c.auraCritSupp=diff>=3 and E.mech.auraCritSuppression or 0
  c.sheetCrit,c.agiCrit=p.crit,p.agiCrit
@@ -125,7 +127,7 @@ function E.Prepare(p)
  c.arrival=floor(20/((p.run or 7)*1.6)*1000)/1000
  if low then c.arrival=0 end -- alone, the creature is on him
  c.wind=buffs.windfuryTotem
- c.wisdom=buffs.judgementOfWisdom
+ c.wisdom=not bear and buffs.judgementOfWisdom -- a bear pays with nothing but his rage: his mana stays whole
  c.chili=p.consumes and p.consumes[12217]
  c.potion=DeltaSimCatalog.consumes[p.rush]
  -- The Alchemist's Stone makes a potion of mana give more, a rune the same (consumable_potion.go).
@@ -140,7 +142,7 @@ function E.Prepare(p)
  -- An option that says yes or no comes first.
  c.noFaerie=O.noFaerie
  if c.noFaerie==nil then c.noFaerie=level<30 end
- E.resolveItems(p,c)
+ E.resolveItems(p,c,bear and DeltaSimFoe)
  if not c.long then for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end end
  -- Left out: what no form allows, and a trinket that his next critical strike ends, too little to count.
  for i=#c.onUse,1,-1 do if class.barred[c.onUse[i].id] or c.onUse[i].def.spent then table.remove(c.onUse,i) end end
@@ -150,6 +152,7 @@ function E.Prepare(p)
  E.listeners(c)
  local counted=c.hears.mhCounted
  for i=#counted,1,-1 do if counted[i].pr.hand then table.remove(counted,i) end end
+ if bear then D.guard(c,p) end
  E.prepareExtras(c,p)
  c.potionID=p.rush
  -- His explosive goes with the global cooldown, not before it (major_cooldown.go): the fight throws it itself. Most of them wait
@@ -173,6 +176,7 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  -- What the profile decides
  ------------------------------------------------------------------------------
+ local K=c.tank and D.rises(c) -- what only a bear does (DruidBear.lua), nothing for the others
  local tbl,price=c.mhTable,c.price
  local might,fury,rend,critMult=c.might,c.fury,c.rend,c.critMult
  local magicTaken=c.magicTaken
@@ -297,17 +301,21 @@ function E.NewFight(c)
   return pct/100-(tbl.critSupp+aura)
  end
  -- A technique: miss, dodge, parry, then a separate crit chance of what lands (spell_outcome.go). One draw serves both: its
- -- top share is the crit chance. weapon: a blocked blow of a weapon is never critical.
+ -- top share is the crit chance. weapon: a blocked blow of a weapon is never critical. A boss that parries a bear strikes him sooner.
  local function special(bonus,canCrit,noDefense,surer,weapon)
-  local seen,miss,land,top
+  local seen,miss,land,top,parry
   return function(u)
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-(rare.hit+(surer or 0))/100)
-    land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)+max(0,tbl.parry-rare.expertise/100)
+    parry=noDefense and 0 or max(0,tbl.parry-rare.expertise/100)
+    land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)+parry
     top=canCrit==false and 2 or 1-(1-land-(weapon and not noDefense and tbl.block or 0))*meleeCrit(bonus)
    end
-   if u<miss then return "miss" elseif u<land then return "dodge" end
+   if u<miss then return "miss" elseif u<land then
+    if K and u>=land-parry then K.foe.parried(K.aimed) end
+    return "dodge"
+   end
    return u>=top and "crits" or "hits"
   end
  end
@@ -325,6 +333,11 @@ function E.NewFight(c)
   rare.bare=a -- before his own penetration
   a=max(0,a-c.armorPen-rare.pen)
   armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+c.armorConstant)),till
+  if K then
+   -- His Faerie Fire lies on the first enemy alone.
+   local b=max(0,c.targetArmor-c.armorReduction-max(c.minorArmor,rare.minor)-max(major,rare.major)-rare.item-c.armorPen-rare.pen)
+   rare.others=max(E.mech.minArmorMult,1-b/(b+c.armorConstant))
+  end
  end
  -- A harmful spell: a miss chance, then a separate crit chance of what lands.
  local function spellTable()
@@ -370,7 +383,7 @@ function E.NewFight(c)
    rare.strAP=2*(floor((c.raw.str+moreStr)*c.strMult+1e-6)-c.str)
    rare.agi=floor((c.raw.agi+moreAgi)*c.agiMult+1e-6)-c.agi
   end
-  buffAP=plainAP+rare.strAP+rare.agi
+  buffAP=plainAP+rare.strAP+(K and 0 or rare.agi)
   rare.crit=rare.crit+k*(st.crit or 0)
   buffAgiCrit=c.perAgility*rare.agi
   buffCrit=rare.crit+buffAgiCrit
@@ -393,6 +406,7 @@ function E.NewFight(c)
    buffHaste=buffHaste*f
    rescale(1/f)
   end
+  if K then K.foe.apply(st,k) end
  end
  -- Puts up (or refreshes) a timed stat buff; stacking buffs add a stack up to their maximum.
  local buffs={}
@@ -492,13 +506,14 @@ function E.NewFight(c)
   local glanceLow,glanceSpan=tbl.glanceMin,tbl.glanceMax-tbl.glanceMin
   local damageRoll,glanceRoll=src.." damage",src.." glance"
   local list,missed=hears.mhWhite,hears.mhMiss
-  local seen,miss,dodge,glance,block,top
+  local seen,miss,dodge,glance,block,top,parry
   return function(u)
    r.casts=r.casts+1
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-rare.hit/100)
-    dodge=miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)+max(0,tbl.parry-rare.expertise/100)
+    parry=max(0,tbl.parry-rare.expertise/100)
+    dodge=miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)+parry
     glance=dodge+tbl.glance
     block=glance+tbl.block
     -- Crits take the top of the roll: a change of hit chance never turns one into another outcome.
@@ -508,7 +523,7 @@ function E.NewFight(c)
     if u<miss then
      r.miss=r.miss+1
      if missed[1] then hits(missed,from) end
-    else r.dodge=r.dodge+1 end
+    else r.dodge=r.dodge+1;if K and u>=dodge-parry then K.foe.parried(K.aimed) end end
     return
    end
    local s=R[damageRoll]*MUL%MOD;R[damageRoll]=s
@@ -523,6 +538,7 @@ function E.NewFight(c)
    elseif u>=top and u>=block then r.crits=r.crits+1;dmg=dmg*2
    else r.hits=r.hits+1 end
    r.dmg=r.dmg+dmg
+   if K then K.struck(u>=top and u>=block) end
    landed(1,list,from)
   end
  end
@@ -540,6 +556,7 @@ function E.NewFight(c)
    dmg=((dmg+phys)*might+thorn)*armor
    if result=="crits" then dmg=dmg*2 end
    r.dmg=r.dmg+dmg
+   if K then K.struck(result=="crits") end
    landed(4,hears.mhCounted)
   end
  end
@@ -743,6 +760,8 @@ function E.NewFight(c)
  local function effect(pr)
   local def,kind=pr.def,pr.def.kind
   local r=record(pr.label)
+  local own=K and K.effect(pr,r)
+  if own then return own end
   if kind=="extra" then
    pr.swing=attack("Extra Attack: "..pr.label,pr.id,pr)
    local count,again=def.count or 1,pr.id.." hit"
@@ -772,6 +791,15 @@ function E.NewFight(c)
  for _,pr in ipairs(c.procs) do
   local fire,enemy=effect(pr),pr.def.enemyChance
   pr.fire=enemy and function(u) if u<enemy then fire(u/enemy) end end or fire
+ end
+ -- What a bubble does when a blow empties it.
+ for _,u in ipairs(K and c.onUse or {}) do
+  local def=u.def.breaks
+  if def then
+   local id="use"..u.id
+   local strikes=damageEffect({id=id,key=id,def=def},def,record(def.label))
+   u.broken=function() strikes(roll(id)) end
+  end
  end
  end
 
@@ -952,7 +980,7 @@ function E.NewFight(c)
  -- to come back, with the energy that Furor kept (forms.go).
  local function stand(on)
   form=on
-  if on then low,span,speed,baseAP,sheetCrit=c.mh.min,c.mh.max-c.mh.min,1,p.ap,p.crit
+  if on then low,span,speed,baseAP,sheetCrit=c.mh.min,c.mh.max-c.mh.min,c.mh.speed,p.ap,p.crit
   else
    local w=c.mh.held or c.mh
    low,span,speed,baseAP,sheetCrit=w.min,w.max-w.min,w.speed,c.standing,p.crit-c.claws
@@ -1038,6 +1066,7 @@ function E.NewFight(c)
    if def.stats then buff(u.key,def.stats,def.dur,1) end
    return
   elseif def.custom=="shapes" then rare.freeUntil=snap(t+def.dur);return
+  elseif def.custom=="guard" then K.foe.use(def,def.spread and roll(u.key) or .5,u.broken);return
   elseif def.custom then X.use(def,r,"use"..u.id);return end
   if def.every then
    -- Jom Gabbar: a stack now, then one more every `every` seconds up to its maximum, for its duration.
@@ -1159,7 +1188,7 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  -- The rotation
  ------------------------------------------------------------------------------
- local look,fire,settle
+ local look,fire,settle,go
  do
  local T=c.talents
  local sa,bf,pd,sp=(T.shreddingAttacks or 0)>0,T.bloodFrenzy or 0,c.keeps,(T.shiftingPower or 0)>0
@@ -1184,9 +1213,10 @@ function E.NewFight(c)
   pooling=howling and 70 or ferocious and 65 or 60
  end
  -- Uses a technique now, or keeps it for the end of a cooldown. A new choice replaces the one that waits (spell_queueing.go).
- local function go(play,at)
+ go=function(play,at)
   if gcdUntil>at then at=gcdUntil end
-  if at<=t then queued,queueAt=nil,huge;play() else queued,queueAt=play,snap(at)+1e-6 end
+  if at<=t then queued,queueAt=nil,huge;play();return true end
+  queued,queueAt=play,snap(at)+1e-6
  end
  -- One look at the list, from top to bottom: the first line that can go, goes.
  local function pass()
@@ -1262,7 +1292,7 @@ function E.NewFight(c)
   local play=queued
   queued,queueAt=nil,huge
   credit()
-  if gcdUntil<=t then play() end
+  if gcdUntil<=t then if K then K.fire(play) else play() end end
   lookAt=t
  end
  end
@@ -1282,7 +1312,7 @@ function E.NewFight(c)
   local i=1
   while i<=thenCount do
    local kind,u=thenKind[i],thenRoll[i]
-   if kind=="wind" then windfury(u) else kind.swing(u) end
+   if kind=="wind" then windfury(u) elseif K then K.swing(u,kind.swing) else kind.swing(u) end
    i=i+1
   end
   thenCount=0
@@ -1324,6 +1354,11 @@ function E.NewFight(c)
     if back then lookAt=back else look() end
    elseif kind==1 then
     if back then mhNext=back
+    elseif K then
+     K.before()
+     mhNext=floor((t+speed/haste())*1e6+.5)/1e6
+     local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
+     K.swing(s/MOD,swing)
     else
      mhNext=floor((t+speed/haste())*1e6+.5)/1e6
      local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
@@ -1378,14 +1413,14 @@ function E.NewFight(c)
   mana,breathed,paidUntil,flowUntil=full,0,0,0
   queued,queueAt,reactedAt,reaction,lookAt=nil,huge,-1,.25,0
   rare.eventLook=nil
-  rare.sneaks=O.ready and c.encounter.faerieFire
+  rare.sneaks=not K and O.ready and c.encounter.faerieFire
   rare.arrival=rare.sneaks and floor(c.arrival/.7*1000)/1000 or c.arrival
   mhNext=rare.sneaks and huge or c.arrival
   -- Already there, the first swing leaves within a quarter of a second, the reaction of his page (attack.go, RandomizeMeleeTiming).
   if mhNext==0 then mhNext=floor(roll("first swing")*250)/1000 end
   clearFrom,clearUntil,omenAt,discount=0,0,0,c.poised
   -- Clearcasting got before the pull, a global cooldown earlier (feralcat.go).
-  if O.ready then clearUntil,omenAt=13.5,8.5 end
+  if O.ready and not K then clearUntil,omenAt=13.5,8.5 end
   rakeNext,rakeUntil,ripNext,ripUntil=huge,-9,huge,-9
   shiftAt,faerieAt,faerieUntil=0,0,0
   rare.innervateAt,rare.potionAt,rare.runeAt,rare.eluneAt,rare.bombAt=0,0,0,0,0
@@ -1394,6 +1429,7 @@ function E.NewFight(c)
  end
  X=E.Extras(c,{
   roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=gain,record=record,
+  parried=K and function() K.foe.parried() end,
   now=function() return t end,left=function() return duration-t end,
   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
   critical=function(u) if spellStats~=stats then spellTable() end return u<spellCrit end,
@@ -1409,13 +1445,32 @@ function E.NewFight(c)
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })
+ if K then
+  D.stand(c,K,{
+   roll=roll,record=record,schedule=schedule,targets=targets,crowd=crowd,special=special,spell=spell,landed=landed,hits=hits,hears=hears,buff=buff,react=function() react();return reaction end,
+   go=go,pieces=function() early();if explode then explode() end end,drink=function(r) X.drink(r) end,open=open,
+   now=function() return t end,casting=function() return castUntil end,moved=function() eventsMoved=true end,
+   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,critical=function() return meleeCrit(0) end,
+   paw=function(name) return low+roll(name)*span+(baseAP+buffAP)/14*speed end,power=function() return baseAP+buffAP end,flat=function() return phys end,
+   armor=function(j) if t>=armorUntil then setArmor() end return j>1 and rare.others or armor end,
+   thorn=function(n) thorn=thorn+(n or 0);return thorn end,
+   -- Until when: the global cooldown, the next look, Faerie Fire, his own bleed. Clearcasting: is it there, or it goes.
+   gcd=function(at) if at then gcdUntil=at end return gcdUntil end,
+   look=function(at) if at then lookAt=at end return lookAt end,mark=function(at) rare.eventLook,rare.eventReaction=at,reaction end,
+   lit=function() return faerieUntil end,glow=function(at) faerieUntil,armorUntil=at,-1 end,wound=function(at) rare.woundUntil=max(rare.woundUntil,at) end,
+   clear=function(gone) if gone then clearUntil=0 end return clearUntil>t and clearFrom<=t end,
+  })
+  look=K.look
+ end
  return function()
   R=c.rng
   duration=c.duration+(c.durationVariation>0 and (roll("duration")*2-1)*c.durationVariation or 0)
   t=0
   clearCombat();clearClocks();X.clear();settle()
+  if K then K.begin() end
   if c.blackthorne then schedule(duration*.75,function() apply({crit=6},1) end) end
   play()
+  if K then K.over() end
   return duration
  end
 end

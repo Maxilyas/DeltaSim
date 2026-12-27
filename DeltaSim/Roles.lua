@@ -223,18 +223,12 @@ local function said(key)
  if not class.engine then return text end
  return text and text:gsub(words["role.ofClass"],words["role.ofRole"]) or key=="role.noFight" and words[key]:gsub(words["role.ofClass"],words["role.ofRole"]) or nil
 end
--- A page asks for hundreds of sentences: each one is looked for once, until another role or another language speaks.
-local heard
-S.language.follow(function() heard={} end)
-function S.language.voice(key)
- local text=heard[key]
- if text==nil then text=said(key) or false;heard[key]=text end
- return text or nil
-end
-local function renew(text)
+function S.language.voice(key) return S.language.heard(key,said) end
+-- borrowed: the talents of the sheet are those of a known build of the last role, that nobody could read in the game.
+local function renew(text,borrowed)
  if S.planner then S.planner.stop() end
  -- What fights is not the same any more: the sheet on trial is made again.
- if S.sheet and S.sheet.engine~=S.engine then S.read(true) end
+ if S.sheet and (S.sheet.engine~=S.engine or borrowed) then S.read(true) end
  S.last=nil;S.past={};S.changed(text)
  if S.auto then S.auto.reset() end
  if S.reminders then S.reminders.update() end
@@ -246,7 +240,7 @@ function R.choose(name)
  S.state.role=name
  -- Talents that nobody could read were those of a known build of the last role: they do not say the next one.
  if not name and class.engines and S.live and S.live.fallback then S.live=M.live(S.state) end
- if R.sync() then renew(T("role.now",R.now.name)) else S.Draw() end
+ if R.sync() then renew(T("role.now",R.now.name),class.engines and S.sheet and S.sheet.fallback) else S.Draw() end
 end
 -- The destination of the talents changed. A new one says how the player wants to play: the last choice wins.
 function R.follow(new)

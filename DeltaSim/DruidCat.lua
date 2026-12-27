@@ -1,5 +1,5 @@
--- The Druid who fights as a cat: his numbers in his form and out of it, his paw, and what he answers to the pages. The rest of a
--- profile is in ManaProfiles.lua, the fight in DruidCatCombat.lua. File names in the comments are those of the reference,
+-- The Druid who fights in a form: his numbers in it and out of it, his paw, and what he answers to the pages. The rest of a profile is in
+-- ManaProfiles.lua, the fight in DruidCatCombat.lua, what a bear alone does in DruidBear.lua. File names in the comments are those of the reference,
 -- github.com/wowsims/forever.
 local class=DeltaSimClasses.active
 if not class or class.key~="DRUID" or class.engine~="mana" then return end
@@ -66,9 +66,10 @@ S.language.follow(function()
  S.texts["ui.help."..D.key]=S.texts["ui.help.caster"]
 end)
 
--- ---- which build: the one with Shredding Attacks strikes from behind, the other one with claws.
+-- ---- which build: the bear when he is the one in place (Roles.lua), else the cat with Shredding Attacks, who strikes from behind, or the one
+-- with claws.
 local function known(style) for i,x in ipairs(class.builds) do if x.style==style then return i end end end
-function D.detect(t) return known(t.shreddingAttacks and "cat" or "hybrid") end
+function D.detect(t) return known(DeltaSimFoe.on() and "bear" or t.shreddingAttacks and "cat" or "hybrid") end
 function D.style(t) return class.builds[D.detect(t)].style end
 -- His habits belong to no talent: new talents leave them alone, `all` gives back those of the reference. Where he stands, a
 -- target that bleeds and a rank learned from a book are facts, no habits.
@@ -98,11 +99,12 @@ end
 local live=M.live
 function M.live(state,found)
  local b=live(state)
- -- Talents that nobody can read: his usual build, when it is this one that is asked for.
+ -- Talents that nobody can read: the usual build of the role, when it is one of these two that is asked for.
  if b.fallback then
+  local role=state and state.role or found or DeltaSimFoe.on() and "bear" or class.first
   b.fallback,b.talents,b.options=nil,{},{}
-  if b.level==60 and class.engines[state and state.role or found or class.first]=="mana" then
-   local i=known("cat");D.choose(b,i);b.fallback=i
+  if b.level==60 and class.engines[role]=="mana" then
+   local i=known(role);D.choose(b,i);b.fallback=i
   end
  end
  for key,id in pairs(D.books) do if knows(id) then b.options[key]=true end end
@@ -120,19 +122,23 @@ function D.raw(p)
  if low then return {str=low.str+(t.str or 0),agi=low.agi+(t.agi or 0),int=low.int+(t.int or 0)} end
  return {str=65+r[1]+(t.str or 0),agi=60+r[2]+(t.agi or 0),int=100+r[4]+(t.int or 0)}
 end
--- What his form adds: Heart of the Wild to his Strength, attack power and critical strikes (forms.go, talents_restoration.go). Two
--- points of attack power for each level, half a point more for each rank of Predatory Strikes.
+-- What his form adds: Heart of the Wild to the Strength of a cat, attack power and critical strikes (forms.go, talents_restoration.go). Two
+-- points of attack power for each level, 180 at once for a bear, half a point more for each rank of Predatory Strikes.
 function D.shape(p)
  local has,t=p.talents,p.stats
- local level=p.level or 60
- return 1+.02*(has.heartOfTheWild or 0),2*level+.5*level*(has.predatoryStrikes or 0)+(t.feral or 0),3*(has.sharpenedClaws or 0)
+ local level,bear=p.level or 60,D.bears(p)
+ return bear and 1 or 1+.02*(has.heartOfTheWild or 0),(bear and 180 or 2*level)+.5*level*(has.predatoryStrikes or 0)+(t.feral or 0),3*(has.sharpenedClaws or 0)
 end
+function D.bears(p) return (p.options or {}).style=="bear" end
 -- What several buffs give alike, and the strongest alone counts: his own aura is one of them.
 local crits={"leaderOfThePack","moonkinAura","campChair"}
 function D.sheet(p,b)
  local t,has=p.stats,p.talents
+ -- The role says which form he takes, the talents only which cat he is: both roles can share them.
+ p.options.style=D.style(has)
+ local bear=D.bears(p)
  -- Alone, the creature looks at him, unless he says that he stands beside it.
- if p.target.front then p.options.place=p.options.place or "front" end
+ if bear then p.options.place=nil elseif p.target.front then p.options.place=p.options.place or "front" end
  local raw=D.raw(p)
  local wild,power,claws=D.shape(p)
  local function rank(name) return has[name] or 0 end
@@ -145,18 +151,18 @@ function D.sheet(p,b)
  p.primaryMult=mult
  -- One floor at the end: the multipliers of a statistic act on what is not rounded yet.
  local function whole(v,more) return floor(v*mult*(more or 1)+1e-8) end
- p.strength,p.agility,p.stamina=whole(raw.str,wild),whole(raw.agi),whole((low and low.sta or 70)+r[3]+(t.sta or 0))
- p.intellect=whole(raw.int,wild)
+ p.strength,p.agility,p.stamina=whole(raw.str,wild),whole(raw.agi),whole((low and low.sta or 70)+r[3]+(t.sta or 0),bear and 1+.04*rank"heartOfTheWild")
+ p.intellect=whole(raw.int,1+.02*rank"heartOfTheWild")
  p.spirit=whole((low and low.spi or 110)+r[5]+(t.spi or 0),(1+.05*rank"livingSpirit")*(b.gear[18]==249396 and 1.05 or 1))
- p.maxHealth=((low and low.hp or 1483)+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
+ p.maxHealth=((low and low.hp or 1483)+20+(p.stamina-20)*15+(t.hp or 0)+(bear and D.thick or 0))*(b.race=="Tauren" and 1.05 or 1)
  p.baseMana=low and low.mana or 1244 -- what the level gives alone: his form costs a share of it
  p.mana=p.baseMana+20+(p.intellect-20)*15+(t.mana or 0)
  p.mp5=t.mp5 or 0
- -- Attack power: twice his Strength, and in his form his Agility and what the form adds (forms.go, spell 3025).
+ -- Attack power: twice his Strength, what the form adds, and his Agility for a cat (forms.go, spell 3025).
  local ap=t.ap or 0
  if (p.sets[161] or 0)>=3 and p.target.mob==6 then ap=ap+15 end
  if (p.sets[2115] or 0)>=4 and p.target.mob==2 then ap=ap+36 end
- p.ap=2*p.strength+ap-20+p.agility+power
+ p.ap=2*p.strength+ap-20+(bear and 0 or p.agility)+power
  local hit=(t.hr or 0)/10+2*rank"naturesReach"
  p.hit,p.spellHit=hit+(t.hit or 0),hit+(t.sh or 0)
  local crit=(t.cr or 0)/14+2*rank"naturesMajesty"
@@ -178,25 +184,26 @@ function D.sheet(p,b)
  local heavy=b.ench[16]==34 and 3 or 0
  p.hasteMult=(1+(t.haste or 0)/1000)*1.01^((t.speed or 0)-heavy)*(1+heavy/100)*sky
  p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*sky
- -- What strikes is his paw: the damage a second of the weapon, once a second whatever its speed, a fifth less or more. A stone
- -- or an enchant adds its number as it is (forms.go, feralWeapon). Without a weapon, one point.
+ -- What strikes is his paw: the damage a second of the weapon, once a second whatever its speed, a fifth less or more, or that of two
+ -- seconds and a half for a bear. A stone or an enchant adds its number as it is (forms.go, feralWeapon). Without a weapon, one point.
  local i=p.mh and db.items[b.gear[16]]
- local low,high,flat=1,1,0
+ local low,high,flat,pace=1,1,0,bear and 2.5 or 1
  if i then
   local suf=i.suffix and db.suffixes[b.suffix[16]]
   local weaker=i.reduced and suf and suf.caster
   local printed=weaker and i.reduced.weaponDamageMin or i.low
   flat=p.mh.min-printed
   local paw=(weaker and class.casterPaws or class.paws)[b.gear[16]]
-  if paw then low,high=floor(paw/1000),paw%1000
+  if bear and paw then paw=floor(paw/1e6) end
+  if paw and paw>0 then low,high=floor(paw/1000)%1000,paw%1000
   else
    -- A weapon that the files do not know: what its tooltip prints.
-   local mean=(printed+(weaker and i.reduced.weaponDamageMax or i.high))/2/i.speed
+   local mean=(printed+(weaker and i.reduced.weaponDamageMax or i.high))/2/i.speed*pace
    low,high=max(1,floor(mean*.8)),max(1,floor(mean*1.2+.5))
   end
  end
  -- Every page reads it as his main hand. The weapon itself strikes the blow that falls while he is out of his form.
- p.mh={min=low+flat,max=high+flat,speed=1,skill=t.feralSkill or 0,type="Paw",two=true,held=p.mh and {min=p.mh.min,max=p.mh.max,speed=p.mh.speed}}
+ p.mh={min=low+flat,max=high+flat,speed=pace,skill=t.feralSkill or 0,type="Paw",two=true,held=p.mh and {min=p.mh.min,max=p.mh.max,speed=p.mh.speed}}
  -- Two potions: one for his mana, one for his blows. They share their cooldown. Beside them a rune, or the tea.
  p.potion,p.potionID=nil,nil
  for id in pairs(b.consumes) do
@@ -206,6 +213,7 @@ function D.sheet(p,b)
   elseif id==7676 or x and x.kind==12 and D.potions[id] then p.rune=id end
   if class.barred[id] then p.warnings[#p.warnings+1]=T("warn.form",x.name) end
  end
+ if bear then D.armed(p,b) end
  if (p.sets[2133] or 0)>=4 then p.warnings[#p.warnings+1]=T("warn.set",db.setNames[2133] or T("warn.anySet")) end
  return p
 end
@@ -274,7 +282,7 @@ function D.priority(v)
  local suffix=db.suffixes[v.suffix]
  if suffix then add(suffix.stats,i.points);add(suffix.extra) end
  local paw=class.paws[v.id]
- if paw then score=score+rough.mh*(floor(paw/1000)+paw%1000)/2 end
+ if paw then score=score+rough.mh*(floor(paw/1000)%1000+paw%1000)/2 end
  if D.read[v.id] or I.items[v.id] then score=score+8 end
  return 4*score
 end
