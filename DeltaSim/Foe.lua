@@ -180,6 +180,7 @@ function F.fight(x,f)
  local more={dodge=0,parry=0,block=0,def=0,armor=0,firm=0,str=0,blockv=0,less=0}
  local raised,sum=0,0
  local bubbles,charged={},{} -- what absorbs blows, the last one first; the bonuses that blows use up
+ local chills={} -- until when each slow of a piece lies on the first foe
  local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
  local function through(armor) armor=max(0,armor);return 1-armor/(armor+x.constant) end
  local function settle()
@@ -279,10 +280,11 @@ function F.fight(x,f)
   raised,sum=0,0
   for i=#bubbles,1,-1 do bubbles[i]=nil end
   for i=#charged,1,-1 do charged[i]=nil end
+  for def in pairs(chills) do chills[def]=nil end
   if measured then settle() end
   for j=1,f.crowd do
    local foe=foes[j] or {};foes[j]=foe
-   foe.slow,foe.weakened,foe.slowed,foe.chilled,foe.free=1,0,0,0,nil
+   foe.slow,foe.weakened,foe.slowed,foe.free=1,0,0,nil
    foe.ev=schedule(roll(j==1 and "foe start" or "foe start others")*every,struck,j)
   end
  end
@@ -313,9 +315,11 @@ function F.fight(x,f)
  -- The strongest slow alone counts (buffs/slows.go): that of the class, and that of a piece.
  local function settles(ev)
   local foe,t=ev.data,now()
-  local own,piece=foe.slowed>t,foe.chilled>t
-  pace(foe,max(own and x.slows or 1,piece and foe.chill or 1))
-  ev.t=min(own and foe.slowed or huge,piece and foe.chilled or huge)
+  local own=foe.slowed>t
+  local slow,ends=own and x.slows or 1,own and foe.slowed or huge
+  if foe==foes[1] then for def,til in pairs(chills) do if til>t then slow,ends=max(slow,def.slow),min(ends,til) end end end
+  pace(foe,slow)
+  ev.t=ends
   if ev.t==huge then foe.free=nil end
  end
  local function slowed(foe)
@@ -326,8 +330,8 @@ function F.fight(x,f)
   foes[j].slowed=snap(now()+seconds)
   slowed(foes[j])
  end
- -- Until when a piece slows the foe j.
- function out.chilled(j) return foes[j].chilled end
+ -- Until when this spell of a piece slows the first foe.
+ function out.chilled(spell) for def,til in pairs(chills) do if def.spell==spell then return til end end return 0 end
  function out.shield(points) raised=points;settle() end
  function out.use(def,luck,broken)
   local t=now()
@@ -339,7 +343,7 @@ function F.fight(x,f)
    b.left,b.untilT=def.absorb*(1+(def.spread or 0)*(luck-.5)),ends
    bubbles[#bubbles+1]=b
   elseif def.slow then
-   foes[1].chill,foes[1].chilled=def.slow,ends
+   chills[def]=ends
    slowed(foes[1])
   else
    -- Three dodges end it whole, ten blows take a tenth each.
