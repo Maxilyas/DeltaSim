@@ -192,11 +192,13 @@ function W.value(ui,v,right,y,h,full,wide,guess)
  if not v then
   if guess and wide~=0 then F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,"none",guess.delta,guess.margin,full) end
   local text=guess and "≈"..whole(guess.delta) or "…"
-  F.text(ui,right-66,y,66,h,text,F.dim,#text>5 and 15 or 17,"RIGHT");return
+  local size;text,size=F.snug(text,#text>5 and 15 or 17,66)
+  F.text(ui,right-66,y,66,h,text,F.dim,size,"RIGHT");return
  end
  local text,color,rough=W.note(v)
  if wide~=0 then F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,rough and "none" or S.bench.face(v),v.delta,v.margin or 0,full) end
- F.text(ui,right-66,y,66,h,text,color,rough and #text>5 and 15 or 17,"RIGHT")
+ local size;text,size=F.snug(text,rough and #text>5 and 15 or 17,66)
+ F.text(ui,right-66,y,66,h,text,color,size,"RIGHT")
 end
 -- The short number of a value and its color. A few fights only point somewhere: "≈", without a color.
 function W.note(v)
@@ -213,12 +215,15 @@ function W.head(ui,x,y,w,value,title,without,text,rough)
  F.mark(ui,without and "same" or rough and "none" or check and "check" or face,x+30,y+30,30)
  local number,unit=not without and whole(value.delta) or "",math.ceil(F.width(S.unit,12))+6
  local room=without and 86 or math.ceil(F.width(number,26))+unit+4
- F.text(ui,x+54,y+12,w-74-room,36,title,(without or rough) and F.ink or F.tone[face],without and 14 or 18,nil,without and 2 or nil)
+ local size=without and 14 or 18
+ if not without then title,size=F.snug(title,size,w-74-room,12) end
+ F.text(ui,x+54,y+12,w-74-room,36,title,(without or rough) and F.ink or F.tone[face],size,nil,without and 2 or nil)
  if not without then
   F.text(ui,x+w-10-room,y+8,room-4-unit,36,number,rough and F.dim or F.tone[face],26,"RIGHT")
   F.text(ui,x+w-14-unit,y+20,unit,20,S.unit,F.dim,12,"RIGHT")
  end
- F.text(ui,x+14,y+50,w-28,20,text,F.dim,12)
+ text,size=F.snug(text,12,w-28)
+ F.text(ui,x+14,y+50,w-28,20,text,F.dim,size)
 end
 -- "+12 DPS, à 2,1 près, sur 200 combats."
 function W.precise(v)
