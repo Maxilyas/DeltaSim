@@ -100,8 +100,8 @@ function D.stand(c,K,f)
   end
  end
  function K.answers() if counters>0 and now()<13.5 then answer() end end
- -- Rage that a technique or his shield gives him: what fits in the bar is threat (rage.go).
- function K.fed(n) fed=fed+min(n,maxRage-rage()) end
+ -- Rage that a technique, a talent or his shield gives him: what fits in the bar is threat (rage.go).
+ function K.fed(n,scaled) fed=fed+min(n,maxRage-rage())*(scaled and c.menace or 1) end
  function K.adds(n) flat=flat+n end
  function K.sunders() flat=flat+SUNDER+.05*f.power() end
  K.heroic=c.heroic>138 and 150 or HEROIC
@@ -208,7 +208,7 @@ function D.stand(c,K,f)
  end
  function K.over()
   local n=slams.hits+slams.crits
-  c.taken,c.loud=foe.taken(),(revenge.dmg*(REVENGE-1)*more+flat+(n-slammed)*SLAM+FED*fed)*c.menace
+  c.taken,c.loud=foe.taken(),(revenge.dmg*(REVENGE-1)*more-c.lent()+flat+(n-slammed)*SLAM)*c.menace+FED*fed
   slammed=n
  end
 end

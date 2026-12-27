@@ -304,7 +304,9 @@ function E.NewFight(c)
   elseif t<lookAt then lookAt=t end
  end
  local stirred -- the last instant that brought rage: the rotation was woken with it
- local function gain(n)
+ -- made: a tank's rage that is threat too, 1 for its points alone, 2 when his stance adds to them (WarriorTank.lua).
+ local function gain(n,made)
+  if made and K then K.fed(n,made==2) end
   rage=rage+n
   if rage>maxRage then rage=maxRage end
   stirred=t;stir(true)
@@ -516,7 +518,7 @@ function E.NewFight(c)
  if x then
   local enrage,strong -- the end of Enrage, whether a critical strike started it
   local foe
-  local function five() if K then K.fed(5) end gain(5) end
+  local function five() gain(5,1) end
   local function spared() if x.avoids>0 and roll("foe avoided")<x.avoids then five() end end
   avoided=function(parried) if parried then foe.parried() else opening() end end
   local function calm(ev) enrage,ev.t,rare.enraged=nil,huge,nil;strength() end
@@ -955,7 +957,7 @@ function E.NewFight(c)
    -- 10 ms after the hit: the Windfury strike of the same instant is without it.
    local function begins() buff(key,st,dur,most);r.casts=r.casts+1 end
    return def.now and begins or function() later(begins) end
-  elseif kind=="rage" then return function() gain(def.amount);r.casts=r.casts+1 end
+  elseif kind=="rage" then return function() gain(def.amount,2);r.casts=r.casts+1 end
   elseif kind=="armor" then
    local wears=wearing(pr.key,def)
    local strike=pr.hand and E.wounds.strikes[def.spell] and special(mhT,c.mhCritBonus,false)
@@ -1299,7 +1301,7 @@ function E.NewFight(c)
  simple(2687,"Bloodrage",function() return bloodAt end,nil,nil,function()
   bloodAt=snap(t+c.bloodCD)
   bloodNext,bloodLeft,slowMoved=snap(t+1),10,true
-  gain(10*c.bloodrage)
+  gain(10*c.bloodrage,1)
  end)
  simple(11551,"Battle Shout",nil,1.5,nil,function()
   if shoutUntil<=t then buffAP=buffAP+c.shout end
@@ -1326,7 +1328,7 @@ function E.NewFight(c)
   if K and not strong and next(bonus) then K.quaff=quaff end
   spellbook(-1,function() return potAt end,nil,nil,function()
    quaff(0)
-   if strong then gain(strong[1]+(strong[2]-strong[1])*roll("potion rage")) else X.drink(r) end
+   if strong then gain(strong[1]+(strong[2]-strong[1])*roll("potion rage"),2) else X.drink(r) end
   end)
  end
  end
@@ -1401,7 +1403,7 @@ function E.NewFight(c)
   if def.category and def.category~=0 then shared[def.category]=snap(t+(def.categoryCd or 0)) end
   local r=u.log
   r.casts=r.casts+1
-  if def.custom=="rage" then gain(def.rage);return end
+  if def.custom=="rage" then gain(def.rage,2);return end
   if def.custom=="guard" then K.foe.use(def,def.spread and roll(u.key) or .5,u.broken);return end
   if u.id==13965 then rare.mark,rare.markUntil=def.stats.crit,snap(t+def.dur) end
   if def.custom then X.use(def,r,"use"..u.id);return end
@@ -1597,8 +1599,8 @@ function E.NewFight(c)
   elseif kind==6 then
    bloodLeft=bloodLeft-1
    bloodNext=bloodLeft>0 and snap(t+1) or huge
-   gain(c.bloodrage)
-  elseif kind==7 then angerNext=snap(t+5);gain(1.5)
+   gain(c.bloodrage,2)
+  elseif kind==7 then angerNext=snap(t+5);gain(1.5,2)
   elseif kind==8 then
    auraAt=huge
    local was=berserk
@@ -1615,9 +1617,9 @@ function E.NewFight(c)
   local kind=lateKind[lateHead]
   lateHead=lateHead+1
   if lateHead>lateTail then lateHead,lateTail=1,0 end
-  if kind==1 then gain(1)
+  if kind==1 then gain(1,1)
   elseif kind==2 then
-   if charges>0 then charges=charges-1;gain(5) end
+   if charges>0 then charges=charges-1;gain(5,2) end
   elseif kind==3 then opening()
   else kind() end
  end
