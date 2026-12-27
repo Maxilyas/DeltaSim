@@ -115,11 +115,11 @@ Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres
 
 ![La page Rôle d’un Druide de niveau 27](media/role.jpg)
 
-Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier**, du **Paladin** Vindicte, du **Prêtre**, du **Chaman** Élémentaire ou Amélioration et du **Druide** Équilibre ou Chat. Pour les autres tanks et les autres soigneurs, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
+Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier**, du **Paladin** Vindicte ou Protection, du **Prêtre**, du **Chaman** Élémentaire ou Amélioration et du **Druide** Équilibre ou Chat. Pour les autres tanks et les autres soigneurs, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
 
 ![Un Guerrier qui tient, un Prêtre qui soigne : la même infobulle, leur propre mesure](media/tenir-soigner.png)
 
-**Un Guerrier Protection** de niveau 60 lit s’il tiendrait mieux : « +4 % survie » veut dire que sans soins, avec cette pièce, il resterait debout 4 % plus longtemps. Une pièce meilleure qui coûte cher ailleurs le dit : « Mais -12 % de menace ». Avec Maj, il lit ce qu’elle change à sa menace (TPS, la menace par seconde) et à son DPS. Tu veux d’abord tenir l’ennemi, ou frapper plus fort en restant tank ? **Réglages**, **Mon combat**, puis **Ton but** : c’est cette mesure qui juge alors chaque pièce. Seul devant une créature, ce sont tes dégâts.
+**Un Guerrier ou un Paladin Protection** de niveau 60 lit s’il tiendrait mieux : « +4 % survie » veut dire que sans soins, avec cette pièce, il resterait debout 4 % plus longtemps. Une pièce meilleure qui coûte cher ailleurs le dit : « Mais -12 % de menace ». Avec Maj, il lit ce qu’elle change à sa menace (TPS, la menace par seconde) et à son DPS. Tu veux d’abord tenir l’ennemi, ou frapper plus fort en restant tank ? **Réglages**, **Mon combat**, puis **Ton but** : c’est cette mesure qui juge alors chaque pièce. Seul devant une créature, ce sont tes dégâts.
 
 **Un Prêtre Discipline ou Sacré** de niveau 60 lit des HPS : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat. La durée décide donc de ce que vaut la mana : choisis ton combat en bas de la page **Combat**. En quinze secondes, seule la force compte ; en trois minutes, l’Intelligence, l’Esprit et la mana pèsent autant que les soins. Un clic sur **Atelier**, puis **Adversaire**, dit si tu soignes une personne ou un groupe de cinq. C’est ce que tu peux soigner, pas ce qu’affichera un compteur : l’addon ne sait pas qui sera blessé.
 

@@ -228,7 +228,9 @@ function D.stand(c,f,own,k,K,s)
  local storeReady=0
  local function redoubts() redoubt=5;guard();at(crumbles,now()+10,crumbles) end
  local eye,mirror=.05*rank"eyeForAnEye",record("Eye for an Eye")
- local function missed() if raised>0 and roll("redoubt")<.1 then at(redoubts,now()+LATER,redoubts) end end
+ local function missed()
+  if raised>0 and roll("redoubt")<.1 then at(redoubts,now()+LATER,redoubts) end
+ end
  local function met(what,raw,_,j)
   local t=now()
   if what=="dodge" or what=="parry" then
@@ -446,14 +448,15 @@ function D.stand(c,f,own,k,K,s)
   f.mana=min(p.mana,mana+1.5*(p.mp5/5+min(1,f.castingRegen)*spirit))
   hands,quickCast=p.hasteMult*f.speed,usual
   own.foe.start()
-  -- The boss is there: he strikes with his first reaction (attack.go).
-  at("main",roll("first swing")*(.15+.2*roll("look")),swing)
+  -- The boss is there: he strikes within a quarter of a second, the reaction of his page (attack.go, RandomizeMeleeTiming). The Seal of
+  -- the Crusader hurries him by 40 %, and the one that takes its place at once stretches what is left (seal_of_the_crusader.go).
+  at("main",floor(roll("first swing")*250)/1000*(seal=="crusader" and 1.4 or 1),swing)
   k.look(0)
  end
  local strike,sent=record("Holy Strike"),record("Shieldsworn")
  own.over=function()
   local all=0
-  for r in pairs(own.hallows) do all=all+r.dmg end
+  for _,r in ipairs(own.hallows) do all=all+r.dmg end
   c.taken=own.foe.taken()
   c.loud=((HOLY-1)*(all+mirror.dmg)+HOLY*(.1*creed*strike.dmg+.2*(shields.dmg+sent.dmg))-c.lent()+flat)*c.menace+.5*fed
  end

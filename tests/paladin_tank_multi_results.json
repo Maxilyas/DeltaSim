@@ -1,0 +1,8 @@
+[
+{"token": "PALADIN.tank", "label": "balanced page raid 180 x2", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.004, "threat": 0.122, "damage": 0.167},
+{"token": "PALADIN.tank", "label": "balanced page raid 180 x3", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.117, "threat": 0.056, "damage": 0.06},
+{"token": "PALADIN.tank", "label": "balanced page raid 180 x4", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.061, "threat": 0.033, "damage": 0.052},
+{"token": "PALADIN.tank", "label": "threat page raid 180 x2", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.007, "threat": -0.155, "damage": -0.135},
+{"token": "PALADIN.tank", "label": "threat page raid 180 x3", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.149, "threat": 0.088, "damage": 0.14},
+{"token": "PALADIN.tank", "label": "threat page raid 180 x4", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.065, "threat": -0.01, "damage": 0.016}
+]

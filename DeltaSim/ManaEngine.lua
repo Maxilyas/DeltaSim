@@ -123,7 +123,7 @@ function E.NewFight(c)
  local shadowReady,windReady,tortureEnd,tortureStacks=0,0,0,0
  -- What the class adds: scale(school, mode, name) its damage multiplier, onCrit, onCast, extra (an extra main-hand
  -- attack), distance() to the target, paced(t) when a buff changed the attack speed. For a tank (Foe.lua): foe, what strikes him,
- -- parried() when it parries him, hallows, the records of his Holy damage, adds(n) threat, fed(n) mana that is threat, bomb(blast, def)
+ -- parried() when it parries him, hallows, the records of his Holy damage in the order they were made, adds(n) threat, fed(n) mana that is threat, bomb(blast, def)
  -- to throw his explosive himself, over() at the end.
  local own={}
  local spellProcs
@@ -370,7 +370,8 @@ function E.NewFight(c)
  local attack
  attack=function(name,mode,school,critMult,missMod)
   local r=record(name)
-  if own.hallows and school=="Holy" then own.hallows[r]=true end
+  local all=school=="Holy" and own.hallows
+  if all and not all[r] then all[r]=true;all[#all+1]=r end
   if mode=="bleed" then return function(amount) r.ticks=r.ticks+1;r.dmg=r.dmg+amount;return amount,false end end
   local pet=mode=="pet" or mode=="petSkill" or mode=="petSpell" or mode=="petTick"
   local plain=mode=="plain" or mode=="plainTick"

@@ -127,9 +127,11 @@ end
 -- A spell of a piece whose threat is not its damage: the share of it that counts, and what it adds on each of so many foes.
 F.odd={[21992]={share=.5,adds=63,most=5}} -- Thunderfury (sim/common/classic/items_weapons.go)
 function F.judge(c,aim,life)
- local beside,called={},{}
+ -- In the order they were called: a sum taken in another one differs by its last digit.
+ local beside,order={},{}
+ local called=setmetatable({},{__newindex=function(t,r,share) order[#order+1]=r;rawset(t,r,share) end})
  c.beside,c.called=beside,called
- function c.lent() local all=0;for r,share in pairs(called) do all=all+share*r.dmg end;return all end
+ function c.lent() local all=0;for _,r in ipairs(order) do all=all+called[r]*r.dmg end;return all end
  function c.worth(sum,d)
   local threat,damage=(sum*c.menace+c.loud)/d,sum/d
   beside.taken=c.taken/d
@@ -324,7 +326,7 @@ function F.fight(x,f)
  local more={dodge=0,parry=0,block=0,def=0,armor=0,firm=0,str=0,blockv=0,less=0}
  local raised,held,sum=0,1,0 -- held: what a technique multiplies the block value by
  local soft,softTill=1,0 -- the part of everything that he takes, and until when
- local bubbles,charged={},{} -- what absorbs blows, the last one first; the bonuses that blows use up
+ local bubbles,charged,blown={},{},{} -- what absorbs blows, the last one first; the bonuses that blows use up; a bubble of each kind
  local chills={} -- until when each slow of a piece lies on the first foe
  local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
  local function through(armor) armor=max(0,armor);return 1-armor/(armor+x.constant) end
@@ -486,9 +488,9 @@ function F.fight(x,f)
   local t=now()
   local ends=snap(t+(def.dur or huge))
   if def.absorb then
-   local b
-   for i,one in ipairs(bubbles) do if one.def==def then b=table.remove(bubbles,i);break end end
-   b=b or {def=def,broken=broken}
+   local b=blown[def]
+   for i=1,b and #bubbles or 0 do if bubbles[i]==b then table.remove(bubbles,i);break end end
+   if not b then b={def=def,broken=broken};blown[def]=b end
    b.left,b.untilT=def.absorb*(1+(def.spread or 0)*(luck-.5)),ends
    -- The deepest waits at the bottom: those of the class below the ones that his pieces give.
    local at=1
