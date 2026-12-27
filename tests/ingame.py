@@ -81,6 +81,7 @@ for _,name in ipairs(names) do
 end
 function ContainerFrameUtil_EnumerateContainerFrames() own("fills the list of bags") end
 SetItemButtonCount=client(function(b,n) b.count=n end)
+local kept=SetItemButtonCount
 ContainerFrame_GenerateFrame=client(function(f,size,id)
  f.id=id;f.size=size
  f.itemButtonPool:ReleaseAll();f.Items={}
@@ -99,7 +100,9 @@ function openBags(combined)
  if combined then ContainerFrame_GenerateFrame(ContainerFrameCombinedBags,0,0);return end
  for bag=0,4 do if C_Container.GetContainerNumSlots(bag)>0 then ContainerFrame_GenerateFrame(_G["ContainerFrame"..bag+1],C_Container.GetContainerNumSlots(bag),bag) end end
 end
+-- The template of its slots is the one of every item button: it has the function of a bag, that answers nothing.
 BankSlot={}
+function BankSlot:GetBagID() return self.bagID end
 function BankSlot:GetBankTabID() return self.bankTabID end
 function BankSlot:GetContainerSlotID() return self.containerSlotID end
 local PAGE=4
@@ -112,7 +115,7 @@ local lay=client(function(self)
  for tab=6,7 do for slot=1,C_Container.GetContainerNumSlots(tab) do
   n=n+1
   if n>(self.currentPage-1)*PAGE and n<=self.currentPage*PAGE then
-   local b=self.itemButtonPool:Acquire();b.bankTabID=tab;b.containerSlotID=slot;b:Show()
+   local b=self.itemButtonPool:Acquire();b.bankTabID=tab;b.containerSlotID=slot;b:Show();SetItemButtonCount(b,1)
   end
  end end
 end)
@@ -133,7 +136,7 @@ end)
 closeBank=client(function() BankFrame:Hide() end)
 -- ---- Another bag addon. kind: "bagnon" gives a slot the bag of a proxy, keeps the link on it, and draws every slot at each
 -- opening; "betterbags" draws a second button under the one that is clicked, and nothing again for a piece that has not moved;
--- "elvui" keeps the function of the client from its own start.
+-- "elvui" keeps the function of the client from its own start, "elvui-first" from before the start of DeltaSim.
 foreign={}
 local window,count,style
 local function picture(link) return tonumber(link and link:match("item:(%d+)")) or 134400 end
@@ -152,8 +155,11 @@ function redraw(owner)
   fill(bag,slot,link)
  end end
 end
+local Module={UpdateSlot=function(_,f,bag,slot) kept(f.Bags[bag][slot],1) end}
+if elvFirst then ElvUI={{GetModule=function(_,name) return name=="Bags" and Module or nil end}} end
 function otherAddon(kind)
  style,count=kind,kind=="elvui" and SetItemButtonCount or function(...) SetItemButtonCount(...) end
+ if kind=="elvui-first" then count=function(b) local bag,slot=foreign[b]:match("(%d+)/(%d+)");Module.UpdateSlot(Module,{Bags=window.slots},tonumber(bag),tonumber(slot)) end end
  client(function()
   local top=frame(nil);top.shown=true
   window=frame(top);window.slots={}
@@ -331,6 +337,8 @@ assert(agree()==11 and signs()["6/1"]=="up" and signs()["6/2"]=="-" and signs()[
 local calls=engineCalls
 bankPage(2);assert(agree()==9 and signs()["7/3"]=="up" and signs()["7/2"]=="same" and not signs()["6/1"])
 bankPage(1);assert(agree()==11 and signs()["6/1"]=="up" and engineCalls==calls)
+-- They stay: what the client writes on each slot is not taken for another addon.
+for i=1,3 do advance() end;assert(agree()==11 and signs()["6/1"]=="up" and signs()["7/1"]=="check" and S.bags.told():find("slots 11+0",1,true),S.bags.told())
 S.bags.set(false);assert(not lit());S.bags.set(true);advance();assert(agree()==11)
 closeBank();mockEvent("BANKFRAME_CLOSED");mockDrain(60000);assert(agree()==7 and not S.bags.lastError)
 """)
@@ -349,8 +357,8 @@ def untaught():
     print("A dagger for a Paladin, plate for a Rogue: no word about the database OK")
 def bag_addons():
     """The same signs on the slots of Bagnon, BetterBags and ElvUI, and none on what is not in the player's own bags."""
-    for kind in ("bagnon","betterbags","elvui"):
-        vm=session()
+    for kind in ("bagnon","betterbags","elvui","elvui-first"):
+        vm=session(client=("elvFirst=true;" if kind=="elvui-first" else "")+CLIENT)
         vm.globals().style=kind
         vm.execute(LOGIN+AGREE+"""
 local info=C_Container.GetContainerItemInfo
@@ -384,11 +392,17 @@ S.bags.set(false);advance();assert(not lit());closeOther();openOther();advance()
 S.bags.set(true);advance();assert(agree()==7 and lit());fine()
 -- The bags of another character in the same slots: neither the arrow of the first piece nor any other on what is not his.
 if style=="bagnon" then
- closeOther();openOther({["0/2"]=mockItem(19120),["0/3"]=mockItem(9492),["1/3"]=mockItem(17068,1900).." "});advance()
+ closeOther();openOther({["0/2"]=mockItem(19120),["0/3"]=mockItem(9492),["1/3"]=mockItem(17068,1897)});advance()
  local s=signs();assert(s["0/2"]=="-" and s["0/3"]=="-" and s["1/3"]=="-" and s["0/4"]=="check",row(0).." | "..row(1))
 else
  redraw({["0/2"]=mockItem(19120),["0/3"]=mockItem(9492)});advance()
  local s=signs();assert(s["0/2"]=="-" and s["0/3"]=="-" and s["0/4"]=="check" and s["1/3"]=="up",row(0).." | "..row(1))
+end
+-- He gains a level while the bags are open: the links of the client change, the addon keeps those of its last drawing.
+if style=="bagnon" then
+ openOther();advance();assert(agree()==7)
+ for b in pairs(foreign) do if b.info and b.info.hyperlink then b.info.hyperlink=b.info.hyperlink..":59" end end
+ S.bags.refresh();advance();assert(agree()==7 and lit())
 end
 -- One listener for the window, whatever the number of times it opened.
 local n=0;for f in pairs(ears) do if f.scripts.OnShow then n=n+1 end end;assert(n==1,n)

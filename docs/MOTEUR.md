@@ -64,6 +64,12 @@ La réécriture n’a changé aucun résultat : 500 profils tirés au sort par c
 
 En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par profil selon la classe, et 70 à 130 Ko rendus à la fin. Une série très courte gagne donc moins.
 
+## Ce que vaut un combat
+
+Une comparaison ne lit qu’un nombre par combat, `samples`. Pour qui fait des dégâts, ce sont ses dégâts par seconde. Un moteur peut en donner un autre par `c.worth(somme, durée)` : c’est ce qu’il faut à un soigneur ou à un tank. Les recherches, les listes et les marges n’ont rien à savoir de plus.
+
+Ce qu’il veut montrer à côté va dans `c.beside`, une table de nombres que chaque combat remplit, toujours avec les mêmes noms : la menace ou les dégâts reçus, par exemple. `E.Run` rend `beside[nom].mean` et `beside[nom].samples`, rangés comme `samples` : deux séries se comparent donc de la même façon, avec `S.pairedDiff`.
+
 ## Une marge qui résiste aux relectures
 
 Une comparaison est relue à mesure que ses combats arrivent. L’ancienne règle (1,96 erreur type à chaque lecture), appliquée au moteur actuel, déclare différentes deux pièces strictement égales **27 % du temps** en six lectures, de 12 à 1 000 combats, et jusqu’à 56 % pour certaines pièces.

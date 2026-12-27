@@ -50,6 +50,17 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.39.1
+
+- Corrections only, from a fresh review of 0.39.0 against the real interface code of the game.
+- The arrows vanished from the game's own bank an instant after they were drawn. They stay now. Bagnon was not concerned.
+- ElvUI: its bags get their arrows even when it starts before DeltaSim.
+- Tooltip: the bar shrank and grew several times a second while the mouse stayed on an item. It keeps its size.
+- Loot rolls and the pages of the window: a tooltip opened early could stay on "Calculating…" after the answer had arrived. It now updates by itself.
+- Bags that stay open while you gain a level keep their arrows.
+- Outfits: your choices are no longer forgotten when the game takes a moment to list your outfits.
+- A damaged settings file no longer breaks a page.
+
 ## Changelog · 0.39.0
 
 - Tooltips, lighter and the same everywhere. No calculation changes.

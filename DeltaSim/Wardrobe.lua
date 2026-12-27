@@ -269,13 +269,14 @@ function W.read()
  if text~=W.text then W.text,W.list,W.base=text,list,nil;W.stamp=W.stamp+1 else for j,o in ipairs(list) do W.list[j].away=o.away end end
  local state=S.state
  -- The client may know nothing yet, just after the login: what the last session said waits for it, one minute at most. Later, or once
- -- some were seen, none means that the player deleted them.
+ -- some were seen, none means that the player deleted them, when the client says that they changed.
  if #list==0 then
   W.now=nil
-  if W.had or GetTime()-born>60 then state.outfit,state.outfits,state.banked=nil end
+  if W.had and W.changed or not W.had and GetTime()-born>60 then state.outfit,state.outfits,state.banked=nil end
+  W.changed=nil
   return
  end
- W.had,W.moved=true,true
+ W.had,W.moved,W.changed=true,true,nil
  -- The game gives the number of a deleted outfit to the next one: what he said of the first does not stay for it.
  local known={};for _,o in ipairs(list) do known[o.id]=true end
  for id in pairs(state.outfits or {}) do if not known[id] then state.outfits[id]=nil end end
@@ -528,6 +529,7 @@ for _,e in ipairs({"EQUIPMENT_SETS_CHANGED","EQUIPMENT_SWAP_FINISHED","BAG_UPDAT
 local open
 events:SetScript("OnEvent",function(_,e)
  W.dirty=true
+ if e=="EQUIPMENT_SETS_CHANGED" then W.changed=true end
  if e=="BANKFRAME_OPENED" then open=true elseif e=="BANKFRAME_CLOSED" then open=nil end
  if open then W.look() end
  if e:sub(1,9)=="EQUIPMENT" then W.follow() end

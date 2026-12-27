@@ -45,6 +45,34 @@ def picture(vm,name):
     quests.bind(vm)
     ui.draw(None,name,strict=True,commands=list(ui.s.rollLayout(ui.s.loot.active).values()),dims=tuple(ui.s.rollSize.values()),scale=2)
 
+def follows():
+    """The answer comes under a mouse that rests on the piece: the client sends no OnEnter, and only the answer of the area changed."""
+    import hover
+    vm=session()
+    vm.globals().mockWidth=ui.game_width
+    vm.execute(hover.TIP.replace("function settle(","function page("))
+    vm.execute('''
+login()
+mockStart(1,mockItem(13968),60)
+until_(function() return L.active and not L.active.item.result.n end)
+local area
+for _,f in ipairs(mockFrames) do if f.kind=="Button" and f.shown and f.answer and f.answer.item and f.itemID==13968 then area=f end end
+for _,k in ipairs({"GetLeft","GetRight","GetTop"}) do area[k]=function() return 100 end end
+area.GetEffectiveScale=function() return 1 end
+area.IsMouseOver=function() return true end
+area.scripts.OnEnter(area)
+local tip=DeltaSimPreviewTooltip
+local function said() return table.concat(tip.lines,"\\n") end
+assert(said():find("Calcul en cours",1,true),said())
+until_(function() return fights(1)==60 end);frames(80)
+assert(not said():find("Calcul en cours",1,true) and said():find("DPS",1,true),said())
+-- The clock draws this window all the time: nothing is written again for it.
+local written,add=0,tip.AddLine
+tip.AddLine=function(...) written=written+1;return add(...) end
+frames(200);assert(written==0,written)
+''')
+    print("Roll: the tooltip of the piece follows its answer under a mouse that rests, and is written once OK")
+
 def extended():
     vm=session()
     vm.execute('''
@@ -191,5 +219,5 @@ mockEnd(1);settle()
 
 if __name__=="__main__":
     import parallel
-    parallel.run("rolls",[(n,()) for n in ("extended","several","together","stopped")])
+    parallel.run("rolls",[(n,()) for n in ("extended","follows","several","together","stopped")])
     print("Group loot window OK")

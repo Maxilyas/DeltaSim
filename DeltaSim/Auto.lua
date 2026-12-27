@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.39.0"
+A.build="0.39.1"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -220,12 +220,15 @@ local function replace(t,w,r,clear)
 end
 -- The lines of the game can be longer than ours. Its width is only known once it is on the screen: read once, never followed, or the
 -- tooltip would grow with what is written in it.
+-- A link of the chat leaves room for the cross that closes it (ItemRef.lua).
 local BESIDE=21
 local function fit(t,w)
  if combat() or watching[t]~=w or w.room or not t.GetWidth or not current(t,w) then return end
- local wide=t:GetWidth()
- if not usable(wide) or type(wide)~="number" or wide-BESIDE<(w.wide or 0)+3 then return end
- w.room=math.floor(wide-BESIDE)
+ local wide,pad=t:GetWidth(),t.GetPadding and t:GetPadding() or 0
+ if not usable(wide) or type(wide)~="number" or not usable(pad) then return end
+ wide=wide-BESIDE-(tonumber(pad) or 0)
+ if wide<(w.wide or 0)+3 then return end
+ w.room=math.floor(wide)
  local k=w.item.key
  replace(t,w,cache[k] or (job and not job.ahead and job.item.key==k and job.result.best and job.result),false)
 end
@@ -313,7 +316,10 @@ local function onItem(t,data)
  if prior and prior.item.key==v.key and current(t,prior) then return end
  local r=cache[v.key] or (job and not job.ahead and job.item.key==v.key and job.result.best and job.result)
  local w={owner=owner,data=t.GetPrimaryTooltipData and t:GetPrimaryTooltipData() or data,item=v,link=link,lines={},index={}}
- w.texts,w.wide=paintText(v,r)
+ -- Five times a second, the client empties the tooltip under a mouse that rests, and fills it again. The width that was read holds as
+ -- long as the mouse is on the same piece, or the bar would shrink and grow each time.
+ if prior and prior.item.key==v.key and prior.owner==owner then w.room=prior.room end
+ w.texts,w.wide=paintText(v,r,w.room)
  for j,text in ipairs(w.texts) do
   w.index[j]=t:NumLines()+1
   t:AddLine(text,1,1,1,false)
@@ -321,7 +327,7 @@ local function onItem(t,data)
  end
  watching[t]=w
  hinted(v.key)
- if not fighting and w.wide and C_Timer and C_Timer.After then C_Timer.After(0,function() pcall(fit,t,w) end) end
+ if not fighting and w.wide and not w.room and C_Timer and C_Timer.After then C_Timer.After(0,function() pcall(fit,t,w) end) end
  if fighting then return end
  if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end

@@ -232,6 +232,13 @@ local function mend(state)
   state.saved=list
  end
  if type(state.talentString)~="string" then state.talentString=nil end
+ for _,k in ipairs({"ideal","wishes","kills","goal","goals","outfits","banked","lootMemo"}) do if type(state[k])~="table" then state[k]=nil end end
+ if state.ideal and not (type(state.ideal.gear)=="table" and type(state.ideal.suffix)=="table") then state.ideal=nil end
+ if state.goal and type(state.goal.lines)~="table" then state.goal=nil end
+ for zone,seen in pairs(state.kills or {}) do
+  for name,count in pairs(type(seen)=="table" and seen or {}) do if type(count)~="number" then seen[name]=nil end end
+  if type(seen)~="table" then state.kills[zone]=nil end
+ end
 end
 function RS.read(reset)
  if combat() then RS.message=RS.text("ui.readLater");return false end
@@ -595,6 +602,8 @@ local function init()
  DeltaSimDB=DeltaSimDB or {}
  copyDefaults(DeltaSimDB,DEFAULTS)
  local d=DeltaSimDB
+ if type(d.rates)~="table" then d.rates=nil end
+ if type(d.customContext)~="table" or type(d.customContext.target)~="table" then d.customContext=nil end
  RS.language.speak()
  if not fresh then RS.language.renew(d) elseif RS.language.key~="fr" then d.spoken=RS.language.key end
  RS.display.init(d,fresh);RS.display.since(d,fresh)

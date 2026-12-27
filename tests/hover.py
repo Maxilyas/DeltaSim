@@ -160,8 +160,18 @@ tip:hover(mockItem(17068));local before=mockWidth(tip.lines[3].text);frame()
 local wide=mockWidth(tip.lines[3].text)
 assert(before<wide and math.abs(wide-(mockWidth(long)-1))<=1.5 and math.abs(mockWidth(tip.lines[5].text)-wide)<=2,before.." "..wide)
 for i=1,5 do DeltaSim.auto.refresh();frame() end;assert(mockWidth(tip.lines[3].text)==wide and tip:GetWidth()==mockWidth(long)+20,"it grows")
+-- The client empties its tooltip five times a second and fills it again: the same width at once, and the same lines.
+local whole=tip:body()
+for i=1,5 do tip:hover(mockItem(17068));assert(mockWidth(tip.lines[3].text)==wide,"it shrinks before the next image");frame();assert(mockWidth(tip.lines[3].text)==wide) end
+assert(tip:body()==whole)
+-- Shift, then the hand that leaves it, between two of them.
+function IsShiftKeyDown() return true end;tip:hover(mockItem(17068));assert(#tip.lines>8)
+function IsShiftKeyDown() return false end;tip:hover(mockItem(17068));assert(tip:body()==whole)
 function IsShiftKeyDown() return true end;mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);assert(mockWidth(tip.lines[3].text)>=wide)
 function IsShiftKeyDown() return false end;mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0);assert(mockWidth(tip.lines[3].text)==wide)
+-- A link of the chat keeps sixteen units for its cross.
+function tip:GetPadding() return 16,0 end;tip:hover(mockItem(8250));frame();assert(mockWidth(tip.lines[3].text)<=mockWidth(long)-16)
+tip.GetPadding=nil;tip:hover(mockItem(17068))
 -- Another piece before the image is drawn, a tooltip that closes, a width that the client keeps to itself: nothing is written.
 tip:hover(mockItem(8250));tip:hover(mockItem(18821));frame();assert(not DeltaSim.auto.lastTipError)
 tip:hover(mockItem(8250));tip:Hide();frame()
