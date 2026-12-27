@@ -103,10 +103,12 @@ local function holds(life,taken,out,n)
  local lasts=life/mean
  for i=1,n do out[i]=lasts*(2-taken[i]/mean) end
 end
+-- A spell of a piece whose threat is not its damage: the share of it that counts, and what it adds on each of so many foes.
+F.odd={[21992]={share=.5,adds=63,most=5}} -- Thunderfury (sim/common/classic/items_weapons.go)
 function F.judge(c,aim,life)
  local beside,called={},{}
  c.beside,c.called=beside,called
- function c.lent() local all=0;for r in pairs(called) do all=all+r.dmg end;return all end
+ function c.lent() local all=0;for r,share in pairs(called) do all=all+share*r.dmg end;return all end
  function c.worth(sum,d)
   local threat,damage=(sum*c.menace+c.loud)/d,sum/d
   beside.taken=c.taken/d

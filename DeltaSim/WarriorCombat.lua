@@ -955,7 +955,15 @@ function E.NewFight(c)
     follow(pr,u)
     for _=2,count do follow(pr,roll(again)) end
    end
-  elseif kind=="damage" then return damageEffect(pr,def,r)
+  elseif kind=="damage" then
+   local fire,odd=damageEffect(pr,def,r),K and DeltaSimFoe.odd[def.spell]
+   if not odd then return fire end
+   c.called[r]=1-odd.share
+   return function(u,main,white)
+    if spellStats~=stats then spellTable() end
+    K.adds(odd.adds*min(odd.most,targets(t))*(1-spellMiss))
+    fire(u,main,white)
+   end
   elseif kind=="buff" then
    local key,st,dur,most=pr.key,def.versusDemon and c.mob==2 and {ap=120} or def.stats,def.dur,def.stacks
    -- 10 ms after the hit: the Windfury strike of the same instant is without it.
@@ -1806,6 +1814,7 @@ function E.NewFight(c)
  end
  X=E.Extras(c,{
   roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=function() end,record=record,
+  parried=front and c.creature and function() avoided(true) end,
   now=function() return t end,left=function() return duration-t end,
   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
   critical=function(u) if spellStats~=stats then spellTable() end return u<spellCrit end,
