@@ -1895,6 +1895,7 @@ local T={
  ["room.targetTip.heal"]="How long the fight lasts, whom you heal, and how you play.",
  ["target.lengthTip.heal"]="A short fight asks for strong heals, a long one for mana that lasts.",["target.levelTip.heal"]="Your heals do not depend on it.",["target.countTip.heal"]="Your heals do not depend on it: choose whom you heal on the right.",
  ["target.pauseTip.heal"]="A moment when nobody needs a heal. Your mana comes back.",["target.capsTip.heal"]="What you already have, without temporary effects. A heal never misses: hit is worth nothing.",
+ ["target.more.heal"]="A pause in the fight…",["target.moreTip.heal"]="The moments when nobody needs a heal.",
  ["buff.powerInfusions.tip.heal"]="+20% healing, 15 s",
  ["seek.free.heal"]="Your choice: this point opens the rest of the tree, it does not change your healing here.",["seek.lost.heal"]="Utility: this talent does not change your healing here, but it can help you elsewhere.",
  ["seek.name.keptTip.heal"]="The best tree that keeps all your points without an effect on this healing.",["seek.name.bestTip.heal"]="The most healing. Only the talents you marked “kept” are sure to stay.",

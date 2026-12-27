@@ -1829,6 +1829,7 @@ local T={
  ["room.targetTip.heal"]="Combien de temps dure le combat, qui tu soignes, et comment tu joues.",
  ["target.lengthTip.heal"]="Un combat court demande des soins forts, un long une mana qui dure.",["target.levelTip.heal"]="Tes soins n’en dépendent pas.",["target.countTip.heal"]="Tes soins n’en dépendent pas : choisis à droite qui tu soignes.",
  ["target.pauseTip.heal"]="Moment où personne n’a besoin de soins. Ton mana revient.",["target.capsTip.heal"]="Ce que tu as déjà, sans effet temporaire. Un soin ne rate jamais : le toucher ne sert pas.",
+ ["target.more.heal"]="Une pause dans le combat…",["target.moreTip.heal"]="Les moments où personne n’a besoin de soins.",
  ["buff.powerInfusions.tip.heal"]="+20 % de soins, 15 s",
  ["seek.free.heal"]="Au choix : ce point ouvre la suite de l’arbre, il ne change pas tes soins ici.",["seek.lost.heal"]="Utilitaire : ce talent ne change pas tes soins ici, mais il peut te servir ailleurs.",
  ["seek.name.keptTip.heal"]="Le meilleur arbre qui garde tous tes points sans effet sur ces soins.",["seek.name.bestTip.heal"]="Le plus de soins. Seuls les talents que tu as marqués « gardé » restent à coup sûr.",

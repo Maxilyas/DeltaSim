@@ -277,3 +277,92 @@ end)()''')
     assert not bad,bad
     assert n>150 and open_<40,(n,open_)
     print("%d pieces, enchants and drinks played by a healer, %d pieces named as not counted OK"%(n,open_))
+def screens():
+    """Everything a level 60 healer opens: his answers in HPS, what a piece does to a spell and to his mana, and no word of damage."""
+    import classes
+    for role in ("holy","disc"):
+        vm=classes.session("PRIEST",60);vm.execute(START%role+SCREENS,name="screens "+role)
+        again=classes.session("PRIEST",60,vm.eval("serialize(DeltaSimDB)"))
+        again.execute('start();assert(S.engine=="caster" and S.roles.now.key=="%s" and S.measure=="heal" and S.unit=="HPS" and S.sheet.engine=="caster" and S.sheet.options.group==5)'%role)
+        classes.session("PRIEST",60,'{language="en"}').execute(START%role+ENGLISH,name="english "+role)
+    # Below level 60 nothing fights for him: his points and his statistics, as before.
+    vm=classes.session("PRIEST",59)
+    vm.execute('''
+start();S.state.talentString=learn("holy",59);dress(59);reread();assert(S.roles.now.key=="holy" and not S.engine and not S.mana and not S.roles.early() and S.unit=="")
+levelUp(60);settle();S.state.talentString=learn("holy",60);reread();assert(S.engine=="caster" and S.unit=="HPS" and S.mana.heals and not S.ep)''',name="arrival")
+    print("Pages of a level 60 healer, Discipline and Holy: healing per second, five pages, five rooms, his habits, the other side and back, both languages OK")
+START=r'''
+start();R,E,H,W=S.roles,S.essential,S.companion,S.workshop
+DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=180,0,60
+local b;for _,x in ipairs(S.class.builds) do if x.role=="%s" then b=b or x end end
+worn={};for k,v in pairs(b.gear) do worn[k]=v end
+S.state.talentString=b.code;reread();SlashCmdList.DELTASIM("");mockDrain(60000);S.frame:Show()
+assert(R.now.key==b.role and R.why=="talents" and S.engine=="caster" and S.measure=="heal" and S.unit=="HPS" and S.sheet and not S.ep and S.mana.heals)
+-- Words: every text on the screen, and what the mouse says over it. A healer reads neither DPS, nor damage, nor an enemy to strike. What
+-- the game measured is damage: those pages keep their words, and so does a piece whose own text names what it gives.
+local en=S.language=="en"
+local never=en and {"DPS","your damage","strike","in the back","melee"} or {"DPS","tes dégâts","frapper","dans le dos","mêlée","coups blancs"}
+local spared={};for key,text in pairs(S.texts) do if key:find("^real") or key:find("^log") or key:find("^history") or key:find("^review") or key:find("^share") or key:find("^side") then spared[#spared+1]=text end end
+local function sound(where)
+ S.Draw();assert(not S.lastDrawError,S.lastDrawError);mockDrain(400000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+ for _,c in ipairs(S.layout()) do for _,w in ipairs({c.text or "",c.tip or "",c.nativeTip or ""}) do if w~="" then
+  local text=w:gsub("|T.-|t",""):gsub("|c%%x%%x%%x%%x%%x%%x%%x%%x",""):gsub("|r","")
+  for _,word in ipairs(never) do if text:find(word,1,true) then
+   local fine=false;for _,t in ipairs(spared) do fine=fine or #t>3 and (text:find(t,1,true) or t:find(text,1,true)) end
+   assert(fine,where..": "..text)
+  end end
+  for word in text:gmatch("%%f[%%a]%%l+%%.%%a[%%a%%d%%.]*") do assert(not (word:find("^unit%%.") or word:find("^fight%%.") or word:find("^play%%.") or word:find("^beside%%.") or word:find("^source%%.")),where..": the key "..word) end
+ end end end
+end
+'''
+SCREENS=r'''
+for page=1,5 do E.navigate(page);sound("page "..page) end
+for _,room in ipairs({"pieces","talents","prep","target","sets"}) do E.lab(room);sound("room "..room) end
+for part=1,4 do E.settings=part;E.navigate(4);sound("settings "..part) end
+-- A staff that helps: the answer, then his strength and his mana beside it.
+local item=S.loot.parse(mockItem(18608));S.loot.calculate(item,60);mockDrain(200000)
+local v=S.verdict.current(item);local row=v.rows[1]
+assert(row.unit=="HPS" and row.delta>row.margin and #row.beside==2 and row.beside[1].word=="spell" and row.beside[2].word=="lasts" and row.beside[1].delta>50,serialize(row))
+-- What a healer does not count is said, what hurts gives nothing.
+local M=DeltaSimProfiles
+assert(M.partialItem(21625) and M.partialItem(940) and not M.partialItem(18820) and not M.partialItem(13382))
+-- The page of the fight: what the heals add up to, and what helps the most.
+E.navigate(3);S.simulate(false,true,true);mockDrain(200000)
+local m,one,top=S.essentialModel().fight,S.results.dps,0
+for _,x in ipairs(m.bars) do top=top+x.value;assert(S.mana.icon(x.key or x.name,S.sheet) or true) end
+assert(math.abs(top/one-1)<.02,top.." "..one)
+assert(#m.weights.rows==4);for _,x in ipairs(m.weights.rows) do assert(not x.name:find("Toucher",1,true),x.name) end
+assert(m.note==S.text("fight.noteHeal"),tostring(m.note))
+for _,name in ipairs({"Greater Heal","Flash Heal","Prayer of Healing","Renew","Prayer of Mending","Penance","Power Word: Shield","Divine Aegis","Holy Binding"}) do assert(S.mana.icon(name,S.sheet) and S.texts["source."..name],name) end
+-- Whom he heals and the books that he read: his only habits.
+local seen={};for _,x in ipairs(W.rooms.target.switches()) do seen[#seen+1]=x.key end
+assert(table.concat(seen," ")=="group bookGreaterHeal bookPrayerOfHealing bookRenew",table.concat(seen," "))
+W.change(function(x) x.options.group=5 end);mockDrain(200000);if not S.results then S.simulate(false,true,true);mockDrain(200000) end;assert(S.results.dps>one);sound("a group")
+E.lab("target");sound("room of a group")
+-- The searches: talents, the best outfit of the bags, what another place gives.
+E.lab("talents");W.rooms.talents.show("best");S.search.start("talents");mockDrain(400000);sound("best talents");assert(S.search.found("talents"),"no answer about talents")
+W.rooms.talents.show("models");sound("known builds");W.rooms.talents.show("trees")
+E.lab("sets");W.rooms.sets.view="best";S.planner.run();mockDrain(400000);sound("best outfit");W.rooms.sets.view="list"
+-- The fight that he copies opens the page of a healer.
+local copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.healerPriest.options.prayerOfMendingJumps==5 and not copied.player.dpsPriest)
+-- The other side of the class, and back: its own numbers, words and habits.
+R.choose("shadow");mockDrain(200000);assert(S.unit=="DPS" and not S.measure and not S.mana.heals and S.text("fight.from")~=S.texts["fight.from.heal"])
+assert(S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB)).player.dpsPriest)
+R.choose(nil);mockDrain(200000);assert(S.unit=="HPS" and S.measure=="heal" and S.mana.heals and S.sheet.options.group==5,tostring(S.sheet.options.group))
+-- With points, his words stay those of who heals.
+S.toggleMode(true);mockDrain(100000);assert(S.unit=="EP" or S.unit=="pts");for page=1,5 do E.navigate(page);sound("points "..page) end
+S.toggleMode(false);mockDrain(100000);assert(S.unit=="HPS")
+for _,c in ipairs({"","sacs","objectifs","combat","atelier","talents","preparation","boss","tenue","contexte solo","contexte raid","verdict 18608","role","stats","aide"}) do SlashCmdList.DELTASIM(c);mockDrain(100000);assert(not S.lastDrawError,c) end
+mockEvent("PLAYER_LOGOUT")
+'''
+ENGLISH=r'''
+for page=1,5 do E.navigate(page);sound("page "..page) end
+for _,room in ipairs({"pieces","talents","prep","target","sets"}) do E.lab(room);sound("room "..room) end
+for part=1,4 do E.settings=part;E.navigate(4);sound("settings "..part) end
+'''
+PARTS=("rules","numbers","mana","sides","coverage","screens")
+if __name__=="__main__":
+    import parallel
+    wanted=[a for a in sys.argv[1:] if not a.startswith("-") and not a.endswith(".zip")]
+    parallel.run("heals",[(name,()) for name in PARTS if not wanted or name in wanted])
+    print("Healers of level 60 OK")
