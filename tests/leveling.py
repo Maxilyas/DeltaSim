@@ -68,7 +68,7 @@ def session(level,gear="{}",bags="{}",token="ROGUE",saved=None,before=""):
 WAYS=dict(
     WARRIOR=dict(armsRoad=('sweepingStrikes',30,'measured'),furyRoad=('deathWish',30,'measured'),fury2hRoad=('bloodthirst',40,'measured')),
     PALADIN=dict(retributionRoad=('sealOfCommand',20,'measured'),holyRoad=('healingLight',15,'proposed')),
-    PRIEST=dict(shadowRoad=('shadowform',42,'measured')),
+    PRIEST=dict(shadowRoad=('shadowform',42,'measured'),smiteRoad=('penance',30,'measured')),
     MAGE=dict(frostRoad=('iceLance',27,'measured'),fireRoad=('ignite',24,'measured'),arcaneRoad=('arcaneWrath',25,'measured')),
     WARLOCK=dict(afflictionRoad=('siphonLife',30,'measured'),demonologyRoad=('demonicPact',40,'measured'),destructionRoad=('conflagrate',25,'measured')),
     SHAMAN=dict(enhancementRoad=('stormstrike',25,'measured'),elementalRoad=('callOfThunder',30,'measured'),restorationRoad=('riptide',40,'proposed')),

@@ -40,14 +40,15 @@ def ranks(vm,least):
         assert (int(last[w][0]) if w in last else None)==want,(w,last.get(w),want)
     assert not known(59,[q[0] for l in table.values() for q in l])
     # A talent teaches the first rank of its spell under the level of that rank, with its plain points; without it that rank stays unknown.
+    fired=dict((g.DeltaSimClasses.active.combat.fires or vm.table_from({})).items()) # a channel whose bolts are another spell
     taught=[w for w,on in (g.DeltaSimClasses.active.combat.taught or vm.table_from({})).items() if on]
     for w in taught:
         first=table[w][0];level=first[1]-3;early=dict((q.split()[0],q.split()[1:]) for q in g.low.known(level,None,vm.table_from({w:1})).split('\n'))
         assert int(early[w][0])==first[0] and w not in known(level),(w,early.get(w))
-        if len(first)>8 and first[5]:assert abs(float(early[w][1])-first[5])<1e-3,(w,early[w],first)
+        points=first[6 if w in fired else 5] if len(first)>8 else 0
+        if points:assert abs(float(early[fired.get(w,w)][1])-points)<1e-3,(w,early[w],first)
     # The rows of level 60, written by hand, are the last ranks: the points, the share, the mana, then a tick, its share, how many.
     rows=g.DeltaSimCasters['class'].spells;same=0
-    fired=dict((g.DeltaSimClasses.active.combat.fires or vm.table_from({})).items())
     for w,l in table.items():
         row=rows[fired.get(w,w)];q=l[-1]
         if not row:continue
@@ -157,7 +158,17 @@ def priest(vm):
     assert [x.fight(l,t,20).options.finishing for l,t in ((12,{}),(29,{}),(30,{}),(45,{}),(36,deep))]==[8,8,5,5,0] and x.fight(20,{},20,wand=None).options.finishing==0
     D=vm.globals().DeltaSimClasses.active.combat;q=x.fight(36,deep,20);D.played(q,vm.table_from({5019:6,2767:2,8105:4,17312:7,15286:2,1309595:2}),2)
     assert abs(q.options.finishing-3*q.bow.speed/q.castSpeed)<1e-9 and main(q)=={'Shadow Word: Pain','Mind Blast','Mind Flay','Shadow Word: Death','Vampiric Embrace','Shoot'},main(q)
-    print('The spells of his talents, the share of the wand, what a real fight shows: as asked')
+    # With Smite: three bolts of Penance a second apart, five ticks of Holy Fire, and Mind Flay never.
+    light=lambda level,talents,seconds=20,**o:x.fight(level,talents,seconds,dict(o,style='smite'),sp=0,spellCrit=-99,**SURE)
+    bolts=[t for t,w,n,_,_ in x.watch(light(32,dict(penance=1),finishing=0,noBlast=True,noPain=True,noFire=True)) if w=='hit' and n=='Penance']
+    assert len(bolts)==6 and [round(b-a,3) for a,b in zip(bolts[:3],bolts[1:3])]==[1,1] and bolts[3]-bolts[0]>=12,bolts
+    burn=[(t,n) for t,w,n,_,_ in x.watch(light(32,{},15,finishing=0,noBlast=True,noPain=True)) if w=='hit' and n.startswith('Holy Fire')]
+    assert [n for _,n in burn]==['Holy Fire']+5*['Holy Fire burn'] and all(abs(b-a-2)<1e-6 for (a,_),(b,_) in zip(burn,burn[1:])),burn
+    base={'Shadow Word: Pain','Mind Blast','Smite','Shoot'}
+    for level,talents,more in ((12,{},set()),(20,{},{'Holy Fire'}),(25,dict(penance=1),{'Holy Fire','Penance'}),(32,dict(penance=1,mindFlay=1),{'Holy Fire','Penance'}),(45,dict(penance=1,devouringContagion=2),{'Holy Fire','Penance','Devouring Plague'})):
+        q=light(level,talents);assert main(q)==base|more and q.options.finishing==(8 if level<30 else 5),(level,main(q))
+    q=light(32,dict(penance=1));D.played(q,vm.table_from({591:9,585:0,8092:2,5019:4}),2);assert q.options.noFire and q.options.noPain and not q.options.noBlast and not q.options.penance,dict(q.options)
+    print('The spells of his talents, in the Shadow and with Smite, the share of the wand, what a real fight shows: as asked')
 def shaman(vm):
     """What the game says of an elemental Shaman under level 60: two logs of the reference (EV-0137), then real fights (tools/below60/spells.py)."""
     x=Table(vm);main=lambda q:{k for k,v in x.casts(q).items() if v>.4}
