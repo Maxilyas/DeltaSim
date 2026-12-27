@@ -632,7 +632,6 @@ local T={
  ["items.same"]="Pareil",
  ["items.worse"]="Moins bien",
  ["items.none"]="Sans réponse",
- ["items.wear"]="Tu portes",
  ["items.nothing"]="Rien",
  ["items.low"]="Moins bien",["items.bare"]="Vide",
  ["items.high"]="Mieux",

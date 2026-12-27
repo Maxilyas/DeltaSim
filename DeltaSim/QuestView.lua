@@ -61,7 +61,10 @@ function P.result(ui,x,y,w,row,alone,instead)
  if not number and tone==F.dim then F.text(ui,x,y+10,w,40,word,tone,26,"RIGHT");return end
  if not alone then F.text(ui,x,y-1,w,22,word,tone,16,"RIGHT") end
  local at=y+(alone and 10 or 20)
- if number then F.text(ui,x,at,w,40,number,tone,alone and 34 or 30,"RIGHT")
+ if number then
+  local unit=math.ceil(F.width(row.unit,12))+6
+  F.text(ui,x,at,w-unit,40,number,tone,alone and 34 or 30,"RIGHT")
+  F.text(ui,x+w-unit,at+(alone and 15 or 13),unit,20,row.unit,F.dim,12,"RIGHT")
  else F.mark(ui,V.badge(row),x+w-(alone and 24 or 19),at+20,alone and 44 or 36) end
 end
 -- A piece and what it replaces. A long name takes two smaller lines instead of losing its end.

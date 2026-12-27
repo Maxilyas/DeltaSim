@@ -937,12 +937,9 @@ local function marks(v)
   if v.page==1 then
    m.selected=E.slot==slot or nil
    m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] or nil
-   m.weak=v.weak==slot and not m.mark or nil
-   -- Below level 60 no gain is a number: the item level tells which piece lags behind.
-   if S.facts.available() then
-    local info=db.items[data.id]
-    m.best=info and info.ilvl and {text=tostring(info.ilvl),weak=v.weak==slot or nil,tip=T("view.itemLevel",info.ilvl)} or nil
-   else m.best=most(v,slot) end
+   m.weak=v.weak==slot or nil
+   -- Below level 60 no gain is a number: one word, under the place that lags behind.
+   if S.facts.available() then m.best=m.weak and {text=T(data.id and "sheet.weak" or "sheet.weakEmpty"),weak=true} or nil else m.best=most(v,slot) end
    if m.weak then tip=T("home.weakTip").."\n"..tip end
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
   elseif v.page==5 then

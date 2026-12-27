@@ -708,7 +708,6 @@ local T={
  ["items.same"]="Same",
  ["items.worse"]="Worse",
  ["items.none"]="No answer",
- ["items.wear"]="You wear",
  ["items.nothing"]="Nothing",
  ["items.bare"]="Empty",["items.low"]="Worse",
  ["items.high"]="Better",
