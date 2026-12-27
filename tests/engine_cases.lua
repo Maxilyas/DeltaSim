@@ -17,7 +17,7 @@ local own={}
 -- Without a word, a Priest is the one of the shadows. Who holds also wears what answers a blow, and has an aim.
 local role=not healer and (way~="" and DeltaSim.roles.now or DeltaSimClasses.active.key=="PRIEST" and DeltaSim.roles.find("shadow")) or nil
 local tank=role and role.side=="hold"
-for j=1,known do if (not role or presets[j].role==role.key) and (not healer or plays(presets[j])) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
+for j=1,known do if (not role or presets[j].role==role.key) and (not healer and not class.engines or plays(presets[j])) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"
 local X=(not class.engines or class.engine=="caster") and DeltaSimCasters or nil -- a class that casts keeps the effects of its pieces in a table of its own
 engineCases={first=own[1],casts=X}
@@ -188,6 +188,7 @@ function C.random(k)
   if maybe(.5) then o.group=5 end
   local books={};for name in pairs(class.combat.books) do books[#books+1]=name end;table.sort(books)
   for _,name in ipairs(books) do if maybe(.3) then o[name]=true end end
+  if class.key=="SHAMAN" and maybe(.3) then o.waterTotem="stream" end
   b.loose=true
   for _=1,range(0,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="PRIEST" then

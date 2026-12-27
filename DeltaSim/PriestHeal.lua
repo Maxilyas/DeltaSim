@@ -256,12 +256,9 @@ function H.fight(c,f,own,k)
  end
 end
 
--- ---- what the pages ask: the same words as for the other side of the class (PriestCombat.lua), read by who heals. Whom he heals is a fact, not
--- a habit to look for: nobody picks the wounded.
+-- ---- what the pages ask: the same words as for the other side of the class (PriestCombat.lua), read by who heals.
 H.own(D,"habits",function(b,flag,words)
- local text=DeltaSim.text
- local out={words("group",{{nil,text("play.groupOne")},{5,text("play.groupFive")}},nil,nil,true)}
- out[1].spell=10961
+ local out={H.people(words,10961)}
  for _,key in ipairs({"greaterHeal","prayerOfHealing","renew"}) do out[#out+1]=flag(books[key],false,D.books[books[key]],true) end
  return out
 end)

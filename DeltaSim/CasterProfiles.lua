@@ -103,9 +103,9 @@ function D.detect(talents)
 end
 -- The list of priorities follows the talents, unless the player chose one (options.style).
 function D.style(b) return b.options and b.options.style or style(class.builds[D.detect(b.talents or {})]) end
--- What the character has learned from a book is a fact: it stays.
+-- What the character has learned from a book is a fact, and so is whom he heals (Healers.lua): it stays.
 function D.auto(b)
- local learned={}
+ local learned={group=D.heals and b.options and b.options.group}
  for key in pairs(D.books or {}) do learned[key]=b.options and b.options[key] or nil end
  b.options=learned
 end
@@ -162,6 +162,7 @@ function M.live(state,found)
   end
  end
  for key,id in pairs(D.books or {}) do if knows(id) then b.options[key]=true end end
+ if D.heals and state then b.options.group=state.people end
  return b
 end
 function D.migrate(b,live)

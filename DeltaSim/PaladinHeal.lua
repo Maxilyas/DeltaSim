@@ -228,10 +228,7 @@ function D.finish(p)
 end
 D.fight=H.fight
 function D.habits(b,flag,words)
- local text=DeltaSim.text
- local out={words("group",{{nil,text("play.groupOne")},{5,text("play.groupFive")}},nil,nil,true),flag("bookHolyLight",false,D.books.bookHolyLight,true)}
- out[1].spell=1311595
- return out
+ return {H.people(words,1311595),flag("bookHolyLight",false,D.books.bookHolyLight,true)}
 end
 local icons={["Holy Light"]=10329,["Flash of Light"]=19943,["Flash of Light (R5)"]=19942,["Holy Shock"]=20930,["Light's Vigil"]=1311595,["Divine Favor"]=20216}
 function D.icon(name,b) return name=="Holy Light" and b.options.bookHolyLight and D.books.bookHolyLight or icons[name] end

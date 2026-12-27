@@ -283,8 +283,8 @@ end
 
 H.own(D,"habits",function(b,flag,words)
  local text=DeltaSim.text
- local out={words("group",{{nil,text("play.groupOne")},{5,text("play.groupFive")}},nil,nil,true),words("waterTotem",{{nil,text("play.waterSpring")},{"stream",text("play.waterStream")}}),flag("bookHealingWave",false,25357,true)}
- out[1].spell,out[2].spell=10623,10497
+ local out={H.people(words,10623),words("waterTotem",{{nil,text("play.waterSpring")},{"stream",text("play.waterStream")}}),flag("bookHealingWave",false,25357,true)}
+ out[2].spell=10497
  return out
 end)
 local icons={["Healing Wave"]=10396,["Healing Wave (R8)"]=10395,["Lesser Healing Wave"]=10468,["Chain Heal"]=10623,["Chain Heal (R2)"]=10622,Riptide=1239243,["Riptide (R2)"]=1239242,["Riptide (R1)"]=408521,

@@ -168,7 +168,7 @@ local copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copi
 R.choose("retribution");mockDrain(200000);assert(S.unit=="DPS" and S.engine=="mana" and not S.measure and not S.mana.heals and S.text("fight.from")~=S.texts["fight.from.heal"] and S.text("origin.proof")==S.texts["origin.proof"])
 assert(S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB)).player.retributionPaladin)
 R.choose("tank");mockDrain(200000);assert(S.unit~="HPS" and S.measure~="heal")
-R.choose(nil);mockDrain(200000);assert(S.unit=="HPS" and S.measure=="heal" and S.mana.heals and S.sheet.engine=="caster")
+R.choose(nil);mockDrain(200000);assert(S.unit=="HPS" and S.measure=="heal" and S.mana.heals and S.sheet.engine=="caster" and S.sheet.options.group==5)
 S.toggleMode(true);mockDrain(100000);assert(S.unit=="EP" or S.unit=="pts" or S.unit=="HPS");for page=1,5 do E.navigate(page);sound("points "..page) end
 S.toggleMode(false);mockDrain(100000);assert(S.unit=="HPS")
 for _,c in ipairs({"","sacs","objectifs","combat","atelier","talents","preparation","boss","tenue","contexte solo","contexte raid","verdict 23006","role","stats","aide"}) do SlashCmdList.DELTASIM(c);mockDrain(100000);assert(not S.lastDrawError,c) end
