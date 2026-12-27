@@ -16,6 +16,17 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.39.1 · 27 décembre 2026 · Une relecture contre le vrai code du jeu
+
+Aucune fonction nouvelle, aucun calcul changé. La 0.39.0 a été relue par des yeux neufs, à côté du code de l’interface du jeu.
+
+- **La banque du jeu perdait ses flèches** une image après la page, depuis la 0.38.4 : DeltaSim prenait ses cases pour celles d’un autre addon, dont le sac est inconnu. Bagnon n’était pas touché ([comment](docs/FENETRE.md#dans-les-sacs)).
+- **ElvUI** est suivi même quand il démarre avant DeltaSim.
+- **La barre de l’infobulle rétrécissait** plusieurs fois par seconde : le jeu vide et remplit l’infobulle tant que la souris y reste. Sa largeur est gardée.
+- **« Calcul en cours… »** pouvait rester écrit sur un jet de butin ou une page après l’arrivée de la réponse.
+- **Gagner un niveau, sacs ouverts**, n’efface plus les flèches, et une liste de tenues vide un instant ne fait plus oublier les choix du joueur.
+- **Une sauvegarde abîmée** ne casse plus une page.
+
 ### 0.39.0 · 27 décembre 2026 · L’infobulle, plus légère et la même partout
 
 Aucun calcul ne change. Tout vient de trois films en jeu et d’une remarque : « avec Maj, ça fait un gros pavé », et « le survol dans la fenêtre n’a pas la même tête que dans les sacs ».
