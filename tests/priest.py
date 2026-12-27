@@ -690,26 +690,27 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(not line:find(word),c..": "..line) end end
 end
--- The three other roles keep their points, and their statistics beside: no fight, no DPS on any page.
-for _,name in ipairs({"smite","disc","holy"}) do
+-- The one who smites keeps his points, and their statistics beside: no fight, no DPS on any page. Those who heal have their own side (tests/heals.py).
+for _,name in ipairs({"smite"}) do
  R.choose(name);mockDrain(100000);assert(R.now.key==name and not S.engine and not S.mana and S.ep and S.unit=="pts" and not R.fights(),name)
  for page=1,5 do E.navigate(page);S.Draw();mockDrain(60000);S.Draw();for _,c in ipairs(S.layout()) do assert(not (c.text and tostring(c.text):find("DPS",1,true)),name.." page "..page..": "..tostring(c.text)) end end
  R.method(true);mockDrain(60000);assert(not S.ep and not S.engine and S.facts.available() and S.unit=="",name);R.method(nil)
 end
-R.choose("shadow");mockDrain(100000);assert(S.engine=="caster" and S.unit=="DPS")
+for _,name in ipairs({"disc","holy"}) do R.choose(name);mockDrain(100000);assert(R.now.key==name and S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS" and R.fights(),name) end
+R.choose("shadow");mockDrain(100000);assert(S.engine=="caster" and S.unit=="DPS" and not S.mana.heals)
 mockEvent("PLAYER_LOGOUT")
 '''
 def pages():
-    '''Everything a level 60 Shadow Priest opens: names of spells, statistics of a caster, his habits, the searches. The roles without fights.'''
+    '''Everything a level 60 Shadow Priest opens: names of spells, statistics of a caster, his habits, the searches. The role without fights.'''
     import classes
     vm=classes.session("PRIEST",60)
     vm.execute(PAGES,name="pages shadow")
     # The sheet comes back at the next login, with the fights.
     again=classes.session("PRIEST",60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('start();assert(S.engine=="caster" and S.roles.now.key=="shadow" and S.sheet and not S.sheet.fallback)')
-    print("Pages of a level 60 Shadow Priest: five pages, five rooms, every habit, the searches, a real fight, three roles without fights, the next login OK")
+    print("Pages of a level 60 Shadow Priest: five pages, five rooms, every habit, the searches, a real fight, a role without fights, two who heal, the next login OK")
 def arrival():
-    '''From 59 to 60: statistics and the fights to come, then fights with the whole sheet. A healer keeps his points.'''
+    '''From 59 to 60: statistics and the fights to come, then fights with the whole sheet, for who heals too.'''
     import classes
     vm=classes.session("PRIEST",59)
     vm.execute('''
@@ -727,8 +728,8 @@ assert(S.engine=="caster" and S.mana and S.unit=="DPS" and S.sheet.engine=="cast
 S.simulate(false,true,true);mockDrain(200000);assert(S.results and S.results.dps>50)
 ''',name="arrival")
     vm=classes.session("PRIEST",59)
-    vm.execute('start();S.state.talentString=learn("holy",59);dress(59);reread();levelUp(60);settle();S.state.talentString=learn("holy",60);reread();assert(S.roles.now.key=="holy" and not S.engine and not S.mana and S.ep and S.unit=="pts")',name="arrival of a healer")
-    print("From level 59 to 60: answers for later, then the fights of the shadows begin; a healer keeps his points OK")
+    vm.execute('start();S.state.talentString=learn("holy",59);dress(59);reread();levelUp(60);settle();S.state.talentString=learn("holy",60);reread();assert(S.roles.now.key=="holy" and S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS");S.simulate(false,true,true);mockDrain(200000);assert(S.results and S.results.dps>50 and S.results.beside.spell)',name="arrival of a healer")
+    print("From level 59 to 60: answers for later, then the fights begin, for who hurts and for who heals OK")
 
 if __name__=="__main__":
     if sys.argv[1:2]==["edits"]:print(edits(sys.argv[2]));sys.exit()
