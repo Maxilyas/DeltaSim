@@ -192,7 +192,7 @@ end
 -- One change of the chosen outfit, with what it brings by itself.
 local function change(ui,row,q,x,y,w)
  local v=#row.parts==1 and row.value or q.value
- local text=q.error and "?" or not v and "…" or math.abs(v.delta)<.05*S.grain and "=" or W.number(v.delta)
+ local text=q.error and "?" or not v and "…" or math.abs(v.delta)<.05 and "=" or W.number(v.delta)
  F.text(ui,x+w-58,y,58,36,text,v and not q.error and (v.n>0 and v.n<B.firm and F.dim or F.tone[B.face(v)]) or F.dim,15,"RIGHT")
  local wide,tip,id=w-102
  local try=not row.trial and function() W.change(q.try,T("sets.triedPart")) end or nil
@@ -236,7 +236,7 @@ local function detail(ui,row,X0,Y,w,h)
    local v=q.value
    local x=X0+14+(j-1)*wide
    F.text(ui,x,y,wide-6,18,T("context."..q.where),F.dim,12,"CENTER")
-   F.text(ui,x,y+17,wide-6,24,v and (math.abs(v.delta)<.05*S.grain and "=" or W.number(v.delta)) or "…",v and (v.n<B.firm and F.dim or F.tone[B.face(v)]) or F.dim,17,"CENTER")
+   F.text(ui,x,y+17,wide-6,24,v and (math.abs(v.delta)<.05 and "=" or W.number(v.delta)) or "…",v and (v.n<B.firm and F.dim or F.tone[B.face(v)]) or F.dim,17,"CENTER")
    ui.hit(x,y,wide-6,42,S.share.shift(function() return S.share.outfit(row,q) end),T("context."..q.where).."\n"..W.explain(v)..(S.share.ready(v) and "\n"..T("share.shift") or "")).answer=v and W.answer(v,{notes=S.share.ready(v) and T("share.shift") or nil}) or nil
   end
   y=y+50

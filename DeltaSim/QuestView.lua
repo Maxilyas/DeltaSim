@@ -23,13 +23,13 @@ P.fit=fit
 -- Whole numbers from ten up: the margin of a simulation is wider than their decimals. The
 -- tooltips keep them.
 local digits=S.digits
-local function short(text) return comma((text:gsub("%.0$",""))) end
+local function short(text) return (text:gsub("[.,]0( ?%%?)$","%1")) end
 function P.number(v) return short((S.deltaDisplay(v,digits(v)))) end
 -- A margin is never written as zero.
-function P.margin(v) return short(string.format("%."..digits(v).."f",math.max(.1*S.grain,v))) end
+function P.margin(v) return short(S.around(v)) end
 function P.exact(row)
  local amount=V.amount(row)
- return amount and amount..(row.margin and " ± "..S.tenth(row.margin) or "")
+ return amount and amount..(row.margin and " ± "..S.written(string.format("%.1f",math.max(.1,row.margin))) or "")
 end
 -- The words of a comparison, then how far its number can be wrong.
 function P.sure(row,label)
@@ -61,7 +61,10 @@ function P.result(ui,x,y,w,row,alone,instead)
  if not number and tone==F.dim then F.text(ui,x,y+10,w,40,word,tone,26,"RIGHT");return end
  if not alone then F.text(ui,x,y-1,w,22,word,tone,16,"RIGHT") end
  local at=y+(alone and 10 or 20)
- if number then F.text(ui,x,at,w,40,number,tone,alone and 34 or 30,"RIGHT")
+ if number then
+  local unit=math.ceil(F.width(row.unit,12))+6
+  F.text(ui,x,at,w-unit,40,number,tone,alone and 34 or 30,"RIGHT")
+  F.text(ui,x+w-unit,at+(alone and 15 or 13),unit,20,row.unit,F.dim,12,"RIGHT")
  else F.mark(ui,V.badge(row),x+w-(alone and 24 or 19),at+20,alone and 44 or 36) end
 end
 -- A piece and what it replaces. A long name takes two smaller lines instead of losing its end.
@@ -223,7 +226,7 @@ local function card(ui,e,x,y,w,h,flag,hot,full)
   if ahead then line(231,ahead,F.tone[e.ahead.face],13) end
  else
   local number=P.number(row.delta)
-  local zero=number=="0"
+  local zero=math.abs(row.delta)<.05
   F.text(ui,x+6,y+150,w-12,34,zero and word or number,tone,zero and fit(word,w-12,24) or 28,"CENTER")
   F.gauge(ui,x+14,y+192,w-28,11,face,row.delta,row.margin,full)
   if row.direction~="equal" then
@@ -420,7 +423,7 @@ local function level(ui,rows)
  local y=OUT+TOP
  for j=1,math.min(#rows,FIRST) do owned(ui,rows[j],X,y,wide,j==1);y=y+ROW end
  for j,line in ipairs(R.lines) do bring(ui,line,X,y,wide,R.lines[j-1]);y=y+ROW end
- local more=#rows-FIRST
+ local more=math.max(0,#rows-FIRST)+#R.others
  local stops=R.came and not R.asked
  F.text(ui,X,h-OUT-39,stops and wide-150 or wide,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("card.foot"),F.dim,13,not R.came and "CENTER" or nil)
  if stops then stop(ui,X+wide-138,h-OUT-39) end
@@ -456,7 +459,7 @@ local function reminders(ui,rows)
   hover(ui,e,X,y,wide-36,LINE-6,function() R.open(e) end)
   F.button(ui,X+wide-32,y+17,22,22,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
  end
- local more=#rows-shown
+ local more=#rows-shown+#R.others
  if R.came and not R.asked then
   F.text(ui,X,h-OUT-39,wide-150,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("remind.foot"),F.dim,14)
   stop(ui,X+wide-138,h-OUT-39)

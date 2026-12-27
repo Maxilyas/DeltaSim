@@ -108,6 +108,12 @@ def answer():
     near(E.Run(p,40,3).dps,1.1*plain.dps,"a tenth more health",1e-9)
     delta,margin=g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40)
     near(delta,.1*plain.dps,"the difference, fight by fight",1e-9);assert 0<margin<.05*delta,margin
+    # What he reads: a share of the time he holds, in percent. The other measures keep their unit, beside it.
+    vm.execute('DeltaSim.measured("hold")')
+    share,around=g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40)
+    near(share,10,"a tenth more health in percent",1e-9);near(around/share,margin/delta,"its margin",1e-9)
+    near(g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40,1,"threat")[0],delta,"another measure",1e-9)
+    vm.execute('DeltaSim.measured()')
     print("One fight, three measures: the same whatever is asked, his health over what he takes OK")
 def coverage():
     """Every piece, enchant and drink that he can wear: it is played, or the player reads that it is not."""
@@ -146,20 +152,20 @@ end)()''')
     assert n>400 and open_<60,(n,open_)
     print("%d pieces, enchants and drinks played by a tank, %d pieces named as not counted OK"%(n,open_))
 def screens():
-    """Everything a level 60 tank opens: his answers in seconds, the two other measures, his aim, and no DPS where nothing is damage."""
+    """Everything a level 60 tank opens: his answers in percent, the two other measures, his aim, and no DPS where nothing is damage."""
     import classes
     vm=classes.session("WARRIOR",60);vm.execute(SCREENS,name="screens")
     again=classes.session("WARRIOR",60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('start();assert(S.engine=="rage" and S.roles.now.key=="tank" and S.measure=="threat" and S.unit==S.text("unit.threat"),tostring(S.measure))')
     classes.session("WARRIOR",60,'{language="en"}').execute(ENGLISH,name="english")
-    print("Pages of a level 60 tank: seconds, threat, damage, solo, the settings, five pages, five rooms, both languages OK")
+    print("Pages of a level 60 tank: survival, threat, damage, solo, the settings, five pages, five rooms, both languages OK")
 START=r'''
 start();R,E,H=S.roles,S.essential,S.companion
 DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=45,0,60
 local b;for _,x in ipairs(S.class.builds) do if x.role=="tank" then b=b or x end end
 worn={};for k,v in pairs(b.gear) do worn[k]=v end
 S.state.talentString=b.code;reread()
-assert(R.now.key=="tank" and R.why=="talents" and S.engine=="rage" and S.measure=="hold" and S.unit=="s" and S.sheet and not S.ep)
+assert(R.now.key=="tank" and R.why=="talents" and S.engine=="rage" and S.measure=="hold" and S.unit==S.text("unit.hold") and S.sheet and not S.ep)
 -- Words: every text on the screen, and what the mouse says over it.
 local function words()
  S.Draw();assert(not S.lastDrawError,S.lastDrawError)
@@ -181,13 +187,29 @@ local function sound(where)
 end
 '''
 SCREENS=START+r'''
--- A shield against his: the answer in seconds, then his threat and his damage on one line.
+-- A shield against his: the answer in percent, then his threat and his damage on one line, for who asks.
 local item=S.loot.parse(mockItem(1168));S.loot.calculate(item,60);mockDrain(200000)
 local v=S.verdict.current(item);local row=v.rows[1]
-assert(row.unit=="s" and row.beside and #row.beside==2 and row.beside[1].word=="threat" and row.beside[2].word=="damage" and not row.causes,serialize(row))
-local aside=S.verdict.beside(row);assert(aside:find("menace/s",1,true) and aside:find("DPS",1,true),aside)
-local function lines(short) local t={};for _,l in ipairs(S.verdict.lines(item,v,not short,true)) do t[#t+1]=type(l)=="table" and (l[1] or l.text or "") or l end;return table.concat(t,"\n") end
-for _,short in ipairs({true,false}) do local t=lines(short);assert(mockTold(t,aside) and t:find("%d s|r") and not t:find("dégâts en",1,true),t) end
+assert(row.unit=="survie" and not row.percent and row.beside and #row.beside==2 and row.beside[1].word=="threat" and row.beside[2].word=="damage" and not row.causes,serialize(row))
+row.beside={{word="threat",delta=-11,margin=2,share=-1},{word="damage",delta=.4,margin=.5,share=.1}}
+assert(S.verdict.measures(row)=="-11 TPS",S.verdict.measures(row))
+row.beside[2]={word="damage",delta=-5.3,margin=.5,share=-2}
+local aside=S.verdict.measures(row);assert(aside=="-11 TPS   ·   -5,3 DPS",aside)
+local function lines(short) return table.concat(S.verdict.lines(item,v,not short),"\n") end
+local t=lines(true);assert(t:find("%d %% survie|r") and not t:find("TPS",1,true) and not t:find("Mais",1,true),t)
+t=lines(false);assert(mockTold(t,"-11 TPS") and mockTold(t,"-5,3 DPS") and t:find("%d %% survie|r") and t:find("± %d,%d %%|r") and not t:find("de tes dégâts",1,true),t)
+-- The short answer only speaks of the rest when it is worth a second thought: a better piece that costs a twentieth of a measure, the worst.
+local kept=row.delta;row.delta,row.direction,row.partial,row.status=math.abs(kept),"gain",false,"gain"
+assert(not S.verdict.price(row));row.beside[1].share,row.beside[2].share=-5.2,-12.4;assert(S.verdict.price(row)=="Mais -12 % de dégâts",S.verdict.price(row))
+row.beside[2].margin=6;assert(S.verdict.price(row)=="Mais -5 % de menace" and mockTold(lines(true),"Mais -5 % de menace"),lines(true))
+row.delta,row.direction=-math.abs(kept),"loss";assert(not S.verdict.price(row))
+-- The unit of his role speaks for it under a piece of the bags. Not when his talents say another one, nor in DPS.
+DeltaSimDB.tips,DeltaSimDB.hinted=nil,99
+local function under()
+ GameTooltip:hover(mockItem(1168));mockDrain(200000);local t=GameTooltip:body();GameTooltip:Hide();assert(mockTold(t,S.unit),t)
+ return mockTold(t,S.text("tip.role",R.now.name)),t
+end
+S.loot.scanBags();S.state.told=nil;local named,t=under();assert(not named,t)
 -- What his shield does is said for a tank.
 assert(S.mana.guards(1168):find("par coup reçu",1,true) and S.mana.guards(13243))
 for page=1,5 do E.navigate(page);open();mockDrain(200000);sound("page "..page) end
@@ -195,20 +217,22 @@ for _,room in ipairs({"talents","prep","target","sets","bench"}) do if S.worksho
 -- The page of the fight: seconds in front of a boss, his damage alone in front of a creature.
 E.navigate(3);S.simulate(false,true,true);mockDrain(200000)
 local m=S.essentialModel().fight
+-- A total, that its tooltip explains.
 for _,t in ipairs(m.contexts) do assert(t.value and t.unit==(t.key=="solo" and "DPS" or "s"),t.key) end
 assert(#m.weights.rows>0 and m.weights.rows[1].text:find(",",1,true))
 local top=0;for _,x in ipairs(m.bars) do top=top+x.value end
 assert(math.abs(top/S.results.beside.damage.mean-1)<.02,top) -- the bars add up to his damage, not to his seconds
 S.context.apply("solo");mockDrain(200000);assert(S.unit=="DPS" and not S.measure)
-S.context.apply("raid");mockDrain(200000);assert(S.unit=="s" and S.measure=="hold")
+S.context.apply("raid");mockDrain(200000);assert(S.unit=="survie" and S.measure=="hold")
 -- His aim, and what it changes: the unit, the order of the measures, the saved choice.
 E.settings=2;E.navigate(4)
 local rows=S.essentialModel().settings.rows
 local aims;for _,q in ipairs(rows) do if q.key=="aim" then aims=q end end
 assert(aims and #aims.options==3 and aims.options[1].on);sound("settings")
 aims.options[3].run();mockDrain(200000);assert(S.unit=="DPS" and not S.measure and S.profile().options.aim=="damage")
+named,t=under();assert(named,t)
 S.loot.calculate(item,60);mockDrain(200000);row=S.verdict.current(item).rows[1];assert(row.unit=="DPS" and row.beside[1].word=="hold" and row.beside[2].word=="threat")
-R.aim("threat");mockDrain(200000);assert(S.unit=="menace/s" and S.measure=="threat")
+R.aim("threat");mockDrain(200000);assert(S.unit=="TPS" and S.measure=="threat" and not under())
 -- His habits: no switch of a Warrior who strikes.
 local seen={};for _,x in ipairs(S.workshop.rooms.target.switches()) do seen[#seen+1]=x.key end
 assert(table.concat(seen," ")=="rend thunder demo sunder shoutRank7 heroicRank9",table.concat(seen," "))
@@ -222,11 +246,12 @@ assert(copied.player.protectionWarrior and copied.player.inFrontOfTarget and cop
 -- Another role, and back.
 R.choose("fury");mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.dpsWarrior and not copied.tanks and not copied.player.healingModel.hps)
 assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
-R.choose("tank");mockDrain(200000);assert(S.unit=="menace/s")
+R.choose("tank");mockDrain(200000);assert(S.unit=="TPS")
 '''
 ENGLISH=START+r'''
 for _,aim in ipairs(S.mana.aims) do R.aim(aim);mockDrain(200000);for page=1,5 do E.navigate(page);mockDrain(200000);sound(aim.." "..page) end end
-R.aim("threat");assert(S.unit=="threat/s")
+R.aim("threat");assert(S.unit=="TPS")
+R.aim("hold");assert(S.unit=="survival" and S.signed(4.1).." "..S.unit=="+4.1% survival" and S.text("tip.within",S.around(.02),S.unit)=="within 0.1%")
 '''
 RULES=("blows","techniques","threat","answer","coverage")
 def rules(*names):

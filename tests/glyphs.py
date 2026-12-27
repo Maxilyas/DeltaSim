@@ -102,7 +102,8 @@ EMBLEMS={"inv_misc_head_dragon_01":("#8E2A1C",DRAGON),"inv_misc_head_dragon_blac
  "inv_elemental_primal_water":("#2A5E94","\u2652"),"ability_hunter_pet_bear":("#6B4A30","\u2618"),"inv_crown_01":("#6B6A72","\u265b"),"inv_misc_key_15":("#6E5A2A","\u26bf"),"inv_misc_stonetablet_11":("#40706B","\u25a6"),
  "inv_misc_shovel_01":("#6A5636","\u2692"),"inv_banner_01":("#8A2F26","\u2691"),"inv_hammer_05":("#5C6470","\u2692"),"inv_misc_note_05":("#8A7440","\u270d"),"inv_misc_coin_08":("#8F7420","\u2742"),"inv_hammer_20":("#6A5C48","\u2692"),
  "inv_misc_monsterclaw_04":("#5F3A3A","\u2605"),"inv_jewelry_trinketpvp_01":("#3C5A9A","\u2655"),"spell_shadow_deathscream":("#5A2A2A","\u2620"),"spell_shadow_metamorphosis":("#5A2A7A","\u2638"),"spell_shadow_summonimp":("#7A5A1C","\u2668"),
- "spell_shadow_demonictactics":("#6A2A3A","\u2694"),"spell_shadow_summonfelhunter":("#3A6A3A","\u2618"),"inv_misc_spyglass_01":("#4A4A4A","\u25ce")}
+ "spell_shadow_demonictactics":("#6A2A3A","\u2694"),"spell_shadow_summonfelhunter":("#3A6A3A","\u2618"),"inv_misc_spyglass_01":("#4A4A4A","\u25ce"),
+ "inv_sword_04":("#8A3A2A","\u2694"),"inv_shield_04":("#3B5E8E",[16,4,27,8,26,18,16,28,6,18,5,8]),"spell_holy_flashheal":("#8C7320","\u271a"),"inv_potion_76":("#2A5E94","\u2697")}
 @lru_cache(None)
 def emblem(n,name,dim):
     from PIL import ImageFont
@@ -112,7 +113,9 @@ def emblem(n,name,dim):
     if dim:rgb=(sum(rgb)//4,)*3
     for i in range(128):d.line((0,i,128,i),tuple(int(a*(1.15-.65*i/128)) for a in rgb))
     ink='#8E8A84' if dim else '#F4E7C8'
-    if isinstance(sign,list):d.polygon([(x*4,y*4) for x,y in zip(sign[::2],sign[1::2])],ink);d.ellipse((66,52,74,60),fill='#1A1210')
+    if isinstance(sign,list):
+        d.polygon([(x*4,y*4) for x,y in zip(sign[::2],sign[1::2])],ink)
+        if sign is DRAGON:d.ellipse((66,52,74,60),fill='#1A1210')
     else:
         try:font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',92)
         except OSError:font=ImageFont.load_default()

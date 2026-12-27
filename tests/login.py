@@ -50,10 +50,11 @@ def damaged(*ways):
     good=vm.execute(LEAVE)
     for dmg in ways:
         vm=session('ROGUE',None,good)
-        vm.execute('''local key=next(DeltaSimDB.characters);C=DeltaSimDB.characters[key];C.'''+dmg)
+        wish=dmg.startswith('wishes')
+        vm.execute('''local key=next(DeltaSimDB.characters);C=DeltaSimDB.characters[key];C.'''+dmg if not dmg.startswith('db.') else 'DeltaSimDB.'+dmg[3:])
         vm.execute(OPEN+'''assert(S.frame:IsShown() and S.live and S.sheet.gear[5]==preset.gear[5] and not S.lastDrawError and #S.checkup.errors()==0,S.lastDrawError)
-for _,word in ipairs({"reset","auto","auto","perf","tenues"}) do SlashCmdList.DELTASIM(word);mockDrain(60000) end
-assert(S.results or not S.profile().error,S.profile().error);assert(#S.checkup.errors()==0 and S.insights.has(8250));for _,b in ipairs(S.state.saved) do assert(b.gear and b.name) end''')
+for _,word in ipairs({"reset","auto","auto","perf","tenues","objectifs"}) do SlashCmdList.DELTASIM(word);mockDrain(60000) end
+assert(S.results or not S.profile().error,S.profile().error);local e=S.checkup.errors()[1];assert(not e,e and e[1]..": "..tostring(e[2]));'''+('' if wish else 'assert(S.insights.has(8250));')+'''for _,b in ipairs(S.state.saved) do assert(b.gear and b.name) end''')
         if not dmg.startswith('saved'):vm.execute('assert(#S.state.saved==1 and S.state.saved[1].name=="Ma tenue")')
         if 'Vieille' in dmg:vm.execute('assert(#S.state.saved==1 and S.state.saved[1].name=="Vieille" and next(S.state.saved[1].ench)==nil and S.state.saved[1].talents==nil and S.state.saved[1].gear[5]==2041)')
         again=vm.execute(LEAVE);vm=session('ROGUE',None,again);vm.execute(OPEN+'assert(S.frame:IsShown() and #S.checkup.errors()==0)')
@@ -75,5 +76,6 @@ M.build=build;S.changed();S.worth.wake();mockDrain(60000);assert(S.worth().dps>0
 if __name__=='__main__':
     import parallel
     names=[a for a in sys.argv[1:] if a in ('late','damaged','broken')] or ['late','damaged','broken']
-    WAYS=('sheet={}','sheet=3','sheet.gear=nil','sheet.stones=nil','sheet.talents=nil','sheet.poisons="x"','imported={}','imported.gear=nil','imported.talents=nil','saved={{},7,{gear={[5]=2041},name="Vieille"}}','saved="x"','talentString={}')
-    parallel.run('login',[(n,args) for n in names for args in ([('DRUID','bear'),('PALADIN','holy'),('SHAMAN','elemental'),('WARRIOR','arms')] if n=='late' else [WAYS[i:i+3] for i in range(0,12,3)] if n=='damaged' else [()])])
+    WAYS=('sheet={}','sheet=3','sheet.gear=nil','sheet.stones=nil','sheet.talents=nil','sheet.poisons="x"','imported={}','imported.gear=nil','imported.talents=nil','saved={{},7,{gear={[5]=2041},name="Vieille"}}','saved="x"','talentString={}',
+     'ideal=7','ideal={7,"y",{}}','goal={7}','kills={7,x="y",z={Boss="n",Autre=2}}','wishes=7','lootMemo=7','outfits=7','goals="x"','db.customContext={x=7}','db.rates=7','goal=7','kills="x"')
+    parallel.run('login',[(n,args) for n in names for args in ([('DRUID','bear'),('PALADIN','holy'),('SHAMAN','elemental'),('WARRIOR','arms')] if n=='late' else [WAYS[i:i+3] for i in range(0,len(WAYS),3)] if n=='damaged' else [()])])

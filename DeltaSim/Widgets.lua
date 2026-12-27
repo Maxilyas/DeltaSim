@@ -158,6 +158,17 @@ local function width(t)
  return type(w)=="number" and not (issecretvalue and issecretvalue(w)) and w>40 and math.floor(w-21) or nil
 end
 S.tipRoom=width
+-- What the answer of a button said when its tooltip was written. The table itself is new each time that a page is drawn.
+local function heard(a)
+ local v=a and (a.row or a.verdict and (a.verdict.rows[a.verdict.best or 1] or a.verdict))
+ if not v then return end
+ local g=v.guess or v.facts and v.facts.fights
+ return table.concat({v.status or "",v.delta or "",v.samples or "",v.n or "",g and g.delta or "",g and g.margin or ""},"|")
+end
+-- The description of a spell opens beside it, that of an item beside the page.
+local function place(b,t,native)
+ if native and not b.spellID then aside(b,t) else outside(b,t) end
+end
 local function tooltip(b)
  if not b.tip then return end
  closeTip()
@@ -172,7 +183,7 @@ local function tooltip(b)
   worn=worn or itemTooltip("DeltaSimWornTooltip")
   t:SetOwner(b,"ANCHOR_NONE");attach(t,b,false)
  else
-  local left=b.GetCenter and (b:GetCenter() or 0)>UIParent:GetWidth()*.6
+  local left=b.GetCenter and (b:GetCenter() or 0)*b:GetEffectiveScale()/UIParent:GetEffectiveScale()>UIParent:GetWidth()*.6
   t:SetOwner(b,left and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
  end
  hover,activeTip=b,t
@@ -206,10 +217,10 @@ local function tooltip(b)
   -- The client writes a spell or an item again when one of its details arrives: its own lines only, unless this
   -- function adds the others (TooltipDataHandler.lua, rebuildPostCall).
   local info=t.GetPrimaryTooltipInfo and t:GetPrimaryTooltipInfo()
-  if info then info.rebuildPostCall=function() if hover==b then ours();airy(t);t:Show();if not compare then aside(b,t) end end end end
+  if info then info.rebuildPostCall=function() if hover==b then ours();airy(t);t:Show();if not compare then place(b,t,true) end end end end
  end
  airy(t);t:Show()
- if not compare then if native and not b.spellID then aside(b,t) else outside(b,t) end end
+ if not compare then place(b,t,native) end
  if compare then
   worn:SetOwner(b,"ANCHOR_NONE");worn:SetScale(1);attach(worn,t,false)
   worn:ClearLines()
@@ -406,7 +417,7 @@ local function widget(v,popup)
   z:SetText((tostring(v.text):gsub(" ([:;!?»%%])","\194\160%1"):gsub("« ","«\194\160")))
   if v.progress then S.progressText=z end
  elseif v.k=="hit" then
-  local again=hover==z and (z.tip~=v.tip or z.echo~=v.echo or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell)
+  local again=hover==z and (z.tip~=v.tip or z.echo~=v.echo or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell or heard(z.answer)~=heard(v.answer))
   if again then closeTip() end
   z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip;z.echo=v.echo;z.row=v.row;z.answer=v.answer
   -- The mouse did not move: the client sends no OnEnter for the new text under it.

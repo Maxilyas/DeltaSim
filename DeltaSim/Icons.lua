@@ -67,7 +67,7 @@ local own={Paw=true,["Pet Attack"]=true,["Demon Attack"]=true,Hawk=true,["Deadly
 -- What a player calls a damage source. The engine writes in English: the client answers first, then
 -- Texts.lua. The second value is set for the attacks that an item or a talent adds.
 function S.sourceName(name,visual)
- if name=="Main Hand" or name=="Off Hand" then return M.slotNames[name=="Main Hand" and 16 or 17] end
+ if name=="Main Hand" or name=="Off Hand" then return S.text(name=="Main Hand" and "source.main" or "source.off") end
  local base,extra=name:gsub("^Extra Attack: ","")
  local plain,rank=base:match("^(.-) %(R(%d+)%)$")
  base=plain or base

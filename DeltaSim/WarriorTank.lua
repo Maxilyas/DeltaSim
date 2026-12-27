@@ -14,7 +14,7 @@ local snap=E.snap
 -- What Defensive Stance multiplies (stances.go), and Defiance over it with a shield, by rank (talents_protection.go).
 D.STANCE={dealt=.9,taken=.9,threat=1.8}
 local DEFIANCE={[0]=1,1.07,1.13,1.2}
-D.aims,D.aim,D.measure=DeltaSimFoe.aims,DeltaSimFoe.aim,DeltaSimFoe.measure
+D.aims,D.aim,D.measure,D.holds=DeltaSimFoe.aims,DeltaSimFoe.aim,DeltaSimFoe.measure,DeltaSimFoe.lines
 -- Rage before the talents, then the threat that a technique adds when it lands (spell_data_auto_gen.go). Revenge has 2.25 times that of
 -- its damage, and a point of rage that a technique or his shield gives him five.
 local COST={[23925]=20,[11601]=5,[11581]=20,[11556]=10,[2565]=10}
@@ -100,8 +100,8 @@ function D.stand(c,K,f)
   end
  end
  function K.answers() if counters>0 and now()<13.5 then answer() end end
- -- Rage that a technique or his shield gives him: what fits in the bar is threat (rage.go).
- function K.fed(n) fed=fed+min(n,maxRage-rage()) end
+ -- Rage that a technique, a talent or his shield gives him: what fits in the bar is threat (rage.go).
+ function K.fed(n,scaled) fed=fed+min(n,maxRage-rage())*(scaled and c.menace or 1) end
  function K.adds(n) flat=flat+n end
  function K.sunders() flat=flat+SUNDER+.05*f.power() end
  K.heroic=c.heroic>138 and 150 or HEROIC
@@ -208,7 +208,7 @@ function D.stand(c,K,f)
  end
  function K.over()
   local n=slams.hits+slams.crits
-  c.taken,c.loud=foe.taken(),(revenge.dmg*(REVENGE-1)*more+flat+(n-slammed)*SLAM+FED*fed)*c.menace
+  c.taken,c.loud=foe.taken(),(revenge.dmg*(REVENGE-1)*more-c.lent()+flat+(n-slammed)*SLAM)*c.menace+FED*fed
   slammed=n
  end
 end

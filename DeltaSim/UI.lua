@@ -13,12 +13,19 @@ RS.mana=RS.class and RS.class.combat
 RS.engine=not DeltaSimClasses and "rogue" or RS.class and RS.class.engine or nil
 RS.unit="DPS"
 -- What the number of a fight counts: damage, unless the role in place measures something else (Roles.lua): RS.measure is its word.
--- RS.grain: a second is worth thirty DPS, so every difference in seconds is read and written ten times finer. Gives the unit back.
+-- How long a tank holds is counted in seconds. They say nothing to who never stands without heals: a gap is a share of the time that he
+-- holds with what he wears, in percent (pairedDiff). RS.scale: what a gap is a share of. RS.total: the unit of the number itself.
+-- RS.grain: a percent is worth ten DPS, the fights go on until they tell ten times less apart. Gives back the unit of a gap.
 RS.grain=1
 function RS.measured(word)
  RS.measure,RS.grain=word,word=="hold" and .1 or 1
  return word and RS.text("unit."..word) or "DPS"
 end
+function RS.scale(v) return RS.measure=="hold" and 100 or v end
+function RS.total(unit) return RS.measure=="hold" and RS.text("unit.time") or unit or RS.unit end
+-- The number of an outfit from the one of another and their gap, then the way back.
+function RS.after(base,gap) return RS.measure=="hold" and base*(1+gap/100) or base+gap end
+function RS.before(total,gap) return RS.measure=="hold" and total/(1+gap/100) or total-gap end
 function RS.supported()
  local _,key=UnitClass("player")
  return RS.class and key==RS.class.key or not DeltaSimClasses and key=="ROGUE"
@@ -27,17 +34,18 @@ end
 -- Color the displayed change, including preliminary results. Hide signed zero.
 function RS.deltaDisplay(value, digits)
  local amount=string.format("%+."..(digits or 1).."f",value)
- if tonumber(amount)==0 then return amount:sub(2),"9cb2ca" end
- return amount,value>0 and "00ff00" or "ff3333"
+ if tonumber(amount)==0 then return RS.written(amount:sub(2)),"9cb2ca" end
+ return RS.written(amount),value>0 and "00ff00" or "ff3333"
 end
 
--- A difference on a page: whole from ten up, else a tenth, a hundredth under one second. A margin is never written as zero.
-function RS.digits(v) v=math.abs(v);return v>=9.95 and 0 or RS.grain<1 and v<.995 and 2 or 1 end
-function RS.signed(v) return RS.comma(string.format("%+."..RS.digits(v).."f",v)) end
-function RS.around(v) v=math.max(.1*RS.grain,v);return RS.comma(string.format("%."..RS.digits(v).."f",v)) end
--- The same number where a page keeps its tenth whatever its size, then a total.
-function RS.tenth(v) v=math.max(.1*RS.grain,v);return RS.comma(string.format(RS.grain<1 and v<.995 and "%.2f" or "%.1f",v)) end
-function RS.figure(v,fine) return (fine or RS.grain<1) and v<99.95 and RS.comma(string.format("%.1f",v)) or RS.whole(v) end
+-- A gap or its margin, whose digits are chosen: "+4,1", and "+4,1 %" for the time that a tank holds, with its sign everywhere.
+function RS.written(text) return RS.measure=="hold" and RS.percent(text) or RS.comma(text) end
+-- On a page: whole from ten up, else a tenth. A margin is never written as zero.
+function RS.digits(v) return math.abs(v)>=9.95 and 0 or 1 end
+function RS.signed(v) return RS.written(string.format("%+."..RS.digits(v).."f",v)) end
+function RS.around(v) v=math.max(.1,v);return RS.written(string.format("%."..RS.digits(v).."f",v)) end
+-- The number of an outfit. Seconds keep their tenth.
+function RS.figure(v,fine) return (fine or RS.measure=="hold") and v<99.95 and RS.comma(string.format("%.1f",v)) or RS.whole(v) end
 
 local DEFAULTS = {
 	duration = 180,
@@ -126,8 +134,9 @@ local function errors(n,ways)
 	local z,v=normal[ways or 1],math.max(3,n-1)
 	return z+(z^3+z)/(4*v)+(5*z^5+16*z^3+3*z)/(96*v^2)+(3*z^7+19*z^5+17*z^3-15*z)/(384*v^3)
 end
--- Mean and margin of the per-fight difference between two runs at the same seed. The only margin of a comparison.
-local function pairedDiff(a, b, count, ways)
+-- Mean and margin of the per-fight difference between two runs at the same seed. The only margin of a comparison. word: what these samples
+-- count, when it is not what the fight is for (Loot.lua). The time that a tank holds gives a share of the first one, in percent.
+local function pairedDiff(a, b, count, ways, word)
 	local n, sum, sq, total, square = count or #a, 0, 0, 0, 0
 	for i = 1, n do
 		local x = a[i]
@@ -144,7 +153,8 @@ local function pairedDiff(a, b, count, ways)
 	local spread2 = math.max(0, square / n - (total / n)^2)
 	local own = RS.class and RS.class.combat
 	local reserve = own and own.reserve or 1.5
-	return mean, math.sqrt(errors(n, ways)^2 * error2 + reserve * reserve * spread2 / n^2)
+	local by = (word or RS.measure) == "hold" and 100 * n / total or 1
+	return mean * by, math.sqrt(errors(n, ways)^2 * error2 + reserve * reserve * spread2 / n^2) * by
 end
 
 
@@ -249,6 +259,13 @@ local function mend(state)
   state.saved=list
  end
  if type(state.talentString)~="string" then state.talentString=nil end
+ for _,k in ipairs({"ideal","wishes","kills","goal","goals","outfits","banked","lootMemo"}) do if type(state[k])~="table" then state[k]=nil end end
+ if state.ideal and not (type(state.ideal.gear)=="table" and type(state.ideal.suffix)=="table") then state.ideal=nil end
+ if state.goal and type(state.goal.lines)~="table" then state.goal=nil end
+ for zone,seen in pairs(state.kills or {}) do
+  for name,count in pairs(type(seen)=="table" and seen or {}) do if type(count)~="number" then seen[name]=nil end end
+  if type(seen)~="table" then state.kills[zone]=nil end
+ end
 end
 function RS.read(reset)
  if combat() then RS.message=RS.text("ui.readLater");return false end
@@ -614,6 +631,8 @@ local function init()
  DeltaSimDB=DeltaSimDB or {}
  copyDefaults(DeltaSimDB,DEFAULTS)
  local d=DeltaSimDB
+ if type(d.rates)~="table" then d.rates=nil end
+ if type(d.customContext)~="table" or type(d.customContext.target)~="table" then d.customContext=nil end
  RS.language.speak()
  if not fresh then RS.language.renew(d) elseif RS.language.key~="fr" then d.spoken=RS.language.key end
  RS.display.init(d,fresh);RS.display.since(d,fresh)

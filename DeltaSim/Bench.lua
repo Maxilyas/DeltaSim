@@ -192,7 +192,7 @@ local function estimate(stage)
  end
  for _,one in ipairs(list) do
   local value=stage==2 and Q.value(model,one.terms,true)
-  local wanted=stage~=2 or value.delta+value.margin+Q.most()*Q.dps(model)>=bar
+  local wanted=stage~=2 or value.delta+value.margin+Q.most()*S.scale(Q.dps(model))>=bar
   for _,t in ipairs(one.terms) do if wanted and (stage>1 or not t.step.light) then only[t.step]=true end end
  end
  while true do

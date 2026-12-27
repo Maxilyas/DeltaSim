@@ -322,12 +322,12 @@ local function tag()
  end
  worth:SetShown(v and true or false)
  if not v then return end
- local text=((v.rough or v.beta) and "≈ " or "")..S.figure(v.dps).." "..S.unit..(v.fight and "   ·   "..v.fight or "")
+ local text=((v.rough or v.beta) and "≈ " or "")..S.figure(v.dps).." "..S.total()..(v.fight and "   ·   "..v.fight or "")
  local wide=math.ceil(S.native.width(text,12))+30
  worth:SetSize(wide,16);worth.back:SetSize(wide,16)
  worth.word:SetText(text)
  if v.rough then worth.word:SetTextColor(.72,.68,.61) else worth.word:SetTextColor(1,1,1) end
- local real=S.beta.crowd()
+ local real=S.beta.crowd(v.dps)
  worth.tip=T(v.beta and "dock.worthBeta" or "dock.worth")..(real and " "..real or "")..(v.margin and "\n"..T("tip.margin",S.comma(string.format("%.1f",math.max(.1,v.margin)))) or "")..(v.n and v.n>0 and "   ·   "..T("tip.samples",v.n) or "")
  worth.nativeTip=worth.tip
 end

@@ -9,8 +9,8 @@ L’Atelier répond à « et si je changeais ceci ? ». Rien n’est équipé, a
 La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la préparation. Le vrai personnage (`W.real()`) est l’équipement porté avec les talents appris, sous la même préparation et le même combat.
 
 - Chaque changement relance le total. Tant que quelque chose est à l’essai, [la barre du bas](FENETRE.md#ce-qui-est-à-lessai) est dorée, sur toutes les pages : ce total, l’écart avec la vraie tenue sur les mêmes combats, une image par changement et « Reprendre ma tenue ».
-- « Tes essais » liste ce qui diffère, avec une croix pour revenir sur un seul changement. **Annuler** défait le dernier, jusqu’à vingt.
-- La pièce du joueur reste au-dessus de la liste de son emplacement, quels que soient le filtre et la recherche. « Laisser vide » est un essai comme un autre.
+- « À l’essai » liste ce qui diffère, avec une croix pour revenir sur un seul changement. **Revenir en arrière**, dans la barre dorée, défait le dernier, jusqu’à vingt : le bouton n’existe que tant que quelque chose est à l’essai.
+- La pièce du joueur reste au-dessus de la liste de son emplacement, quels que soient le filtre et la recherche. Tout lui est comparé. Quand une autre pièce est à l’essai, la liste se compare à l’essai : une ligne bleue le dit, l’essai seul porte le cadre doré, et la pièce du joueur montre ce que coûterait le retour. Une pièce dont personne ne sait d’où elle vient passe après celles qu’on sait trouver. « Laisser vide » est un essai comme un autre.
 - **Les poisons se choisissent par paire.** Ce qu’un poison apporte à une main dépend de l’autre. Poison mortel est un seul affaiblissement de cinq charges pour les deux mains, et l’arme qui touche le plus souvent les entretient le mieux. La liste compare sept paires et la tienne (`together`, `RoomPieces.lua`) ; « Main droite » ou « Main gauche » montre tous les rangs d’une seule main. L’infobulle donne les charges en moyenne sur le combat (`stacks`). La référence donne aux deux mains le rang le plus haut ; ici chaque main lance le sien, et un rang plus faible de Poison mortel n’apporte rien à côté d’un plus fort (`Engine.lua`). Avant le niveau 60, la liste ne montre que les rangs que le personnage peut préparer (`K.vial`, `Tips.lua`), et aucun avant le niveau 20.
 - **Le poison et la pierre d’une main** ne se perdent pas. Une arme qui ne les prend pas, ou une main vide, les met de côté dans la fiche (`kept`, `M.hold`). Ils reviennent avec la première arme qui les prend. La tenue rendue est donc exactement celle d’avant, et `L.baseline`, ce à quoi tout est comparé, les garde pendant l’essai.
 
@@ -32,7 +32,7 @@ Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP,
 
 ## Comme en ce moment
 
-Un bouton de la salle Préparation, au niveau 60 : la fiche prend les améliorations, l’élixir, le repas et la pierre que le joueur a sur lui à cet instant (`Present.lua`). **Annuler** revient à la préparation d’avant.
+Un bouton de la salle Préparation, au niveau 60 : la fiche prend les améliorations, l’élixir, le repas et la pierre que le joueur a sur lui à cet instant (`Present.lua`). **Revenir en arrière** rend la préparation d’avant.
 
 - **Ce qui est lu** : les auras du joueur (`C_UnitAuras.GetBuffDataByIndex`) et l’enchantement temporaire de chaque arme. `Auras.lua` dit à quoi correspond chaque numéro. `tools/auras.py` l’écrit d’après WoWSims, tous les rangs compris, et `tests/data_check.py` vérifie qu’il est à jour.
 - **Un repas** laisse la même aura pour vingt plats : c’est le nombre qu’elle donne qui dit lequel. Sans ce nombre, aucun plat n’est supposé.
@@ -71,7 +71,7 @@ Les longues recherches (la meilleure tenue, les meilleurs talents, les meilleure
 
 ![Les points à déplacer, et ce qu’ils rapportent](media/meilleurs-talents.jpg)
 
-Au niveau 60, dans **Talents**, un bouton cherche les meilleurs arbres pour la tenue, la préparation et le combat de la fiche. La réponse est une liste de points à retirer et à mettre, avec un nombre et sa marge. **Essayer ces talents** les met sur le personnage d’essai, **Annuler** revient en arrière. Rien n’est appris en jeu.
+Au niveau 60, dans **Talents**, un bouton cherche les meilleurs arbres pour la tenue, la préparation et le combat de la fiche. La réponse est une liste de points à retirer et à mettre, avec un nombre et sa marge. **Essayer ces talents** les met sur le personnage d’essai, **Revenir en arrière** les retire. Rien n’est appris en jeu.
 
 Trois réponses au plus, de la plus légère à la plus forte :
 

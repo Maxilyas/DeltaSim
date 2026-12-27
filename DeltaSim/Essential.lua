@@ -7,7 +7,7 @@ local E={page=1,first=1,count=0,rows=7,hands={}}
 S.essential=E
 local comma=S.comma
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
-local function whole(v,sign) return comma(string.format((sign and "%+." or "%.")..S.digits(v).."f",v)) end
+local whole=S.signed
 
 -- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat,
 -- 4 settings, 5 the workshop (Workshop.lua).
@@ -321,9 +321,9 @@ local function result(v,profile,blocked)
    local worn,trying=S.worth(),S.workshop.trying()
    if worn and worn.n>=r.iterations and not trying then
     v.value,v.rough=worn.dps,worn.rough
-    v.subtitle=T("essential.samples",worn.n,S.tenth(worn.margin))
+    v.subtitle=T("essential.samples",worn.n,comma(string.format("%.1f",math.max(.1,worn.margin))))
    else
-    if worn and r.gain and not worn.rough and trying then v.value=worn.dps+r.gain end
+    if worn and r.gain and not worn.rough and trying then v.value=S.after(worn.dps,r.gain) end
     v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
    end
    lines[1],lines[2]=T("fight.what.dps"),v.subtitle
@@ -332,12 +332,12 @@ local function result(v,profile,blocked)
    local worn=not S.workshop.trying() and S.worth()
    if worn then
     v.value,v.rough=worn.dps,worn.rough
-    v.subtitle=T("essential.samples",worn.n,S.tenth(worn.margin))
+    v.subtitle=T("essential.samples",worn.n,comma(string.format("%.1f",math.max(.1,worn.margin))))
     lines[1],lines[2]=T("fight.what.dps"),v.subtitle
    else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
   end
  end
- if v.value then lines[#lines+1]=S.beta.crowd() end
+ if v.value then lines[#lines+1]=S.beta.crowd(v.value) end
  for j=1,math.min(4,#(profile.warnings or {})) do
   if profile.warnings[j]~=profile.error then lines[#lines+1]=profile.warnings[j] end
  end
@@ -345,7 +345,7 @@ local function result(v,profile,blocked)
  if v.value then E.last={value=v.value,gain=v.gain,unit=v.unit}
  elseif S.busy and not S.comparing and E.last and E.last.unit==v.unit and not blocked and not profile.error then v.value,v.gain,v.stale=E.last.value,E.last.gain,true end
  if v.gain then
-  lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and S.around(v.gainMargin) or "0")
+  lines[#lines+1]=T("work.gainTip",whole(v.gain).." "..v.unit,v.gainMargin and S.around(v.gainMargin) or "0")
   lines[#lines+1]=S.results and S.results.causes and V.because({delta=v.gain,margin=v.gainMargin,causes=S.results.causes}) or nil
  end
  if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
@@ -409,7 +409,7 @@ local function equipment(v)
  end
  local pick=v.selected
  -- What this role leaves can serve another one: said on the piece that is read, before it is sold.
- if pick and pick.item then pick.also=S.roles.also(pick.item,pick.verdict) end
+ if pick and pick.item then pick.also=select(2,S.roles.also(pick.item,pick.verdict)) end
  local row=pick and pick.focus
  -- The total of a trial is on its way: the button already says how to come back from it.
  if S.busy and S.comparing then v.action={label=T("action.stop"),run=stop}
@@ -487,11 +487,16 @@ local function equipment(v)
   v.action={label=T("action.advice"),tip=T("action.adviceTip"),run=v.advice.open}
  end
  if weak then
-  v.weak=weak.slot
-  local where,id=G.name(weak.place),S.live.gear[weak.slot]
+  -- The empty hand of a tank who holds a two-hander: what he looks for is a weapon that leaves room for the shield.
+  local grip
+  for _,one in ipairs(G.free and weak.slot==17 and not S.live.gear[17] and G.list(16) or {}) do
+   if not grip and one.place.reach and not one.value.later and one.row.item.info.hand~=4 then grip=one end
+  end
+  v.weak=grip and 16 or weak.slot
+  local where,id=G.name((grip or weak).place),S.live.gear[weak.slot]
   -- The place is told when there is room for its whole name.
   local gain=weak.delta and G.amount(weak)
-  local short=id and T("home.weak",S.yours(weak.slot,id))..(gain and T("home.weakAmount",gain.." "..v.unit) or "") or T("home.weakEmpty",M.slotNames[weak.slot])
+  local short=id and T("home.weak",S.yours(weak.slot,id))..(gain and T("home.weakAmount",gain.." "..v.unit) or "") or grip and T("home.weakShield") or T("home.weakEmpty",M.slotNames[weak.slot])
   local full=short..T((gain or not id) and "home.weakFrom" or "home.weakWhere",where)
   weak=(S.native.width(text.." "..full..".",13)<=700 and full or short).."."
  end
@@ -614,6 +619,8 @@ local function chart(v,env)
   if worth(a)~=worth(b) then return worth(a)<worth(b) end
   return a.key<b.key
  end)
+ -- The two that bring the most, the nearest level first.
+ if kept==2 and future[1].later>future[2].later then future[1],future[2]=future[2],future[1] end
  for j=1,kept do c.options[#c.options+1]=future[j] end
  -- A trade-off of the bags that costs more than it brings is shown, never chosen for the player. Nor is what only luck gives,
  -- nor a weapon that changes the techniques of a Rogue.
@@ -667,12 +674,20 @@ local function chart(v,env)
  v.chart=c
  v.title=M.slotNames[slot]
  -- A tank who holds a two-hander: the page says why it offers less damage, and what a shield asks for (Goals.lua).
- local free=c.facts and G.free and #c.options>1 and (slot==16 and "page.slotFree" or slot==17 and "page.slotShield")
- v.sub=T(free or c.facts and (S.beta.on() and "page.slotBeta" or "page.slotFacts") or S.ep and "plain.page.slot" or "page.slot",S.yours(slot,c.worn))
+ local wide=(db.items[S.live.gear[16]] or {}).hand==4
+ local grip=wide and S.roles.now and S.roles.shield(S.roles.now)
+ local free=grip and #c.options>1 and (slot==16 and "page.slotFree" or slot==17 and "page.slotShield")
+ -- The estimate of his level is announced once a column shows it. At level 60 the amber of a piece has its reason above the chart.
+ local fights,aside=false,false
+ for _,o in ipairs(c.options) do
+  local r=o.verdict
+  fights=fights or r and r.facts and r.facts.fights and true
+  aside=aside or r and r.delta and not o.rough and V.badge(r)=="check"
+ end
+ v.sub=T(free or c.facts and (fights and "page.slotBeta" or "page.slotFacts") or (S.ep and "plain." or "")..(aside and "page.slotAside" or "page.slot"),S.yours(slot,c.worn))
  if #c.options==(c.own and 1 or 0) then
   -- Nothing is looked for in the hand that a two-handed weapon fills: a shield is not "nothing better".
-  local wide=(db.items[S.live.gear[16]] or {}).hand==4
-  local filled=slot==17 and wide and "page.slotFilled" or slot==16 and wide and S.roles.now and S.roles.shield(S.roles.now) and "page.slotGrip"
+  local filled=slot==17 and wide and "page.slotFilled" or slot==16 and grip and "page.slotGrip"
   -- An idol, a libram or a totem only has an effect: "nothing better" would be a guess for a role that has no order of them
   -- (Path.lua). The first libram that is not made by an enchanter for himself asks for level 52.
   local relic=slot==18 and not S.engine and ({PALADIN=true,SHAMAN=true,DRUID=true})[S.class.key]
@@ -778,7 +793,7 @@ local function map(v,env)
   else
    local left=#t.left
    local tip=left==0 and T("goal.aimedAll") or left==1 and T("goal.aimedOne") or T("goal.aimedTip",left)
-   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),S.grain<1 and S.around(t.gap.margin) or string.format("%.0f",math.max(1,t.gap.margin))) end
+   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),S.measure=="hold" and S.around(t.gap.margin) or string.format("%.0f",math.max(1,t.gap.margin))) end
    m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." "..S.unit or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
     gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
   end
@@ -904,9 +919,9 @@ local function most(v,slot)
  -- What the search found for another fight or another outfit waits for its new fights: three dots, not an old number.
  local one=not G.facts and G.current() and G.top(slot) or nil
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
- if top and top>=.05*S.grain then return {text=whole(top,true),sure=true} end
+ if top and top>=.05 then return {text=whole(top),sure=true} end
  -- Under a small picture an estimate has no decimal: seventeen of them stand side by side.
- if one and one.value.delta>=.05*S.grain then return {text="≈"..(one.value.delta>=.95 and S.grain==1 and string.format("%+.0f",one.value.delta) or whole(one.value.delta,true)),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
+ if one and one.value.delta>=.05 then return {text="≈"..(one.value.delta>=.95 and S.written(string.format("%+.0f",one.value.delta)) or whole(one.value.delta)),tip=T("page.slotGuess",whole(one.value.delta).." "..S.unit)} end
  if one or G.awake and not G.ready or not G.facts and G.sign and not G.current() then return {text="…",tip=T("page.slotWait")} end
  -- Nothing better within reach is no equality: the page of the slot can still hold the piece of a raid.
  return G.ready and {text="0",tip=T("page.slotNone")} or nil
@@ -922,12 +937,9 @@ local function marks(v)
   if v.page==1 then
    m.selected=E.slot==slot or nil
    m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] or nil
-   m.weak=v.weak==slot and not m.mark or nil
-   -- Below level 60 no gain is a number: the item level tells which piece lags behind.
-   if S.facts.available() then
-    local info=db.items[data.id]
-    m.best=info and info.ilvl and {text=tostring(info.ilvl),weak=v.weak==slot or nil,tip=T("view.itemLevel",info.ilvl)} or nil
-   else m.best=most(v,slot) end
+   m.weak=v.weak==slot or nil
+   -- Below level 60 no gain is a number: one word, under the place that lags behind.
+   if S.facts.available() then m.best=m.weak and {text=T(data.id and "sheet.weak" or "sheet.weakEmpty"),weak=true} or nil else m.best=most(v,slot) end
    if m.weak then tip=T("home.weakTip").."\n"..tip end
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
   elseif v.page==5 then
@@ -982,10 +994,10 @@ function E.model()
   local way=S.history.kind()
   if E.past and way then
    v.past=true;v.title,v.sub=T("history.title"),S.history.sub()
-   v.back={label=T(both and "real.view.sim" or "fight.title"),run=function() E.face() end}
+   v.back={label=T("fight.title"),run=function() E.face() end}
   elseif E.real then
    v.real=true;v.title,v.sub=T("real.view.real"),T(both and "real.view.realTip" or "real.view.low")
-   v.back={label=T(both and "real.view.sim" or "fight.title"),run=function() E.face() end}
+   v.back={label=T("fight.title"),run=function() E.face() end}
   else
    v.fight=S.fight.model()
    v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""

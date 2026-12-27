@@ -260,6 +260,7 @@ function E.Extras(c,f)
  -- five yards from its target.
  -- Each loop of a creature reads one stream: every pass uses the same number of rolls.
  function X.summon(id,duration,r)
+  if c.called then c.called[r]=true end
   local start,stop,level=now(),now()+duration,id==13049 and 57 or c.level or 60
   local function hit() return roll(id.." hit") end
   local function skill() return roll(id.." skill") end

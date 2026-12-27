@@ -143,7 +143,7 @@ W.LINE=46
 function W.explain(v)
  if not v or v.same then return "" end
  local text=whole(v.delta).." "..S.unit
- if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.grain<1 and S.tenth(v.margin) or S.comma(string.format("%.1f",v.margin))) end
+ if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.written(string.format("%.1f",v.margin))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
  local why=S.verdict.because(v)
  return text..(why and "\n"..why or "")..(v.more and "\n"..v.more or "")..(v.note and "\n"..v.note or "")
@@ -183,7 +183,7 @@ end
 function W.scale(rows)
  local full=0
  for _,row in ipairs(rows) do local v=row.value;if v and (v.n>=S.bench.first or S.ep) or not v and row.guess then full=math.max(full,math.abs((v or row.guess).delta)) end end
- return math.max(S.grain,full*1.05)
+ return math.max(1,full*1.05)
 end
 -- right is where the numbers end. Dimmed, a number still waits for more fights. guess is what the row is estimated at
 -- before them: grey as well, with its sign of "about", and no word of better or worse.
@@ -201,7 +201,7 @@ end
 function W.note(v)
  if not v then return "…",F.dim end
  local rough=v.n>0 and v.n<S.bench.firm
- if math.abs(v.delta)<.05*S.grain then return "=",F.dim,rough end
+ if math.abs(v.delta)<.05 then return "=",F.dim,rough end
  return (rough and "≈" or "")..whole(v.delta),rough and F.dim or F.tone[S.bench.face(v)],rough
 end
 -- The answer of a search: a sign, what to do and what it brings, then how sure it is. without: nothing worth a change
@@ -210,8 +210,13 @@ function W.head(ui,x,y,w,value,title,without,text,rough)
  local face=S.bench.face(value)
  local check=face=="same" and value.note and math.abs(value.delta)>(value.margin or 0)
  F.mark(ui,without and "same" or rough and "none" or check and "check" or face,x+30,y+30,30)
- F.text(ui,x+54,y+12,w-160,36,title,(without or rough) and F.ink or F.tone[face],without and 14 or 18,nil,without and 2 or nil)
- if not without then F.text(ui,x+w-110,y+8,96,36,whole(value.delta),rough and F.dim or F.tone[face],26,"RIGHT") end
+ local number,unit=not without and whole(value.delta) or "",math.ceil(F.width(S.unit,12))+6
+ local room=without and 86 or math.ceil(F.width(number,26))+unit+4
+ F.text(ui,x+54,y+12,w-74-room,36,title,(without or rough) and F.ink or F.tone[face],without and 14 or 18,nil,without and 2 or nil)
+ if not without then
+  F.text(ui,x+w-10-room,y+8,room-4-unit,36,number,rough and F.dim or F.tone[face],26,"RIGHT")
+  F.text(ui,x+w-14-unit,y+20,unit,20,S.unit,F.dim,12,"RIGHT")
+ end
  F.text(ui,x+14,y+50,w-28,20,text,F.dim,12)
 end
 -- "+12 DPS, à 2,1 près, sur 200 combats."

@@ -44,7 +44,7 @@ function L.parse(link,title)
  -- Links keep their actual enchant for WoW. The simulation always uses the worn slot.
  local key=id.."/"..(suffix or 0)
  return {id=id,icon=i.icon,link=link,ench=enchant,suffix=suffix,slots=slots,info=i,
-  name=link:match("|h%[(.-)%]|h") or (suffix and i.name.." "..db.suffixes[suffix].name) or safe(C_Item and C_Item.GetItemNameByID,id) or i.name,
+  name=link:match("|h%[(.+)%]|h") or (suffix and i.name.." "..db.suffixes[suffix].name) or safe(C_Item and C_Item.GetItemNameByID,id) or i.name,
   key=key,result=S.auto and S.auto.cached(key)}
 end
 local function containers(bank)
@@ -91,7 +91,8 @@ function L.scanBags(afterLoad,bank,yieldScan)
    local v=prior and prior.link==link and (prior.suffix or not prior.info.suffix) and prior or L.parse(link)
    if v and prior and prior.link==link and prior.key==v.key then v=prior end
    if v then
-    if v.info.suffix and not v.suffix then waiting[v.id]=true end
+    -- A piece that the client has not loaded yet has an empty name in its link.
+    if v.info.suffix and not v.suffix or link:find("|h[]|h",1,true) then waiting[v.id]=true end
     v.where=where;v.origin=container.name.."   ·   "..T("bag.slot",slot)
     if L.pick==v then found=true end
     list[#list+1]=v
@@ -237,7 +238,10 @@ function L.beside(a,b,n)
  local out
  for _,word in ipairs(a.beside and S.mana.aims or {}) do
   local x,y=a.beside[word],b.beside[word]
-  if x and y then out=out or {};out[#out+1]={word=word};out[#out].delta,out[#out].margin=S.pairedDiff(x.samples,y.samples,n) end
+  if x and y then
+   local delta,margin=S.pairedDiff(x.samples,y.samples,n,1,word)
+   out=out or {};out[#out+1]={word=word,delta=delta,margin=margin,share=word=="hold" and delta or 100*delta/math.max(.01,x.mean)}
+  end
  end
  return out
 end

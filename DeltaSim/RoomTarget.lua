@@ -40,7 +40,7 @@ end
 local function tile(ui,x,y,w,h,icon,name,on,fn,tip,note,color)
  F.well(ui,x,y,w,h,on)
  local m,around=math.min(36,h-6),12
- local right=note and note~="" and F.width(note,12)+10 or 0
+ local right=note and note~="" and F.width(note,12)+14 or 0
  -- A long word takes a little of the picture and of the space around it.
  local long=0
  for word in name:gmatch("%S+") do long=math.max(long,F.width(word,11)) end
@@ -52,7 +52,7 @@ local function tile(ui,x,y,w,h,icon,name,on,fn,tip,note,color)
  for word in name:gmatch("%S+") do if F.width(word,size)>wide then size=11 end end
  local lines=F.width(name,size)>wide and h>=36 and 2 or 1
  F.text(ui,x+m+around*2/3,y,wide,h,lines>1 and F.lay(name,size,wide,2) or F.fit(name,size,wide),on and F.gold or F.ink,size,nil,lines>1 and 2 or nil)
- if right>0 then F.text(ui,x+w-right-4,y,right,h,note,color or F.dim,12,"RIGHT") end
+ if right>0 then F.text(ui,x+w-right-8,y,right,h,note,color or F.dim,12,"RIGHT") end
  return ui.hit(x,y,w,h,fn,tip or name)
 end
 local function fight(ui,X0,Y,w,h)

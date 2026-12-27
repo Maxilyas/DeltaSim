@@ -98,7 +98,8 @@ def card():
     vm.execute(TAUGHT+'''
 start();free=1
 levelUp(23);for i=1,40 do advance() end;assert(not shown(),"two seconds for the level animation");settle()
-assert(shown() and kinds()=="talent learn quest place" and #R.rows==2,kinds())
+-- Two pairs of gloves: the better one has its line, the other one is only counted.
+assert(shown() and kinds()=="talent learn quest place" and #R.rows==1 and #R.others==1 and has("+ 1 autre pièce dans tes sacs"),kinds())
 assert(has("Niveau 23") and has("Ce que ce niveau t’apporte") and has("À mettre") and has("Brawler Gloves") and has("À placer") and has("1 point de talent"),texts())
 assert(has("À apprendre") and has("3 techniques") and has("Coup de pied, Disparition, Exposer l’armure") and area("Exposer l’armure   Rang 1"),texts())
 -- The dungeon comes from the goals of this character, whose window was never opened.
@@ -106,7 +107,7 @@ assert(has("À apprendre") and has("3 techniques") and has("Coup de pied, Dispar
 assert(R.lines[3].text=="Quête de ta classe : Pyrewood Signet Ring",R.lines[3].text)
 local p=G.place(R.lines[4].key)
 assert(not S.frame and p.kind=="dungeon" and p.at==23 and has("Nouveau lieu") and has(G.name(p)) and has(#p.pieces.." pièces pour toi, dont "..p.gain.." dès maintenant"),texts())
-assert(has("Rien n’est fait à ta place.") and has("Ne plus me le dire") and engineCalls==0)
+assert(not has("Rien n’est fait à ta place.") and has("Ne plus me le dire") and engineCalls==0)
 ''')
     picture(vm,"23")
     vm.execute('''
@@ -127,7 +128,7 @@ SlashCmdList.DELTASIM("oublis");settle();assert(shown() and has("1 technique") a
 levelUp(24);settle();assert(not shown(),"nothing new: silence")
 SlashCmdList.DELTASIM("oublis tout");settle();assert(not S.state.refused);R.close()
 free,taught[25]=2,{1784};spells[1784]={"Camouflage",""}
-levelUp(25);settle();assert(shown() and #R.rows==0 and has("2 points de talent") and has("1 technique") and has("Camouflage") and not has("À mettre"),texts())
+levelUp(25);settle();assert(shown() and #R.rows==0 and has("2 points de talent") and has("1 technique") and has("Camouflage") and not has("À mettre") and has("Rien n’est fait à ta place."),texts())
 click("point");mockDrain(60000);S.Draw();assert(S.frame:IsShown() and E.page==5 and S.workshop.room=="talents" and not shown() and not S.lastDrawError,S.lastDrawError)
 shut();assert(shown() and has("2 points de talent"),"the card waits for the window to close");R.close();assert(not shown())
 open();shut();assert(not shown(),"closed by the player, it stays closed")
@@ -904,7 +905,8 @@ r=row(f({"str",-4},{"sta",3}));assert(V.phrase(r)=="Mieux pour tenir, moins bien
 r=row(f({"str",4},{"agi",-3},{"sta",3}));assert(V.phrase(r)=="Incertain face à tes gants" and V.label(r)=="Compromis")
 -- A clear gain or loss never becomes a trade-off, and its lines stay as they were.
 r=row(f({"str",4},{"sta",3},{"armorValue",-12}));assert(r.direction=="gain" and V.phrase(r)=="Mieux que tes gants" and not W.parted(r))
--- Real pieces: every number of the comparison is written once, behind the word of its side.
+-- Real pieces: every number that counts is written once, behind the picture of its side.
+local function sided(text,side) return text:find("Icons\\\\"..S.emblem.sides[side]..":",1,true)~=nil end
 local n=0
 for id,i in pairs(DeltaSimCatalog.items) do
  if i.kind==7 and (DeltaSimLevels[id] or 99)<=27 and not i.suffix and n<200 then
@@ -914,8 +916,14 @@ for id,i in pairs(DeltaSimCatalog.items) do
    n=n+1;local seen=0 for _,g in ipairs(groups) do seen=seen+#g.facts end;assert(seen==#one.facts)
    -- With Shift. The short tooltip keeps the sides for who has to choose, and what counts for everybody.
    local body,short=table.concat(V.lines(item,v,true),"\\n"),table.concat(V.lines(item,v,"stats"),"\\n")
-   assert(body:find("Pour tuer",1,true) and body:find("Pour tenir",1,true));for _,fact in ipairs(one.facts) do assert(mockTold(body,S.facts.text(fact,true))) end
-   assert((short:find("Pour tuer",1,true)~=nil)==(one.open=="mixed"),short)
+   -- A side whose only number already ends the first line has no line of its own.
+   for _,g in ipairs(groups) do
+    local counted=0;for _,fact in ipairs(g.facts) do if not fact.neutral then counted=counted+1 end end
+    assert(counted==0 or S.emblem.sides[g.name] and (sided(body,g.name) or counted==1 and mockTold(body:match("^[^\\n]+\\n([^\\n]+)"),S.facts.cell(V.lead(one)).text)),body)
+   end
+   assert(not body:find("Pour tuer",1,true),body)
+   for _,fact in ipairs(one.facts) do assert(fact.neutral and (fact.delta or fact.key=="weaponSpeed" or fact.key=="weaponType") or mockTold(body,S.facts.cell(fact).text) or mockTold(body,S.facts.text(fact,true)),body) end
+   assert(one.open=="mixed" or not sided(short,"kill"),short)
    for _,fact in ipairs(one.facts) do if fact.delta and not fact.neutral then assert(mockTold(short,S.facts.cell(fact).text),short) end end
    if V.sides(one) and not sample then sample=id end
   end

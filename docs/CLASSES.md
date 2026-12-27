@@ -59,7 +59,9 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 
 **Ce que vaut un combat.** Le temps qu’il tiendrait sans soigneur : sa vie, divisée par ce qu’il prend chaque seconde. La vie, l’armure, l’esquive et le blocage s’y mesurent ensemble, dans la même unité. Sur 37 changements de pièce joués dans WoWSims avec le soigneur de sa page, ce temps suit les morts (corrélation 0,86) et les pointes de dégâts (TMI, 0,89) : chaque pièce qui l’allonge de plus de 2,1 % a fait baisser les morts, chaque pièce qui le raccourcit de plus de 1,9 % les a fait monter. Un second nombre pour les pointes n’aurait rien ajouté. C’est toujours la vie sur une moyenne, jamais la moyenne de combats divisés un par un ([pourquoi](MOTEUR.md#ce-que-vaut-un-combat)).
 
-**Son but.** Le joueur le choisit dans les Réglages, page **Mon combat**, à **Ton but** : tenir, la menace, ou ses dégâts. Il dit laquelle des trois mesures répond. Les deux autres restent écrites à côté, tirées des mêmes combats. Sans choix, il est jugé sur le temps qu’il tient, et seul devant une créature sur ses dégâts : elle ne le tue pas. Seuls les dégâts s’appellent DPS.
+**Ce que le joueur lit.** Des secondes ne disent rien à qui a toujours un soigneur. Un écart est donc une part du temps qu’il tient avec ce qu’il porte : « +4,1 % survie ». `S.pairedDiff` la donne, avec sa marge dans la même unité : tout ce qui compare la reçoit déjà ainsi, et `S.after` refait le total. Les secondes ne restent que pour ce total, page Combat et sur la barre du bas : « 18,6 s sans soins ».
+
+**Son but.** Le joueur le choisit dans les Réglages, page **Mon combat**, à **Ton but** : tenir, la menace, ou ses dégâts. Il dit laquelle des trois mesures répond. Les deux autres viennent des mêmes combats et se lisent avec Maj, sauf celles qui restent dans leur marge. L’infobulle courte n’en dit une que si elle change la décision : la pièce est meilleure, mais lui coûte au moins un vingtième de sa menace, de ses dégâts ou du temps qu’il tient (`V.price`). Sans choix, il est jugé sur le temps qu’il tient, et seul devant une créature sur ses dégâts : elle ne le tue pas. Seuls les dégâts s’appellent DPS ; la menace par seconde s’appelle TPS, comme chez les joueurs.
 
 **Un coup**, dans l’ordre de la référence (`sim/core/spell_outcome.go`) : raté, esquivé, paré, bloqué, critique, écrasant, normal, sur un seul jet.
 
@@ -79,8 +81,8 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 - Ses propres nombres à `F.sheet` : esquive, parade et blocage de base et de ses talents, sa défense, ce que multiplie sa forme ou sa posture, sa vie.
 - À `F.fight`, ce que le moteur de sa classe prête : le hasard, l’agenda, l’heure, et `met`, appelé à chaque coup.
 - `F.arm` après avoir lu les pièces avec `DeltaSimFoe`, et les listes `struck` et `blocked` à lancer quand un coup porte ou se bloque.
-- `F.judge(c, but, vie)`, puis à la fin de chaque combat `c.menace` (ce qui multiplie la menace de ses dégâts), `c.loud` (la menace qui ne vient pas d’eux) et `c.taken`.
-- Dans `class.combat` : `aims`, `aim`, `measure` (ceux de `Foe.lua`), `counts` (les statistiques pesées sur la page Combat), `guards` (ce que fait une pièce), `firm` (l’armure d’une potion), `turn` (sa préparation quand le rôle change).
+- `F.judge(c, but, vie)`, puis à la fin de chaque combat `c.menace` (ce qui multiplie la menace de ses dégâts), `c.loud` (la menace qui ne vient pas d’eux, moins celle des créatures que ses pièces appellent, `c.lent`) et `c.taken`.
+- Dans `class.combat` : `aims`, `aim`, `measure`, et `holds`, ce qu’une pièce change à sa tenue, écrit sous la réponse (ceux de `Foe.lua`), `counts` (les statistiques pesées sur la page Combat), `guards` (ce que fait une pièce), `firm` (l’armure d’une potion), `turn` (sa préparation quand le rôle change).
 - Une destination dans `tests/tank_check.py`, une tenue dans `tools/tank_wear.py`, et sa page dans `Exchange.lua`. Le banc `tools/tank_bench.go` joue déjà les trois.
 
 `WarriorTank.lua` et `WarriorProfiles.lua` sont l’exemple à suivre, `tests/tank.py` la suite.

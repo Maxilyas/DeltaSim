@@ -29,7 +29,8 @@
 -- c.hears.blocked are then the lists to roll when a blow lands and when the shield takes one. It gives back what they multiply his threat by.
 -- F.judge(c,aim,life) says what the fights of a tank are worth, for E.Run (Engine.lua). The engine of the class writes, for each fight:
 --   c.menace              what multiplies the threat of his damage (his stance, his talents, F.arm)
---   c.loud                the threat of the fight that is not the damage of c.log
+--   c.loud                the threat of the fight that is not the damage of c.log, less that of c.lent(): the blows of a creature that
+--                         a piece calls are no threat of his
 --   c.taken               what he took, F.fight's taken()
 local class=DeltaSimClasses.active
 if not class or not (class.key=="WARRIOR" or class.key=="PALADIN" or class.key=="DRUID") then return end
@@ -76,6 +77,13 @@ local WEAKNESS,VINDICATION,SWARM=37,204,.02
 -- What a piece is judged on: the choice of the player. Without one, how long he holds, and his damage alone in front of a creature that
 -- does not kill him. measure: the word of it when it is not his damage, for the unit and the sentences (Roles.lua).
 F.aims={"hold","threat","damage"}
+-- What a piece changes to how he holds, before what it changes to his blows, as the statistics of a role are told (Insights.lua).
+local function worn(word,by,plain)
+ return function(p) local s=p.stats or {};return (s[word] or 0)/(by or 1)+(plain and s[plain] or 0) end
+end
+F.lines={{"maxHealth","cell.hp"},{function(p) return worn("armorValue")(p)+2*(p.agility or 0) end,"fact.armorValue"},{worn("def"),"cell.def"},{worn("dodge",12,"dodgep"),"cell.dodge",true},
+ {worn("parry",15,"parryp"),"cell.parry",true},{worn("block",5,"blockp"),"cell.block",true},{worn("blockv"),"cell.blockv"},
+ {"ap","power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{"crit","crit",true},{"expertise","er",true}}
 function F.aim(target)
  local chosen=DeltaSim.state and DeltaSim.state.aim
  return chosen or (target or DeltaSimDB.target).front and "damage" or "hold"
@@ -96,8 +104,9 @@ local function holds(life,taken,out,n)
  for i=1,n do out[i]=lasts*(2-taken[i]/mean) end
 end
 function F.judge(c,aim,life)
- local beside={}
- c.beside=beside
+ local beside,called={},{}
+ c.beside,c.called=beside,called
+ function c.lent() local all=0;for r in pairs(called) do all=all+r.dmg end;return all end
  function c.worth(sum,d)
   local threat,damage=(sum*c.menace+c.loud)/d,sum/d
   beside.taken=c.taken/d

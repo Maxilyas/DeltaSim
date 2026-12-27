@@ -323,6 +323,14 @@ for part=1,4 do E.settings=part;E.navigate(4);sound("settings "..part) end
 local item=S.loot.parse(mockItem(18608));S.loot.calculate(item,60);mockDrain(200000)
 local v=S.verdict.current(item);local row=v.rows[1]
 assert(row.unit=="HPS" and row.delta>row.margin and #row.beside==2 and row.beside[1].word=="spell" and row.beside[2].word=="lasts" and row.beside[1].delta>50,serialize(row))
+-- Under a piece: healing per second and its bar. A third line only when a better one costs a twentieth of his strength or of his mana. With
+-- Shift, both, the potion for the mana, and nothing of damage.
+local function lines(short) return table.concat(S.verdict.lines(item,v,not short),"\n") end
+local t=lines(true);assert(mockTold(t,"HPS") and not t:find("Mais",1,true) and not t:find("But",1,true) and not t:find(S.emblem.sides.mana,1,true),t)
+t=lines(false);assert(mockTold(t,S.text("beside.spell",(S.written(string.format("%+.0f",row.beside[1].delta))))) and t:find(S.emblem.sides.mana,1,true) and not t:find("DPS",1,true) and not t:find("dégâts",1,true),t)
+row.beside[1].share=-12;row.beside[1].delta=-300;assert(S.verdict.price(row)==S.text("price.spell",S.percent("-12")) and mockTold(lines(true),S.verdict.price(row)),lines(true))
+row.beside[2].share,row.beside[2].delta=-20,-7;assert(S.verdict.price(row)==S.text("price.lasts",S.percent("-20")))
+local kept=row.delta;row.delta,row.direction=-kept,"loss";assert(not S.verdict.price(row));row.delta,row.direction=kept,"gain"
 -- What a healer does not count is said, what hurts gives nothing.
 local M=DeltaSimProfiles
 assert(M.partialItem(21625) and M.partialItem(940) and not M.partialItem(18820) and not M.partialItem(13382))

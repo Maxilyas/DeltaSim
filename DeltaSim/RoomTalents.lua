@@ -94,7 +94,8 @@ function R.show(key)
 end
 function R.enter() R.models,R.races,R.best,R.view=nil,nil,nil,nil end
 function R.leave() S.search.stop() end
-function R.hint() if R.best and not walking() then return T("seek.hint") end end
+local hints={best="seek.hint",models="talent.modelsHint",races="talent.racesHint"}
+function R.hint() local key=not walking() and hints[current_view()];return key and T(key) end
 
 -- ---- drawing
 local CELL,ICON=60,36
@@ -240,7 +241,7 @@ local function way(ui,j,tr,x,y,w,h,have,goal,order)
   local gain=worth(v,have)
   if gain~=nil and not lost then
    -- On the corner of its picture, away from the lights of the way. Nothing to add, nothing to read.
-   if not gain or math.abs(gain.delta)>=.05*S.grain then
+   if not gain or math.abs(gain.delta)>=.05 then
     local text,wide=gain and W.number(gain.delta) or "…",30
     if gain and F.width(text,11)>27 then wide=math.ceil(F.width(text,11))+4 end
     F.stretch(ui,"skin6","plate",p[1]+ICON+3-wide,p[2]-4,wide,14)
@@ -371,7 +372,7 @@ local function kept(ui,X,Y,w)
     ui.icon(px+3,py+3,28,nil,v.spell)
     if locked then F.stretch(ui,"skin6","plate",px-1,py+22,36,13);F.text(ui,px-2,py+21,38,14,T("seek.kept"),"9FD8FF",10,"CENTER") end
     if not B.blocked then
-     local idle=value and math.abs(value.delta)<.05*S.grain
+     local idle=value and math.abs(value.delta)<.05
      F.text(ui,px-3,py+34,40,14,idle and "=" or value and W.number(value.delta) or "…",idle and F.tone.same or value and value.n>=B.firm and F.tone[B.face(value)] or F.dim,idle and 13 or 11,"CENTER")
     end
     local tip=label(v).."   "..x.."/"..v.max..(value and "\n"..T(value.delta==0 and "seek.idle" or "talent.worth",W.explain(value)) or "").."\n"..T(locked and "seek.unlock" or "seek.lock")

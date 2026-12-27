@@ -14,14 +14,16 @@ local function notice(text) print("|cff54f2dcDeltaSim|r  "..text) end
 function I.explain(before,after,old,id)
  if S.ep then return S.ep.explain(before,after) end
  local list,stats={},{}
+ local function of(p,field) return type(field)=="function" and field(p) or p[field] or 0 end
  local function diff(field,label,percent)
-  local v=(after[field] or 0)-(before[field] or 0)
+  local v=of(after,field)-of(before,field)
   if math.abs(v)<.005 then return end
   local value=percent and S.percent((string.format("%+.2f",v):gsub("0$",""):gsub("%.0$",""))) or string.format("%+.0f",v)
   stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..T(label:find("%.") and label or "diff."..label).."|r"
  end
- if S.mana and S.mana.lines then
-  for _,q in ipairs(S.mana.lines) do if not (q[4] and (after[q[4]] or 0)~=(before[q[4]] or 0)) then diff(q[1],q[2],q[3]) end end
+ local own=S.mana and S.roles.now and S.roles.now.side=="hold" and S.mana.holds or S.mana and S.mana.lines
+ if own then
+  for _,q in ipairs(own) do if not (q[4] and (after[q[4]] or 0)~=(before[q[4]] or 0)) then diff(q[1],q[2],q[3]) end end
  else
   if S.mana and not S.mana.warrior then if S.mana.hunter then diff("rap","rap");diff("rangedCrit","rcrit",true) else diff("sp","sp");diff("holy","holy") end;diff("mana","mana") end
   diff("ap",S.mana and S.mana.hunter and "ap" or "power");diff("agility","agi");diff("strength","str")
@@ -52,7 +54,7 @@ function I.explain(before,after,old,id)
   end
  end
  -- Three on a line, or as many as the panel holds when their names are long.
- local wide=S.mana and S.mana.lines and 56
+ local wide=own and 56
  local first,letters=1,0
  for i=1,#stats do
   letters=letters+3+#(stats[i]:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""):gsub("[\128-\191]",""))

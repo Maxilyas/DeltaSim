@@ -80,7 +80,12 @@ local watched,alone=setmetatable({},{__mode="k"}),setmetatable({},{__mode="k"})
 local function honest(button,bag,slot,link)
  local info=button.info
  local own=type(info)=="table" and info.hyperlink
- if own and own~=link then return false end
+ -- A link holds the level of the character too: the addon still has that of its last drawing.
+ if own and own~=link then
+  local id,ench,suffix=C.LinkParts(own)
+  local id2,ench2,suffix2=C.LinkParts(link)
+  if id~=id2 or ench~=ench2 or suffix~=suffix2 then return false end
+ end
  local icon=button.icon or button.IconTexture
  local held=C_Container and C_Container.GetContainerItemInfo and C_Container.GetContainerItemInfo(bag,slot)
  local here,there=icon and icon.GetTextureFileID and icon:GetTextureFileID(),held and held.iconFileID
@@ -125,8 +130,15 @@ local function paint(list,more)
   B.count[foreign and 2 or 1],B.count[3]=B.count[foreign and 2 or 1]+1,B.count[3]+(face and 1 or 0)
  end
  B.count={0,0,0}
- for _,f in ipairs(list) do each(f,function(button,bag,slot) sign(button,bag,slot) end) end
- for _,button in ipairs(more or {}) do sign(button,button:GetBagID(),button:GetID(),true) end
+ local ours={}
+ for _,f in ipairs(list) do each(f,function(button,bag,slot) ours[button]=true;sign(button,bag,slot) end) end
+ -- A slot of the bank has the functions of a bag too, and no bag: the game's own are drawn above, those of another addon say their tab.
+ for _,button in ipairs(more or {}) do if not ours[button] then
+  local bag,slot=nil,nil
+  if type(button.GetBankTabID)=="function" then bag,slot=button:GetBankTabID(),button:GetContainerSlotID() end
+  if not bag then bag,slot=button:GetBagID(),button:GetID() end
+  if bag and slot then sign(button,bag,slot,true) end
+ end end
 end
 local function draw(list,more)
  if combat() or #list==0 and not more then return end
@@ -159,14 +171,20 @@ end
 -- Opening a bag or turning a page of the bank hands the same buttons out to other slots. From the client 1.60.2 on, the bank
 -- lays them on a grid that no longer asks its panel: the last thing it does for a page is to draw the ends of the bags.
 if type(hooksecurefunc)=="function" then
- if type(SetItemButtonCount)=="function" then
-  -- The game's own slots know their frame, and are read from it above.
-  pcall(hooksecurefunc,"SetItemButtonCount",function(button)
-   if type(button)~="table" or button.containerFrame or type(button.GetBagID)~="function" then return end
-   others[button]=true
-   if not combat() then frame:SetScript("OnUpdate",later) end
-  end)
+ -- The game's own slots know their frame, and are read from it above.
+ local function found(button)
+  if type(button)~="table" or button.containerFrame or type(button.GetBagID)~="function" then return end
+  others[button]=true
+  if not combat() then frame:SetScript("OnUpdate",later) end
  end
+ if type(SetItemButtonCount)=="function" then pcall(hooksecurefunc,"SetItemButtonCount",found) end
+ -- ElvUI keeps that function from its own start. When another addon made it load before us, it is heard where it draws a slot.
+ pcall(function()
+  local bags=ElvUI and ElvUI[1]:GetModule("Bags",true)
+  if bags and type(bags.UpdateSlot)=="function" then
+   hooksecurefunc(bags,"UpdateSlot",function(_,f,bag,slot) local row=type(f)=="table" and f.Bags and f.Bags[bag];found(row and row[slot]) end)
+  end
+ end)
  if type(ContainerFrame_GenerateFrame)=="function" then
   pcall(hooksecurefunc,"ContainerFrame_GenerateFrame",function(f) draw({f}) end)
  end

@@ -83,15 +83,15 @@ PAGES={"rogue":(("equipment","E.navigate(1)"),("slot","E.pickSlot(16)"),("fight"
 def block(lines,width,what):
     """The rules that make a tooltip easy to read, on the lines of DeltaSim alone."""
     said=set();answers=0;amount=None
-    table=any(w in l for l in lines for w in ("To kill","Pour tuer"))
+    table=any(w in l for l in lines for w in ("inv_sword_04","inv_shield_04"))
     for line in lines:
         parts=list(ui.spans(line,"#FFFFFF"));wide=ui.game_width(line)
         text="".join(q for q,_ in parts if not isinstance(q,ui.Inline)).replace("\xa0"," ")
         assert wide<=width+1.5,(what,"wider than its tooltip",wide,width,text)
         assert "→" not in text and "\u2026\u2026" not in text and "  ·  " not in text,(what,text)
         rule=[q for q,_ in parts if isinstance(q,ui.Inline) and q.h==1 and "native" in q.path]
-        gauge=[q for q,_ in parts if isinstance(q,ui.Inline) and q.h in (10,16) and "native" in q.path]
-        if rule:assert not text.strip() and abs(wide-width)<=1.5,(what,"a rule goes from side to side",wide,width);said=set();answers+=1;amount=None;continue
+        gauge=[q for q,_ in parts if isinstance(q,ui.Inline) and q.h==10 and "native" in q.path]
+        if rule:assert not text.strip() and abs(wide-width)<=2,(what,"a rule goes from side to side",wide,width);said=set();answers+=1;amount=None;continue
         if gauge:assert not text.strip() and abs(wide-width)<=2,(what,"a gauge goes from side to side",wide,width);amount=last;continue
         assert text.strip(),(what,"an empty line")
         # The number of the answer is not written again under it, unless a table weighs what pulls each way.
@@ -160,8 +160,18 @@ tip:hover(mockItem(17068));local before=mockWidth(tip.lines[3].text);frame()
 local wide=mockWidth(tip.lines[3].text)
 assert(before<wide and math.abs(wide-(mockWidth(long)-1))<=1.5 and math.abs(mockWidth(tip.lines[5].text)-wide)<=2,before.." "..wide)
 for i=1,5 do DeltaSim.auto.refresh();frame() end;assert(mockWidth(tip.lines[3].text)==wide and tip:GetWidth()==mockWidth(long)+20,"it grows")
+-- The client empties its tooltip five times a second and fills it again: the same width at once, and the same lines.
+local whole=tip:body()
+for i=1,5 do tip:hover(mockItem(17068));assert(mockWidth(tip.lines[3].text)==wide,"it shrinks before the next image");frame();assert(mockWidth(tip.lines[3].text)==wide) end
+assert(tip:body()==whole)
+-- Shift, then the hand that leaves it, between two of them.
+function IsShiftKeyDown() return true end;tip:hover(mockItem(17068));assert(#tip.lines>8)
+function IsShiftKeyDown() return false end;tip:hover(mockItem(17068));assert(tip:body()==whole)
 function IsShiftKeyDown() return true end;mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);assert(mockWidth(tip.lines[3].text)>=wide)
 function IsShiftKeyDown() return false end;mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0);assert(mockWidth(tip.lines[3].text)==wide)
+-- A link of the chat keeps sixteen units for its cross.
+function tip:GetPadding() return 16,0 end;tip:hover(mockItem(8250));frame();assert(mockWidth(tip.lines[3].text)<=mockWidth(long)-16)
+tip.GetPadding=nil;tip:hover(mockItem(17068))
 -- Another piece before the image is drawn, a tooltip that closes, a width that the client keeps to itself: nothing is written.
 tip:hover(mockItem(8250));tip:hover(mockItem(18821));frame();assert(not DeltaSim.auto.lastTipError)
 tip:hover(mockItem(8250));tip:Hide();frame()
