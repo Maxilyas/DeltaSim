@@ -357,6 +357,7 @@ func never(p *proto.Player, id int32) {
 
 // The list of a bear keeps a line aside for each trinket that he may wear, to enable with it, and some of them wait for a low life. Those of
 // the other tanks press all that they wear as soon as it is ready (autocast_other_cooldowns): so does he here, a piece that his list ignores too.
+// The last group comes after his explosive, whose blow on himself would empty a bubble.
 func enable(p *proto.Player) {
 	last := p.Rotation.Groups[len(p.Rotation.Groups)-1]
 	for _, one := range p.Equipment.Items {
@@ -365,7 +366,8 @@ func enable(p *proto.Player) {
 			for _, line := range group.Actions {
 				id := line.Action.GetCastSpell().GetSpellId()
 				if one.Id != 0 && (id.GetItemId() == one.Id || id.GetSpellId() == 29602 && one.Id == 23570) {
-					found, line.Hide, line.Action.Condition = true, false, nil
+					line.Hide, line.Action.Condition = group != last, nil
+					found = found || group == last
 				}
 			}
 		}

@@ -43,7 +43,7 @@ def dressed(vm,x,token):
     g=vm.globals();M=g.DeltaSimProfiles
     first=next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role==g.DeltaSim.roles.now.key)
     b=M.preset(first,False,x["Race"])
-    for slot,v in zip(M.slots.values(),x["Gear"]["items"]):b.gear[slot],b.ench[slot]=v.get("id"),v.get("enchant")
+    for slot,v in zip(M.slots.values(),x["Gear"]["items"]):b.gear[slot],b.ench[slot],b.suffix[slot]=v.get("id"),v.get("enchant"),v.get("random_suffix")
     for k,v in (x.get("Consumables") or {}).items():
         if k.endswith("Imbue_id"):b.stones[16]=v
         else:
@@ -53,6 +53,7 @@ def dressed(vm,x,token):
     if "noWisdom" in (x.get("Habits") or ()):b.buffs.judgementOfWisdom=None
     for habit in x.get("Habits") or ():
         for k,v in HABITS.get(habit,{}).items():b.options[k]=v
+    if token=="DRUID":b.options.bleeding=True # his page counts on the bleed of somebody else (presets.ts), a choice of the player here
     return b
 def profile(vm,x,token,variation=0):
     target=dict(level=63,armor=3731)

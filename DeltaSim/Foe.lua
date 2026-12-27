@@ -78,7 +78,8 @@ F.brew={id=9088,row={spell=11374,label="Gift of Arthas",hears="struck",chance=.3
 -- vindication take from the blow, shout too, that of a Warrior beside a Paladin; swarm from its chance to land. inspired: how often a
 -- healer has quickened his armor by a quarter (buffs/inspiration.go, InspirationUptime).
 F.group={exposeArmor=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,curseOfWeakness=true,vindication=true,inspired=.53}
-if class.key=="PALADIN" then F.group={exposeArmor=true,sunder=true,curseOfElements=true,giftOfArthas=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,shout=true,inspired=.53} end
+if class.key=="PALADIN" then F.group={exposeArmor=true,sunder=true,curseOfElements=true,giftOfArthas=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,shout=true,inspired=.53}
+elseif class.key=="DRUID" then F.group={exposeArmor=true,sunder=true,vindication=true,inspired=.53} end
 local EASES={"insectSwarm","curseOfWeakness","vindication","shout","inspired"}
 -- A group that takes armor from the boss weakens his blows too, and heals: the player ticks the first ones (RoomPrep.lua), the others
 -- come with them. An answer that is already there stands.
@@ -330,7 +331,7 @@ function F.fight(x,f)
  local bubbles,charged,blown={},{},{} -- what absorbs blows, the last one first; the bonuses that blows use up; a bubble of each kind
  local chills={} -- until when each slow of a piece lies on the first foe
  local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
- local function through(armor) armor=max(0,armor);return 1-armor/(armor+x.constant) end
+ local function through(armor) armor=max(0,armor);return max(.25,1-armor/(armor+x.constant)) end -- no armor stops more than three quarters
  local function settle()
   local whole=floor(x.def+more.def)*.04
   miss=max(0,x.missPlain+whole+(x.swarm or 0))/100
