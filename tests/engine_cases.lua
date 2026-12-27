@@ -7,16 +7,17 @@ local presets=class.builds or DeltaSimPresets
 local known=#presets
 if class.key=="PALADIN" then while not presets[known].style do known=known-1 end end
 -- A class that casts with some of its roles only: their builds are the first ones too.
-if DeltaSimCasters and class.fights and not class.engines then while not class.fights[presets[known].role] do known=known-1 end end
+-- One who heals beside one who hurts: the side that is in place, both of its roles (DeltaSim/Healers.lua).
+local healer=class.combat and class.combat.heals
+local function plays(b) return class.fights[b.role] and (DeltaSim.roles.find(b.role).side=="heal")==(healer==true) end
+if DeltaSimCasters and class.fights and not class.engines then while not plays(presets[known]) do known=known-1 end end
 -- One engine of two only plays the builds of its own roles, wherever they are in the list (DeltaSim/Stage.lua).
 local own={}
--- The role that the tests put in place (tests/modules.py) only plays its own builds, and wears what answers a blow.
-local role=not class.engines and DeltaSim.roles.now or nil
-for j=1,known do if (not role or presets[j].role==role.key) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
+-- The role that the tests put in place (tests/modules.py, way: the word after the class) only plays its own builds, and wears what answers a blow.
+local role=way~="" and not class.engines and not healer and DeltaSim.roles.now or nil
+for j=1,known do if (not role or presets[j].role==role.key) and (not healer or plays(presets[j])) and (not class.engines or class.engines[presets[j].role]==class.engine) then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"
 local X=(not class.engines or class.engine=="caster") and DeltaSimCasters or nil -- a class that casts keeps the effects of its pieces in a table of its own
--- The builds of the roles that its engine does not play come last.
-if X and class.fights and not class.engines then while not class.fights[presets[known].role] do known=known-1 end end
 engineCases={first=own[1],casts=X}
 local C=engineCases
 local function moving(id,i) if X then return X.procs[id]~=nil or X.uses[id]~=nil end return not not i.effects end
@@ -45,6 +46,7 @@ function C.settings(f)
 end
 local base={ROGUE=3,HUNTER={mm=1},PALADIN=1}
 function C.sheet(raid,index)
+ for j,b in ipairs(presets) do if b.name==index then index=j;break end end -- a number, or the name of a build
  return M.preset(index or own[1],raid,"Human")
 end
 -- About forty replacements of one piece on a preset sheet: {group, label, apply(sheet)}.
@@ -179,6 +181,11 @@ function C.random(k)
  elseif class.key=="MAGE" then
   if maybe(.25) then o.style=pick(class.combat.lists(b.talents)) end
   for _,name in ipairs({"noScorch","noFireBlast","noBlast","noMind","noCone","noLance","noBarrier","noBlizzard","noEvocation","noGems","bookFire","bookFrost","bookMissiles"}) do if maybe(.1) then o[name]=true end end
+ elseif healer then
+  if maybe(.5) then o.group=5 end
+  for _,name in ipairs({"bookGreaterHeal","bookPrayerOfHealing","bookRenew"}) do if maybe(.3) then o[name]=true end end
+  b.loose=true
+  for _=1,range(0,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="PRIEST" then
   for _,name in ipairs({"noDeath","noPlague","noFocus","embrace"}) do if maybe(.2) then o[name]=true end end
   if maybe(.3) then o.flay=2 end
