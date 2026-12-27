@@ -209,31 +209,31 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-châtiment). Le
 
 Au niveau 60, un Prêtre qui soigne lit des **HPS** : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat, boucliers compris. C’est ce que ses sorts peuvent soigner, pas ce qu’affichera un compteur : personne ne sait d’avance combien de vie sera perdue. [Ce que vaut une pièce pour un soigneur](CLASSES.md#les-soins), et pourquoi un seul nombre suffit, vaut pour toutes les classes.
 
-Avec les tenues d’essai de WoWSims, en raid, en HPS :
+Avec les tenues d’essai de WoWSims, en raid, en HPS, chaque durée à un cinquième près :
 
 | | 15 s | 45 s | 180 s | 300 s |
 | --- | ---: | ---: | ---: | ---: |
-| Discipline, une personne | 1 096 | 1 036 | 755 | 672 |
-| Discipline, un groupe | 1 642 | 1 364 | 824 | 739 |
-| Sacré, une personne | 1 136 | 1 083 | 656 | 580 |
-| Sacré, un groupe | 1 555 | 1 613 | 953 | 852 |
+| Discipline, une personne | 1 108 | 1 028 | 751 | 663 |
+| Discipline, un groupe | 1 544 | 1 378 | 835 | 738 |
+| Sacré, une personne | 1 038 | 1 063 | 656 | 570 |
+| Sacré, un groupe | 1 512 | 1 547 | 969 | 863 |
 
 Sans jamais attendre, il viderait sa mana en 29 à 34 secondes sur une personne, en 17 sur un groupe : au-delà d’une minute, c’est elle qui décide.
 
 ### Ce que vaut un point
 
-En points de soin, avec la même tenue, en raid. « 2,4 » : un point d’Intelligence soigne autant que 2,4 points de soin. Lu sur cent combats de plus par statistique, à 0,3 près pour l’Intelligence et l’Esprit, à un point ou deux près pour la mana, à trois ou quatre près pour le critique en trois minutes, au double en quarante-cinq secondes.
+En points de soin, avec la même tenue, en raid. « 2,6 » : un point d’Intelligence soigne autant que 2,6 points de soin. Lu sur deux cents combats par statistique, à 0,4 près au plus pour l’Intelligence et l’Esprit, à un point près pour la mana, à un à six points près pour le critique.
 
 | | Durée | Intelligence | Esprit | Mana par 5 s | 1 % de critique |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Discipline, une personne | 45 s | 0,5 | 0 | 0 | 23 |
-| | 180 s | 2,4 | 1,4 | 4 | 19 |
-| Discipline, un groupe | 45 s | 2,1 | 0 | 0 | 16 |
-| | 180 s | 2,5 | 1,0 | 2 | 13 |
-| Sacré, une personne | 45 s | 0,3 | 0,3 | 0 | 16 |
-| | 180 s | 2,0 | 1,8 | 3 | 12 |
-| Sacré, un groupe | 45 s | 1,3 | 0,3 | 0 | 10 |
-| | 180 s | 1,1 | 0,9 | 2 | 8 |
+| Discipline, une personne | 45 s | 0,4 | 0 | 0 | 21 |
+| | 180 s | 2,6 | 1,8 | 5 | 18 |
+| Discipline, un groupe | 45 s | 1,5 | 0,1 | 1 | 19 |
+| | 180 s | 2,4 | 1,5 | 4 | 11 |
+| Sacré, une personne | 45 s | 0,3 | 0,3 | 0 | 14 |
+| | 180 s | 1,8 | 1,5 | 3 | 12 |
+| Sacré, un groupe | 45 s | 1,0 | 0,4 | 0 | 10 |
+| | 180 s | 1,1 | 0,9 | 2 | 7 |
 
 Ces points disent où regarder. DeltaSim ne s’en sert pas pour répondre : il joue les combats avec la pièce.
 
