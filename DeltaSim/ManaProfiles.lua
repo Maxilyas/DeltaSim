@@ -157,8 +157,15 @@ if class.engine=="mana" then
   end
  end
 end
-function D.detect(t)
+-- At level 60 the weapons that he holds say where a Hunter who learned to strike stands: two of them stay beside the enemy, a two-handed one
+-- comes for a blow between two shots. His talents alone sent one in four to the wrong place, for a quarter of his damage at worst
+-- (docs/VOLEUR-CHASSEUR-PALADIN.md).
+function D.detect(t,b)
  if not hunter then return t.holyShock and 3 or 1 end
+ if b and (b.at or b.level or 60)>=60 and (t.striderKick or t.laceratingStrikes or t.predatorsEdge) then
+  if b.gear[17] then return 7 end
+  if (db.items[b.gear[16]] or {}).hand==4 then return 9 end
+ end
  if t.striderKick then return 7 end
  if t.laceratingStrikes or t.predatorsEdge then return 9 end
  if t.loneWolf then return 5 end
@@ -167,7 +174,7 @@ function D.detect(t)
 end
 -- The rotation of the closest known build.
 function D.auto(b)
- local x=class.builds[D.detect(b.talents)]
+ local x=class.builds[D.detect(b.talents,b)]
  b.options={style=x.style,pet=x.pet}
 end
 function D.choose(b,i)
@@ -216,7 +223,7 @@ function M.live(state)
  local r=C.Read(state)
  if r.talents and next(r.talents) and M.validTalents(r.talents) then
   b.talents=r.talents
-  local x=class.builds[D.detect(b.talents)]
+  local x=class.builds[D.detect(b.talents,b)]
   b.options={style=x.style,pet=x.pet}
  elseif not next(r.talents or {}) and (b.level or 60)<60 and C.untouched(b.level) then
   -- No point placed yet: that is a tree like another, not an unreadable one.

@@ -18,7 +18,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 
 ## Ce qui est simulé
 
-- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Un talent qui porte une liste compte plus que la ressemblance avec un modèle : sans Doigts de givre, Givrefeu laisse la place au Feu ; sans Déflagration des Arcanes, la liste des Arcanes finit par Éclair de givre. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Choc de flammes, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
+- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Chaque talent compte pour ce qu’il apporte à une liste, environ un point pour un pour cent de dégâts (`carried`, `MageCombat.lua`), et la liste qui en a le plus est jouée : ni la ressemblance avec un modèle, ni le nombre de points d’un arbre ne disent si Éclair de givre ou le Feu a été nourri. Sans Déflagration des Arcanes, celle des Arcanes finit par Éclair de givre, et celle d’Arcanes et Feu lance Brûlure : l’Atelier les nomme ainsi, et le parchemin comme la valeur des pièces suivent l’école qui frappe. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Choc de flammes, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
 - **Le temps** : incantation, recharge globale d’une seconde au moins, hâte arrondie à la milliseconde, distance de vol, temps de réaction du joueur, file d’attente des sorts.
 - **Les dégâts** : part de la puissance, écart autour de la moyenne, critiques, ratés (17 % sur un boss, 4 à 6 % en dessous), pénétration, Malédiction des éléments.
 - **Le mana** : Esprit et règle des cinq secondes, Armure du mage, Méditation des arcanes, Évocation, quatre gemmes, potions, runes, Totem de vague de mana, Innervation, Jugement de sagesse, Maître des éléments, Idées claires.
@@ -34,7 +34,15 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 Façon par façon, dans [VALIDATION.md](../VALIDATION.md#mage) : moins de 0,2 % en moyenne à une cible, 0,6 % au pire. 1 000 combats de DeltaSim par cas, 4 000 de WoWSims. Les statistiques de la fiche sont égales au dernier chiffre sur les 254 cas.
 
 - **Une pièce changée** (un bijou, un bâton, un enchantement ou un ensemble entier à la place d’une pièce de la tenue pré-raid) : 70 cas, 0,7 DPS d’erreur en moyenne, 3,0 au plus. Les 68 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs.
-- **Des talents que personne ne conseille.** 460 mages tirés au hasard ont joué les cinq listes : celle que choisit DeltaSim perd 1,9 % en moyenne sur la meilleure des cinq, contre 8,5 % quand il prenait le modèle le plus proche. « Régler ma façon de jouer » trouve le reste.
+- **Des talents que personne ne conseille.** 1 481 Mages ont joué les cinq listes, 180 secondes contre un ennemi. Le tableau dit ce que la liste choisie laisse à la meilleure des cinq, en moyenne puis au pire. La règle d’avant regardait les points d’un arbre : un Mage Givre de 20/0/31 avec Barrière de glace jouait le Feu, 466 DPS au lieu de 655, et la page Givre sans Éclair de givre amélioré perdait 41 %.
+
+| Mages | Nombre | Avant | Maintenant |
+| --- | ---: | ---: | ---: |
+| Un modèle auquel il manque un à trois talents | 321 | 2,5 %, 42 % | 0,2 %, 6 % |
+| Deux arbres ordinaires, de 31/20 à 26/25 | 580 | 1,6 %, 33 % | 0,5 %, 13 % |
+| Talents tirés au hasard | 580 | 1,9 %, 27 % | 1,0 %, 14 % |
+
+- **La règle vaut pour trois minutes.** Plus le combat dure, plus la mana compte : sur les arbres ordinaires, la liste choisie laisse 1,5 % en 45 secondes (0,9 % avec la règle d’avant) et 3,2 % en 300 secondes (4,0 % avant). Contre trois ennemis, 2,8 % (3,9 % avant). « Régler ma façon de jouer » trouve le reste. `python tests/lists.py MAGE` refait le contrôle sur 186 arbres.
 - **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 887 DPS contre 885 pour la tenue de raid de WoWSims en Arcanes, 1 015 contre 1 018 en Feu, 929 contre 925 en Givre. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
 
 Pour refaire ces nombres : `python tests/combat_check.py --casters --save`, puis `multi_check.py` et `varied_check.py` avec les mêmes mots. `RS_DETAILS=all` montre le premier technique par technique.

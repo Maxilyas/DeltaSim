@@ -1133,7 +1133,7 @@ local T={
 ["play.noHammer"]="Hammer of Wrath",["play.noHammerTip"]="Below 20% health.",
 ["play.noShock"]="Holy Shock",["play.noShockTip"]="With Divine Favor.",
 ["play.style"]="Priorities",["play.styleTip"]="The order of your spells. Auto follows your talents.",
-["play.list.arcane"]="Arcane",["play.list.arcaneFire"]="Arc./Fire",["play.list.fire"]="Fire",["play.list.frostfire"]="Frostfire",["play.list.frost"]="Frost",
+["play.list.arcane"]="Arcane",["play.list.arcaneFire"]="Arc./Fire",["play.list.frostArcane"]="Frost/Arc.",["play.list.scorch"]="Scorch",["play.list.fire"]="Fire",["play.list.frostfire"]="Frostfire",["play.list.frost"]="Frost",
 ["play.noScorch"]="Scorch",["play.noScorchTip"]="Keeps the five stacks that raise your fire damage.",
 ["play.noFireBlast"]="Fire Blast",["play.noFireBlastTip"]="As soon as it is ready.",
 ["play.noBlast"]="Arcane Blast",["play.noBlastTip"]="One at a time: its charge strengthens all your spells.",
