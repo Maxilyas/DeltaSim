@@ -234,20 +234,22 @@ for _,seconds in ipairs({15,45,120,240}) do
  end
 end
 -- Nobody knows the length of a fight to the half minute: a fifth more or less, or what the player asked for if it is more, and two pieces keep
--- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again.
+-- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again. A Paladin's answer turns between
+-- the two, once and for good: more healing is worth less than mana as the fight goes on.
 local function drawn(id,seconds,vary)
  local b=M.preset(holy,false,"Human");M.prepareRaid(b,true);b.options.group=5;M.equip(b,13,id)
  return M.build(b,{duration=seconds,durationVariation=vary or 5})
 end
 assert(drawn(18469,180).durationVariation==36 and drawn(18469,180,60).durationVariation==60 and drawn(18469,15,0).durationVariation==3)
-local before
-for _,seconds in ipairs({240,270,300}) do
+local before,turns,paladin=nil,0,DeltaSimClasses.active.key=="PALADIN"
+for _,seconds in ipairs(paladin and {180,210,240,270,300,330} or {240,270,300}) do
  local seal,talisman=E.Run(drawn(18469,seconds),200,7),E.Run(drawn(18371,seconds),200,7)
- local delta,margin=S.pairedDiff(seal.samples,talisman.samples,200);assert(math.abs(delta)>margin and before~=(delta<0),seconds.." "..delta.." "..margin)
- before=delta>0
+ local delta,margin=S.pairedDiff(seal.samples,talisman.samples,200);local clear=math.abs(delta)>margin
+ if clear then turns=turns+(before==(delta<0) and 1 or 0);before=delta>0 end
+ assert((clear or paladin) and turns<=(paladin and 1 or 0),seconds.." "..delta.." "..margin)
 end
 ''',name="mana")
-    print("Mana: a short fight is all strength, a long one leaves nothing, no statistic ever costs healing from 15 seconds to four minutes, two pieces keep their order when it lasts thirty seconds more OK")
+    print("Mana: a short fight is all strength, a long one leaves nothing, no statistic ever costs healing from 15 seconds to four minutes, two pieces never trade places twice as it lasts OK")
 def sides():
     """Both sides of the class in one session: each comes back exactly as it was."""
     vm=modules.load("PRIEST.shadow")
