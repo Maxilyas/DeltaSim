@@ -351,6 +351,7 @@ function calm() S.Draw();mockDrain(400000);S.Draw() end;calm()'''%(way,",".join(
             vm.execute(code+";calm()");show(vm,"%s%s-%s"%(own,way,name))
     ingame.sheet(PREFIX+sheet,columns[::2]);ingame.sheet(PREFIX+sheet+"-detail",columns[1::2]);print("apercus/%s%s.png"%(PREFIX,sheet))
 def paladin():held((("PALADIN","tank",(18168,275981,12640)),("PALADIN","holy",(19382,16727,13102))),"tenir-soigner-paladin","paladin-")
+def bear():held((("DRUID","bear",(13046,275981,8345)),),"tenir-ours","druid-")
 def mage():caster("MAGE",("frost","fire","arcane"))
 def priest():caster("PRIEST",("shadow","holy"))
 def shaman():caster("SHAMAN",("elemental","enhancement"))
@@ -398,7 +399,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","held","paladin","mage","priest","shaman","druid","warlock")
+PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","held","paladin","bear","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel

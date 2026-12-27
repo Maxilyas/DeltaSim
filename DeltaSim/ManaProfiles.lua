@@ -376,7 +376,8 @@ function M.build(b,settings)
    if a.kind==1 then
     p.potion=a;p.potionID=id
     -- The armor that one of them gives helps a tank alone.
-    if tank and DeltaSimFoe.potions[id] then p.potion={name=a.name,cd=a.cd,duration=a.duration,stats={firm=DeltaSimFoe.potions[id]}}
+    local firm=DeltaSimFoe and DeltaSimFoe.on() and DeltaSimFoe.potions[id]
+    if firm then p.potion={name=a.name,cd=a.cd,duration=a.duration,stats={firm=firm}}
     elseif not D.potions[id] and not a.damage and id~=250951 and not next(a.stats) then warn(T("warn.potion",a.name)) end
    elseif id==12450 then p.juju=true
    elseif a.kind==5 and a.damage and ((id~=13180 and id~=22151) or p.target.mob==8) then

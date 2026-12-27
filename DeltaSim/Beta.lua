@@ -43,8 +43,10 @@ B.raid={DRUID={[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}
 -- anywhere else: 78 raiders in 100 pass the simulation there, 4 in 100 on the two others. The end of the number that names a boss.
 local LONE={[3344]=true,[3491]=true}
 function B.lone(boss) return boss and LONE[boss%10000] or false end
+-- Nothing for who holds or heals: these raiders struck.
 function B.raiders(b)
- local list=S.class and B.raid[S.class.key]
+ local role=S.roles.now
+ local list=S.class and (not role or role.side=="kill") and B.raid[S.class.key]
  if not list or not b or b.at or not b.talents or B.on() then return nil end
  local best,most
  for j,tree in ipairs(DeltaSimData.talentTrees or {}) do

@@ -52,13 +52,18 @@ def texts(step):
             v=c[key]
             if isinstance(v,str) and (key!="text" or c.k=="label"):out.append(v)
     return out
+NAMED=re.compile(r"(?<![\w./])([a-z][A-Za-z]*)(?:\.[A-Za-z0-9_]+)+(?![\w/])")
+def unnamed(text,families):
+    """The name of a text instead of the text: "folk.DRUID.bear" once stood in a sentence, because nobody had written it."""
+    return next((m[0] for m in NAMED.finditer(text) if m[1] in families),None)
 def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,content,chat",draw=(),locale="enUS",saved=None):
     """No French and nothing out of its box, on every screen of one character. In French, only the boxes. saved: what his settings were."""
     level=int(level)
     vm=client(token,level=level,locale=locale,saved=saved)
     ui.bind(vm)
     own=locale=="frFR"
-    steps,found,wide=0,{},{}
+    steps,found,wide,bare=0,{},{},{}
+    families={k.split(".")[0] for k in vm.eval("DeltaSim.language.list.en") if "." in k}
     walker=vm.globals().walk(token,level,mode,vm.table_from(parts.split(",")))
     while True:
         step=walker()
@@ -67,6 +72,8 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
         for text in texts(step):
             word=not own and french(text)
             if word:found.setdefault(text,(name,word))
+            key=unnamed(text,families)
+            if key:bare.setdefault(key,name)
             if ui.lost(re.sub(r"\|c[0-9a-fA-F]{8}|\|r","",text)):wide.setdefault("cut: "+text,name)
         if kind=="window" and ui.FONTS:
             commands,dims=list(data.values()),(step[3],step[4])
@@ -76,6 +83,7 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
                 try:ui.draw(None,"en-%s-%d-%s"%(token.lower(),level,re.sub(r"\W+","-",name)),commands=commands,dims=dims,scale=2)
                 except AssertionError:pass
     assert not found,"French left:\n"+"\n".join("%s: %r in %r"%(where,word,text[:200]) for text,(where,word) in list(found.items())[:60])+"\n%d texts"%len(found)
+    assert not bare,"Texts that nobody wrote:\n"+"\n".join("%s: %s"%(where,key) for key,where in bare.items())
     assert not wide,"Out of its box:\n"+"\n".join("%s: %s"%(where,why[:260]) for why,where in list(wide.items())[:60])+"\n%d texts"%len(wide)
     if saved:assert vm.eval("DeltaSim.beta.on() or DeltaSim.live.level==60"),"the beta went off on the way"
     print("%s, level %d, %s: %d screens in %s%s, every text in its box OK"%(token,level,mode,steps,"French" if own else "English"," with the beta" if saved else ""))
