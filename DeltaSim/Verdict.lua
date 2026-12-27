@@ -60,7 +60,7 @@ function V.row(r,row,env)
  else
   local I=S.insights
   v.margin,v.samples,v.base,v.value=row.margin,r.n,r.dps,row.dps
-  v.causes=row.causes
+  v.causes,v.beside=row.causes,row.beside
   local shared=not r.slotNotes and #r.notes>0
   local _,direction=I.dpsVerdict(row)
   -- A floor on the side of the answer makes it surer, not weaker: at least that much.
@@ -77,21 +77,21 @@ function V.row(r,row,env)
   -- The series is over, even when 24 clear fights keep the label of an estimate.
   v.settled=not r.preview and not r.interrupted or nil
  end
- -- A percentage of zero or of a negative base would mean nothing.
- if v.base and v.base>0 then v.percent=100*v.delta/v.base end
+ -- A percentage of zero or of a negative base would mean nothing, and one of a percentage nothing more.
+ if v.base and v.base>0 and S.measure~="hold" then v.percent=100*v.delta/v.base end
  return v
 end
 local headline={"delta","margin","samples","base","value","percent","direction","settled","cause"}
 local rank={pending=1,stopped=2,unavailable=3,missing=4,unusable=5}
+-- With two slots, the one where the piece reads best comes first.
+local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
+local function place(v) return order[v.direction or v.open] or 6 end
 -- Below level 60: what the items alone say. No unit, no number that sums them up.
 -- plan comes from Facts.plan. required is the level the client asks, when it is known.
 local function factual(item,plan,required)
  local out={id=item.id,key=item.key,method="facts",partial=false,rows={},reasons={},warnings={},level=plan.level,required=required}
  local locked=required~=nil and plan.level~=nil and required>plan.level
  local first
- -- With two slots, the one where the piece reads best comes first.
- local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
- local function place(v) return order[v.direction or v.open] or 6 end
  for j,row in ipairs(plan.rows) do
   local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},remarks={},old={id=row.old}}
   -- What explains the number is no doubt about it: the tooltip writes it in grey.
@@ -293,7 +293,7 @@ function V.answer(v)
  if not v.delta then return "none",T("answer.unknown") end
  if v.partial then return "same",T("answer.check") end
  -- A simulated gap without its margin, or inside it, never becomes a yes or a no.
- if v.unit=="DPS" and not (v.margin and v.samples and v.samples>1) then return "none",T("answer.unknown") end
+ if (v.unit=="DPS" or S.measure and v.unit==S.unit) and not (v.margin and v.samples and v.samples>1) then return "none",T("answer.unknown") end
  if v.margin and v.delta~=0 and math.abs(v.delta)<=v.margin then return "same",T("answer.close") end
  local way=v.direction or v.delta>0 and "gain" or v.delta<0 and "loss" or "equal"
  if way=="gain" then return "up",T("answer.gain") end
@@ -335,15 +335,41 @@ function V.because(v)
  for j,c in ipairs(out) do out[j]=c.name.."\194\160"..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
  return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
 end
+-- What the answer pays for, or brings along, for who asks for the details: "+35 TPS   ·   -4 DPS". A gap within its margin is not told.
+function V.measures(v)
+ local out,list={},{}
+ for _,one in ipairs(v.beside or {}) do
+  if math.abs(one.delta)>math.max(.05,one.margin) then
+   local text=string.format("%+."..S.digits(one.delta).."f",one.delta)
+   text=one.word=="hold" and S.percent(text) or one.word=="lasts" and string.format("%+.0f s",one.delta) or comma(text)
+   out[#out+1]=T("beside."..one.word,text);list[#list+1]={word=one.word,delta=one.delta,text=text}
+  end
+ end
+ return out[1] and table.concat(out,"   ·   ") or nil,list
+end
+-- "Mais -12 % de menace": the worst of what a better piece costs, under the shortest answer, when it is worth a second thought.
+local DEAR=5
+function V.price(v)
+ -- Nothing threatens him with either piece: that is why both are worth the same (Foe.lua, SAFE).
+ if S.measure=="hold" and v.margin and v.base and v.value and math.min(v.base,v.value)>=DeltaSimFoe.SAFE then return T("safe.hold") end
+ if V.answer(v)~="up" then return end
+ local worst
+ for _,one in ipairs(v.beside or {}) do
+  if -one.delta>one.margin and one.share<=-DEAR and not (worst and worst.share<=one.share) then worst=one end
+ end
+ return worst and T("price."..worst.word,S.percent(string.format("%.0f",worst.share))) or nil
+end
 -- What stands beside a number: an effect that nobody counts, or the hand of the shield (Roles.lua), said as it is.
 function V.beside(v)
  local key=v.least and "tip.least" or v.partial and v.delta and "tip.partial"
  local note=v.warnings[1]
+ local called=T("warn.creature")
+ if key and note and note:sub(-#called)==called then return T("tip.creature") end
  return key and ((note==T("fact.hands") or note==T("fact.unshielded")) and note or T(key)) or nil
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)
- return math.max(1,.05*math.abs(v.base or 0),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
+ return math.max(1,.05*S.scale(math.abs(v.base or 0)),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
 end
 -- What a gauge draws: the gap, how far it can go on each side, and what its half stands for. A fight and points give it as a
 -- number. Without them it is the balance of the statistics (W.tilt, Path.lua), that no page writes. Nil without an answer.
@@ -393,7 +419,7 @@ end
 function V.amount(v,digits)
  if not v.delta then return end
  local amount,color=S.deltaDisplay(v.delta,digits)
- return comma(amount).." "..v.unit,color
+ return amount.." "..v.unit,color
 end
 
 -- Where a number comes from, for the "?" beside it: what was compared, in which fight, how sure it is,
@@ -413,12 +439,15 @@ function V.origin(v,later)
   local buffs,drinks,group,bags=S.context.helped()
   add(buffs+drinks>0 and "with" or "without",group,bags)
   if v.margin and v.margin>0 then
-   local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
-   add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))
+   local digits="%+."..S.digits(v.margin).."f"
+   add("margin",S.written(digits:format(v.delta-v.margin)),S.written(digits:format(v.delta+v.margin)))
   end
-  local proof=DeltaSimProof and S.class and DeltaSimProof[S.class.combat and S.class.combat.key or S.class.key]
+  local proof=DeltaSimProof and DeltaSimProof[S.beta.who() or ""]
+  -- A tank has his own, for what he asks (tools/proof.py).
+  if DeltaSimProof and S.mana and S.mana.aims and S.roles.now.side=="hold" then proof=DeltaSimProof[S.class.key..".tank"];proof=proof and (proof[S.mana.aim()] or proof) end
   if proof then
    local several=c and c.targets>1
+   if S.measure=="heal" then several=S.sheet and S.sheet.options.group end -- how many he heals
    add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)
   end
  end
@@ -453,7 +482,7 @@ local function digits(v)
  local a,b=tonumber(string.format("%.0f",gap)),tonumber(string.format("%.0f",margin))
  return (a>b)==(gap>margin) and 0 or 1
 end
-local function short(v) return (V.amount(v,digits(v)):gsub("[.,]0 "," ")) end
+local function short(v) return (V.amount(v,digits(v)):gsub("[.,]0([ %%])","%1")) end
 V.digits,V.short=digits,short
 -- "Au niveau 60 : +14 DPS, à 5 près", and its tone. two: the piece can go to two places. brief: on a card.
 function V.ahead(a,two,brief)

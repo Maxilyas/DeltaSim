@@ -64,6 +64,8 @@ local function shift(k,d) return function(p) p[k]=p[k]+d end end
 local function serves(points,level) return points/(points+8*(level or 60)+19)>=.01 and points or 0 end
 -- Pieces that a class reads by their number (PaladinCombat.lua, WarriorCombat.lua), then the effects of its engine.
 local LIBRAM=23203
+-- What a piece, an enchant or a step of a set does for a tank alone (Foe.lua).
+local function guards(kind,id) local F=DeltaSimFoe;return F~=nil and F.on() and F[kind]~=nil and F[kind][id]~=nil end
 local function effectOf(p,slot)
  local id=p.equipment[slot]
  if not id then return end
@@ -74,10 +76,10 @@ local function effectOf(p,slot)
  end
  local less=S.engine=="rage" and (slot==2 or slot==10) and S.class.hamstring and S.class.hamstring[id]
  local read=S.mana and S.mana.read
- return (M.itemEffect(id,p.target)~=nil or S.engine=="mana" and slot==18 and id==LIBRAM or less or read and read[id]) and id or nil
+ return (M.itemEffect(id,p.target)~=nil or guards("pieces",id) or S.engine=="mana" and slot==18 and id==LIBRAM or less or read and read[id]) and id or nil
 end
 -- Does this enchant fight? Its statistics are in the profile already.
-local function charm(id) return id and (S.engine=="caster" and DeltaSimCasters or I).enchants[id]~=nil or false end
+local function charm(id) return id and ((S.engine=="caster" and DeltaSimCasters or I).enchants[id]~=nil or guards("enchants",id)) or false end
 -- The bonuses that fight, for so many pieces of a set.
 local function bonuses(p,id,n)
  if S.engine=="caster" then
@@ -97,6 +99,10 @@ local written={[2101]={3,5},[2106]={5},[1673]={4},[188]={5},[2098]={5},[526]={2}
  -- those of the Warlock (WarlockCombat.lua)
  [345]={4},[346]={4},[391]={3},[392]={3},[541]={4},[547]={4},[481]={3,5},[499]={3,5},[500]={3},[529]={4},[2100]={5}}
 local function crossed(id,a,b)
+ for _,word in ipairs({"sets","setProcs"}) do
+  local steps=guards(word,id) and DeltaSimFoe[word][id]
+  if type(steps)=="table" then for k in pairs(steps) do if (a>=k)~=(b>=k) then return true end end end
+ end
  for _,k in ipairs(S.mana and S.mana.steps and S.mana.steps[id] or written[id] or {}) do if (a>=k)~=(b>=k) then return true end end
  return false
 end
@@ -121,6 +127,7 @@ end
 function Q.read(m,p)
  local ref,terms,blind=m.ref,{},nil
  local quiet=S.mana and S.mana.silent or silent -- a field that a class counts in others
+ local reads=DeltaSimFoe and DeltaSimFoe.on() and DeltaSimFoe.reads or {} -- what only the blows that strike him read
  local function dark(why) blind=blind or {};blind[#blind+1]=why end
  -- Only a weapon that strikes or shoots in the fight changes its rhythm: the blade of who shoots is read by his hawk, and by nothing else.
  local fights=S.class and S.class.combat
@@ -145,7 +152,8 @@ function Q.read(m,p)
  for k,v in pairs(p) do
   local old=ref[k]
   if both~=0 and (k=="crit" or k=="rangedCrit") then old=old+both end
-  if apart[k] or silent[k] or quiet[k] or old==v or both~=0 and (k=="crit" or k=="rangedCrit") and abs(v-old)<1e-9 then
+  if reads[k] and k~="stats" and old and old~=v then add(terms,step(m,k.."+",shift(k,reads[k])),(v-old)/reads[k])
+  elseif apart[k] or silent[k] or quiet[k] or old==v or both~=0 and (k=="crit" or k=="rangedCrit") and abs(v-old)<1e-9 then
   elseif schools[k] and p.power and old then
    -- The engine of the spells reads its schools in a table of their own.
    add(terms,step(m,k.."+",function(q) q[k],q.power[k]=q[k]+60,(q.power[k] or 0)+60 end),(v-old)/60)
@@ -178,10 +186,10 @@ function Q.read(m,p)
    if type(v)=="table" then dark(k) else add(terms,step(m,k.."=nil",function(q) q[k]=nil end),1) end
   end
  end
- for k,by in pairs(beside[S.engine] or {}) do
+ for _,words in ipairs({beside[S.engine] or {},reads.stats}) do for k,by in pairs(words) do
   local d=(p.stats[k] or 0)-(ref.stats[k] or 0)
   if d~=0 then add(terms,step(m,"stats."..k,function(q) q.stats[k]=(q.stats[k] or 0)+by end),d/by) end
- end
+ end end
  -- A weapon: the one in hand stretched to the new speed, its damage per second unchanged, then the damage that is
  -- missing. Half of a blow counts by swing and half by second. A wand only shoots: all of it counts by shot.
  for _,h in ipairs(hands) do
@@ -206,18 +214,17 @@ function Q.read(m,p)
  end
  -- What a piece holds can leave with it: seen once. What it would bring fights.
  local function holds(e,f,name,bare)
-  if e==f then return end
   if charm(f) then dark(name.." enchant") elseif charm(e) then add(terms,step(m,name.." bare",bare),1) end
  end
  if S.engine=="mana" or S.engine=="caster" then
-  for _,slot in ipairs(M.slots) do if not (slot==17 and empty) then
+  for _,slot in ipairs(M.slots) do if ref.ench[slot]~=p.ench[slot] and not (slot==17 and empty) then
    holds(ref.ench[slot],p.ench[slot],"slot "..slot,function(q)
     q.ench[slot]=nil
     for h,at in pairs(slotOf) do if at==slot then q.enchants[h]=nil end end
    end)
   end end
  else
-  for _,h in ipairs(hands) do if not (h=="oh" and empty) then holds(ref.enchants[h],p.enchants[h],h,function(q) q.enchants[h]=nil;if q.ench then q.ench[slotOf[h]]=nil end end) end end
+  for _,h in ipairs(hands) do if ref.enchants[h]~=p.enchants[h] and not (h=="oh" and empty) then holds(ref.enchants[h],p.enchants[h],h,function(q) q.enchants[h]=nil;if q.ench then q.ench[slotOf[h]]=nil end end) end end
  end
  for _,slot in ipairs(M.slots) do
   if ref.equipment[slot]~=p.equipment[slot] and not (slot==17 and empty) then
@@ -268,12 +275,15 @@ end
 local function note(m,s)
  local a,b=m.own.samples,s.held.samples
  local n=min(#a,#b)
- local sum,square=0,0
- for i=1,n do local d=b[i]-a[i];sum=sum+d;square=square+d*d end
+ local sum,square,own=0,0,0
+ for i=1,n do local d=b[i]-a[i];sum=sum+d;square=square+d*d;own=own+a[i] end
+ -- In the unit of the gaps (UI.lua).
+ local by=S.measure=="hold" and 100*n/own or 1
+ sum,square=sum*by,square*by*by
  s.n,s.mean=n,sum/n
  -- Two or three fights that agree by accident prove little: the spread is read with a small reserve.
  s.var=max(0,square/n-(sum/n)^2)/max(1,n-1)*(1+3/n)
- if s.light then s.var=max(s.var,((.3*s.mean)^2+(.005*Q.dps(m))^2)/n) end
+ if s.light then s.var=max(s.var,((.3*s.mean)^2+(.005*S.scale(Q.dps(m)))^2)/n) end
 end
 -- Plays the missing fights of a step. run(jobs,n,kept) is the caller's, which knows when to give way.
 function Q.measure(m,s,n,run)
@@ -285,6 +295,8 @@ function Q.measure(m,s,n,run)
   jobs[#jobs+1],kept[#kept+1]=p,s.held
  end
  if #jobs>0 then run(jobs,n,kept) end
+ -- What each technique did weighs ten times what the fights are worth, and nobody asks it of a step.
+ s.held.agg=nil
  note(m,s)
 end
 -- The step whose fights would help the most: the one that most questions wait for, then the largest part of the
@@ -308,8 +320,9 @@ end
 -- two-hander fall in or out of a fight, those of two blades even out (docs/MOTEUR.md).
 -- partly: with what is measured so far, for a piece whose effect is still to be seen. The half of a point that is always left is
 -- one of level 60: a leveling character has less of everything (Beta.lua). size: all that moves, added without its signs.
+-- v: an earlier estimate of the same thing, written over.
 local loose={rogue=.012,rage=.02,mana=.025}
-function Q.value(m,terms,partly)
+function Q.value(m,terms,partly,v)
  local delta,var,size=0,0,0
  for _,t in ipairs(terms) do
   if t.step.n==0 and not partly then return end
@@ -318,7 +331,9 @@ function Q.value(m,terms,partly)
   size=size+abs(t.times*t.step.mean)
  end
  local low=m.ref.level and m.ref.level<60 and min(1,Q.dps(m)/600) or 1
- return {guess=true,n=0,delta=delta,size=size,margin=sqrt(4*var+(.5*low+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*Q.dps(m))^2)}
+ v=v or {guess=true,n=0}
+ v.delta,v.size,v.margin=delta,size,sqrt(4*var+(.5*low*S.grain+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*S.scale(Q.dps(m)))^2)
+ return v
 end
 -- The most that an effect unknown to the estimate was seen to bring, as a share of the damage: a piece used on
 -- cooldown fills a short fight (docs/MOTEUR.md).

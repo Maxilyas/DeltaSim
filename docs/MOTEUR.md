@@ -53,20 +53,25 @@ En millisecondes, selon la façon de jouer : Lua 5.1, une machine au repos, la m
 | Mage | 0,10 à 0,18 | 0,27 à 0,58 | 0,75 à 2,04 | 1,38 à 1,98 | moins de 1 Ko |
 | Démoniste | 0,14 à 0,20 | 0,36 à 0,51 | 1,34 à 1,79 | 2,15 à 2,76 | rien |
 | Prêtre Ombre | 0,10 | 0,24 | 0,86 | 0,86 | rien |
+| Prêtre qui soigne (une personne ou cinq) | 0,04 à 0,10 | 0,11 à 0,30 | 0,67 à 1,25 | | rien |
 | Chaman Élémentaire | 0,14 | 0,35 à 0,36 | 1,22 à 1,23 | 1,52 à 1,56 | rien |
 | Chaman Amélioration | 0,20 | 0,48 | 1,57 | 1,97 | rien |
 | Druide Équilibre | 0,11 | 0,32 | 1,14 | 1,55 | moins de 1 Ko |
 | Druide Chat | 0,12 à 0,13 | 0,39 à 0,40 | 1,49 à 1,53 | 1,36 à 1,51 | rien |
 
+La ligne du Prêtre qui soigne vient d’une machine occupée, où l’Ombre demandait au même moment 0,11, 0,27 et 0,78 ms.
+
 Ces nombres servent à comparer les classes entre elles : le client du jeu a sa propre vitesse, et l’addon travaille quelques millisecondes par image. Avant la version 0.24, le Voleur demandait deux fois plus de temps et laissait 12 à 25 Ko derrière chaque combat.
 
 La réécriture n’a changé aucun résultat : 500 profils tirés au sort par classe donnaient les mêmes échantillons et les mêmes dégâts par technique, au dernier chiffre, que la version simple du moteur. Des règles ont été corrigées depuis.
 
-En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par profil selon la classe, et 70 à 130 Ko rendus à la fin. Une série très courte gagne donc moins.
+En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par profil selon la classe, et 70 à 130 Ko. Une série très courte gagne donc moins. Une série qui s’arrête puis repart (6, 24, 60, 200 combats) ne doit pas le payer à chaque fois : les trois dernières finies gardent leur combat préparé (`E.Forget`, `E.Follow`), et une série qui a déjà tous ses combats ne prépare rien. Le détail par technique n’est calculé que si quelqu’un le lit. À la connexion d’un Voleur 60 avec 26 pièces en sac, la mémoire laissée derrière est passée de 61 à 47 Mo.
 
 ## Ce que vaut un combat
 
-Une comparaison ne lit qu’un nombre par combat, `samples`. Pour qui fait des dégâts, ce sont ses dégâts par seconde. Un moteur peut en donner un autre par `c.worth(somme, durée)` : c’est ce qu’il faut à un soigneur ou à un tank. Les recherches, les listes et les marges n’ont rien à savoir de plus.
+Une comparaison ne lit qu’un nombre par combat, `samples`. Pour qui fait des dégâts, ce sont ses dégâts par seconde. Un moteur peut en donner un autre par `c.worth(somme, durée)` : c’est ce qu’il faut à un tank. Un soigneur garde le compte ordinaire : [ses sorts soignent](CLASSES.md#les-soins) là où d’autres frappent. Les recherches, les listes et les marges n’ont rien à savoir de plus.
+
+Certaines réponses ne se lisent pas combat par combat. Un tank tient sa vie divisée par ce qu’il prend en une seconde : la moyenne de ces divisions s’envole dès qu’un combat chanceux ne lui prend presque rien. `c.settle(samples, beside, n)` est alors appelé une fois tous les combats joués, et récrit `samples` depuis ce que chaque combat a gardé. Pour un tank ([les coups du boss](CLASSES.md#les-coups-du-boss)), chaque combat y prend sa place sur une droite autour de la moyenne : leur moyenne est le nombre affiché, et deux tenues se comparent toujours combat par combat. Une série reprise repart des nombres bruts, donc donne le même résultat.
 
 Ce qu’il veut montrer à côté va dans `c.beside`, une table de nombres que chaque combat remplit, toujours avec les mêmes noms : la menace ou les dégâts reçus, par exemple. `E.Run` rend `beside[nom].mean` et `beside[nom].samples`, rangés comme `samples` : deux séries se comparent donc de la même façon, avec `S.pairedDiff`.
 
@@ -85,11 +90,24 @@ Part de fausses annonces entre deux pièces égales, sur l’ensemble des lectur
 | --- | ---: | ---: | ---: | ---: |
 | Infobulle : 12, 24, 60, 200, 600 | 3,2 % | 3,5 et 2,3 % | 2,9 % | 6,5 % |
 | Atelier : 6, 24, 200 | 1,6 % | 1,8 et 1,1 % | 1,5 % | 4,1 % |
-| Objectifs : 60, 200 | 1,7 % | 1,8 et 1,3 % | 1,6 % | 3,7 % |
+| Objectifs et tenues : 60, 200 | 1,7 % | 1,8 et 1,3 % | 1,6 % | 3,7 % |
 
 La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-unes la dépassent sur l’infobulle.
 
+**Un doute de l’Atelier s’arrête à soixante combats quand l’écart dépasse sa marge d’un quart.** Sinon il va jusqu’à 200, et personne ne voit ce nombre intermédiaire. Mesuré sur un profil par classe : les fausses annonces passent de 1,9 à 2,0 % pour le Voleur et de 1,2 à 1,3 % pour le Mage, l’épaisseur du trait, et une ligne demande 20 et 14 % de combats en moins. S’arrêter dès que l’écart dépasse sa marge en épargnerait davantage (27 et 22 %), mais les ferait monter à 2,6 et 1,5 %.
+
+**Et contre de vraies différences.** 272 remplacements de six classes, combat de 45 s en solo, chaque réponse relue sur 4 800 autres combats : elle est fausse quand elle dit « mieux » ou « moins bien » et qu’ils disent l’inverse ou rien.
+
+| | Réponses | Fausses, avant ces arrêts | Fausses, avec eux | Combats en moins |
+| --- | ---: | ---: | ---: | ---: |
+| Sacs : 24, sinon 60 | 10 880 | 4 | 4 | 23 % |
+| Atelier : 24, 60 de loin, sinon 200 | 3 264 | 5 | 5 | 17 % |
+
+Aucune n’est dans le mauvais sens : ce sont des écarts que 4 800 combats ne départagent pas.
+
 **Une réserve plus grande pour les classes qui lancent des sorts** : deux combats et demi (`reserve`, `CasterProfiles.lua`). Leurs coups sont rares et lourds, et un sort qui ne rate plus déplace toute la suite du combat. Avec un combat et demi, quelques pièces étaient annoncées à tort jusqu’à 14 fois sur cent pour le Démoniste, 12 pour le Mage et le Prêtre, 9 pour le Druide. Avec deux et demi, aucune ne dépasse 8 fois sur cent, et la moyenne va de 2 à 3.
+
+**Cinq combats pour un soigneur** (`Healers.lua`). Ses combats se ressemblent tant qu’un seul soin de plus avant la fin compte davantage que tout ce qui les sépare : 50 HPS sur 45 secondes. Avec deux et demi, six pièces sur cent quatre-vingts étaient annoncées à tort plus de 8 fois sur cent, et la pire 10 fois. Avec cinq, la pire est à 7 et la moyenne va de 2 à 3. Ces nombres comptent ses durées [à un cinquième près](CLASSES.md#les-soins) : avec des combats de 45 secondes exactement, la pire montait à 21.
 
 Marge moyenne (quadratique) selon le nombre de combats, en DPS :
 
@@ -125,12 +143,13 @@ Mesure sur un profil par classe, 45 s sans raid, nombre lu sur 60 combats.
 | Usage | Avant | Maintenant |
 | --- | --- | --- |
 | Infobulle et sacs, première réponse | 12, 24 puis 60 | 12, 24 puis 60 |
-| Infobulle, écart net dès 24 combats | plus de 45 DPS et 4 marges | plus de 20 DPS et 3 marges |
+| Infobulle, écart net dès 24 combats | plus de 45 DPS et 4 marges | plus d’une marge et demie, et l’emplacement connu : les sacs s’arrêtent là, le nombre va jusqu’à 60 sous la souris |
 | Infobulle, prolongée | 200 si l’écart est sous 2 marges, puis 1 000 | 200 si l’écart est sous 1,5 marge, puis 600 |
-| Atelier | 12, 60, 200 | 6, 24, 200 |
+| Atelier | 12, 60, 200 | 6, 24, 200, ou 60 quand ils suffisent de loin |
 | Objectifs, premier choix | 8 à 24 pour chaque pièce | une estimation, puis 6 à 48 combats pour ce qu’elle laisse ouvert |
 | Objectifs, nombre affiché | 60, puis 200 | 24 combats nouveaux si l’écart dépasse 1,5 marge, sinon 60, puis 200 |
 | Tenues, premier tri | 12 (36 en recherche approfondie) | 8 (24) |
+| Tenues, les cinq finalistes | 200 | 60, puis 200 pour ceux que le premier ne bat pas nettement |
 
 Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparavant. Perte moyenne par rapport à la vraie meilleure pièce, en DPS, pour huit cas :
 
@@ -222,7 +241,7 @@ Pour le même Voleur, de la page ouverte à froid jusqu’à la fin :
 
 - **Il revient tout de suite.** Les quatre derniers nombres sont gardés d’une session à l’autre, chacun avec son profil et son combat. Un autre profil n’en reçoit aucun. Une nouvelle version les oublie.
 - **Il arrive par étapes** : 12, 24, 60, puis 200 combats. Les 60 premiers passent avant les sacs et les Objectifs.
-- **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher où trouver mieux » le coupe.
+- **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, au rythme de la fenêtre tant qu’un sac est ouvert, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher où trouver mieux » le coupe.
 - **Le total de la fenêtre repart de ces combats** et rend les siens. Les huit derniers totaux finis ont leur propre mémoire : les recherches ne les chassent plus, et changer de page ne relance rien.
 
 - **Puis ce que le personnage peut faire sans nouvelle pièce** (`Tips.lua`), en tout dernier : les quatre paires de poisons face à celle qui est vraiment sur les lames, les deux armes échangées, et pour chaque pièce sans enchantement ceux que liste l’Atelier. Un premier regard en 24 combats, un second en 60 pour ce qui pourrait être le meilleur, puis 200 pour le meilleur de chaque question, tant qu’il peut être un gain. Les meilleurs enchantements combattent enfin ensemble : leurs gains ne s’ajoutent pas. Une pièce qu’aucun n’améliore n’est pas citée. Les deux côtés partagent leur hasard. Rien n’est dit avant que le gain dépasse sa marge. Les réponses sont gardées avec le total. Les poisons d’une fiche restent ceux d’un raid préparé : seul ce conseil lit ceux du jeu, et il se tait quand il n’y en a aucun.

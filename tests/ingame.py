@@ -275,7 +275,7 @@ local steps,seen={},{}
 for i=1,60000 do
  local busy=advance()
  assert(not S.bags.lastError and not S.auto.lastError,S.bags.lastError or S.auto.lastError)
- if i%20==0 then local now=row(0).." | "..row(1);if now~=steps[#steps] then steps[#steps+1]=now end end
+ local now=row(0).." | "..row(1);if now~=steps[#steps] then steps[#steps+1]=now end -- every frame: a fast machine answers in a few
  if not busy then break end
 end
 -- They came one by one, each right as soon as it was there.
@@ -766,7 +766,7 @@ def bag_picture(vm,name,title,columns):
             assert t.point[1]=="TOPRIGHT" and t.point[3]=="TOPRIGHT"
             tile=ui.inline("|TInterface/AddOns/DeltaSim/Art/native.tga:%d:%d:0:0:1024:1024:%d:%d:%d:%d:255:255:255|t"%(t.h,t.w,box[0],box[2],box[1],box[3])).picture(scale)
             img.paste(tile,(x+(size-t.w+t.point[4])*scale,y-t.point[5]*scale),tile)
-    img.save("apercus/%s.png"%name)
+    ui.Path("apercus").mkdir(exist_ok=True);img.save("apercus/%s.png"%name)
 def pictures():
     vm=session();vm.globals().mockWidth=ui.game_width
     vm.execute(LOGIN+"""

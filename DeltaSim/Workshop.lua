@@ -41,12 +41,13 @@ function W.real()
  end
  return b
 end
-local function same(a,b)
- for _,key in ipairs({"gear","ench","suffix","talents"}) do if not S.same(a[key],b[key]) then return false end end
- return true
+-- Is something on trial? What W.real would change, without making it: every drawing asks.
+function W.trying()
+ local b,live=S.sheet,S.live
+ if not b or not live then return false end
+ for _,key in ipairs({"gear","ench","suffix"}) do if not S.same(b[key],live[key]) then return true end end
+ return not live.unreadable and not live.fallback and next(live.talents or {})~=nil and not S.same(live.talents,b.talents)
 end
--- Is something on trial?
-function W.trying() return S.sheet and S.live and not same(S.sheet,W.real()) or false end
 -- The profile of the real character, for the difference shown with every total. Nil when it is the same.
 function W.own(p)
  if not S.live or not W.trying() then return end
@@ -136,14 +137,14 @@ function W.changes()
 end
 
 -- ---- one line of a list: a picture, a name, what it brings. Shared by the rooms.
-local function whole(v) return S.comma(string.format(math.abs(v)<9.95 and "%+.1f" or "%+.0f",v)) end
+local whole=S.signed
 W.number=whole
 W.LINE=46
 -- What a value says in a tooltip: the number, its margin, the fights behind it, and its limits.
 function W.explain(v)
  if not v or v.same then return "" end
  local text=whole(v.delta).." "..S.unit
- if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.comma(string.format("%.1f",v.margin))) end
+ if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.written(string.format("%.1f",v.margin))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
  local why=S.verdict.because(v)
  return text..(why and "\n"..why or "")..(v.more and "\n"..v.more or "")..(v.note and "\n"..v.note or "")
@@ -221,7 +222,7 @@ function W.head(ui,x,y,w,value,title,without,text,rough)
 end
 -- "+12 DPS, à 2,1 près, sur 200 combats."
 function W.precise(v)
- return T("items.precise",whole(v.delta).." "..S.unit,S.comma(string.format((v.margin or 0)<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin or 0))),v.n or 0)
+ return T("items.precise",whole(v.delta).." "..S.unit,S.around(v.margin or 0),v.n or 0)
 end
 function W.picture(ui,q,x,y,size,color)
  if q.spell or q.enchant then

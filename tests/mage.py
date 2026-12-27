@@ -21,6 +21,7 @@ function bare(build,seconds,how)
  local b=M.preset(presets[build],false,how.race or "Human");b.loose=true -- a tree may have holes here
  b.gear,b.ench,b.suffix,b.stones={},{},{},{};b.buffs={};b.consumes={}
  for k,v in pairs(how.talents or {}) do b.talents[k]=v or nil end
+ b.options.style=build -- the list of that build, whatever talent leaves
  for k,v in pairs(how.options or {}) do b.options[k]=v end
  for slot,id in pairs(how.gear or {}) do b.gear[slot]=id end
  for slot,id in pairs(how.ench or {}) do b.ench[slot]=id end
@@ -457,6 +458,51 @@ local together={};for _,e in ipairs(ticks) do local k=string.format("%.4f",e.t);
 for k,n in pairs(together) do assert(n==4,n.." at "..k) end
 local cones={};for _,e in ipairs(only(log.landed,"Cone of Cold")) do local k=string.format("%.4f",e.t);cones[k]=(cones[k] or 0)+1 end
 for _,n in pairs(cones) do assert(n==4,n) end
+-- A second of Blizzard can bring Frostbite where Improved Blizzard slows (talents_frost.go): the Cone of Cold that follows finds them frozen.
+local p=bare("frost",600,{rich=true,options={noLance=true},talents={fingersOfFrost=2,frostbite=3,improvedBlizzard=3,shatter=3},target={count=4},crit=true,change=function(p) p.spellCrit=0 end})
+local n,all=0,only(play(p).landed,"Cone of Cold");for _,e in ipairs(all) do if e.critical then n=n+1 end end
+assert(n/#all>.4,n.." of "..#all)
+-- The other lists strike one enemy only: from three on, Flamestrike goes first, a blow on each of them, then four burns two seconds apart,
+-- on a ground that burns no more. What a critical strike leaves burns on the enemy that took it.
+local function burning(count,options) local p=bare("fire",120,{rich=true,options=options,target={count=count},change=function(p) p.spellHit=20 end});return p,play(p) end
+for _,q in ipairs({{2},{4,{noFlamestrike=true}}}) do local _,log=burning(q[1],q[2]);assert(not log.r.abilities.Flamestrike) end
+local p,log=burning(3)
+local function waves(name)
+ local out={}
+ for _,e in ipairs(only(log.landed,name)) do local w=out[#out];if w and e.t-w.t<1e-6 then w.n=w.n+1 else out[#out+1]={t=e.t,n=1} end end
+ for _,w in ipairs(out) do assert(w.n==3,name.." on "..w.n) end
+ return out
+end
+local blows,burns=waves("Flamestrike"),waves("Flamestrike burn")
+assert(#blows>=9)
+for i,w in ipairs(blows) do
+ if blows[i+1] then assert(blows[i+1].t-w.t>=8-1e-6) end
+ for j=1,4 do local e=burns[4*(i-1)+j];if w.t+2*j<120 then near(e.t,w.t+2*j,"burn "..j) end end
+end
+local lit,burnt=0,0
+for _,e in ipairs(log.landed) do if e.name=="Ignite" then burnt=burnt+e.amount elseif e.critical and e.t<116 then lit=lit+.4*e.amount end end
+assert(burnt>=lit*.97,burnt.." of "..lit)
+''',
+"lists":r'''
+-- The talents that carry a list choose it, a build of the page its own; without them another one takes over (docs/MAGE.md).
+local D=DeltaSimClasses.active.combat
+local function list(name,change)
+ local T=DeltaSimCharacter.ParseTalentString(DeltaSimPresets[presetOf(name)].code);for k,v in pairs(change or {}) do T[k]=v or nil end
+ return D.style({talents=T,options={}})
+end
+for _,name in ipairs({"arcane","arcaneFire","fire","frostfire","frost"}) do assert(list(name)==name,name) end
+for _,q in ipairs({{"arcane",{missileBarrage=false},"arcaneFire"},{"arcane",{arcaneBlast=false,arcaneWrath=false},"fire"},{"frostfire",{fingersOfFrost=false},"arcaneFire"},{"frost",{wintersChill=false},"frost"},{"frost",{improvedFrostbolt=false},"frost"}}) do
+ assert(list(q[1],q[2])==q[3],q[1].." becomes "..list(q[1],q[2]))
+end
+-- Without Arcane Blast, the list of Arcane and Fire throws Scorch: the scroll and the worth of a piece are those of Fire, and it has its name.
+local b=M.preset(presetOf("frostfire"),true,"Human");b.talents.fingersOfFrost=nil
+assert(D.style(b)=="arcaneFire" and D.heart(b)=="fire" and D.uses[D.heart(b)].fire>.8)
+M.prepareRaid(b,true);assert(b.consumes[277500] and not b.consumes[277502],"the scroll of Greater Flame")
+DeltaSimDB=DeltaSimDB or {target={}}
+local names={};for _,v in ipairs(D.habits(b,function() return {} end,function(key,values) return values end)[1]) do names[v[1] or "auto"]=v[2] end
+assert(names.arcaneFire==DeltaSim.text("play.list.scorch"))
+b=M.preset(presetOf("arcaneFire"),true,"Human");assert(D.heart(b)=="arcaneFire")
+b.at,b.role,b.talents.arcaneBlast=30,"arcane",nil;assert(D.heart(b)=="arcane","Arcane Missiles lead the list of a lower level")
 ''',
 "the full raid":r'''
 -- The button puts on the drinks, the oil and the scroll of the page of WoWSims, whatever the build; nothing without it.
@@ -566,8 +612,9 @@ def numbers():
                 f,b=R.mask(R.head(s["id"]))
                 if field and f==family and any(b.get(w,0)&v for w,v in bits.items()):reach.add((name,field,key,n))
     assert not mine-reach,mine-reach
-    # What the masks name beside: three buffs that the engine wears for a time, and Blizzard, whose cast hurts nobody and whose ticks are blows.
-    beside={q for q in reach-mine if q[2] not in ("arcanePower","presenceOfMind","iceBarrier") and not q[0].startswith("blizzard")}
+    # What the masks name beside: three buffs that the engine wears for a time, Blizzard, whose cast hurts nobody, and the damage over time
+    # of the two spells whose ticks are blows.
+    beside={q for q in reach-mine if q[2] not in ("arcanePower","presenceOfMind","iceBarrier") and not q[0].startswith("blizzard") and not (q[0].startswith("flamestrike") and q[1]=="ticks")}
     assert not beside,beside
     # ---- auras
     for key,a in lua(C.auras).items():

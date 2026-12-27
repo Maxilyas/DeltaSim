@@ -55,8 +55,9 @@ assert(order(u(2),u(nil))=="2" and #{u(2),u(nil)}==2)
 
 def table(token):
     vm=modules.load(token);vm.execute(USED)
+    token=vm.eval("DeltaSimClasses.active.combat and DeltaSimClasses.active.combat.key or DeltaSimClasses.active.key")
     proof=json.loads(Path("tests/use_order.json").read_text(encoding="utf-8"))[token]
-    delay=dict(vm.eval("DeltaSimUseOrder.delay[DeltaSimClasses.active.combat and DeltaSimClasses.active.combat.key or DeltaSimClasses.active.key]").items())
+    delay=dict(vm.eval("DeltaSimUseOrder.delay")[token].items())
     assert {r["id"]:r["kept"] for r in proof if r["kept"]}==delay and len(delay)>=2,token
     for r in proof:
         assert vm.eval("used(%d).category"%r["id"])==1141,r
@@ -111,6 +112,6 @@ if __name__=="__main__":
     import parallel
     # The classes that cast wear two trinkets of one cooldown in the presets of WoWSims, or in some changes of gear: their
     # references are compared in the order of the slots (tests/casters.py).
-    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",(t,)) for t in ("MAGE","PRIEST","SHAMAN","DRUID","DRUID.cat","WARLOCK","SHAMAN.enhancement")]
+    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",(t,)) for t in ("MAGE","PRIEST","SHAMAN","DRUID","DRUID.cat","WARLOCK","SHAMAN.enhancement","PRIEST.disc")]
         +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180,1200),("MAGE",1,18820,13968),("SHAMAN",1,22678,13968),("SHAMAN.enhancement",5,23570,13968,1200),("DRUID",1,22678,19950),("DRUID.cat",3,13171,23570,1200),("WARLOCK",3,22678,18820))])
     print("Shared trinket cooldown OK")

@@ -322,7 +322,7 @@ local function tag()
  end
  worth:SetShown(v and true or false)
  if not v then return end
- local text=((v.rough or v.beta) and "≈ " or "")..S.whole(v.dps).." DPS"..(v.fight and "   ·   "..v.fight or "")
+ local text=((v.rough or v.beta) and "≈ " or "")..S.figure(v.dps).." "..S.whose()..(v.fight and "   ·   "..v.fight or "")
  local wide=math.ceil(S.native.width(text,12))+30
  worth:SetSize(wide,16);worth.back:SetSize(wide,16)
  worth.word:SetText(text)

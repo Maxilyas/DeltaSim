@@ -88,9 +88,13 @@ function Page:say(text,color)
 end
 -- Short facts, two on a line, one under the other. label names what they are about, in a column of its own.
 function Page:grid(cells,label) if cells[1] then put(self,{cells=cells,label=label}) end end
--- What is won on the left, what is lost on the right. One side alone takes both columns, and the greys come after.
+-- What is won on the left, what is lost on the right. One side alone takes both columns, and the greys come after. So does the longer
+-- one when facing the other would leave most of a column empty: a tall tooltip hides the game.
 function Page:facing(won,lost,rest)
- if won[1] and lost[1] and not self.plain then
+ local tall=math.max(#won,#lost)-math.ceil(#won/2)-math.ceil(#lost/2)>1
+ if won[1] and lost[1] and tall and not self.plain then
+  self:grid(won);self:grid(lost)
+ elseif won[1] and lost[1] and not self.plain then
   local rows,cells={},{}
   for j=1,math.max(#won,#lost) do rows[j]={won[j] or "",lost[j]} end
   for _,list in ipairs({won,lost}) do for _,one in ipairs(list) do cells[#cells+1]=one end end
@@ -101,10 +105,10 @@ function Page:facing(won,lost,rest)
  end
  self:grid(rest)
 end
--- A sentence cut at its spaces, no line wider than width.
+-- A sentence cut at its spaces, no line wider than width. "10 s" stays whole.
 local function fold(text,width)
  local out,line={},nil
- for word in text:gmatch("[^ ]+") do
+ for word in text:gsub("(%d) ([%a%%]%a?%a?)%f[^%w%%]","%1\194\160%2"):gmatch("[^ ]+") do
   local trial=line and line.." "..word or word
   if line and (measure(trial) or 0)>width then out[#out+1]=line;line=word else line=trial end
  end
@@ -306,11 +310,12 @@ local function causes(p,v)
  p:grid(cells)
 end
 -- The differences come as lines of text from Insights.lua, in the two colors of the client: "+6 Agility   +0.21% crit".
-local function spread(line,won,lost,grey,fought)
+local function spread(line,won,lost,grey,fought,again)
  local n=0
  for color,text in (line.."   "):gmatch("|cff(%x%x%x%x%x%x)(.-)|r%s%s%s") do
   n,color=n+1,color:lower()
-  if color=="00ff00" then won[#won+1]=cell(text,S.native.tone.up) elseif color=="ff6666" then lost[#lost+1]=cell(text,S.native.tone.down)
+  if again and text:find(again) then
+  elseif color=="00ff00" then won[#won+1]=cell(text,S.native.tone.up) elseif color=="ff6666" then lost[#lost+1]=cell(text,S.native.tone.down)
   -- The client puts the worn piece beside: the speed of a weapon is there, and the fights have counted it.
   elseif color~="ffffff" then grey[#grey+1]=ink(text,S.native.tone.same)
   elseif not fought then grey[#grey+1]=ink(text,S.native.dim) end
@@ -318,11 +323,15 @@ local function spread(line,won,lost,grey,fought)
  return n>0
 end
 -- The reasons of an answer: its numbers for the columns, and its sentences.
-local function told(p,v,quiet)
- local won,lost,grey,rest={},{},{},{}
+-- first: the other measures of a tank or of a healer, above what the statistics change.
+local function told(p,v,quiet,first)
+ local won,lost,grey,rest=first and first.won or {},first and first.lost or {},{},{}
+ if quiet and first then p:facing(won,lost,grey) end
  local fought=v.margin and not p.plain
+ -- What a spell heals more already says the healing of the piece.
+ local again=first and first.spell and "^[%+%-][%d.,]+ "..T("fact.heal").."$"
  for _,line in ipairs(v.reasons or {}) do
-  if not (line:find("^|cff%x%x%x%x%x%x[%+%-−]") and spread(line,won,lost,grey,fought)) then rest[#rest+1]=line end
+  if not (line:find("^|cff%x%x%x%x%x%x[%+%-−]") and spread(line,won,lost,grey,fought,again)) then rest[#rest+1]=line end
  end
  if not quiet then p:facing(won,lost,grey) end
  return rest
@@ -332,11 +341,11 @@ local function sure(v,context,expand,plain)
  if v.margin then
   if v.status=="equal" then return T("tip.tie",v.unit)..(context and ", "..T("tip.in."..context.key) or "") end
   local whole=V.digits(v)==0 and v.margin>=1 or math.abs(v.delta)<10 and v.margin>=10
-  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",comma((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
+  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",S.written((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
   if not expand then return text..(context and ", "..T("tip.in."..context.key) or "") end
   if plain then return text..(v.percent and math.abs(v.percent)>=.05 and " · "..T("tip.percent",comma(string.format("%+.1f",v.percent))) or "") end
-  return (context and T("context."..context.key).." · " or "").."± "..comma((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))).." "..v.unit,
-   v.percent and math.abs(v.percent)>=.05 and comma(string.format("%+.1f",v.percent)).." %" or nil
+  return (context and T("context."..context.key).." · " or "").."± "..S.written((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$","")))..(S.measure=="hold" and "" or " "..v.unit),
+   v.percent and math.abs(v.percent)>=.05 and S.percent(string.format("%+.1f",v.percent)) or nil
  end
  if v.delta then return T("tip.score") end
  local fights=expand and not plain and v.facts and v.facts.fights
@@ -363,9 +372,22 @@ local function under(p,v,o)
   local count=o.plain and o.expand and v.samples and T("tip.samples",v.samples)
   p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),count and ink(count,F.dim) or share and ink(share,F.tone[V.tone(v)]) or nil)
  elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
+ -- The other measures of a tank or of a healer, on the side of what is won or lost: a picture where one says it as well as the word.
+ local text,measures=V.measures(v)
+ if text and not o.plain then
+  local won,lost,spell={},{},nil
+  for _,one in ipairs(measures) do
+   spell=spell or one.word=="spell"
+   local tone=one.delta>0 and F.tone.up or F.tone.down
+   local seen=one.word=="hold" and "hold" or one.word=="lasts" and "mana"
+   local side=one.delta>0 and won or lost
+   side[#side+1]=seen and picture(S.emblem.sides[seen],16)..ink(one.text,tone) or cell(T("beside."..one.word,one.text),tone)
+  end
+  if o.expand and not v.facts then o.first={won=won,lost=lost,spell=spell} else p:facing(won,lost,{}) end
+ elseif text then p:say(text,F.dim) end
  -- The detail gives this one with the others.
  local beside=V.beside(v)
- if beside and not (o.expand and beside==v.warnings[1]) then p:say(beside,v.least and F.dim or F.tone.same) end
+ if beside and not (o.expand and (beside==v.warnings[1] or beside==T("tip.creature"))) then p:say(beside,v.least and F.dim or F.tone.same) end
 end
 local function enchantIcon(id)
  for _,e in ipairs(M.enchants(id)) do if e.icon then return e.icon end end
@@ -377,7 +399,7 @@ local function detail(p,v,o,second)
  local after={}
  -- Below level 60 the reasons are the differences, already written.
  if not v.facts then
-  after=told(p,v,second and V.sources(v))
+  after=told(p,v,second and V.sources(v),o.first);o.first=nil
  end
  causes(p,v)
  for _,line in ipairs(v.sets or {}) do once(line,F.ink) end
@@ -511,6 +533,7 @@ function V.lines(item,verdict,expand,plain,room,tail)
   if gauged then
    p:gauge(v)
    o.after=j==1 and favorite~="" and favorite or nil
+   if short and V.price(v) then p:say(V.price(v),F.tone.same) end
    if not short then under(p,v,o) elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
   end
   if v.facts and not short then facts(p,v,lead,expand or plain) end

@@ -7,7 +7,7 @@ local E={page=1,first=1,count=0,rows=7,hands={}}
 S.essential=E
 local comma=S.comma
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
-local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.95 and "%+.1f" or "%+.0f") or (v<9.95 and "%.1f" or "%.0f"),v)) end
+local whole=S.signed
 
 -- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat,
 -- 4 settings, 5 the workshop (Workshop.lua).
@@ -168,8 +168,7 @@ local function order(a,b)
  return a.index<b.index
 end
 -- Words and colors of a comparison without a fight, for Expedition.lua.
-local function present(row,required,reach)
- if row.method~="facts" then return end
+local function describe(row)
  local view={cells={}}
  row.view=view
  if not row.facts then
@@ -189,11 +188,16 @@ local function present(row,required,reach)
  end
  view.reading=V.sides(row) or V.reading(row)
  view.parted=S.path.parted(row)~=nil or nil
- if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
- elseif reach then view.label,view.tone=T("view.reach",reach),"later"
+ if row.cause=="level_item" then view.label,view.tone=T("view.required",row.required),"later"
+ elseif row.reach then view.label,view.tone=T("view.reach",row.reach),"later"
  else view.label,view.tone=view.reading,row.direction or row.open=="aside" and "equal" or "mixed" end
  if row.open=="armor" or row.plain or row.swap or row.open=="type" and #row.warnings>1 then view.note=row.warnings[1] elseif row.open=="untrained" then view.note=row.reasons[row.cause=="level_item" and 2 or 1]..(row.learn and " "..T("reason.learn") or "") end
  if #view.cells==0 then view.note=row.tells or T("fact.none") end
+end
+-- A page shows a few pieces of a long list: each one is put into words when it is drawn.
+local drawn={__index=function(row,key) if key=="view" then describe(row);return rawget(row,key) end end}
+local function present(row,required,reach)
+ if row.method=="facts" then row.required,row.reach=required,reach;setmetatable(row,drawn) end
 end
 local function itemLevel(item,required)
  local parts={}
@@ -205,9 +209,30 @@ local function worn(row)
  row.old=row.old or {id=S.live.gear[row.slot]}
  row.old.enchantInfo=row.old.id and M.enchant(S.live,row.slot) or nil
 end
+-- A page is drawn again at each answer of the other pieces: the words of a comparison stay as long as its numbers do.
+local said=setmetatable({},{__mode="k"})
+local function unmoved(old,plan)
+ for j,row in ipairs(plan.rows or {}) do if old[3*j-2]~=row.delta or old[3*j-1]~=row.margin or old[3*j]~=row.note then return false end end
+ return old.n==plan.n and old.dps==plan.dps and old.facts==plan.facts and old.preview==plan.preview and old.interrupted==plan.interrupted
+end
+local function reading(item,plan,env)
+ if not plan or not plan.facts and env.unavailable then return V.of(item,plan,env) end
+ local old,required=said[plan],plan.facts and S.facts.required(item)
+ if old and unmoved(old,plan) and old.unit==env.unit and old.key==S.language.key and old.required==required and old.role==S.roles.now and old.heard==S.names.heard then
+  local v=old.verdict
+  v.favorite=I.has(item.id) or nil
+  if plan.facts then v.ahead=S.companion and S.companion.reading(item,v.rows[v.best or 1]) else v.context=env.context end
+  return v
+ end
+ local verdict=V.of(item,plan,env)
+ old={n=plan.n,dps=plan.dps,facts=plan.facts,preview=plan.preview,interrupted=plan.interrupted,unit=env.unit,key=S.language.key,required=required,role=S.roles.now,heard=S.names.heard,verdict=verdict}
+ for j,row in ipairs(plan.rows or {}) do old[3*j-2],old[3*j-1],old[3*j]=row.delta,row.margin,row.note end
+ said[plan]=old
+ return verdict
+end
 local function entry(item,index,env)
  local plan=item.result or S.auto and S.auto.cached(item.key)
- local verdict=V.of(item,plan,env)
+ local verdict=reading(item,plan,env)
  local e={id=item.id,link=item.link,name=item.name,origin=item.origin,caption=caption(item),quality=item.info.q,
   rows={},item=item,plan=plan,verdict=verdict,index=index,tip=verdict.reasons[1]}
  for j,row in ipairs(verdict.rows) do
@@ -323,7 +348,7 @@ local function result(v,profile,blocked)
     v.value,v.rough=worn.dps,worn.rough
     v.subtitle=T("essential.samples",worn.n,comma(string.format("%.1f",math.max(.1,worn.margin))))
    else
-    if worn and r.gain and not worn.rough and trying then v.value=worn.dps+r.gain end
+    if worn and r.gain and not worn.rough and trying then v.value=S.after(worn.dps,r.gain) end
     v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
    end
    lines[1],lines[2]=T("fight.what.dps"),v.subtitle
@@ -345,7 +370,7 @@ local function result(v,profile,blocked)
  if v.value then E.last={value=v.value,gain=v.gain,unit=v.unit}
  elseif S.busy and not S.comparing and E.last and E.last.unit==v.unit and not blocked and not profile.error then v.value,v.gain,v.stale=E.last.value,E.last.gain,true end
  if v.gain then
-  lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and whole(math.max(.1,v.gainMargin)) or "0")
+  lines[#lines+1]=T("work.gainTip",whole(v.gain).." "..v.unit,v.gainMargin and S.around(v.gainMargin) or "0")
   lines[#lines+1]=S.results and S.results.causes and V.because({delta=v.gain,margin=v.gainMargin,causes=S.results.causes}) or nil
  end
  if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
@@ -751,13 +776,14 @@ local function reasons(p)
  return first..(second and " "..second or "")
 end
 local function map(v,env)
+ local current=not G.facts and G.current()
  local m={places={},progress=G.total>0 and G.done/G.total or 0,ready=G.ready,facts=G.facts or S.facts.available() or nil,hidden=G.hidden,error=G.error}
  local key=E.place
  for j,p in ipairs(G.shown) do
   local place={key=p.key,icon=S.emblem.of(p.key) or "inv_misc_spyglass_01",index=j,name=G.name(p),tier=p.tier,effort=p.effort,reach=p.reach and not (G.facts and p.gain==0) or false,rough=p.rough,seen=p.seen,at=p.at,kind=p.kind,
    recommended=p.key==G.recommended or nil,followed=G.following(p.key) and true or nil,count=#p.pieces,gain=p.gain,
    -- A leader that more fights can still move says so. Without any piece yet, three dots.
-   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and G.current() and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
+   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and current and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
   -- Under the mouse, a pin says why it is for now or for later.
   place.tip=place.name.."\n"..reasons(p)
   place.open=function() E.place=p.key;E.first=1 end
@@ -793,8 +819,8 @@ local function map(v,env)
   else
    local left=#t.left
    local tip=left==0 and T("goal.aimedAll") or left==1 and T("goal.aimedOne") or T("goal.aimedTip",left)
-   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),(string.format("%.0f",math.max(1,t.gap.margin)))) end
-   m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." DPS" or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
+   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),S.measure=="hold" and S.around(t.gap.margin) or string.format("%.0f",math.max(1,t.gap.margin))) end
+   m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." "..S.unit or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
     gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
   end
  end
@@ -881,13 +907,13 @@ pages[4]=function()
  if not S.engine then S.roles.methods(list)
  elseif not fights then list[1]={kind="note",key="low"}
  elseif (S.mana or S.ep) and not (S.roles.now and #S.roles.now.profiles==0) then
-  list[1]={kind="choice",key="method",options={{label="DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
+  list[1]={kind="choice",key="method",options={{label=S.mana and S.mana.aims and S.roles.now.side=="hold" and T("set.fought") or S.mana and S.mana.heals and T("unit.heal") or "DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
    {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
  end
  if fights and not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
  choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
  if fights and not S.ep then
-  list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± "..T("fight.seconds",5),on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}}
+  if S.measure~="heal" then list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± "..T("fight.seconds",5),on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}} end -- a healer has no choice (X.around, Modes.lua)
   list[#list+1]={kind="choice",key="seed",options={{label=T("set.newSeed"),run=function() S.newSeed();if not S.profile().error then S.simulate(false,true,true) end end}}}
  end
  if fights then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
@@ -917,17 +943,19 @@ local function most(v,slot)
  end
  -- Just after level 60, the places still hold what they said in statistics.
  -- What the search found for another fight or another outfit waits for its new fights: three dots, not an old number.
- local one=not G.facts and G.current() and G.top(slot) or nil
+ local one=v.current and G.top(slot) or nil
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
- if top and top>=.05 then return {text=whole(top,true),sure=true} end
+ if top and top>=.05 then return {text=whole(top),sure=true} end
  -- Under a small picture an estimate has no decimal: seventeen of them stand side by side.
- if one and one.value.delta>=.05 then return {text="≈"..(one.value.delta>=.95 and string.format("%+.0f",one.value.delta) or whole(one.value.delta,true)),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
- if one or G.awake and not G.ready or not G.facts and G.sign and not G.current() then return {text="…",tip=T("page.slotWait")} end
+ if one and one.value.delta>=.05 then return {text="≈"..(one.value.delta>=.95 and S.written(string.format("%+.0f",one.value.delta)) or whole(one.value.delta)),tip=T("page.slotGuess",whole(one.value.delta).." "..S.unit)} end
+ if one or G.awake and not G.ready or not G.facts and G.sign and not v.current then return {text="…",tip=T("page.slotWait")} end
  -- Nothing better within reach is no equality: the page of the slot can still hold the piece of a raid.
  return G.ready and {text="0",tip=T("page.slotNone")} or nil
 end
 local function marks(v)
  local out={}
+ -- One question for the seventeen places: a search that starts again would build its answer for each.
+ v.current=not G.facts and G.current()
  local lit={}
  if v.map and v.map.selected then for _,o in ipairs(v.map.selected.pieces) do lit[o.slot]=o end end
  for _,slot in ipairs(M.slots) do
@@ -986,7 +1014,8 @@ function E.model()
  if not S.engine or not blocked and not v.missing then contexts(v) end
  v.offer=S.fight.ways().dps
  if v.missing then repair(v,profile) end
- v.hold=owned()
+ -- The verdict of each piece of the bags is read for the page that shows them.
+ if v.page==1 then v.hold=owned() end
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
  elseif v.page==3 then
   local both=S.engine and not S.ep and v.level==60

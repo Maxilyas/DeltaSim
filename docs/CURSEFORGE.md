@@ -50,6 +50,17 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.40.0
+
+- Protection Warriors fight at level 60. The answer is how long you would stay up without heals: "+4% survival". With Shift, your threat and your damage from the same fights. A better item that costs you a lot of threat or damage says so.
+- Tanks choose what an item is judged on: holding, threat or damage, in the settings.
+- Discipline and Holy Priests fight at level 60. The answer is the healing per second that your mana can keep up until the end of the fight, so Intellect and Spirit weigh more in a long one.
+- Smite Priests fight at every level from 10 to 60. The simulator has no spell order for them, so DeltaSim searched for one and says so.
+- Unusual builds: Mages, Warlocks, Shamans, Druids and Hunters whose talents are not those of a guide now play the spells that these talents make strong, and fight several enemies better.
+- Faster: a sure answer stops earlier and gives its turn to the next item. Fights already played are used again. In our tests, the longest frame while it searches for an outfit goes from 19 to 7 ms.
+- Lighter: opening the window leaves three times less memory behind, changing an item half as much.
+- Fixed: turning the automatic search off could break the Gear page once some enchants had been tried.
+
 ## Changelog · 0.39.2
 
 - Tooltips in pictures. The answer is now an arrow, one word and a number of the same colour, and the icon of the piece you wear says which hand, ring or trinket it is about. No calculation changes.

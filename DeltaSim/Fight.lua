@@ -19,6 +19,7 @@ local function length(seconds)
  return m==0 and T("fight.seconds",s) or s==0 and T("fight.minutes",m) or T("fight.both",m,s)
 end
 local function who(c)
+ if S.measure=="heal" then return T(S.sheet and S.sheet.options.group and "fight.healGroup" or "fight.healOne") end
  if c.key=="solo" or c.key=="beta" then return T("fight.monster") end
  if c.key~="custom" then return T("fight.boss",c.level) end
  local boss=c.targets==1 and c.boss and DeltaSimSources.bosses[c.boss]
@@ -42,7 +43,7 @@ local taken,heard
 local function matches(q,p) return q.n==DeltaSimDB.iterations and q.seed==S.seed and S.same(q.profile,p) end
 local function find(list,p) for _,q in ipairs(list) do if matches(q,p) then return q end end end
 local function remember(p,r)
- table.insert(known,1,{profile=p,n=r.iterations,seed=S.seed,dps=r.dps,stdev=r.stdev,abilities=r.abilities,dry=r.dry})
+ table.insert(known,1,{profile=p,n=r.iterations,seed=S.seed,dps=r.dps,stdev=r.stdev,abilities=r.abilities,dry=r.dry,beside=r.beside})
  known[9]=nil
 end
 local function hold(p,make)
@@ -58,7 +59,7 @@ end
 local function rough(p)
  local q=hold(p)
  local r=q and q.result
- return r and {dps=r.dps,stdev=r.stdev,n=r.iterations,iterations=r.iterations,abilities=r.abilities,dry=r.dry,preview=true} or nil
+ return r and {dps=r.dps,stdev=r.stdev,n=r.iterations,iterations=r.iterations,abilities=r.abilities,dry=r.dry,beside=r.beside,preview=true} or nil
 end
 -- The number of the chosen fight stays on its tile once another one is chosen.
 local function harvest()
@@ -268,6 +269,8 @@ local function lines(list,total)
 end
 local swings={["Main Hand"]=true,["Off Hand"]=true,["Pet Attack"]=true,["Demon Attack"]=true,Hawk=true}
 local function sources(r)
+ -- The bars are damage, whatever the number of the fight counts (S.measure).
+ local damage=r.beside and r.beside.damage and r.beside.damage.mean or r.dps
  local ask=S.damageIcons(S.sheet)
  local list,sum={},0
  for _,v in pairs(r.abilities) do sum=sum+v.dps end
@@ -284,13 +287,13 @@ local function sources(r)
    if extra then tip[#tip+1]=T("fight.extra") end
    tip[#tip+1]=T(r.preview and "fight.rough" or "fight.average",r.n or r.iterations)
    -- Fights of different lengths: the engine averages the total by fight and the sources by second.
-   list[#list+1]={name=name,key=key,value=v.dps*r.dps/sum,native=table.concat(tip,"\n"),item=not visual.spell and visual.id or nil,spell=visual.spell,icon=visual.icon}
+   list[#list+1]={name=name,key=key,value=v.dps*damage/sum,native=table.concat(tip,"\n"),item=not visual.spell and visual.id or nil,spell=visual.spell,icon=visual.icon}
   end
  end
- local out=lines(list,r.dps)
+ local out=lines(list,damage)
  for _,b in ipairs(out) do
   if not b.others then
-   b.native=T("fight.share",b.text,one(100*b.value/r.dps)).."\n"..b.native
+   b.native=T("fight.share",b.text,one(100*b.value/damage)).."\n"..b.native
    b.tip=b.name.."\n"..b.native
   end
  end
@@ -302,11 +305,13 @@ local function note(c,r)
   local real=S.beta.crowd(r and r.dps)
   return T(S.mana and S.mana.caster and "beta.noteCast" or S.mana and S.mana.hunter and "beta.notePet" or "beta.note")..(real and " "..real or "")
  end
+ if S.measure=="heal" then return T("fight.noteHeal") end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  -- A cat can say that he is not behind his target (DruidCat.lua).
  local aside=S.sheet and S.sheet.options and S.sheet.options.place or c.key~="solo" and c.front
  if c.key~="solo" then
-  local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or aside and "fight.noteAside" or "fight.note")
+  local holds=S.mana and S.mana.aims and S.roles.now.side=="hold"
+  local text=holds and T(c.targets>1 and "fight.noteHoldMany" or "fight.noteHold",c.targets) or c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or aside and "fight.noteAside" or "fight.note")
   text=c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
   -- What a class pays beside its mana, that no fight counts.
   return S.mana and S.mana.toll and text.." "..T(S.mana.toll(S.sheet,c.targets)) or text
@@ -317,16 +322,17 @@ local function note(c,r)
 end
 local function describe(c,t,why)
  local span=c.variation and c.variation>0
- local tip={t.label,who(c)..", "..T(span and "fight.armorRange" or "fight.armor",whole(c.armor),length(c.duration),c.variation)}
+ local heals=S.measure=="heal" -- nobody to strike: neither armor nor debuffs
+ local tip={t.label,heals and T("fight.duringRange",who(c),length(c.duration),c.variation) or who(c)..", "..T(span and "fight.armorRange" or "fight.armor",whole(c.armor),length(c.duration),c.variation)}
  if c.pause then tip[#tip+1]=T("fight.pause",c.pause) end
  if c.follow then tip[#tip+1]=T("fight.follow") end
  if c.biomes then tip[#tip+1]=T("biome.context",c.biomes) end
  if why then tip[#tip+1]=why
  elseif not t.value then tip[#tip+1]=T(t.busy and "fight.computing" or t.on and not S.busy and "fight.asked" or "fight.waiting")
  elseif t.rough then tip[#tip+1]=T("fight.rough",t.n)
- else tip[#tip+1]=T("fight.number",whole(t.value),within(t.margin),t.n) end
+ else tip[#tip+1]=(t.aim and T("fight.number."..t.aim) or S.texts["fight.number"]):format(t.text,within(t.margin),t.n) end
  tip[#tip+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
- tip[#tip+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
+ if not heals then tip[#tip+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs") end
  tip[#tip+1]=T(t.on and "fight.chosen" or "fight.choose")
  return table.concat(tip,"\n")
 end
@@ -334,8 +340,13 @@ local function tile(key,c,current,r,why)
  local on=key==current
  local running=S.busy and not S.comparing and not S.weighing
  local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..((key=="custom" or key=="beta") and "solo" or key),tint=key=="custom" and GREY or nil,
-  lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and " · "..T("fight.helped") or "")}}
+  lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs and S.measure~="heal") and " · "..T("fight.helped") or "")}}
  if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
+ -- A tank who chose nothing is judged in one fight on how long he holds, in another on his damage: each number has its own unit.
+ local aim=S.measure=="heal" and S.measure or S.mana and S.mana.aims and S.roles.now.side=="hold" and S.mana.aim(c)
+ t.aim=aim and aim~="damage" and aim or nil
+ if t.aim then t.unit=T(aim=="hold" and "unit.time" or "unit."..aim) elseif aim then t.unit="DPS" end
+ t.text=t.value and S.figure(t.value,t.aim=="hold")
  if on and running and not r then t.busy,t.part=true,S.progress or 0
  elseif not on and not r and job and job.key==key then t.busy,t.part=true,job.part
  elseif on and not r and not why and not S.busy then t.locked=T("fight.todo") end
@@ -387,16 +398,16 @@ local function gains(m,p)
  g.rough=q.rough
  local all={}
  for j,w in ipairs(q.rows) do
-  local by=w.unit=="%" and 1 or 10
+  local by=w.by or w.unit=="%" and 1 or 10
   local v,margin=w.value*by,w.margin*by
   local row={name=S.texts["fight.gain."..w.name] or by.." "..w.name,value=v,margin=margin,place=j}
-  local number=comma(fmt("%+.1f",v))
+  local number=S.written(fmt("%+.1f",v))
   if v==0 and margin==0 then row.state,row.rank,row.text="zero",3,T("fight.zero")
   elseif math.abs(v)<=margin then row.state,row.rank,row.text="unsure",2,T("fight.unsure")
-  else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and T("fight.tiny") or number end
+  else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and S.written(T("fight.tiny")) or number end
   -- A sentence for the role whose engine is one of two, for the class, or for everybody.
-  local what=S.mana and S.mana.key and S.texts["fight.what."..w.name.."."..S.mana.key] or S.texts["fight.what."..w.name.."."..S.class.key] or S.texts["fight.what."..w.name]
-  row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
+  local what=S.measure and S.texts["fight.what."..w.name.."."..S.measure] or S.mana and S.mana.key and S.texts["fight.what."..w.name.."."..S.mana.key] or S.texts["fight.what."..w.name.."."..S.class.key] or S.texts["fight.what."..w.name]
+  row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,"± "..S.written(fmt("%.1f",max(.1,margin)))))
    ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.fights)
   all[j]=row
  end
@@ -583,10 +594,10 @@ local function drawTile(ui,t,x,y,w,unit)
  -- Gold alone would not tell the chosen fight to everyone.
  if t.on then for _,side in ipairs({-1,1}) do N.stretch(ui,"skin6","dot",x+w/2+side*(letters(t.label)*5+17)-4,y+15,8,8,N.gold) end end
  if t.value then
-  local number=(t.key=="beta" and "≈ " or "")..whole(t.value)
+  local number=(t.key=="beta" and "≈ " or "")..(t.text or whole(t.value))
   N.text(ui,x+8,y+29,w-16,40,number,t.rough and N.dim or N.ink,30,"CENTER")
   local side=N.width(number,30)/2+9
-  N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(unit,12,w/2-side-4),N.dim,12)
+  N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(t.unit or unit,12,w/2-side-4),N.dim,12)
  elseif t.busy then N.timer(ui,x+w/2-70,y+43,140,12,t.part,true)
  else N.text(ui,x+8,y+34,w-16,28,t.locked or T("fight.wait"),N.dim,15,"CENTER") end
  for j=1,2 do local size=N.width(t.lines[j],14)<=w-14 and 14 or 12;N.text(ui,x+6,y+52+j*20,w-12,20,N.fit(t.lines[j],size,w-14),N.ink,size,"CENTER") end
@@ -594,7 +605,7 @@ local function drawTile(ui,t,x,y,w,unit)
 end
 local function drawBars(ui,x,y,m)
  N.text(ui,x,y,300,26,m.from,N.gold,17)
- if #m.bars>0 then N.text(ui,x+300,y+4,LEFT-300,22,m.rough and T("fight.estimate") or m.unit,N.dim,12,"RIGHT") end
+ if #m.bars>0 then N.text(ui,x+300,y+4,LEFT-300,22,m.rough and T("fight.estimate") or S.measure and S.measure~="heal" and "DPS" or m.unit,N.dim,12,"RIGHT") end
  local top,left=1,0
  for _,b in ipairs(m.bars) do top=max(top,b.value);if b.spell or b.item or b.icon then left=33 end end
  for j,b in ipairs(m.bars) do

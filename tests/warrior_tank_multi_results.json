@@ -1,0 +1,8 @@
+[
+{"token": "WARRIOR.tank", "label": "balanced page raid 180 x2", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.075, "threat": -0.11, "damage": -0.092},
+{"token": "WARRIOR.tank", "label": "balanced page raid 180 x3", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": 0.098, "threat": -0.005, "damage": 0.007},
+{"token": "WARRIOR.tank", "label": "balanced page raid 180 x4", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.069, "threat": 0.033, "damage": -0.021},
+{"token": "WARRIOR.tank", "label": "threat page raid 180 x2", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.144, "threat": -0.144, "damage": -0.072},
+{"token": "WARRIOR.tank", "label": "threat page raid 180 x3", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.048, "threat": 0.103, "damage": 0.067},
+{"token": "WARRIOR.tank", "label": "threat page raid 180 x4", "n": 3000, "wowN": 5000, "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c", "taken": -0.091, "threat": -0.102, "damage": -0.088}
+]

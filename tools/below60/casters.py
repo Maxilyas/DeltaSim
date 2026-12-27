@@ -125,7 +125,7 @@ def play(vm,own,folder,rows,n):
                     else:continue
                 w=by.setdefault(who,[0.]*5)
                 # A tick is damage, never a cast of its own. The missiles of a Mage are cast one by one here as in the addon.
-                for k,a in enumerate((v[1],0 if key.endswith('/1') and who!='Shoot' else v[0],v[2],v[3],v[6])):w[k]+=a
+                for k,a in enumerate((v[1],0 if key.endswith('/1') and who!='Shoot' or key in getattr(own,'FIRED',()) else v[0],v[2],v[3],v[6])):w[k]+=a
             s,p=x['stats'],x['pseudo']
             r.update(n=q['N'],dps=round(x['dps'],3),sd=round(x['sd'],2),by={k:[round(a,4) for a in v] for k,v in sorted(by.items(),key=lambda q:-q[1][0])},stats=[round(s[i],4) for i in STATS]+[round(p[13],4),round(p[15],4),round(p[19]*(1+s[19]/1000),5),round(s[31],3),round(s[29],2),s[12]])
         print('level %d: %d fights'%(mine[0][1]['level'],len(mine)),flush=True)

@@ -34,7 +34,16 @@ M.buffGroups = {
 }
 function M.copy(t)
  if type(t)~="table" then return t end
- local r={}; for k,v in pairs(t) do r[k]=M.copy(v) end; return r
+ local r={}; for k,v in pairs(t) do r[k]=type(v)=="table" and M.copy(v) or v end; return r
+end
+-- A table that a sheet can change and that no profile ever writes: its talents, its buffs, what it drinks. The profiles of a search
+-- share one copy, and it is compared each time: a sheet changed since then gets another one.
+local shared=setmetatable({},{__mode="k"})
+function M.share(t)
+ if type(t)~="table" then return t end
+ local c=shared[t]
+ if not c or not S.same(c,t) then c=M.copy(t);shared[t]=c end
+ return c
 end
 function M.raidMode(b,enable)
  b.buffs=M.copy(enable and M.raid or {})
@@ -110,7 +119,7 @@ function M.inside(rule,here)
 end
 -- Stats of areas add to the printed ones, one entry per area (sim/core/database.go areaStats).
 function M.areaStats(i,here,add)
- for a,stats in pairs(i.areas or {}) do if here[a] then add(stats) end end
+ if i.areas then for a,stats in pairs(i.areas) do if here[a] then add(stats) end end end
 end
 local function times(stats,k)
  local out={}
@@ -413,8 +422,8 @@ function M.build(b,settings)
  local level=b.at or 60
  local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
  local p={level=level,unlearned=b.unlearned,race=b.race,target=M.copy(settings.target or M.target),duration=settings.duration or 180,durationVariation=settings.durationVariation or 5,
-  talents=M.copy(b.talents),equipment=M.copy(b.gear),enchants={},poisons=M.copy(b.poisons),options=M.copy(b.options),warnings=M.copy(b.warnings or {}),
-  buffs=M.copy(b.buffs),consumes=M.copy(b.consumes),sets=M.setCounts(b.gear),stats={},stones={}}
+  talents=M.share(b.talents),equipment=M.copy(b.gear),enchants={},poisons=M.copy(b.poisons),options=M.copy(b.options),warnings=M.copy(b.warnings or {}),
+  buffs=M.share(b.buffs),consumes=M.share(b.consumes),sets=M.setCounts(b.gear),stats={},stones={}}
  local function warn(s) p.warnings[#p.warnings+1]=s end
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
@@ -451,7 +460,7 @@ function M.build(b,settings)
     for _,sid in ipairs(i.suffix) do if sid==b.suffix[slot] then suffix=db.suffixes[sid];break end end
     if suffix then add(suffix.stats,i.points);add(suffix.extra) else warn(T("warn.suffix",i.name)) end
    end
-   for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
+   if i.skills then for k,v in pairs(i.skills) do skill[k]=(skill[k] or 0)+v end end
    if id==276743 and p.target.bleeding then add({str=DeltaSimItems.items[id].bleedStrength}) end
    if M.partialItem(id) then effect(M.rateKey(id),i.name,id) end
    local e=M.enchant(b,slot)

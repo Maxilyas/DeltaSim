@@ -93,6 +93,12 @@ S.language.follow(function()
   end
  end
 end)
+-- A tank reads more of it: what his fights alone count, and what they leave out (WarriorProfiles.lua).
+local function counted(sid,n)
+ local fights=own()
+ local more=fights and fights.step and fights.step(sid,n)
+ return more==true and gives(sid,n) or more or setText[sid][n]
+end
 function W.sets(counts,id)
  if S.ep and S.engine then return "" end
  local sid=db.items[id] and db.items[id].set
@@ -100,7 +106,7 @@ function W.sets(counts,id)
  local worn=counts[sid] or 0
  local lines={S.engine and T(worn==1 and "bonus.worn" or "bonus.worns",S.names.set(sid),worn) or T(worn>1 and "sets.counts" or "sets.count",S.names.set(sid),worn)}
  for n=1,9 do
-  local label=(S.engine or not (named() and class.fights)) and setText[sid][n] or not S.engine and steps[sid][n]
+  local label=(S.engine or not (named() and class.fights)) and counted(sid,n) or not S.engine and steps[sid][n]
   if label then
    lines[#lines+1]=(worn>=n and "|cff00ff00" or "|cff9cb2ca")..(S.engine and T("bonus.line",T(worn>=n and "bonus.on" or "bonus.off"),n,label) or label).."|r"
   end
@@ -130,7 +136,7 @@ function S.setChanges(before,after,oldID,newID)
   if not sid then return end
   local a,b=before[sid] or 0,after[sid] or 0
   local n=max(a,b)
-  local label=setText[sid][n]
+  local label=counted(sid,n)
   if not label or a==b then return end
   local name=S.names.set(sid):gsub(" Armor$","")
   if sid==1676 and n==4 or sid==184 and n==5 then label=T("bonus.energy")
@@ -205,6 +211,11 @@ W.buffIcons={markOfTheWild=1126,greaterBlessingOfKings=25898,greaterBlessingOfMi
  greaterBlessingOfWisdom=25894,judgementOfWisdom=20355,innervates=29166,manaSpringTotem=10497,manaTideTotems=1325256,powerInfusions=10060,prayerOfSpirit=27681,stoneskinTotem=10408,thorns=9910,trueshotAura=20906}
 -- A buff that comes from an item shows that item.
 W.buffItems={headmastersCharge=13937}
+-- For a tank, the armor of a buff or of a drink comes first: the catalogue does not hold it (Foe.lua).
+function W.worn(kind,id,text)
+ local armor=S.mana and S.mana.firm and S.mana.firm(kind,id)
+ return armor and S.count("+"..armor,T("fact.armorValue"))..(text~="" and "   "..text or "") or text
+end
 -- What a consumable does in the simulation. Nil when nothing of it is simulated.
 function W.consume(id,i)
  local mana=S.mana and S.mana.potions[id]
@@ -216,7 +227,7 @@ function W.consume(id,i)
  -- Thistle Tea is for who has energy: a class with mana says itself whether it drinks some.
  if S.texts["use."..id] and not (S.mana and id==7676 and not (S.mana.drink and S.mana.drink(id,i))) then return T("use."..id) end
  if i.zone then return T("use.zone") end
- local text=W.item(i)
+ local text=W.worn("consumes",id,W.item(i))
  if i.mobs and text=="" then return T("use.target") end
  return text~="" and text or nil
 end
@@ -252,5 +263,5 @@ function W.bonus(e)
  end
  if #l>0 then return table.concat(l,"   ") end
  -- Armor, resistances, a trade: nothing that the fights of this class count.
- return S.texts["enchant."..e.id] or S.note(DeltaSimEffectInfo.enchTips[e.id]) or T(e.proc and "enchant.proc" or "enchant.idle")
+ return S.mana and S.mana.guards and S.mana.guards(e.id,true) or S.texts["enchant."..e.id] or S.note(DeltaSimEffectInfo.enchTips[e.id]) or T(e.proc and "enchant.proc" or "enchant.idle")
 end

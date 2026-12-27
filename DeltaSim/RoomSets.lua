@@ -105,11 +105,14 @@ local function rows()
 end
 local fights={"solo","dungeon","raid"}
 -- The chosen outfit in the three named fights: a choice that only holds in one of them shows here.
+-- A tank who chose no aim holds in a raid and strikes alone (Foe.lua): the three answer here for the aim in place, the one of the unit.
 local function elsewhere(row)
  local list={}
+ local aim=S.roles.now and S.roles.now.side=="hold" and S.mana and S.mana.aim and S.mana.aim() or nil
+ local function aimed(b) if aim then b.options=b.options or {};b.options.aim=aim end end
  for _,key in ipairs(fights) do
   list[#list+1]={key=row.key.."@"..key,where=key,
-   base=function(b,fight) row.base(b);S.context.fight(key,fight) end,apply=function(b) row.apply(b) end}
+   base=function(b,fight) row.base(b);S.context.fight(key,fight);aimed(b) end,apply=function(b) row.apply(b);aimed(b) end}
  end
  return list
 end
@@ -485,8 +488,8 @@ end
 -- ---- text in, text out
 local function trade(ui,X0,Y,w,h)
  F.text(ui,X0+4,Y,w-300,24,T("trade.out"),F.gold,16)
- -- At level 60 the whole fight can leave too: what WoWSims needs to find this DPS again.
- local all=S.engine and not S.ep and S.live.level==60 and not S.profile().error
+ -- At level 60 the whole fight can leave too: what WoWSims needs to find this DPS again, when a page there plays this character.
+ local all=S.engine and not S.ep and S.live.level==60 and not S.profile().error and not (S.mana and S.mana.homeless and S.mana.homeless(S.sheet))
  if all then
   for j,kind in ipairs({"outfit","fight"}) do
    F.button(ui,X0+w-292+(j-1)*148,Y-3,144,27,T("trade."..kind),function() R.whole=kind=="fight" or nil end,(R.whole or false)==(kind=="fight") and "red" or "dark",T("trade."..kind.."Tip"),13)

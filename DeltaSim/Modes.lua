@@ -85,11 +85,16 @@ function X.strikes()
  local own=S.mana or S.class and S.class.combat
  return not (own and (own.caster or own.hunter))
 end
+-- By how many seconds a fight of these settings can be longer or shorter. A healer has his own answer (Healers.lua).
+function X.around(saved)
+ local own=S.mana and S.mana.around
+ return own and own(saved.duration,saved.durationVariation) or saved.durationVariation
+end
 -- Pure reading of the settings. Target levels are offsets from the player's level.
 function X.describe(saved,sheet,level)
  local t=saved.target
  local follow=saved.followTarget
- local c={key="custom",duration=saved.duration,variation=saved.durationVariation,level=t.level,armor=t.armor,
+ local c={key="custom",duration=saved.duration,variation=X.around(saved),level=t.level,armor=t.armor,
   targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,front=t.front or nil,follow=follow or nil,warnings={},
   biomes=S.biomes.label(t)}
  -- Solo, dungeon and raid are no place in particular. A fight with a biome is the player's own, and says it.
@@ -108,7 +113,7 @@ function X.describe(saved,sheet,level)
  -- A solo fight with raid support is still the player's choice. Say so.
  if c.key=="solo" then
   if c.raidBuffs then c.warnings[#c.warnings+1]=T("context.raidBuffs") end
-  if c.raidDebuffs then c.warnings[#c.warnings+1]=T("context.raidDebuffs") end
+  if c.raidDebuffs and S.measure~="heal" then c.warnings[#c.warnings+1]=T("context.raidDebuffs") end
  end
  return c
 end
@@ -133,14 +138,16 @@ function X.label(c,full)
  return text
 end
 function X.tip(c)
- local lines={T("context."..c.key),T("context.target",c.level,c.armor),length(c)}
+ local heals=S.measure=="heal" -- nobody to strike
+ local lines={T("context."..c.key),not heals and T("context.target",c.level,c.armor) or nil}
+ lines[#lines+1]=length(c)
  if c.targets>1 then lines[#lines+1]=T("context.targets",c.targets) end
  if c.pause then lines[#lines+1]=T("context.pause",c.pause) end
  if c.front and X.strikes() then lines[#lines+1]=T("context.frontTip") end
  if c.follow then lines[#lines+1]=T("context.follow") end
  lines[#lines+1]=c.biomes and T("biome.context",c.biomes) or T("biome.none")
  lines[#lines+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
- lines[#lines+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
+ if not heals then lines[#lines+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs") end
  for _,text in ipairs(c.warnings) do lines[#lines+1]=text end
  lines[#lines+1]=T("context.cycle")
  return table.concat(lines,"\n")
@@ -288,7 +295,7 @@ function S.method()
  -- No fight for this class: points at level 60 when its role has some, else the statistics.
  if not S.engine then return S.ep and "score" or "statistics",S.unit,not S.ep and {code="level",text=T("reason.level")} or nil end
  local method=S.ep and "score" or "simulation"
- local unit=S.ep and "EP" or "DPS"
+ local unit=S.unit
  if level and level~=60 and not S.beta.on() then return method,unit,{code="level",text=T("reason.level")} end
  return method,unit
 end

@@ -24,7 +24,7 @@ Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, pui
 | `meter`, `fights`, `last` | Le compteur de dégâts (`off` : éteint dans les options du jeu), les combats gardés, ce que le dernier a laissé |
 | `heard` | Combien de fois chaque événement est arrivé, et la forme du premier |
 | `absent` | Les fonctions et les événements que ce client n’a pas |
-| `dps`, `memory`, `time`, `work` | Le total du moment, la mémoire, les temps par image que mesure le client, les pièces en attente. `weighed in` : le temps que le client a pris pour peser tous les addons, compté dans la plus longue image du texte suivant |
+| `dps`, `memory`, `time`, `work` | Le total du moment, [la mémoire](#ce-que-dit-memory), les temps par image que mesure le client, les pièces en attente. `weighed in` : le temps que le client a pris pour peser tous les addons, compté dans la plus longue image du texte suivant |
 | `screen`, `font`, `beside` | L’écran, l’échelle, si les lettres sont mesurées, les autres addons qui dessinent sur les mêmes fenêtres |
 | `bags` | Au dernier dessin des sacs : les emplacements du jeu + ceux d’un autre addon, puis les signes posés |
 | `blocked`, `error …` | Ce que le client a refusé à DeltaSim, et les erreurs gardées |
@@ -34,6 +34,26 @@ Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, pui
 ## Ce qui n’y est jamais
 
 Un nom, un royaume, une guilde, un identifiant. D’un texte, seule sa longueur est écrite ; d’un familier, sa famille. `tests/checkup.py` donne des noms au client de test et refuse chacun d’eux dans le texte.
+
+## Ce que dit `memory`
+
+Deux choses à la fois : ce que l’addon garde, et ce que ses calculs ont laissé depuis que le client a ramassé la mémoire pour la dernière fois. Le nombre monte donc pendant un calcul et retombe plus tard : ce n’est pas une fuite.
+
+Ce que laisse chaque geste, en Mo, dans le client simulé et sans les combats, dans la 0.39.0 puis depuis. `python tests/memory.py --table` refait ces nombres et donne la part des combats. Sans `--table`, il refuse un retour en arrière :
+
+| | Voleur, niveau 60 | Paladin, niveau 42 |
+| --- | ---: | ---: |
+| Gardée après la connexion | 15,8 → 12,0 | 16,6 → 14,1 |
+| Gardée après tous ces gestes | 25,2 → 16,0 | 25,9 → 23,0 |
+| Survoler vingt pièces | 0,2 | 0,3 |
+| Ouvrir la fenêtre | 1,4 → 0,4 | 1,4 → 0,3 |
+| Tourner les cinq pages | 4,4 → 1,2 | 13,0 → 0,7 |
+| Changer une pièce, les recherches comprises | 47 → 21 | 122 → 55 |
+| Un DPS complet, les recherches comprises | 47 → 21 | 122 → 55 |
+
+- **Ce qui est gardé** : 4 Mo de code et 6 à 8 de données au chargement, puis les réponses des sacs, des listes et des objectifs, que le joueur retrouve sans attendre.
+- **Avant le niveau 60, une pièce changée laisse plus** : les objectifs sont cherchés deux fois, tout de suite par les statistiques, puis avec les combats de ce niveau.
+- **DeltaSim ne demande jamais au client de ramasser.** Pour sa seule mémoire, cela arrête le jeu 30 à 45 ms, deux ou trois images, et le client ramasserait en même temps celle de tous les autres addons.
 
 ## Règles
 

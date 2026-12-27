@@ -1,5 +1,5 @@
 """The documents only name what is there: links, anchors, pictures, files, commands, the version. Every document can be
-reached from README.md or CLAUDE.md. Standard library alone, one second. A new file has to be known to Git first.
+reached from README.md or CLAUDE.md. And no function of the addon takes the name of another. Standard library alone, one second. A new file has to be known to Git first.
 
     python tests/docs.py
 
@@ -123,6 +123,22 @@ def the_version():
     assert not old,('Older archives',old)
     print('Version:',version,'on the front page, in the state of the project, the history and both guides OK')
 
+# ---- the code itself, for what no suite would name
+STUBS={('DeltaSim/Roles.lua','R.other'),('DeltaSim/Roles.lua','R.also')} # written empty first, for the classes with one way to play
+def the_functions():
+    """Two functions of a file with one name: the second takes the place of the first without a word."""
+    twice=[];count=0
+    for f in sorted(f for f in FILES if f.startswith('DeltaSim/') and f.endswith('.lua')):
+        seen={}
+        for i,line in enumerate(text(f).split('\n'),1):
+            m=re.match(r'(?:local )?function ([\w.:]+)\(',line)
+            if not m:continue
+            count+=1
+            if m[1] in seen and (f,m[1]) not in STUBS:twice.append('%s:%d and %d %s'%(f,seen[m[1]],i,m[1]))
+            seen[m[1]]=i
+    assert not twice,('The same name twice',twice)
+    print('Functions:',count,'of them, no name twice in a file OK')
+
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    the_links();the_names();the_commands();the_version()
+    the_functions();the_links();the_names();the_commands();the_version()

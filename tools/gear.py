@@ -7,6 +7,7 @@ from the reference (ui/sim/player/classes/capabilities_auto_gen.ts), never from 
 
 Needs only .ref/forever at the revision of DeltaSim/Catalog.lua. No Go step. An item whose database row has no
 reqLvl is left out of the levels: the addon then asks the client."""
+from collections import Counter
 from pathlib import Path
 import json,re,sys
 root=Path(__file__).resolve().parents[1]
@@ -261,6 +262,25 @@ def coats():
 # wrote. Their catalogue stays the one they had (docs/CLASSES.md); the six others have it. The knife is the reward of a
 # quest of the Rogues, bound to who receives it: nobody else will ever hold it.
 FORGOTTEN={12947:('ROGUE','HUNTER','PALADIN'),20086:tuple(t for t in CLASSES if t!='ROGUE')}
+# What a piece has in common with many others: its kind, its phase, its side. Each text writes these groups once, c, and a piece
+# finds there what it does not say itself (Armory.lua). It keeps its name, its level and its numbers: half of what it took.
+COMMON=('kind','q','phase','wt','hand','ranged','unrated','unique','limit','quantity','faction','leveling','effects','stated','special','petBonus')
+def write_part(rows):
+    """One text: the groups, the statistics (t) and the sources (o) that come back, then the pieces."""
+    groups,stats,places=Counter(),Counter(),Counter()
+    for q in rows:
+        q['group']=lua({k:q['row'].pop(k,None) for k in COMMON})
+        q['stats']=lua(q['row'].pop('stats'))
+        groups[q['group']]+=1;stats[q['stats']]+=1;places[q['from']]+=1
+    def several(seen,least):return {text:n for n,text in enumerate((x for x,times in seen.items() if x and times>=least),1)}
+    c,t,o=several(groups,1),several(stats,2),several(places,2)
+    lines=['local c={'+','.join('k'+x for x in c)+'}','local t={'+','.join(t)+'}','local o={'+','.join(o)+'}']
+    for q in rows:
+        own=lua(q['row'])[:-1]+q['suffix']+',stats='+('t[%d]'%t[q['stats']] if q['stats'] in t else q['stats'])+'}'
+        text='i[%d]=m(%s,c[%d])'%(q['id'],own,c[q['group']])+q['more']
+        if q['from']:text+='w[%d]='%q['id']+('o[%d]'%o[q['from']] if q['from'] in o else q['from'])
+        lines.append(text.rstrip())
+    return '\n'.join(lines)
 def build():
     rev=pinned()
     leftover=json.loads((src/'assets/database/leftover_db.json').read_text(encoding='utf8'))['items']
@@ -271,28 +291,28 @@ def build():
             who=tuple(t for t in CLASSES if wears(i,t) and t not in FORGOTTEN.get(i['id'],()))
             if not who:continue
             k,a=i['id'],i['scalingOptions']['0']
-            r=row(i,early)
-            text='i[%d]='%k+lua(r)
+            q=dict(id=k,row=row(i,early),suffix='',more='')
             if i.get('randomSuffixOptions'):
                 # The same few lists of suffixes come back on hundreds of items.
                 n=suffixes.setdefault(tuple(i['randomSuffixOptions']),len(suffixes)+1)
-                text=text[:-1]+',suffix=s[%d],points=%d}'%(n,a['randPropPoints'])
-            if i.get('reqLvl',0)>0:text+='l[%d]=%d '%(k,i['reqLvl'])
+                q['suffix']=',suffix=s[%d],points=%d'%(n,a['randPropPoints'])
+            if i.get('reqLvl',0)>0:q['more']+='l[%d]=%d '%(k,i['reqLvl'])
             # Mail is 3 and plate 4. Cloth and leather need no entry.
-            if i.get('armorType',0) in (3,4):text+='h[%d]=%d '%(k,i['armorType'])
+            if i.get('armorType',0) in (3,4):q['more']+='h[%d]=%d '%(k,i['armorType'])
             printed=round(a.get('stats',{}).get('27',0))
-            if printed>0:text+='a[%d]=%d '%(k,printed)
+            if printed>0:q['more']+='a[%d]=%d '%(k,printed)
             sources=where(i)[:4] if early else where(i)
-            if sources:text+='w[%d]={%s}'%(k,','.join('p[%d]'%places.setdefault(q,len(places)+1) for q in sources))
-            parts.setdefault((who,early),[]).append(text.rstrip())
+            q['from']='{'+','.join('p[%d]'%places.setdefault(x,len(places)+1) for x in sources)+'}' if sources else ''
+            parts.setdefault((who,early),[]).append(q)
             for t in who:count[t,early]=count.get((t,early),0)+1
     lines=['-- Generated from wowsims/forever '+rev+' (MIT), tools/gear.py',
         '-- Every piece of equipment of the reference, once. Each text holds the pieces of a group of classes, as assignments',
-        '-- to the tables of Armory.lua: i the pieces, l their level, h mail (3) or plate (4), a their armor, w their sources.',
+        '-- to the tables of Armory.lua: i the pieces, l their level, h mail (3) or plate (4), a their armor, w their sources. What comes back',
+        '-- in a text is written once: c what pieces have in common, t their statistics, o their sources.',
         'DeltaSimGear={',
         'suffixes={']+[lua(list(v))+',' for v in suffixes]+['},','places={']+[lua(list(v))+',' for v in places]+['},','parts={']
     for (who,early),rows in sorted(parts.items(),key=lambda x:(x[0][1],-len(x[1]),x[0][0])):
-        body='\n'.join(rows)
+        body=write_part(rows)
         assert ']==]' not in body
         lines.append('{"%s",%s[==[\n%s\n]==]},'%(' '.join(who),'early=true,' if early else '',body))
     lines+=['},','-- Enchants, in the order of the reference. The first text names the classes.','enchants={']

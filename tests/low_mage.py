@@ -177,6 +177,7 @@ def sheet(vm,r):
         b.gear[slot]=id
         if suffix:b.suffix[slot]=suffix
     for k,v in r['options'].items():b.options[k]=v
+    if r.get('role'):b.role=r['role']
     if r.get('lack'):b.lack=vm.table_from({18:r['lack']})
     if r.get('missing'):b.unlearned=vm.table_from({i:True for i in r['missing']})
     d=low.settings(r['seconds'],r['spread'],r['foe'])

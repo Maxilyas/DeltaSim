@@ -14,12 +14,13 @@ def results(kind):return Path("tests/caster_%sresults.json"%(kind and kind+"_"))
 # The builds of the runner and those of the addon.
 CLASSES={"MAGE":("mage",dict(arcane="arcane",arcane_fire="arcaneFire",fire="fire",ffb="frostfire",frost="frost",frost_med="frostMana")),
  "PRIEST":("priest",dict(shadow="shadow")),
+ "PRIEST.smite":("smite",dict(smite="smite")),
  "SHAMAN":("shaman",dict(tide="elemental",focus="focus")),
  "DRUID":("druid",dict(balance="balance")),
  "WARLOCK":("warlock",dict(sm_ruin="ruin",aff_wrack="wrack",demo_fire_brand="demoFire",demo_shadow_brand="demoShadow",destro="destruction"))}
 # How many fights of WoWSims stand behind each case, then behind each change of gear (tools/refresh.py).
-TRIALS={"MAGE":(4000,4000),"PRIEST":(10000,10000),"SHAMAN":(4000,8000),"DRUID":(4000,4000),"WARLOCK":(4000,4000)}
-WAYS={"PRIEST":dict(noDeath=True,noPlague=True,embrace=True,flay=2)}
+TRIALS={"MAGE":(4000,4000),"PRIEST":(10000,10000),"PRIEST.smite":(10000,10000),"SHAMAN":(4000,8000),"DRUID":(4000,4000),"WARLOCK":(4000,4000)}
+WAYS={"PRIEST":dict(noDeath=True,noPlague=True,embrace=True,flay=2),"PRIEST.smite":dict(noDeath=True,noPlague=True,penance=True)}
 # The habit that a player gives up when the lines of the list that cast this spell are left out (RS_WAYS of the runner).
 # Then another rank of a spell, and an Innervate given to somebody else.
 HABITS={"DRUID":{"-9835":{"noMoonfire":True},"-24977":{"noSwarm":True},"-9876":{"noStarfire":True},"-29166":{"innervate":"never"},"-17402":{"noHurricane":True},"9876>25298":{"bookStarfire":True},"gift":{"innervate":"gift"}}}
@@ -40,6 +41,8 @@ def sheet(vm,token,x):
     builds={(b.name.split(".")[1],b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     name=CLASSES[token][1][x["Name"]]
     b=M.preset(builds.get((name,x["GearName"])) or builds[name,"pre"],x["State"]!="solo",x["Race"])
+    # Against several enemies the addon leaves two lists of the Warlock for another one: the reference plays that of the page.
+    if token=="WARLOCK":b.options.style=name
     for slot,v in zip(M.slots.values(),x["Gear"]["items"]):
         b.gear[slot]=v.get("id") or None;b.ench[slot]=v.get("enchant") or None;b.suffix[slot]=v.get("random_suffix") or None
     # What a case of the Warlock changes beside his pieces: the demon that is out, the one that is gone, the curse.

@@ -10,7 +10,7 @@ local A,spells,V=X.auras,X.spells,D.V
 -- Below level 60 his spells have the last rank that he learned (MageRanks.lua). Mage Armor is taught at level 34: before it, a Mage wears
 -- one that gives no mana back.
 D.ranks=DeltaSimCasterRanks
-D.fires={arcaneMissiles="missile",blizzard="blizzardTick"}
+D.fires={arcaneMissiles="missile",blizzard="blizzardTick",flamestrike="flamestrikeTick"}
 D.taught={arcaneBlast=true,arcaneWrath=true,pyroblast=true,iceLance=true,iceBarrier=true} -- the talents that teach a spell of their name
 function D.value(T,b,p)
  return {int=V(T,"arcaneMind",1),pierce=-V(T,"arcaneSubtlety",2),hit=V(T,"precision"),crit=V(T,"arcaneInstability",3),
@@ -20,9 +20,35 @@ end
 function D.gives(p,name) local rank=name=="arcaneIntellect" and D.known(p,spells).arcaneIntellect;return rank and {int=rank.given} or nil end
 -- Below level 60 the list follows the role of the page (b.role, Beta.lua), else the tree that holds the most points, Frost when none does:
 -- half of the Mages who level are there (docs/AVANT-60.md).
+-- At level 60 it follows what the talents bring to each list, about one point for one percent of its damage, as measured on characters of
+-- all kinds who played the five of them: the points of the trees alone do not say whether Frostbolt or Fire has been fed (docs/MAGE.md).
 local follow=D.style
+local function has(T,key) return T[key] or 0 end
+local function carried(T)
+ local arcane,fire=DeltaSimProfiles.points(T,1),DeltaSimProfiles.points(T,2)
+ local barrage=has(T,"missileBarrage")
+ local cold=3*has(T,"improvedFrostbolt")+3*has(T,"wintersChill")+15*has(T,"iceBarrier")+6*has(T,"fingersOfFrost")+2*has(T,"iceShards")
+ local hot=10+fire/3+5*has(T,"improvedScorch")+12*has(T,"heatingUp")+2*has(T,"ignite")+2*has(T,"firePower")+has(T,"accelerant")+4*barrage
+ -- Arcane Blast feeds the lists that cast it with the points of its own tree.
+ if T.arcaneBlast then
+  if cold>hot+6+arcane/3+2*barrage then return "frost" end
+  if fire>=arcane then return "fire" end
+  return T.arcaneWrath and T.missileBarrage and not T.pyroblast and "arcane" or "arcaneFire"
+ end
+ -- Without it there is no Arcane Wrath either, and the Arcane list fills its time with Frostbolt.
+ local mixed=8+2*has(T,"improvedFrostbolt")+3*has(T,"fingersOfFrost")+has(T,"iceShards")+6*barrage
+ if cold>hot and cold>=mixed then return "frost" end
+ if mixed>hot then return "arcane" end
+ -- Frostfire Bolt asks for nearly all that Frost can give it, and Scorch replaces Fireball when Heating Up makes a Pyroblast of its blows.
+ if has(T,"iceShards")+2*has(T,"fingersOfFrost")+has(T,"shatter")+has(T,"frostChanneling")>13 then return "frostfire" end
+ return 5*has(T,"heatingUp")+has(T,"incineration")/2>has(T,"accelerant")+6*barrage and "arcaneFire" or "fire"
+end
 function D.style(b)
- if not b.at or b.at>=60 or b.options and b.options.style then return follow(b) end
+ if b.options and b.options.style then return b.options.style end
+ if not b.at or b.at>=60 then
+  local style=carried(b.talents or {})
+  return style=="frost" and follow(b)=="frostMana" and "frostMana" or style
+ end
  if b.role then return b.role end
  local best,most="frost",DeltaSimProfiles.points(b.talents or {},3)
  for j,name in ipairs({"arcane","fire"}) do local n=DeltaSimProfiles.points(b.talents or {},j);if n>most then best,most=name,n end end
@@ -47,6 +73,12 @@ end
 D.scrolls={arcane=277502,arcaneFire=277502,fire=277500,frostfire=277500,frost=277501,frostMana=277501}
 -- A Mage empties its mana fast: an Innervate comes at forty percent.
 D.innervateAt=function(full) return .4*full end
+-- The list whose school feeds his spells: without Arcane Blast, the one of Arcane and Fire throws Scorch and the one of Arcane Frostbolt.
+local school={arcaneFire="fire",arcane="frost"}
+function D.heart(b)
+ local style=D.style(b)
+ return not (b.at and b.at<60) and not (b.talents or {}).arcaneBlast and school[style] or style
+end
 -- The share of the damage that each school makes, list by list: what a piece for one school is worth.
 D.uses={arcane={arcane=.85,fire=.15},arcaneFire={arcane=.6,fire=.4},fire={arcane=.1,fire=.9},frostfire={fire=1},frost={frost=1},frostMana={frost=1}}
 
@@ -54,16 +86,17 @@ D.uses={arcane={arcane=.85,fire=.15},arcaneFire={arcane=.6,fire=.4},fire={arcane
 local ways={"arcane","arcaneFire","fire","frostfire","frost"}
 local needs={arcane=function(T) return T.arcaneBlast or T.arcaneWrath end,arcaneFire=function(T) return T.arcaneBlast and T.pyroblast end,
  fire=function(T) return T.pyroblast or T.improvedScorch end,frostfire=function(T) return T.ignite and T.iceShards end,frost=function(T) return T.iceShards or T.improvedFrostbolt end}
--- The lists that these talents can play: the others have nothing to live on.
+-- The lists that these talents can play, the one that they carry first of all: the others have nothing to live on.
 function D.lists(T)
- local out={}
- for _,name in ipairs(ways) do if needs[name](T) then out[#out+1]=name end end
+ local out,own={},carried(T)
+ for _,name in ipairs(ways) do if name==own or needs[name](T) then out[#out+1]=name end end
  return out
 end
+local bare={arcane="frostArcane",arcaneFire="scorch"} -- their names without Arcane Blast
 function D.habits(b,flag,words)
  local T,text=b.talents,DeltaSim.text
  local lists={{nil,text("play.auto")}}
- for _,name in ipairs(D.lists(T)) do lists[#lists+1]={name,text("play.list."..name)} end
+ for _,name in ipairs(D.lists(T)) do lists[#lists+1]={name,text("play.list."..(not T.arcaneBlast and bare[name] or name))} end
  local style=D.style(b)
  -- One list only is no choice, unless an older sheet still names another one.
  local out={(#lists>2 or b.options.style) and words("style",lists) or nil}
@@ -78,7 +111,7 @@ function D.habits(b,flag,words)
   if T.iceLance then add("noLance",true,1240047) end
   if T.iceBarrier then add("noBarrier",true,13033) end
   if (DeltaSimDB.target.count or 1)>2 then add("noBlizzard",true,10187) end
- end
+ elseif (DeltaSimDB.target.count or 1)>2 then add("noFlamestrike",true,10216) end
  add("noEvocation",true,12051);add("noGems",true,10058)
  -- The last rank of three spells comes from a book.
  if style=="fire" then add("bookFire",false,25306,true) end
@@ -91,10 +124,10 @@ end
 D.books={bookFire=25306,bookFrost=25304,bookMissiles=25345}
 local learned={Fireball="bookFire",["Fireball burn"]="bookFire",Frostbolt="bookFrost",["Arcane Missiles"]="bookMissiles"}
 local icons={Shoot=5019,["Arcane Blast"]=1239700,["Arcane Missiles"]=10212,["Arcane Wrath"]=1326082,["Fire Blast"]=10199,Fireball=10151,["Fireball burn"]=10151,Pyroblast=18809,["Pyroblast burn"]=18809,
- Scorch=10207,Ignite=412538,["Frostfire Bolt"]=1237313,["Frostfire Bolt burn"]=1237313,Frostbolt=10181,["Cone of Cold"]=10161,["Ice Lance"]=1240047,Blizzard=10187,["Ice Barrier"]=13033,
+ Scorch=10207,Ignite=412538,["Frostfire Bolt"]=1237313,["Frostfire Bolt burn"]=1237313,Frostbolt=10181,["Cone of Cold"]=10161,["Ice Lance"]=1240047,Blizzard=10187,Flamestrike=10216,["Flamestrike burn"]=10216,["Ice Barrier"]=13033,
  Blink=1953,Evocation=12051,["Arcane Power"]=12042,["Presence of Mind"]=12043,Combustion=11129,["Cold Snap"]=12472,["Read Leyline"]=1259705,["Mana gem"]=10058}
 function D.icon(name,b) return learned[name] and b.options[learned[name]] and D.books[learned[name]] or icons[name] end
-function D.meter(name,b) return name=="Arcane Missiles" and (b.options.bookMissiles and 25346 or 10274) or name=="Blizzard" and 1279949 or nil end
+function D.meter(name,b) return name=="Arcane Missiles" and (b.options.bookMissiles and 25346 or 10274) or name=="Blizzard" and 1279949 or name=="Flamestrike burn" and 1279990 or nil end
 -- What a review of a real fight looks for: the spell, and the talent that gives it.
 D.cooldowns={{12042,"arcanePower"},{11129,"combustion"},{12043,"presenceOfMind"}}
 
@@ -209,14 +242,16 @@ function D.fight(c,f,own,k)
  local function heated() raise(heat,heats);heats=0 end
  local function warm(n) if T.heatingUp then if heats==0 then soon(heated) end;heats=heats+n end end
 
- -- ---- Ignite: a share of each critical strike of fire, over four seconds, added to what was still to burn
+ -- ---- Ignite: a share of each critical strike of fire, over four seconds, added to what was still to burn. Each enemy has its own.
  local ember=V(T,"ignite")/100
- local flame=0
- local ignite=ember>0 and k.burn(2,2,{name="Ignite",tick=function() return flame end}) or nil
- local function kindle(amount)
-  if not ignite then return end
-  flame=((ignite.left>0 and flame*ignite.left or 0)+amount*ember)/2
-  ignite.start()
+ local ignites,flames={},{}
+ local function ignite(i) flames[i]=0;ignites[i]=k.burn(2,2,{name="Ignite",stream=i>1 and "Ignite "..i or nil,tick=function() return flames[i] end}) end
+ if ember>0 then ignite(1) end
+ local function kindle(amount,i)
+  local one=ignites[i]
+  if not one then return end
+  flames[i]=((one.left>0 and flames[i]*one.left or 0)+amount*ember)/2
+  one.start()
  end
 
  -- ---- Combustion: ten points of crit for each fire spell that lands, until three critical strikes
@@ -232,7 +267,7 @@ function D.fight(c,f,own,k)
  -- What any spell of fire does as it lands.
  local function blaze(S,amount,critical)
   combust(critical)
-  if critical then kindle(amount);element(S) end
+  if critical then kindle(amount,S.foe or 1);element(S) end
  end
 
  -- ---- Fingers of Frost and Winter's Chill
@@ -247,7 +282,7 @@ function D.fight(c,f,own,k)
  local function chills(S)
   if fingerChance>0 and roll("fingers of frost")<fingerChance then grant(S) end
  end
- local function bites(S) if bite>0 and roll("frostbite")<bite then given=S;grant() end end
+ local function bites(S) if bite>0 and roll("frostbite")<bite then given=S or given;grant() end end
  local cold=V(T,"wintersChill",2)/100
  local function chilled() raise(chill,1) end
  local known={} -- the charges that the running batch takes: how many grants each had seen
@@ -310,12 +345,12 @@ function D.fight(c,f,own,k)
   if critical then warm(1) end
  end})
  spell("fireBlast",{sure=fireCrit,scale=fire,weak=fire,land=function(amount,critical) blaze(S.fireBlast,amount,critical);warm(critical and 2 or 1) end})
- local flames,ash,rime
+ local trails,ash,rime
  spell("fireball",{sure=fireCrit,scale=fire,weak=fire,quick=still,land=function(amount,critical)
-  blaze(S.fireball,amount,critical);flames.start()
+  blaze(S.fireball,amount,critical);trails.start()
   if critical then warm(1) end
  end,done=halfBarrage})
- flames=trail("fireball","Fireball burn",function() return k.ticks()*fire() end)
+ trails=trail("fireball","Fireball burn",function() return k.ticks()*fire() end)
  if T.pyroblast then
   local quicker=A.heatingUp.e[1]/100
   spell("pyroblast",{sure=fireCrit,scale=fire,weak=fire,quick=function() return mindful and 0 or 1+quicker*count(heat) end,
@@ -323,8 +358,8 @@ function D.fight(c,f,own,k)
    done=function() if not mindful then set(heat,0) end end})
   ash=trail("pyroblast","Pyroblast burn",function() return k.ticks()*fire()*(1+k.pierced()) end)
  end
- if ignite then burning[#burning+1]=ignite end
- if flames then burning[#burning+1]=flames end
+ if ignites[1] then burning[#burning+1]=ignites[1] end
+ if trails then burning[#burning+1]=trails end
  if ash then burning[#burning+1]=ash end
  spell("frostfireBolt",{sure=fireCrit,scale=function() return fire()*frost() end,weak=fire,quick=still,leave=function() bites(S.frostfireBolt) end,
   land=function(amount,critical)
@@ -354,11 +389,29 @@ function D.fight(c,f,own,k)
    if main and count(chill)>0 then set(chill,0) end
   end})
  -- Each second is a spell of its own: Revelation, Insight and Wrath of Cenarius hear it, the other pieces do not (echo).
- spell("blizzardTick",{name="Blizzard",scale=frost,harmful=false,proc=true,echo=true,sure=function() return surely.on and 100 or 0 end,land=function() if T.improvedBlizzard then chills() end end})
+ spell("blizzardTick",{name="Blizzard",scale=frost,harmful=false,proc=true,echo=true,sure=function() return surely.on and 100 or 0 end,land=function() if T.improvedBlizzard then bites();chills() end end})
  spell("blizzard",{name="Blizzard",channeled=true,leaves=true,act=function(paid)
   for i=1,k.targets() do k.landed(S.blizzard,0,false,i==1,1) end
   k.start(S.blizzard,1,8,function() if k.sweep(S.blizzardTick) and surely.on then spent() end end,nil,paid>0)
  end})
+ -- Flamestrike, for the lists that strike a single enemy: a blow on each, then the ground burns them every two seconds. What hears a hit
+ -- hears those too. Fire Power counts what burns on the enemy that is struck.
+ local ground=0 -- until when it burns
+ local useStrike=crowd>=3 and style~="frost" and not low and not o.noFlamestrike
+ if useStrike then
+  if ember>0 then for i=2,crowd do ignite(i) end end
+  local function among(key) return function(main)
+   if main then return fire() end
+   local one=ignites[S[key].foe]
+   return one and one.left>0 and 1+power or 1
+  end end
+  local function scorches(key) return function(amount,critical) blaze(S[key],amount,critical) end end
+  -- Revelation does not name the burns: they neither gain from it nor use it.
+  spell("flamestrikeTick",{name="Flamestrike burn",harmful=false,unpierced=true,sure=function() return combustion end,scale=among("flamestrikeTick"),weak=among("flamestrikeTick"),land=scorches("flamestrikeTick")})
+  local burns=k.pulses(function() k.sweep(S.flamestrikeTick) end)
+  spell("flamestrike",{sure=fireCrit,scale=among("flamestrike"),weak=among("flamestrike"),quick=still,land=scorches("flamestrike"),
+   act=function() k.sweep(S.flamestrike);ground=now()+8;burns(4,2) end})
+ end
  if T.iceBarrier then
   spell("iceBarrier",{harmful=false,act=function() wear(shield);wear(frigid) end})
  end
@@ -455,8 +508,10 @@ function D.fight(c,f,own,k)
  local function share() return left()/full end
  local useBlast=not o.noFireBlast
  local wrath=S.arcaneWrath
- -- Presence of Mind and Arcane Wrath go together, ahead of a spell chosen lower in the list.
+ -- Presence of Mind and Arcane Wrath go together, ahead of a spell chosen lower in the list. Without that talent Arcane Wrath goes alone
+ -- there, before the charges of Arcane Blast.
  local function sudden(mode,at)
+  if not T.presenceOfMind then return go(wrath,mode,at) end
   if mode==BEFORE or mode==BUSY or mode==AFTER and line<=at or not wrath or not mindReady() then return end
   local when=ready(wrath)
   if not when then return end
@@ -464,10 +519,17 @@ function D.fight(c,f,own,k)
   record("Presence of Mind").casts=record("Presence of Mind").casts+1
   if usable(wrath) then return wrath,when end
  end
+ -- Flamestrike goes first when it lands on a ground that burns no more.
+ local function strew(mode)
+  local one=S.flamestrike
+  if not useStrike or k.casting()==one or k.targets()<3 or shorter(k.castTime(one),ground-now()) then return end
+  return go(one,mode,1)
+ end
  local lists={}
  function lists.arcane(mode)
   local one,at
   if after then one,at=follow(mode);if one then return one,at end end
+  one,at=strew(mode);if one then return one,at end
   if share()<=.10 then one,at=restore(mode);if one then return one,at end end
   local blast,wave=seenUp(barrage),wrath and ready(wrath)
   if (mode==AFTER or mode==FREE) and (blast or wave or not wrath and barrageChance==0) and others() then return true end
@@ -480,6 +542,7 @@ function D.fight(c,f,own,k)
  function lists.arcaneFire(mode)
   local one,at
   if after then one,at=follow(mode);if one then return one,at end end
+  one,at=strew(mode);if one then return one,at end
   local running=k.casting()
   if T.heatingUp and seen(heat)==3 and running~=S.pyroblast then one,at=go(S.pyroblast,mode,1);if one then return one,at end end
   if useBlast and ready(S.fireBlast,.2) then one,at=go(S.fireBlast,mode,2);if one then return one,at end end
@@ -506,6 +569,7 @@ function D.fight(c,f,own,k)
  function lists.fire(mode)
   local one,at
   if after then one,at=follow(mode);if one then return one,at end end
+  one,at=strew(mode);if one then return one,at end
   local running=k.casting()
   local pyro=S.pyroblast
   if left()<cost(pyro or S.fireball) then one,at=restore(mode);if one then return one,at end end
@@ -523,6 +587,7 @@ function D.fight(c,f,own,k)
  function lists.frostfire(mode)
   local one,at
   if after then one,at=follow(mode);if one then return one,at end end
+  one,at=strew(mode);if one then return one,at end
   local running=k.casting()
   local pyro=S.pyroblast
   if left()<cost(pyro or S.frostfireBolt) then one,at=restore(mode);if one then return one,at end end
@@ -628,7 +693,7 @@ function D.fight(c,f,own,k)
  own.reset=function()
   shooting,came=false,false
   step=A.arcaneCharge.e[1]/100*p.intellect;more.sp=step
-  held,grants,mindful,combustion,crits,refund,heats,flame,used,potency,given,after,line=0,0,false,0,0,0,0,0,0,0,nil,nil,0
+  held,grants,mindful,combustion,crits,refund,heats,ground,used,potency,given,after,line=0,0,false,0,0,0,0,0,0,0,nil,nil,0
   freeAt,freeSpell,freeTime=0,nil,-1
   snap.at=0
   if own.mind then own.mind.at=0 end

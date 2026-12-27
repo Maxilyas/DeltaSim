@@ -4,8 +4,11 @@ from pathlib import Path
 from lupa.lua51 import LuaRuntime
 
 # A class can have two engines (DeltaSim/Stage.lua): "SHAMAN" is the one that casts, "SHAMAN.enhancement" the one of this role.
+# One engine can play two sides: "WARRIOR.tank" puts the tank in place, "PRIEST.disc" the healer, as their talents do in game (DeltaSim/Roles.lua).
 PLACE='''local class,way=DeltaSimClasses.active,"%s"
-for role,name in pairs(class and class.engines or {}) do if role==way or way=="" and name=="caster" then DeltaSimStage.play(role) end end'''
+for role,name in pairs(class and class.engines or {}) do if role==way or way=="" and name=="caster" then DeltaSimStage.play(role) end end
+if class and way~="" and not class.engines then DeltaSim.roles.now=assert(DeltaSim.roles.find(way)) end
+if class and class.combat and class.combat.healer then class.combat.turn(DeltaSim.roles.now~=nil and DeltaSim.roles.now.side=="heal") end'''
 def load(token,after=None):
     """after: more code for a file, {"Paladin.lua": "..."}, run as soon as this file is loaded."""
     token,_,way=token.partition('.')

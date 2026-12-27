@@ -183,14 +183,15 @@ function G.owned()
  for _,id in pairs(S.live.gear) do mine[id]=true end
  return mine
 end
+-- Thousands of them for the few that a place keeps: only these are read whole (collect).
 local function candidate(work,id,i,worn)
- local item=L.parse("item:"..id)
- if not item then return false end
- local row={key=item.key,item=item,where={},values={},fam=family(item.slots[1]),order=worn and 0 or W.measure(id)}
+ local slots=L.slots(i)
+ if not slots then return false end
+ local row={id=id,info=i,where={},values={},fam=family(slots[1]),order=worn and 0 or W.measure(id)}
  if worn then
-  row.order=P.priority(item,work.ref.sets,item.slots[1])
+  row.order=P.priority(row,work.ref.sets,slots[1])
   local least=math.huge
-  for _,slot in ipairs(item.slots) do least=math.min(least,worn[slot]) end
+  for _,slot in ipairs(slots) do least=math.min(least,worn[slot]) end
   -- Far below the worn piece on every number: no fight would turn that around.
   if row.fam~=13 and row.order<least*.97 then return false end
  end
@@ -217,7 +218,7 @@ local function greens(shelf,put,pause)
    pause()
   end
   local item=best and L.parse(link:format(best.id,best.sid))
-  if item and item.suffix then put({key=item.key,item=item,where={},values={},fam=family(list.slot),order=best.v},"auction",{10,0,"",0,false}) end
+  if item and item.suffix then put({id=item.id,info=item.info,key=item.key,item=item,where={},values={},fam=family(list.slot),order=best.v},"auction",{10,0,"",0,false}) end
  end
 end
 -- What this character can spend, in gold.
@@ -242,12 +243,12 @@ local function collect(work,pause)
  local function put(row,key,src)
   if not row.where[key] then
    -- A weapon of another type can cost the fighting style: it never takes the place of the others.
-   local i=row.item.info
+   local i=row.info
    local other=row.fam==16 and i.wt~=hand
    -- Nor does a piece of the next levels take the place of one to wear today.
    -- Below level 60 a two-handed weapon does not take the place of the one-handed ones either: whoever fights with two
    -- weapons, or with a shield, would find none of them.
-   local name=key.."/"..row.fam..(other and "/other" or "")..(G.facts and i.hand==4 and "/two" or "")..(G.low and W.reach(row.item.id)>level and "/later" or "")
+   local name=key.."/"..row.fam..(other and "/other" or "")..(G.facts and i.hand==4 and "/two" or "")..(G.low and W.reach(row.id)>level and "/later" or "")
    local pool=pools[name] or {key=key,fam=row.fam,other=other}
    pools[name]=pool;pool[#pool+1]=row
   end
@@ -286,11 +287,12 @@ local function collect(work,pause)
  greens(shelf,put,pause)
  local places,rows,list={},{},{}
  for _,pool in pairs(pools) do
-  table.sort(pool,function(a,b) if a.order~=b.order then return a.order>b.order end return a.item.id<b.item.id end)
+  table.sort(pool,function(a,b) if a.order~=b.order then return a.order>b.order end return a.id<b.id end)
   local p=places[pool.key] or newPlace(pool.key)
   places[pool.key]=p
   for j=1,math.min(#pool,allowance(pool.fam,pool.other)) do
    local row=pool[j]
+   if not row.item then row.item=L.parse("item:"..row.id);row.key=row.item.key end
    p.rows[#p.rows+1]=row
    if not row.rank then rows[#rows+1]=row end
    row.rank=math.min(row.rank or j,j)
@@ -491,12 +493,15 @@ end
 -- beside it when it has more to give. In a dungeon, what a boss carries stands the same way beside what a quest gives, and
 -- after both what its ordinary monsters drop. So does the sword of a Rogue who holds a dagger, or the reverse. Read at every
 -- drawing for all the slots: the answer stays until the next summary.
+local kinds={"quest","plain","luck","swap","mate","check","learn"}
+-- The best of each kind in the place being read: today, then for a level to come. Emptied for the next one.
+local tops={{},{}}
 function G.list(slot)
  if lists[slot] then return lists[slot] end
  local list,seen={},{}
  lists[slot]=list
  for _,p in ipairs(G.places) do
-  local tops={{},{}}
+  for _,top in ipairs(tops) do for kind in pairs(top) do top[kind]=nil end end
   -- Quests and craftsmen are many places in one: below level 60 their second piece has its chance too, when it is worth
   -- half of the first one. It can be much nearer. Two rewards of one quest are one choice.
   local many=G.low and (p.key=="quests" or p.key=="party" or p.key=="craft")
@@ -506,14 +511,20 @@ function G.list(slot)
     local src=row.where[p.key]
     local rare=(p.zone or p.key=="auction") and chance(src)
     local top,kind=tops[v.later and 2 or 1],v.facts and (v.facts.errand and "learn" or check(v) and "check" or v.facts.mate and "mate" or v.facts.swap and "swap" or rare) or "plain"
-    local one={row=row,value=v,place=p,src=src,luck=kind=="luck" or kind=="swap" and rare=="luck" or nil}
-    if not top[kind] or weight(v)>weight(top[kind].value) then one,top[kind]=top[kind],one end
-    if many and one and kind=="plain" then top.rest=top.rest or {};table.insert(top.rest,one) end
+    local old=top[kind]
+    local better=not old or weight(v)>weight(old.value)
+    if better or many and kind=="plain" then
+     -- The one that it replaces is a choice too where a second piece has its chance. Elsewhere its place is taken.
+     local one=old and not (many and kind=="plain") and old or {place=p}
+     one.row,one.value,one.src,one.luck=row,v,src,kind=="luck" or kind=="swap" and rare=="luck" or nil
+     if better then one,top[kind]=old,one end
+     if many and one and kind=="plain" then top.rest=top.rest or {};table.insert(top.rest,one) end
+    end
    end
   end
   for when=1,2 do
    local more
-   for _,kind in ipairs({"quest","plain","luck","swap","mate","check","learn"}) do
+   for _,kind in ipairs(kinds) do
     local one=tops[when][kind]
     if one and (not more or (one.value.gap or 0)>more) then more=one.value.gap or 0;seen[one.row.key]=true;list[#list+1]=one end
    end
@@ -615,7 +626,7 @@ local function blend(guess,delta,margin)
  local a,b=(2/guess.margin)^2,(2.6/math.max(.1,margin))^2
  return (a*guess.delta+b*delta)/(a+b),2/math.sqrt(a+b)
 end
-local function guessed(work,row,slot) return row.terms and row.terms[slot] and Q.value(work.model,row.terms[slot]) or nil end
+local function guessed(work,row,slot,v) return row.terms and row.terms[slot] and Q.value(work.model,row.terms[slot],nil,v) or nil end
 -- The estimate of every piece that has no fight of its own. An effect seen in one place is worth the same in the other.
 local function appraise(work)
  local base=Q.dps(work.model)
@@ -623,12 +634,12 @@ local function appraise(work)
   for slot in pairs(row.terms or {}) do
    local v=row.values[slot]
    if not v or v.guess or v.old then
-    local g=guessed(work,row,slot)
+    local g=guessed(work,row,slot,v and v.guess and not v.old and v or nil)
     if g and row.blind[slot] and not row.excess then g=nil end
     if g then
      if row.blind[slot] then g.delta,g.margin=g.delta+row.excess,math.sqrt(g.margin^2+row.unsure^2) end
      local limit=row.limit[slot]
-     g.slot,g.base,g.dps,g.note,g.floor=slot,base,base+g.delta,limit[1],limit[2]
+     g.slot,g.base,g.dps,g.note,g.floor=slot,base,S.after(base,g.delta),limit[1],limit[2]
      row.values[slot]=g
     elseif v and v.guess then row.values[slot]=nil end
    end
@@ -657,7 +668,7 @@ local function measure(work,row,slot,n,fresh)
   end
   v.delta,v.margin=blend(g,delta,margin)
  end
- v.base,v.dps=base,base+v.delta
+ v.base,v.dps=base,S.after(base,v.delta)
  row.values[slot],row.aside=v,nil
  work.memory.values[row.key]=row.values
  if row.blind[slot] and not fresh then appraise(work) else best(row) end
@@ -733,7 +744,7 @@ local function reckon(work,t)
   work.new=work.new or {}
   local delta,margin,ref=against(work,work.new,built,{},G.firm,true)
   local worn=ref.dps
-  value={n=G.firm,delta=delta,margin=margin,base=worn,dps=worn+delta}
+  value={n=G.firm,delta=delta,margin=margin,base=worn,dps=S.after(worn,delta)}
  end
  work.memory.bundles=work.memory.bundles or {}
  work.memory.bundles[aimKey(t)]=value
@@ -755,7 +766,7 @@ end
 -- What is left to do for the best of these pieces: {row, slot}. It stops when the leader has its number and nobody
 -- else is worth a fight. slot looks at one place of the character only.
 local function contest(work,rows,slot)
- local dps=Q.dps(work.model)
+ local dps=S.scale(Q.dps(work.model))
  local lead,at
  -- A ring or a trinket stands once for each place it can take: the right piece in the wrong one is a loss too.
  local function each(fn)
@@ -785,7 +796,7 @@ local function contest(work,rows,slot)
  end
  if pick then return pick,where,quick() end
  if not lead or weight(lead)<=0 then return end
- local cap,worst=4*quick(),math.max(.3,G.nearly*dps)
+ local cap,worst=4*quick(),math.max(.3*S.grain,G.nearly*dps)
  -- A number read on new fights is final: it never goes back to those that choose.
  local function may(v) return not v.fresh and (v.old or v.n<cap) end
  local other,by
@@ -1092,7 +1103,7 @@ end
 -- not need to show its own.
 local function sift(work)
  local m=work.model
- local dps=Q.dps(m)
+ local dps=S.scale(Q.dps(m))
  local tops,known={},{}
  for _,p in ipairs(G.places) do
   local top={}
@@ -1123,8 +1134,8 @@ local function learn(work)
  local sifted
  local function fights(jobs,n,kept) return run(jobs,n,kept) end
  while true do
-  local s,n=Q.next(m,first,2*first,math.max(.5,.002*Q.dps(m)))
-  if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5,.002*Q.dps(m))) end
+  local s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*S.scale(Q.dps(m))))
+  if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*S.scale(Q.dps(m)))) end
   if not G.ready and (not s or s.n>0) then
    appraise(work);G.ready=true
    summarize();choose();show();choose();G.moved,G.drawn=true,0
@@ -1388,7 +1399,7 @@ end
 -- ---- the followed place, shown on screen by Tracker.lua
 local function amount(v)
  if v.facts then return nil end
- return S.comma((S.deltaDisplay(v.delta,math.abs(v.delta)<9.95 and 1 or 0)))
+ return (S.deltaDisplay(v.delta,S.digits(v.delta)))
 end
 G.amount=amount
 local function lines(p)

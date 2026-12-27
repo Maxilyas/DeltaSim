@@ -8,8 +8,9 @@ cooldown, with the same fights on both sides, averaged over the pre-raid builds 
     python tools/use_order.py ROGUE      measure one class and print it
     python tools/use_order.py MAGE --save   measure one class and write it beside the others
     python tools/use_order.py SHAMAN.enhancement --save   the second engine of a class (DeltaSim/Stage.lua)
+    python tools/use_order.py PRIEST.disc --save   the healers of a class (DeltaSim/Healers.lua): PRIEST.heal in the file
 """
-import contextlib,io,json,sys
+import contextlib,io,json,os,sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -119,10 +120,15 @@ table.sort(out);return "["..table.concat(out,",").."]"'''))
     builds=json.loads(vm.execute('''
 local out={}
 local class=DeltaSimClasses.active
-local function plays(role) if class.engines then return class.engines[role]==class.engine end return not class.fights or class.fights[role] end
+local side=class.combat and class.combat.heals and "heal" or "kill"
+local function plays(role)
+ if class.engines then return class.engines[role]==class.engine end
+ if not class.fights then return true end
+ for _,r in ipairs(class.roles) do if r.key==role then return class.fights[role] and r.side==side end end
+end
 for i,p in ipairs(DeltaSimPresets) do out[i]=string.format("%q",plays(p.role) and p.name or "") end
 return "["..table.concat(out,",").."]"'''))
-    return dict(names),{i:n for i,n in enumerate(builds,1) if n and (i%2 or '.' in token)}
+    return vm.eval('DeltaSimClasses.active.combat and DeltaSimClasses.active.combat.key or token'),dict(names),{i:n for i,n in enumerate(builds,1) if n and (i%2 or '.' in token)}
 
 def kept(cost,margin,builds):
     # A build that clearly says the opposite, by more than a quarter of what the others lose: no rule for the class.
@@ -132,11 +138,11 @@ def kept(cost,margin,builds):
     return round(cost,1) if abs(cost)>2*margin and abs(cost)>=.25 else 0
 
 def table(token):
-    names,builds=items(token);found={}
+    key,names,builds=items(token);found={}
     ids=sorted(names)
     # Four parts per build keep the cores busy.
     jobs=[(token,p,ids[k::4]) for p in builds for k in range(4)]
-    with ProcessPoolExecutor() as pool:
+    with ProcessPoolExecutor(int(os.environ.get('DELTASIM_CORES',0)) or None) as pool:
         for (_,preset,_),values in pool.map(measure,jobs):
             for item,value in values.items():found.setdefault(item,{})[preset]=value
     # Two builds of one class must not give the same fights: the profile would not be the one asked for.
@@ -147,7 +153,7 @@ def table(token):
         cost=sum(v[0] for v in values.values())/len(values);margin=sum(v[1]**2 for v in values.values())**.5/len(values)
         rows.append(dict(id=item,name=names[item],cost=round(cost,2),margin=round(margin,2),kept=kept(cost,margin,values.values()),
             builds={builds[p]:[round(v[0],2),round(v[1],2)] for p,v in sorted(values.items())}))
-    return sorted(rows,key=lambda r:(-r['kept'],-r['cost'],r['id']))
+    return key,sorted(rows,key=lambda r:(-r['kept'],-r['cost'],r['id']))
 
 def write(proof):
     eol.write(ROOT/'tests/use_order.json',json.dumps(proof,ensure_ascii=False,indent=1)+'\n',crlf=True)
@@ -159,8 +165,8 @@ def main():
     # One class at a time: the measures of the others stay.
     proof=json.loads(eol.read(ROOT/'tests/use_order.json')) if chosen else {}
     for token in chosen or ['ROGUE','HUNTER','PALADIN','MAGE','WARRIOR','PRIEST','SHAMAN','DRUID','WARLOCK']:
-        proof[token]=table(token)
-        print(token,list(proof[token][0]['builds']),flush=True)
-        for r in proof[token]:print('  %7d %-38s %+6.2f ± %.2f  -> %-5s'%(r['id'],r['name'],r['cost'],r['margin'],r['kept']),' '.join('%+.1f'%v[0] for v in r['builds'].values()),flush=True)
+        key,rows=table(token);proof[key]=rows
+        print(key,list(rows[0]['builds']),flush=True)
+        for r in rows:print('  %7d %-38s %+6.2f ± %.2f  -> %-5s'%(r['id'],r['name'],r['cost'],r['margin'],r['kept']),' '.join('%+.1f'%v[0] for v in r['builds'].values()),flush=True)
     if keep:write(proof)
 if __name__=='__main__':main()

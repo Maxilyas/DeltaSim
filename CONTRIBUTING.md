@@ -66,6 +66,7 @@ python tools/suites.py dock rolls     # deux contrôles, pour voir que tout marc
 - **Un sort qui ne fait pas de dégâts lui-même**, comme un piège, n’a pas de nombre de lancers dans les références. Compte-les avec `TRACE_SEEDS`.
 - **`next(talents)==nil` ne dit pas « illisible ».** Avant le niveau 60, `live.bare` est un arbre sans point, `live.unreadable` et `live.fallback` des talents que personne n’a lus. Les confondre a donné 51 talents à un joueur du niveau 10.
 - **Une fiche gardée suit le joueur** tant qu’elle est restée égale à ce qui avait été lu (`state.imported`). N’y écris jamais une lecture vide : la suivante ressemblerait à un choix du joueur.
+- **Une pièce du catalogue trouve une partie de ses champs chez d’autres.** `Armory.lua` range à part ce que plusieurs pièces ont en commun, et `i.phase` se lit comme avant. `pairs(i)` ne voit que ce que la pièce a en propre : un champ se demande par son nom, et `i.stats` ne se modifie jamais.
 - **Ne change ni de branche ni de fichier pendant qu’une mesure tourne** : elle chargerait un autre état. Essaie ton idée dans une copie du dossier.
 
 ## Livrer une version

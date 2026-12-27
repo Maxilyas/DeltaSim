@@ -9,7 +9,7 @@ S.ideal=N
 N.scopes={"mine","free","all"}
 -- For each slot: the best pieces measured one by one, then the best ones on paper. Checked against
 -- wider lists (docs/OBJECTIFS.md).
-N.width={measured=6,paper=5}
+N.width={measured=6,paper=5,again=6}
 -- Fights for a first look at every candidate, then for the three best: while exploring, then while
 -- choosing among what the explorations kept.
 N.fights={6,24,24,60}
@@ -93,18 +93,24 @@ end
 
 -- ---- the search
 local function key(id,suffix) return (id or 0).."/"..(suffix or 0) end
--- The same fights for every outfit of the list.
-local function race(jobs,n,fresh)
+-- The same fights for every outfit of the list, that each one keeps: the search comes back to it, or wants more of them.
+local function race(list,n,fresh)
  while S.auto.focused() do P.yielded=true;coroutine.yield() end
  P.yielded=nil
- local nextFrame=S.makeSeries(jobs,n,nil,nil,nil,fresh)
+ local jobs,held={},not fresh and {} or nil
+ for j,q in ipairs(list) do jobs[j]=q.profile;if held then held[j]=q.acc end end
+ local nextFrame=S.makeSeries(jobs,n,nil,nil,nil,fresh,held)
  -- Sixty outfits take a frame to be copied and compared: their fights start on the next one.
  if #jobs>20 then coroutine.yield() end
  repeat
   local ok,res,progress=nextFrame(DeltaSimDB.budget or 5)
   O.fraction=progress
   if not ok then error(res,0) end
-  if res then return res end
+  if res then
+   -- The damage of each technique is not read here.
+   for _,acc in ipairs(held or {}) do acc.agg=nil end
+   return res
+  end
   coroutine.yield()
  until false
 end
@@ -167,6 +173,14 @@ function N.search(work,pause)
   end
   return true
  end
+ local fights={}
+ local function trial(b,built)
+  local words={}
+  for j,slot in ipairs(M.slots) do words[j]=key(b.gear[slot],b.suffix[slot])..":"..(b.ench[slot] or 0) end
+  local name=table.concat(words," ")
+  fights[name]=fights[name] or {}
+  return {base=b,profile=built,acc=fights[name]}
+ end
  -- An outfit with some pieces changed at once. Their places are freed first.
  local function with(b,moves)
   local z=M.copy(b)
@@ -176,7 +190,7 @@ function N.search(work,pause)
   local built=M.build(z,DeltaSimDB)
   pause()
   if built.error then return end
-  return {base=z,profile=built}
+  return trial(z,built)
  end
  local function changes(b)
   local list={}
@@ -184,14 +198,23 @@ function N.search(work,pause)
   return list
  end
  local more=O.deep and 2 or 1
- local quick,firm=N.fights[1]*more,N.fights[2]*more
- local current={base=base,profile=ref}
+ local look,quick,firm=N.fights[1]*more,N.fights[1]*more,N.fights[2]*more
+ local worn=trial(base,ref)
+ local current=worn
  -- What each piece brought the last time its place was tried, the one that was there at zero.
  local last={}
  local function worthOf(slot,q)
   local v=last[slot] and last[slot][q.key]
   if v then return v end
   return q.delta and q.delta[slot] and q.delta[slot]-1000 or -2000
+ end
+ -- The n best pieces of a place, as they were worth the last time.
+ local function closest(slot,n)
+  local list={}
+  for _,q in ipairs(lists[slot]) do list[#list+1]=q end
+  table.sort(list,function(x,y) local u,v=worthOf(slot,x),worthOf(slot,y);if u~=v then return u>v end return x.key<y.key end)
+  while #list>n do table.remove(list) end
+  return list
  end
  local function instead(slot,set)
   local best,top
@@ -205,22 +228,31 @@ function N.search(work,pause)
  local function choose(variants,slot)
   if #variants==0 then return end
   P.candidates=P.candidates+#variants
-  local jobs,before={current.profile},current.base
-  for _,q in ipairs(variants) do jobs[#jobs+1]=q.profile end
-  local res=race(jobs,quick)
-  for j,q in ipairs(variants) do q.delta,q.margin=S.pairedDiff(res[1].samples,res[j+1].samples,quick) end
+  local before,rest,res=current.base,variants
+  -- A longer look starts like the first one: what is clearly worse after it stops there.
+  for _,n in ipairs(quick>look and {look,quick} or {quick}) do
+   local jobs,left={current},{}
+   for j,q in ipairs(rest) do jobs[j+1]=q end
+   res=race(jobs,n)
+   for j,q in ipairs(rest) do
+    q.delta,q.margin=S.pairedDiff(res[1].samples,res[j+1].samples,n)
+    if q.delta+q.margin>0 then left[#left+1]=q end
+   end
+   rest=left
+   if #rest==0 then break end
+  end
   if slot then
    last[slot]={[key(before.gear[slot],before.suffix[slot])]=0}
    for _,q in ipairs(variants) do last[slot][q.piece]=q.delta end
   end
-  table.sort(variants,function(a,b) if a.delta~=b.delta then return a.delta>b.delta end return (a.name or "")<(b.name or "") end)
-  jobs={current.profile,ref}
-  for j=1,math.min(3,#variants) do if variants[j].delta+variants[j].margin>0 then jobs[#jobs+1]=variants[j].profile end end
-  if #jobs==2 then return end
+  if #rest==0 then return end
+  table.sort(rest,function(a,b) if a.delta~=b.delta then return a.delta>b.delta end return (a.name or "")<(b.name or "") end)
+  local jobs={current,worn}
+  for j=1,math.min(3,#rest) do jobs[j+2]=rest[j] end
   res=race(jobs,firm)
   local best
   for j=3,#jobs do
-   local q=variants[j-2]
+   local q=rest[j-2]
    q.delta,q.margin=S.pairedDiff(res[1].samples,res[j].samples,firm)
    if q.delta>.3*q.margin and (not best or q.delta>best.delta) then
     best=q;q.gain,q.around=S.pairedDiff(res[2].samples,res[j].samples,firm);q.dps=res[j].dps
@@ -286,7 +318,8 @@ function N.search(work,pause)
     local slot=order[round%2==1 and j or #order+1-j]
     local variants={}
     local two=(db.items[current.base.gear[16]] or {}).hand==4
-    for _,q in ipairs(lists[slot]) do
+    -- The first round tries the whole list, the next ones what came close.
+    for _,q in ipairs(round>1 and last[slot] and closest(slot,N.width.again) or lists[slot]) do
      if key(current.base.gear[slot],current.base.suffix[slot])~=q.key and not (slot==17 and two) then
       local z=with(current.base,{[slot]=q})
       if z then z.name,z.piece=slot..":"..q.key,q.key;variants[#variants+1]=z end
@@ -329,7 +362,7 @@ function N.search(work,pause)
     end
     -- Only the numbers of pieces that give something the simulation counts.
     local steps={}
-    for n in pairs(db.sets[id] or {}) do steps[n]=true end
+    for n in pairs((S.mana and S.mana.outfits and S.mana.outfits() or db.sets)[id] or {}) do steps[n]=true end
     for n in pairs(DeltaSimItems.sets[id] and DeltaSimItems.sets[id].bonuses or {}) do steps[n]=true end
     -- Those that change a spell, for a class that names them (DruidCombat.lua).
     for n in pairs(S.mana and S.mana.setTexts and S.mana.setTexts[id] or {}) do steps[n]=true end
@@ -349,10 +382,10 @@ function N.search(work,pause)
  -- Two explorations from far apart: a search that goes up from one side only can stop on a hill.
  current=gathered() or current
  local kept={climb(rounds)}
- local others,jobs={},{ref}
+ local others,jobs={},{worn}
  for _,q in ipairs(DeltaSimPresets) do
   local z=mine(q) and (q.tier=="pre" or O.scope=="all" and q.tier) and gathered(q.gear)
-  if z then others[#others+1]=z;jobs[#jobs+1]=z.profile end
+  if z then others[#others+1]=z;jobs[#jobs+1]=z end
  end
  if #others>0 then
   local res=race(jobs,firm)
@@ -363,17 +396,14 @@ function N.search(work,pause)
  -- Then the pieces they kept, and the closest ones, on more fights.
  quick,firm=N.fights[3]*more,N.fights[4]*more
  if kept[2] then
-  local res=race({kept[1].profile,kept[2].profile},firm)
+  local res=race(kept,firm)
   current=S.pairedDiff(res[1].samples,res[2].samples,firm)>0 and kept[2] or kept[1]
  end
  for _,slot in ipairs(open) do
   local near,seen={},{}
   local function take(q) if q and not seen[q.key] then seen[q.key]=true;near[#near+1]=q end end
   for _,z in ipairs(kept) do take(pool[key(z.base.gear[slot],z.base.suffix[slot])]) end
-  local rest={}
-  for _,q in ipairs(lists[slot]) do rest[#rest+1]=q end
-  table.sort(rest,function(x,y) local u,v=worthOf(slot,x),worthOf(slot,y);if u~=v then return u>v end return x.key<y.key end)
-  for j=1,math.min(3,#rest) do take(rest[j]) end
+  for _,q in ipairs(closest(slot,3)) do take(q) end
   lists[slot]=near
  end
  climb(2)
@@ -381,8 +411,8 @@ function N.search(work,pause)
  O.steps,O.finalCount=O.bound,1
  P.done=P.candidates;P.total=P.done+1
  local n=O.deep and 1000 or 200
- if current.profile~=ref then
-  local res=race({ref,current.profile},n,true)
+ if current~=worn then
+  local res=race({worn,current},n,true)
   local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,n)
   O.results[1]={base=current.base,from=base,delta=delta,margin=margin,old=res[1].dps,dps=res[2].dps,n=n,note=current.profile.warnings[1] or ref.warnings[1],changes=changes(current.base)}
  else O.results[1]={base=base,delta=0,margin=0,old=0,dps=0,n=n,changes={}} end

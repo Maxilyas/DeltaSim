@@ -53,13 +53,13 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 ## Le verdict
 
-**L’infobulle dit deux lignes** : la réponse, une flèche, un mot et un nombre de la même couleur, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement, et chaque ligne commence par l’image de la pièce qui y est portée ; [chaque autre tenue](TENUES.md) a la sienne ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur. Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé ; une infobulle encore ouverte à la fin du combat reçoit la sienne (`attend`).
+**L’infobulle dit deux lignes** : la réponse, une flèche, un mot et un nombre de la même couleur, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement, et chaque ligne commence par l’image de la pièce qui y est portée ; [chaque autre tenue](TENUES.md) a la sienne ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur ; une pièce meilleure qui coûte cher à un tank dans une autre mesure aussi (« Mais -12 % de menace », `V.price`). Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé ; une infobulle encore ouverte à la fin du combat reçoit la sienne (`attend`).
 
 ### Une seule infobulle
 
 `Hover.lua` compose toutes les infobulles : sacs, banque, équipement porté, pages de la fenêtre, quêtes, butin et progression. Une page ne décrit pas une réponse, elle la donne (`area.answer`), et le bloc a la même tête partout.
 
-- **Avec Maj, des images et des côtés plutôt que des phrases**, dans cet ordre : le combat supposé et la marge, avec l’écart en pour cent au bout de la ligne ; ce qui n’est pas compté ; les statistiques, ce que tu gagnes à gauche et ce que tu perds à droite, ou une par ligne avec ses points quand la réponse est en points ; ce que ça fait à tes techniques, une icône et un nombre ; les bonus d’ensemble perdus ou gagnés ; l’icône et le nom de l’enchantement compté.
+- **Avec Maj, des images et des côtés plutôt que des phrases**, dans cet ordre : le combat supposé et la marge, avec l’écart en pour cent au bout de la ligne ; ce qui n’est pas compté ; les deux autres mesures d’un tank ou d’un soigneur, puis les statistiques, ce que tu gagnes à gauche et ce que tu perds à droite (un côté bien plus long que l’autre prend les deux colonnes, `Page:facing`), ou une par ligne avec ses points quand la réponse est en points ; ce que ça fait à tes techniques, une icône et un nombre ; les bonus d’ensemble perdus ou gagnés ; l’icône et le nom de l’enchantement compté.
 - **Avant le niveau 60 et pour un tank ou un soigneur**, une épée, un bouclier, un sort de soin ou une potion devant les statistiques dit ce qu’elles servent à faire (`Emblems.sides`).
 - **Une autre tenue** montre la pièce qu’elle porterait à la place, puis les deux changements qui pèsent le plus de chaque côté. « … » dit qu’il y en a d’autres.
 - **Ce qui n’y est pas** : ce que la flèche, la couleur ou la barre disent déjà ; ce que le jeu écrit lui-même, le type et la vitesse d’une arme ; ce qui ne compte pas pour ton rôle. Le nombre de combats et la liste entière restent dans la fenêtre. La phrase pour la discussion garde tous ses mots, parce qu’elle n’a pas d’images.
@@ -74,7 +74,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 **Une petite ligne grise suit les premières infobulles** (`hint`, `Auto.lua`). Elle apprend une chose à la fois, puis se tait :
 
-- le rôle pour lequel la réponse vaut, sur quinze pièces par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
+- le rôle pour lequel la réponse vaut, sur quinze pièces par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Il se tait quand l’unité le dit déjà, « % survie » ou « TPS », et que ses talents disent le même (`spoken`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
 - « Maj : le détail », sur quinze pièces ou jusqu’au premier appui ;
 - « Plusieurs rôles ? Une tenue pour chacun. », sur huit pièces, à qui a choisi son rôle à la main sans avoir [de tenue](TENUES.md) (`lonely`, `DeltaSimDB.outfits`) ;
 - « /dsim : objectifs, talents, combat », sur quinze pièces, seulement tant que la fenêtre n’a jamais été ouverte (`DeltaSimDB.tour`).
@@ -158,7 +158,7 @@ La troisième vue de la page Combat. Une marche par tenue portée : le total à 
 
 ## Dessiner une page
 
-`S.essentialModel()` prépare une table, sans rien calculer. `S.essentialView(ui,v)` la dessine. `S.compose` transforme les commandes en une liste, que `Widgets.lua` pose sur des cadres réutilisés. Une page qui échoue laisse le cadre et ses onglets : on peut toujours en sortir.
+`S.essentialModel()` prépare une table, sans rien calculer. `S.essentialView(ui,v)` la dessine. `S.compose` transforme les commandes en une liste, que `Widgets.lua` pose sur des cadres réutilisés. Une fois posées, les commandes servent au dessin suivant (`S.command`, `S.recycle`) : ce qu’une page veut garder d’un dessin à l’autre ne se garde donc jamais dans une commande. Une page qui échoue laisse le cadre et ses onglets : on peut toujours en sortir.
 
 | Champ du modèle | Contenu |
 | --- | --- |

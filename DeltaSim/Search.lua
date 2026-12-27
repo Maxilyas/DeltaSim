@@ -342,7 +342,7 @@ end
 -- Among builds as good as the best one, the closest to the talents of the player: a point is only moved for something.
 local function simplest(job,q,floor,n)
  fight(job,{q},12*n)
- local dps=mean(q,12*n)
+ local dps=S.scale(mean(q,12*n))
  local list=candidates(job,q,worths(job,q,floor,n),floor,job.own.talents,dps)
  fight(job,list,6*n)
  table.sort(list,function(a,b) local x,y=moved(job.own.talents,a.talents),moved(job.own.talents,b.talents);if x~=y then return x<y end return a.key<b.key end)
@@ -372,7 +372,7 @@ local function fresh(job,jobs)
  local n,res=200,go(200)
  for j=2,#jobs do
   local delta,margin=S.pairedDiff(res[1].samples,res[j].samples,n)
-  if n==200 and margin>.5 and abs(delta)<=1.5*margin then n=600;res=go(600,200);break end
+  if n==200 and margin>.5*S.grain and abs(delta)<=1.5*margin then n=600;res=go(600,200);break end
  end
  return res,n
 end
@@ -517,7 +517,7 @@ local function habits(job)
  for _,o in ipairs(R.switches(base)) do
   if not o.plain and not o.pets and not (o.shared and o.on(base)) then
    for _,v in ipairs(o.values or {{true},{false}}) do choices[#choices+1]={option=o,value=v[1]} end
-   if o.key=="stand" then R.stand(start,R.place({options={style=S.class.builds[S.mana.detect(base.talents)].style}})) else start.options[o.key]=nil end
+   if o.key=="stand" then R.stand(start,R.place({options={style=S.class.builds[S.mana.detect(base.talents,base)].style}})) else start.options[o.key]=nil end
   end
  end
  local function has(q,one) local z=sheet(q);if one.option.values then return one.option.read(z)==one.value end return one.option.on(z)==one.value end
@@ -569,7 +569,7 @@ local function habits(job)
  fight(job,list,8*n)
  local q=list[2] and mean(list[2],8*n)>mean(list[1],8*n)+.001*mean(own,n) and list[2] or list[1]
  -- A habit that brings nothing on its own goes back to what the player does.
- local dps=mean(q,n)
+ local dps=S.scale(mean(q,n))
  for _,one in ipairs(choices) do
   if has(own,one) and not has(q,one) then
    local z=put(q,one)

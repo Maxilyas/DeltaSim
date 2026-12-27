@@ -18,7 +18,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 
 ## Ce qui est simulé
 
-- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
+- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Chaque talent compte pour ce qu’il apporte à une liste, environ un point pour un pour cent de dégâts (`carried`, `MageCombat.lua`), et la liste qui en a le plus est jouée : ni la ressemblance avec un modèle, ni le nombre de points d’un arbre ne disent si Éclair de givre ou le Feu a été nourri. Sans Déflagration des Arcanes, celle des Arcanes finit par Éclair de givre, et celle d’Arcanes et Feu lance Brûlure : l’Atelier les nomme ainsi, et le parchemin comme la valeur des pièces suivent l’école qui frappe. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Choc de flammes, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
 - **Le temps** : incantation, recharge globale d’une seconde au moins, hâte arrondie à la milliseconde, distance de vol, temps de réaction du joueur, file d’attente des sorts.
 - **Les dégâts** : part de la puissance, écart autour de la moyenne, critiques, ratés (17 % sur un boss, 4 à 6 % en dessous), pénétration, Malédiction des éléments.
 - **Le mana** : Esprit et règle des cinq secondes, Armure du mage, Méditation des arcanes, Évocation, quatre gemmes, potions, runes, Totem de vague de mana, Innervation, Jugement de sagesse, Maître des éléments, Idées claires.
@@ -27,13 +27,22 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 - **Les Arcanes** : charges de Déflagration, Barrage de projectiles, Pouvoir des Arcanes, Présence spirituelle, Courroux des Arcanes.
 - **Les pièces** : 13 effets qui se déclenchent, 29 pièces à activer, 4 enchantements d’arme, 21 ensembles de statistiques et 6 bonus d’ensemble qui changent le combat. Les peuples que le Mage peut jouer, avec leurs pouvoirs : six sont comparés à WoWSims.
 - **La préparation** : la fiche du niveau 60 et le bouton « Raid complet » mettent les améliorations, les boissons, l’huile et le parchemin de la page de WoWSims, un parchemin par façon de jouer.
-- **Plusieurs cibles**, comme WoWSims : Blizzard à partir de trois ennemis et Cône de froid sur tous pour le Givre. Les autres listes frappent une seule cible.
+- **Plusieurs cibles**, à partir de trois ennemis. Le Givre lance Blizzard, et Cône de froid sur tous, comme WoWSims. Les listes de la page ne frappent qu’une cible pour les quatre autres façons de jouer : DeltaSim y ajoute Choc de flammes, dès qu’il retombe sur un sol qui ne brûle plus. Un coup et quatre brûlures sur chacun, un Enflammer par ennemi. Le coup touche ou se résiste en entier, comme Éclair de givre ; Révélation ne vaut que pour lui. Une habitude l’enlève.
 
 ## Écarts mesurés
 
 Façon par façon, dans [VALIDATION.md](../VALIDATION.md#mage) : moins de 0,2 % en moyenne à une cible, 0,6 % au pire. 1 000 combats de DeltaSim par cas, 4 000 de WoWSims. Les statistiques de la fiche sont égales au dernier chiffre sur les 254 cas.
 
 - **Une pièce changée** (un bijou, un bâton, un enchantement ou un ensemble entier à la place d’une pièce de la tenue pré-raid) : 70 cas, 0,7 DPS d’erreur en moyenne, 3,0 au plus. Les 68 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs.
+- **Des talents que personne ne conseille.** 1 481 Mages ont joué les cinq listes, 180 secondes contre un ennemi. Le tableau dit ce que la liste choisie laisse à la meilleure des cinq, en moyenne puis au pire. La règle d’avant regardait les points d’un arbre : un Mage Givre de 20/0/31 avec Barrière de glace jouait le Feu, 466 DPS au lieu de 655, et la page Givre sans Éclair de givre amélioré perdait 41 %.
+
+| Mages | Nombre | Avant | Maintenant |
+| --- | ---: | ---: | ---: |
+| Un modèle auquel il manque un à trois talents | 321 | 2,5 %, 42 % | 0,2 %, 6 % |
+| Deux arbres ordinaires, de 31/20 à 26/25 | 580 | 1,6 %, 33 % | 0,5 %, 13 % |
+| Talents tirés au hasard | 580 | 1,9 %, 27 % | 1,0 %, 14 % |
+
+- **La règle vaut pour trois minutes.** Plus le combat dure, plus la mana compte : sur les arbres ordinaires, la liste choisie laisse 1,5 % en 45 secondes (0,9 % avec la règle d’avant) et 3,2 % en 300 secondes (4,0 % avant). Contre trois ennemis, 2,8 % (3,9 % avant). « Régler ma façon de jouer » trouve le reste. `python tests/lists.py MAGE` refait le contrôle sur 186 arbres.
 - **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 887 DPS contre 885 pour la tenue de raid de WoWSims en Arcanes, 1 015 contre 1 018 en Feu, 929 contre 925 en Givre. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
 
 Pour refaire ces nombres : `python tests/combat_check.py --casters --save`, puis `multi_check.py` et `varied_check.py` avec les mêmes mots. `RS_DETAILS=all` montre le premier technique par technique.
@@ -48,6 +57,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 - **Maître des éléments** rembourse une fois par instant, même si deux critiques tombent ensemble.
 - **Une recharge** se termine un milliardième de seconde après l’heure prévue pour un sort qui l’attendait. Ce détail décide si un second sort passe avant.
 - **Révélation** se déclenche sur un coup simple, jamais sur un critique, une fois par sort, et part avec le sort suivant. Projectiles des Arcanes la garde jusqu’à un critique ou jusqu’à la fin. Chaque seconde de Blizzard est un sort de plus : elle peut la déclencher, sur le premier ennemi touché, et la suivante est alors critique sur tous.
+- **Morsure de givre** se tire aussi à chaque seconde de Blizzard, quand Blizzard amélioré ralentit : une fois par ennemi (`sim/mage/talents_frost.go`).
 - **Givrefeu, six pièces** : 200 dégâts que rien du Mage ne multiplie, seulement ce que subit la cible.
 - **Legwraps of Gathering Flame** : leurs 15 points de dégâts des sorts comptent deux fois pour qui ne marche pas, du début à la fin du combat. De même pour les quatre autres classes qui lancent des sorts.
 - **Énigme, cinq pièces** : 5 % de toucher par sort raté, quatre fois.
@@ -60,6 +70,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 ## Limites
 
 - Personne ne bouge et rien n’interrompt un sort. Au niveau 60, la baguette n’est jamais utilisée, comme dans les listes de WoWSims.
+- **Vague explosive, Explosion des arcanes et Nova de givre** ne sont dans aucune liste : elles demandent d’être au contact.
 - La cible n’a aucune résistance propre, comme celle de WoWSims : un boss qui résiste au feu n’est pas connu. Le gain de la pénétration vaut sa moyenne au lieu d’être tiré.
 - « Un effet n’est pas compté » s’affiche pour : Robes of Insight, Burst of Knowledge, Fire Ruby, Glacial Spike, Major Recombobulator, Skum’s Bucket, Six Demon Bag, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Mysticbloom Seed, Chained Essence of Eranikus, Everlook Pathcarver, Everlook Delivery Bot, Left Tusk of Umbrinoth, Scented Runewood Brooch, Farraki Kris, Spire of Hakkar, Cookie’s Stirring Rod, Zum’rah’s Vexing Cane, Blade of Necromancy, les pièces qui invoquent, et trois bonus d’ensemble (2133 à 4 pièces, 2134 à 4 et 5). Une invocation compte si le joueur entre ses dégâts.
 - D’autres effets sont ignorés sans avertissement, car ils ne changent aucun sort dans un combat : la liste `S.idle` de `Casters.lua` dit pourquoi.

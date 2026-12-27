@@ -22,7 +22,7 @@ CLASSES={
  "DRUID":("Druide",("balance","cat","bear","restoration"),"Idole"),
 }
 # The roles that an engine plays at level 60.
-FIGHTS={"WARRIOR":("arms","fury"),"PALADIN":("retribution",),"PRIEST":("shadow",),"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat"),"WARLOCK":CLASSES["WARLOCK"][1]}
+FIGHTS={"WARRIOR":CLASSES["WARRIOR"][1],"PALADIN":("retribution",),"PRIEST":CLASSES["PRIEST"][1],"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat"),"WARLOCK":CLASSES["WARLOCK"][1]}
 HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
@@ -522,7 +522,7 @@ assert(S.sheet.engine=="rage" and not next(S.sheet.buffs),"a raid prepared behin
 R.choose("fury");S.toggleMode(true);assert(S.ep and S.unit=="EP")
 local function hold(two) worn[16]=pick(16,57,1,two and 4 or 2);worn[17]=not two and pick(17,57,1,2) or nil;reread() end
 hold(true);assert(R.weights().key=="fury2h");hold(false);assert(R.weights().key=="fury")
-R.choose("tank");E.navigate(3);local v=S.essentialModel();assert(not S.engine and #v.fight.rules==2 and v.fight.rulesTitle);R.choose("fury");S.state.gearProfile="fury2h";assert(R.weights().key=="fury2h" and S.state.gearProfile=="fury2h")
+R.choose("tank");assert(S.engine=="rage" and S.ep and S.unit=="EP" and R.weights().key=="balanced",tostring(R.weights().key));R.choose("fury");S.state.gearProfile="fury2h";assert(R.weights().key=="fury2h" and S.state.gearProfile=="fury2h")
 S.state.gearProfile=nil
 -- From one weapon in each hand to a single one, the points say that they do not know.
 local two=S.loot.parse(mockItem(pick(16,57,2,4)));S.loot.calculate(two,60)
@@ -1372,8 +1372,8 @@ def coats():
     said=[]
     for token,role,rows in (
         ("MAGE","frost",((4,staff,0,0),(5,staff,0,WIZARD),(29,staff,0,WIZARD),(30,staff,0,LESSER),(40,staff,0,FULL),(60,staff,0,0))),
-        ("PRIEST","holy",((19,staff,0,WIZARD),(20,staff,0,MANA),(60,staff,0,(FULL,MORE)))),
-        ("DRUID","restoration",((21,staff,0,MANA),)),("DRUID","balance",((36,staff,0,LESSER),)),
+        ("PRIEST","holy",((19,staff,0,WIZARD),(20,staff,0,MANA),(60,staff,0,0))), # his fights answer at level 60
+        ("DRUID","restoration",((21,staff,0,MANA),(60,staff,0,(FULL,MORE)))),("DRUID","balance",((36,staff,0,LESSER),)),
         # A paw strikes once a second: no oil is worth the stone to a cat, on a staff too.
         ("DRUID","cat",((12,staff,0,WEIGHT[5]),(36,staff,0,WEIGHT[35]))),("DRUID","bear",((26,staff,0,WEIGHT[25]),)),
         ("WARRIOR","arms",((16,axe,0,SHARP[15]),(49,sword,0,SHARP[35]))),("WARRIOR","fury",((26,axe,axe,(SHARP[25],"both")),(26,mace,mace,(WEIGHT[25],"both")))),

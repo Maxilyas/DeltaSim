@@ -34,22 +34,25 @@ local low=kept and key~="ROGUE" and words(mana.." fire nature hp phys") or kept
 local function trim(stats,keep) for k in pairs(stats) do if not keep[k] then stats[k]=nil end end end
 local function fit(rows,keep,early)
  for _,i in pairs(rows) do
-  if early then i.effects=nil end
+  local c=getmetatable(i)
+  if early then c.effects=nil end
   trim(i.stats,keep)
   for _,stats in pairs(i.mobs or {}) do trim(stats,keep) end
   for _,stats in pairs(i.areas or {}) do stats.heal=nil end
   -- To the Rogue, a piece whose numbers say everything has no effect left to describe.
-  if key=="ROGUE" then i.effects,i.special,i.petBonus=i.effects and not i.stated or nil,nil,nil end
-  i.stated=nil
+  if key=="ROGUE" then c.effects,c.special,c.petBonus=c.effects and not c.stated or nil,nil,nil end
+  c.stated=nil
  end
 end
 
 -- ---- pieces
-local open="local i,l,h,a,w,p,s=...\n"
+-- A piece keeps what is its own and finds the rest in c, that it shares with the pieces of the same kind: half of the memory.
+local function common(c) c.__index=c;return c end
+local open="local i,l,h,a,w,p,s,m,k=...\n"
 -- True when the text of a group of pieces was read. A client can lack loadstring, or refuse it: never an error here.
 local function compile(rows,text)
  local ok,run=pcall(loadstring,open..text,"Gear.lua")
- return ok and type(run)=="function" and pcall(run,rows,DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor,sources.items,gear.places,gear.suffixes)
+ return ok and type(run)=="function" and pcall(run,rows,DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor,sources.items,gear.places,gear.suffixes,setmetatable,common)
 end
 local waiting={}
 for _,part in ipairs(gear and gear.parts or {}) do

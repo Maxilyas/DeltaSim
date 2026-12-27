@@ -17,9 +17,12 @@ local runSpeed={[911]=.04,[8737]=.08}
 local races={Human={0,0,0,0},Orc={3,-3,-3,3},Dwarf={2,-4,-1,-1},NightElf={-3,5,0,0},Undead={-1,-2,-2,5},Tauren={5,-5,-5,2},
  Troll={1,2,-4,1},HighOrderSkyborne={-3,4,4,-3},WindshaperSkyborne={-4,3,-1,3},Gnome={-5,3,3,0}}
 local skills={Axe=1,Mace=3,Sword=5,Polearm=7,Staff=8,Dagger=9,Fist=10}
+-- Their types in the game: with one hand, then with two.
+local single={Axe=0,Mace=4,Sword=7,Polearm=6,Staff=10,Fist=13,Dagger=15}
+local double={Axe=1,Mace=5,Sword=8,Polearm=6,Staff=10,Fist=13,Dagger=15}
 function M.stoneFits(i,stone)
  if not i or not i.speed or not stone or stone.kind~=6 then return false end
- local k=({Axe=i.hand==4 and 1 or 0,Mace=i.hand==4 and 5 or 4,Sword=i.hand==4 and 8 or 7,Polearm=6,Staff=10,Fist=13,Dagger=15})[i.wt]
+ local k=(i.hand==4 and double or single)[i.wt]
  return k and (not stone.mask or math.floor(stone.mask/2^k)%2==1)
 end
 if class.engine=="mana" then
@@ -154,8 +157,15 @@ if class.engine=="mana" then
   end
  end
 end
-function D.detect(t)
+-- At level 60 the weapons that he holds say where a Hunter who learned to strike stands: two of them stay beside the enemy, a two-handed one
+-- comes for a blow between two shots. His talents alone sent one in four to the wrong place, for a quarter of his damage at worst
+-- (docs/VOLEUR-CHASSEUR-PALADIN.md).
+function D.detect(t,b)
  if not hunter then return t.holyShock and 3 or 1 end
+ if b and (b.at or b.level or 60)>=60 and (t.striderKick or t.laceratingStrikes or t.predatorsEdge) then
+  if b.gear[17] then return 7 end
+  if (db.items[b.gear[16]] or {}).hand==4 then return 9 end
+ end
  if t.striderKick then return 7 end
  if t.laceratingStrikes or t.predatorsEdge then return 9 end
  if t.loneWolf then return 5 end
@@ -164,7 +174,7 @@ function D.detect(t)
 end
 -- The rotation of the closest known build.
 function D.auto(b)
- local x=class.builds[D.detect(b.talents)]
+ local x=class.builds[D.detect(b.talents,b)]
  b.options={style=x.style,pet=x.pet}
 end
 function D.choose(b,i)
@@ -213,7 +223,7 @@ function M.live(state)
  local r=C.Read(state)
  if r.talents and next(r.talents) and M.validTalents(r.talents) then
   b.talents=r.talents
-  local x=class.builds[D.detect(b.talents)]
+  local x=class.builds[D.detect(b.talents,b)]
   b.options={style=x.style,pet=x.pet}
  elseif not next(r.talents or {}) and (b.level or 60)<60 and C.untouched(b.level) then
   -- No point placed yet: that is a tree like another, not an unreadable one.
@@ -282,7 +292,7 @@ function M.build(b,settings)
  p.target=M.copy(settings.target or M.target)
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
- p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
+ p.talents=M.share(b.talents);p.options=M.copy(b.options);p.buffs=M.share(b.buffs);p.consumes=M.share(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench)
  -- A Night Elf runs a fiftieth faster (core/racials.go).
@@ -318,7 +328,7 @@ function M.build(b,settings)
    if i.petBonus then p.petBonus=(p.petBonus or 1)*1.03 end
    if i.mobs then add(i.mobs[p.target.mob]) end
    M.areaStats(i,here,add)
-   for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
+   if i.skills then for k,v in pairs(i.skills) do skill[k]=(skill[k] or 0)+v end end
    local e=M.enchant(b,s)
    if e then
     flat[s]=e.flat;add(M.hunt(e,p.target,hunts))
@@ -336,10 +346,11 @@ function M.build(b,settings)
   if q.ap and not q.rap then add({rap=q.ap}) end
  end
  local both=hunter and give or add
+ local outfits=D.outfits and D.outfits() or db.sets
  for id,n in pairs(p.sets) do
   -- Below level 60 the statistics of the other sets are read as where nothing fights, from the spells of their bonuses (Armory.lua):
   -- only a bonus that does something else is left out, and said.
-  local gives,missed=db.sets[id],n>=2 and not db.sets[id]
+  local gives,missed=outfits[id],n>=2 and not outfits[id]
   if missed and bare and db.setGives[id] then
    local played=I.sets[id] and I.sets[id].shared and I.sets[id].bonuses or {}
    gives,missed=db.setGives[id],false
