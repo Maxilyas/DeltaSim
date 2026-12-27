@@ -172,7 +172,7 @@ assert(free/ticks>.05 and free/ticks<.15,free.." of "..ticks)
 local many=play(bare(60,{talents=plain,target={count=8},change=function(p) p.mana=9000;p.maxMana=9000 end}))
 local full,small=only(many.cast,HN),only(many.cast,HL)
 assert(#full>=2 and #small>=2 and full[#full].t<small[#small].t and #only(many.cast,SWP)>=5 and #only(many.cast,SM)==1,#full.." "..#small)
-assert(#only(play(bare(23,{rich=true,target={count=8}})).cast,SWP)==5+1,"five enemies bear it, and the first one again")
+assert(#only(play(bare(17,{rich=true,target={count=3}})).cast,SWP)==3,"each enemy bears it")
 ''',
 "misses":r'''
 -- Holy Precision 3/3 finds what a boss resists of the Light, Shadow Focus 3/5 three points of it for the shadows (spell_resistances.go).

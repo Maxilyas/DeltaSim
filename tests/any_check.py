@@ -13,7 +13,7 @@ import json,os,statistics as st,subprocess,sys
 from pathlib import Path
 import modules,ui
 ROOT=Path(__file__).resolve().parents[1]
-CLASSES=('ROGUE','HUNTER','PALADIN','WARRIOR','MAGE','PRIEST','WARLOCK','SHAMAN','DRUID','SHAMAN.enhancement','DRUID.cat')
+CLASSES=('ROGUE','HUNTER','PALADIN','WARRIOR','MAGE','PRIEST','WARLOCK','SHAMAN','DRUID','SHAMAN.enhancement','DRUID.cat','PRIEST.smite')
 def load(token):
     vm=modules.load(token)
     vm.execute(ui.read('tests/any_cases.lua'),name='tests/any_cases.lua')
