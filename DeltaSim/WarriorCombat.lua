@@ -1090,7 +1090,8 @@ function E.NewFight(c)
  -- The strikes of the main hand on the boss: base() is the damage before the attacker's bonuses.
  local function strike(id,name,ready,gcd,bonus,allowed,base,noDefense,before,through,kind)
   if known[id]==false then return end
-  local r,try=technique(name,name,mhT,c.mhCritBonus+bonus,nil,noDefense,nil,nil,through)
+  -- The set that never misses with Heroic Strike and Sunder Armor names these two as well (spell 28842).
+  local r,try=technique(name,name,mhT,c.mhCritBonus+bonus,nil,noDefense,(id==23925 or id==11601) and c.surer or nil,nil,through)
   local paid=c.price[id]
   spellbook(id,ready,gcd,allowed,function()
    r.casts=r.casts+1

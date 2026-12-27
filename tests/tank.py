@@ -6,7 +6,7 @@
 A rule is read on a fight whose luck is fixed, as in tests/warrior.py: the tank wears one weapon and one shield made for the test, without
 any other statistic. The place in the reference is beside each rule (revision in DeltaSim/Catalog.lua). How close whole fights are, and
 what a piece brings beside what it brings in WoWSims, is measured by tests/tank_check.py."""
-import sys
+import json,sys
 import modules,warrior
 from warrior import Fight,near,AP
 BLADE,SHIELD=warrior.BLADE,990005
@@ -106,8 +106,8 @@ def answer():
     def read(r,aim):return {**{w:r.beside[w].mean for w in ("hold","threat","damage","taken") if r.beside[w]},aim:r.dps}
     a,b,c=(read(runs(aim),aim) for aim in ("hold","threat","damage"))
     assert a.keys()==b.keys()==c.keys() and all(abs(a[k]-b[k])<1e-9*a[k] and abs(a[k]-c[k])<1e-9*a[k] for k in a),(a,b,c)
-    life=M.build(M.preset(index,True,"Human"),vm.table_from(dict(duration=60))).maxHealth
-    near(a["hold"],life/a["taken"],"his health over what he takes a second",1e-9)
+    sheet=M.build(M.preset(index,True,"Human"),vm.table_from(dict(duration=60)))
+    near(a["hold"],sheet.maxHealth/(a["taken"]-(sheet.stats.hp5 or 0)/5),"his health over what he takes a second, less what his pieces give back",1e-9)
     # Stamina alone: he takes the same and holds longer, by as much as his health grew.
     plain=runs("hold")
     vm.execute("function more(p) p.maxHealth=p.maxHealth*1.1 end")
@@ -122,6 +122,57 @@ def answer():
     near(g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40,1,"threat")[0],delta,"another measure",1e-9)
     vm.execute('DeltaSim.measured()')
     print("One fight, three measures: the same whatever is asked, his health over what he takes OK")
+def outfit(vm,pieces,**target):
+    """The sheet of the first build in the raid, with a few pieces by slot, and what is said of it."""
+    g=vm.globals();M=g.DeltaSimProfiles
+    b=M.preset(next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role=="tank"),False,"Human");b.options.aim=target.pop("aim","hold")
+    for slot,id in pieces.items():
+        if slot<0:b.ench[-slot]=id or None
+        else:b.gear[slot]=id
+    p=M.build(b,vm.table_from(dict(duration=60,durationVariation=0,target=vm.table_from(dict(dict(level=63,armor=3731),**target)))))
+    return p," / ".join(p.warnings.values())
+def sets():
+    """What a set gives to whoever is struck: counted in his fights alone, or said. Every step that he can reach is in a list of tools/tank_effects.py."""
+    sys.path.append("tools");import tank_effects
+    vm=load();g=vm.globals();E,db=g.DeltaSimEngine,g.DeltaSimCatalog
+    tank_effects.sets(json.loads((tank_effects.src/"assets/database/db.json").read_text(encoding="utf-8")))
+    bare=outfit(vm,{3:19695,5:19693})[0];whole=outfit(vm,{3:19695,5:19693,7:19694})[0];legs=db["items"][19694].stats
+    near((whole.stats["def"] or 0)-(outfit(vm,{7:19694})[0].stats["def"] or 0),(bare.stats["def"] or 0)-(outfit(vm,{})[0].stats["def"] or 0)+20,"The Darksoul: twenty points of defense")
+    # Those who strike do not read it: their numbers stay.
+    now=g.DeltaSim.roles.now;g.DeltaSim.roles.now=g.DeltaSim.roles.find("fury")
+    struck=outfit(vm,{3:19695,5:19693,7:19694})[0];g.DeltaSim.roles.now=now
+    near(whole.stats["def"]-struck.stats["def"],20,"and nothing for a Fury Warrior")
+    # Twice the same word is counted once: what the table of the fights already held.
+    for id,steps in db.setGives.items():
+        for n,stats in steps.items():
+            for word,v in stats.items():
+                held=g.DeltaSimClasses.active.combat.outfits()[id];held=held and held[n] and held[n][word]
+                assert held is None or held==v,(id,n,word,held,v)
+    # Thunder Clap of the Conqueror: half more damage, half more slow. Revenge of the Dreadnaught: 75 before its multipliers.
+    vm.execute("""function worn(id,n) local p=DeltaSimFoe;return p.set({sets={[id]=n}},"clap"),p.set({sets={[id]=n}},"revenge") end""")
+    assert list(g.worn(496,5))==[50,0] and list(g.worn(496,4))==[0,0] and list(g.worn(523,2))==[0,75]
+    for pieces,words in (({1:22418,3:22419,5:22416,10:22421,7:22417,8:22420},""),({1:275006,5:275005,10:287012},""),({3:273950,10:273949,7:273948,8:273951,5:280908},"Dernier rempart")):
+        told=outfit(vm,pieces)[1];assert (words in told if words else not told),(pieces,told)
+    # Gloves and a cloak that change his threat.
+    def threat(ench):r=E.Run(outfit(vm,ench)[0],40,3);return r.beside.threat.mean
+    plain=threat({-10:0,-15:0});near(threat({-10:2613,-15:0})/plain,1.02,"Threat on his gloves",2e-3);near(threat({-10:0,-15:2621})/plain,.98,"Subtlety on his cloak",2e-3)
+    print("Sets and enchants of a tank: defense, two techniques, threat, and what is not counted is said OK")
+def safe():
+    """A creature that does not wear him out: ten minutes, never a huge percentage. What a creature of his own changes is said, not judged."""
+    vm=load();g=vm.globals();E=g.DeltaSimEngine;SAFE=g.DeltaSimFoe.SAFE
+    vm.execute('DeltaSim.measured("hold")')
+    alone=dict(front=True,level=60)
+    a,b=(E.Run(outfit(vm,x,**alone)[0],40,3) for x in ({},{13:19024}))
+    assert a.dps==SAFE==b.dps and min(a.samples.values())==SAFE,(a.dps,b.dps)
+    assert list(g.DeltaSim.pairedDiff(a.samples,b.samples,40))==[0,0]
+    # Front of a boss nothing is cut, and what his pieces give back is taken off what he takes.
+    raid,given=(E.Run(outfit(vm,x)[0],40,3) for x in ({12:12544},{12:1447}))
+    assert raid.dps<60 and given.dps<60
+    life=outfit(vm,{12:1447})[0];near(given.dps,life.maxHealth/(given.beside.taken.mean-life.stats.hp5/5),"health every five seconds",1e-9);assert life.stats.hp5>=12
+    vm.execute('DeltaSim.measured()')
+    for id in (10725,13353,16022):
+        assert "parer" in outfit(vm,{13:id})[1] and "parer" not in outfit(vm,{13:id},aim="threat")[1],id
+    print("Nothing at risk: ten minutes and no gap; health given back; a creature beside him is said OK")
 def coverage():
     """Every piece, enchant and drink that he can wear: it is played, or the player reads that it is not."""
     vm=load()
@@ -254,13 +305,27 @@ assert(copied.player.protectionWarrior and copied.player.inFrontOfTarget and cop
 R.choose("fury");mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.dpsWarrior and not copied.tanks and not copied.player.healingModel.hps)
 assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
 R.choose("tank");mockDrain(200000);assert(S.unit=="TPS")
+-- Alone, nothing wears him out: the same answer for every piece, why it is so, and never a share of thousands of seconds.
+R.aim("hold");S.context.apply("solo");mockDrain(200000);assert(S.unit=="survie")
+item=S.loot.parse(mockItem(19024));S.loot.calculate(item,60);mockDrain(200000);v=S.verdict.current(item);row=v.rows[1]
+assert(row.delta==0 and row.margin==0 and row.direction=="equal" and row.base==DeltaSimFoe.SAFE,serialize(row))
+assert(mockTold(lines(true),S.text("safe.hold")) and S.figure(row.base)==">\194\160600",lines(true))
+-- What a set gives to whoever is struck, and what it does not count. Another role does not read it.
+local function reads(id) local sid=DeltaSimCatalog.items[id].set;return S.describe.sets({[sid]=3},id) end
+assert(reads(19695):find("+20 score de défense",1,true) and reads(275006):find("non compté",1,true) and reads(21331):find("Coup de tonnerre",1,true))
+R.choose("fury");mockDrain(200000);assert(not reads(19695):find("défense",1,true) and not reads(21331):find("Coup de tonnerre",1,true));R.choose("tank");mockDrain(200000)
+-- A creature called beside the boss: he may parry it, so its answer is to be checked.
+S.context.apply("raid");mockDrain(200000)
+item=S.loot.parse(mockItem(10725));S.loot.calculate(item,60);mockDrain(200000);v=S.verdict.current(item)
+assert(v.rows[1].status=="partial" and S.verdict.beside(v.rows[1])==S.text("tip.creature"),serialize(v.rows[1]))
+R.aim("threat");mockDrain(200000)
 '''
 ENGLISH=START+r'''
 for _,aim in ipairs(S.mana.aims) do R.aim(aim);mockDrain(200000);for page=1,5 do E.navigate(page);mockDrain(200000);sound(aim.." "..page) end end
 R.aim("threat");assert(S.unit=="TPS")
 R.aim("hold");assert(S.unit=="survival" and S.signed(4.1).." "..S.unit=="+4.1% survival" and S.text("tip.within",S.around(.02),S.unit)=="within 0.1%")
 '''
-RULES=("blows","techniques","threat","answer","coverage")
+RULES=("blows","techniques","threat","answer","sets","safe","coverage")
 def rules(*names):
     for name in names or RULES:globals()[name]()
 if __name__=="__main__":

@@ -170,9 +170,9 @@ Au niveau 60, il se bat contre le boss des pages de WoWSims, qui le frappe toute
 | Les mêmes, durée tirée | 26 | 0,10 %, 0,56 % | 0,20 %, 0,61 % | 0,26 %, 0,89 % |
 | Deux, trois et quatre cibles | 6 | 0,09 %, 0,14 % | 0,08 %, 0,14 % | 0,06 %, 0,09 % |
 | Un talent, une habitude ou un peuple à la fois | 70 | 0,09 %, 0,52 % | 0,30 %, 0,70 % | 0,32 %, 0,71 % |
-| Une pièce ou un enchantement à la fois | 183 | 0,17 %, 0,57 % | 0,09 %, 0,26 % | 0,09 %, 0,32 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 202 | 0,16 %, 0,57 % | 0,09 %, 0,27 % | 0,09 %, 0,32 % |
 
-Ce qu’un changement apporte s’écarte en moyenne de 0,17 point pour la tenue et de 0,08 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe.
+Ce qu’un changement apporte s’écarte en moyenne de 0,16 point pour la tenue et de 0,08 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe.
 
 **Sa rotation** est la liste de la page de la référence (`default.apl`) : Maîtrise du blocage dès qu’elle sert une Vengeance ou que la rage déborde, Vengeance, Heurt de bouclier, Coup de tonnerre, Fracasser armure, Cri démoralisant, Pourfendre, Frappe héroïque, Enchaînement contre plusieurs.
 
@@ -193,6 +193,8 @@ Posture défensive : un dixième de moins sur tout ce qu’il donne et reçoit, 
 **Sa préparation** est celle de sa page : ses potions, son repas et son élixir d’armure, sans charge de sapeur.
 
 **Sans Heurt de bouclier**, la liste de la référence se perd : elle demande combien de temps il reste à cette technique avant de Fracasser ou de Pourfendre, la question disparaît avec le talent, et elle n’appuie plus jamais sur les deux. Ici, il continue. Avec la même réponse à cette seule question, les trois mesures sont à moins de 0,14 %.
+
+**Ses ensembles.** The Darksoul (+20 de défense à 3 pièces) vaut 3,6 % de survie, Krol’dok 1,8 % à 3 pièces, Imperial Plate, Deathbone et Battleplate of Glory de 0,6 à 1,4 %. Conqueror’s à 5 pièces ajoute la moitié des dégâts et du ralentissement de Coup de tonnerre, Dreadnaught à 2 pièces 75 dégâts à Vengeance. Sont dits et non comptés : Krol’dok à 4 et 5 pièces, Battleplate of Glory à 5, Dreadnaught à 8, l’Écarlate à 4 et 6, Eskhandar à 4. Menace sur les gants et Subtilité sur la cape comptent, 2 % de plus et de moins.
 
 **Ce qui n’est pas joué**, en plus de [ce qui ne l’est pour aucun tank](CLASSES.md#les-coups-du-boss) : la potion de pierre et les repas qui rendent de la vie. La référence garde Dernier rempart, Mur protecteur et les capacités raciales de l’Orc et du Nain pour quand sa vie tombe bas : cela ne dépend que de son soigneur, et le banc ne les lance jamais.
 
