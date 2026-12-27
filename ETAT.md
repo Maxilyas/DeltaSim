@@ -30,7 +30,7 @@ Pires changements de pièce, DeltaSim contre WoWSims, en DPS : Armes · arme rem
 Révision de référence : `a04b1478e8bd6305b8d318d51195fcb369f7fe2c`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000), le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1.
 <!-- mesures:fin -->
 
-Chaque cas est dans [VALIDATION.md](VALIDATION.md). Une bonne moyenne ne suffit pas : les plus grands écarts, leurs causes connues et ce que personne n’a compris sont dans la page de chaque classe : [Voleur, Chasseur et Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md#où-lécart-reste-le-plus-grand), [Guerrier](docs/GUERRIER.md#limites), [Mage](docs/MAGE.md#écarts-mesurés), [Démoniste](docs/DEMONISTE.md#écarts-mesurés), [Prêtre](docs/PRETRE.md#écarts-mesurés), [Chaman](docs/CHAMAN.md#écarts-mesurés), [Druide Équilibre](docs/DRUIDE.md#écarts-mesurés) et [Druide Chat](docs/DRUIDE.md#ses-écarts).
+Chaque cas est dans [VALIDATION.md](VALIDATION.md). Ceux des soigneurs, en soins par seconde, sont dans [la page du Prêtre](docs/PRETRE.md#ses-écarts). Une bonne moyenne ne suffit pas : les plus grands écarts, leurs causes connues et ce que personne n’a compris sont dans la page de chaque classe : [Voleur, Chasseur et Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md#où-lécart-reste-le-plus-grand), [Guerrier](docs/GUERRIER.md#limites), [Mage](docs/MAGE.md#écarts-mesurés), [Démoniste](docs/DEMONISTE.md#écarts-mesurés), [Prêtre](docs/PRETRE.md#écarts-mesurés), [Chaman](docs/CHAMAN.md#écarts-mesurés), [Druide Équilibre](docs/DRUIDE.md#écarts-mesurés) et [Druide Chat](docs/DRUIDE.md#ses-écarts).
 
 ## Vu en jeu
 
