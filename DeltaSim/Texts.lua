@@ -225,7 +225,7 @@ local T={
 
  -- Combat page.
  ["fight.title"]="Ton combat",["fight.sub"]="Ce que tu fais aujourd’hui, d’où ça vient, et ce qui t’aiderait.",
- ["fight.during"]="%s, pendant %s",
+ ["fight.during"]="%s, pendant %s",["fight.duringRange"]="%s, pendant %s à %d s près.",
  ["fight.monster"]="Un monstre de ton niveau",
  ["fight.boss"]="Un boss de niveau %d",
  ["fight.one"]="Une cible de niveau %d",

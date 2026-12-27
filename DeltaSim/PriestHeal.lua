@@ -7,8 +7,9 @@ if not class or class.key~="PRIEST" or not class.combat or not class.combat.heal
 local D,X=class.combat,DeltaSimCasters
 local H,C,V=D.healer,X.class,D.V
 local min,max,floor,ceil=math.min,math.max,math.floor,math.ceil
--- The same layout as C.spells. Only the last rank and the page of a book: a lower rank of Greater Heal never wins by more than 1.2 per cent, even
--- with a thousand points of healing power, and waiting for the Spirit of the last one is as good (docs/PRETRE.md). A Prayer of Mending
+-- The same layout as C.spells. Only the last rank and the page of a book, and Renew of rank 7: it keeps its whole coefficient at level 60
+-- (EV-0243 of the reference) for two thirds of the price. A lower rank of Greater Heal never wins by more than 1.2 per cent, even with a thousand
+-- points of healing power, and one of Flash Heal or Prayer of Healing by more than half a per cent (docs/PRETRE.md). A Prayer of Mending
 -- heals .87 s after its cast, then jumps every 1.55 s. Penance is a channel, whose three bolts are another spell.
 C.heals={
 greaterHeal={id=10965,name="Greater Heal",school="holy",base=1782,gain=15,spread=.1093586,coef=.857,cost=655,cast=3,gcd=1.5},
@@ -17,6 +18,7 @@ flashHeal={id=10917,name="Flash Heal",school="holy",base=825,gain=16.8,spread=.1
 prayerOfHealing={id=10961,name="Prayer of Healing",school="holy",base=583,spread=.05388601,coef=.286,cost=1030,cast=3,gcd=1.5},
 prayerOfHealingBook={id=25316,name="Prayer of Healing",school="holy",base=649,spread=.05420561,coef=.286,cost=1070,cast=3,gcd=1.5},
 renew={id=10929,name="Renew",school="holy",dot={tick=134,coef=.2,period=3,count=5},cost=365,gcd=1.5},
+renewSeven={id=10927,name="Renew",school="holy",dot={tick=74,coef=.2,period=3,count=5},cost=250,gcd=1.5},
 renewBook={id=25315,name="Renew",school="holy",dot={tick=166,coef=.2,period=3,count=5},cost=410,gcd=1.5},
 prayerOfMending={id=1240827,name="Prayer of Mending",school="holy",base=413,coef=.429,cost=390,gcd=1.5,cd=10,category=1181,first=.87,every=1.55,count=5},
 penance={id=1316995,name="Penance",school="holy",cost=385,gcd=1.5,cd=12,category=2414,every=1,dur=2},
@@ -29,7 +31,7 @@ C.heals.greaterHeal.talents=great;C.heals.greaterHealBook.talents=great
 C.heals.flashHeal.talents={direct={spiritualHealing=1},crit={holySpecialization=1}}
 C.heals.prayerOfHealing.talents=C.heals.flashHeal.talents;C.heals.prayerOfHealingBook.talents=C.heals.flashHeal.talents
 C.heals.renew.talents={direct={improvedRenew=1,spiritualHealing=2,twinDisciplines=2},crit={holySpecialization=1},cost={mentalAgility=1}}
-C.heals.renewBook.talents=C.heals.renew.talents
+C.heals.renewBook.talents=C.heals.renew.talents;C.heals.renewSeven.talents=C.heals.renew.talents
 C.heals.prayerOfMending.talents={direct={spiritualHealing=1,twinDisciplines=1},crit={holySpecialization=1},cost={improvedHealing=1,mentalAgility=1}}
 C.heals.penance.talents={cost={improvedHealing=1}}
 C.heals.penanceBolt.talents={direct={spiritualHealing=1,twinDisciplines=1},crit={holySpecialization=1}}
@@ -118,14 +120,19 @@ function H.fight(c,f,own,k)
  heal("flashHeal",{kind="flash",sure=both,scale=shine,price=spare,done=shorten})
  heal("prayerOfHealing",{kind="prayer",sure=focus,scale=shine,price=spare,act=function() for _=1,people do k.send(S.prayerOfHealing) end end})
  if p.equipment[16]==18608 then for _,key in ipairs({"greaterHeal","flashHeal","prayerOfHealing"}) do S[key].critStatic=S[key].critStatic+2 end end -- Benediction
- -- Renew, on each of them.
- local renews,aim={},1
- local renew=heal("renew",{kind="renew",price=function() return spared end,act=function() renews[aim].start() end})
+ -- Renew, on each of them, one at a time: the last rank, or the seventh that heals more for its mana. On one person alone it changes nothing.
+ local renews,ranks,aim={},{},1
+ local function renewal(key)
+  local one
+  one=heal(key,{kind="renew",price=function() return spared end,act=function() ranks[aim]=one;renews[aim].start() end})
+  if wears(525,2) then one.cost=one.cost*.88 end
+  return one
+ end
+ local renew,seven=renewal("renew"),people>1 and renewal("renewSeven") or nil
  local dot,ticks=renew.row.dot,renew.row.dot.count+(wears(507,5) and 1 or 0)
- if wears(525,2) then renew.cost=renew.cost*.88 end
- local function tick() return (dot.tick+dot.coef*k.spellPower("holy"))*renew.mult*k.ticks() end
+ local function tick(one) return (one.row.dot.tick+one.row.dot.coef*k.spellPower("holy"))*one.mult*k.ticks() end
  for i=1,people do
-  renews[i]=k.burn(dot.period,ticks,{name=renew.name,stream=i>1 and renew.name.." "..i or nil,critMult=renew.critMult,crit=function() return renew.critStatic end,tick=tick})
+  renews[i]=k.burn(dot.period,ticks,{name=renew.name,stream=i>1 and renew.name.." "..i or nil,critMult=renew.critMult,crit=function() return renew.critStatic end,tick=function() return tick(ranks[i]) end})
  end
  -- Prayer of Mending jumps after each blow that somebody takes: five heals in a party, only the first one for a single person.
  if T.prayerOfMending then
@@ -192,8 +199,10 @@ function H.fight(c,f,own,k)
   put(S.greaterHeal,direct(S.greaterHeal,1))
   put(S.flashHeal,direct(S.flashHeal,1)+binding*k.expect(S.flashHeal))
   if people>1 then put(S.prayerOfHealing,direct(S.prayerOfHealing,people)) end
-  put(renew,ticks*tick()*(1+max(0,k.crit()+renew.critStatic)/100*(renew.critMult-1)),{back=true,hits=ticks,first=dot.period,every=dot.period,
-   open=function() for i=1,people do if renews[i].left==0 then aim=i;return true end end end})
+  local function bare() for i=1,people do if renews[i].left==0 then aim=i;return true end end end
+  for _,one in ipairs({renew,seven}) do
+   put(one,ticks*tick(one)*(1+max(0,k.crit()+one.critStatic)/100*(one.critMult-1)),{back=true,hits=ticks,first=dot.period,every=dot.period,open=bare})
+  end
   if S.prayerOfMending then
    local row=C.heals.prayerOfMending
    local n=people>1 and row.count or 1

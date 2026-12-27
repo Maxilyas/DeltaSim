@@ -53,7 +53,9 @@ RAID={1:22514,2:23058,3:22515,15:21583,5:22512,9:21604,10:22517,6:21582,7:22513,
 ENCHANTS={7941:"Grand Arcanist",8216:"Insight",8217:"Revelation"}
 # In this fight a second Greater Heal follows the one that Inner Focus made free. The reference still reads it as free when it chooses what comes
 # next, then pays for it: it finds one more shield than DeltaSim, in twenty-one. Without Inner Focus nothing is left of the gap.
-KNOWN={"disc 1 300":1}
+# With Mana Tide Totem, both cast the same 45 heals for 66 seconds, then his mana passes his pace by a hair on one side and not on the other. At
+# 172 seconds the gap is 1.4 %, at 150, 188, 195, 210 and 240 .14 % at most. A fight of one length only does that: in the addon a healer's fights vary.
+KNOWN={"disc 1 300":1,"holy 5 manaTideTotems":.6}
 # ---- one side: DeltaSim
 def load(token="PRIEST.disc"):
     """The two trinkets of a case go in the order of their slots, as in WoWSims (UseOrder.lua finds a better one)."""
@@ -73,6 +75,7 @@ def profile(vm,build,how):
         for k,v in how.get(word,{}).items():table[k]=v or None
     b.options.group=how["group"] if how["group"]>1 else None
     p=M.build(b,vm.table_from(dict(duration=how["time"],durationVariation=0)))
+    p.durationVariation=0 # one length on both sides: in the addon a healer's fights vary (Healers.lua)
     assert not p.error,(build,how,p.error)
     return b,p
 PLAN='''function(p)
@@ -127,6 +130,7 @@ def action(spell,target,*when,tag=0):
     if len(when)==1:one["condition"]=when[0]
     elif when:one["condition"]={"and":{"vals":list(when)}}
     return {"action":one}
+RENEWS=(10927,10929,25315)
 def least(what,than):return {"cmp":{"op":"OpGe","lhs":{what:{}},"rhs":than}}
 def bare(spell,i,aura):return {"auraIsInactive":{"sourceUnit":someone(i),"auraId":{"spellId":aura}}}
 def apl(b,p,how,plan,db):
@@ -148,7 +152,7 @@ def apl(b,p,how,plan,db):
             spell=one.spell.row.id
             times=[*when,*[g for cost,g in guards if cost>one.spell.cost]]+([least("remainingTime",{"const":{"val":"%.3fs"%one.least}})] if one.least>0 else [])
             if spell==10901:out.extend(action(spell,i,*times,bare(spell,i,6788)) for i in people)
-            elif spell in (10929,25315):out.extend(action(spell,i,*times,bare(spell,i,spell)) for i in people)
+            elif spell in RENEWS:out.extend(action(spell,i,*times,*(bare(spell,i,rank) for rank in RENEWS)) for i in people) # one rank at a time
             elif spell==1316995:out.append(action(1316991,1,*times,tag=1))
             else:out.append(action(spell,1,*times))
             # A cheaper heal does not go while this one only waits for its mana.
@@ -175,7 +179,7 @@ def write(path):
 def fold(x):
     """The spells of the reference by the names of DeltaSim."""
     names={"10965":"Greater Heal","25314":"Greater Heal","10917":"Flash Heal","10961":"Prayer of Healing","25316":"Prayer of Healing",
-        "10929":"Renew","25315":"Renew","1240827":"Prayer of Mending","1316991":"Penance","10901":"Power Word: Shield","1328570":"Holy Binding"}
+        "10927":"Renew","10929":"Renew","25315":"Renew","1240827":"Prayer of Mending","1316991":"Penance","10901":"Power Word: Shield","1328570":"Holy Binding"}
     out={}
     for key,a in x["Actions"].items():
         worth=a["Healing"]+a["Shielding"]

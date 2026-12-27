@@ -319,7 +319,7 @@ local T={
 
  -- Combat page.
  ["fight.title"]="Your fight",["fight.sub"]="What you do today, where it comes from, and what would help.",
- ["fight.during"]="%s, for %s",
+ ["fight.during"]="%s, for %s",["fight.duringRange"]="%s, for %s, give or take %d sec.",
  ["fight.monster"]="A monster of your level",
  ["fight.boss"]="A level %d boss",
  ["fight.one"]="A level %d target",

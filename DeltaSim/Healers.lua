@@ -76,6 +76,10 @@ H.own(D,"key",class.key..".heal") -- his name where each engine has its own: Use
 -- A healer's fights are alike, and one heal more before the end is worth more than what sets them apart: a few paired fights may not have met
 -- it. The margin keeps room for five of them (UI.lua, docs/MOTEUR.md).
 H.own(D,"reserve",5)
+-- Nobody knows to the half minute how long a fight will last, and the end of his mana hangs on it: a potion that comes back five seconds before
+-- the end is lost. So his fights last up to a fifth more or less, unless he asked for more: with five seconds, 17 answers in 288 turned the
+-- other way round when the fight was thirty seconds longer, and none with a fifth (docs/PRETRE.md).
+H.own(D,"around",function(seconds,asked) return max(asked or 0,floor(seconds*.2+.5)) end)
 H.own(D,"aims",{"spell","lasts"}) -- what a comparison writes beside its answer (Loot.lua, Verdict.lua)
 H.own(D,"rough",{heal=1,int=.8,spi=.7,mp5=1.5,sc=11,cr=.8,cast=8,haste=.8,mana=.04,sta=.01})
 H.own(D,"lines",{{"sp","fact.heal"},{"spellCrit","sc",true},{"cast","cast",true},{"intellect","fact.int"},{"spirit","fact.spi"},{"mana","mana",false,"intellect"},{"mp5","fact.mp5"}})
@@ -99,6 +103,7 @@ function H.settle(p,guidance)
  p.guidance=guidance or 0
  p.sp=(p.stats.heal or 0)+p.guidance*p.spirit
  p.spellHit,p.pierce=100,0
+ p.durationVariation=D.around(p.duration,p.durationVariation)
  for word in pairs(p.power) do p.power[word],p[word]=0,0 end
  p.buffs.judgementOfWisdom,p.target.curseOfElements,p.bomb=nil,nil,nil
 end

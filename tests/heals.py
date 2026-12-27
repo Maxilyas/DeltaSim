@@ -23,7 +23,7 @@ function bare(seconds,how)
  b.talents=how.talents or {};b.gear,b.ench,b.suffix,b.stones=how.gear or {},how.ench or {},{},{};b.buffs={};b.consumes={}
  b.options=how.options or {}
  local p=M.build(b,{duration=seconds,durationVariation=0,target=M.copy(M.target)})
- assert(not p.error,p.error)
+ assert(not p.error,p.error);p.durationVariation=0 -- one length for all, to read each instant
  p.spellCrit=how.crit and 1000 or -1000
  if how.power then p.sp=how.power end
  if how.rich then p.mana=1e7 end
@@ -84,6 +84,10 @@ knows({RN});local log=play(bare(16,{rich=true,power=300}))
 local r=log.r.abilities[RN];near(r.ticks,5,"five ticks");near(r.dps*16,5*(134+60),"its ticks")
 assert(#only(log.cast,RN)==1+0 or #only(log.cast,RN)==2)
 r=play(bare(15.5,{rich=true,power=300,talents={improvedRenew=3,spiritualHealing=3}})).r.abilities[RN];near(r.dps*15.5,5*194*1.15*1.1,"what two talents add")
+-- In a group, a healer who is short of mana casts the seventh rank, for two thirds of the price, and never on somebody who already has one.
+log=play(bare(60,{power=300,options={group=5}}));local dear,cheap=0,0
+for _,e in ipairs(only(log.cast,RN)) do if e.cost==365 then dear=dear+1 else near(e.cost,250,"the seventh rank");cheap=cheap+1 end end
+assert(cheap>dear and dear+cheap<=5*5,dear.." "..cheap)
 -- One on each of the five.
 log=play(bare(16,{rich=true,options={group=5}}));near(#only(log.cast,RN),5+1,"five people",.2)
 ''',
@@ -198,7 +202,7 @@ def mana():
 -- What he does between two casts, and the mana that he has left at the end.
 local function look(role,seconds,group)
  local b=M.preset(role,false,"Undead");M.prepareRaid(b,true);b.options.group=group
- local p=M.build(b,{duration=seconds,durationVariation=0})
+ local p=M.build(b,{duration=seconds,durationVariation=0});p.durationVariation=0
  local rest,free,left=0,0,p.mana;local names={}
  E.trace={cast=function(t,name) names[name]=(names[name] or 0)+1;rest=rest+math.max(0,t-free);free=t+1.5 end,spend=function(t,amount,mana) left=mana end,gain=function(t,amount,mana) left=mana end}
  local ok,r=pcall(E.Run,p,1,3);E.trace=nil;assert(ok,r);return r,left/p.mana,names
@@ -226,8 +230,19 @@ for _,seconds in ipairs({15,45,120,240}) do
   if word=="mp5" and (seconds==15 or seconds==240) then assert((delta>margin)==(seconds==240),seconds.." "..delta) end
  end
 end
+-- Nobody knows the length of a fight to the half minute: a fifth more or less, or what the player asked for if it is more, and two pieces keep
+-- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again.
+local function drawn(id,seconds,vary)
+ local b=M.preset(holy,false,"Human");M.prepareRaid(b,true);b.options.group=5;M.equip(b,13,id)
+ return M.build(b,{duration=seconds,durationVariation=vary or 5})
+end
+assert(drawn(18469,180).durationVariation==36 and drawn(18469,180,60).durationVariation==60 and drawn(18469,15,0).durationVariation==3)
+for _,seconds in ipairs({240,270,300}) do
+ local seal,talisman=E.Run(drawn(18469,seconds),200,7),E.Run(drawn(18371,seconds),200,7)
+ local delta,margin=S.pairedDiff(seal.samples,talisman.samples,200);assert(delta>margin,seconds.." "..delta.." "..margin)
+end
 ''',name="mana")
-    print("Mana: a short fight is all strength, a long one leaves nothing, no statistic ever costs healing from 15 seconds to four minutes OK")
+    print("Mana: a short fight is all strength, a long one leaves nothing, no statistic ever costs healing from 15 seconds to four minutes, two pieces keep their order when it lasts thirty seconds more OK")
 def sides():
     """Both sides of the class in one session: each comes back exactly as it was."""
     vm=modules.load("PRIEST.shadow")
