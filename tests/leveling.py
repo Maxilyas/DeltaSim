@@ -545,7 +545,7 @@ end
     vm.execute('''
 start()
 local own=S.class.roads[1]
-local b=H.builds()[1];assert(b.code==own.code and b.role=="shadow" and b.name=="Ombre, pour monter de niveau" and #H.builds()==4)
+local b=H.builds()[1];assert(b.code==own.code and b.role=="shadow" and b.name=="Ombre, pour monter de niveau" and #H.builds()==5)
 local function follow(have)
  local now,at=M.copy(have),{}
  local steps,extra=H.steps(b.talents,have,own.order)
@@ -561,7 +561,7 @@ assert(#steps==51 and extra==0 and at.wandSpecialization2==2 and at.spiritTap5==
 -- Points placed elsewhere before do not stop it.
 steps,at,extra=follow({shadowFocus=5,silentResolve=nil,blackout=2});assert(extra==2 and #steps==51-7)
 free=18;H.choose(b);assert(H.road().steps[1].talent.key=="wandSpecialization" and S.roles.now.key=="shadow")
-S.live.level=60;assert(#H.builds()==3)
+S.live.level=60;assert(#H.builds()==4)
 ''')
     # The one of the Rogue: each talent that changes his fights on the day it opens, and no dagger to hold.
     vm=session(27,token="ROGUE")

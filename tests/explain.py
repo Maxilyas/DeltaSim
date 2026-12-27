@@ -63,6 +63,8 @@ S.loot.calculate(item,60);mockDrain(60000)
 local row=item.result.best
 local sum=0;for _,c in ipairs(row.causes) do sum=sum+c[2] end
 assert(#row.causes>=1 and (#row.causes==5 or math.abs(sum-row.delta)<.3),sum.." "..row.delta)
+-- Sixty fights now, where the first answer may have needed fewer.
+S.Draw();for _,o in ipairs(S.essentialModel().items) do if o.id==pick.id then v=o.focus end end
 local text=V.origin(v)
 local function has(t) assert(text:find(t,1,true),t.."\\n"..text) end
 has("D’où vient ce chiffre ?");has(v.samples.." combats complets");has(S.context.label(S.context.current(),true))
