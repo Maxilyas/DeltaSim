@@ -31,8 +31,8 @@ for i=1,3500 do
  if has("Estimation en cours") then preview=true end
  if has("60 combats") then break end
 end
-assert(has("60 combats") and has("Tête") and has("DPS") and preview,tip:body())
-assert(has("Perdu") and has("Darkmantle 4 → 3") and has("Regain d’énergie"),tip:body())
+assert(has("60 combats") and has("Mieux que ton casque") and has("DPS") and preview,tip:body())
+assert(has("Perdu") and has("Darkmantle (4)") and has("Regain d’énergie"),tip:body())
 assert(not S.frame and not S.busy and not L.bags[1].result)
 mockDrain()
 assert(A.done==5 and A.total==5 and #L.bags==7 and #L.bank==0)
@@ -41,7 +41,7 @@ assert(L.bags[6].result.best and L.bags[7].result.error)
 assert(not S.results and #S.past==0 and S.live.gear[16]==S.sheet.gear[16])
 local calls=n
 tip:hover(weapon)
-assert(has("Main droite") and has("Main gauche") and has("± ") and has("60 combats") and has("Crusader") and has("Combat   ·   "),tip:body())
+assert(has("Main droite") and has("Main gauche") and has(" DPS près") and has("60 combats") and has("Crusader") and has("niv. 63"),tip:body())
 -- Without the details: a line, the answer, its gauge, its precision and the other hand.
 do
  local long=tip:body()
@@ -81,7 +81,7 @@ do
  r.best,r.notes,r.preview=up,{},false
  tip:hover(weapon)
  -- A gain that its margin can cancel is amber, a loss outside its margin is red. Neither is green.
- assert(has(number("+3,5","same")) and has(number("-8,0","down")) and has("Trop proche") and has("Moins bien") and has("± 5,0") and has("± 2,0") and not has(tone.up),tip:body())
+ assert(has(number("+3,5","same")) and has(number("-8,0","down")) and has("Trop proche") and has("Moins bien") and has("À 5 DPS près") and has("À 2 DPS près") and not has(number("+3,5","up")),tip:body())
  local roll=S.rollLayout({item=L.bags[1],seconds=25})
  label(roll,"+3,5",tone.same);label(roll,"Trop proche",tone.same);label(roll,"Écart incertain, à 5 DPS près",S.native.dim)
  label(roll,"+3,5 ± 5 DPS",tone.same);label(roll,"-8 ± 2 DPS",tone.down)
@@ -175,7 +175,7 @@ GetInventoryItemLink=function(u,k)if k==16 then return weapon end;return readLin
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 assert(not L.bags[1].result)
 mockDrain()
-assert(S.live.gear[16]==17068 and has("Main droite") and has("Pareil que ta hache") and has("Identique"),tip:body())
+assert(S.live.gear[16]==17068 and has("Main droite") and has("Pareil que ta hache") and has("Aucun écart de DPS"),tip:body())
 GetInventoryItemID,GetInventoryItemLink=readID,readLink
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 -- Control priority. Hit the foreground button in the middle of background work.

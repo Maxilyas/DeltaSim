@@ -148,6 +148,23 @@ function W.explain(v)
  local why=S.verdict.because(v)
  return text..(why and "\n"..why or "")..(v.more and "\n"..v.more or "")..(v.note and "\n"..v.note or "")
 end
+-- The same value for the block of a tooltip (Hover.lua). place: its slot and the piece that leaves it, when it is about one. key: the
+-- sentence that says what the number is about, whose number goes to the end of the line. o: where it comes from, what a click does.
+function W.answer(v,o,place,old,key,...)
+ o=o or {}
+ if not v or v.same or not v.delta then return o end
+ local row=S.verdict.value(v,place,S.verdict.env())
+ row.old={id=old}
+ -- Its own words come once.
+ o.row,o.more=row,(v.more or "")..(o.more and "\n"..o.more or "")
+ local n=select("#",...)
+ if key then
+  local said={...};said[n+1]="\1"
+  local words=T(key,unpack(said,1,n+1)):gsub("\194\160"," "):match("^(.-)%s*\1")
+  o.words=words:gsub("%s*·$",""):gsub("%s*:$","")
+ end
+ return o
+end
 -- New numbers must not take a line from under the mouse: while it is over the list, the lines keep their places and
 -- the new ones come last. The order follows as soon as the mouse is elsewhere.
 function W.steady(room,id,shown)

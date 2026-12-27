@@ -58,8 +58,8 @@ local r,jobs=S.loot.plan(S.loot.parse(mockItem(15063,931)))
 local row=r.rows[1]
 assert(row.ench==8206 and jobs[1].sets[1676]==4 and jobs[2].sets[1676]==3)
 assert(jobs[1].sets[143]==1 and jobs[2].sets[143]==2)
-assert(row.setChanges[1]:find("Darkmantle 4 → 3",1,true))
-assert(row.setChanges[2]:find("Devilsaur 1 → 2",1,true))
+assert(row.setChanges[1]:find("Darkmantle (4)",1,true))
+assert(row.setChanges[2]:find("Devilsaur (2)",1,true))
 S.live=live
 -- Conditional set stats, weapon skill and combo point spender costs.
 local z=bare(1)

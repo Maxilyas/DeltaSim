@@ -59,6 +59,11 @@ local function profiles(row)
  if p.error then return nil,p.error end
  return ref,p
 end
+-- What a row changes on the sheet, in words (Insights.lua). Two builds: only for the row under the mouse.
+function B.differs(row,old)
+ local ref,p=profiles(row)
+ return ref and S.insights.explain(ref,p,old,row.id) or nil
+end
 local function score(row)
  local ref,p=profiles(row)
  if not ref then row.error=p;return end

@@ -496,7 +496,8 @@ start()
 local one=verdictOf(pick.Mace1).rows[1];assert(one.open~="type")
 for _,f in ipairs(one.facts) do assert(f.key~="unskilled") end
 function IsShiftKeyDown() return true end
-assert(tooltip(mockItem(pick.Mace1)):find("Compétence Masses 135/135",1,true))
+-- A full skill is no news.
+assert(not tooltip(mockItem(pick.Mace1)):find("Compétence",1,true))
 assert(verdictOf(pick.Mace2).rows[1].open~="type" and tooltip(mockItem(pick.Mace2)):find("-4,6 % de toucher et de critique au début",1,true))
 assert(verdictOf(pick.Polearm2).cause=="untrained")
 ''')
@@ -913,9 +914,9 @@ for id,i in pairs(DeltaSimCatalog.items) do
    n=n+1;local seen=0 for _,g in ipairs(groups) do seen=seen+#g.facts end;assert(seen==#one.facts)
    -- With Shift. The short tooltip keeps the sides for who has to choose, and what counts for everybody.
    local body,short=table.concat(V.lines(item,v,true),"\\n"),table.concat(V.lines(item,v,"stats"),"\\n")
-   assert(body:find("Pour tuer",1,true) and body:find("Pour tenir",1,true));for _,fact in ipairs(one.facts) do assert(body:find(S.facts.text(fact),1,true)) end
+   assert(body:find("Pour tuer",1,true) and body:find("Pour tenir",1,true));for _,fact in ipairs(one.facts) do assert(mockTold(body,S.facts.text(fact,true))) end
    assert((short:find("Pour tuer",1,true)~=nil)==(one.open=="mixed"),short)
-   for _,fact in ipairs(one.facts) do if fact.delta and not fact.neutral then assert(short:find(S.facts.cell(fact).text,1,true),short) end end
+   for _,fact in ipairs(one.facts) do if fact.delta and not fact.neutral then assert(mockTold(short,S.facts.cell(fact).text),short) end end
    if V.sides(one) and not sample then sample=id end
   end
  end

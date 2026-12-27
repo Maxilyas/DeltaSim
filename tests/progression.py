@@ -34,7 +34,8 @@ function tooltip(link)
  GameTooltip:hover(link);mockDrain(60000)
  local body=GameTooltip:body()
  GameTooltip:Hide()
- return body
+ -- As written, then its words alone.
+ return body=="" and "" or body.."\\n"..mockSaid(body)
 end
 function verdictOf(id)
  for _,item in ipairs(DeltaSim.loot.bags) do if item.id==id then return DeltaSim.verdict.current(item),item end end
@@ -131,8 +132,9 @@ for _,item in ipairs(L.bags) do
    -- Without any difference the first line alone says it.
    function IsShiftKeyDown() return true end;local whole=tooltip(item.link);IsShiftKeyDown=nil
    for _,fact in ipairs(row.facts) do
-    assert(whole:find(F.text(fact),1,true),F.text(fact).." missing in "..whole)
-    assert(fact.neutral or not fact.delta or body:find(F.cell(fact).text,1,true),F.cell(fact).text.." missing in "..body)
+    -- The game writes the type of a weapon, the answer names the one he holds. A full skill is no news.
+    assert(fact.key=="weaponType" and row.open~="type" or fact.key=="skill" and fact.rank>=fact.max or mockTold(whole,F.text(fact,true)) or mockTold(whole,F.cell(fact).text),F.text(fact).." missing in "..whole)
+    assert(fact.neutral or not fact.delta or mockTold(body,F.cell(fact).text),F.cell(fact).text.." missing in "..body)
    end
   end
  end
@@ -337,14 +339,14 @@ assert(short:find("Mieux qu’un emplacement vide",1,true),short)
 DeltaSimDB.detailed=true
 local function details(id,...)
  local body=tooltip(mockItem(id))
- for _,text in ipairs({...}) do assert(body:find(text,1,true),text.." not in "..body) end
+ for _,text in ipairs({...}) do assert(mockTold(body,text),text.." not in "..body) end
  assert(not body:find("DPS",1,true) or body:find("niveau 60",1,true),body)
  return body
 end
-assert(details(720,T["fact.gain"],"+8 Force","+7 Endurance","+62 armure",T["fact.limit"])~=short)
-details(8250,"Plus tard, au niveau 47","+4 Agilité","+51 armure","+15 Intelligence","Niveau 47 requis   ·   tu es niveau 27.")
-details(776,"Main droite",T["fact.mixed"],"+3,7 dégâts/s de l’arme   (17 à 33)","vitesse 1,3 au lieu de 1,9","+3 Agilité","-3 Force",
- "Main gauche",T["fact.gain"],"+19,2 dégâts/s de l’arme   (17 à 33)","+7 Agilité",T["fact.limit"])
+assert(details(720,"Mieux qu’un emplacement vide","+8 Force","+7 Endurance","+62 armure",T["fact.limit"])~=short)
+details(8250,"Plus tard, au niveau 47","+4 Agilité","+51 armure","+15 Intelligence")
+details(776,"Main droite","+3,7 dégâts/s de l’arme","vitesse 1,3 au lieu de 1,9","+3 Agilité","-3 Force",
+ "Main gauche","Mieux qu’un emplacement vide","+19,2 dégâts/s","+7 Agilité",T["fact.limit"])
 details(99999,T["fact.unknown"])
 -- The workshop answers with the same differences, and never with a number that sums them up.
 SlashCmdList.DELTASIM("expert");mockDrain(60000)
@@ -432,8 +434,8 @@ else
  function IsShiftKeyDown() return true end;local body=tooltip(e.link);IsShiftKeyDown=nil
  for _,row in ipairs(now.selected.rows) do
   for j,cell in ipairs(row.view.cells) do
-   assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body)
-   assert(cell.tone=="neutral" or short:find(cell.text,1,true),cell.text.." not on the short tooltip "..short)
+   assert(cell.tip:find("^%S+ au lieu de %S+$") or mockTold(body,(cell.tip:gsub("%s+%(%d[%d,]* à %d[%d,]*%)$",""))) or mockTold(body,cell.text),cell.tip.." not on the tooltip "..body)
+   assert(cell.tone=="neutral" or mockTold(short,cell.text),cell.text.." not on the short tooltip "..short)
   end
  end
  -- Each place in turn: the other hand, ring or trinket is one click away, and its answer is already on screen.

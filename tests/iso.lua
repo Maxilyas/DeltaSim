@@ -25,7 +25,7 @@ local function has(s) return tip:body():find(s,1,true) end
 assert(S.auto.total==2 and L.bags[1].link~=L.bags[2].link and L.bags[1].result==L.bags[2].result)
 tip:hover(hand)
 assert(has("Greater Agility") and not has("Minor Haste"),tip:body())
-assert(has("Darkmantle 4 → 3") and has("Devilsaur 1 → 2"),tip:body())
+assert(has("Perdu · Darkmantle (4)") and has("Actif · Devilsaur (2)"),tip:body())
 local r,jobs=L.plan(L.parse(hand))
 local clean,cleanJobs=L.plan(L.parse(raw))
 assert(S.same(jobs,cleanJobs) and r.rows[1].ench==8206 and clean.rows[1].ench==8206)
@@ -52,7 +52,7 @@ tip:hover(hand)
 local old=L.bags[1].result
 preset.ench[10]=nil
 mockEvent("UNIT_INVENTORY_CHANGED","player");mockDrain()
-assert(L.bags[1].result~=old and not L.bags[1].result.best.ench and has("Sans enchantement") and not has("Greater Agility"),tip:body())
+assert(L.bags[1].result~=old and not L.bags[1].result.best.ench and has("Moins bien que tes gants") and not has("enchantement") and not has("Greater Agility"),tip:body())
 local unenchanted,none=L.plan(L.parse(hand))
 assert(not unenchanted.rows[1].ench)
 b=L.baseline();assert(M.equip(b,10,15063) and S.same(M.build(b,DeltaSimDB),none[2]))

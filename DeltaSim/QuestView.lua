@@ -112,10 +112,13 @@ local function ordered(row)
  end
  return list
 end
--- What a click does comes first: it marks this reward in the window of the game, or there is nothing to choose there yet.
+-- What a click does: it marks this reward in the window of the game, or there is nothing to choose there yet.
+local function action(e)
+ return e.place and T("remind.where",e.item.origin or e.place)
+  or not Q.single and T(Q.chosen(e) and "quest.isChosen" or Q.selectable(e) and "quest.click" or Q.offered and "quest.clickOffer" or "quest.elsewhere",Q.finish()) or nil
+end
 local function tip(e)
- local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place)
-  or not Q.single and T(Q.chosen(e) and "quest.isChosen" or Q.selectable(e) and "quest.click" or Q.offered and "quest.clickOffer" or "quest.elsewhere",Q.finish()) or nil}
+ local lines={e.name or "",action(e)}
  if e.verdict then
   for _,one in ipairs(e.verdict.rows) do
    local amount=P.exact(one)
@@ -138,6 +141,7 @@ local function hover(ui,e,x,y,w,h,fn)
  local text=tip(e)
  local area=ui.hit(x,y,w,h,fn,text,e.id,e.row and e.row.slot)
  area.link=e.link;area.nativeTip=select(2,text:match("^([^\n]*)\n(.*)$")) or ""
+ if e.verdict and e.item then area.answer={item=e.item,verdict=e.verdict,from=e.price and e.price>0 and T("quest.price",Q.money(e.price)) or nil,notes=action(e)} end
 end
 -- The page of a piece opens from its own button: a click on a reward is meant for the reward.
 local function detail(ui,e,x,y,w,h)

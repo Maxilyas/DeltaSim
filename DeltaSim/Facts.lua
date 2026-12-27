@@ -176,7 +176,8 @@ local function effects(old,new,fights)
  if a then return T(y and y.effects and not y.stated and "effect.new" or "effect.only",number(a)) end
  return T(x.effects and not x.stated and "effect.old" or "effect.mine",number(b))
 end
-function F.text(fact)
+-- "short": beside the tooltip of the game, which already writes the two ends of its blows.
+function F.text(fact,short)
  if fact.key=="fights" then return T("fact.fights",S.comma(string.format(math.abs(fact.delta)<9.95 and "%+.1f" or "%+.0f",fact.delta)),S.comma(string.format("%.1f",math.max(.1,fact.margin)))) end
  if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.to),number(fact.from)) end
  if fact.key=="offHand" or fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" or fact.key=="bothHands" then return T("fact."..fact.key) end
@@ -184,7 +185,7 @@ function F.text(fact)
  if fact.key=="skill" then return T("fact.skill",fact.name,fact.rank,fact.max) end
  if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.to)),T("weapon."..tostring(fact.from))) end
  local text=S.count(number(fact.delta,true),T("fact."..fact.key..(fact.hand or "")))
- if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
+ if fact.key=="dps" and fact.low and not short then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
  if fact.parts then
   local t={}
   for j,q in ipairs(fact.parts) do t[j]=S.count(number(q[2],true),T((S.texts["cell."..q[1]] and "cell." or S.texts["brief."..q[1]] and "brief." or "fact.")..q[1])) end

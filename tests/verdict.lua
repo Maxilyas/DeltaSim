@@ -99,7 +99,7 @@ local hat=L.bags[3]
 local partial=check(hat,{1})
 assert(B.face(pieces.rows[1].value)=="same" and pieces.rows[1].value.note)
 assert(I.summary(partial,partial.best)=="Calcul partiel")
-tip:hover(hat.link);assert(tip:body():find("Calcul partiel"));tip:Hide()
+tip:hover(hat.link);assert(tip:body():find("Un effet n’est pas compté"),tip:body());tip:Hide()
 L.open(1);L.pick=hat;S.Draw();assert(has(S.layout(),"À vérifier"))
 -- A two-slot item whose second slot really is incompatible needs no adjustment.
 local trinket=L.parse(mockItem(11815))
@@ -126,7 +126,7 @@ for _,case in ipairs({
  assert(has(S.rollLayout(roll),label),label)
  L.pick=hat;assert(has(S.layout(),answer),answer)
  tip:hover(hat.link)
- assert(tip:body():find(V.label(v),1,true) and (tip:body():find("Mieux que",1,true)~=nil)==(label=="Gain probable"),tip:body())
+ assert(tip:body():find(V.phrase(v.rows[v.best]),1,true) and (tip:body():find("Mieux que",1,true)~=nil)==(label=="Gain probable"),tip:body())
  tip:Hide()
 end
 assert(S.live.ench[16]==1900 and S.live.ench[17]==2564)

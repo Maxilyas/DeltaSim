@@ -148,6 +148,7 @@ local function tree(ui,j,tr,x,y,w,h)
    if ok then W.change(function(q) M.rank(q,v,button=="RightButton" and -1 or 1);q.needsTalents,q.fallback=nil,nil;if S.mana then S.mana.auto(q) end end) else S.message=err end
   end,tip,nil,nil,v.spell)
   area.nativeTip=tip:gsub("^[^\n]*\n","",1)
+  if value then area.answer=W.answer(value,{notes=(need and n==0 and T("talent.need",need).."\n" or "")..T("talent.how")},nil,nil,row.next and "talent.next" or "talent.worth") end
  end
 end
 local function code(ui,x,y,w)
@@ -167,7 +168,7 @@ local function line(ui,row,x,y,w,full)
  F.text(ui,x+14,y+23,w-300,18,row.text,F.dim,12)
  if on then F.text(ui,x+w-200,y,190,W.LINE-4,T("talent.now"),"9FD8FF",13,"RIGHT")
  elseif not B.blocked then W.value(ui,v,x+w-8,y,W.LINE-4,full) end
- ui.hit(x,y,w,W.LINE-3,function() if not on then W.change(row.apply,T(row.race and "talent.raceTaken" or "talent.taken",row.name)) end end,row.name..(row.text~="" and "\n"..row.text or "")..(row.code~="" and "\n"..row.code or "")..(v and not on and "\n"..W.explain(v) or ""))
+ ui.hit(x,y,w,W.LINE-3,function() if not on then W.change(row.apply,T(row.race and "talent.raceTaken" or "talent.taken",row.name)) end end,row.name..(row.text~="" and "\n"..row.text or "")..(row.code~="" and "\n"..row.code or "")..(v and not on and "\n"..W.explain(v) or "")).answer=v and not on and W.answer(v,{notes=row.text..(row.code~="" and "\n"..row.code or "")}) or nil
 end
 
 -- ---- below level 60: where to arrive, and the next points on the way there
@@ -374,7 +375,9 @@ local function kept(ui,X,Y,w)
      F.text(ui,px-3,py+34,40,14,idle and "=" or value and W.number(value.delta) or "…",idle and F.tone.same or value and value.n>=B.firm and F.tone[B.face(value)] or F.dim,idle and 13 or 11,"CENTER")
     end
     local tip=label(v).."   "..x.."/"..v.max..(value and "\n"..T(value.delta==0 and "seek.idle" or "talent.worth",W.explain(value)) or "").."\n"..T(locked and "seek.unlock" or "seek.lock")
-    ui.hit(px-2,py-1,38,50,function() Q.lock(v.key) end,tip,nil,nil,v.spell).nativeTip=tip:gsub("^[^\n]*\n","",1)
+    local area=ui.hit(px-2,py-1,38,50,function() Q.lock(v.key) end,tip,nil,nil,v.spell)
+    area.nativeTip=tip:gsub("^[^\n]*\n","",1)
+    if value and value.delta~=0 then area.answer=W.answer(value,{notes=T(locked and "seek.unlock" or "seek.lock")},nil,nil,"talent.worth") end
    end
   end
  end

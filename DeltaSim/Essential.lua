@@ -905,7 +905,8 @@ local function most(v,slot)
  local one=not G.facts and G.current() and G.top(slot) or nil
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
  if top and top>=.05 then return {text=whole(top,true),sure=true} end
- if one and one.value.delta>=.05 then return {text="≈"..whole(one.value.delta,true),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
+ -- Under a small picture an estimate has no decimal: seventeen of them stand side by side.
+ if one and one.value.delta>=.05 then return {text="≈"..(one.value.delta>=.95 and string.format("%+.0f",one.value.delta) or whole(one.value.delta,true)),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
  if one or G.awake and not G.ready or not G.facts and G.sign and not G.current() then return {text="…",tip=T("page.slotWait")} end
  -- Nothing better within reach is no equality: the page of the slot can still hold the piece of a raid.
  return G.ready and {text="0",tip=T("page.slotNone")} or nil

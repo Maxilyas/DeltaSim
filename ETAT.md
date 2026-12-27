@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.38.4** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.39.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -39,7 +39,8 @@ Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des 
 - **un Voleur de niveau 60** : la fenêtre accrochée, ses cinq pages, les infobulles, un essai depuis un emplacement, la fenêtre de quête, les listes et les tenues de l’Atelier. Sa tenue vaut 1 024 DPS à l’écran et 1 021,7 hors jeu, et chaque technique tombe à 1 ou 2 DPS près ;
 - **un Paladin des niveaux 38 à 41**, avec la 0.30 : l’infobulle, la page d’un emplacement, l’Atelier, les récompenses d’une quête proposée puis d’une quête à rendre, la carte du niveau 40 et les trois pages où elle mène ;
 - **le même au niveau 42, avec la 0.38.2** : la bêta allumée, 105,4 ± 1,1 DPS, l’infobulle avec une ligne pour chacune de ses deux tenues, une pièce déjà dans une tenue, un bouclier refusé à côté d’une arme à deux mains, un talent retiré pour voir. Et trois diagnostics, avec la 0.38.2 puis la 0.38.3 : aucune erreur, aucun appel refusé, et deux images de plus de 100 ms sur le deuxième ([d’où elles viennent](docs/ATELIER.md#la-longue-liste-se-lit-en-plusieurs-images)) ;
-- **le même, filmé avec la 0.38.3** : ses sacs et sa banque dans Bagnon, Maj, les cinq pages, les arbres de talents, le passage à son rôle de soigneur. C’est ce film qui a montré [la tenue rangée à la banque](docs/TENUES.md#une-tenue-rangée-à-la-banque) prise pour perdue.
+- **le même, filmé avec la 0.38.3** : ses sacs et sa banque dans Bagnon, Maj, les cinq pages, les arbres de talents, le passage à son rôle de soigneur. C’est ce film qui a montré [la tenue rangée à la banque](docs/TENUES.md#une-tenue-rangée-à-la-banque) prise pour perdue ;
+- **le Voleur de niveau 60, filmé deux fois avec la 0.38.3** : Maj dans les sacs, les cinq pages et leurs infobulles, les tenues de l’Atelier, les quatre combats du bas. Ces films ont montré ce que nos dessins cachaient : des paragraphes plus serrés, une infobulle transparente posée sur ce qu’on lit. [La 0.39.0 y répond](docs/FENETRE.md#une-seule-infobulle), et n’a encore été vue par personne.
 
 La bêta des autres classes n’a encore été vue par personne.
 
@@ -51,7 +52,9 @@ La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle
 
 **Le plus simple d’abord : [le diagnostic](docs/DIAGNOSTIC.md).** Tuer deux créatures, ouvrir **Réglages**, puis **Un souci ?**, copier le texte et l’envoyer. Il répond à lui seul à une bonne part de ce qui suit : le compteur, les événements, les rangs, la compétence d’arme, le familier, les munitions, le personnage nu, les largeurs de texte. Un texte par classe suffit.
 
-Puis, le plus utile :
+**Puis l’infobulle de la 0.39.0**, dans un sac et sur chaque page de la fenêtre : Maj, puis relâcher. Les lignes sont-elles aérées, le filet et la barre vont-ils d’un bord à l’autre, le bas se referme-t-il quand Maj est relâchée ? Dans la fenêtre, son fond est-il opaque, et s’ouvre-t-elle à côté de la page ?
+
+Ensuite, le plus utile :
 
 1. **L’infobulle de deux lignes et son DPS**, dans n’importe quelle classe dès le niveau 10 : une arme, une pièce, un anneau. Combien de secondes avant le premier nombre ? Le jeu ralentit-il ? Tuer trois créatures seul, puis lire « Mes vrais combats » : à combien de pour cent de l’estimation, et où, parmi les vrais joueurs de la classe ? L’éteindre dans les réglages : tout redevient-il comme avant ? Un Chaman ou un Druide qui change de rôle : le DPS suit-il ? Un Démoniste sans son démon, puis avec : lequel est joué ?
 2. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ? Au niveau 60, contre Ancient of Decay ou Chillhowl, la barre verte des vrais joueurs apparaît-elle ? Le numéro que le jeu donne à ces boss est déduit de celui des rapports.

@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.38.4"
+A.build="0.39.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -154,11 +154,12 @@ local function hinted(key)
  if (d.hinted or 0)<(d.tour and 2 or 1)*HINTS then d.hinted,counted.hinted=(d.hinted or 0)+1,1 end
  if t and t.n<HINTS then t.n,counted.told=t.n+1,1 end
 end
-local function paintText(v,r)
+-- wide: the width of what is written. room: the one of the tooltip, for a rule and a bar that go from side to side.
+local function paintText(v,r,room)
  local d=DeltaSimDB
  local whole=d.detailed or IsShiftKeyDown and IsShiftKeyDown() or d.tips
  local verdict=S.verdict.of(v,r)
- local lines,at=S.verdict.lines(v,verdict,whole)
+ local lines,at,wide=S.verdict.lines(v,verdict,whole,nil,room)
  local known=verdict.rows[1] and (verdict.rows[1].delta or verdict.rows[1].facts)
  if known and whole==true then
   -- Everything was read, the role too.
@@ -172,7 +173,7 @@ local function paintText(v,r)
   if text then table.insert(lines,at or #lines+1,text) end
   if lonely(v.key) then lines[#lines+1]="|cff"..S.native.dim..S.text("tip.outfits").."|r" end
  end
- return lines
+ return lines,wide
 end
 local function lineAt(t,n)
  if t.GetLeftLine then return t:GetLeftLine(n) end
@@ -198,7 +199,8 @@ local function current(t,w)
 end
 local function replace(t,w,r,clear)
  if not current(t,w) then watching[t]=nil;return end
- local texts=paintText(w.item,r)
+ local texts,wide=paintText(w.item,r,w.room)
+ w.wide=wide
  -- Another addon may have added prices or inventory details below us.
  -- Append at the current end and only edit verified lines at their own indices.
  if not clear then
@@ -215,6 +217,17 @@ local function replace(t,w,r,clear)
  end
  w.texts=texts
  if t:IsShown() then t:Show() end
+end
+-- The lines of the game can be longer than ours. Its width is only known once it is on the screen: read once, never followed, or the
+-- tooltip would grow with what is written in it.
+local BESIDE=21
+local function fit(t,w)
+ if combat() or watching[t]~=w or w.room or not t.GetWidth or not current(t,w) then return end
+ local wide=t:GetWidth()
+ if not usable(wide) or type(wide)~="number" or wide-BESIDE<(w.wide or 0)+3 then return end
+ w.room=math.floor(wide-BESIDE)
+ local k=w.item.key
+ replace(t,w,cache[k] or (job and not job.ahead and job.item.key==k and job.result.best and job.result),false)
 end
 local function notify(key,r,clear)
  if combat() then return end
@@ -299,7 +312,8 @@ local function onItem(t,data)
  local prior=watching[t]
  if prior and prior.item.key==v.key and current(t,prior) then return end
  local r=cache[v.key] or (job and not job.ahead and job.item.key==v.key and job.result.best and job.result)
- local w={owner=owner,data=t.GetPrimaryTooltipData and t:GetPrimaryTooltipData() or data,item=v,link=link,lines={},index={},texts=paintText(v,r)}
+ local w={owner=owner,data=t.GetPrimaryTooltipData and t:GetPrimaryTooltipData() or data,item=v,link=link,lines={},index={}}
+ w.texts,w.wide=paintText(v,r)
  for j,text in ipairs(w.texts) do
   w.index[j]=t:NumLines()+1
   t:AddLine(text,1,1,1,false)
@@ -307,6 +321,7 @@ local function onItem(t,data)
  end
  watching[t]=w
  hinted(v.key)
+ if not fighting and w.wide and C_Timer and C_Timer.After then C_Timer.After(0,function() pcall(fit,t,w) end) end
  if fighting then return end
  if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end

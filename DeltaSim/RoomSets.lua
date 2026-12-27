@@ -6,7 +6,21 @@ local R={view="list",first=1,line=1,needs="sixty"}
 W.rooms.sets=R
 local parts={"gear","ench","suffix","talents","options"}
 local views={"list","best","trade"}
-local function saved() S.state.saved=S.state.saved or {};return S.state.saved end
+local function alike(a,b)
+ for _,part in ipairs({"gear","ench","suffix","talents"}) do if not S.same(a[part] or {},b[part] or {}) then return false end end
+ return true
+end
+-- The first versions could keep one outfit several times under the same name: one of them is enough.
+local read
+local function saved()
+ S.state.saved=S.state.saved or {}
+ local list=S.state.saved
+ if read~=list then
+  read=list
+  for j=#list,2,-1 do for k=1,j-1 do if list[k].name==list[j].name and alike(list[k],list[j]) then table.remove(list,j);break end end end
+ end
+ return list
+end
 -- The known builds are listed until there is an outfit to compare, of the player or just read on somebody else: among
 -- fifteen raid builds nobody would find it. The button decides from then on.
 function R.open() if R.models==nil then return #saved()==0 and #S.inspect.seen==0 end return R.models end
@@ -173,7 +187,7 @@ local function line(ui,row,x,y,w,full)
  F.text(ui,x+12,y+23,w-160,18,F.fit(summary(row),12,w-160),F.dim,12)
  if row.worn then F.text(ui,x+w-110,y,100,W.LINE-4,T("sets.reference"),F.dim,12,"RIGHT")
  elseif not row.error and not B.blocked then W.value(ui,row.value,x+w-8,y,W.LINE-4,full,60) end
- ui.hit(x,y,w,W.LINE-3,function() R.key,R.line,R.sure=row.pick,1,nil end,row.name.."\n"..summary(row)..(row.value and not row.worn and "\n"..W.explain(row.value) or ""))
+ ui.hit(x,y,w,W.LINE-3,function() R.key,R.line,R.sure=row.pick,1,nil end,row.name.."\n"..summary(row)..(row.value and not row.worn and "\n"..W.explain(row.value) or "")).answer=row.value and not row.worn and W.answer(row.value,{notes=summary(row)}) or nil
 end
 -- One change of the chosen outfit, with what it brings by itself.
 local function change(ui,row,q,x,y,w)
@@ -199,7 +213,8 @@ local function change(ui,row,q,x,y,w)
   tip=where..(q.pair and o.gear[17] and "\n"..(D.name(o.gear[17]) or "?") or "")..(e and "\n"..D.enchant(e) or "")
  end
  tip=tip.."\n"..(q.error or T("sets.part").."\n"..W.explain(v))..(try and "\n"..T("sets.partTry") or "")
- ui.hit(x-4,y,w+8,38,try,tip,id,q.slot)
+ local area=ui.hit(x-4,y,w+8,38,try,tip,id,q.slot)
+ if v and not q.error then area.answer=W.answer(v,{notes=T("sets.part")..(try and "\n"..T("sets.partTry") or "")},q.slot,not q.pair and S.live.gear[q.slot] or nil) end
 end
 -- What the chosen outfit changes, place by place.
 local function detail(ui,row,X0,Y,w,h)
@@ -222,7 +237,7 @@ local function detail(ui,row,X0,Y,w,h)
    local x=X0+14+(j-1)*wide
    F.text(ui,x,y,wide-6,18,T("context."..q.where),F.dim,12,"CENTER")
    F.text(ui,x,y+17,wide-6,24,v and (math.abs(v.delta)<.05 and "=" or W.number(v.delta)) or "…",v and (v.n<B.firm and F.dim or F.tone[B.face(v)]) or F.dim,17,"CENTER")
-   ui.hit(x,y,wide-6,42,S.share.shift(function() return S.share.outfit(row,q) end),T("context."..q.where).."\n"..W.explain(v)..(S.share.ready(v) and "\n"..T("share.shift") or ""))
+   ui.hit(x,y,wide-6,42,S.share.shift(function() return S.share.outfit(row,q) end),T("context."..q.where).."\n"..W.explain(v)..(S.share.ready(v) and "\n"..T("share.shift") or "")).answer=v and W.answer(v,{notes=S.share.ready(v) and T("share.shift") or nil}) or nil
   end
   y=y+50
  end
@@ -271,9 +286,7 @@ local function keep(o)
   twin=nil
   for j,q in ipairs(saved()) do if q.name==o.name then twin,at=q,j end end
   if twin then
-   local same=true
-   for _,part in ipairs({"gear","ench","suffix","talents"}) do same=same and S.same(twin[part] or {},o[part] or {}) end
-   if same then
+   if alike(twin,o) then
     R.name,R.key,R.reveal=nil,"setsaved"..at.."/"..o.name,true
     S.message=T("sets.already",o.name)
     return

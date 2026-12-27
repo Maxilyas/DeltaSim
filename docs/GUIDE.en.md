@@ -1,4 +1,4 @@
-# DeltaSim 0.38.4 • Player guide
+# DeltaSim 0.39.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -20,7 +20,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 | Where | What DeltaSim adds |
 | --- | --- |
-| When you hover an item | “Better than your axe”, the DPS you gain or lose, and the bar. **Shift** shows all the rest: the margin, the stats, the enchant that was used, the set bonuses and the limits |
+| When you hover an item | “Better than your axe”, the DPS you gain or lose, and the bar. **Shift** shows the rest, one line for each idea: the margin, what changes, what it does to your damage, the enchant that was used, the set bonuses and the limits. The tooltip is the same in your bags and in the window of DeltaSim |
 | On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look. In the bags of Bagnon, BetterBags or ElvUI too |
 | On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
 | On a loot roll | The same arrow, on the item you roll for |
@@ -28,6 +28,8 @@ After an update, restart the game completely: `/reload` does not load the new im
 | When you enter a dungeon | One line in the chat: what it can still improve |
 
 **For which role?** A small grey line says it under the first tooltips, then each time your role changes: “Role: Retribution”. Shift always says it, and where it comes from. As long as your talents name no role, it is the most common one of your class, the “default”: if you heal or tank, choose yours at the bottom of the window, or the answers are for somebody else. A Rogue and a Hunter have a single role: nothing is written.
+
+![The same tooltip with Shift: what changes, and what it does to your damage](media/en/infobulles-detail.png)
 
 Two lines are enough for you? There is nothing to set. You want more without holding Shift: **Settings**, **Display**, **Length of the tooltips**.
 

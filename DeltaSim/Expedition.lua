@@ -54,10 +54,12 @@ local function rowTip(r)
  end
  return table.concat(lines,"\n")
 end
-local function hover(ui,v,x,y,w,h,fn,tip)
+-- r: the row whose answer is told, with the block of the bags (Hover.lua). from: where the piece comes from. notes: what a click does.
+local function hover(ui,v,x,y,w,h,fn,tip,r,from,notes)
  local extra=tip or v.tip or ""
  local area=ui.hit(x,y,w,h,fn,name(v)..(extra~="" and "\n"..extra or ""),v.id,v.slot)
  area.link=v.link;area.inventory=v.inventory;area.previewLink=v.previewLink;area.nativeTip=extra
+ if r then area.answer={row=r,from=from,notes=notes,required=v.verdict and v.verdict.required or v.later} end
  return area
 end
 local function icon(ui,v,x,y,size)
@@ -201,7 +203,7 @@ local function trial(ui,v,X,y,right)
 end
 local function widths(v)
  local n,wide,total=#v.contexts,{},0
- for k,c in ipairs(v.contexts) do wide[k]=v.roles and math.ceil(long(c.label,14))+18 or n>3 and 74 or 86;total=total+wide[k]+6 end
+ for k,c in ipairs(v.contexts) do wide[k]=v.roles and math.ceil(long(c.label,14))+18 or n>3 and math.max(62,math.ceil(long(c.label,14))+20) or 86;total=total+wide[k]+6 end
  return wide,WIDE-12-total
 end
 local function choices(ui,v,X,Y)
@@ -365,7 +367,7 @@ local function list(ui,v,x,top,limit)
   else F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[key=="items.keep" and e.ahead.row.slot or r.slot] or e.caption or "",12,158),dim,12) end
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
   if e.free then ui.hit(x+5,y,LIST-10,LINE-4,e.open,e.name.."\n"..e.caption..(e.note and "\n"..e.note or ""))
-  else hover(ui,e,x+5,y,LIST-10,LINE-4,e.open,r and rowTip(r) or e.tip).slot=r and r.slot or e.slot end
+  else hover(ui,e,x+5,y,LIST-10,LINE-4,e.open,r and rowTip(r) or e.tip,r).slot=r and r.slot or e.slot end
   y=y+LINE
  end
  -- How to ask about any other piece, when the list leaves room for it.
@@ -571,11 +573,11 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if old and long(place,12)>wide then place=T("roll.instead",old) end
   local letter=long(place,13)<=wide and 13 or 12
   F.text(ui,X+84,Y+44,wide,22,fit(place,letter,wide),dim,letter)
-  hover(ui,pick,X+12,Y+10,WI-130,66,nil,rowTip(r)).slot=r.slot
+  hover(ui,pick,X+12,Y+10,WI-130,66,nil,rowTip(r),r).slot=r.slot
   if number then
    F.text(ui,X+WI-118,Y+10,102,38,number,guess and dim or tone[face],(guess or fights) and 22 or 28,"RIGHT")
    F.text(ui,X+WI-118,Y+46,102,20,r.unit or "DPS",dim,13,"RIGHT")
-   ui.hit(X+WI-116,Y+10,104,58,told and S.share.shift(tell) or nil,rowTip(r)..(told and "\n"..T("share.shift") or ""))
+   ui.hit(X+WI-116,Y+10,104,58,told and S.share.shift(tell) or nil,rowTip(r)..(told and "\n"..T("share.shift") or "")).answer={row=r,titled=true,required=pick.verdict and pick.verdict.required,notes=told and T("share.shift") or nil}
   elseif told then S.share.button(ui,X+WI-90,Y+18,tell) end
   if guess then word=T("answer.guess") end
   F.mark(ui,V.badge(r),X+32,Y+104,32)
@@ -678,7 +680,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     local bare,wide=plain(line[1]),line.brief and half-8 or WI-36
     F.text(ui,X+18+line.col*half,y+25+line.row*21,wide,21*line.tall-(line.tall>1 and 6 or 0),line.tall>1 and lay(bare,13,wide,2) or line[1],line[2],13,nil,line.tall>1 and 2 or nil)
    end
-   ui.hit(X+14,y,WI-28,28+count*21,nil,rowTip(r))
+   ui.hit(X+14,y,WI-28,28+count*21,nil,rowTip(r)).answer={row=r,titled=true,required=pick.verdict and pick.verdict.required}
    y=y+36+count*21
   end
   -- What this role leaves can serve another one of the same player: said before he sells it.
@@ -706,7 +708,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     F.text(ui,X+54,top+23,WI-190,18,fit(other.old and other.old.id and T("roll.instead",name(other.old)) or T("items.nothing"),12,WI-190),dim,12)
     local number=amount(other) or not other.view and other.guess and "≈ "..short(other.guess.delta)
     F.text(ui,X+WI-134,top,108,46,number or answered,tone[kind],number and 17 or 13,"RIGHT")
-    hover(ui,other.old or {},X+14,top,WI-28,46,other.choose,rowTip(other)).slot=other.slot
+    hover(ui,other.old or {},X+14,top,WI-28,46,other.choose,rowTip(other),other).slot=other.slot
     break
    end
   end
@@ -773,7 +775,7 @@ local function column(ui,v,o,cx,Y,w)
  local trait=o.verdict.trait
  if trait and o.verdict.traitBrief and F.width(trait,size)>w-4 then trait=o.verdict.traitBrief end
  if trait and #list<most then F.text(ui,cx-w/2+2,Y+top+#list*19,w-4,19,fit(trait,size,w-4),dim,size,"CENTER") end
- hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
+ hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict),o.verdict,o.from).slot=o.slot
 end
 local function chart(ui,v,X,Y)
  local c=v.chart
@@ -856,7 +858,7 @@ local function chart(ui,v,X,Y)
   F.text(ui,cx-w/2,ty,w,22,text,color,o.rough and 15 or 17,"CENTER")
   F.text(ui,cx-w/2,ty+20,w,lines*14,lay(label,letter,w,lines),quality(ui,o),letter,"CENTER",lines)
   local first,last=math.min(ty,y-31),math.max(ty+tall,y+31)
-  hover(ui,o,cx-w/2,first,w,last-first,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
+  hover(ui,o,cx-w/2,first,w,last-first,o.open,o.from.."\n"..rowTip(o.verdict),o.verdict,o.from).slot=o.slot
   end
  end
 end
@@ -887,7 +889,7 @@ local function detail(ui,v,X,Y)
  elseif o.killed then F.text(ui,X+88,Y+94,250,20,T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed),tier[1],12)
  elseif o.accepted then F.text(ui,X+88,Y+94,250,20,T("from.accepted"),tier[1],12)
  elseif V.charm(r) then F.text(ui,X+88,Y+94,250,20,fit(V.charm(r),12,250),r.lost and tone.same or dim,12) end
- hover(ui,o,X+10,Y+8,330,112,nil,(o.from or "").."\n"..rowTip(r)).slot=o.slot
+ hover(ui,o,X+10,Y+8,330,112,nil,(o.from or "").."\n"..rowTip(r),r,o.from).slot=o.slot
  if r.view then
   local note=o.later or r.learn or o.hand or r.told or r.craft
   if r.tilt then gauge(ui,r,X+354,Y+14,250);cells(ui,r,X+354,Y+54,264,note and 1 or 2)
@@ -909,7 +911,7 @@ local function detail(ui,v,X,Y)
   if second and long(limit,12)<=250 and long(second,12)<=250 then limit=limit.."\n"..second end
   if limit then F.text(ui,X+354,Y+87,250,36,long(limit,12)>250 and lay(plain(limit),12,250,2) or limit,r.partial and tone.same or ink,12,nil,2) end
   local told=not o.rough and S.share.can(r)
-  ui.hit(X+350,Y+8,262,112,told and S.share.shift(function() return S.share.piece(r,o) end) or nil,rowTip(r)..(told and "\n"..T("share.shift") or ""))
+  ui.hit(X+350,Y+8,262,112,told and S.share.shift(function() return S.share.piece(r,o) end) or nil,rowTip(r)..(told and "\n"..T("share.shift") or "")).answer={row=r,titled=true,required=o.later,notes=told and T("share.shift") or nil}
  else F.text(ui,X+354,Y+30,250,40,r.reasons[1] or V.label(r),dim,13,nil,2) end
 end
 
@@ -1017,7 +1019,7 @@ local function reward(ui,o,x,y,w)
  F.text(ui,x+48,y+22,text,18,whence(o,o.later and T("view.level",o.later).."  ·  " or "",12,text),o.later and "D9A441" or dim,12)
  if value~="" then F.text(ui,x+w-66,y,66,42,value,color,o.rough and 15 or 19,"RIGHT")
  elseif cell then F.text(ui,x+w-112,y,112,42,fit(F.word(cell,13,112),13,112),shade(cell),13,"RIGHT") end
- hover(ui,o,x-4,y-1,w+6,44,o.open,o.from.."\n"..rowTip(r)).slot=o.slot
+ hover(ui,o,x-4,y-1,w+6,44,o.open,o.from.."\n"..rowTip(r),r,o.from).slot=o.slot
 end
 local function tag(p)
  if p.followed then return T("goal.tagFollowed"),gold end
@@ -1074,7 +1076,7 @@ local function everything(ui,v,X,Y)
    local text,color=gain(o)
    F.text(ui,X+686,y,80,44,text,color,o.rough and 15 or 17,"RIGHT")
   end
-  hover(ui,o,X+6,y,CHART-12,45,o.open,o.from..(o.choice and "\n"..T("from.choices") or "").."\n"..rowTip(r)).slot=o.slot
+  hover(ui,o,X+6,y,CHART-12,45,o.open,o.from..(o.choice and "\n"..T("from.choices") or "").."\n"..rowTip(r),r,o.from..(o.choice and "\n"..T("from.choices") or "")).slot=o.slot
   if j>0 then ui.add("fill",X+10,y-1,CHART-20,1,{color="3A342A"}) end
  end
  if #list>8 and v.scroll then

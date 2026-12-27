@@ -100,6 +100,14 @@ local function told(row)
  if not row.value then return "" end
  return names and "\n"..T("prep.instead",names,v and W.explain(v) or "…") or "\n"..T("prep.brings",W.explain(row.value))
 end
+-- The same for its block. on: what a click would do, in words.
+local function answer(row,on)
+ local v,names=click(row)
+ local o={from=(row.text or "")..brewed(row),notes=T(on and "prep.takeOff" or "prep.putOn")}
+ if not row.value or names and not v then return end
+ if names then return W.answer(v,o,nil,nil,"prep.instead",names) end
+ return W.answer(row.value,o,nil,nil,"prep.brings")
+end
 -- What is on first, then from the biggest gain of a click to the biggest loss: the order of the numbers that are written. What
 -- waits for its number, or brings nothing, keeps its rank after the gains.
 local function sorted(rows)
@@ -163,7 +171,8 @@ local function tiles(ui,rows,x,y,w,h)
    tip=tip..told(row)
    tip=tip.."\n"..T(on and "prep.takeOff" or "prep.putOn")
    local spell,item=row.spell or D.buffIcons[row.buff],D.buffItems[row.buff]
-   F.check(ui,x+(j-1)%columns*(wide+6),y+math.floor((j-1)/columns)*tall,wide,tall-4,row.name,on,function() toggle(row) end,tip,item and {id=item} or spell and {spell=spell} or nil,note,color).nativeTip=tip:gsub("^[^\n]*\n","",1)
+   local area=F.check(ui,x+(j-1)%columns*(wide+6),y+math.floor((j-1)/columns)*tall,wide,tall-4,row.name,on,function() toggle(row) end,tip,item and {id=item} or spell and {spell=spell} or nil,note,color)
+   area.nativeTip,area.answer=tip:gsub("^[^\n]*\n","",1),answer(row,on)
   end
  end
  B.look(seen)
@@ -181,7 +190,7 @@ local function line(ui,row,x,y,w,full)
  W.value(ui,(click(row)),x+w-8,y,W.LINE-4,full)
  local tip=row.name.."\n"..row.text..brewed(row)..told(row).."\n"..T(on and "prep.takeOff" or "prep.putOn")
  local area=ui.hit(x,y,w,W.LINE-3,function() toggle(row) end,tip,row.id)
- area.nativeTip=tip:gsub("^[^\n]*\n","",1);area.row=true
+ area.nativeTip=tip:gsub("^[^\n]*\n","",1);area.row=true;area.answer=answer(row,on)
 end
 local function count(t) local n=0;for _,on in pairs(t) do if on then n=n+1 end end return n end
 local function hand(ui,slot,x,y,w)

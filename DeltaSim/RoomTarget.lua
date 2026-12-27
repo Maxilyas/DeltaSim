@@ -299,7 +299,7 @@ local function pets(ui,X0,Y,w,h)
   F.stretch(q,"skin4","rim",x+5,y+3,37,37,"7E9ED6");q.icon(x+8,y+6,31,{icon=row.pet~="PetNone" and "Ability_Hunter_Pet_"..row.pet or nil},row.pet=="PetNone" and 415370 or nil)
   F.text(q,x+50,y+2,wide-190,22,F.fit(row.name,14,wide-190),F.ink,14);F.text(q,x+50,y+23,wide-190,18,F.fit(row.text,12,wide-190),F.dim,12)
   if on then F.text(q,x+wide-150,y,140,W.LINE-4,T("play.petNow"),"9FD8FF",13,"RIGHT") else W.value(q,v,x+wide-8,y,W.LINE-4,full,58) end
-  q.hit(x,y,wide,W.LINE-3,function() if not on then W.change(row.apply) end end,row.name.."\n"..row.text..(v and not on and "\n"..W.explain(v) or ""))
+  q.hit(x,y,wide,W.LINE-3,function() if not on then W.change(row.apply) end end,row.name.."\n"..row.text..(v and not on and "\n"..W.explain(v) or "")).answer=v and not on and W.answer(v,{notes=row.text}) or nil
  end)
 end
 -- ---- where the fight takes place. Some items are worth more in a forest, in the snow or in a city.
@@ -384,8 +384,9 @@ local function spots(ui,X0,Y,w,h)
   local name=S.insights.zone(q.zone) or "?"
   local names={}
   for _,index in ipairs(B2.of(q.zone)) do names[#names+1]=B2.list[index].name end
-  tile(ui,x,top,half,36,S.emblem.of(q.zone) or "inv_misc_spyglass_01",name,on,function() R.zone=not on and q.zone or nil;W.fight(function(d) d.target.boss=nil;if on then B2.clear(d.target) else B2.place(d.target,q.zone) end end) end,
+  local area=tile(ui,x,top,half,36,S.emblem.of(q.zone) or "inv_misc_spyglass_01",name,on,function() R.zone=not on and q.zone or nil;W.fight(function(d) d.target.boss=nil;if on then B2.clear(d.target) else B2.place(d.target,q.zone) end end) end,
    name.."\n"..table.concat(names,", ")..(DeltaSimAreas.flasks[q.zone] and "\n"..T("place.flasks") or "")..worth(row),text,color)
+  if row.value then area.answer=W.answer(row.value,{notes=table.concat(names,", ")..(DeltaSimAreas.flasks[q.zone] and "\n"..T("place.flasks") or "")},nil,nil,"place.brings") end
  end
  y=y+math.ceil(#places()/2)*39+1
  F.text(ui,X0+14,y,w-28,18,T("place.oneByOne"),F.dim,12)
@@ -398,7 +399,7 @@ local function spots(ui,X0,Y,w,h)
   if text=="…" then text="" end
   F.check(ui,X0+10+((index-1)%2)*(half+6),y+math.floor((index-1)/2)*23,half,21,b.name,here[index] or false,function()
    R.zone=nil;W.fight(function(d) B2.set(d.target,index,not here[index]) end)
-  end,b.name..worth(row),nil,text=="=" and "" or text,color)
+  end,b.name..worth(row),nil,text=="=" and "" or text,color).answer=row.value and W.answer(row.value,nil,nil,nil,"place.brings") or nil
  end
  B.look(seen)
 end
@@ -514,7 +515,7 @@ local function play(ui,X0,Y,w,h)
     local text,color=note(k>1 and row or nil)
     local x=X0+24+from+(k-1)*wide
     F.button(ui,x,y+3,wide-4,tall-10,"",function() W.change(function(b) o.write(b,v[1]) end) end,now==v[1] and "red" or "dark",
-     o.name.."   ·   "..v[2]..(row and row.value and "\n"..T("play.against",o.values[1][2],W.explain(row.value)) or "").."\n"..o.tip)
+     o.name.."   ·   "..v[2]..(row and row.value and "\n"..T("play.against",o.values[1][2],W.explain(row.value)) or "").."\n"..o.tip).answer=row and row.value and W.answer(row.value,{notes=o.tip},nil,nil,"play.against",o.values[1][2]) or nil
     local has=k>1 and text~=""
     -- A long word gets smaller letters before it loses its end.
     local size=F.width(v[2],12)<=wide-8 and 12 or F.width(v[2],11)<=wide-8 and 11 or 10
@@ -530,7 +531,7 @@ local function play(ui,X0,Y,w,h)
    local why=o.needs and o.needs(S.sheet)
    if why then text,color=T(why),F.dim end
    F.check(ui,X0+10,y,w-26,tall-4,o.name,on,function() W.change(function(b) o.put(b,not on) end) end,
-    o.name.."\n"..o.tip..(row and row.value and "\n"..T("prep.brings",W.explain(row.value)) or ""),o.spell and {spell=o.spell} or nil,text,color)
+    o.name.."\n"..o.tip..(row and row.value and "\n"..T("prep.brings",W.explain(row.value)) or ""),o.spell and {spell=o.spell} or nil,text,color).answer=row and row.value and W.answer(row.value,{from=o.name,notes=o.tip},nil,nil,"prep.brings") or nil
   end
   y=y+tall
  end

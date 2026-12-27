@@ -27,8 +27,8 @@ local said={
  ["equal"]="Pareil que tes épaulières / Aucun écart de DPS",
  ["uncertain at the boundary"]="Trop proche de tes épaulières   +2 DPS / À 2 DPS près",
  ["uncertain around zero"]="Trop proche de tes épaulières   0 DPS / À 0,5 DPS près",
- ["two hands"]="Main droite   Mieux que ton épée   +40 DPS / À 14 DPS près / Main gauche   Trop proche de ton épée   -1,5 DPS",
- ["one hand partial"]="Main droite   À vérifier   +9 DPS / À 3 DPS près / Un effet n’est pas compté / Main gauche   Mieux que ton épée   +6 DPS",
+ ["two hands"]="Main droite  Mieux que ton épée   +40 DPS / À 14 DPS près / Main gauche  Trop proche de ton épée   -1,5 DPS",
+ ["one hand partial"]="Main droite  À vérifier   +9 DPS / À 3 DPS près / Un effet n’est pas compté / Main gauche  Mieux que ton épée   +6 DPS",
  ["partial effect"]="À vérifier   -20 DPS / À 4 DPS près / Un effet n’est pas compté",
  ["preview"]="Estimation en cours   +4,2 DPS / À 9,8 DPS près",
  ["fast estimate"]="Moins bien que tes épaulières   -130 DPS / Estimation à 11 DPS près",
@@ -36,8 +36,8 @@ local said={
  ["stopped before a result"]="Calcul arrêté / Comparaison interrompue.",
  ["pending"]="Calcul en cours…",
  ["pending series"]="Calcul en cours…",
- ["one slot refused"]="Anneau 2   Mieux que ton anneau   +7,5 DPS / À 2,5 DPS près / Anneau 1   Objet unique déjà équipé.",
- ["unusable"]="Incompatible / Objet unique déjà équipé. / Anneau 2   Limite de catégorie atteinte.",
+ ["one slot refused"]="Anneau 2  Mieux que ton anneau   +7,5 DPS / À 2,5 DPS près / Anneau 1  Objet unique déjà équipé.",
+ ["unusable"]="Incompatible / Objet unique déjà équipé. / Anneau 2 · Limite de catégorie atteinte.",
  ["unusable with this build"]="Incompatible / Mutilate exige deux dagues.",
  ["worn enchant does not fit"]="Indisponible / L’enchantement porté ne va pas sur cet objet.",
  ["missing worn enchant"]="Données manquantes / Enchantement porté en attente de lecture.",
@@ -157,15 +157,19 @@ for _,x in ipairs(examples) do
   if v.delta then
    for _,row in ipairs(v.rows) do
     if row.delta then
-     assert(long:find(V.label(row),1,true) and long:find(M.slotNames[row.slot],1,true) and (row.status=="equal" or long:find(V.amount(row),1,true)),x.name.." "..long)
-     if row.margin then assert(long:find((string.format("± %.1f à 95",row.margin):gsub("%.",",")),1,true) and long:find(row.samples.." combats",1,true),long) end
-     if x.env.method=="simulation" then assert(long:find(row.enchant or "Sans enchantement",1,true),long) end
-     for _,list in ipairs({row.reasons,row.warnings}) do for _,text in ipairs(list) do assert(long:find(text,1,true),x.name.." "..text) end end
+     assert(mockTold(long,V.phrase(row)) and (#v.rows==1 or mockTold(long,M.slotNames[row.slot])) and (row.status=="equal" or mockTold(long,V.amount(row))),x.name.." "..long)
+     if row.margin and row.status~="equal" then
+      local near
+      for n in mockSaid(long):gmatch(" ([%d,]+) DPS près") do near=near or math.abs(tonumber((n:gsub(",",".")))-row.margin)<=((math.abs(row.delta)>=10 or row.margin>=10) and .5 or .05)+1e-9 end
+      assert(near and mockTold(long,row.samples.." combats"),long)
+     end
+     if row.enchant then assert(mockTold(long,row.enchant),long) end
+     for _,list in ipairs({row.reasons,row.warnings}) do for _,text in ipairs(list) do assert(mockTold(long,text),x.name.." "..text.."\n"..long) end end
     end
    end
    if x.env.method=="score" then assert(not long:find("±",1,true) and not long:find("combats",1,true) and long:find("ensembles compris. Effets spéciaux exclus.",1,true),long) end
   end
-  for _,text in ipairs(v.reasons) do assert(long:find(text,1,true),x.name) end
+  for _,text in ipairs(v.reasons) do assert(mockTold(long,text),x.name) end
   if plain then assert(not long:find("|T",1,true) and long:find("DeltaSim",1,true),long) end
  end
 end
@@ -226,7 +230,7 @@ local sheet,count=M.copy(S.sheet),#printed
 SlashCmdList.DELTASIM("verdict "..mockItem(19019));mockDrain(60000)
 local report=table.concat(printed,"\n",count+1)
 local thunder=V.current(L.parse(mockItem(19019)))
-assert(thunder.delta and thunder.samples==60 and report:find(V.label(thunder),1,true) and report:find("60 combats",1,true) and report:find("Combat   ·",1,true),report)
+assert(thunder.delta and thunder.samples==60 and mockTold(report,V.phrase(thunder.rows[thunder.best])) and mockTold(report,"60 combats") and mockTold(report,"niv. 63"),report)
 assert(S.same(S.sheet,sheet) and S.live.gear[16]~=19019)
 count=#printed
 SlashCmdList.DELTASIM("verdict 9999999")
