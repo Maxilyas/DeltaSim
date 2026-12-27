@@ -27,6 +27,10 @@
 --   taken()               what he took since the start: see "expected" below
 -- F.arm(c,x) reads those pieces once the engine has listed what is worn (Engine.lua, resolveItems, given F). c.hears.struck and
 -- c.hears.blocked are then the lists to roll when a blow lands and when the shield takes one. It gives back what they multiply his threat by.
+-- F.judge(c,aim,life) says what the fights of a tank are worth, for E.Run (Engine.lua). The engine of the class writes, for each fight:
+--   c.menace              what multiplies the threat of his damage (his stance, his talents, F.arm)
+--   c.loud                the threat of the fight that is not the damage of c.log
+--   c.taken               what he took, F.fight's taken()
 local class=DeltaSimClasses.active
 if not class or not (class.key=="WARRIOR" or class.key=="PALADIN" or class.key=="DRUID") then return end
 local E,G=DeltaSimEngine,DeltaSimGrowth
@@ -67,6 +71,47 @@ function F.helped(target)
  for _,word in ipairs({"insectSwarm","curseOfWeakness","vindication","inspired"}) do if target[word]==nil then target[word]=F.group[word] end end
 end
 local WEAKNESS,VINDICATION,SWARM=37,204,.02
+
+-- ---- what a fight of a tank is worth
+-- What a piece is judged on: the choice of the player. Without one, how long he holds, and his damage alone in front of a creature that
+-- does not kill him. measure: the word of it when it is not his damage, for the unit and the sentences (Roles.lua).
+F.aims={"hold","threat","damage"}
+function F.aim(target)
+ local chosen=DeltaSim.state and DeltaSim.state.aim
+ return chosen or (target or DeltaSimDB.target).front and "damage" or "hold"
+end
+function F.measure()
+ local now=DeltaSim.roles.now
+ local aim=now and now.side=="hold" and F.aim()
+ return aim and aim~="damage" and aim or nil
+end
+-- How long he would hold without a healer: his life over what he takes in a second, on average. Never the average of the fights one by
+-- one: a lucky one, where nothing lands, would last for ever. Each keeps its part of the answer, which is a straight line around that
+-- average, so that their mean is the number and two outfits are compared fight by fight.
+local function holds(life,taken,out,n)
+ local all=0
+ for i=1,n do all=all+taken[i] end
+ local mean=max(1,all/n)
+ local lasts=life/mean
+ for i=1,n do out[i]=lasts*(2-taken[i]/mean) end
+end
+function F.judge(c,aim,life)
+ local beside={}
+ c.beside=beside
+ function c.worth(sum,d)
+  local threat,damage=(sum*c.menace+c.loud)/d,sum/d
+  beside.taken=c.taken/d
+  if aim~="threat" then beside.threat=threat end
+  if aim~="damage" then beside.damage=damage end
+  return aim=="threat" and threat or damage
+ end
+ function c.settle(samples,aside,n)
+  local mine=aim=="hold"
+  if not mine then aside.hold=aside.hold or {} end
+  holds(life,aside.taken,mine and samples or aside.hold,n)
+  return mine
+ end
+end
 
 -- A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more (target.go,
 -- spell_outcome.go). A creature strikes every two seconds for what Growth.lua says, a fifth more or less.

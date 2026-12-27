@@ -242,10 +242,10 @@ function R.follow(new)
  if new and S.state then S.state.role=nil end
  if R.sync() then renew() end
 end
--- What the fights of a tank measure (WarriorTank.lua). nil or the first word goes back to the usual one.
+-- What the fights of a tank measure (Foe.lua, F.aim).
 function R.aim(word)
  if InCombatLockdown() or not S.state then return end
- S.state.aim=word~=S.mana.aims[1] and word or nil
+ S.state.aim=word
  if R.sync() then renew(T("aim."..S.mana.aim()..".now")) end
 end
 -- Points or statistics alone.

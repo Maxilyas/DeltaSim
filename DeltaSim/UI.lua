@@ -37,7 +37,7 @@ function RS.signed(v) return RS.comma(string.format("%+."..RS.digits(v).."f",v))
 function RS.around(v) v=math.max(.1*RS.grain,v);return RS.comma(string.format("%."..RS.digits(v).."f",v)) end
 -- The same number where a page keeps its tenth whatever its size, then a total.
 function RS.tenth(v) v=math.max(.1*RS.grain,v);return RS.comma(string.format(RS.grain<1 and v<.995 and "%.2f" or "%.1f",v)) end
-function RS.figure(v) return RS.grain<1 and RS.comma(string.format("%.1f",v)) or RS.whole(v) end
+function RS.figure(v,fine) return (fine or RS.grain<1) and v<99.95 and RS.comma(string.format("%.1f",v)) or RS.whole(v) end
 
 local DEFAULTS = {
 	duration = 180,
@@ -170,6 +170,8 @@ RS.past={}
 function RS.changed(message)
  RS.version=(RS.version or 0)+1
  RS.stop(message)
+ -- What a tank is judged on follows the fight, as long as he chose nothing (Foe.lua, F.aim).
+ if RS.mana and RS.mana.measure then RS.roles.sync() end
  if RS.loot then RS.loot.invalidate() end
  if RS.sheet then
   if RS.snapshot and not RS.undoing and not same(RS.snapshot,RS.sheet) then

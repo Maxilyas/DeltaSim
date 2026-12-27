@@ -141,7 +141,7 @@ function D.sheet(p,b)
  if p.target.mob==8 then for _,id in ipairs(class.slayer) do if (p.sets[id] or 0)>=3 then p.slayer=1.02 end end end
  p.options.style=p.options.style or D.style(has,p.mh and p.mh.two)
  if p.options.style=="tank" then
-  p.options.aim=p.options.aim or D.aim()
+  p.options.aim=p.options.aim or D.aim(p.target)
   p.enchants.chest=b.ench[5] -- some of them absorb a blow
   DeltaSimFoe.helped(p.target)
  end

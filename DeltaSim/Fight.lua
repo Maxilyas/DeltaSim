@@ -327,7 +327,7 @@ local function describe(c,t,why)
  if why then tip[#tip+1]=why
  elseif not t.value then tip[#tip+1]=T(t.busy and "fight.computing" or t.on and not S.busy and "fight.asked" or "fight.waiting")
  elseif t.rough then tip[#tip+1]=T("fight.rough",t.n)
- else tip[#tip+1]=T("fight.number",S.figure(t.value),within(t.margin),t.n) end
+ else tip[#tip+1]=(t.aim and T("fight.number."..t.aim) or S.texts["fight.number"]):format(t.text,within(t.margin),t.n) end
  tip[#tip+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
  tip[#tip+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
  tip[#tip+1]=T(t.on and "fight.chosen" or "fight.choose")
@@ -339,6 +339,11 @@ local function tile(key,c,current,r,why)
  local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..((key=="custom" or key=="beta") and "solo" or key),tint=key=="custom" and GREY or nil,
   lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and key~="raid" and " · "..T("fight.helped") or "")}}
  if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
+ -- A tank who chose nothing is judged in one fight on how long he holds, in another on his damage: each number has its own unit.
+ local aim=S.mana.aims and S.roles.now.side=="hold" and S.mana.aim(c)
+ t.aim=aim and aim~="damage" and aim or nil
+ if t.aim then t.unit=T("unit."..aim) elseif aim then t.unit="DPS" end
+ t.text=t.value and S.figure(t.value,t.aim=="hold")
  if on and running and not r then t.busy,t.part=true,S.progress or 0
  elseif not on and not r and job and job.key==key then t.busy,t.part=true,job.part
  elseif on and not r and not why and not S.busy then t.locked=T("fight.todo") end
@@ -585,9 +590,10 @@ local function drawTile(ui,t,x,y,w,unit)
  -- Gold alone would not tell the chosen fight to everyone.
  if t.on then for _,side in ipairs({-1,1}) do N.stretch(ui,"skin6","dot",x+w/2+side*(letters(t.label)*5+17)-4,y+15,8,8,N.gold) end end
  if t.value then
-  N.text(ui,x+8,y+29,w-16,40,S.figure(t.value),t.rough and N.dim or N.ink,30,"CENTER")
-  local side=N.width(S.figure(t.value),30)/2+9
-  N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(unit,12,w/2-side-4),N.dim,12)
+  local text=t.text or whole(t.value)
+  N.text(ui,x+8,y+29,w-16,40,text,t.rough and N.dim or N.ink,30,"CENTER")
+  local side=N.width(text,30)/2+9
+  N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(t.unit or unit,12,w/2-side-4),N.dim,12)
  elseif t.busy then N.timer(ui,x+w/2-70,y+43,140,12,t.part,true)
  else N.text(ui,x+8,y+34,w-16,28,t.locked or T("fight.wait"),N.dim,15,"CENTER") end
  for j=1,2 do local size=N.width(t.lines[j],14)<=w-14 and 14 or 12;N.text(ui,x+6,y+52+j*20,w-12,20,N.fit(t.lines[j],size,w-14),N.ink,size,"CENTER") end

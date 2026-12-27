@@ -14,15 +14,7 @@ local snap=E.snap
 -- What Defensive Stance multiplies (stances.go), and Defiance over it with a shield, by rank (talents_protection.go).
 D.STANCE={dealt=.9,taken=.9,threat=1.8}
 local DEFIANCE={[0]=1,1.07,1.13,1.2}
--- What a piece is judged on: the choice of the player, else how long he holds. measure: the word of it when it is not his damage,
--- for the unit and the sentences (Roles.lua).
-D.aims={"hold","threat","damage"}
-function D.aim() return DeltaSim.state and DeltaSim.state.aim or "hold" end
-function D.measure()
- local now=DeltaSim.roles.now
- local aim=now and now.side=="hold" and D.aim()
- return aim and aim~="damage" and aim or nil
-end
+D.aims,D.aim,D.measure=DeltaSimFoe.aims,DeltaSimFoe.aim,DeltaSimFoe.measure
 -- Rage before the talents, then the threat that a technique adds when it lands (spell_data_auto_gen.go). Revenge has 2.25 times that of
 -- its damage, and a point of rage that a technique or his shield gives him five.
 local COST={[23925]=20,[11601]=5,[11581]=20,[11556]=10,[2565]=10}
@@ -69,19 +61,7 @@ function D.guard(c,p,foe)
  for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield,[11556]=boss,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
  c.revenge=1+.2*t"improvedRevenge"
  c.counters=boss -- Retaliation, once in a quarter of an hour
- local aim=p.options.aim or "hold"
- local x,beside=c.creature,{}
- c.beside=beside
- -- loud: the threat of the fight that is not the damage of c.log, taken: what he took (D.stand).
- function c.worth(sum,d)
-  local taken=c.taken/d
-  local hold,threat,damage=x.life/max(1,taken),(sum*c.menace+c.loud)/d,sum/d
-  beside.taken=taken
-  if aim~="hold" then beside.hold=hold end
-  if aim~="threat" then beside.threat=threat end
-  if aim~="damage" then beside.damage=damage end
-  return aim=="threat" and threat or aim=="damage" and damage or hold
- end
+ DeltaSimFoe.judge(c,p.options.aim or "hold",c.creature.life)
 end
 
 -- The fight. K is what WarriorCombat.lua asks, f what it lends.

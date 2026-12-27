@@ -660,7 +660,8 @@ end
 -- What one fight is worth is its damage per second, and every comparison reads that one number (`samples`). An engine that
 -- plays a healer or a tank gives another: c.worth(sum, duration) returns it, sum being what c.log holds. What it wants to show
 -- beside it goes in c.beside, a table of numbers written by each fight (threat, damage taken…): `beside` has their averages
--- and, for each fight, the same places as `samples`, so that two series are compared the same way. docs/MOTEUR.md
+-- and, for each fight, the same places as `samples`, so that two series are compared the same way. c.settle(samples, beside, n)
+-- writes what no fight can say alone, once they are all played: a division by an average. docs/MOTEUR.md
 -- With `onStep`, yields to the caller every `chunk` iterations (in game, to spread work over frames).
 -- `accumulator` resumes a partial series: the identical profile and seed. The prepared fight of the last run waits
 -- here for it, as long as the accumulator lives, and only once that run was finished.
@@ -712,6 +713,10 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 		totalDur = totalDur + d
 		if c.dry then dried, dryAt = dried + 1, dryAt + c.dry end
 		if onStep and chunk and i % chunk == 0 then onStep(i, n) end
+	end
+	if c.settle and c.settle(samples, aside, n) then
+		total, sq = 0, 0
+		for i = 1, n do total, sq = total + samples[i], sq + samples[i] * samples[i] end
 	end
 	-- Only what happened at least once. An abandoned series never touches the accumulator it resumed.
 	local agg = {}
