@@ -222,7 +222,7 @@ local function estimate(stage)
  if news then B.count();B.moved,B.drawn=true,0;coroutine.yield() end
 end
 local function open(row,n) return not row.error and not row.fixed and (not row.value or row.value.n<n) end
-local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5 end
+local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5*S.grain end
 -- What to measure next: a first idea of what the player sees and of the rows that no estimate knows, then firm
 -- numbers for what he sees and for the likely best, then the doubts among the leaders.
 local function todo(quick)

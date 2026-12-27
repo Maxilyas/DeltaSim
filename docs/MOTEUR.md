@@ -96,6 +96,15 @@ La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-
 
 **Un doute de l’Atelier s’arrête à soixante combats quand l’écart dépasse sa marge d’un quart.** Sinon il va jusqu’à 200, et personne ne voit ce nombre intermédiaire. Mesuré sur un profil par classe : les fausses annonces passent de 1,9 à 2,0 % pour le Voleur et de 1,2 à 1,3 % pour le Mage, l’épaisseur du trait, et une ligne demande 20 et 14 % de combats en moins. S’arrêter dès que l’écart dépasse sa marge en épargnerait davantage (27 et 22 %), mais les ferait monter à 2,6 et 1,5 %.
 
+**Et contre de vraies différences.** 272 remplacements de six classes, combat de 45 s en solo, chaque réponse relue sur 4 800 autres combats : elle est fausse quand elle dit « mieux » ou « moins bien » et qu’ils disent l’inverse ou rien.
+
+| | Réponses | Fausses, avant ces arrêts | Fausses, avec eux | Combats en moins |
+| --- | ---: | ---: | ---: | ---: |
+| Sacs : 24, sinon 60 | 10 880 | 4 | 4 | 23 % |
+| Atelier : 24, 60 de loin, sinon 200 | 3 264 | 5 | 5 | 17 % |
+
+Aucune n’est dans le mauvais sens : ce sont des écarts que 4 800 combats ne départagent pas.
+
 **Une réserve plus grande pour les classes qui lancent des sorts** : deux combats et demi (`reserve`, `CasterProfiles.lua`). Leurs coups sont rares et lourds, et un sort qui ne rate plus déplace toute la suite du combat. Avec un combat et demi, quelques pièces étaient annoncées à tort jusqu’à 14 fois sur cent pour le Démoniste, 12 pour le Mage et le Prêtre, 9 pour le Druide. Avec deux et demi, aucune ne dépasse 8 fois sur cent, et la moyenne va de 2 à 3.
 
 **Cinq combats pour un soigneur** (`Healers.lua`). Ses combats se ressemblent tant qu’un seul soin de plus avant la fin compte davantage que tout ce qui les sépare : 50 HPS sur 45 secondes, pour un écart type de 22 à 40. Avec deux et demi, dix pièces sur cent vingt étaient annoncées à tort plus de 8 fois sur cent, et la pire 21 fois. Avec quatre et demi, la pire est à 8, avec six à 6, et la moyenne va de 2 à 4.

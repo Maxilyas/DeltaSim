@@ -62,7 +62,7 @@ Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les aff
 
 **Comparée à des tenues que l’addon ne connaît pas.** Le 26 décembre 2026, WoWSims a publié deux nouvelles tenues de raid du Guerrier, plus récentes que la révision épinglée. Mêmes talents, mêmes enchantements, mêmes améliorations, 180 s, 5 000 combats joués par WoWSims : la tenue cherchée par DeltaSim vaut 1 227 DPS contre 1 180 en Armes, et 1 202 contre 1 200 en Fureur à deux armes. L’écart vient surtout d’un bijou donné par une quête, Blackhand’s Breadth. La recherche n’est pas parfaite pour autant : en Fureur, trois pièces changées ensemble auraient encore donné 1,4 %, moins que sa marge.
 
-Mesuré hors jeu avec la 0.24.0, sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. La recherche demande 15 à 27 secondes de calcul, soit une à deux minutes en jeu à la vitesse normale.
+Mesuré hors jeu avec la 0.24.0, sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. Depuis que rien n’est rejoué, la recherche demande 9 à 20 secondes de calcul, soit 25 à 55 secondes en jeu à 60 images par seconde (Voleur, Paladin, Guerrier et Mage, quatre tirages chacun).
 
 | Personnage | Tenue portée | Modèle pré-raid de WoWSims | Trouvée hors raid | Avec honneur, réputations et jetons |
 | --- | ---: | ---: | ---: | ---: |
