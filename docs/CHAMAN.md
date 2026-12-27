@@ -13,6 +13,7 @@ Les deux moteurs ne sont jamais en place ensemble ([comment](CLASSES.md#ce-quil-
 | `ShamanCombat.lua` | ses sorts, ses talents, ses totems, les ensembles et les reliques que lui seul porte, sa liste de priorités, ses habitudes, ses icônes, la préparation de sa page |
 | `Casters.lua`, `CasterProfiles.lua`, `CasterEngine.lua` | tout ce qu’il partage avec le [Mage](MAGE.md) : la mana, le temps, la fiche, les effets des pièces, les pages |
 | `Shaman.lua` | ses rôles, ses destinations et ses pièces, écrits par `tools/gear_modules.py` |
+| `Healers.lua`, `ShamanHeal.lua` | [ses soins](#le-chaman-restauration), posés sur le moteur d’Élémentaire |
 
 `tools/caster_bench.go` produit les références, `tests/casters.py` compare, `tests/shaman.py` contrôle les règles.
 
