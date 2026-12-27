@@ -19,9 +19,10 @@ def cases():
     def put(name,build,**how):out[name]=(build,how)
     for build in ("disc","holy"):
         for group in (1,5):
-            for seconds in (15,45,180,300):put("%s %d %d"%(build,group,seconds),build,group=group,time=seconds)
-            put("%s %d 45 alone"%(build,group),build,group=group,time=45,raid=False)
-            put("%s %d 180 alone"%(build,group),build,group=group,time=180,raid=False)
+            # Not a round number: half of the heals would then end with the fight itself.
+            for seconds in (15,45,180,300):put("%s %d %d"%(build,group,seconds),build,group=group,time=seconds+.7)
+            put("%s %d 45 alone"%(build,group),build,group=group,time=45.7,raid=False)
+            put("%s %d 180 alone"%(build,group),build,group=group,time=180.7,raid=False)
     return out
 # ---- one side: DeltaSim
 def load(token="PRIEST"):

@@ -145,13 +145,14 @@ function H.fight(c,f,own,k)
   local toll,might=floor(a.share*p.baseMana/100+.5)*(1+V(T,"mentalAgility")/100),{mods={direct=1+a.e[1]/100,ticks=1+a.e[1]/100},dur=a.dur}
   k.major({name="Power Infusion",cd=a.cd,fits=function() return k.left()>=toll end,play=function() k.pay(toll);k.wear(might) end})
  end
- local springs=H.springs(k)
+ local springs,blood=H.springs(k),nil
  if p.race=="Undead" then
   local row,each=C.spells.darkSacrifice,C.auras.darkSacrifice.mana[1]
   local n=row.dur/row.every
   local drink=k.pulses(function() k.gain(each+k.spirit()/n) end)
+  blood=function() return each*n+k.spirit() end
   S.darkSacrifice=k.spell(row,{harmful=false,act=function() drink(n,row.every) end})
-  springs[#springs+1]={name=row.name,m=S.darkSacrifice.clock,gives=each*n+p.spirit}
+  springs[#springs+1]={name=row.name,m=S.darkSacrifice.clock,gives=blood()}
  end
 
  -- ---- the list: what each heal gives, costs and takes, on average, says which ones are fast and which ones are thrifty (H.plan).
@@ -193,7 +194,7 @@ function H.fight(c,f,own,k)
   if mode==BUSY then return end
   if mode~=BEFORE then
    if k.others() then return true end
-   if S.darkSacrifice and k.full()-k.left()>=springs[#springs].gives then
+   if S.darkSacrifice and k.full()-k.left()>=blood() then
     local one,at=usher(S.darkSacrifice);if one then return one,at end
    end
    if mode==AFTER then return end
