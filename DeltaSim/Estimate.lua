@@ -267,12 +267,15 @@ end
 local function note(m,s)
  local a,b=m.own.samples,s.held.samples
  local n=min(#a,#b)
- local sum,square=0,0
- for i=1,n do local d=b[i]-a[i];sum=sum+d;square=square+d*d end
+ local sum,square,own=0,0,0
+ for i=1,n do local d=b[i]-a[i];sum=sum+d;square=square+d*d;own=own+a[i] end
+ -- In the unit of the gaps (UI.lua).
+ local by=S.measure=="hold" and 100*n/own or 1
+ sum,square=sum*by,square*by*by
  s.n,s.mean=n,sum/n
  -- Two or three fights that agree by accident prove little: the spread is read with a small reserve.
  s.var=max(0,square/n-(sum/n)^2)/max(1,n-1)*(1+3/n)
- if s.light then s.var=max(s.var,((.3*s.mean)^2+(.005*Q.dps(m))^2)/n) end
+ if s.light then s.var=max(s.var,((.3*s.mean)^2+(.005*S.scale(Q.dps(m)))^2)/n) end
 end
 -- Plays the missing fights of a step. run(jobs,n,kept) is the caller's, which knows when to give way.
 function Q.measure(m,s,n,run)
@@ -321,7 +324,7 @@ function Q.value(m,terms,partly,v)
  end
  local low=m.ref.level and m.ref.level<60 and min(1,Q.dps(m)/600) or 1
  v=v or {guess=true,n=0}
- v.delta,v.size,v.margin=delta,size,sqrt(4*var+(.5*low+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*Q.dps(m))^2)
+ v.delta,v.size,v.margin=delta,size,sqrt(4*var+(.5*low*S.grain+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*S.scale(Q.dps(m)))^2)
  return v
 end
 -- The most that an effect unknown to the estimate was seen to bring, as a share of the damage: a piece used on

@@ -30,6 +30,8 @@ cp "$root/tools/effects_test.go" "$root/tools/reference_test.go" "$root/tools/tr
   && go build -tags=with_db -o "$ref/bin/enhancement_bench" "$root/tools/enhancement_bench.go" \
   && go build -tags=with_db -o "$ref/bin/rogue_bench" "$root/tools/rogue_bench.go" \
   && go build -tags=with_db -o "$ref/bin/cat_bench" "$root/tools/cat_bench.go" \
+  && go build -tags=with_db -o "$ref/bin/tank_bench" "$root/tools/tank_bench.go" \
+  && go build -tags=with_db -o "$ref/bin/heal_bench" "$root/tools/heal_bench.go" \
   && go build -tags=with_db -o "$ref/bin/area_bench" "$root/tools/area_bench.go" \
   && go build -tags=with_db -o "$ref/bin/weights_bench" "$root/tools/weights_bench.go" \
   && go build -tags=with_db -o "$ref/bin/any_bench" "$root/tools/any_bench.go" \
@@ -57,6 +59,11 @@ Reference $sha ready under .ref/forever.
     RS_TRIALS=4000 ../bin/caster_bench shaman                 -> tests/shaman_refs.json, in the same way, RS_TRIALS=8000 with RS_SWAPS
     RS_TRIALS=4000 ../bin/caster_bench druid                  -> tests/druid_refs.json, with RS_WAYS too for talents and habits, one by one
     RS_TRIALS=4000 ../bin/cat_bench                           -> tests/cat_refs.json, with RS_TARGETS, RS_VARIATION, RS_HABITS or RS_TALENTS
+    RS_TRIALS=5000 ../bin/tank_bench warrior                  -> tests/warrior_tank_refs.json, with RS_TARGETS or RS_VARIATION as above
+      (_multi, _varied), RS_WAYS=1 for a talent, a habit or a people at a time (_ways). The same for paladin and bear
+    python3 tools/tank_wear.py WARRIOR, from the root          -> tests/warrior_tank_wear_refs.json, one change of gear at a time
+    python3 tests/heal_check.py cases .ref/heal.cases.json, from the root, then ../bin/heal_bench ../heal.cases.json ../../tests/heal_refs.json
+      -> the healers, with the list of priorities that DeltaSim plays (HEAL_N fights a case, 3000)
     RS_TRIALS=10000 ../bin/caster_bench priest                -> tests/priest_refs.json, with RS_EDITS too (python tests/priest.py edits talents, or habits)
     RS_TRIALS=4000 ../bin/caster_bench warlock                -> tests/warlock_refs.json
     ../bin/weights_bench 3000 warlock aff_wrack sm_ruin demo_fire_brand demo_shadow_brand destro   -> the table of docs/DEMONISTE.md
@@ -70,7 +77,10 @@ Reference $sha ready under .ref/forever.
     RS_TRACE=1 RS_CASE="pre solo 45" ../bin/enhancement_bench Stormstrike 17364
     RS_TRACE=1 RS_SEED=5 RS_ONE="hemo 14:19019" ../bin/rogue_bench Thunderfury 21992
     RS_TRACE=1 RS_ONLY=cat RS_CASE="page raid 180" ../bin/cat_bench Shred Rip
+    RS_TRACE=1 RS_ONLY=balanced RS_CASE="page raid 180" ../bin/tank_bench warrior Block 23925
     RS_TRACE=3 RS_TRACE_FILTER="Blade Flurry,1230700" go test -tags=with_db ./sim/rogue -run '^TestDeltaSimTrace\$' -count=1 -v
+    TRACE_SEED=3 ../bin/heal_bench ../heal.cases.json trace "holy 5 180" Renew
   Lua side: python tests/detail.py holy_shock pre 180 1    python tests/check.py 1000 3 --detail
     python tests/warrior_check.py refs 2000 --only=arms --case="pre raid 180" --detail
+    python tests/tank_check.py WARRIOR refs 2000 --only=balanced --case="page raid 180" --detail
 TXT

@@ -22,14 +22,14 @@ end
 P.fit=fit
 -- Whole numbers from ten up: the margin of a simulation is wider than their decimals. The
 -- tooltips keep them.
-local function digits(v) return math.abs(v)>=9.95 and 0 or 1 end
-local function short(text) return comma((text:gsub("%.0$",""))) end
+local digits=S.digits
+local function short(text) return (text:gsub("[.,]0( ?%%?)$","%1")) end
 function P.number(v) return short((S.deltaDisplay(v,digits(v)))) end
 -- A margin is never written as zero.
-function P.margin(v) return short(string.format("%."..digits(v).."f",math.max(.1,v))) end
+function P.margin(v) return short(S.around(v)) end
 function P.exact(row)
  local amount=V.amount(row)
- return amount and amount..(row.margin and comma(string.format(" ± %.1f",math.max(.1,row.margin))) or "")
+ return amount and amount..(row.margin and " ± "..S.written(string.format("%.1f",math.max(.1,row.margin))) or "")
 end
 -- The words of a comparison, then how far its number can be wrong.
 function P.sure(row,label)
@@ -228,7 +228,7 @@ local function card(ui,e,x,y,w,h,flag,hot,full)
   if ahead then line(231,ahead,F.tone[e.ahead.face],13) end
  else
   local number=P.number(row.delta)
-  local zero=number=="0"
+  local zero=math.abs(row.delta)<.05
   F.text(ui,x+6,y+150,w-12,34,zero and word or number,tone,zero and fit(word,w-12,24) or 28,"CENTER")
   F.gauge(ui,x+14,y+192,w-28,11,face,row.delta,row.margin,full)
   if row.direction~="equal" then

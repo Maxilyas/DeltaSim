@@ -4,7 +4,7 @@ enchants and the suffixes are in Gear.lua (tools/gear.py), what a class may wear
 The Hunter has an engine and one way to be played (engine="mana", ManaProfiles.lua). For the others the module says how
 the class can be played (roles), which statistics count for each way (epStats of the reference) and the weights that the
 reference publishes for it, if any. Some of them have an engine too: the Paladin the Hunter's, for one role of his three,
-the Warrior his own (engine="rage"), for two, the Mage (engine="caster", CasterProfiles.lua). The Shaman has two, the Mage's and his own.
+the Warrior his own (engine="rage"), for all of his, the Mage (engine="caster", CasterProfiles.lua). The Shaman has two, the Mage's and his own.
 docs/CLASSES.md says what each step asks for."""
 import json,re
 from pathlib import Path
@@ -273,8 +273,8 @@ def code(path,marker=None):
 # styles: the saved sheets of a Paladin have always said that he has none.
 W,P,D,S='warrior','priest','druid','shaman'
 PLAIN={
- 'Warrior':dict(color='D9B48A',first='arms',engine='rage',fights=('arms','fury'),number=1,sets='tests/warrior_sets.json',
-  styles=dict(arms='arms',fury='fury',fury2h='fury_2h'),roles=[
+ 'Warrior':dict(color='D9B48A',first='arms',engine='rage',fights=('arms','fury','tank'),number=1,sets='tests/warrior_sets.json',
+  styles=dict(arms='arms',fury='fury',fury2h='fury_2h',balanced='tank',threat='tank'),roles=[
   dict(key='arms',spec='warrior/dps',tree=1,two=True,weights=[('arms','warrior/dps/presets.ts','PreBiSArmsEpWeights')],
    builds=[('arms',('warrior/dps/presets.ts','ArmsTalents'),dict(pre='warrior/dps/gear_sets/prebis_arms.gear.json',bis='warrior/dps/gear_sets/bis_arms.gear.json'))]),
   dict(key='fury',spec='warrior/dps',tree=2,weights=[('fury','warrior/dps/presets.ts','PreBiSFuryEpWeights'),('fury2h','warrior/dps/presets.ts','PreBiSFury2HEpWeights',True)],
@@ -315,7 +315,7 @@ PLAIN={
    # before them: Healing Light waited for level 20 instead of 15, Illumination ended at 31 instead of 24.
    ('holyRoad','holy','spiritualFocus=5 healingLight=3 reverence=2 illumination=5 divineFavor=1 infusionOfLight=2 oathOfLight=1 divinePrecision=1 holyShock=1 boundlessLight=2 divinePrecision=2 '
    'divineStrength=1 holyPower=5 lightsVigil=1 divineIntellect=5 divineStrength=5 precision=3 sacredDuty=2 toughness=5 anticipation=1')]),
- 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow','smite'),roles=[
+ 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow','smite','disc','holy'),roles=[
   # The cap of a Priest is that of a school. Shadow Focus helps his Shadow spells; Holy Precision already leaves nothing to
   # miss to a Holy one, and the weights of Smite are those of who has it.
   dict(key='shadow',spec='priest/dps',tree=3,aim='shadowFocus',schools=['shadow'],weights=[('shadow','priest/dps/presets.ts','ShadowEpWeights')],
@@ -466,7 +466,7 @@ def roads(key,c):
     talent up to this rank, in this order (Companion.lua). The code of the whole comes from the order."""
     trees=json.loads((repo/'ui/sim/talents/trees'/(key.lower()+'.json')).read_text(encoding='utf-8'))
     most={t['fieldName']:t['maxPoints'] for tree in trees for t in tree['talents']}
-    out=[]
+    out=[];strikes={r['key'] for r in c.get('roles',()) if spec(r['spec'])[1]=='kill' and r['key'] in c.get('fights',(r['key'],))}
     for name,role,order in c.get('roads',()):
         ranks={}
         for step in order.split():
@@ -474,7 +474,7 @@ def roads(key,c):
             ranks[word]=int(n)
         assert sum(ranks.values())==51,(name,sum(ranks.values()))
         # measured: tools/roads.py found no order that saves more than two per cent of the time. Its fights are those of who strikes.
-        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),**({} if role and role not in c.get('fights',(role,)) else {'measured':True}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
+        out.append(dict(name=key.upper()+'.'+name,**({'role':role} if role else {}),**({} if role and role not in strikes else {'measured':True}),order=order,code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-')))
     return ['module.roads='+lua(out)] if out else []
 def plain(key,c):
     token=key.upper()

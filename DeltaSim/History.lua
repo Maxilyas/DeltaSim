@@ -194,7 +194,7 @@ local function called(c)
  if not c.piece then return c.enchant and D.enchant(c.enchant) or T("work.noEnchant") end
  return c.id and name(c.id) or T("history.without",name(c.old))
 end
-local function near(v) return S.comma(string.format(v.margin<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin))) end
+local function near(v) return S.around(v.margin) end
 local function inside(v) return math.abs(v.delta)<=v.margin or math.abs(v.delta)<.05 end
 -- "+31 DPS, à 4 près". A gap inside its margin is told as one that cannot be told, and an effect that the calculation
 -- leaves out is told too, unless it can only make the answer surer.
@@ -407,7 +407,7 @@ function H.draw(ui,X,Y,w,h)
   head(ui,X,Y,w,close and "=" or W.number(v.delta),v.n<B.firm and F.dim or F.tone[face],T(close and "history.sinceClose" or "history.since",when(list[1])),under,T("history.how"))
   ui.hit(X+12,Y+4,w-224,HEAD-8,nil,T("history.whole").."\n"..W.explain(v)).answer=W.answer(v)
  else F.well(ui,X,Y,w,HEAD);F.text(ui,X+16,Y+8,w-32,44,whole.error or T("history.wait"),F.dim,14) end
- local top=S.results and (S.results.gain and S.results.dps-S.results.gain or S.results.dps) or v and v.dps
+ local top=S.results and (S.results.gain and S.before(S.results.dps,S.results.gain) or S.results.dps) or v and v.dps
  local y=Y+HEAD+GAP
  local steps,texts={},{}
  for j=2,n do steps[j]=measured(list[j-1],list[j]);texts[j]={result(rows[j-1],steps[j])} end
@@ -419,9 +419,9 @@ function H.draw(ui,X,Y,w,h)
    local why=q and S.verdict.because(q)
    points[j]={value=value,label=when(p),tip=text and told(p,steps[j],text)..(why and "\n"..why or "")..(q and q.note and "\n"..q.note or "") or when(p).."\n"..T("history.start"),
     face=face,note=q and (face=="up" or face=="down") and W.number(q.delta) or nil,weight=q and math.abs(q.delta) or 0,run=choose(p)}
-   if q then value=value-q.delta end
+   if q then value=S.before(value,q.delta) end
   end
-  stairs(ui,X,y,w,CHART,points,picked,S.unit)
+  stairs(ui,X,y,w,CHART,points,picked,S.total())
  else
   F.well(ui,X,y,w,CHART)
   F.text(ui,X+100,y+100,w-200,40,T("history.measuring"),F.ink,15,"CENTER",2)

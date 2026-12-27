@@ -1,0 +1,265 @@
+"""The tanks: what a blow of the boss takes, what each technique threatens, and what the player reads.
+
+    python tests/tank.py                  everything
+    python tests/tank.py blows threat     only these
+
+A rule is read on a fight whose luck is fixed, as in tests/warrior.py: the tank wears one weapon and one shield made for the test, without
+any other statistic. The place in the reference is beside each rule (revision in DeltaSim/Catalog.lua). How close whole fights are, and
+what a piece brings beside what it brings in WoWSims, is measured by tests/tank_check.py."""
+import sys
+import modules,warrior
+from warrior import Fight,near,AP
+BLADE,SHIELD=warrior.BLADE,990005
+def load():
+    if not warrior.VM:
+        vm=modules.load("WARRIOR.tank");vm.execute(warrior.SETUP,name="tests/warrior.py");warrior.VM.append(vm)
+        vm.execute('DeltaSimCatalog.items[990005]={name="Shield",kind=13,hand=3,wt="Shield",stats={blockv=100,armorValue=3000},ilvl=60,q=3,phase=1}')
+    return warrior.VM[0]
+def tank(talents=None,shield=True,**more):
+    load();options=dict(dict(thunder=False,demo=False,rend=False),**more.pop("options",{}))
+    return Fight("tank",talents or {},(BLADE,SHIELD) if shield else (BLADE,),options=options,**more)
+def beside(f,word):return f.r.beside[word].mean
+# ---- the boss of the reference (encounters/default_ai.go, "Default/Raid Target"): a blow every three seconds
+LOW,SPREAD,EVERY,ARMOR=4843*1.05,.116,3,5755
+def blow(attack=321.4*1.05,flat=0,armor=0,inspired=0,firm=0,miss=4.4,dodge=3.4,parry=4.4,block=None,crit=5.6,value=0,taken=.9):
+    """What it takes from him on average: one roll, whose ways out follow one another (spell_outcome.go)."""
+    low=LOW*(1+attack*.00143/1.05)+flat;span=LOW*SPREAD;out=0
+    left=100-miss-dodge-parry
+    blocked=min(left,block or 0);left-=blocked
+    crit=min(left,crit);left-=crit
+    crush=min(left,15);left-=crush
+    for share,worn in ((1-inspired,armor),(inspired,1.25*armor)):
+        let=taken*(1-(worn+firm)/(worn+firm+ARMOR));mean=(low+span/2)*let
+        out+=share*(blocked*(mean-value)+(2*crit+1.5*crush+left)*mean)/100
+    return out
+def takes(f,**table):near(beside(f,"taken"),blow(**table)*round(f.seconds/EVERY)/f.seconds,table)
+def blows():
+    # Eighty Agility: 4 % of dodge, less the six tenths of three levels, and 160 armor (target.go, newAttackTableHand).
+    takes(tank(shield=False),armor=160)
+    # Defense: a twenty-fifth of a point each to the miss, the dodge and the parry, and off the critical strikes.
+    f=tank(dict(anticipation=5),shield=False);defense=.04*20
+    takes(f,armor=160,miss=4.4+defense,dodge=3.4+defense,parry=4.4+defense,crit=5.6-defense)
+    takes(tank(dict(deflection=5),shield=False),armor=160,parry=9.4)
+    # What the group takes from it: 37 from the blow, 204 attack power, two blows in a hundred, and the armor that a healer quickens.
+    takes(tank(shield=False,target=dict(curseOfWeakness=True)),armor=160,flat=-37)
+    takes(tank(shield=False,target=dict(vindication=True)),armor=160,attack=321.4*1.05-204)
+    takes(tank(shield=False,target=dict(insectSwarm=True)),armor=160,miss=6.4)
+    takes(tank(shield=False,target=dict(inspired=.53)),armor=160,inspired=.53)
+    # The armor of a drink and that of a buff are not quickened (ArmorNoMods).
+    takes(tank(shield=False,target=dict(inspired=1),consumes=(13445,)),armor=160,inspired=1,firm=450)
+    # His shield takes its value, and a twentieth of his Strength less one, from the blows that it meets.
+    takes(tank(seconds=3),armor=3160,block=4.4+75,value=105)
+    # Demoralizing Shout does not add to Vindication: the strongest alone. It lies on the boss from the first second and a half on.
+    cried=beside(tank(shield=False,options=dict(demo=True),target=dict(vindication=True)),"taken");near(cried,beside(tank(shield=False,target=dict(vindication=True)),"taken"),"the strongest of two",2e-3)
+    # Thunder Clap: a fifth less speed, for as long as he keeps it up.
+    slow=tank(shield=False,options=dict(thunder=True),seconds=120);near(beside(slow,"taken")/beside(tank(shield=False,seconds=120),"taken"),1/1.2,"Thunder Clap",.03)
+    print("Blows of the boss: the roll, defense, armor, what a group takes from it, the shield, the shout, the clap OK")
+def techniques():
+    """What he strikes with (shield_slam.go, revenge.go, thunder_clap.go), in Defensive Stance: a tenth less."""
+    f=tank(dict(shieldSlam=1),options=dict(thunder=True,demo=True,rend=True))
+    near(f.hit("Shield Slam"),.9*(640.0285714+29.9428571/2+2*105),"Shield Slam: its own, and twice what the shield takes")
+    near(f.hit("Revenge"),.9*(109.0704225+23.8591549/2+.25*AP),"Revenge")
+    near(tank(dict(shieldSlam=1,improvedRevenge=2)).hit("Revenge"),1.4*f.hit("Revenge"),"Improved Revenge")
+    for id,seconds,cost,what in ((23925,6,20,"Shield Slam"),(11601,5,5,"Revenge"),(2565,5,10,"Shield Block"),(11581,6,20,"Thunder Clap")):
+        assert f.gap(id)>=seconds-1e-6 and f.costs(id)=={cost},(what,f.gap(id),f.costs(id))
+    # Revenge answers a blow that he avoided or that his shield met, and nothing else.
+    hit=tank(dict(shieldSlam=1),rolls={"foe hit":.9999});assert not hit.times(11601),hit.times(11601)
+    # Without a shield, neither slam nor block.
+    bare=tank(dict(shieldSlam=1),shield=False);assert not bare.times(23925) and not bare.times(2565)
+    # Off is off.
+    off=tank(options=dict(sunder="none"));assert not any(off.times(i) for i in (11581,11556,11574,11597))
+    print("Techniques: damage, cost and cooldown, what opens Revenge, what asks for a shield OK")
+def threat():
+    """Threat: the damage, what a technique adds when it lands, and five a point of rage that his shield gives (spell_data_auto_gen.go)."""
+    def total(f,stance,shielded=0):
+        flat=lambda name,n:n*(lambda a:a.hits+a.crits if a else 0)(f.r.abilities[name])
+        revenge=f.r.abilities["Revenge"]
+        return stance*(beside(f,"damage")*f.seconds+flat("Shield Slam",254)+flat("Heroic Strike",145)+flat("Demoralizing Shout",47)+(1.25*revenge.dps*f.seconds if revenge else 0)+5*shielded)
+    f=tank(dict(shieldSlam=1),options=dict(demo=True))
+    near(beside(f,"threat")*f.seconds,total(f,1.8),"Defensive Stance")
+    g=tank(dict(shieldSlam=1,defiance=3),options=dict(demo=True))
+    near(beside(g,"threat")*g.seconds,total(g,1.8*1.2),"Defiance")
+    # Every blow is blocked: five points of rage each, five of threat for a point.
+    k=tank(dict(shieldSlam=1,shieldSpecialization=5),options=dict(demo=True),rolls={"foe hit":.2})
+    fed=beside(k,"threat")*k.seconds/1.8-total(k,1)
+    near(fed,20*5*5,"Shield Specialization: twenty blocks, five points of rage each")
+    # A sunder has 206, and a twentieth of his attack power.
+    with_,without=tank(dict(shieldSlam=1),options=dict(sunder=None),seconds=20),tank(dict(shieldSlam=1),seconds=20)
+    n=with_.r.abilities["Sunder Armor"];near(beside(with_,"threat")*20,total(with_,1.8)+1.8*(n.hits+n.crits)*(206+.05*AP),"Sunder Armor")
+    assert without.r.abilities["Sunder Armor"] is None
+    print("Threat: the stance, Defiance, five techniques, the rage of the shield OK")
+def answer():
+    """One fight, three measures: whatever he asks, the two others are the same numbers beside it."""
+    vm=load();g=vm.globals();E,M=g.DeltaSimEngine,g.DeltaSimProfiles
+    index=next(i for i,b in g.DeltaSimClasses.active.builds.items() if b.role=="tank")
+    def runs(aim,change=None):
+        b=M.preset(index,True,"Human");b.options.aim=aim
+        if change:change(b)
+        return E.Run(M.build(b,vm.table_from(dict(duration=60,durationVariation=5))),40,3)
+    def read(r,aim):return {**{w:r.beside[w].mean for w in ("hold","threat","damage","taken") if r.beside[w]},aim:r.dps}
+    a,b,c=(read(runs(aim),aim) for aim in ("hold","threat","damage"))
+    assert a.keys()==b.keys()==c.keys() and all(abs(a[k]-b[k])<1e-9*a[k] and abs(a[k]-c[k])<1e-9*a[k] for k in a),(a,b,c)
+    life=M.build(M.preset(index,True,"Human"),vm.table_from(dict(duration=60))).maxHealth
+    near(a["hold"],life/a["taken"],"his health over what he takes a second",1e-9)
+    # Stamina alone: he takes the same and holds longer, by as much as his health grew.
+    plain=runs("hold")
+    vm.execute("function more(p) p.maxHealth=p.maxHealth*1.1 end")
+    p=M.build(M.preset(index,True,"Human"),vm.table_from(dict(duration=60,durationVariation=5)));p.maxHealth*=1.1
+    near(E.Run(p,40,3).dps,1.1*plain.dps,"a tenth more health",1e-9)
+    delta,margin=g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40)
+    near(delta,.1*plain.dps,"the difference, fight by fight",1e-9);assert 0<margin<.05*delta,margin
+    # What he reads: a share of the time he holds, in percent. The other measures keep their unit, beside it.
+    vm.execute('DeltaSim.measured("hold")')
+    share,around=g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40)
+    near(share,10,"a tenth more health in percent",1e-9);near(around/share,margin/delta,"its margin",1e-9)
+    near(g.DeltaSim.pairedDiff(plain.samples,E.Run(p,40,3).samples,40,1,"threat")[0],delta,"another measure",1e-9)
+    vm.execute('DeltaSim.measured()')
+    print("One fight, three measures: the same whatever is asked, his health over what he takes OK")
+def coverage():
+    """Every piece, enchant and drink that he can wear: it is played, or the player reads that it is not."""
+    vm=load()
+    n,open_,bad=vm.eval('''(function()
+ local db,M,I,info,F,D,E=DeltaSimCatalog,DeltaSimProfiles,DeltaSimItems,DeltaSimEffectInfo,DeltaSimFoe,DeltaSimClasses.active.combat,DeltaSimEngine
+ local tank;for j,b in ipairs(DeltaSimClasses.active.builds) do if b.role=="tank" then tank=tank or j end end
+ local n,open,bad=0,0,{}
+ local set={duration=20,durationVariation=0}
+ local function try(what,change)
+  local b=M.preset(tank,true,"Human");change(b)
+  local ok,why=pcall(function()
+   local p=M.build(b,set);assert(not p.error,p.error)
+   local r=E.Run(p,2,5)
+   for _,w in ipairs({"taken","threat","damage"}) do local v=r.beside[w].mean;assert(v==v and v>0 and v<1e6,w) end
+   assert(r.dps==r.dps and r.dps>0)
+  end)
+  n=n+1;if not ok then bad[#bad+1]=what.." "..tostring(why) end
+ end
+ for id,i in pairs(db.items) do
+  if not i.leveling and id<990000 and not i.suffix then
+   for _,s in ipairs({17,16,18,1,2,3,15,5,9,10,6,7,8,11,13}) do if M.fits(i,s) then
+    if M.partialItem(id) then open=open+1 end
+    if F.pieces[id] and not F.tell(id):find("%w") then bad[#bad+1]=id.." says nothing" end
+    if (I.items[id] or F.pieces[id] or i.special) and M.canEquip(M.preset(tank,true,"Human").gear,s,id) then try("piece "..id,function(b) M.equip(b,s,id) end) end
+    break
+   end end
+  end
+ end
+ for id in pairs(F.enchants) do assert(F.tell(id,true):find("%w"));for _,e in ipairs(db.enchants) do if e.id==id then for _,s in ipairs({5,16,17}) do
+  local b=M.preset(tank,true,"Human");if M.enchantFits(e,db.items[b.gear[s]]) then try("enchant "..id,function(z) z.ench[s]=id end);break end end end end end
+ for id in pairs(db.consumes) do try("drink "..id,function(b) b.consumes[id]=true end) end
+ return n,open,table.concat(bad,"\\n")
+end)()''')
+    assert not bad,bad
+    assert n>400 and open_<60,(n,open_)
+    print("%d pieces, enchants and drinks played by a tank, %d pieces named as not counted OK"%(n,open_))
+def screens():
+    """Everything a level 60 tank opens: his answers in percent, the two other measures, his aim, and no DPS where nothing is damage."""
+    import classes
+    vm=classes.session("WARRIOR",60);vm.execute(SCREENS,name="screens")
+    again=classes.session("WARRIOR",60,vm.eval("serialize(DeltaSimDB)"))
+    again.execute('start();assert(S.engine=="rage" and S.roles.now.key=="tank" and S.measure=="threat" and S.unit==S.text("unit.threat"),tostring(S.measure))')
+    classes.session("WARRIOR",60,'{language="en"}').execute(ENGLISH,name="english")
+    print("Pages of a level 60 tank: survival, threat, damage, solo, the settings, five pages, five rooms, both languages OK")
+START=r'''
+start();R,E,H=S.roles,S.essential,S.companion
+DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=45,0,60
+local b;for _,x in ipairs(S.class.builds) do if x.role=="tank" then b=b or x end end
+worn={};for k,v in pairs(b.gear) do worn[k]=v end
+S.state.talentString=b.code;reread()
+assert(R.now.key=="tank" and R.why=="talents" and S.engine=="rage" and S.measure=="hold" and S.unit==S.text("unit.hold") and S.sheet and not S.ep)
+-- Words: every text on the screen, and what the mouse says over it.
+local function words()
+ S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+ local out={}
+ for _,c in ipairs(S.layout()) do for _,w in ipairs({c.text or "",c.tip or "",c.nativeTip or ""}) do if w~="" then out[#out+1]=w end end end
+ return out
+end
+-- DPS is his damage, whatever he asks for: written after a number, or in the sentence of a page that says that it is damage.
+local function sound(where)
+ for _,w in ipairs(words()) do
+  local text=w:gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):gsub("\194\160"," ")
+  for from in S.measure and text:gmatch("()DPS") or function() end do
+   local before=text:sub(math.max(1,from-14),from-1)
+   local fine=before:find("[%d=] $") or text=="DPS"
+   for _,key in ipairs({"real.view.low","real.view.real","real.title","real.start","real.none","aim.damage.tip"}) do local t=S.texts[key];if t and text:find(t,1,true) then fine=true end end
+   assert(fine,where..": "..text)
+  end
+ end
+end
+'''
+SCREENS=START+r'''
+-- A shield against his: the answer in percent, then his threat and his damage on one line, for who asks.
+local item=S.loot.parse(mockItem(1168));S.loot.calculate(item,60);mockDrain(200000)
+local v=S.verdict.current(item);local row=v.rows[1]
+assert(row.unit=="survie" and not row.percent and row.beside and #row.beside==2 and row.beside[1].word=="threat" and row.beside[2].word=="damage" and not row.causes,serialize(row))
+row.beside={{word="threat",delta=-11,margin=2,share=-1},{word="damage",delta=.4,margin=.5,share=.1}}
+assert(S.verdict.measures(row)=="-11 TPS",S.verdict.measures(row))
+row.beside[2]={word="damage",delta=-5.3,margin=.5,share=-2}
+local aside=S.verdict.measures(row);assert(aside=="-11 TPS   ·   -5,3 DPS",aside)
+local function lines(short) return table.concat(S.verdict.lines(item,v,not short),"\n") end
+local t=lines(true);assert(t:find("%d %% survie|r") and not t:find("TPS",1,true) and not t:find("Mais",1,true),t)
+t=lines(false);assert(mockTold(t,"-11 TPS") and mockTold(t,"-5,3 DPS") and t:find("%d %% survie|r") and t:find("± %d,%d %%|r") and not t:find("de tes dégâts",1,true),t)
+-- The short answer only speaks of the rest when it is worth a second thought: a better piece that costs a twentieth of a measure, the worst.
+local kept=row.delta;row.delta,row.direction,row.partial,row.status=math.abs(kept),"gain",false,"gain"
+assert(not S.verdict.price(row));row.beside[1].share,row.beside[2].share=-5.2,-12.4;assert(S.verdict.price(row)=="Mais -12 % de dégâts",S.verdict.price(row))
+row.beside[2].margin=6;assert(S.verdict.price(row)=="Mais -5 % de menace" and mockTold(lines(true),"Mais -5 % de menace"),lines(true))
+row.delta,row.direction=-math.abs(kept),"loss";assert(not S.verdict.price(row))
+-- The unit of his role speaks for it under a piece of the bags. Not when his talents say another one, nor in DPS.
+DeltaSimDB.tips,DeltaSimDB.hinted=nil,99
+local function under()
+ GameTooltip:hover(mockItem(1168));mockDrain(200000);local t=GameTooltip:body();GameTooltip:Hide();assert(mockTold(t,S.unit),t)
+ return mockTold(t,S.text("tip.role",R.now.name)),t
+end
+S.loot.scanBags();S.state.told=nil;local named,t=under();assert(not named,t)
+-- What his shield does is said for a tank.
+assert(S.mana.guards(1168):find("par coup reçu",1,true) and S.mana.guards(13243))
+for page=1,5 do E.navigate(page);open();mockDrain(200000);sound("page "..page) end
+for _,room in ipairs({"talents","prep","target","sets","bench"}) do if S.workshop.rooms[room] then E.lab(room);mockDrain(200000);sound("room "..room) end end
+-- The page of the fight: seconds in front of a boss, his damage alone in front of a creature.
+E.navigate(3);S.simulate(false,true,true);mockDrain(200000)
+local m=S.essentialModel().fight
+-- A total, that its tooltip explains.
+for _,t in ipairs(m.contexts) do assert(t.value and t.unit==(t.key=="solo" and "DPS" or "s"),t.key) end
+assert(#m.weights.rows>0 and m.weights.rows[1].text:find(",",1,true))
+local top=0;for _,x in ipairs(m.bars) do top=top+x.value end
+assert(math.abs(top/S.results.beside.damage.mean-1)<.02,top) -- the bars add up to his damage, not to his seconds
+S.context.apply("solo");mockDrain(200000);assert(S.unit=="DPS" and not S.measure)
+S.context.apply("raid");mockDrain(200000);assert(S.unit=="survie" and S.measure=="hold")
+-- His aim, and what it changes: the unit, the order of the measures, the saved choice.
+E.settings=2;E.navigate(4)
+local rows=S.essentialModel().settings.rows
+local aims;for _,q in ipairs(rows) do if q.key=="aim" then aims=q end end
+assert(aims and #aims.options==3 and aims.options[1].on);sound("settings")
+aims.options[3].run();mockDrain(200000);assert(S.unit=="DPS" and not S.measure and S.profile().options.aim=="damage")
+named,t=under();assert(named,t)
+S.loot.calculate(item,60);mockDrain(200000);row=S.verdict.current(item).rows[1];assert(row.unit=="DPS" and row.beside[1].word=="hold" and row.beside[2].word=="threat")
+R.aim("threat");mockDrain(200000);assert(S.unit=="TPS" and S.measure=="threat" and not under())
+-- His habits: no switch of a Warrior who strikes.
+local seen={};for _,x in ipairs(S.workshop.rooms.target.switches()) do seen[#seen+1]=x.key end
+assert(table.concat(seen," ")=="rend thunder demo sunder shoutRank7 heroicRank9",table.concat(seen," "))
+for page=1,5 do E.navigate(page);mockDrain(200000);sound("threat "..page) end
+-- What he drinks is told by its armor, and the fight that he copies opens the page of a tank, held by a healer.
+S.workshop.rooms.prep.part="drink";E.lab("prep");words()
+local armor;for _,x in ipairs(S.workshop.rooms.prep.rows) do if x.id==13445 then armor=x.text end end
+assert(armor=="+450 armure",tostring(armor))
+local copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB))
+assert(copied.player.protectionWarrior and copied.player.inFrontOfTarget and copied.tanks[1].type=="Player" and copied.player.healingModel.inspirationUptime==.53 and copied.debuffs.curseOfWeakness and copied.debuffs.vindication and copied.debuffs.insectSwarm)
+-- Another role, and back.
+R.choose("fury");mockDrain(200000);copied=S.exchange.decode(S.exchange.fight(S.sheet,DeltaSimDB));assert(copied.player.dpsWarrior and not copied.tanks and not copied.player.healingModel.hps)
+assert(S.unit=="DPS" and not S.measure and S.sheet and S.profile().options.aim==nil)
+R.choose("tank");mockDrain(200000);assert(S.unit=="TPS")
+'''
+ENGLISH=START+r'''
+for _,aim in ipairs(S.mana.aims) do R.aim(aim);mockDrain(200000);for page=1,5 do E.navigate(page);mockDrain(200000);sound(aim.." "..page) end end
+R.aim("threat");assert(S.unit=="TPS")
+R.aim("hold");assert(S.unit=="survival" and S.signed(4.1).." "..S.unit=="+4.1% survival" and S.text("tip.within",S.around(.02),S.unit)=="within 0.1%")
+'''
+RULES=("blows","techniques","threat","answer","coverage")
+def rules(*names):
+    for name in names or RULES:globals()[name]()
+if __name__=="__main__":
+    import parallel
+    names=[a for a in sys.argv[1:] if not a.startswith("-") and not a.endswith(".zip")]
+    if names and all(n in RULES for n in names):rules(*names)
+    else:
+        parallel.run("tank",[j for j in (("rules",()),("screens",())) if not names or j[0] in names])
+        print("Tank OK")

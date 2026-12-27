@@ -108,7 +108,7 @@ function X.describe(saved,sheet,level)
  -- A solo fight with raid support is still the player's choice. Say so.
  if c.key=="solo" then
   if c.raidBuffs then c.warnings[#c.warnings+1]=T("context.raidBuffs") end
-  if c.raidDebuffs then c.warnings[#c.warnings+1]=T("context.raidDebuffs") end
+  if c.raidDebuffs and S.measure~="heal" then c.warnings[#c.warnings+1]=T("context.raidDebuffs") end
  end
  return c
 end
@@ -133,14 +133,16 @@ function X.label(c,full)
  return text
 end
 function X.tip(c)
- local lines={T("context."..c.key),T("context.target",c.level,c.armor),length(c)}
+ local heals=S.measure=="heal" -- nobody to strike
+ local lines={T("context."..c.key),not heals and T("context.target",c.level,c.armor) or nil}
+ lines[#lines+1]=length(c)
  if c.targets>1 then lines[#lines+1]=T("context.targets",c.targets) end
  if c.pause then lines[#lines+1]=T("context.pause",c.pause) end
  if c.front and X.strikes() then lines[#lines+1]=T("context.frontTip") end
  if c.follow then lines[#lines+1]=T("context.follow") end
  lines[#lines+1]=c.biomes and T("biome.context",c.biomes) or T("biome.none")
  lines[#lines+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
- lines[#lines+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
+ if not heals then lines[#lines+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs") end
  for _,text in ipairs(c.warnings) do lines[#lines+1]=text end
  lines[#lines+1]=T("context.cycle")
  return table.concat(lines,"\n")
@@ -288,7 +290,7 @@ function S.method()
  -- No fight for this class: points at level 60 when its role has some, else the statistics.
  if not S.engine then return S.ep and "score" or "statistics",S.unit,not S.ep and {code="level",text=T("reason.level")} or nil end
  local method=S.ep and "score" or "simulation"
- local unit=S.ep and "EP" or "DPS"
+ local unit=S.unit
  if level and level~=60 and not S.beta.on() then return method,unit,{code="level",text=T("reason.level")} end
  return method,unit
 end

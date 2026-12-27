@@ -110,7 +110,7 @@ local function slotUnclear(r)
  local a,b=r.rows[1],r.rows[2]
  if not (a and b and a.delta and b.delta and a.margin and b.margin) then return false end
  local margin=math.sqrt(a.margin^2+b.margin^2)
- return margin>3 and math.abs(a.delta-b.delta)<=margin
+ return margin>3*S.grain and math.abs(a.delta-b.delta)<=margin
 end
 -- Twenty-four fights are an answer when nothing can turn it round: the best place is known and gains half more than its margin, or each
 -- of them loses as much. The bags stop there. The number itself goes on to sixty fights under the mouse.
@@ -125,14 +125,14 @@ function needsPrecision(r)
  if r.n==200 then
   if slotUnclear(r) then return 600 end
   for _,row in ipairs(r.rows) do
-   if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 600 end
+   if row.margin and row.margin>.5*S.grain and math.abs(row.delta)<=row.margin then return 600 end
   end
   return false
  end
  if r.n~=60 then return false end
  if slotUnclear(r) then return 200 end
  for _,row in ipairs(r.rows) do
-  if row.margin and row.margin>1.5 and math.abs(row.delta)<1.5*row.margin then return 200 end
+  if row.margin and row.margin>1.5*S.grain and math.abs(row.delta)<1.5*row.margin then return 200 end
  end
  return false
 end
@@ -157,13 +157,18 @@ local function told()
 end
 -- The game fills a tooltip again five times a second under a mouse that rests: one piece counts once, and keeps its line until another.
 local counted={}
+-- The unit of a role speaks for it: nobody else reads "% survie". Its name is only missing there when the talents say another one.
+local function spoken(role)
+ local base,why=S.roles.base()
+ return S.measure~=nil and role==base and why~="first"
+end
 local function hint(whole,key)
  local d,words=DeltaSimDB,{}
  local t,role=told()
  local mine=counted.key==key and counted.role==(role and role.key) and counted or {}
  local first=S.roles.why=="first"
  -- From the tenth level on, a role that no talent names is a doubt: it is said as long as it lasts.
- if t and (t.n-(mine.told or 0)<HINTS or first and S.live and (S.live.level or 0)>=10) then words[1]=S.text(first and "tip.roleFirst" or "tip.role",role.name) end
+ if t and not spoken(role) and (t.n-(mine.told or 0)<HINTS or first and S.live and (S.live.level or 0)>=10) then words[1]=S.text(first and "tip.roleFirst" or "tip.role",role.name) end
  local n=(d.hinted or 0)-(mine.hinted or 0)
  if whole then n=2*HINTS end
  if n<HINTS then words[#words+1]=S.text("tip.shift") elseif n<2*HINTS and d.tour then words[#words+1]=S.text("tip.window") end
@@ -171,6 +176,7 @@ local function hint(whole,key)
 end
 local function hinted(key)
  local d,t,role=DeltaSimDB,told()
+ if role and spoken(role) then t=nil end
  role=role and role.key
  if counted.key==key and counted.role==role then return end
  counted={key=key,role=role}

@@ -38,7 +38,7 @@ local function numbers(delta,margin)
  local gap=math.abs(delta)
  local function round(v) return tonumber(string.format("%.0f",v)) end
  local fine=gap<9.95 or margin and (round(gap)>round(margin))~=(gap>margin)
- local function write(v,sign) return S.comma((string.format((sign and "%+" or "%")..(fine and ".1f" or ".0f"),v):gsub("%.0$",""))) end
+ local function write(v,sign) return S.written((string.format((sign and "%+" or "%")..(fine and ".1f" or ".0f"),v):gsub("%.0$",""))) end
  return write(delta,true).." "..S.unit,margin and margin>0 and write(math.max(.1,margin)) or nil
 end
 -- "en raid". The fight of the player's own is told by its length and its enemies.
@@ -99,7 +99,7 @@ function H.outfit(row,place)
  for _,q in ipairs(row.parts or {}) do if not q.talents and row.shown.gear[q.slot] and firm(q.value) and B.face(q.value)=="up" then best[#best+1]=q end end
  table.sort(best,function(a,b) return a.value.delta>b.value.delta end)
  local names={}
- for j=1,math.min(2,#best) do names[j]=H.link(row.shown.gear[best[j].slot]).." ("..numbers(best[j].value.delta,best[j].value.margin):gsub(" .*","")..")" end
+ for j=1,math.min(2,#best) do names[j]=H.link(row.shown.gear[best[j].slot]).." ("..numbers(best[j].value.delta,best[j].value.margin):gsub(" [^ ]*$","")..")" end
  if #best>0 and #row.parts>1 then
   local more=text.." "..T("share.mostly",table.concat(names,T("tip.and")))
   if #H.visible(sign(more))<=H.LIMIT then text=more end

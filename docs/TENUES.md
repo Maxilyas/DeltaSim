@@ -17,7 +17,7 @@ Sans tenue enregistrée, ou avec la seule qu’il porte, rien ne change.
 
 ## Pourquoi un mot, et pas un nombre
 
-Le DPS d’une tenue restée dans un sac demanderait ses propres combats, donc autant d’attente à chaque survol que de tenues. Un tank et un soigneur n’ont de toute façon pas de DPS à comparer. Ces lignes viennent des statistiques, avec les mêmes seuils que [le verdict avant le niveau 60](CLASSES.md#les-poids-de-chaque-classe-avant-le-niveau-60) : « Incertain » et « À vérifier » restent des réponses. Le nombre arrive dès qu’il porte la tenue.
+Le DPS d’une tenue restée dans un sac demanderait ses propres combats, donc autant d’attente à chaque survol que de tenues. Un soigneur et la plupart des tanks n’ont de toute façon pas de DPS à comparer. Ces lignes viennent des statistiques, avec les mêmes seuils que [le verdict avant le niveau 60](CLASSES.md#les-poids-de-chaque-classe-avant-le-niveau-60) : « Incertain » et « À vérifier » restent des réponses. Le nombre arrive dès qu’il porte la tenue.
 
 Une même réponse pour tous les rôles, « bon pour toi », a été écartée : elle mélange ce qui sert à tuer et ce qui sert à tenir.
 

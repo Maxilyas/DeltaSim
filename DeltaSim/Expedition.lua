@@ -26,18 +26,18 @@ local function whole(text,w)
  return text.."…"
 end
 local function capital(text) return (text:gsub("^%l",string.upper)) end
-local digits=S.whole
+local digits=S.figure
 local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empty") end
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
-local function short(delta) return math.abs(delta)<.05 and "=" or comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
+local function short(delta) return math.abs(delta)<.05 and "=" or S.signed(delta) end
 -- A gain that more fights can still move says so: a sign before it, and never a color.
 local function gain(o)
  local delta=o.value.delta
  if o.rough then return math.abs(delta)<.05 and "…" or "≈ "..short(delta),dim end
  return short(delta),tone[(V.answer(o.verdict))]
 end
-local function room(margin) return comma(fmt(margin<9.95 and "%.1f" or "%.0f",math.max(.1,margin))) end
+local room=S.around
 local function amount(r) if r.delta and r.unit then return short(r.delta) end end
 -- What does not count for a role is written in grey: the page of the role says so.
 local function shade(cell) return cell.tone=="gain" and tone.up or cell.tone=="loss" and tone.down or S.roles.now and "9C9588" or ink end
@@ -614,7 +614,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   elseif r.partial then note=V.beside(r)
   elseif r.status~="equal" then
    note=V.label(r)
-   if r.percent and r.unit=="DPS" and (face=="up" or face=="down") then
+   if r.percent and (r.unit=="DPS" or S.measure and r.unit==S.unit) and (face=="up" or face=="down") then
     local p=math.abs(r.percent)
     note=T(face=="up" and "items.more" or "items.less",comma(fmt(p<9.95 and "%.1f" or "%.0f",p)))
    end
@@ -663,7 +663,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    F.text(ui,X+18,y+(two and 45 or 50),beside,two and 32 or 22,lay(line,two and 12 or 13,beside,two and 2 or 1),dim,two and 12 or 13,nil,two and 2 or nil)
    if told then S.share.button(ui,X+WI-122,y+50,tell) end
    F.help(ui,X+WI-38,y+51,19,V.origin(r))
-   for _,text in ipairs({V.because(r) or false,r.least and V.beside(r) or false}) do
+   for _,text in ipairs({V.because(r) or V.measures(r) or false,r.least and V.beside(r) or false}) do
     -- What counts most comes first; the rest goes under it rather than off the page.
     if text then
      local rows=long(text,13)>WI-36 and 2 or 1

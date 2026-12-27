@@ -10,13 +10,15 @@ from pathlib import Path
 from time import time
 root=Path(__file__).resolve().parents[1]
 
-SUITES=['ui --audit','hover','engine --class ROGUE','low_rogue','window','engine --class HUNTER','engine --class PALADIN','engine --class MAGE','mage','engine --class WARRIOR','engine --class PRIEST','priest','engine --class PRIEST.smite','smite','engine --class SHAMAN','shaman','engine --class SHAMAN.enhancement','enhancement','engine --class DRUID','druid','engine --class DRUID.cat','cat','stage','engine --class WARLOCK','warlock','display','essential','dock','workshop','social','search','ideal','explain','goals','fight','leveling','progression','classes','quests','reminders','logbook','checkup','present',
+SUITES=['ui --audit','hover','engine --class ROGUE','low_rogue','window','engine --class HUNTER','engine --class PALADIN','engine --class MAGE','mage','engine --class WARRIOR','engine --class WARRIOR.tank','tank','engine --class PRIEST','priest','engine --class PRIEST.smite','smite','engine --class PRIEST.disc','heals','engine --class SHAMAN','shaman','engine --class SHAMAN.enhancement','enhancement','engine --class DRUID','druid','engine --class DRUID.cat','cat','stage','engine --class WARLOCK','warlock','display','essential','dock','workshop','social','search','ideal','explain','goals','fight','leveling','progression','classes','quests','reminders','logbook','checkup','present',
  'rolls','simple','ingame','scenarios','combat_ui','combat_effects','ready','estimate','experts','bar','beta','use_order','hunter_melee','hunter_pets','paladin_vindicte','low_paladin','warrior','low_warrior','low_hunter','low_mage','low_casters --class WARLOCK','low_casters --class PRIEST','low_casters --class SHAMAN','low_casters --class DRUID','low_enhancement','low_cat','short','rogue','swings','biomes','names','english','clicks','api','forge','publish','docs','outfits','healers','login','memory']
 # What is not in that list, and why.
 ASIDE={
  'check':'compares with the stored fights of WoWSims; tools/refresh.py runs it before the archive is made',
  'combat_check':'same','multi_check':'same','varied_check':'same','warrior_check':'same','pets':'same',
  'enhancement_check':'compares every case of the Shaman who strikes with WoWSims; tools/refresh.py runs it before the archive is made',
+ 'tank_check':'compares the tanks with the stored fights of WoWSims, on their three measures; tools/refresh.py runs it before the archive is made',
+ 'heal_check':'compares the healers with the stored fights of WoWSims, spell by spell; tools/refresh.py runs it before the archive is made',
  'cat_check':'compares the cat Druid with the stored fights of WoWSims; tools/refresh.py runs it before the archive is made',
  'rogue_check':'compares every piece of the Rogue with WoWSims, once tools/rogue_wear.py has written its file',
  'class_check':'compares every piece of the Hunter and the Paladin with WoWSims, once tools/class_wear.py has written its file',
@@ -35,8 +37,8 @@ ASIDE={
 
 # Seconds of one core, on 22 December 2026: measured for the first fifteen, drawn from the logs of a full list for the
 # others. Only the proportions matter, to give each machine of the release its share. A suite without a number counts for 60.
-COST={'window':267,'hover':45,'social':97,'mage':90,'workshop':68,'engine --class WARRIOR':60,'display':51,'engine --class HUNTER':43,'engine --class MAGE':40,'engine --class WARLOCK':60,'warlock':60,
- 'ui --audit':40,'low_rogue':30,'engine --class PALADIN':36,'engine --class PRIEST':30,'priest':60,'engine --class PRIEST.smite':30,'smite':20,'engine --class SHAMAN':38,'shaman':34,'engine --class SHAMAN.enhancement':40,'enhancement':105,'engine --class DRUID':34,'druid':25,'engine --class DRUID.cat':45,'cat':60,'dock':25,'essential':18,'publish':3,'docs':1,
+COST={'window':267,'hover':45,'social':97,'mage':90,'workshop':68,'engine --class WARRIOR':60,'engine --class WARRIOR.tank':60,'tank':40,'display':51,'engine --class HUNTER':43,'engine --class MAGE':40,'engine --class WARLOCK':60,'warlock':60,
+ 'ui --audit':40,'low_rogue':30,'engine --class PALADIN':36,'engine --class PRIEST':30,'priest':60,'engine --class PRIEST.smite':30,'smite':20,'engine --class PRIEST.disc':40,'heals':75,'engine --class SHAMAN':38,'shaman':34,'engine --class SHAMAN.enhancement':40,'enhancement':105,'engine --class DRUID':34,'druid':25,'engine --class DRUID.cat':45,'cat':60,'dock':25,'essential':18,'publish':3,'docs':1,
  'english':550,'search':240,'ideal':150,'forge':100,'classes':90,'engine --class ROGUE':60,'progression':60,'fight':50,'goals':45,'quests':40,'rolls':35,'simple':25,
  'scenarios':25,'leveling':15,'combat_ui':12,'ready':10,'use_order':9,'hunter_pets':8,'ingame':8,'explain':6,'reminders':6,'logbook':6,'present':30,'stage':20,
  'clicks':60,'outfits':25,'healers':5,'login':60,'bar':40,'memory':25,'beta':240,'biomes':5,'names':5,'combat_effects':5,'hunter_melee':5,'warrior':5,'rogue':5,'swings':8,'paladin_vindicte':4,'low_paladin':34,'low_warrior':35,'low_hunter':25,'low_mage':25,'low_casters --class WARLOCK':36,'low_casters --class PRIEST':16,'low_casters --class SHAMAN':16,'low_casters --class DRUID':16,'low_enhancement':27,'low_cat':22,'short':110,'api':4}

@@ -9,8 +9,8 @@ import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 import modules,ui
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK","SHAMAN.enhancement","DRUID.cat","PRIEST.smite")
-ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","PriestCombat","ShamanCombat","DruidCombat","WarlockCombat","WarriorRotation","WarriorCombat","ShamanProfiles","ShamanStrikes","DruidCatCombat")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK","SHAMAN.enhancement","DRUID.cat","PRIEST.smite","WARRIOR.tank","PRIEST.disc")
+ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","PriestCombat","Healers","PriestHeal","ShamanCombat","DruidCombat","WarlockCombat","WarriorRotation","WarriorCombat","WarriorTank","Foe","ShamanProfiles","ShamanStrikes","DruidCatCombat")
 PRINTS=Path("tests/engine_prints.json")
 STAGES=(12,24,60,200,600,1000) # every length at which the addon can read one comparison
 
@@ -50,6 +50,10 @@ function print17(r)
   local line={name,string.format("%.17g",a.dmg),string.format("%.17g",a.dps)}
   for _,k in ipairs(COUNTS) do line[#line+1]=string.format("%.17g",a[k] or 0) end
   out[#out+1]=table.concat(line," ")
+ end
+ -- What a tank or a healer measures beside the number of his fights.
+ for _,word in ipairs(r.beside and {"hold","threat","damage","taken","spell","lasts"} or {}) do
+  if r.beside[word] then out[#out+1]=word..string.format(" %.17g",r.beside[word].mean) end
  end
  return table.concat(out,"\n")
 end
@@ -105,9 +109,11 @@ function repeatable(k)
  local drop=coroutine.create(function() E.Run(q,6,k,nil,nil,kept) end)
  for _=1,3 do coroutine.resume(drop) end
  assert(print17(E.Run(p,6,k,nil,nil,kept))==whole,"an abandoned series left a trace")
- -- Fight 5 alone.
- local alone=E.Run(p,5,k,nil,nil,{n=4,samples={}}).samples[5]
- assert(alone==E.Run(p,6,k).samples[5],"a fight depends on the ones before it")
+ -- Fight 5 alone. How long a tank holds comes from all of them: his threat then.
+ local tank=p.options.aim and M.copy(p);if tank then tank.options.aim="threat" end
+ local alone=E.Run(tank or p,5,k,nil,nil,{n=4,samples={},aside=tank and {taken={0,0,0,0},damage={0,0,0,0}} or p.heals and {spell={0,0,0,0},lasts={0,0,0,0}} or nil})
+ local all=E.Run(tank or p,6,k)
+ assert(alone.samples[5]==all.samples[5] and (not tank or alone.beside.taken.samples[5]==all.beside.taken.samples[5]),"a fight depends on the ones before it")
  return true
 end
 -- Where each stream is read. Fights run on a table that never keeps a stream, so that every access is seen.
@@ -182,7 +188,7 @@ function cost(p,n)
 end
 function profile(index,raid,duration,count)
  local t=M.copy(M.target);if count>1 then t.count=count end
- return M.build(M.preset(index,raid,"Human"),{duration=duration,durationVariation=0,target=t})
+ return M.build(C.sheet(raid,index),{duration=duration,durationVariation=0,target=t})
 end
 -- Paired differences of the typical replacements of one sheet: lists of n numbers.
 function differences(index,fight,n,seed)
@@ -302,6 +308,8 @@ CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precis
  WARLOCK=[(1,"Wrack"),(3,"Shadow and Ruin"),(5,"Demonology, Fire"),(7,"Demonology, Shadow"),(9,"Destruction")])
 CASES["PRIEST.smite"]=[(3,"Smite")]
 CASES["DRUID.cat"]=[(3,"Cat"),(4,"Hybrid")] # the second engine of a class, by its key
+CASES["PRIEST.disc"]=[("PRIEST.disc","Discipline"),("PRIEST.holy","Holy")] # who heals with the engine of who hurts
+CASES["WARRIOR.tank"]=[(7,"Protection"),(9,"Threat")] # the tank of an engine that strikes too
 def speed(vm,token):
     unit=vm.globals().yardstick()
     for index,label in CASES[token]:

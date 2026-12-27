@@ -21,7 +21,12 @@ end
 function R.other() end
 function R.also() end
 -- An outfit kept for the other engine of the class: its pieces can be worn, its talents and its habits are not for this one.
-function R.foreign(o) return class~=nil and class.engines~=nil and o.engine~=nil and o.engine~=S.engine end
+-- The same for one that heals beside one that hurts, when one engine plays both (Healers.lua): its talents say which.
+function R.foreign(o)
+ if not class or o.engine==nil then return false elseif class.engines then return o.engine~=S.engine end
+ local role=R.now and R.guess(o.talents)
+ return role~=nil and (role.side=="heal")~=(R.now.side=="heal")
+end
 -- The time between two blows that an enchant or a stone adds its damage to. A paw takes it at every blow, one second for a
 -- cat, two and a half for a bear, whatever the weapon (sim/druid/forms.go, imbue_test.go).
 function R.pace(i)
@@ -169,18 +174,29 @@ R.least=1
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
 -- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
 function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
+-- Does it play this role before level 60 too? Not a tank yet: nothing says what strikes him there (Foe.lua). Nor a healer: his spells of these
+-- levels are not written yet (PriestHeal.lua).
+function R.early(role) return R.fights(role) and (role or R.now).side=="kill" end
 -- Is it the engine in place that plays it? A class with two engines only fights with one of them at a time (Stage.lua).
-function R.plays(role) return R.fights(role) and (not class.engines or class.engines[(role or R.now).key]==class.engine) end
+-- A build that heals is not measured beside those that hurt.
+function R.plays(role)
+ role=R.find((role or R.now).key)
+ return R.fights(role) and (not class.engines or class.engines[role.key]==class.engine) and (role.side=="heal")==(R.now.side=="heal")
+end
 function R.sync()
  local role,why=R.read()
  local state=S.state or {}
  local turned=DeltaSimStage.play(role.key)
- local engine=S.live and (S.live.level==60 or S.beta.level()) and R.fights(role) and class.engine or nil
+ local engine=S.live and (S.live.level==60 and R.fights(role) or S.beta.level() and R.early(role)) and class.engine or nil
  -- Points are a choice beside a fight, and the first answer without one.
  local ep=R.scored(role) and (engine and state.useEP or not engine and not state.plain) and class.ep or nil
  local moved,voice=turned or R.now~=role or S.ep~=ep or S.engine~=engine,turned or S.engine~=engine or R.now==nil or R.fights(R.now)~=R.fights(role)
  R.now,R.why,S.ep,S.engine,S.mana=role,why,ep,engine,engine and class.combat or nil
- S.unit=engine and (ep and "EP" or "DPS") or ep and R.unit or ""
+ if class.combat and class.combat.turn then class.combat.turn(engine~=nil and role.side=="heal") end
+ local measured=S.measure
+ local unit=S.measured(engine and not ep and S.mana.measure and S.mana.measure() or nil)
+ moved,voice=moved or S.measure~=measured,voice or S.measure~=measured
+ S.unit=engine and (ep and "EP" or unit) or ep and R.unit or ""
  -- Other sentences: the words that some files keep are written again.
  if voice then S.language.again() end
  -- What the places offered was compared for another role or in another way: a page that is open must not mix the two.
@@ -194,6 +210,10 @@ end
 -- its table the sentences that it borrows from the caster (says).
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 local function said(key)
+ -- What measures something else than damage says so, or does not name it (S.measure).
+ -- A healer keeps his own words with points too: they never speak of damage.
+ local other=(S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
+ if other then return other end
  if S.engine=="caster" then return S.texts[key.."."..class.key] or S.texts[key..".caster"] or nil end
  local own=S.engine and S.mana
  if S.engine then return own and (own.key and S.texts[key.."."..own.key] or own.says and own.says[key] and S.texts[own.says[key]]) or nil end
@@ -233,6 +253,12 @@ function R.follow(new)
  if new and S.state then S.state.role=nil end
  if R.sync() then renew() end
 end
+-- What the fights of a tank measure (Foe.lua, F.aim).
+function R.aim(word)
+ if InCombatLockdown() or not S.state then return end
+ S.state.aim=word
+ if R.sync() then renew(T("aim."..S.mana.aim()..".now")) end
+end
 -- Points or statistics alone.
 function R.method(plain)
  if InCombatLockdown() or not S.state then return end
@@ -267,6 +293,11 @@ function R.settings(rows)
  rows[1]={kind="choice",key="role",options=options,fit=true}
  local weights=R.variants()
  if weights then rows[2]={kind="choice",key="weights",options=weights,fit=true} end
+ if S.mana and S.mana.aims and R.now.side=="hold" and not S.ep then
+  local aims={}
+  for j,word in ipairs(S.mana.aims) do aims[j]={label=T("aim."..word),tip=T("aim."..word..".tip"),on=S.mana.aim()==word,run=function() R.aim(word) end} end
+  rows[#rows+1]={kind="choice",key="aim",options=aims,fit=true}
+ end
 end
 function R.variants()
  if not S.ep or #R.now.profiles<2 then return end

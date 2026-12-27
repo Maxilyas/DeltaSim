@@ -101,10 +101,10 @@ function Page:facing(won,lost,rest)
  end
  self:grid(rest)
 end
--- A sentence cut at its spaces, no line wider than width.
+-- A sentence cut at its spaces, no line wider than width. "10 s" stays whole.
 local function fold(text,width)
  local out,line={},nil
- for word in text:gmatch("[^ ]+") do
+ for word in text:gsub("(%d) ([%a%%]%a?%a?)%f[^%w%%]","%1\194\160%2"):gmatch("[^ ]+") do
   local trial=line and line.." "..word or word
   if line and (measure(trial) or 0)>width then out[#out+1]=line;line=word else line=trial end
  end
@@ -332,11 +332,11 @@ local function sure(v,context,expand,plain)
  if v.margin then
   if v.status=="equal" then return T("tip.tie",v.unit)..(context and ", "..T("tip.in."..context.key) or "") end
   local whole=V.digits(v)==0 and v.margin>=1 or math.abs(v.delta)<10 and v.margin>=10
-  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",comma((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
+  local text=T(v.status=="preview" and v.settled and not expand and "tip.about" or "tip.within",S.written((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))),v.unit)
   if not expand then return text..(context and ", "..T("tip.in."..context.key) or "") end
   if plain then return text..(v.percent and math.abs(v.percent)>=.05 and " · "..T("tip.percent",comma(string.format("%+.1f",v.percent))) or "") end
-  return (context and T("context."..context.key).." · " or "").."± "..comma((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$",""))).." "..v.unit,
-   v.percent and math.abs(v.percent)>=.05 and comma(string.format("%+.1f",v.percent)).." %" or nil
+  return (context and T("context."..context.key).." · " or "").."± "..S.written((string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$","")))..(S.measure=="hold" and "" or " "..v.unit),
+   v.percent and math.abs(v.percent)>=.05 and S.percent(string.format("%+.1f",v.percent)) or nil
  end
  if v.delta then return T("tip.score") end
  local fights=expand and not plain and v.facts and v.facts.fights
@@ -363,6 +363,17 @@ local function under(p,v,o)
   local count=o.plain and o.expand and v.samples and T("tip.samples",v.samples)
   p:pair(ink(tight(capital(note)),F.dim)..(o.after or ""),count and ink(count,F.dim) or share and ink(share,F.tone[V.tone(v)]) or nil)
  elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
+ -- The other measures of a tank or of a healer, side by side: a picture where one says it as well as the word.
+ local text,measures=V.measures(v)
+ if text and not o.plain then
+  local cells={}
+  for _,one in ipairs(measures) do
+   local tone=one.delta>0 and F.tone.up or F.tone.down
+   local seen=one.word=="hold" and "hold" or one.word=="lasts" and "mana"
+   cells[#cells+1]=seen and picture(S.emblem.sides[seen],16)..ink(one.text,tone) or cell(T("beside."..one.word,one.text),tone)
+  end
+  p:grid(cells)
+ elseif text then p:say(text,F.dim) end
  -- The detail gives this one with the others.
  local beside=V.beside(v)
  if beside and not (o.expand and beside==v.warnings[1]) then p:say(beside,v.least and F.dim or F.tone.same) end
@@ -511,6 +522,7 @@ function V.lines(item,verdict,expand,plain,room,tail)
   if gauged then
    p:gauge(v)
    o.after=j==1 and favorite~="" and favorite or nil
+   if short and V.price(v) then p:say(V.price(v),F.tone.same) end
    if not short then under(p,v,o) elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
   end
   if v.facts and not short then facts(p,v,lead,expand or plain) end

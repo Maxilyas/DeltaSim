@@ -319,7 +319,7 @@ def role():
     vm.execute(client()+"begin();E.navigate(3)");show(vm,"role")
 
 def caster(token,roles):
-    """A level 60 class that fights with spells, in each role that fights: the pages that it does not share with the others. The
+    """A level 60 class that fights with spells, in roles that fight: the pages that it does not share with the others. The
     Shaman has one more that strikes: what he puts on his weapon."""
     import classes
     for role in roles:
@@ -332,7 +332,7 @@ function calm() S.Draw();mockDrain(400000);S.Draw() end'''%role)
          *([("arme",'E.lab("pieces",16);W.rooms.pieces.pick(16,"imbue")')] if role=="enhancement" else [])):
             vm.execute(code+";calm()");show(vm,"%s-%s-%s"%(token.lower(),role,name))
 def mage():caster("MAGE",("frost","fire","arcane"))
-def priest():caster("PRIEST",("shadow",))
+def priest():caster("PRIEST",("shadow","holy"))
 def shaman():caster("SHAMAN",("elemental","enhancement"))
 def druid():caster("DRUID",("balance","cat"))
 def warlock():caster("WARLOCK",("affliction","demonology","destruction"))

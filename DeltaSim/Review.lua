@@ -35,7 +35,8 @@ function R.choose(index)
  R.row=history()[index];R.error=nil;R.page=1;R.confirm=nil
 end
 -- Can this character fight in the simulation? Without it, a fight is shown for what it was.
-local function simulated() return S.engine and not S.ep and S.beta.plays() or false end
+-- The game measured damage: it says nothing of a healer's fight.
+local function simulated() return S.measure~="heal" and S.engine and not S.ep and S.beta.plays() or false end
 R.simulated=simulated
 local function copyBase()
  if not S.live or not S.state or not S.sheet or S.stale or not simulated() then return end
@@ -199,6 +200,8 @@ function R.compare()
  if snap.sheet.at and r.casts and not p.error then S.beta.played(p,r.casts,r.fights,r.petCasts) end
  if p.error or not S.beta.plays() or snap.sheet.needsTalents then R.error=p.error or T("review.sheet");return end
  R.error=nil
+ -- The game measured damage, whatever a tank asks of his pieces.
+ if S.mana and S.mana.aims then p.options.aim="damage" end
  local n=DeltaSimDB.iterations
  local icons=S.damageIcons(snap.sheet)
  S.runSeries({p},n,nil,nil,function(results)

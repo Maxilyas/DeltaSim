@@ -106,7 +106,8 @@ for key,names in pairs(groups) do for name in names:gmatch("%a+") do part[name]=
 -- A rank, or how many cast it, where the others are a plain yes.
 local number={strengthOfEarthTotem=1,graceOfAirTotem=1,battleShout=1,greaterBlessingOfMight=1,greaterBlessingOfWisdom=1,manaTideTotems=1,darkInspiration=5,innervates=1,powerInfusions=1,
  atieshMage=1,atieshWarlock=1,atieshDruid=1,atieshPriest=1,stoneskinTotem=1}
-local weakens={sunder="sunderArmor",exposeArmor="exposeArmor",curseOfRecklessness="curseOfRecklessness",faerieFire="faerieFire",curseOfElements="curseOfElements",giftOfArthas="giftOfArthas"}
+local weakens={sunder="sunderArmor",exposeArmor="exposeArmor",curseOfRecklessness="curseOfRecklessness",faerieFire="faerieFire",curseOfElements="curseOfElements",giftOfArthas="giftOfArthas",
+ insectSwarm="insectSwarm",curseOfWeakness="curseOfWeakness",vindication="vindication"}
 -- The cat of a Hunter, by its attack speed (ManaProfiles.lua).
 local tamed={[.74]="SlowerAttackIII",[.8]="SlowerAttackII",[1.17]="FasterAttackI",[1.25]="FasterAttackII",[1.33]="FasterAttackIII",[1.43]="FasterAttackIV",[1.54]="FasterAttackV",[1.67]="FasterAttackVI",[2]="FasterAttackVII"}
 -- What the page of each class asks besides: its word for the class, the options, the distance and the reaction (presets.ts,
@@ -126,6 +127,8 @@ local pages={
  end,
  SHAMAN=function() return "elementalShaman","{}",20 end,
  DRUID=function() return "balanceDruid","{}",20 end,
+ -- A healer has the page of a healer: a prayer heals his group there, and one jump is enough for one person.
+ ["PRIEST.heal"]=function(o) return "healerPriest",'{"armor":"InnerFire"}',20,nil,',"prayerOfMendingJumps":'..(o.group or 1) end,
  -- The second engine of a class has a page of its own (Stage.lua). Then come its reaction, the options that are not those of the
  -- class, whether he stands in front, whether the enemy bleeds.
  ["SHAMAN.enhancement"]=function(o)
@@ -136,11 +139,18 @@ local pages={
   return "feralCatDruid","{}",25,nil,(o.place and ',"cannotShredTarget":true' or "")..(o.bleeding and not o.bloodless and ',"assumeBleedActive":true' or ""),o.place=="front",o.bloodless
  end,
 }
+-- Who holds the enemy has the page of a tank: he is the one it looks at, and somebody heals him (defaults.siml, presets.ts).
+local holders={
+ WARRIOR=function(o) return "protectionWarrior",'{"queueDelay":250,"useBattleShout":true,"defaultStance":"WarriorStanceDefensive","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",0,nil,nil,true end,
+}
 X.pages=pages
 local function object(t) local keys={};for k in pairs(t) do keys[#keys+1]=k end;table.sort(keys);for j,k in ipairs(keys) do keys[j]=quote(k)..":"..t[k] end;return "{"..table.concat(keys,",").."}" end
 function X.fight(b,d)
  local D=S.class.combat
  local t,sides=d.target,{raidBuffs={},partyBuffs={},buffs={},debuffs={}}
+ local role=S.roles.now
+ local holds=role and role.side=="hold" and holders[S.class.key]
+ if holds then t=M.copy(t);DeltaSimFoe.helped(t) end
  for name,on in pairs(b.buffs) do
   local plain=name:gsub("2$","")
   local side=on and part[plain]
@@ -180,7 +190,7 @@ function X.fight(b,d)
  local stats={}
  for j=1,30 do stats[j]=0 end
  stats[28],stats[30]=max(0,(t.armor or 3731)-(t.armorReduction or 0)),1428900
- local page,options,away,reaction,more,front,bloodless=(D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b)
+ local page,options,away,reaction,more,front,bloodless=(holds or D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b)
  -- The creature looks at who is alone: whoever strikes from up close, but for the cat that stands beside it.
  if t.front and S.context.strikes() and not (b.options or {}).place then front=true end
  local one=object({level=tostring(t.level or 63),mobType=tostring(t.mob or 0),creatureFamily=tostring(t.family or 0),bleedImmune=bloodless and "true" or nil,stats="["..table.concat(stats,",").."]"})
@@ -193,7 +203,8 @@ function X.fight(b,d)
    -- The list of priorities of the page, not the one that was left there.
    rotation='{"type":"TypeAuto"}',[page]='{"options":{"classOptions":'..options..(more or "").."}}",inFrontOfTarget=front and "true" or nil,
    -- The site reads the race and the options with these beside them only.
-   healingModel="{}",profession1=quote("Engineering"),profession2=(b.gear[13]==13503 or b.gear[14]==13503) and quote("Alchemy") or nil,reactionTimeMs=reaction or "150",reactionTimeMaxMs=reaction or "350",channelClipDelayMs="100",channelClipDelayMaxMs="250",distanceFromTarget=tostring(away)}),
+   healingModel=holds and '{"hps":550,"cadenceSeconds":0.63,"cadenceVariation":1.45,"absorbFrac":0.033,"burstWindow":6,"inspirationUptime":'..(t.inspired or 0).."}" or "{}",profession1=quote("Engineering"),profession2=(b.gear[13]==13503 or b.gear[14]==13503) and quote("Alchemy") or nil,reactionTimeMs=reaction or "150",reactionTimeMaxMs=reaction or "350",channelClipDelayMs="100",channelClipDelayMaxMs="250",distanceFromTarget=tostring(away)}),
+  tanks=holds and '[{"type":"Player"}]' or nil,
   raidBuffs=object(sides.raidBuffs),partyBuffs=object(sides.partyBuffs),debuffs=object(sides.debuffs),
   encounter=object({duration=tostring(d.duration or 180),durationVariation=tostring(d.durationVariation or 0),executeProportion20="0.2",executeProportion35="0.35",targets="["..table.concat(foes,",").."]"}),
  })

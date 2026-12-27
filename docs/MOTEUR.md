@@ -66,7 +66,9 @@ En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par pr
 
 ## Ce que vaut un combat
 
-Une comparaison ne lit qu’un nombre par combat, `samples`. Pour qui fait des dégâts, ce sont ses dégâts par seconde. Un moteur peut en donner un autre par `c.worth(somme, durée)` : c’est ce qu’il faut à un soigneur ou à un tank. Les recherches, les listes et les marges n’ont rien à savoir de plus.
+Une comparaison ne lit qu’un nombre par combat, `samples`. Pour qui fait des dégâts, ce sont ses dégâts par seconde. Un moteur peut en donner un autre par `c.worth(somme, durée)` : c’est ce qu’il faut à un tank. Un soigneur garde le compte ordinaire : [ses sorts soignent](CLASSES.md#les-soins) là où d’autres frappent. Les recherches, les listes et les marges n’ont rien à savoir de plus.
+
+Certaines réponses ne se lisent pas combat par combat. Un tank tient sa vie divisée par ce qu’il prend en une seconde : la moyenne de ces divisions s’envole dès qu’un combat chanceux ne lui prend presque rien. `c.settle(samples, beside, n)` est alors appelé une fois tous les combats joués, et récrit `samples` depuis ce que chaque combat a gardé. Pour un tank ([les coups du boss](CLASSES.md#les-coups-du-boss)), chaque combat y prend sa place sur une droite autour de la moyenne : leur moyenne est le nombre affiché, et deux tenues se comparent toujours combat par combat. Une série reprise repart des nombres bruts, donc donne le même résultat.
 
 Ce qu’il veut montrer à côté va dans `c.beside`, une table de nombres que chaque combat remplit, toujours avec les mêmes noms : la menace ou les dégâts reçus, par exemple. `E.Run` rend `beside[nom].mean` et `beside[nom].samples`, rangés comme `samples` : deux séries se comparent donc de la même façon, avec `S.pairedDiff`.
 
