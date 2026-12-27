@@ -14,7 +14,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(root/'tools'),str(root/'tests')]
 WAYS=[('ROGUE',None),('HUNTER',None),('HUNTER','sv_melee'),('HUNTER','sv_weave'),('PALADIN','retribution'),('WARRIOR','arms'),('WARRIOR','fury'),
- ('MAGE','frost'),('MAGE','fire'),('MAGE','arcane'),('WARLOCK','affliction'),('WARLOCK','demonology'),('WARLOCK','destruction'),('PRIEST','shadow'),
+ ('MAGE','frost'),('MAGE','fire'),('MAGE','arcane'),('WARLOCK','affliction'),('WARLOCK','demonology'),('WARLOCK','destruction'),('PRIEST','shadow'),('PRIEST','smite'),
  ('SHAMAN','elemental'),('SHAMAN','enhancement'),('DRUID','balance'),('DRUID','cat')]
 # The build of the fights: one that this outfit can hold, whose talents are learned already.
 PICK=r'''

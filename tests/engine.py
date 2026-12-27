@@ -9,7 +9,7 @@ import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 import modules,ui
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK","SHAMAN.enhancement","DRUID.cat")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK","SHAMAN.enhancement","DRUID.cat","PRIEST.smite")
 ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","PriestCombat","ShamanCombat","DruidCombat","WarlockCombat","WarriorRotation","WarriorCombat","ShamanProfiles","ShamanStrikes","DruidCatCombat")
 PRINTS=Path("tests/engine_prints.json")
 STAGES=(12,24,60,200,600,1000) # every length at which the addon can read one comparison
@@ -27,7 +27,7 @@ def load(token,commit=None):
     vm.execute('function UnitClass()return "Localized",token end')
     for f in source("DeltaSim.toc",commit).splitlines():
         if f.endswith(".lua"):vm.execute(source(f,commit),name=f)
-    vm.execute(modules.PLACE%way)
+    vm.execute(modules.PLACE%way);vm.globals().way=way
     vm.execute("E,M,S=DeltaSimEngine,DeltaSimProfiles,DeltaSim")
     vm.execute(ui.read("tests/engine_cases.lua"),name="tests/engine_cases.lua")
     vm.execute(LUA,name="tests/engine.py")
@@ -300,6 +300,7 @@ CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precis
  SHAMAN=[(1,"Elemental"),(3,"Shamanistic Focus")],DRUID=[(1,"Balance")],
  **{"SHAMAN.enhancement":[(5,"Enhancement")]},
  WARLOCK=[(1,"Wrack"),(3,"Shadow and Ruin"),(5,"Demonology, Fire"),(7,"Demonology, Shadow"),(9,"Destruction")])
+CASES["PRIEST.smite"]=[(3,"Smite")]
 CASES["DRUID.cat"]=[(3,"Cat"),(4,"Hybrid")] # the second engine of a class, by its key
 def speed(vm,token):
     unit=vm.globals().yardstick()

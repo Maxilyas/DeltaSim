@@ -182,7 +182,7 @@ def report(token,role,code,fights=600,seconds=200,free=False,full=True):
         if full:print('  damage '+' '.join('%d:%+.1f%%'%(n,100*(way.creature(n,new[:n-9],3000,99)[2]/way.creature(n,way.today[:n-9],3000,99)[2]-1)) for n in way.levels[::5]+[59]))
 
 FIGHTERS={'ROGUE':None,'HUNTER':None,'PALADIN':('retribution',),'WARRIOR':('arms','fury'),'MAGE':('frost','fire','arcane'),'WARLOCK':('affliction','demonology','destruction'),
-    'PRIEST':('shadow',),'SHAMAN':('elemental','enhancement'),'DRUID':('balance','cat')}
+    'PRIEST':('shadow','smite'),'SHAMAN':('elemental','enhancement'),'DRUID':('balance','cat')}
 def ways(token):
     """The ways to level of a class that its fights can judge: role and code."""
     rows=[q.split('|') for q in world(token,None,40).eval('ways()').split('\n') if q]

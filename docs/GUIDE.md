@@ -2,7 +2,7 @@
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
-DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage ?** Il accompagne les neuf classes du niveau 1 au niveau 60. Les rôles qui font des dégâts ont en plus un combat simulé au niveau 60, sauf un, le Prêtre Châtiment : [ta classe et ton rôle](#ta-classe-et-ton-rôle). Il ne modifie jamais ton personnage : rien n’est équipé, acheté, appris ni jeté aux dés à ta place.
+DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage ?** Il accompagne les neuf classes du niveau 1 au niveau 60. Les rôles qui font des dégâts ont en plus un combat simulé au niveau 60 : [ta classe et ton rôle](#ta-classe-et-ton-rôle). Il ne modifie jamais ton personnage : rien n’est équipé, acheté, appris ni jeté aux dés à ta place.
 
 ## Installer
 
@@ -95,7 +95,7 @@ Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau
 
 ### Un DPS à ton niveau, en bêta
 
-Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des dégâts. Un Druide Chat attend le niveau 20, où il apprend sa forme, et un Prêtre Châtiment n’en a pas. Il n’y a rien à allumer : chaque pièce dit combien de DPS elle t’ajoute ou te retire, et ton total se lit en bas de la fenêtre.
+Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des dégâts. Seul un Druide Chat attend le niveau 20, où il apprend sa forme. Il n’y a rien à allumer : chaque pièce dit combien de DPS elle t’ajoute ou te retire, et ton total se lit en bas de la fenêtre.
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
@@ -115,7 +115,7 @@ Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres
 
 ![La page Rôle d’un Druide de niveau 27](media/role.jpg)
 
-Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier** Armes ou Fureur, du **Paladin** Vindicte, du **Prêtre** Ombre, du **Chaman** Élémentaire ou Amélioration et du **Druide** Équilibre ou Chat. Pour les tanks, les soigneurs et le Prêtre Châtiment, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
+Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier** Armes ou Fureur, du **Paladin** Vindicte, du **Prêtre** Ombre ou Châtiment, du **Chaman** Élémentaire ou Amélioration et du **Druide** Équilibre ou Chat. Pour les tanks et les soigneurs, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
 
 Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide peut être un chat, un ours, un lanceur de sorts ou un soigneur, un Paladin peut tuer, soigner ou tenir, et chacun regarde d’autres statistiques.
 

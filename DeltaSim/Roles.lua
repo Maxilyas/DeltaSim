@@ -281,8 +281,11 @@ function R.methods(rows)
  rows[1]={kind="choice",key="method",options={{label=T("points.name"),on=S.ep~=nil,run=function() R.method(false) end},{label=T("points.facts"),on=S.ep==nil,run=function() R.method(true) end}}}
 end
 function R.about(role)
+ -- What a role that strikes much less than another one of its class is worth beside it, at level 60 and before (docs/PRETRE.md).
+ local beside="role."..key.."."..role.key..(S.live and S.live.level==60 and ".worth" or ".young")
  return role.name.."\n"..T("role.side."..role.side).."\n"..T("role."..key.."."..role.key..".1").." "..T("role."..key.."."..role.key..".2")
   ..(role==R.now and "\n"..T("role.why."..R.why) or "\n"..T("role.pick"))
+  ..(S.texts[beside] and "\n"..T(beside) or "")
 end
 -- The names of what counts, on one side: "Force, Agilité, critique".
 local rates={cr=true,hr=true,er=true,haste=true,def=true,dodge=true,parry=true,block=true}

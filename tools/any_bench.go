@@ -171,6 +171,9 @@ func rotation(c character) *proto.APLRotation {
 		}
 		return r
 	case "PRIEST":
+		if c.Style == "smite" {
+			return page("../../tools/kept/smite.siml")
+		}
 		return page("ui/specs/priest/dps/defaults.siml")
 	case "WARLOCK":
 		r := build(name(map[string]string{"wrack": "aff_wrack", "ruin": "sm_ruin", "demoFire": "demo_fire_brand", "demoShadow": "demo_shadow_brand", "destruction": "destro"}))

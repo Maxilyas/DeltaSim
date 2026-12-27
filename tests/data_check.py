@@ -245,7 +245,7 @@ for f in Path(".ref/forever/sim").rglob("*.go"):
         if e or f_:ruledEnch.add(int(e or f_))
 # Threat and herbs change no fight. The spell damage of these leggings serves nobody who casts nothing.
 QUIET={2613,2621,8695};NOSPELL={"ROGUE","WARRIOR","DRUID.cat"}
-for token in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","WARLOCK","SHAMAN","DRUID","SHAMAN.enhancement","DRUID.cat"):
+for token in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","WARLOCK","SHAMAN","DRUID","SHAMAN.enhancement","DRUID.cat","PRIEST.smite"):
     vm=modules.load(token);v=vm.globals();v.ids,v.eids=vm.table_from(sorted(ruled)),vm.table_from(sorted(ruledEnch))
     silent=vm.execute('''
 local db,M,E,I,X=DeltaSimCatalog,DeltaSimProfiles,DeltaSimEffectInfo,DeltaSimItems,DeltaSimCasters

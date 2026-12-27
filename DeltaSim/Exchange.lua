@@ -117,7 +117,7 @@ local pages={
  PALADIN=function() return "retributionPaladin","{}",25 end,
  WARRIOR=function(o) return "dpsWarrior",'{"queueDelay":250,"startingRage":50,"useBattleShout":true,"defaultStance":"WarriorStanceBerserker","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",25 end,
  MAGE=function() return "mage",'{"defaultMageArmor":"MageArmorMageArmor"}',20 end,
- PRIEST=function() return "dpsPriest",'{"armor":"InnerFire","preShadowform":true}',20 end,
+ PRIEST=function(_,b) return "dpsPriest",'{"armor":"InnerFire","preShadowform":true}',S.class.combat.homeless(b) and 8 or 20 end,
  WARLOCK=function(o,b)
   local D=S.class.combat
   local demon,gift

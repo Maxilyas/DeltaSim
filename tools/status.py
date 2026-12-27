@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 BUILDS=dict(mm='Précision',bm='Maîtrise des bêtes',sv='Survie distance',sv_melee='Survie mêlée',sv_weave='Survie hybride',unsealed_wrath='Vindicte',holy_shock='Horion sacré',fury='Fureur, deux armes',fury_2h='Fureur, arme à deux mains',arms='Armes')
 OUTFITS=dict(pre='Pré-raid',bis='Phase 1',weapon='Arme remplacée',no_trinket='Bijou retiré',no_chest='Torse retiré',offhand='Arme gauche remplacée',ring='Anneau remplacé',feet='Bottes remplacées',enchant='Enchantement d’arme retiré')
 # The classes that fight with spells, in the order of the reports.
-CASTERS=dict(MAGE='Mage',PRIEST='Prêtre Ombre',SHAMAN='Chaman Élémentaire',DRUID='Druide Équilibre',WARLOCK='Démoniste')
+CASTERS={'MAGE':'Mage','PRIEST':'Prêtre Ombre','PRIEST.smite':'Prêtre Châtiment','SHAMAN':'Chaman Élémentaire','DRUID':'Druide Équilibre','WARLOCK':'Démoniste'}
 # The second engine of a class (DeltaSim/Stage.lua) has files of its own: their name, then its label, its part of the documents. Its changes one
 # by one have a file (gear_), or stand among its cases.
 SECOND=dict(enhancement=("Chaman Amélioration","CHAMAN.md#le-chaman-amélioration"),cat=("Druide Chat","DRUIDE.md#le-chat"))

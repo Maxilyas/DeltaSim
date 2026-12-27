@@ -140,17 +140,19 @@ spells={k:json.loads(Path("tests/caster_%sresults.json"%k).read_text(encoding="u
 ways=json.loads(Path("tests/caster_ways_results.json").read_text(encoding="utf-8")) # talents and habits, one by one
 assert len(ways)==36 and all(x['token']=='DRUID' and x['revision']==rev and x['n']==1000 and abs(x['error'])<2 for x in ways)
 # How many of each, then the page of their rules, their builds in the words of the report, and what the cases are.
-CASTERS=dict(
+CASTERS={**dict(
     MAGE=([72,74,36,72],'MAGE.md',dict(arcane='Arcanes',arcane_fire='Arcanes et Feu',fire='Feu',ffb='Givrefeu',frost='Givre',frost_med='Givre, économe en mana'),
         f"Avec le [moteur du Mage]({ref}/sim/mage) et ses listes de priorités : six spécialisations, six peuples."),
     PRIEST=([35,64,6,35],'PRETRE.md',dict(shadow='Ombre'),
-        f"Avec le [moteur du Prêtre]({ref}/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`."),
-    SHAMAN=([28,75,12,28],'CHAMAN.md',dict(tide='Totem de vague de mana',focus='Focalisation chamanique'),
+        f"Avec le [moteur du Prêtre]({ref}/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`.")),
+    'PRIEST.smite':([35,64,6,35],'PRETRE.md#le-châtiment',dict(smite='Châtiment'),
+        "WoWSims a publié des talents et une tenue pour lui jusqu’au 26 novembre 2026, jamais de liste de priorités. Celle d’ici ([`tools/kept/smite.siml`](tools/kept/smite.siml)) a été cherchée dans son moteur, et les deux moteurs la jouent. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/smite.py`."),
+    **dict(SHAMAN=([28,75,12,28],'CHAMAN.md',dict(tide='Totem de vague de mana',focus='Focalisation chamanique'),
         f"Avec le [moteur du Chaman]({ref}/sim/shaman) et la [liste de priorités]({code}/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples."),
     DRUID=([23,61,6,23],'DRUIDE.md',dict(balance='Équilibre'),
         f"Avec le [moteur du Druide]({ref}/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : {len(ways)} cas, {fr(mean(abs(x['error']) for x in ways))} % d’écart moyen."),
     WARLOCK=([75,85,30,75],'DEMONISTE.md',dict(aff_wrack='Affliction, Wrack',sm_ruin='Affliction et Destruction',demo_fire_brand='Démonologie, Feu',demo_shadow_brand='Démonologie, Ombre',destro='Destruction'),
-        f"Avec le [moteur du Démoniste]({ref}/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction."))
+        f"Avec le [moteur du Démoniste]({ref}/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction."))}
 cast={t:{k:[x for x in v if x['token']==t] for k,v in spells.items()} for t in CASTERS}
 assert list(CASTERS)==list(caster_names) and all([len(v) for v in cast[t].values()]==one[0] for t,one in CASTERS.items()),{t:[len(v) for v in cast[t].values()] for t in CASTERS}
 assert all(x['token'] in CASTERS and x['revision']==rev and x['n']==1000 and 4000<=x['wowN']<=10000 and abs(x['error'])<2 for v in spells.values() for x in v)
