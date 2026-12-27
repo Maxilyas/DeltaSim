@@ -146,30 +146,45 @@ function D.value(T) return {hit=V(T,"suppression"),arms=V(T,"suppression"),sta=V
 -- At 60 it follows what the talents bring to each list, about one point for one percent of its damage, as measured on characters of all kinds
 -- who played the five of them. The published build that is the closest often has another heart (docs/DEMONISTE.md).
 local function has(T,key) return T[key] or 0 end
-local function carried(T)
+-- What a fight lacks to last a minute. seconds: the length of the one that is built (CasterProfiles.lua), else the one of the settings; never
+-- the one that is drawn around it.
+local function short(seconds) return math.max(0,1-(seconds or DeltaSimDB and DeltaSimDB.duration or 180)/60) end
+local function carried(T,seconds)
  if T.wrack then return "wrack" end
  local shadow,brand=has(T,"improvedShadowBolt"),4*has(T,"demonicBrand")
  -- Demonic Pact keeps a demon beside the gift of another one: the list of Destruction has the same for both, and gains nothing.
  local burn=8+3*has(T,"shadowAndFlame")+5*has(T,"incinerate")+has(T,"fireAndBrimstone")-5*has(T,"demonicPact")
  local ruin,dark=3+shadow+has(T,"bane"),1+shadow+brand
  local imp=brand+3*has(T,"demonicEnergies")+2*has(T,"demonicKnowledge")+has(T,"improvedImp")+has(T,"aftermath")-9
- local most=math.max(burn,ruin,dark,imp)
- return most==burn and "destruction" or most==ruin and "ruin" or most==dark and "demoShadow" or "demoFire"
+ -- In less than a minute a bane that waits for its turn comes too late. The list of Affliction starts them all at once and ends on Shadow
+ -- Bolts, that he knows without Wrack: he plays it when Affliction has fed them (docs/DEMONISTE.md).
+ local lacks,banes=short(seconds),-math.huge
+ if lacks>0 then
+  banes=shadow/2+has(T,"improvedCorruption")+DeltaSimProfiles.points(T,1)/2-14+20*lacks
+  ruin,dark=ruin-30*lacks,dark-5*lacks
+ end
+ local most=math.max(burn,ruin,dark,imp,banes)
+ return most==burn and "destruction" or most==ruin and "ruin" or most==dark and "demoShadow" or most==imp and "demoFire" or "wrack"
 end
-function D.style(b)
+function D.style(b,seconds)
  if b.options and b.options.style then return b.options.style end
  if b.at and b.at<60 and not b.fallback then return "early" end
- return carried(b.talents or {})
+ return carried(b.talents or {},seconds)
 end
 -- Against several enemies, the two lists of Affliction stay at a distance and go on with their banes. The one of Destruction gives Bane of Havoc
 -- to the second enemy, then walks to them and burns them all with Hellfire: with their own talents it does a tenth more against two. One with
--- Wrack comes to it against four: he loses a twentieth at most in a long raid fight, and wins up to a third everywhere else. Demonic Pact lets
--- the Shadow list of Demonology lead the Imp and give the Succubus away, that feeds the same Hellfire: a tenth more from three enemies on
--- (docs/DEMONISTE.md). Who chose his list keeps it, and so does a fight where the others only come for a while.
+-- Wrack comes to it against four: he loses a twentieth at most in a long raid fight, and wins up to a third everywhere else. In less than
+-- fifty seconds he comes to it against three: a tenth more, up to a third, and a tenth less at worst for who has drunk for a raid. Who plays
+-- this list without Wrack comes to it against two, as he would in a longer fight, and against three in less than half a minute. Demonic Pact
+-- lets the Shadow list of Demonology lead the Imp and give the Succubus away, that feeds the same Hellfire: a tenth more from three enemies
+-- on (docs/DEMONISTE.md). Who chose his list keeps it, and so does a fight where the others only come for a while.
 local crowds={ruin={2,"destruction"},wrack={4,"destruction"},demoShadow={3,"demoFire","demonicPact"}}
-local function among(b,style,target)
+local function among(b,style,target,seconds)
  local other=crowds[style]
- if not other or b.options.style or target.addStart or (target.count or 1)<other[1] or other[3] and not b.talents[other[3]] then return style end
+ if not other then return style end
+ local from,lacks=other[1],short(seconds)
+ if style=="wrack" and not b.talents.wrack then from=lacks>1/2 and 3 or 2 elseif style=="wrack" and lacks>1/6 then from=3 end
+ if b.options.style or target.addStart or (target.count or 1)<from or other[3] and not b.talents[other[3]] then return style end
  return other[2]
 end
 
@@ -198,12 +213,12 @@ local function beside()
  return led
 end
 -- The demon out and the demon gone (warlock.go, resolveSacrifice): the talent alone leaves him alone, Demonic Pact lets him call
--- another one. Without it he keeps his demon, that brings more than its sacrifice: only the list with Wrack gives his Imp away.
+-- another one. Without it he keeps his demon, that brings more than its sacrifice: only Wrack makes him give his Imp away.
 function D.demons(T,style,o)
  local one=company[style] or company.ruin
  -- Below level 60 the one that is with him, else the Imp, that half of the real Warlocks lead; nobody is sacrificed by itself (docs/AVANT-60.md).
  if style=="early" then one={demon=beside() or company.early.demon,gift=company.early.gift} end
- local out,gift=o.demon or one.demon,T.demonicSacrifice and (o.gift or (T.demonicPact or style=="wrack") and one.gift) or nil
+ local out,gift=o.demon or one.demon,T.demonicSacrifice and (o.gift or (T.demonicPact or T.wrack and style=="wrack") and one.gift) or nil
  if gift=="none" then gift=nil end
  if gift and not T.demonicPact then out=nil elseif gift==out then gift=nil end
  return out,gift
@@ -230,7 +245,7 @@ local needs={wrack=function(T) return T.wrack end,ruin=function() return true en
  demoShadow=function(T) return T.demonicBrand end,destruction=function(T) return T.incinerate or T.conflagrate end}
 -- The lists that these talents can play. The second one asks for no talent: it casts what is worth more than a Shadow Bolt.
 function D.lists(T)
- local out,own={},carried(T)
+ local out,own={},carried(T) -- in a fight of the length that is set
  for _,name in ipairs(ways) do if name==own or needs[name](T) then out[#out+1]=name end end
  return out
 end
@@ -320,7 +335,7 @@ function D.finish(p,b)
  local T=p.talents
  if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level,T)) or 0 end
  p.demon,p.gift=D.demons(T,p.options.style,p.options)
- p.options.style=among(b,p.options.style,p.target)
+ p.options.style=among(b,p.options.style,p.target,p.duration)
  -- A stone quickens the spells by two hundredths at once, where two pieces give one hundredth each.
  local stone=D.imbue(b)
  local quick=stone and stone.stats.cast

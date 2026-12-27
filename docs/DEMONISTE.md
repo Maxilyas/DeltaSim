@@ -17,26 +17,30 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 ## Ce qui est simulé
 
 - **Les cinq listes** : Affliction avec Wrack, Affliction et Destruction, Démonologie de Feu, Démonologie d’Ombre, Destruction. La liste suit les talents, ou le choix du joueur dans l’Atelier parmi celles que ses talents permettent. Wrack porte la sienne. Sans lui, chaque talent compte pour ce qu’il apporte à une liste, environ un point pour un pour cent de dégâts (`carried`, `WarlockCombat.lua`) : la Démonologie garde sa liste sans Demonic Brand quand Énergies et Connaissance démoniaques nourrissent son Diablotin.
+- **Un combat de moins d’une minute change la liste.** Un fléau qui attend son tour arrive trop tard pour battre. La liste d’Affliction les pose tous d’abord, puis finit par Trait de l’ombre pour qui n’a pas Wrack : un Démoniste que l’Affliction a nourri la joue alors. La durée lue est celle du combat demandé, jamais celle qui est tirée autour, à cinq secondes près : les deux tenues d’une comparaison jouent la même liste.
 - **Les fléaux** : Corruption, Siphon de vie, Bane of Agony, Bane of Doom, la brûlure d’Immolation, Wrack. Chaque battement lit la puissance et les améliorations de son instant, et peut être critique. Une liste relance un fléau quand il finit, ou quand il vaut encore plus que son meilleur sort simple. Siphon de vie suit Corruption dans toutes les listes pour qui l’a pris : +1,9 % en moyenne là où la page de WoWSims n’en parle pas.
 - **Une malédiction** : celle des éléments. Un seul Bane à la fois par ennemi.
 - **Connexion**, l’Esprit qui s’y ajoute, le talent, la part qu’en reçoit le démon.
 - **Les fragments d’âme** : 32 au départ, comme sur la page. Feu de l’âme et Brûlure de l’ombre en prennent un, Ombre et flammes en rend.
 - **Le démon** : Diablotin, Succube, Marcheur du Vide ou Chasseur corrompu. Il frappe, lance Éclair de feu ou Fouet de la douleur, dépense sa propre mana, attend quand elle manque, et porte la Marque démoniaque.
-- **Le démon sacrifié** : Ombre pour le Diablotin, Feu pour la Succube, mana pour le Marcheur du Vide. Sans Demonic Pact, il n’en reste aucun à côté de lui : DeltaSim garde alors le démon, qui vaut 7,6 % de plus en moyenne que son sacrifice, sauf avec Wrack, dont la page sacrifie le Diablotin.
+- **Le démon sacrifié** : Ombre pour le Diablotin, Feu pour la Succube, mana pour le Marcheur du Vide. Sans Demonic Pact, il n’en reste aucun à côté de lui : DeltaSim garde alors le démon, qui vaut 7,6 % de plus en moyenne que son sacrifice, sauf dans la liste de Wrack, dont la page sacrifie le Diablotin. Qui joue cette liste sans avoir Wrack garde le sien.
 - **Les talents** qui changent un sort, un fléau ou le démon, dont Crépuscule, Ombre et flammes, Trait de l’ombre amélioré, Décimation, Maître démonologue, Lien spirituel, Connaissance démoniaque, Siphon d’âme.
 - **La pierre sur l’arme**, de sort ou de feu, à côté de l’huile. Celle qu’il fabrique est dans Préparation, Consommables.
 - **Les pièces** : tout ce que lit déjà le Mage, et ses propres ensembles (champs de bataille, Zul’Gurub, Ahn’Qiraj, Fléau, Demonheart), The Black Book, le Charme de destruction de Hazza’rah.
-- **Plusieurs cibles** : la malédiction et les fléaux sur chacun, Bane of Havoc, et Flammes infernales à partir de trois ennemis. Les deux listes d’Affliction de WoWSims restent à distance et n’ont pas Flammes infernales : DeltaSim joue alors celle de Destruction avec leurs talents. Avec Demonic Pact, la Démonologie d’Ombre joue celle de Feu à partir de trois ennemis : le Diablotin à ses côtés, la Succube sacrifiée pour Flammes infernales. Le choix se fait au nombre d’ennemis, mesuré sur les deux tenues de la page, de 30 à 300 secondes :
+- **Plusieurs cibles** : la malédiction et les fléaux sur chacun, Bane of Havoc, et Flammes infernales à partir de trois ennemis. Les deux listes d’Affliction de WoWSims restent à distance et n’ont pas Flammes infernales : DeltaSim joue alors celle de Destruction avec leurs talents. Avec Demonic Pact, la Démonologie d’Ombre joue celle de Feu à partir de trois ennemis : le Diablotin à ses côtés, la Succube sacrifiée pour Flammes infernales. Le choix se fait au nombre d’ennemis, mesuré sur les deux tenues de la page, de 30 à 300 secondes, sauf la ligne qui dit sa durée :
 
 | Talents | Liste jouée | À partir de | Seul | Préparation de raid |
 | --- | --- | ---: | ---: | ---: |
 | Affliction et Destruction | Destruction | 2 ennemis | +5 à +13 % | +5 à +13 % |
 | Affliction et Destruction | Destruction | 3 ennemis | +19 à +36 % | +8 à +20 % |
+| Wrack, en 15 à 45 secondes | Destruction | 3 ennemis | +5 à +29 % | −9 à +14 % |
 | Wrack | Destruction | 4 ennemis | +7 à +32 % | −5 à +15 % |
 | Wrack | Destruction | 5 ennemis | +66 à +148 % | +51 à +96 % |
 | Démonologie d’Ombre | Démonologie de Feu | 3 ou 4 ennemis | +8 à +17 % | +7 à +15 % |
 
 - **Wrack contre quatre ennemis en raid** est le seul cas partagé : +10 à +15 % en 30 secondes, −1 à −5 % à partir d’une minute, et seulement avec le flacon de puissance suprême. Sans ce flacon, la Destruction gagne partout. Attendre un cinquième ennemi coûterait davantage à tous les autres.
+- **Wrack contre trois ennemis** passe à la Destruction sous cinquante secondes. Avec tous les consommables d’un raid, il y perd jusqu’à 3 % en 30 secondes et 9 % en 45 ; partout ailleurs, il y gagne. Au-delà, il garde ses fléaux : à 55 secondes, la Destruction lui coûterait 8 à 15 %, seul ou avec tous ces consommables.
+- **La liste d’Affliction sans Wrack** laisse la place à la Destruction contre deux ennemis, comme dans un long combat, et contre trois en moins d’une demi-minute.
 
 **Chaque choix du joueur se coupe à part** dans l’Atelier, page Adversaire : la malédiction, chaque fléau, Malédiction amplifiée, la marque, Feu de l’âme, Conflagration, Brûlure de l’ombre. Le démon qui l’accompagne et celui qu’il a sacrifié se choisissent aussi. Le dernier rang de trois sorts vient d’un livre.
 
@@ -46,7 +50,21 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#démoniste) : moins de 
 
 - **Les cas** : la tenue d’avant les raids et celle de raid de sa page, seul, en raid et avec tous les consommables, cinq peuples, 45, 180 et 300 secondes. Affliction et Destruction porte avant les raids la tenue de la liste avec Wrack.
 - **Une pièce changée** (un bijou, un bâton, un enchantement ou un ensemble entier) : 66 cas, 0,5 DPS d’erreur en moyenne, 3,6 au plus. Les 56 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs.
-- **La liste que choisissent les talents** laisse 0,35 % en moyenne à la meilleure des cinq, 10 % au pire, sur 1 358 Démonistes : modèles auxquels il manque un à trois talents, arbres ordinaires, talents tirés au hasard. La règle d’avant laissait 0,9 % et 24 %. WoWSims le confirme : la page de Démonologie de Feu sans Demonic Brand fait 610 DPS avec sa liste, 536 avec celle de Destruction. `python tests/lists.py WARLOCK` refait le contrôle sur 157 arbres.
+- **La liste que choisissent les talents** laisse 0,35 % en moyenne à la meilleure des cinq, 10 % au pire, sur 1 358 Démonistes : modèles auxquels il manque un à trois talents, arbres ordinaires, talents tirés au hasard. La règle d’avant laissait 0,9 % et 24 %. WoWSims le confirme : la page de Démonologie de Feu sans Demonic Brand fait 610 DPS avec sa liste, 536 avec celle de Destruction. `python tests/lists.py WARLOCK` refait le contrôle sur 157 arbres, en 180 et en 45 secondes.
+- **Dans un combat court**, 290 Démonistes que la règle n’a pas servis à régler, avec les améliorations d’un raid. Le tableau dit ce que la liste choisie laisse à la meilleure des cinq, en moyenne puis au pire. À partir d’une minute, rien ne change : 0,6 % en 60 secondes, 0,4 % en 180 et en 300.
+
+| Combat | Avant | Maintenant |
+| --- | ---: | ---: |
+| 15 secondes | 6,9 %, 28 % | 0,6 %, 10 % |
+| 22 secondes | 6,2 %, 22 % | 0,9 %, 14 % |
+| 30 secondes | 2,7 %, 14 % | 0,5 %, 9 % |
+| 45 secondes | 1,0 %, 9 % | 0,6 %, 6 % |
+| 15 secondes, trois ennemis | 4,1 %, 31 % | 2,9 %, 19 % |
+| 45 secondes, trois ennemis | 1,8 %, 28 % | 0,7 %, 7 % |
+
+- **WoWSims le confirme** sur la page Affliction et Destruction, avec sa tenue d’avant les raids : Solo, 499 puis 610 DPS ; ouverture d’un raid, 586 puis 634 ; Donjon, 658 puis 665. Avec sa tenue de raid, 20 et 9 % de plus, et rien en Donjon. En trois minutes, sa propre liste reste devant : 568 contre 548.
+- **Démonologie d’Ombre en Solo** joue celle de Feu : 668 puis 708 DPS avec la tenue d’avant les raids, 790 puis 768 avec celle de raid. Les pièces ne changent pas la liste, et c’est voulu : deux tenues comparées jouent la même. Le choix gagne en moyenne, pas à chaque fois.
+- **Démonologie de Feu sans Demonic Brand : 1,5 % au-dessus de WoWSims, et c’est voulu.** La liste de sa page lance Douleur brûlante dès que la Marque manque. Sans le talent, WoWSims ignore ce morceau de la condition, et ne garde que « pas deux de suite » : Douleur brûlante passe alors avant Immolation, Corruption et Feu de l’âme. Rejouée ainsi, la liste donne 610,2 DPS contre 610,4 dans WoWSims. DeltaSim ne renouvelle pas une marque qui n’existe pas : 619,8, avec 6,6 Feu de l’âme par combat contre 4,4.
 - **Les choix du joueur** : quatorze démons, sacrifices et malédictions, comparés de la même façon, à 0,7 DPS au plus. C’est là qu’une erreur s’est montrée : Maître démonologue ne donne aucun dégât avec le Marcheur du Vide ni avec le Chasseur corrompu.
 - **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 934 DPS contre 944 pour la tenue de raid de WoWSims en Affliction, 970 contre 958 et 963 contre 962 en Démonologie de Feu et d’Ombre, 917 contre 912 en Destruction. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
 

@@ -24,29 +24,58 @@ function D.gives(p,name) local rank=name=="arcaneIntellect" and D.known(p,spells
 -- all kinds who played the five of them: the points of the trees alone do not say whether Frostbolt or Fire has been fed (docs/MAGE.md).
 local follow=D.style
 local function has(T,key) return T[key] or 0 end
-local function carried(T)
- local arcane,fire=DeltaSimProfiles.points(T,1),DeltaSimProfiles.points(T,2)
+-- The fight weighs in too. The dear lists, Arcane Blast first of all, win while the mana lasts, and the cheap ones after that: he has
+-- 12,000 of his own, a group that feeds him gives 73 a second, a dear list asks for 160. Whoever has half of these is fed.
+local feeds={"judgementOfWisdom","greaterBlessingOfWisdom","manaSpringTotem","manaTideTotems","prayerOfSpirit","greaterBlessingOfKings","markOfTheWild","darkInspiration"}
+local function owed(seconds,fed) return max(0,1-(12000/seconds+(fed and 73 or 0))/160) end
+local usual=owed(180,true)
+-- How much more of the fight he cannot pay for than in three minutes with a raid, where the points below were measured, and how much of a
+-- minute the fight lacks. It is the length that the player asked for, never the one that is drawn around it.
+local function pace(b,seconds)
+ local n=0
+ seconds=seconds or DeltaSimDB and DeltaSimDB.duration or 180
+ for _,name in ipairs(feeds) do if b.buffs and b.buffs[name] then n=n+1 end end
+ return owed(seconds,not b.buffs or n>=#feeds/2)-usual,max(0,1-seconds/60)
+end
+local function better(list,most,other,points) if points>most then return other,points end;return list,most end
+local function carried(T,dry,short,more)
+ local arcane,fire,ice=DeltaSimProfiles.points(T,1),DeltaSimProfiles.points(T,2),DeltaSimProfiles.points(T,3)
  local barrage=has(T,"missileBarrage")
- local cold=3*has(T,"improvedFrostbolt")+3*has(T,"wintersChill")+15*has(T,"iceBarrier")+6*has(T,"fingersOfFrost")+2*has(T,"iceShards")
+ local cold=3*has(T,"improvedFrostbolt")+3*has(T,"wintersChill")+15*has(T,"iceBarrier")+6*has(T,"fingersOfFrost")+2*has(T,"iceShards")+more
  local hot=10+fire/3+5*has(T,"improvedScorch")+12*has(T,"heatingUp")+2*has(T,"ignite")+2*has(T,"firePower")+has(T,"accelerant")+4*barrage
  -- Arcane Blast feeds the lists that cast it with the points of its own tree.
  if T.arcaneBlast then
-  if cold>hot+6+arcane/3+2*barrage then return "frost" end
-  if fire>=arcane then return "fire" end
-  return T.arcaneWrath and T.missileBarrage and not T.pyroblast and "arcane" or "arcaneFire"
+  hot=hot+6+arcane/3+2*barrage
+  local deep,blasts=fire>=arcane,T.arcaneWrath and T.missileBarrage and not T.pyroblast
+  local list,most=better("fire",hot-(deep and 0 or 8)+(blasts and 0 or arcane)*dry,"arcane",hot-(deep and 8 or 0)-(blasts and 0 or 4)+10*short)
+  list,most=better(list,most,"arcaneFire",hot-(deep and 8 or 0)-(blasts and 4 or 0)+(T.pyroblast and 6 or 0)*short)
+  return (better(list,most,"frost",cold+2.5*ice*dry))
  end
  -- Without it there is no Arcane Wrath either, and the Arcane list fills its time with Frostbolt.
- local mixed=8+2*has(T,"improvedFrostbolt")+3*has(T,"fingersOfFrost")+has(T,"iceShards")+6*barrage
- if cold>hot and cold>=mixed then return "frost" end
- if mixed>hot then return "arcane" end
+ local mixed=8+2*has(T,"improvedFrostbolt")+3*has(T,"fingersOfFrost")+has(T,"iceShards")+6*barrage+30*barrage*max(0,dry)
+ cold=cold+ice*dry
+ hot=hot-50*has(T,"heatingUp")*dry
  -- Frostfire Bolt asks for nearly all that Frost can give it, and Scorch replaces Fireball when Heating Up makes a Pyroblast of its blows.
- if has(T,"iceShards")+2*has(T,"fingersOfFrost")+has(T,"shatter")+has(T,"frostChanneling")>13 then return "frostfire" end
- return 5*has(T,"heatingUp")+has(T,"incineration")/2>has(T,"accelerant")+6*barrage and "arcaneFire" or "fire"
+ local both=has(T,"iceShards")+2*has(T,"fingersOfFrost")+has(T,"shatter")+has(T,"frostChanneling")>13
+ local quick=5*has(T,"heatingUp")+has(T,"incineration")/2>has(T,"accelerant")+6*barrage
+ local list,most=better("frostfire",hot-(both and 0 or 8),"arcaneFire",hot-(quick and not both and 0 or 4)-20*short)
+ list,most=better(list,most,"fire",hot-((quick or both) and 4 or 0)-2*ice*dry)
+ if cold>most and cold>=mixed then return "frost" end
+ return mixed>most and "arcane" or list
 end
-function D.style(b)
+-- Blizzard strikes them all and Flamestrike asks for a new cast each time the ground is out: each enemy after the third gives eight points
+-- to Frost, as measured up to five. Its mana does not go like the one of a single enemy either: who plays Frost for three minutes keeps it.
+local function listed(T,b,seconds,target)
+ target=target or DeltaSimDB and DeltaSimDB.target or {}
+ local count=target.addStart and 1 or target.count or 1
+ local more,dry,short=8*max(0,min(count,5)-3),pace(b,seconds)
+ return count>2 and carried(T,0,0,more)=="frost" and "frost" or carried(T,dry,short,more)
+end
+-- seconds, target: those of the fight that is built (CasterProfiles.lua), else of the settings.
+function D.style(b,seconds,target)
  if b.options and b.options.style then return b.options.style end
  if not b.at or b.at>=60 then
-  local style=carried(b.talents or {})
+  local style=listed(b.talents or {},b,seconds,target)
   return style=="frost" and follow(b)=="frostMana" and "frostMana" or style
  end
  if b.role then return b.role end
@@ -87,8 +116,8 @@ local ways={"arcane","arcaneFire","fire","frostfire","frost"}
 local needs={arcane=function(T) return T.arcaneBlast or T.arcaneWrath end,arcaneFire=function(T) return T.arcaneBlast and T.pyroblast end,
  fire=function(T) return T.pyroblast or T.improvedScorch end,frostfire=function(T) return T.ignite and T.iceShards end,frost=function(T) return T.iceShards or T.improvedFrostbolt end}
 -- The lists that these talents can play, the one that they carry first of all: the others have nothing to live on.
-function D.lists(T)
- local out,own={},carried(T)
+function D.lists(T,b)
+ local out,own={},listed(T,b or {})
  for _,name in ipairs(ways) do if name==own or needs[name](T) then out[#out+1]=name end end
  return out
 end
@@ -96,7 +125,7 @@ local bare={arcane="frostArcane",arcaneFire="scorch"} -- their names without Arc
 function D.habits(b,flag,words)
  local T,text=b.talents,DeltaSim.text
  local lists={{nil,text("play.auto")}}
- for _,name in ipairs(D.lists(T)) do lists[#lists+1]={name,text("play.list."..(not T.arcaneBlast and bare[name] or name))} end
+ for _,name in ipairs(D.lists(T,b)) do lists[#lists+1]={name,text("play.list."..(not T.arcaneBlast and bare[name] or name))} end
  local style=D.style(b)
  -- One list only is no choice, unless an older sheet still names another one.
  local out={(#lists>2 or b.options.style) and words("style",lists) or nil}

@@ -368,7 +368,7 @@ function M.build(b,settings)
    if p.partial[slot] then warn(M.slotNames[slot].."   ·   "..p.partial[slot]) end
   end
  end
- p.options.style=D.style(b)
+ p.options.style=D.style(b,p.duration,p.target)
  for id,n in pairs(p.sets) do
   -- Below level 60 the statistics of the other sets are read from the spells of their bonuses, as where nothing fights (Armory.lua): only
   -- a bonus that does something else is left out, and said.

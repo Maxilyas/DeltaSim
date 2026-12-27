@@ -1067,7 +1067,7 @@ local T={
 ["play.noConsecration"]="Consécration",["play.noConsecrationTip"]="Si le mana le permet.",
 ["play.noHammer"]="Marteau de courroux",["play.noHammerTip"]="Sous 20 % de vie.",
 ["play.noShock"]="Horion sacré",["play.noShockTip"]="Avec Faveur divine.",
-["play.style"]="Priorités",["play.styleTip"]="L’ordre de tes sorts. Auto suit tes talents.",
+["play.style"]="Priorités",["play.styleTip"]="L’ordre de tes sorts. Auto suit tes talents et le combat.",
 ["play.list.arcane"]="Arcanes",["play.list.arcaneFire"]="Arc./Feu",["play.list.frostArcane"]="Givre/Arc.",["play.list.scorch"]="Brûlure",["play.list.fire"]="Feu",["play.list.frostfire"]="Givrefeu",["play.list.frost"]="Givre",
 ["play.noScorch"]="Brûlure",["play.noScorchTip"]="Entretient les cinq cumuls qui augmentent tes dégâts de feu.",
 ["play.noFireBlast"]="Trait de feu",["play.noFireBlastTip"]="Dès qu’il est prêt.",
