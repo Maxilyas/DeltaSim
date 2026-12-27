@@ -85,8 +85,8 @@ for j,item in ipairs(L.bags) do
  function IsShiftKeyDown()return true end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1)
  local long=tip:body()
- assert(long:find(v.samples.." combats",1,true) and long:find("± ",1,true) and long:find("Combat   ·",1,true),long)
- assert(long:find(V.label(v),1,true) and long:find(V.amount(v),1,true) and long:find(DeltaSimProfiles.slotNames[v.slot],1,true),long)
+ assert(mockTold(long,v.samples.." combats") and mockSaid(long):find("À [%d,]+ DPS près") and mockTold(long,"% de tes dégâts") and mockTold(long,"niv. 63"),long)
+ assert(mockTold(long,V.phrase(v.rows[v.best])) and mockTold(long,V.amount(v)) and (#item.slots==1 or mockTold(long,DeltaSimProfiles.slotNames[v.slot])),long)
  function IsShiftKeyDown()return false end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0)
  -- The lines added for the detail are emptied. The setting keeps them without holding Shift.

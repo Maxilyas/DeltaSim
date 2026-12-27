@@ -153,10 +153,10 @@ S.Draw=function() drawn=drawn+1;return draw() end
 ready=true;for id in pairs(asked) do mockEvent("ITEM_DATA_LOAD_RESULT",id,true) end
 S.bench.close();assert(drawn==0);advance();S.Draw=draw;assert(drawn==1,drawn)
 W.reset();mockDrain(60000)
--- A potion has the tooltip of the game too.
+-- A potion too.
 W.enter("prep");W.rooms.prep.part="drink";S.Draw()
 f=find(function(b)return b.itemID and DeltaSimCatalog.consumes[b.itemID] and not DeltaSimCatalog.items[b.itemID] end)
-f.scripts.OnEnter(f);assert(GameTooltip.id==f.itemID);f.scripts.OnLeave(f)
+f.scripts.OnEnter(f);assert(private[1].id==f.itemID and not GameTooltip.shown);f.scripts.OnLeave(f)
 -- The effect of an item arrives late too: only the tooltip of the piece itself is written again, with what DeltaSim adds.
 assert(private[1].script.OnUpdate==GameTooltip_OnUpdate and not private[2].script)
 W.enter("pieces");R.pick(16,"item");mockFinish();S.Draw()
@@ -173,11 +173,33 @@ assert(f,"no piece with a tooltip of ours")
 W.enter("talents");S.Draw()
 f=find(function(b)return b.spellID and b.nativeTip and b.nativeTip~="" end)
 f.scripts.OnEnter(f)
-local said=GameTooltip.text
-assert(GameTooltip.spell==f.spellID and said)
-GameTooltip:ClearLines();GameTooltip.id=f.spellID;GameTooltip.info.rebuildPostCall(GameTooltip);assert(GameTooltip.text==said)
+local own=private[1]
+local said=own.text
+assert(own.spell==f.spellID and said and not GameTooltip.shown)
+own:ClearLines();own.id=f.spellID;own.info.rebuildPostCall(own);assert(own.text==said)
 f.scripts.OnLeave(f)
-GameTooltip:ClearLines();GameTooltip.info.rebuildPostCall(GameTooltip);assert(not GameTooltip.text,"lines on the tooltip of somebody else")
+own:ClearLines();own.info.rebuildPostCall(own);assert(not own.text,"lines on the tooltip of another area")
+-- A few words: beside what they are about, and outside of the page along its edges, when the screen has room there. The page is
+-- 1000 wide, from 600 to 1600.
+E.navigate(3);S.Draw();mockDrain(60000);S.Draw()
+width=2560
+S.frame.GetEffectiveScale=function() return 1 end
+S.frame.GetLeft=function() return 600-(S.paneX or 0) end;S.frame.GetRight=function() return 1600 end
+f=find(function(b) return b.tip and not b.itemID and not b.spellID and not b.inventory and not b.echo and b.home==S.frame end)
+f.GetTop=function() return 500 end
+local held
+own.SetPoint=function(self,...) held={...} end
+local function stands(x)
+ held=nil;locate(f,x);f.scripts.OnEnter(f)
+ assert(own.shown and own.text and not GameTooltip.shown);f.scripts.OnLeave(f);assert(not own.shown)
+ return held and held[1],held and held[4]
+end
+local corner,at=stands(1510);assert(corner=="TOPLEFT" and at==1606,tostring(corner).." "..tostring(at))
+corner,at=stands(610);assert(corner=="TOPRIGHT" and at==594,tostring(corner).." "..tostring(at))
+assert(not stands(1100),"in the middle of the page")
+width=1700;assert(not stands(1510),"no room on the right of the page")
+width=1920;own.SetPoint=nil
+S.frame.GetLeft,S.frame.GetRight,S.frame.GetEffectiveScale=nil,nil,nil
 assert(not S.lastDrawError)
 CreateFrame=create;UIParent.GetWidth=oldWidth;UIParent.GetEffectiveScale=nil
 echo("Bag to character, dual slots, automatic comparison, narrow screens, asynchronous tooltips and undo OK")

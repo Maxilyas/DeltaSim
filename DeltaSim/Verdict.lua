@@ -2,7 +2,7 @@
 -- V.row, V.item and V.value are pure: they read their arguments, apply the rules of
 -- Insights and return plain tables. Numbers stay raw and an unknown field stays absent.
 local S,M=DeltaSim,DeltaSimProfiles
-local T=S.text
+local T,slots=S.text,M.slotNames
 local V={statuses={"gain","loss","equal","uncertain","partial","stopped","preview","pending","unavailable","unusable","missing"}}
 S.verdict=V
 -- Why a comparison has no number, by the code set where the refusal happens.
@@ -93,7 +93,9 @@ local function factual(item,plan,required)
  local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
  local function place(v) return order[v.direction or v.open] or 6 end
  for j,row in ipairs(plan.rows) do
-  local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},old={id=row.old}}
+  local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},remarks={},old={id=row.old}}
+  -- What explains the number is no doubt about it: the tooltip writes it in grey.
+  local function remark(text) add(v.warnings,text);v.remarks[text]=true end
   if row.error then refuse(v,row.code or "equip",row.error)
   else
    v.facts,v.direction,v.open,v.mate,v.hands,v.swap=row.list,row.direction,row.open,row.mate,row.hands,row.swap
@@ -123,11 +125,11 @@ local function factual(item,plan,required)
     if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
     if row.techniques then add(v.warnings,row.techniques) end
     if row.beyond then v.least=row.least end
-    if v.craft then add(v.warnings,v.craft) end
-    if v.told then add(v.warnings,v.told) end
-    if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
+    if v.craft then remark(v.craft) end
+    if v.told then remark(v.told) end
+    if row.plain then v.plain=true;remark(T("fact.plain")) end
     local rare=row.list.fights and S.beta.rare(item.id)
-    if rare then add(v.warnings,T("beta.rare",rare)) end
+    if rare then remark(T("beta.rare",rare)) end
     add(v.warnings,T(row.list.fights and "beta.limit" or "fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end
@@ -302,12 +304,20 @@ end
 local names
 local function source(name)
  if not names or names.version~=S.version then names={version=S.version,ask=S.damageIcons(S.sheet)} end
- return (S.sourceName(name,names.ask(name)))
+ local visual=names.ask(name)
+ return S.sourceName(name,visual),visual
 end
-function V.because(v)
+-- The picture of a technique or of a piece, a name of file or a number. Nil when nothing tells it.
+local function face(v)
+ local tex=v.icon
+ if not tex and v.spell and C_Spell and C_Spell.GetSpellTexture then tex=C_Spell.GetSpellTexture(v.spell) end
+ if not tex and v.id and C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(v.id) end
+ return tex~=0 and tex or nil
+end
+function V.sources(v)
  if not v.causes or not v.margin or math.abs(v.delta)<=v.margin then return end
  local way,gap,out,sum=v.delta>0 and 1 or -1,math.abs(v.delta),{},0
- local function say(c) out[#out+1]=source(c[1]).." "..comma(string.format(math.abs(c[2])<9.95 and "%+.1f" or "%+.0f",c[2])) end
+ local function say(c) local name,visual=source(c[1]);out[#out+1]={name=name,delta=c[2],icon=face(visual)} end
  for _,c in ipairs(v.causes) do if #out<2 and c[2]*way>=.2*gap then say(c);sum=sum+c[2]*way end end
  -- "Mostly" is half of the gap at least. When the ones named bring more than the whole, something else paid for it.
  if sum<.5*gap then return end
@@ -316,6 +326,12 @@ function V.because(v)
   for _,c in ipairs(v.causes) do if c[2]*way<0 and (not cost or c[2]*way<cost[2]*way) then cost=c end end
   if cost and math.abs(cost[2])>=.2*gap then say(cost) end
  end
+ return out
+end
+function V.because(v)
+ local out=V.sources(v)
+ if not out then return end
+ for j,c in ipairs(out) do out[j]=c.name.." "..comma(string.format(math.abs(c.delta)<9.95 and "%+.1f" or "%+.0f",c.delta)) end
  return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
@@ -373,12 +389,6 @@ function V.amount(v,digits)
  return comma(amount).." "..v.unit,color
 end
 
--- ---- what the tooltips say: an answer in words, a gauge, then how sure it is.
-local slots=M.slotNames
-local WIDE,GAP=212,14
-local function ink(text,color) return "|cff"..color..text.."|r" end
--- The mark of DeltaSim, at the start of the first line.
-V.sign="|TInterface\\AddOns\\DeltaSim\\Art\\mark.tga:13:13:0:0:64:64:0:64:0:64:169:143:85|t"
 -- Where a number comes from, for the "?" beside it: what was compared, in which fight, how sure it is,
 -- and how close this engine is to WoWSims for the class of the player.
 -- later is the reading at level 60 that stands beside an answer below it.
@@ -435,77 +445,7 @@ local function digits(v)
  return (a>b)==(gap>margin) and 0 or 1
 end
 local function short(v) return (V.amount(v,digits(v)):gsub("[.,]0 "," ")) end
--- A margin is never written as zero. Without a gap there is nothing to be precise about.
-local function precision(v,context)
- if not v.margin then return T("tip.score") end
- local text=T("tip.tie",v.unit)
- if v.status~="equal" then
-  local whole=digits(v)==0 and v.margin>=1 or math.abs(v.delta)<10 and v.margin>=10
-  local margin=string.format(whole and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$","")
-  text=T(v.status=="preview" and v.settled and "tip.about" or "tip.within",comma(margin),v.unit)
- end
- return text..(context and ", "..T("tip.in."..context.key) or "")
-end
--- A piece of Art\native.tga inside a line of text. |T takes a height, a width, a place in the file
--- in pixels and a tint, no opacity. from and to cut the piece in its width.
-local SIDE=1024
-local function piece(name,w,h,tint,from,to)
- if w<1 then return "" end
- local p=DeltaSimNative[name]
- local x,wide=p[1]*SIDE,(p[2]-p[1])*SIDE
- local r,g,b=255,255,255
- if tint then r,g,b=tint[1],tint[2],tint[3] end
- return string.format("|TInterface\\AddOns\\DeltaSim\\Art\\native.tga:%d:%d:0:0:%d:%d:%d:%d:%d:%d:%d:%d:%d|t",h,w,SIDE,SIDE,
-  x+wide*(from or 0)+.5,x+wide*(to or 1)+.5,p[3]*SIDE+.5,p[4]*SIDE+.5,r,g,b)
-end
-local lit={up="3FD14A",down="E5503C",same="F0A93A",none="8C857A"}
--- The gauge of Native.lua, as text: zero in the middle, the lit part goes to the result, the dim part
--- shows its margin. Its pieces stand side by side, since a line of text cannot lay one over another.
--- v is nil while the fights are running.
-function V.gauge(v,width)
- local half=math.floor((width-9)/2)
- local delta,low,high,full=0,0,0,1
- if v then delta,low,high,full=V.scale(v) end
- local bright,pale={},{}
- for i=1,3 do
-  bright[i]=tonumber(lit[v and V.tone(v) or "none"]:sub(i*2-1,i*2),16)
-  pale[i]=bright[i]*.38+7
- end
- local function reach(x) return math.floor(math.min(1,math.max(0,x)/full)*half+.5) end
- local function side(way)
-  local a=reach(way*delta)
-  -- A sure answer is always seen, however small.
-  if v and a<2 and way*delta>0 and V.tone(v)~="same" then a=2 end
-  local b=math.max(a,reach(way>0 and high or -low))
-  return piece("bar",half-b,10,nil,.3,.7),piece("gloss",b-a,10,pale),piece("gloss",a,10,bright)
- end
- local rest,dim,light=side(-1)
- local text=piece("bar",3,10,nil,0,.14)..rest..dim..light..piece("tick",3,16,nil,.36,.64)
- rest,dim,light=side(1)
- return text..light..dim..rest..piece("bar",3,10,nil,.86,1)
-end
-local function rule(width) return piece("gloss",width,1,{96,90,80}) end
--- Width of a text on a line of a tooltip, nil when the client cannot tell.
-local ruler
-local function measure(text)
- if ruler==nil then
-  local ok,line=pcall(function()
-   local f=CreateFrame("Frame",nil,UIParent);f:Hide()
-   return f:CreateFontString(nil,"ARTWORK","GameTooltipText")
-  end)
-  ruler=ok and line and line.GetStringWidth and line or false
- end
- if not ruler then return end
- ruler:SetText(text)
- local w=ruler:GetStringWidth()
- if type(w)=="number" and not (issecretvalue and issecretvalue(w)) and w>0 then return w end
-end
--- The number ends where the gauge ends. Without a measure it simply follows the words.
-local function join(left,right,width)
- if not right then return left end
- local a,b=width and measure(left),width and measure(right)
- return left..(a and b and "|TInterface\\Common\\spacer:1:"..math.max(GAP,math.floor(width-a-b)).."|t" or "   ")..right
-end
+V.digits,V.short=digits,short
 -- "Au niveau 60 : +14 DPS, à 5 près", and its tone. two: the piece can go to two places. brief: on a card.
 function V.ahead(a,two,brief)
  local v=a.row
@@ -524,7 +464,6 @@ function V.supposed(a)
  if not a.chosen then for line in T("sixty.choose"):gmatch("[^\n]+") do out[#out+1]=line end end
  return out
 end
--- Stat differences of one slot, colored by sign, on lines of the same length as the rest.
 -- What an answer leaves out, for a line under the name of the piece: "Éclair possible · fréquence inconnue".
 function V.limit(text,id,old)
  local function bare(item,mine)
@@ -534,197 +473,6 @@ function V.limit(text,id,old)
  end
  bare(id);bare(old,true)
  return (text:gsub("^%l",string.upper))
-end
-local function letters(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
--- What counts comes first. The greys, the type and the speed of a weapon wait for who asks for the details, unless there is
--- nothing else to say.
-local function telling(v,said,expand)
- local first,after={},{}
- for _,fact in ipairs(v.facts) do
-  local grey=fact.neutral or not fact.delta
-  if fact~=said then
-   if not grey or fact.key=="freeHand" or fact.key=="spareHand" or fact.key=="offHand" or fact.key=="bothHands" or fact.key=="mate" then first[#first+1]=fact else after[#after+1]=fact end
-  end
- end
- if expand or #first==0 and not said then for _,fact in ipairs(after) do first[#first+1]=fact end end
- return first
-end
-local function factLines(out,v,said,expand)
- local F=S.native
- local kept={}
- for n,fact in ipairs(telling(v,said,expand)) do kept[n],kept[fact]=fact,true end
- -- A trade-off is written on two lines, what helps to kill then what helps to hold. said: already beside the answer.
- -- A clear answer needs no sides: they are for who has to choose, or asks for the details.
- for _,group in ipairs((expand or v.open=="mixed") and S.path.parted(v) or {{facts=kept}}) do
-  local line,used="",0
-  local rest={}
-  for _,fact in ipairs(group.facts) do if kept[fact] then rest[#rest+1]=fact end end
-  if group.name and #rest>0 then line=ink(S.path.word(group.name),F.ink);used=letters(S.path.word(group.name)) end
-  for _,fact in ipairs(rest) do
-   local text=expand and S.facts.text(fact) or S.facts.cell(fact).text
-   local n=letters(text)
-   if used>0 and used+3+n>46 then out[#out+1]=line;line,used="",0 end
-   line=line..(used>0 and "   " or "")..ink(text,(fact.neutral or not fact.delta) and F.dim or fact.delta>0 and F.tone.up or F.tone.down)
-   used=used+n+(used>0 and 3 or 0)
-  end
-  if used>0 then out[#out+1]=line end
- end
-end
--- Everything else about one slot. alone: the slot is not named above. told: the limits already written.
-local function detail(out,v,alone,told)
- local F=S.native
- local function quiet(text) out[#out+1]=ink(text,F.dim) end
- -- Without a DPS, the line under the bar may have said it already. Which of two rings, of two trinkets or of two hands is still worth a line.
- local label=V.label(v)
- for _,line in ipairs(v.delta and {} or out) do if label and line:find(label,1,true) then label=nil end end
- local place=alone and (label or v.slot>=11 and v.slot<=17 and v.slot~=15) and slots[v.slot]
- if label or place then quiet((label or "")..(label and place and "   ·   " or "")..(place or "")) end
- if v.margin and v.samples then quiet(T("tip.margin",comma(string.format("%.1f",v.margin))).."   ·   "..T("tip.samples",v.samples)) end
- if v.percent and v.method=="simulation" and math.abs(v.percent)>=.05 then quiet(T("tip.percent",comma(string.format("%+.1f",v.percent)))) end
- local why=V.because(v)
- if why then out[#out+1]=ink(why,F.ink) end
- if v.delta and v.method=="simulation" then quiet(V.charm(v) or T("tip.noEnchant")) elseif v.facts and V.charm(v) then quiet(V.charm(v)) end
- if v.cause=="level_item" then quiet(v.reasons[1]);if v.open=="untrained" then quiet(v.reasons[2]) end end
- if v.direction=="uncertain" then quiet(T("reason.uncertain")) end
- if v.method=="score" and v.delta then quiet(T("reason.score")) end
- for _,text in ipairs(v.warnings) do
-  if not told[text] then told[text]=true;out[#out+1]=ink(text,F.tone.same) end
- end
- for _,text in ipairs(v.common or {}) do
-  if not told[text] then told[text]=true;quiet(T("tip.common",text)) end
- end
- -- Below level 60 the reasons are the differences, already written.
- for _,line in ipairs(v.facts and {} or v.reasons) do out[#out+1]=line end
- for _,line in ipairs(v.mobs or {}) do quiet(line) end
- for _,line in ipairs(v.sets or {}) do out[#out+1]=line end
-end
--- One line for each other outfit of the player (Wardrobe.lua): its picture and its name, an arrow and a word. The bar stays the one of
--- what he wears. expand adds what this outfit has there, and what changes.
-local function short_(name,most)
- local n=0
- local cut=name:gsub("[%z\1-\127\194-\244][\128-\191]*",function(c) n=n+1;if n>most then return "" end end)
- return n>most and cut.."…" or cut
-end
-function V.outfits(out,item,width,expand,plain)
- local F=S.native
- local all=S.wardrobe and (expand and S.wardrobe.answers(item) or S.wardrobe.brief(item)) or {}
- for j,one in ipairs(all) do
-  local o=one.outfit
-  local mark=one.face~="none" and not plain and piece("mark_"..V.stone(one.face,one.word),12,12).." " or ""
-  local right=mark..ink(one.word,F.tone[one.face] or F.dim)
-  local left=(o.icon and not plain and "|T"..o.icon..":14:14:0:0:64:64:5:59:5:59|t " or "")..ink(short_(o.name,16),F.ink)
-  out[#out+1]=join(left,right,not plain and width)
-  if expand and one.row and one.row.facts then
-   local old=one.row.old and one.row.old.id
-   if old then out[#out+1]=ink(T("outfit.than",S.names.of(old)),F.dim) end
-   -- With the words of what this outfit is there for: attack power heals nobody.
-   S.wardrobe.under(o.role or S.roles.now,factLines,out,one.row,nil,false)
-  end
-  local stale=expand and S.wardrobe.stale(o)
-  if stale then out[#out+1]=ink(stale,F.dim) end
- end
- return #all
-end
--- The tooltip. A thin line parts these from the text of the item. Then the best slot: its answer, its gauge and its
--- precision. Then one line for the other slot.
--- expand adds the reasons, the limits and the context. plain is the chat: words only.
--- expand: true for everything (Shift), "stats" for the margin and what changes. Nil is the answer alone, its number and its bar: two
--- lines, a third one for a second ring, and one for each other outfit: the second value is where these start. What it leaves out never makes the answer surer than it is.
-function V.lines(item,verdict,expand,plain)
- local F=S.native
- local brief=not expand and not plain
- local stats=expand=="stats"
- if stats then expand=nil end
- local out,rows={},verdict.rows
- local head=plain and ink("DeltaSim",F.gold).."   " or V.sign.." "
- local favorite=verdict.favorite and "   "..ink(T("tip.favorite"),F.gold) or ""
- local first=verdict.best and rows[verdict.best] or rows[1]
- if not (first.delta or first.facts) then
-  -- One line for a refusal or a wait shared by every slot, then what each slot adds.
-  local waiting=verdict.status=="pending" and not verdict.cause
-  if not plain then out[1]=rule(WIDE) end
-  out[#out+1]=head..ink(V.label(verdict)..(waiting and "…" or ""),F.gold)..favorite
-  if waiting and verdict.context and S.live and not S.facts.available() and not plain then
-   -- The answer takes these places: the tooltip does not grow under the eyes.
-   out[#out+1]=V.gauge(nil,WIDE)
-   out[#out+1]=ink(T("tip.running",T("tip.in."..verdict.context.key)),F.dim)
-  end
-  for _,text in ipairs(verdict.reasons) do out[#out+1]=ink(text,F.dim) end
-  for _,v in ipairs(#rows>1 and rows or {}) do
-   for _,text in ipairs(v.reasons) do
-    local seen=false
-    for _,known in ipairs(verdict.reasons) do if known==text then seen=true end end
-    if not seen then out[#out+1]=ink(slots[v.slot],F.ink).."   "..ink(text,F.dim) end
-   end
-  end
-  local at=#out+1
-  V.outfits(out,item,WIDE,expand,plain)
-  return out,at
- end
- local order={first}
- for _,v in ipairs(rows) do if v~=first then order[#order+1]=v end end
- local heads,width,leads={},WIDE,{}
- for j,v in ipairs(order) do
-  local text,face=V.phrase(v,verdict.required)
-  local left,right=ink(text,face=="none" and F.dim or F.gold)
-  -- The slot that refuses the piece says why.
-  if not v.delta and not v.facts and v.reasons[1] then left=ink(v.reasons[1],F.dim) end
-  if #rows>1 then left=ink(slots[v.slot],F.ink).."   "..left end
-  if j==1 then left=head..left end
-  if v.delta and v.status~="equal" then right=ink(expand and V.amount(v) or short(v),F.tone[face]) end
-  local lead=not plain and V.lead(v)
-  if lead then right,leads[v]=ink(S.facts.cell(lead).text,F.tone[V.tone(v)]),not expand and lead or nil end
-  local a,b=measure(left),right and measure(right)
-  if a then width=math.max(width,math.ceil(a+(b and b+GAP or 0))) end
-  heads[j]={left,right}
- end
- if not plain then out[1]=rule(width) end
- local told={}
- for j,v in ipairs(order) do
-  local left,right=heads[j][1],heads[j][2]
-  local gauged=j==1 and (v.delta or v.tilt)
-  out[#out+1]=join(left..(j==1 and not gauged and favorite or ""),right,not plain and width)
-  if gauged then
-   if not plain then out[#out+1]=V.gauge(v,width) end
-   local note=not brief and (v.delta and precision(v,verdict.context) or V.unsure(v)) or nil
-   if note then out[#out+1]=ink(note,F.dim)..favorite elseif favorite~="" then out[#out+1]=favorite:gsub("^ +","") end
-   if v.least and not brief then out[#out+1]=ink(T("tip.least"),F.dim) end
-   if v.partial and v.delta and not brief then out[#out+1]=ink(T("tip.partial"),F.tone.same) end
-  end
-  if v.facts and not brief then factLines(out,v,leads[v],expand or plain) end
-  if expand and (v.delta or v.facts) then detail(out,v,#rows<2,told) end
- end
- local later=verdict.ahead
- -- A piece worth keeping for level 60 is not to be sold: the only thing said beside the answer.
- if brief then
-  if later and later.keep then out[#out+1]=ink(T("sixty.keep"),F.gold) end
-  local at=#out+1
-  V.outfits(out,item,width)
-  return out,at
- end
- local dressed=V.outfits(out,item,width,expand,plain)>0
- local other=not dressed and not later and S.roles.also(item,verdict)
- if other then out[#out+1]=ink(T("roll.also",T("side."..other)),F.gold) end
- if later then
-  local text,color=V.ahead(later,#rows>1)
-  out[#out+1]=ink(text,color)
-  if later.keep then out[#out+1]=ink(T("sixty.keep"),F.gold) end
-  if expand then
-   for _,line in ipairs(V.supposed(later)) do out[#out+1]=ink(line,F.dim) end
-   if later.row.samples then out[#out+1]=ink(T("tip.samples",later.row.samples),F.dim) end
-   if later.row.least then out[#out+1]=ink(T("tip.least"),F.dim) end
-  end
- end
- -- Whose answer it is. Two classes have a single role, and nothing to say.
- local role=expand and S.roles.now
- if role then out[#out+1]=ink(T("tip.role."..S.roles.why,role.name),S.roles.why=="first" and F.tone.same or F.dim) end
- if expand and verdict.delta then
-  if verdict.context then
-   out[#out+1]=ink(T("tip.context",S.context.label(verdict.context,true)),F.dim)
-   for _,text in ipairs(verdict.context.warnings) do out[#out+1]=ink(text,F.tone.same) end
-  elseif verdict.profile then out[#out+1]=ink(T("tip.profile",verdict.profile),F.dim) end
- end
- return out
 end
 -- Chat report for /dsim verdict. Prints locally and never sends a message.
 function V.command(arg)

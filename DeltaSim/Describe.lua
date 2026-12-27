@@ -136,7 +136,7 @@ function S.setChanges(before,after,oldID,newID)
   if sid==1676 and n==4 or sid==184 and n==5 then label=T("bonus.energy")
   elseif #label>26 then label=T("bonus.pieces",n) end
   local state=(gain and "|cff00ff00" or "|cffff3333")..T(gain and "bonus.on" or "bonus.lost")
-  changes[#changes+1]=fmt("%s   ·   %s %d → %d   ·   %s|r",state,name,a,b,label)
+  changes[#changes+1]=fmt("%s   ·   %s (%d)   ·   %s|r",state,name,n,label)
  end
  change(old,false);change(new,true)
  if #changes>0 then return changes end

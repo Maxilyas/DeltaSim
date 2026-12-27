@@ -766,6 +766,14 @@ sets.keep();S.Draw();settle();assert(#S.state.saved==before+1 and S.message==S.t
 assert(M.equip(S.sheet,1,nil));S.changed();settle()
 sets.keep();S.Draw();settle()
 assert(#S.state.saved==before+2 and S.state.saved[1].name==name.." (2)",S.state.saved[1].name)
+-- Three copies of one outfit under one name, as the first versions kept them, are one. Another name, or another piece, stays.
+do
+ local function copy(name,id) local o=DeltaSimProfiles.copy(S.state.saved[2]);o.name=name;if id then o.gear[1]=id end;return o end
+ local kept=S.state.saved
+ S.state.saved={copy("Lundi"),copy("Lundi"),copy("Mardi"),copy("Lundi"),copy("Lundi",278488)};sets.stamp=(sets.stamp or 0)+1;S.Draw()
+ assert(#S.state.saved==3 and S.state.saved[1].name=="Lundi" and S.state.saved[2].name=="Mardi" and S.state.saved[3].gear[1]==278488,#S.state.saved)
+ S.state.saved=kept;sets.stamp=sets.stamp+1;S.Draw();assert(S.state.saved==kept and #kept==before+2)
+end
 -- The message of the top fades, and does not follow the player to another room.
 S.message="fait";W.model({}) ;S.Draw()
 local tab for _,q in ipairs(S.essentialModel().rooms or {}) do if q.key=="talents" then tab=q end end

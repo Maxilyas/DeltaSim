@@ -1,4 +1,4 @@
-# DeltaSim 0.38.4 • Guide de jeu
+# DeltaSim 0.39.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -18,7 +18,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 
 | Où | Ce que DeltaSim ajoute |
 | --- | --- |
-| Au survol d’un objet | « Mieux que ta hache », le DPS gagné ou perdu, et la barre. **Maj** montre tout le reste : la marge, les statistiques, l’enchantement utilisé, les bonus d’ensemble et les limites |
+| Au survol d’un objet | « Mieux que ta hache », le DPS gagné ou perdu, et la barre. **Maj** montre le reste, une ligne par idée : la marge, ce qui change, ce que ça fait à tes dégâts, l’enchantement utilisé, les bonus d’ensemble et les limites. L’infobulle est la même dans tes sacs et dans la fenêtre de DeltaSim |
 | Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, une bleue sur ce qui améliore [une autre de tes tenues](#plusieurs-tenues), un signe ambre sur ce qui mérite un regard. Aussi dans les sacs de Bagnon, BetterBags ou ElvUI |
 | Sur les récompenses d’une quête | La même flèche, sur celle à prendre, quand tu acceptes la quête comme quand tu la rends |
 | Sur un jet de butin | La même flèche, sur l’objet mis aux dés |
@@ -26,6 +26,8 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |
 
 **Pour quel rôle ?** Une petite ligne grise le dit sous les premières infobulles, puis chaque fois que ton rôle change : « Rôle : Vindicte ». Maj le dit toujours, avec d’où il vient. Tant que tes talents ne nomment aucun rôle, c’est le plus courant de ta classe, « par défaut » : si tu soignes ou si tu protèges, choisis le tien en bas de la fenêtre, sinon les réponses sont pour quelqu’un d’autre. Un Voleur et un Chasseur n’ont qu’un rôle : rien n’est écrit.
+
+![La même infobulle avec Maj : ce qui change, et ce que ça fait à tes dégâts](media/infobulles-detail.png)
 
 Deux lignes te suffisent ? Tu n’as rien à régler. Tu en veux plus sans appuyer sur Maj : **Réglages**, **Affichage**, **Longueur des infobulles**.
 

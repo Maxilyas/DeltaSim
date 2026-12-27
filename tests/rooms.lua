@@ -55,10 +55,10 @@ local function look(slot,id,query)
  f.scripts.OnEnter(f);return row,f
 end
 local e,f=look(16,1900,"crusader")
-assert(f.spellID==20034 and textures[20034] and not textures[20007] and GameTooltip.spell==20034 and GameTooltip.shown)
-local body=GameTooltip:all()
+assert(f.spellID==20034 and textures[20034] and not textures[20007] and DeltaSimPreviewTooltip.spell==20034 and DeltaSimPreviewTooltip.shown)
+local body=DeltaSimPreviewTooltip:all()
 assert(body:find("^Native recipe") and body:find(string.format(T["slot.cost"],"%d"):sub(1,10),1,true) and select(2,body:gsub(S.describe.enchant(e.enchant),""))==0,body)
-f.scripts.OnLeave(f);assert(not GameTooltip.shown)
+f.scripts.OnLeave(f);assert(not DeltaSimPreviewTooltip.shown)
 -- The worn enchant is in place, the others are measured against it like a direct simulation.
 assert(e.value.same)
 e,f=look(15,849)
@@ -76,13 +76,13 @@ end
 assert(checked==3)
 -- What a product gives shows the product. A piece that the client has not loaded shows its name and every statistic.
 e,f=look(7,8491)
-assert(f.itemID==252488 and DeltaSimPreviewTooltip==nil and GameTooltip.item==252488 and GameTooltip.texts[1]=="Forceful Rugged Armor Kit")
+assert(f.itemID==252488 and not GameTooltip.shown and DeltaSimPreviewTooltip.item==252488 and DeltaSimPreviewTooltip.texts[1]=="Forceful Rugged Armor Kit")
 f.scripts.OnLeave(f)
 C_Item={IsItemDataCachedByID=function() return false end,RequestLoadItemDataByID=function() end}
-f.scripts.OnEnter(f);assert(GameTooltip:all():find("Forceful Rugged Armor Kit",1,true) and GameTooltip:all():find("+10 PA",1,true),GameTooltip:all())
+f.scripts.OnEnter(f);assert(DeltaSimPreviewTooltip:all():find("Forceful Rugged Armor Kit",1,true) and DeltaSimPreviewTooltip:all():find("+10 PA",1,true),DeltaSimPreviewTooltip:all())
 f.scripts.OnLeave(f);C_Item=nil
 e,f=look(5,928)
-assert(f.spellID==13941 and GameTooltip.spell==13941 and GameTooltip:all():find("+3 Intelligence",1,true));f.scripts.OnLeave(f)
+assert(f.spellID==13941 and DeltaSimPreviewTooltip.spell==13941 and DeltaSimPreviewTooltip:all():find("+3 Intelligence",1,true));f.scripts.OnLeave(f)
 -- A sword of the whole catalogue: its own tooltip beside the worn one, without the automatic comparison of the client.
 R.pick(16,"item");R.query="278224";S.Draw();settle()
 assert(#R.rows==1 and R.rows[1].id==278224)

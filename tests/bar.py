@@ -24,7 +24,7 @@ function ask(id,slot,suffix)
 end
 function lines(id,suffix,shift)
  local item=S.loot.parse(suffix and "item:"..id.."::::::"..suffix..":1:38" or mockItem(id))
- return table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift or "stats"),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r","")
+ return table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift or "stats"),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):gsub("\\194\\160"," ")
 end
 '''
 PALADIN="16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,10=4833,11=2933"
@@ -41,7 +41,7 @@ assert(V.phrase(v)=="Moins bien que ton épée" and select(2,V.answer(v))=="Moin
 local short,whole=lines(863,12751),lines(863,12751,true)
 assert(short:find("Moins bien que ton épée   -16,9 dégâts/s",1,true) and short:find("#",1,true) and short:find("+2 Agilité",1,true) and short:find("-11 Endurance",1,true),short)
 assert(not short:find("Esprit",1,true) and not short:find("au lieu de",1,true) and not short:find("DPS",1,true),short)
-assert(whole:find("-10 Esprit",1,true) and whole:find("vitesse 2,7 au lieu de 3,3",1,true) and whole:find("hache au lieu de épée",1,true) and whole:find("sans simuler de combat",1,true),whole)
+assert(whole:find("-10 Esprit",1,true) and whole:find("vitesse 2,7 au lieu de 3,3",1,true) and not whole:find("hache au lieu de épée",1,true) and whole:find("sans simuler de combat",1,true),whole)
 -- The other way round, and a real upgrade that costs some Stamina.
 assert(ask(870,16)=="up")
 -- An hour of practice that costs more than the piece brings leaves the answer open: today it is no gain.

@@ -88,7 +88,14 @@ class Inline(str):
         from PIL import Image,ImageChops
         from io import BytesIO
         size=max(1,round(self.w*scale)),max(1,round(self.h*scale))
-        # Files of the client are not here: its transparent spacer, and the picture of an outfit, known by its number, as a plain square.
+        # Files of the client are not here: its transparent spacer, the pictures of its spells and pieces, and the one of an outfit,
+        # known by its number, as a plain square.
+        if self.path.startswith('Interface/Icons/'):
+            from glyphs import glyph,emblem,EMBLEMS
+            name=self.path.rpartition('/')[2].lower()
+            if name in EMBLEMS:return emblem(size[0],name,False).convert('RGBA')
+            kind=13 if name.startswith('inv_') else 0
+            return glyph(64,kind,'mace' if 'mace' in name or 'hammer' in name else 'axe' if '_axe' in name else 'dagger' if 'shortblade' in name else 'sword',sum(map(ord,name)),False).convert('RGBA').resize(size,Image.Resampling.LANCZOS)
         if self.path.isdigit():
             from PIL import ImageOps
             return ImageOps.expand(Image.new('RGBA',(size[0]-2,size[1]-2),[(150,104,58,255),(86,112,150,255),(168,150,92,255)][int(self.path)%3]),1,'#0B0A09')
@@ -146,13 +153,14 @@ def game_width(text):
     p=ImageDraw.Draw(Image.new('RGB',(1,1)))
     return max(run_width(p,spans(line,'#FFFFFF'),letters(127.2),10) for line in (text or '').split('\n'))/10
 def tooltip(name,color,native,lines,scale=2):
-    """A stand-in for a tooltip of the game: twelve units a letter, the lines of the item, then ours."""
+    """A stand-in for a tooltip of the game: twelve units a letter, the lines of the item, then ours. The client gives a line the height
+    of its letters, or of its tallest picture, and two units more: measured on a video of a player."""
     from PIL import Image,ImageDraw
     p=ImageDraw.Draw(Image.new('RGB',(1,1)))
     title,body=letters(14*1.06*scale),letters(12*1.06*scale)
-    rows=[(list(spans(name,color)),title,17,None)]
-    for left,right in native:rows.append((list(spans(left,'#FFFFFF')),body,14,right))
-    for text in lines:rows.append((list(spans(text,'#FFFFFF')),body,14 if text else 6,None))
+    rows=[(list(spans(name,color)),title,13.6,None)]
+    for left,right in native:rows.append((list(spans(left,'#FFFFFF')),body,11.7,right))
+    for text in lines:rows.append((list(spans(text,'#FFFFFF')),body,11.7 if text else 6,None))
     heights=[max([h]+[q.h for q,_ in parts if isinstance(q,Inline)])+2 for parts,_,h,_ in rows]
     wide=max(run_width(p,parts,f,scale)/scale+(run_width(p,[(right,0)],f)/scale+30 if right else 0) for parts,f,_,right in rows)
     w,h=round((wide+20)*scale),round((sum(heights)+18)*scale)

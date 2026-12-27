@@ -525,7 +525,8 @@ local function title(row)
  if row.random then return row.name,S.describe.suffix(row.info,row.random) end
  if row.poison then return row.poison.name,"" end
  if row.couple then return M.slotNames[16]..": "..(row.main and row.main.name or T("aspect.none")).."\n"..M.slotNames[17]..": "..(row.off and row.off.name or T("aspect.none")),"" end
- if row.imbue then return row.imbue.name,row.imbue.text end
+ -- The first sentence is enough here: the tooltip has them all.
+ if row.imbue then return row.imbue.name,(row.imbue.text:match("^.-%.%f[ %z]") or row.imbue.text) end
  if row.stone then return S.describe.name(row.id) or row.stone.name,row.stone.made and T("stone.made") or S.describe.item(row.stone) end
  local src=I.where(row.id)[1]
  -- A suffix has its own price, that nobody gives by the number of the piece.
@@ -609,26 +610,40 @@ local function line(ui,row,x,y,w,full)
  elseif v then
   W.value(ui,v,right,y,LINE-4,full,row.couple and 96 or nil)
  else W.value(ui,nil,right,y,LINE-4,full,row.couple and 96 or nil,row.guess) end
- local tip=name.."\n"..text
+ if row.imbue then text=row.imbue.text end
+ local tip,more=name.."\n"..text,""
+ local function also(line) tip=tip.."\n"..line;more=more..(more~="" and "\n" or "")..line end
  if v and not on then tip=tip.."\n"..W.explain(v)
  elseif row.guess then tip=tip.."\n≈ "..W.number(row.guess.delta).." "..S.unit.."   ·   "..T("answer.guessNote") end
- if row.id and S.texts["relic."..row.id] then tip=tip.."\n"..S.texts["relic."..row.id] end
- if row.shared then tip=tip.."\n"..T("poison.shared") end
+ if row.id and S.texts["relic."..row.id] then also(S.texts["relic."..row.id]) end
+ if row.shared then also(T("poison.shared")) end
  -- The piece takes the enchant of this place, when it can hold it.
  if R.aspect=="item" and not on and row.id then
   local slot=row.slot or R.slot
   local id,lost=L.enchant(S.sheet,row,slot)
   local e=lost or id and M.enchant(S.sheet,slot)
-  if e then tip=tip.."\n"..T(lost and "tip.enchantLost" or "tip.enchant",S.describe.enchant(e)) end
+  if e then also(T(lost and "tip.enchantLost" or "tip.enchant",S.describe.enchant(e))) end
  end
  if row.enchant then
   local cost,lines=I.cost(row.enchant)
-  if cost then tip=tip.."\n"..T("slot.cost",S.comma(string.format("%.2f",cost))).."\n"..lines end
+  if cost then also(T("slot.cost",S.comma(string.format("%.2f",cost))).."\n"..lines) end
  end
- if star then tip=tip..S.describe.preview(S.sheet.gear,M.setCounts(S.sheet.gear),slot,row.id) end
+ if star then
+  local sets=S.describe.preview(S.sheet.gear,M.setCounts(S.sheet.gear),slot,row.id):gsub("^\n","")
+  if sets~="" then also(sets) end
+ end
  tip=tip.."\n"..T(on and "slot.same" or "slot.try")
  local area=ui.hit(x,y,w-(star and 30 or 0),LINE-3,function() if not on then W.change(row.apply) end end,tip,not row.enchant and row.id or nil,star and slot or nil,row.enchant and row.enchant.apply or nil)
  area.nativeTip=tip:gsub("^[^\n]*\n","",1);area.row=true
+ if not on and (v or row.guess) then
+  area.answer=W.answer(v,{from=text,more=more,notes=T("slot.try")},star and slot or nil,star and S.sheet.gear[slot] or nil)
+  if not v then area.answer.row={slot=star and slot or nil,guess=row.guess,reasons={T("answer.guessNote")}} end
+  if star then area.answer.why=function() return B.differs(row,S.sheet.gear[slot]) end end
+ elseif star and r and (r.list or r.error) then
+  -- Before level 60: the same words as in the bags, the other outfits too.
+  local item={id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={slot}}
+  area.answer={item=item,verdict=S.verdict.item(item,{facts={rows={r},level=UnitLevel("player")}},S.verdict.env(),S.facts.required(item)),from=text,notes=(more~="" and more.."\n" or "")..T("slot.try")}
+ end
  if row.suffix then area.previewLink="item:"..row.id..string.rep(":",12).."1:"..row.suffix end
  if row.enchant then area.item=row.enchant.product end
  if star then

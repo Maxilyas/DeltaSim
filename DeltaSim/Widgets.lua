@@ -22,7 +22,7 @@ local waiting={}
 local function closeTip()
  pending=nil
  if worn then worn:Hide() end
- if activeTip and (activeTip==preview or not activeTip.IsOwned or activeTip:IsOwned(hover)) then activeTip:Hide() end
+ if activeTip then activeTip:Hide() end
  hover,activeTip=nil,nil
 end
 -- A list that is still counting keeps its lines in place under the mouse (W.steady), and takes its order once it left.
@@ -44,15 +44,30 @@ end
 -- their anchors entirely to its comparison manager (including Shift comparison).
 -- fresh: rewritten when a detail of the item arrives late, as the client does for its own tooltips. The script that does it
 -- is not in the template (GameTooltip.xml).
+-- That of the game lets a page show through its words. These have a ground of their own, and air between their lines.
 local function itemTooltip(name,fresh)
  local tip=CreateFrame("GameTooltip",name,UIParent,"GameTooltipTemplate")
  tip.supportsItemComparison=false
+ if tip.CreateTexture then
+  local ground=tip:CreateTexture(nil,"BACKGROUND",nil,-8)
+  ground:SetPoint("TOPLEFT",tip,"TOPLEFT",4,-4);ground:SetPoint("BOTTOMRIGHT",tip,"BOTTOMRIGHT",-4,4)
+  ground:SetColorTexture(.04,.045,.075,.95)
+ end
  if fresh and type(GameTooltip_OnUpdate)=="function" then tip:SetScript("OnUpdate",GameTooltip_OnUpdate) end
  return tip
 end
 local function attach(t,relative,left)
  t:ClearAllPoints()
  t:SetPoint(left and "TOPRIGHT" or "TOPLEFT",relative,left and "TOPLEFT" or "TOPRIGHT",left and -7 or 7,0)
+end
+-- A sentence of the client that goes on under itself, in the tooltips of the windows.
+local function airy(t)
+ local name=t.GetName and t:GetName()
+ if not name or not t.NumLines then return end
+ for j=1,t:NumLines() do
+  local line=_G[name.."TextLeft"..j]
+  if line and line.SetSpacing then line:SetSpacing(2) end
+ end
 end
 local function placePair(b)
  local scale=b:GetEffectiveScale()/UIParent:GetEffectiveScale()
@@ -73,20 +88,30 @@ local function placePair(b)
  if split then attach(worn,b,not left) else attach(worn,preview,left) end
 end
 -- An item tooltip is tall. Opened beside its button it hides the pieces that the player compares: it stands beside the
--- page instead, at the height of the button, when the screen has room there.
-local function aside(b,one,two)
+-- page instead, at the height of the button, when the screen has room there. side: that one only.
+local function aside(b,one,two,side)
  local f=S.frame
  if not f or b.home~=f or not f.GetLeft or not f:GetLeft() or not b.GetTop or not b:GetTop() then return false end
  local screen=UIParent:GetEffectiveScale()
  local scale=f:GetEffectiveScale()/screen
  local width=one:GetWidth()+8+(two and two:GetWidth()+8 or 0)
  local from,till=(f:GetLeft()+(S.paneX or 0))*scale,UIParent:GetWidth()-f:GetRight()*scale
- local left=from>=width
- if not left and till<width then return false end
+ local left=side~="right" and from>=width
+ if not left and (side=="left" or till<width) then return false end
  one:ClearAllPoints()
  one:SetPoint(left and "TOPRIGHT" or "TOPLEFT",UIParent,"BOTTOMLEFT",left and from-6 or f:GetRight()*scale+6,b:GetTop()*b:GetEffectiveScale()/screen)
  if two then attach(two,one,left) end
  return true
+end
+-- A few words open beside what they are about, as everywhere in the game. Along an edge of the page they go outside of it: the page
+-- stays whole.
+local EDGE=40
+local function outside(b,t)
+ local f=S.frame
+ if not f or b.home~=f or not f.GetLeft or not f:GetLeft() or not b.GetLeft or not b:GetLeft() then return false end
+ local page,own=f:GetEffectiveScale(),b:GetEffectiveScale()
+ local side=f:GetRight()*page-b:GetRight()*own<EDGE*page and "right" or b:GetLeft()*own-(f:GetLeft()+(S.paneX or 0))*page<EDGE*page and "left"
+ return side and aside(b,t,nil,side)
 end
 local function showItem(t,id,link)
  if link and t.SetHyperlink then return t:SetHyperlink(link) end
@@ -127,19 +152,22 @@ end
 S.parted=parted
 -- A number never leaves its sign or its unit at the end of a line.
 local function bound(text) return (text:gsub("± (%d)","±\194\160%1"):gsub("(%d) ([%a%%])","%1\194\160%2")) end
+-- The room that the text of the game takes, between the two edges of its tooltip: the bar goes from one to the other.
+local function width(t)
+ local w=t.GetWidth and t:GetWidth()
+ return type(w)=="number" and not (issecretvalue and issecretvalue(w)) and w>40 and math.floor(w-21) or nil
+end
+S.tipRoom=width
 local function tooltip(b)
- if not b.tip or not GameTooltip then return end
+ if not b.tip then return end
  closeTip()
  -- The words of a button are already on it.
  if b.echo then hover=b;return end
  local compare=not b.inventory and b.slot and b.itemID and S.live and S.live.gear[b.slot]
- local t=GameTooltip
- -- Blizzard can otherwise append both equipped weapons even to the worn weapon itself.
- if compare or b.inventory or b.itemID and DeltaSimCatalog.items[b.itemID] then
-  preview=preview or itemTooltip("DeltaSimPreviewTooltip",true)
-  t=preview
-  t:SetScale(1)
- end
+ -- That of the game would add both equipped weapons, even to the worn weapon itself.
+ preview=preview or itemTooltip("DeltaSimPreviewTooltip",true)
+ local t=preview
+ t:SetScale(1)
  if compare then
   worn=worn or itemTooltip("DeltaSimWornTooltip")
   t:SetOwner(b,"ANCHOR_NONE");attach(t,b,false)
@@ -162,27 +190,33 @@ local function tooltip(b)
  elseif b.spellID and t.SetSpellByID then
   native=pcall(t.SetSpellByID,t,b.spellID) and (not t.NumLines or t:NumLines()>0)
  end
- if not native then t:SetText(bound(parted(b.tip,14)),1,1,1,1,true)
- elseif t.AddLine and b.nativeTip~="" then
-  local function ours()
-   t:AddLine(" ")
-   for line in parted(b.nativeTip or b.tip,12):gmatch("[^\n]+") do t:AddLine(bound(line),.72,.84,.93,true) end
-  end
-  ours()
+ -- What the addon says has the same clothes as under a piece of the bags (Hover.lua).
+ local function ours()
+  for _,line in ipairs(S.verdict.block(b.answer,b.nativeTip or b.tip,width(t))) do t:AddLine(line,1,1,1,false) end
+ end
+ if not native then
+  local title,rest=b.tip:match("^([^\n]*)\n(.+)$")
+  if t.AddLine and (b.answer or b.itemID or b.spellID) then t:SetText(bound(title or b.tip),1,1,1,1,true);if rest then t:Show();ours() end
+  elseif t.AddLine and title and title~="" then
+   t:SetText(bound(title),1,.82,.10,1,true)
+   for line in parted(rest,12):gmatch("[^\n]+") do t:AddLine(bound(line),.92,.89,.82,true) end
+  else t:SetText(bound(parted(b.tip,14)),1,1,1,1,true) end
+ elseif t.AddLine and (b.answer or b.nativeTip~="") then
+  t:Show();ours()
   -- The client writes a spell or an item again when one of its details arrives: its own lines only, unless this
   -- function adds the others (TooltipDataHandler.lua, rebuildPostCall).
   local info=t.GetPrimaryTooltipInfo and t:GetPrimaryTooltipInfo()
-  if info then info.rebuildPostCall=function() if hover==b then ours();t:Show();if not compare and t==preview then aside(b,t) end end end end
+  if info then info.rebuildPostCall=function() if hover==b then ours();airy(t);t:Show();if not compare then aside(b,t) end end end end
  end
- t:Show()
- if native and not compare and t==preview then aside(b,t) end
+ airy(t);t:Show()
+ if not compare then if native and not b.spellID then aside(b,t) else outside(b,t) end end
  if compare then
   worn:SetOwner(b,"ANCHOR_NONE");worn:SetScale(1);attach(worn,t,false)
   worn:ClearLines()
   if pcall(worn.SetInventoryItem,worn,"player",b.slot) and worn:NumLines()>0 then
-   worn:AddLine(" ")
-   worn:AddLine(S.text("tip.worn",DeltaSimProfiles.slotNames[b.slot]),.40,.96,.90)
    worn:Show()
+   for _,line in ipairs(S.verdict.block(nil,S.text("tip.worn",DeltaSimProfiles.slotNames[b.slot]),width(worn))) do worn:AddLine(line,1,1,1,false) end
+   airy(worn);worn:Show()
    if not aside(b,preview,worn) then placePair(b) end
   else worn:Hide() end
  end
@@ -363,6 +397,8 @@ local function widget(v,popup)
   z:SetFont(STANDARD_TEXT_FONT,v.size,"");z:SetTextColor(rgb(v.color))
   z:SetJustifyH(v.align or "LEFT");z:SetJustifyV(v.top and "TOP" or "MIDDLE");z:SetWordWrap(v.lines and true or false)
   if z.SetMaxLines then z:SetMaxLines(v.lines or 0) end
+  -- The client leaves nothing between two lines of a paragraph: a fifth of a letter keeps them apart.
+  if z.SetSpacing then z:SetSpacing(v.lines and v.lines>1 and math.floor(v.size*.2+.5) or 0) end
   if z.SetShadowOffset then
    z:SetShadowColor(0,0,0,v.shadow and .9 or 0);z:SetShadowOffset(v.shadow and 1 or 0,v.shadow and -1 or 0)
   end
@@ -372,7 +408,7 @@ local function widget(v,popup)
  elseif v.k=="hit" then
   local again=hover==z and (z.tip~=v.tip or z.echo~=v.echo or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell)
   if again then closeTip() end
-  z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip;z.echo=v.echo;z.row=v.row
+  z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip;z.echo=v.echo;z.row=v.row;z.answer=v.answer
   -- The mouse did not move: the client sends no OnEnter for the new text under it.
   if again and z.IsMouseOver and z:IsMouseOver() then pcall(tooltip,z) end
  elseif v.k=="icon" or v.k=="mini" then

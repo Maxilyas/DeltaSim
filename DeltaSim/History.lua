@@ -405,7 +405,7 @@ function H.draw(ui,X,Y,w,h)
   local under=T("history.near",near(v),T("tip.in."..(c and c.key or "custom")))
   if v.note and not close then under=under.." "..T(face=="same" and "tip.partial" or "tip.least") end
   head(ui,X,Y,w,close and "=" or W.number(v.delta),v.n<B.firm and F.dim or F.tone[face],T(close and "history.sinceClose" or "history.since",when(list[1])),under,T("history.how"))
-  ui.hit(X+12,Y+4,w-224,HEAD-8,nil,T("history.whole").."\n"..W.explain(v))
+  ui.hit(X+12,Y+4,w-224,HEAD-8,nil,T("history.whole").."\n"..W.explain(v)).answer=W.answer(v)
  else F.well(ui,X,Y,w,HEAD);F.text(ui,X+16,Y+8,w-32,44,whole.error or T("history.wait"),F.dim,14) end
  local top=S.results and (S.results.gain and S.results.dps-S.results.gain or S.results.dps) or v and v.dps
  local y=Y+HEAD+GAP

@@ -16,6 +16,16 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.39.0 · 27 décembre 2026 · L’infobulle, plus légère et la même partout
+
+Aucun calcul ne change. Tout vient de trois films en jeu et d’une remarque : « avec Maj, ça fait un gros pavé », et « le survol dans la fenêtre n’a pas la même tête que dans les sacs ».
+
+- **Maj ne montre plus un pavé.** La réponse et la barre restent en haut, puis une ligne par idée : la marge, ce qui change, ce que ça fait à tes dégâts, les bonus perdus ou gagnés. Rien n’est écrit deux fois ([comment](docs/FENETRE.md#une-seule-infobulle)).
+- **La même infobulle partout** : dans les sacs, à la banque, et sur les pages Équipement, Objectifs, Atelier, quêtes, butin et progression.
+- **Elle ne cache plus ce qu’on lit.** Dans la fenêtre de DeltaSim, elle a son propre fond, opaque, et s’ouvre à côté de la page quand l’écran a la place.
+- **De l’air entre les lignes.** Le client du jeu serre ses paragraphes plus que nos dessins : les textes de la fenêtre et des infobulles ont maintenant l’interligne prévu.
+- **De plus petites choses vues dans les films** : le bouton « Donjon » à l’étroit quand « Personnalisé » s’y ajoute, les estimations qui se touchaient sous les emplacements, une même tenue gardée trois fois sous le même nom, et la phrase coupée d’une amélioration d’arme du Chaman.
+
 ### 0.38.4 · 27 décembre 2026 · Les flèches dans tous les sacs
 
 Aucune fonction nouvelle : ce que le même joueur a vu avec la 0.38.3.

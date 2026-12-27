@@ -27,6 +27,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `essential`, `goals`, `fight`, `workshop` | Les pages Équipement, Objectifs, Combat et Atelier contre leurs nombres |
 | `clicks` | Un joueur qui clique n’importe où, dans un jeu qui oublie, répond tard ou pas du tout : les neuf classes, aucune page perdue, aucune erreur |
 | `dock`, `ingame` | L’accrochage à la fenêtre du personnage, puis les infobulles, les signes sur les sacs et l’objectif suivi |
+| `hover` | L’infobulle, la même partout : chaque ligne dans sa largeur, rien dit deux fois, le même bloc dans les sacs et dans la fenêtre, pour un Voleur de niveau 60 et un Paladin de niveau 42, en français et en anglais. `--draw` la dessine |
 | `ui --audit` | Les scénarios Lua de `tests/`, puis chaque objet, enchantement, consommable et talent passé au moteur |
 | `english`, `names` | Aucun mot français en anglais, aucun texte hors de sa boîte. Les noms demandés au client |
 | `forge`, `explain`, `api` | Les textures, les explications d’une réponse, ce que lisent les autres addons |

@@ -55,6 +55,19 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 **L’infobulle dit deux lignes** : la réponse avec son nombre, puis la barre (`V.lines`). Un anneau, un bijou ou une arme à une main en a une troisième, pour le second emplacement ; [chaque autre tenue](TENUES.md) a la sienne ; une pièce à garder pour le niveau 60 aussi, parce que la vendre serait une erreur. Tout le reste attend Maj, ou le réglage **Longueur des infobulles** (`DeltaSimDB.tips`, `DeltaSimDB.detailed`) : la marge en nombre, les statistiques, ce qui n’est pas compté. Le signe « ≈ », la couleur et la partie sombre de la barre restent, pour qu’une réponse courte ne soit jamais plus sûre qu’une longue. En combat, seule une réponse déjà connue s’affiche, et rien n’est calculé ; une infobulle encore ouverte à la fin du combat reçoit la sienne (`attend`).
 
+### Une seule infobulle
+
+`Hover.lua` compose toutes les infobulles : sacs, banque, équipement porté, pages de la fenêtre, quêtes, butin et progression. Une page ne décrit pas une réponse, elle la donne (`area.answer`), et le bloc a la même tête partout.
+
+- **Avec Maj, une ligne par idée**, dans cet ordre : la marge, sa part des dégâts et le nombre de combats ; ce qui n’est pas compté ; les statistiques, deux par ligne ; ce que ça fait à tes techniques ; les bonus d’ensemble perdus ou gagnés ; l’enchantement compté ; et, tout en bas, le combat supposé. Ce qui est déjà en haut n’est pas répété, et ce que le jeu écrit lui-même non plus : les dégâts d’une arme, son type.
+- **Largeur** : une ligne trop longue passe à la suivante, jamais plus de 290 unités. Quand un autre addon élargit l’infobulle du jeu, le filet et la barre s’élargissent avec elle à l’image suivante (`fit`, `Auto.lua`).
+- **Air** : le client pose ses lignes à 0,97 fois leur taille, plus serré que nos dessins qui comptent 1,18. Les textes de plusieurs lignes et nos infobulles reçoivent la différence (`SetSpacing`, `Widgets.lua`).
+- **Dans la fenêtre**, l’infobulle est celle de DeltaSim (`DeltaSimPreviewTooltip`), jamais celle du jeu, qui reste libre pour le reste de l’écran, et son fond est opaque. Les addons qui écrivent dans toutes les infobulles d’objet, un prix ou un lieu, y écrivent aussi. Une pièce s’ouvre à côté de la page ; le reste aussi, dès que la zone est à moins de 40 unités d’un bord et que l’écran a la place (`outside`).
+
+`tests/hover.py` relit tout cela sur un Voleur de niveau 60 et un Paladin de niveau 42, dans les deux langues : chaque ligne tient dans sa largeur, rien n’est dit deux fois, et le bloc est le même dans les sacs et dans la fenêtre. `--draw` le dessine.
+
+### Les petites lignes d’aide
+
 **Une petite ligne grise suit les premières infobulles** (`hint`, `Auto.lua`). Elle apprend une chose à la fois, puis se tait :
 
 - le rôle pour lequel la réponse vaut, sur quinze pièces par rôle et par personnage (`state.told`), et avec Maj toujours, avec d’où il vient (`R.why`). Un rôle « par défaut » reste écrit à partir du niveau 10, tant qu’aucun talent ne le confirme : la même pièce ne vaut pas pareil pour qui soigne ;
@@ -66,7 +79,9 @@ Le jeu remplit la même infobulle cinq fois par seconde : une pièce ne compte q
 
 À la première connexion après l’installation, une phrase dans le chat dit où est la réponse et comment ouvrir le reste (`D.since`, `Modes.lua`). Le bouton DeltaSim de la fenêtre du personnage, présent à tous les niveaux, dit ce qu’il ouvre.
 
-Une réponse est une table. La fenêtre, les infobulles, les petites fenêtres et la phrase pour la discussion la lisent toutes. `V.item` et `V.row` (`Verdict.lua`) la construisent à partir d’un plan de comparaison (`L.plan`), sans rien calculer : une ligne par emplacement possible, des nombres bruts, et un champ inconnu absent, jamais à zéro.
+### Une réponse est une table
+
+La fenêtre, les infobulles, les petites fenêtres et la phrase pour la discussion la lisent toutes. `V.item` et `V.row` (`Verdict.lua`) la construisent à partir d’un plan de comparaison (`L.plan`), sans rien calculer : une ligne par emplacement possible, des nombres bruts, et un champ inconnu absent, jamais à zéro.
 
 | `status` | Quand | Un nombre |
 | --- | --- | --- |

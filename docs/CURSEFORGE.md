@@ -50,6 +50,15 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.39.0
+
+- Tooltips, lighter and the same everywhere. No calculation changes.
+- Shift no longer opens a wall of text. The answer and the bar stay on top, then one line for each idea: the margin, what changes, what it does to your damage, the set bonuses lost or gained. Nothing is written twice.
+- The same tooltip in your bags, in your bank and on every page of the window: Gear, Goals, Workshop, quest rewards, loot rolls and progress.
+- In the window of DeltaSim, the tooltip has a solid background and opens beside the page when your screen has room: it no longer hides what you are reading.
+- More air between the lines, in the window and in the tooltips.
+- Small things seen in the game: a cramped "Dungeon" button, estimates that touched each other under the slots, one outfit kept three times under one name, a cut sentence on the Shaman's weapon enchants.
+
 ## Changelog · 0.38.4
 
 - Corrections only, from the second try in the game.

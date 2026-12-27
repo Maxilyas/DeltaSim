@@ -500,6 +500,8 @@ local function tip()
  return t
 end
 GameTooltip=tip()
+-- The words of the tooltip that DeltaSim opens.
+function told() assert(GameTooltip:body()=="","that of the game stays free");return DeltaSimPreviewTooltip and DeltaSimPreviewTooltip:body() or "" end
 local create=CreateFrame
 function CreateFrame(kind,name,...)
  if kind=="GameTooltip" then _G[name]=tip();return _G[name] end
@@ -623,7 +625,7 @@ local _,_,low=mockRect(CharacterFrame.ModeTabs.Tabs[5]);local _,_,_,top=mockRect
 assert(math.abs(low-6-top)<1e-6)
 -- It says its name and what it opens, opens DeltaSim, and closes it.
 local x,y=middle(b)
-point(x,y);assert(GameTooltip:body():gsub("\\194\\160"," ")==("DeltaSim\\n"..S.text("dock.what")):gsub("\\194\\160"," "),GameTooltip:body());point(5,5);assert(GameTooltip:body()=="")
+point(x,y);assert(told():gsub("\\194\\160"," ")==("DeltaSim\\n"..S.text("dock.what")):gsub("\\194\\160"," "),told());point(5,5);assert(told()=="")
 tap(x,y,"LeftButton");settle();assert(S.frame:IsVisible() and S.dock.active() and CharacterFrame:IsShown());placed("from the button")
 x,y=middle(b)
 tap(x,y,"LeftButton");assert(not S.frame:IsShown() and CharacterFrame:IsShown())
@@ -972,7 +974,7 @@ assert(t<=e+3.001 and math.abs((l+r)/2-(a+c)/2)<.01 and l>wl and r<wr)
 for _,slot in ipairs(DeltaSimProfiles.slots) do local _,f=sign(slot);assert(apart(b,f),slot) end
 assert(apart(b,CharacterFrame.RightPaneToggleButton) and apart(b,CharacterFrame.CloseButton))
 local _,_,_,turn=mockRect(PaperDollModelControls);assert(d>=turn-4 and t<=(e+g)/2-6,"over the buttons of the model or the letters of the level")
-point(middle(b));assert(GameTooltip:body():find("± 1,2",1,true) and GameTooltip:body():find("200 combats",1,true),GameTooltip:body());point(5,5)
+point(middle(b));assert(told():find("± 1,2",1,true) and told():find("200 combats",1,true),told());point(5,5)
 -- Not settled yet: it looks like it.
 given={dps=1204,n=24,rough=true};S.dock.tag();assert(b.word.text=="≈ 1 204 DPS",b.word.text)
 -- The page of the pet, another page, no number any more, the choice of the player.
@@ -1083,9 +1085,9 @@ local tip=DeltaSimPreviewTooltip;assert(tip.shown and tip.slot==16 and tip:body(
 _,f=sign(17);x,y=middle(f);point(x,y);assert(tip.item==mockItem(17068) or tip.item==17068,tostring(tip.item));assert(tip:body():find("Rien n’est équipé",1,true) and DeltaSimWornTooltip.shown and DeltaSimWornTooltip.slot==17)
 point(5,5);assert(not tip.shown and not DeltaSimWornTooltip.shown)
 _,f=sign(16);x,y=middle(f);point(x,y);assert(tip.shown);S.frame:Hide();assert(not tip.shown,"a tooltip is left behind")
-dsim();worn[2]=nil;signs();_,f=sign(2);x,y=middle(f);point(x,y);local body=(tip.shown and tip:body() or GameTooltip:body());assert(body=="Cou",body)
+dsim();worn[2]=nil;signs();_,f=sign(2);x,y=middle(f);point(x,y);local body=told();assert(body=="Cou",body)
 -- New words under the pointer: the old ones go.
-signs(function(t) t[2].tip="Autre chose" end);assert(tip:body()=="" and GameTooltip:body()=="")
+signs(function(t) t[2].tip="Autre chose" end);assert(told()=="")
 -- A tried piece keeps its own link, even with a key held.
 signs(function(t) t[17].tried={id=17068,quality=4} end)
 _,f=sign(17);x,y=middle(f);hold("LSHIFT",true);tap(x,y,"LeftButton");assert(#linked==1 and linked[1]==mockItem(17068) and #clicks==0);hold("LSHIFT",false)

@@ -47,6 +47,7 @@ local function line(ui,one,y,best,size)
  elseif one.delta then text=P.number(one.delta)..(one.margin and " ± "..P.margin(one.margin) or "").." "..one.unit end
  F.text(ui,X+WIDE-170,y,160,28,text,tone,14,"RIGHT")
  local area=ui.hit(X+2,y,WIDE-4,28,nil,slotTip(one),id)
+ area.answer={row=one,titled=not id}
  if id then area.inventory=one.slot end
 end
 local function view(ui,roll)
@@ -69,6 +70,7 @@ local function view(ui,roll)
  P.piece(ui,X,y,WIDE-140,{id=item.id,icon=item.info.icon},item.name or "…",ui.qcolor[item.info.q],P.place(row))
  local link=ui.hit(X,y,WIDE-142,62,nil,item.origin.."   ·   "..T("roll.equal"),item.id,item.slots[1])
  link.link=item.link;link.nativeTip=link.tip
+ link.answer={item=item,verdict=verdict,from=link.tip}
  -- Nothing resumes a cancelled comparison while the automatic ones are off.
  P.result(ui,X+WIDE-140,y,140,row,false,row.status=="stopped" and not DeltaSimDB.lootAuto and V.label(row))
  local label=row.cause=="level_item" and verdict.required and T("view.required",verdict.required) or V.label(row)

@@ -30,6 +30,12 @@ function mockExternalTip()
  end
  return t
 end
+-- The words of some lines, whatever their pictures, their colours and where they are folded.
+function mockSaid(text)
+ text=text:gsub("|T.-|t"," "):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):gsub("\194\160"," "):gsub("%s*\194\183%s*"," \194\183 ")
+ return (text:gsub("%s+"," "))
+end
+function mockTold(body,text) return mockSaid(body):find(mockSaid(text),1,true)~=nil end
 GameTooltip=mockExternalTip()
 ItemRefTooltip=mockExternalTip()
 function mockDrain(limit)

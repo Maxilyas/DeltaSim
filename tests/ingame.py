@@ -673,7 +673,7 @@ for i=1,60000 do
 end
 -- The answer, its gauge and its precision took the places that were held. The other hand came after the price.
 assert(grew and words(3)=="" and words(5)=="" and words(6):find("^À [%d,]+ DPS près, avec tes réglages$"),tip:body())
-assert(words(4):find("^Main %a+   .+ DPS$") and tip:NumLines()==8 and words(8):find("^Main %a+   .+ DPS$"),tip:body())
+assert(words(4):find("^Main %a+  .+ DPS$") and tip:NumLines()==8 and words(8):find("^Main %a+  .+ DPS$"),tip:body())
 -- Another addon rewrites one of ours: from then on none of them is touched.
 tip:hover(mockItem(18814),"GetLootItem");tip.lines[4]:SetText("Réécrit ailleurs");mockDrain(60000)
 assert(words(4)=="Réécrit ailleurs" and words(6)=="Combats simulés avec tes réglages")
@@ -681,7 +681,7 @@ assert(words(4)=="Réécrit ailleurs" and words(6)=="Combats simulés avec tes r
 tip:hover(mockItem(15063))
 assert(words(4)=="Pareil que tes gants" and words(6)=="Aucun écart de DPS, avec tes réglages" and tip:NumLines()==6,tip:body())
 function IsShiftKeyDown()return true end
-mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);assert(tip:body():find("Identique   ·   Mains",1,true) and tip:NumLines()>6,tip:body())
+mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);assert(mockTold(tip:body(),"60 combats") and mockTold(tip:body(),"Pareil que tes gants") and tip:NumLines()>6,tip:body())
 function IsShiftKeyDown()return false end
 mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0);for i=7,tip:NumLines() do assert(tip.lines[i].text=="") end
 -- A followed piece says so after the precision.
@@ -700,7 +700,8 @@ DeltaSim.insights.toggle(15063);assert(words(6)=="Aucun écart de DPS, avec tes 
     # A client that cannot measure: the number follows the words.
     g.mockWidth=None
     vm=session();vm.execute(LOGIN+'DeltaSimDB.duration=15;mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000);GameTooltip:hover(mockItem(17068))')
-    assert "|r   |cff" in vm.eval("GameTooltip:body()").split("\n")[1] and "spacer" not in vm.eval("GameTooltip:body()")
+    first=vm.eval("GameTooltip:body()").split("\n")[1]
+    assert "|r   |cff" in first and "spacer" not in first
     # Drawn like the game does: files, places in the atlas and tints are checked by ui.Inline.
     if ui.FONTS:pictures()
     print("Tooltips: places held while waiting, only our own lines, numbers aligned on the gauge, tie, details and favourite OK")
