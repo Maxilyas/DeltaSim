@@ -119,6 +119,8 @@ In the Workshop, under **Talents**, choose **the build you want**. The trees sho
 
 At level 60, DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage** and the **Warlock**, the **Warrior**, the Retribution **Paladin**, the **Priest**, the Elemental or Enhancement **Shaman** and the Balance or Cat **Druid**. For the other tanks and the other healers, it compares items by their stats, at every level. It says so and gives no DPS.
 
+![A Warrior who holds, a Priest who heals: the same tooltip, their own measure](media/en/tenir-soigner.png)
+
 **A Protection Warrior** of level 60 reads whether he would hold better: “+4% survival” means that without heals, he would stay up 4% longer with this item. A better item that costs a lot elsewhere says so: “But -12% threat”. With Shift, he reads what it changes to his threat (TPS, threat per second) and to his DPS. Would you rather keep the enemy on you, or hit harder while tanking? **Settings**, **My fight**, then **Your aim**: that measure then judges every item. Alone in front of a creature, it is your damage.
 
 **A Discipline or Holy Priest** of level 60 reads HPS: the healing per second that his mana can keep up until the end of the fight. So the length of the fight decides what mana is worth: choose yours at the bottom of the **Combat** page. In fifteen seconds only strength counts; in three minutes, Intellect, Spirit and mana weigh as much as healing. A click on **Workshop**, then **Target**, says whether you heal one person or a group of five. It is what you can heal, not what a meter will show: the addon does not know who will be hurt.

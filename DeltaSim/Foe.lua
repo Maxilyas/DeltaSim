@@ -81,9 +81,11 @@ F.aims={"hold","threat","damage"}
 local function worn(word,by,plain)
  return function(p) local s=p.stats or {};return (s[word] or 0)/(by or 1)+(plain and s[plain] or 0) end
 end
-F.lines={{"maxHealth","cell.hp"},{function(p) return worn("armorValue")(p)+2*(p.agility or 0) end,"fact.armorValue"},{worn("def"),"cell.def"},{worn("dodge",12,"dodgep"),"cell.dodge",true},
+-- What Strength and Agility bring is told by their own line, as on the piece: not a second time in power, critical and armor.
+local function own(word,from,by,step) return function(p) return math.floor(((p[word] or 0)-(p[from] or 0)*by)/step+.5)*step end end
+F.lines={{"maxHealth","cell.hp"},{worn("armorValue"),"fact.armorValue"},{worn("def"),"cell.def"},{worn("dodge",12,"dodgep"),"cell.dodge",true},
  {worn("parry",15,"parryp"),"cell.parry",true},{worn("block",5,"blockp"),"cell.block",true},{worn("blockv"),"cell.blockv"},
- {"ap","power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{"crit","crit",true},{"expertise","er",true}}
+ {own("ap","strength",2,1),"power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{own("crit","agility",.05,.1),"crit",true},{"expertise","er",true}}
 function F.aim(target)
  local chosen=DeltaSim.state and DeltaSim.state.aim
  return chosen or (target or DeltaSimDB.target).front and "damage" or "hold"
