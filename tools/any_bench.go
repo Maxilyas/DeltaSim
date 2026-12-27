@@ -165,9 +165,10 @@ func rotation(c character) *proto.APLRotation {
 		}
 		if strikes {
 			// These lists strike a single enemy, whatever their number. From three on, Flamestrike goes first when it lands on a
-			// ground that burns no more, as in MageCombat.lua.
-			r.PriorityList = slices.Insert(r.PriorityList, 0, &proto.APLListItem{Action: action(`{"castSpell":{"spellId":{"spellId":10216}},"condition":
-				{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":10216}}},"rhs":{"spellCastTime":{"spellId":{"spellId":10216}}}}}}`)})
+			// ground that burns no more, as in MageCombat.lua. The next spell is chosen before the one on its way has landed: that one counts too.
+			r.PriorityList = slices.Insert(r.PriorityList, 0, &proto.APLListItem{Action: action(`{"castSpell":{"spellId":{"spellId":10216}},"condition":{"and":{"vals":[
+				{"not":{"val":{"spellIsCasting":{"spellId":{"spellId":10216}}}}},
+				{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":10216}}},"rhs":{"spellCastTime":{"spellId":{"spellId":10216}}}}}]}}}`)})
 		}
 		return r
 	case "PRIEST":

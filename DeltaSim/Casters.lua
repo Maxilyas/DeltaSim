@@ -227,7 +227,7 @@ fireball={id=10151,name="Fireball",school="fire",base=510,gain=0,spread=.2413793
  talents={direct={arcaneInstability=1},ticks={arcaneInstability=2},crit={criticalMass=1},cast={accelerant=1}}},
 fireballBook={id=25306,name="Fireball",school="fire",base=546,gain=0,spread=.2418879,coef=1,dot={tick=15,period=2,count=4},cost=410,cast=3.5,gcd=1.5,speed=24,
  talents={direct={arcaneInstability=1},ticks={arcaneInstability=2},crit={criticalMass=1},cast={accelerant=1}}},
-flamestrike={id=10216,name="Flamestrike",school="fire",base=417,gain=6.8,spread=.2014388,coef=.157,cost=990,cast=3,gcd=1.5,dur=8,every=2,
+flamestrike={id=10216,name="Flamestrike",school="fire",base=417,gain=6.8,spread=.2014388,coef=.157,cost=990,cast=3,gcd=1.5,dur=8,every=2,binary=true,
  talents={direct={arcaneInstability=1},crit={criticalMass=1,improvedFlamestrike=1}}},
 flamestrikeTick={id=1279990,name="Flamestrike",school="fire",base=83,gain=0,coef=.032,
  talents={direct={arcaneInstability=1},crit={criticalMass=1,improvedFlamestrike=1}}},

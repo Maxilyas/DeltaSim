@@ -79,7 +79,7 @@ function C.draw(k,change)
  local function pick(t) return t[math.floor(u()*#t)+1] end
  local function maybe(p) return u()<p end
  local race=pick(races)
- local b=M.preset(builds[(k-1)%#builds+1],true,drawn("race") and race or "Human")
+ local b=M.preset(builds[(k-1)%#builds+1],true,drawn("race") and race or races[1])
  if b.gear[16]==nil then return end
  -- ---- the outfit: a third of the slots changes, with its enchant and its suffix.
  for _,slot in ipairs(M.slots) do

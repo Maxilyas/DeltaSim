@@ -392,7 +392,8 @@ function D.fight(c,f,own,k)
    return one and one.left>0 and 1+power or 1
   end end
   local function scorches(key) return function(amount,critical) blaze(S[key],amount,critical) end end
-  spell("flamestrikeTick",{name="Flamestrike burn",harmful=false,unpierced=true,sure=fireCrit,scale=among("flamestrikeTick"),weak=among("flamestrikeTick"),land=scorches("flamestrikeTick")})
+  -- Revelation does not name the burns: they neither gain from it nor use it.
+  spell("flamestrikeTick",{name="Flamestrike burn",harmful=false,unpierced=true,sure=function() return combustion end,scale=among("flamestrikeTick"),weak=among("flamestrikeTick"),land=scorches("flamestrikeTick")})
   local burns=k.pulses(function() k.sweep(S.flamestrikeTick) end)
   spell("flamestrike",{sure=fireCrit,scale=among("flamestrike"),weak=among("flamestrike"),quick=still,land=scorches("flamestrike"),
    act=function() k.sweep(S.flamestrike);ground=now()+8;burns(4,2) end})
@@ -493,8 +494,10 @@ function D.fight(c,f,own,k)
  local function share() return left()/full end
  local useBlast=not o.noFireBlast
  local wrath=S.arcaneWrath
- -- Presence of Mind and Arcane Wrath go together, ahead of a spell chosen lower in the list.
+ -- Presence of Mind and Arcane Wrath go together, ahead of a spell chosen lower in the list. Without that talent Arcane Wrath goes alone
+ -- there, before the charges of Arcane Blast.
  local function sudden(mode,at)
+  if not T.presenceOfMind then return go(wrath,mode,at) end
   if mode==BEFORE or mode==BUSY or mode==AFTER and line<=at or not wrath or not mindReady() then return end
   local when=ready(wrath)
   if not when then return end

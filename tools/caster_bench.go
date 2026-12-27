@@ -337,11 +337,11 @@ func (c caster) dress(p *proto.Player, b build, gear string) {
 }
 
 // Four lists of the Mage strike a single enemy, whatever their number. From three on, Flamestrike goes first when it lands on a ground that
-// burns no more, as in MageCombat.lua.
+// burns no more, as in MageCombat.lua. The next spell is chosen before the one on its way has landed: that one counts too.
 func strike(p *proto.Player) {
 	line := &proto.APLAction{}
-	if err := protojson.Unmarshal([]byte(`{"castSpell":{"spellId":{"spellId":10216}},"condition":{"cmp":{"op":"OpLe",
-		"lhs":{"dotRemainingTime":{"spellId":{"spellId":10216}}},"rhs":{"spellCastTime":{"spellId":{"spellId":10216}}}}}}`), line); err != nil {
+	if err := protojson.Unmarshal([]byte(`{"castSpell":{"spellId":{"spellId":10216}},"condition":{"and":{"vals":[{"not":{"val":{"spellIsCasting":{"spellId":{"spellId":10216}}}}},
+		{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":10216}}},"rhs":{"spellCastTime":{"spellId":{"spellId":10216}}}}}]}}}`), line); err != nil {
 		panic(err)
 	}
 	p.Rotation.PriorityList = slices.Insert(p.Rotation.PriorityList, 0, &proto.APLListItem{Action: line})

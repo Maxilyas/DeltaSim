@@ -109,6 +109,10 @@ def build(sha):
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/cat_bench.go',cwd=src)
     for old in (ref/'cat').glob('*.json'):old.unlink()
     env['CAT_BENCH']=str(bench);phase('tools/cat_wear.py')
+    # Talents that no guide publishes, class by class: this bench reads the text that the player copies.
+    bench=ref/'bin/any_bench.exe'
+    run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/any_bench.go',cwd=src)
+    env['ANY_BENCH']=str(bench);phase('tests/odd.py','--save')
     # The same for the Rogue, who has only this bench: his usual cases are those of go('Reference') below.
     bench=ref/'bin/rogue_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/rogue_bench.go',cwd=src)
@@ -159,7 +163,7 @@ def package():
 def release(local=False):
     sys.path.insert(0,str(root/'tests'));import casters
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
-    for name in ('combat','pet','multi','varied',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')]):
+    for name in ('combat','pet','multi','varied','odd',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')]):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
         # druid_effects_refs.json is one sheet and its changes: it names no revision.
         if not rows or isinstance(rows,list) and any(row['Revision']!=pinned() for row in rows):
