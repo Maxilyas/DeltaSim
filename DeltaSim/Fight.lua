@@ -340,7 +340,7 @@ local function tile(key,c,current,r,why)
   lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and key~="raid" and " · "..T("fight.helped") or "")}}
  if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
  -- A tank who chose nothing is judged in one fight on how long he holds, in another on his damage: each number has its own unit.
- local aim=S.mana.aims and S.roles.now.side=="hold" and S.mana.aim(c)
+ local aim=S.mana and S.mana.aims and S.roles.now.side=="hold" and S.mana.aim(c)
  t.aim=aim and aim~="damage" and aim or nil
  if t.aim then t.unit=T("unit."..aim) elseif aim then t.unit="DPS" end
  t.text=t.value and S.figure(t.value,t.aim=="hold")
