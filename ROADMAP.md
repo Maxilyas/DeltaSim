@@ -4,16 +4,28 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.38 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.40 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
-4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+4. **Les autres tanks et les autres soigneurs** au niveau 60, puis les mêmes avant. Le Guerrier Protection et le Prêtre ont ouvert la voie ([tanks](docs/CLASSES.md#les-coups-du-boss), [soigneurs](docs/CLASSES.md#les-soins)). WoWSims ne joue aucun soin du Druide : lui se contrôlera contre des mesures faites en jeu.
+5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.40.0 · 27 décembre 2026 · Tenir, soigner, et les rôles peu joués
+
+Une demande : que l’addon serve à tout le monde, même aux rôles peu joués, et qu’il pèse moins.
+
+- **Le Guerrier Protection se bat au niveau 60.** Une pièce est jugée sur le temps qu’il tiendrait sans soins : « +4,1 % survie ». Maj donne sa menace et ses dégâts, tirés des mêmes combats. Une pièce meilleure qui lui coûte cher ailleurs le dit. Il choisit son but : tenir, la menace ou les dégâts ([comment](docs/CLASSES.md#les-coups-du-boss)).
+- **Le Prêtre Discipline ou Sacré aussi.** Il lit les soins par seconde que sa mana peut tenir jusqu’à la fin du combat : l’Intelligence et l’Esprit comptent donc plus dans un long combat ([comment](docs/CLASSES.md#les-soins)).
+- **Le Prêtre Châtiment se bat dès le niveau 10.** WoWSims n’a pas de liste pour lui : la sienne a été cherchée ici, et la page le dit ([d’où elle vient](docs/PRETRE.md#doù-vient-sa-liste)).
+- **Les builds que personne ne conseille** ont été tirés au hasard et comparés à WoWSims. Mage, Démoniste, Chaman, Druide et Chasseur jouent maintenant les sorts que portent leurs talents, et mieux contre plusieurs ennemis.
+- **Une réponse sûre arrive plus vite** : une pièce nettement meilleure ou moins bonne s’arrête plus tôt et laisse sa place à la suivante. Les combats déjà joués resservent, et les sacs ouverts se remplissent au rythme de la fenêtre ([comment](docs/MOTEUR.md)).
+- **Moins de mémoire** : ouvrir la fenêtre en laisse trois à dix fois moins, changer une pièce un quart à deux tiers de moins ([les nombres](docs/DIAGNOSTIC.md#ce-que-dit-memory)).
 
 ### 0.39.2 · 27 décembre 2026 · Des images plutôt que des phrases
 
