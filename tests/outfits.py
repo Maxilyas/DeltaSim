@@ -153,6 +153,8 @@ wear(hold);assert(S.state.outfit.role=="tank")
 local kept=outfits;W.had=nil;outfits={};mockEvent("EQUIPMENT_SETS_CHANGED");W.seen=nil;assert(R.sync()==false and R.now.key=="tank" and #W.others()==0)
 saved(kept);assert(R.now.key=="tank" and W.now.id==1)
 assert(S.checkup.text():find("outfits=3 retribution:name:",1,true) and not S.checkup.text():find("Soins",1,true))
+-- The client says nothing for a moment, and nothing changed: what he chose stays.
+kept=outfits;outfits={};mockEvent("BAG_UPDATE_DELAYED");W.dirty=true;W.read();assert(S.state.outfit and #W.list==0);saved(kept);assert(W.now.id==1)
 -- He deletes them all: nothing is left of the last one, his talents speak again.
 saved({});assert(not S.state.outfit and R.now.key=="retribution" and R.why=="talents",R.now.key.." "..R.why)
 -- His only outfit was set aside, then deleted: the next one, with the same number, starts afresh.

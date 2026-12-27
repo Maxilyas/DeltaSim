@@ -114,7 +114,8 @@ La fenêtre, les infobulles, les petites fenêtres et la phrase pour la discussi
 `Bags.lua` pose un signe sur les pièces déjà comparées. Il lit des réponses prêtes, n’en calcule aucune, et n’écrit rien sur les cases, qui sont protégées.
 
 - **Les sacs et la banque du jeu** : ses fenêtres donnent la liste de leurs cases.
-- **Un autre addon de sacs** : tous font leurs cases avec le modèle du jeu (`ContainerFrameItemButtonTemplate`), et y écrivent la quantité avec la fonction du jeu (`SetItemButtonCount`). C’est elle que DeltaSim écoute, sans rien savoir de l’addon. Vérifié dans le code de Bagnon, de BetterBags et d’ElvUI, qui annoncent tous les trois le client 1.60.1. Le code de Baganator n’a pas pu être lu.
+- **Un autre addon de sacs** : tous font leurs cases avec le modèle du jeu (`ContainerFrameItemButtonTemplate`), et y écrivent la quantité avec la fonction du jeu (`SetItemButtonCount`). C’est elle que DeltaSim écoute, sans rien savoir de l’addon. Vérifié dans le code de Bagnon, de BetterBags et d’ElvUI, qui annoncent tous les trois le client 1.60.1. ElvUI garde cette fonction de son côté dès qu’il démarre : s’il démarre avant DeltaSim, c’est son propre dessin d’une case qui est écouté (`UpdateSlot`). Le code de Baganator n’a pas pu être lu.
+- **Leur banque** : une case y dit son onglet (`GetBankTabID`), et n’a pas de sac. Celle d’ElvUI le fait aussi, mais personne ne l’a encore vue en jeu.
 - **Le sac d’un autre personnage**, ou une banque de guilde, peut occuper la même case. Un signe demande donc que la case montre l’image de ce qui s’y trouve vraiment, et le même lien quand l’addon le garde (`honest`).
 - **Une fenêtre qui se rouvre** ne redessine pas toujours ses cases : un petit cadre à l’intérieur entend l’ouverture (`watch`).
 - **En combat**, tous les signes partent et rien n’est lu.
@@ -232,6 +233,10 @@ DeltaSim s’inscrit auprès de Baganator quand cet addon propose `RegisterUpgra
 - `tests/social.py` : la tenue d’un autre joueur, les phrases pour la discussion, la progression et ses sauvegardes.
 - `tests/english.py` : clés et formats des deux langues, choix de la langue, commandes, et une marche dans toutes les vues en anglais, sans mot français ni texte qui déborde.
 - `tests/forge.py` : textures lisibles par le client, plan sans chevauchement, découpes exactes.
+
+## À la manette
+
+Les fenêtres de DeltaSim s’utilisent à la souris. L’infobulle, les flèches des sacs et les jets de butin répondent aussi à la manette ; se déplacer dans ses pages avec elle n’est pas possible.
 
 ## À confirmer en jeu
 
