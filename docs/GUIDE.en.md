@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
-DeltaSim answers one question: **does this item improve my character?** It follows the nine classes from level 1 to level 60. The roles that deal damage also have simulated fights at level 60, all but one, the Smite Priest: [your class and your role](#your-class-and-your-role). It never changes your character: nothing is equipped, bought, learned or rolled on for you.
+DeltaSim answers one question: **does this item improve my character?** It follows the nine classes from level 1 to level 60. The roles that deal damage also have simulated fights at level 60: [your class and your role](#your-class-and-your-role). It never changes your character: nothing is equipped, bought, learned or rolled on for you.
 
 ## Install
 
@@ -97,7 +97,7 @@ From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in
 
 ### A DPS at your level, in beta
 
-All nine classes have a DPS from level 10 on, in every role that deals damage. A Cat Druid waits for level 20, where he learns his form, and a Smite Priest has none. There is nothing to turn on: every item says how much DPS it adds or takes away, and your total stands at the bottom of the window.
+All nine classes have a DPS from level 10 on, in every role that deals damage. Only a Cat Druid waits for level 20, where he learns his form. There is nothing to turn on: every item says how much DPS it adds or takes away, and your total stands at the bottom of the window.
 
 ![Worse, better, uncertain, in DPS](media/en/beta-infobulles.png)
 
@@ -117,7 +117,7 @@ In the Workshop, under **Talents**, choose **the build you want**. The trees sho
 
 ![The Role page of a level 27 Druid](media/en/role.jpg)
 
-At level 60, DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage** and the **Warlock**, the Arms or Fury **Warrior**, the Retribution **Paladin**, the Shadow **Priest**, the Elemental or Enhancement **Shaman** and the Balance or Cat **Druid**. For tanks, healers and the Smite Priest, it compares items by their stats, at every level. It says so and gives no DPS.
+At level 60, DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage** and the **Warlock**, the Arms or Fury **Warrior**, the Retribution **Paladin**, the Shadow or Smite **Priest**, the Elemental or Enhancement **Shaman** and the Balance or Cat **Druid**. For tanks and healers, it compares items by their stats, at every level. It says so and gives no DPS.
 
 Without simulated fights, a **Role** page takes the place of **Combat**. A Druid can be a cat, a bear, a caster or a healer, a Paladin can kill, heal or tank, and each of them looks at other stats.
 

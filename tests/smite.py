@@ -250,7 +250,7 @@ E.lab("sets");W.rooms.sets.view="best";P.run();screen("best outfit");assert(#S.o
 -- No page of WoWSims plays him: his whole fight is not offered to it, his outfit is.
 W.rooms.sets.view="trade";screen("trade");assert(not seen.trade:find("Tout le combat",1,true) and seen.trade:find("Emporter cette tenue",1,true))
 for i=1,4 do E.navigate(4);E.settings=i;screen("settings "..i) end
--- What his role is worth beside the other one is told where he chooses it, at level 60, and nowhere else.
+-- What his role is worth beside the other one is told where he chooses it, and nowhere else.
 for _,role in ipairs(R.list) do assert((R.about(role):find("la moitié des dégâts d’une Ombre",1,true)~=nil)==(role.key=="smite"),role.key) end
 local proof=DeltaSimProof["PRIEST.smite"];assert(S.beta.who()=="PRIEST.smite" and proof and S.beta.among()==nil)
 -- With the talents of the other one, his fights are those of the other one: the list follows the talents, as for every caster.
@@ -263,6 +263,8 @@ def pages():
     vm=classes.session("PRIEST",60)
     head,_,_=priest.PAGES.partition('E.navigate(1);screen("bags")')
     vm.execute(head.replace('"PRIEST","shadow",60','"PRIEST","smite",60')+PAGES,name="pages smite")
+    vm=classes.session("PRIEST",30)
+    vm.execute('''local S=DeltaSim;for _,role in ipairs(S.roles.list) do local said=S.roles.about(role);assert(not said:find("la moitié des dégâts",1,true) and (said:find("aussi vite qu’une Ombre",1,true)~=nil)==(role.key=="smite"),said) end''')
     print("Pages of a level 60 Smite Priest: five pages, five rooms, every habit, the searches, what his role is worth OK")
 def rules():
     vm=priest.fights(TOKEN);vm.execute(LIGHT,name="tests/smite.py");priest.rules(vm,RULES)

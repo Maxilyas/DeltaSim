@@ -113,10 +113,10 @@ def the_page():
     assert 0<page.index('Need or pass?')<page.index('<h2>Français</h2>')<page.index('Besoin ou passer') and VERSION not in page and '@' not in page+fields
     # The classes that fight are those that were measured, within half a percent on one target.
     # The second engine of a class goes by the name of its role.
-    names=dict(ROGUE='Rogue',HUNTER='Hunter',PALADIN='Retribution Paladin',MAGE='Mage',WARRIOR='Arms and Fury Warrior',PRIEST='Shadow Priest',SHAMAN='Elemental Shaman',DRUID='Balance Druid',WARLOCK='Warlock',**{'SHAMAN.enhancement':'Enhancement Shaman','DRUID.cat':'Cat Druid'})
+    names=dict(ROGUE='Rogue',HUNTER='Hunter',PALADIN='Retribution Paladin',MAGE='Mage',WARRIOR='Arms and Fury Warrior',PRIEST='Shadow Priest',SHAMAN='Elemental Shaman',DRUID='Balance Druid',WARLOCK='Warlock',**{'SHAMAN.enhancement':'Enhancement Shaman','DRUID.cat':'Cat Druid','PRIEST.smite':'Smite Priest'})
     # A class of which only some roles fight says which: the lists of the modules are those of the page.
     fights={t:set(re.findall(r'\["(\w+)"\]=true',m[1])) for t in names if '.' not in t for m in [re.search(r'fights=\{(.*?)\}',Path('DeltaSim/%s.lua'%t.capitalize()).read_text(encoding='utf-8')) if t!='ROGUE' else None] if m}
-    assert fights==dict(PALADIN={'retribution'},WARRIOR={'arms','fury'},PRIEST={'shadow'},SHAMAN={'elemental','enhancement'},DRUID={'balance','cat'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
+    assert fights==dict(PALADIN={'retribution'},WARRIOR={'arms','fury'},PRIEST={'shadow','smite'},SHAMAN={'elemental','enhancement'},DRUID={'balance','cat'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
     gaps={token:float(gap) for token,gap in re.findall(r'([A-Z]+(?:\.[a-z]+)?)(?:"\])?=\{cases=\d+,gap=([\d.]+)',proof.text())}
     assert proof.fresh() and max(gaps.values())<.5,gaps
     # Kinds of warriors share a name: commas part the classes.

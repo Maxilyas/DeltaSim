@@ -1639,7 +1639,7 @@ local T={
  ["role.WARLOCK.demonology"]="Démonologie",["role.WARLOCK.demonology.1"]="Un démon plus fort",["role.WARLOCK.demonology.2"]="à tes côtés",
  ["role.WARLOCK.destruction"]="Destruction",["role.WARLOCK.destruction.1"]="De gros sorts",["role.WARLOCK.destruction.2"]="de Feu et d’Ombre",
  ["role.PRIEST.shadow"]="Ombre",["role.PRIEST.shadow.1"]="Des sorts d’Ombre,",["role.PRIEST.shadow.2"]="pour tuer",
- ["role.PRIEST.smite"]="Châtiment",["role.PRIEST.smite.1"]="Des sorts du Sacré,",["role.PRIEST.smite.2"]="pour tuer",["role.PRIEST.smite.worth"]="À équipement égal, il fait la moitié des dégâts d’une Ombre en trois minutes, les trois quarts en quinze secondes.",
+ ["role.PRIEST.smite"]="Châtiment",["role.PRIEST.smite.1"]="Des sorts du Sacré,",["role.PRIEST.smite.2"]="pour tuer",["role.PRIEST.smite.worth"]="À équipement égal, il fait la moitié des dégâts d’une Ombre en trois minutes, les trois quarts en quinze secondes.",["role.PRIEST.smite.young"]="Jusqu’au niveau 25, il tue aussi vite qu’une Ombre. Avec la Forme d’Ombre, vers le niveau 42, l’Ombre tue ensuite 1,7 fois plus vite.",
  ["role.PRIEST.disc"]="Discipline",["role.PRIEST.disc.1"]="Des soins",["role.PRIEST.disc.2"]="et des boucliers",
  ["role.PRIEST.holy"]="Sacré",["role.PRIEST.holy.1"]="Des soins",["role.PRIEST.holy.2"]="pour tout le groupe",
  ["role.SHAMAN.elemental"]="Élémentaire",["role.SHAMAN.elemental.1"]="Des éclairs et des horions,",["role.SHAMAN.elemental.2"]="à distance",

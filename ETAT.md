@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.39.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.39.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts. Les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -85,6 +85,7 @@ Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce va
 
 - **La mémoire** : le client a affiché 73 puis 127 Mo. L’addon en garde une vingtaine. Le reste est ce que ses calculs laissent derrière eux, et que le client ne ramasse que de temps en temps : dans le client simulé, le chargement en laisse 19, le premier DPS 24, une page 20, une pièce changée 15. Ce n’est pas une fuite, et rien n’en souffre à l’écran, mais un joueur qui trie ses addons par mémoire voit ce nombre. Les dessins et l’Atelier en laissent le plus.
 - **Un sort retardé par les coups reçus**, dans la bêta : [il baisse le total, presque jamais le choix d’une pièce](docs/AVANT-60.md#ce-qui-reste-incertain). Pas prioritaire.
-- **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités. Le **Guerrier Protection** pourrait avoir ses combats : la rage des coups reçus est connue. Chacun aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
+- **Le Prêtre Châtiment** joue une liste cherchée ici, faute d’une liste de WoWSims : [d’où elle vient](docs/PRETRE.md#doù-vient-sa-liste). Le jour où WoWSims en publie une, les comparer. Et lire les combats des quelques Prêtres qui montent avec ses talents : il n’a pas encore de place parmi les vrais joueurs.
+- **Le Guerrier Protection** pourrait avoir ses combats : la rage des coups reçus est connue. Il aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).
 - **Les renforts et la pause** de l’adversaire suivent des règles que personne n’a pu comparer.

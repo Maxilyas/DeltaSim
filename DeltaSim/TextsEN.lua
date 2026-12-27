@@ -1706,7 +1706,7 @@ local T={
  ["role.WARLOCK.demonology"]="Demonology",["role.WARLOCK.demonology.1"]="A stronger demon",["role.WARLOCK.demonology.2"]="at your side",
  ["role.WARLOCK.destruction"]="Destruction",["role.WARLOCK.destruction.1"]="Big spells",["role.WARLOCK.destruction.2"]="of Fire and Shadow",
  ["role.PRIEST.shadow"]="Shadow",["role.PRIEST.shadow.1"]="Shadow spells,",["role.PRIEST.shadow.2"]="to kill",
- ["role.PRIEST.smite"]="Smite",["role.PRIEST.smite.1"]="Holy spells,",["role.PRIEST.smite.2"]="to kill",["role.PRIEST.smite.worth"]="With equal gear, Smite deals half the damage of a Shadow Priest over three minutes, three quarters over fifteen seconds.",
+ ["role.PRIEST.smite"]="Smite",["role.PRIEST.smite.1"]="Holy spells,",["role.PRIEST.smite.2"]="to kill",["role.PRIEST.smite.worth"]="With equal gear, Smite deals half the damage of a Shadow Priest over three minutes, three quarters over fifteen seconds.",["role.PRIEST.smite.young"]="Up to level 25, Smite kills as fast as a Shadow Priest. With Shadowform, around level 42, Shadow then kills 1.7 times as fast.",
  ["role.PRIEST.disc"]="Discipline",["role.PRIEST.disc.1"]="Heals",["role.PRIEST.disc.2"]="and shields",
  ["role.PRIEST.holy"]="Holy",["role.PRIEST.holy.1"]="Heals",["role.PRIEST.holy.2"]="for the whole group",
  ["role.SHAMAN.elemental"]="Elemental",["role.SHAMAN.elemental.1"]="Lightning and shocks,",["role.SHAMAN.elemental.2"]="at range",
