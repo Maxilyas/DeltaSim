@@ -57,8 +57,8 @@ function D.guard(c,p,foe)
  for id,n in pairs(COST) do price[id]=n-(id==2565 and 0 or t"focusedRage") end
  price[11581]=price[11581]-2*t"improvedThunderClap"
  price[11556]=price[11556]*(1-.05*t"boomingVoice")
- -- What this stance does not allow, and what his shield does. Nobody knows what the shout takes from a creature: he keeps it for a boss.
- for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield,[11556]=boss,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
+ -- What this stance does not allow, what his shield does, and what he leaves to another of his group. Nobody knows what the shout takes from a creature: he keeps it for a boss.
+ for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield,[11556]=boss and c.habits.demo,[11581]=c.habits.thunder,[11574]=c.habits.rend,[11597]=c.habits.sunder,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
  c.revenge=1+.2*t"improvedRevenge"
  c.counters=boss -- Retaliation, once in a quarter of an hour
  DeltaSimFoe.judge(c,p.options.aim or "hold",c.creature.life)
@@ -161,7 +161,7 @@ function D.stand(c,K,f)
    if strong and rage_<=30 and gcd<=t and potAt<=soon then return -1 end
    if known[12328] and (left<=30 or left>195) and gcd<=t and wishAt<=soon and rage_>=cost[12328] then return 12328 end
    if guards(t,soon,rage_) then return 2565 end
-   local clap_=clapAt<=soon and rage_>=cost[11581]
+   local clap_=known[11581] and clapAt<=soon and rage_>=cost[11581]
    if foes>2 and clap_ then return 11581 end
    if opUntil>t and revAt<=soon and rage_>=cost[11601] then return 11601 end
    if known[23925] and slamAt<=soon and rage_>=cost[23925] then return 23925 end
@@ -169,16 +169,16 @@ function D.stand(c,K,f)
    if known[21553] and slamAt<=soon and rage_>=cost[21553] then return 21553 end
    -- Alone, not over a slower foe that a weapon already holds (Thunderfury): the strongest of the two counts.
    if clap_ and (foes>1 or clapUntil-t<=6 and foe.chilled(1)<=t) then return 11581 end
-   local bare=not exposed and rage_>=cost[11597]
+   local bare=known[11597] and not exposed and rage_>=cost[11597]
    if bare and f.sunders()<5 then return 11597 end
    if known[11556] and shoutUntil-t<=6 and rage_>=cost[11556] then return 11556 end
    if own and ownUntil-t<=3 and rage_>=cost[11551] then return 11551 end
-   if rendUntil+react<=t and (delay or dual) and rage_>=cost[11574] then return 11574 end
+   if known[11574] and rendUntil+react<=t and (delay or dual) and rage_>=cost[11574] then return 11574 end
    if bare and (seen<5 or delay and sunderUntil-t<=10) then return 11597 end
    if press and foes==1 and rage_>=max(20,cost[11567]) then return 11567 end
    if press and foes>1 and rage_>=max(40,cost[20569]) then return 20569 end
    if rage_<90 and gcd<=t and bloodAt<=soon then return 2687 end
-   if (delay or dual) and rage_>=cost[11597] then return 11597 end
+   if known[11597] and (delay or dual) and rage_>=cost[11597] then return 11597 end
   end
   -- What goes beside the global cooldown.
   local function locked(t,soon,_,rage_,_,_,foes,_,_,_,_,react,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,press)

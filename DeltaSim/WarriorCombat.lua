@@ -18,7 +18,7 @@ local BRIGHT={[23894]=true,[21553]=true,[1680]=true,[11567]=true,[20569]=true,[2
 -- What the reference does by itself (the switches of its lists): Overpower, Rend and Hamstring, stances changed as
 -- needed, Recklessness kept for harder fights. Sunder Armor (options.sunder) is put up until five are there; "keep"
 -- renews it, "none" leaves it to others.
-D.usual={overpower=true,rend=true,hamstring=true,dance=true,recklessness=false}
+D.usual={overpower=true,rend=true,hamstring=true,dance=true,recklessness=false,thunder=true,demo=true}
 -- For each technique the last rank that this level can learn and that the client does not call unknown (WarriorRanks.lua), nothing
 -- when there is none. A technique keeps the number of its last rank everywhere, whatever the one that he plays. A talent teaches the first
 -- rank of its own technique whatever the level: one player in three has his points up to five levels early (docs/AVANT-60.md).

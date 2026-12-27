@@ -178,6 +178,15 @@ local function warrior(b)
    on=function(z) local v=z.options[key];if v==nil then return usual end return v end,
    put=function(z,v) z.options[key]=v;if v==usual then z.options[key]=nil end end}
  end
+ if S.roles.now.side=="hold" then
+  -- What a tank can leave to another of his group, or not play.
+  add("rend",11574,true);add("thunder",11581,true);add("demo",11556,true)
+  list[1].tip=T("play.rendHold")
+  list[4]=words("sunder",{{nil,T("play.auto")},{"none",T("play.never")}})
+  list[4].tip,list[4].spell,list[4].shared,list[4].on=T("play.sunderHold"),11597,true,function(z) return z.options.sunder~="none" end
+  add("shoutRank7",25289,false,true);add("heroicRank9",25286,false,true)
+  return list
+ end
  if arms then if many>1 or b.options.recklessness or b.options.dance==false then add("dance",2457,true) end else add("overpower",11585,true);add("rend",11574,true) end
  -- Hamstring only hits often enough to matter with the totem that answers it.
  if b.buffs.windfuryTotem and many<2 then add("hamstring",7373,true) end
