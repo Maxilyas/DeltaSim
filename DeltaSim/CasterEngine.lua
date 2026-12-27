@@ -897,7 +897,7 @@ function E.NewFight(c)
  end
  if p.buffs.powerInfusions then
   local one={mods={direct=1.2,ticks=1.2},dur=15}
-  major({name="Power Infusion",cd=180,play=function() wear(one) end})
+  major({name="Power Infusion",key="powerInfusions",cd=180,play=function() wear(one) end})
  end
  if p.buffs.manaTideTotems then
   local one={stats={mp5=605},dur=13}

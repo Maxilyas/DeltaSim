@@ -27,6 +27,8 @@ def cases():
     def one(build,name,**how):
         group=1 if build=="disc" else 5
         put("%s %d %s"%(build,group,name),build,**{**dict(group=group,time=180.7),**how})
+    for name in ("atieshPriest","manaTideTotems","darkInspiration","moonkinAura","powerInfusions","innervates"):
+        one("disc",name,buffs={name:True});one("holy",name,buffs={name:True})
     for build,names in TALENTS.items():
         for name in names.split():one(build,"without "+name,talents={name:0})
     for race in ("Human","Dwarf","NightElf","Troll","Gnome"):
@@ -97,12 +99,13 @@ def player(vm,b,p,how,plan):
     if b.stones[16]:drinks["mhImbueId"]=b.stones[16]
     drinks["elixirIds"].sort()
     on={k for k,v in b.buffs.items() if v}
-    raid={k:True for k in on&{"arcaneIntellect","prayerOfSpirit","markOfTheWild","powerWordFortitude"}}
-    party={k:True for k in on&{"moonkinAura"}}
+    raid={k:True for k in on&{"arcaneIntellect","prayerOfSpirit","markOfTheWild","powerWordFortitude","moonkinAura"}}
+    party={k:5 if k=="darkInspiration" else 1 for k in on&{"atieshPriest","manaTideTotems","darkInspiration"}} # the ranks of the talent
     if "manaSpringTotem" in on:party["manaSpringTotem"]="TristateEffectImproved"
     mine={}
     if "greaterBlessingOfKings" in on:mine["greaterBlessingOfKings"]=True
     if "greaterBlessingOfWisdom" in on:mine["greaterBlessingOfWisdom"]=1
+    mine.update({k:1 for k in on&{"innervates","powerInfusions"}})
     left=on-set(raid)-set(party)-set(mine)-{"judgementOfWisdom"}
     assert not left,left
     options={"classOptions":{"armor":"InnerFire"},"prayerOfMendingJumps":5 if how["group"]>1 else 1}

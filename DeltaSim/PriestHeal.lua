@@ -135,7 +135,7 @@ function H.fight(c,f,own,k)
  end
  if T.penance then
   local row,over=C.heals.penance,nil
-  local bolt=heal("penanceBolt",{sure=both,scale=shine,harmful=false,proc=true})
+  local bolt=heal("penanceBolt",{sure=both,scale=shine,harmful=false})
   heal("penance",{kind="penance",channeled=true,price=price,done=shorten,act=function(paid)
    k.send(bolt)
    k.start(S.penance,row.every,row.dur/row.every,function() k.send(bolt) end,function() own.rested=now();k.shed(surely) end,paid>0)
@@ -158,6 +158,8 @@ function H.fight(c,f,own,k)
   local a=C.auras.powerInfusion
   local toll,might=floor(a.share*p.baseMana/100+.5)*(1+V(T,"mentalAgility")/100),{mods={direct=1+a.e[1]/100,ticks=1+a.e[1]/100},dur=a.dur}
   k.major({name="Power Infusion",cd=a.cd,fits=function() return k.left()>=toll end,play=function() k.pay(toll);k.wear(might) end})
+  -- The one of another Priest waits for the end of his own.
+  if k.take("powerInfusions") then k.major({name="Power Infusion",cd=a.cd,fits=function() return not might.on end,play=function() k.wear(might) end}) end
  end
  local springs,blood=H.springs(k),nil
  if p.race=="Undead" then

@@ -186,7 +186,7 @@ end
 function M.partialItem(id)
  if points() then return plain.partialItem(id) end
  local i=db.items[id]
- if silent.observed[id] then return not D.heals end
+ if D.heals and D.healer.open[id] then return true elseif silent.observed[id] then return not D.heals end
  if not i or not i.special or X.procs[id] or X.uses[id] or X.low[id] or X.idle[id] or id==13503 or id==13937 or id==22589 then return false end
  return not (swings(id) or silent.out[id] and not worth[silent.out[id]])
 end
