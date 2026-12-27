@@ -1907,7 +1907,7 @@ local T={
  ["play.bookGreaterHeal"]="Greater Heal Rank 5 learned",["play.bookGreaterHealTip"]="The book that gives the last rank.",["play.bookPrayerOfHealing"]="Prayer of Healing Rank 5 learned",["play.bookPrayerOfHealingTip"]="The book that gives the last rank.",
  ["play.bookRenew"]="Renew Rank 10 learned",["play.bookRenewTip"]="The book that gives the last rank.",
  ["source.Greater Heal"]="Greater Heal",["source.Flash Heal"]="Flash Heal",["source.Prayer of Healing"]="Prayer of Healing",["source.Renew"]="Renew",["source.Prayer of Mending"]="Prayer of Mending",
- ["source.Power Word: Shield"]="Power Word: Shield",["source.Divine Aegis"]="Divine Aegis",["source.Holy Binding"]="Holy Binding",["source.Penance"]="Penance",
+ ["source.Power Word: Shield"]="Power Word: Shield",["source.Divine Aegis"]="Divine Aegis",["source.Holy Binding"]="Holy Binding",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
  ["plain.cell.sp"]="spell dmg",
  ["plain.tab.fight"]="Role",["plain.fight.title"]="Your role",["plain.home.play"]="I play",

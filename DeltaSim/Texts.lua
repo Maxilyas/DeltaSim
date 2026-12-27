@@ -1841,7 +1841,7 @@ local T={
  ["play.bookGreaterHeal"]="Soins supérieurs rang 5 appris",["play.bookGreaterHealTip"]="Le livre qui donne le dernier rang.",["play.bookPrayerOfHealing"]="Prière de soins rang 5 apprise",["play.bookPrayerOfHealingTip"]="Le livre qui donne le dernier rang.",
  ["play.bookRenew"]="Rénovation rang 10 apprise",["play.bookRenewTip"]="Le livre qui donne le dernier rang.",
  ["source.Greater Heal"]="Soins supérieurs",["source.Flash Heal"]="Soins rapides",["source.Prayer of Healing"]="Prière de soins",["source.Renew"]="Rénovation",["source.Prayer of Mending"]="Prière de guérison",
- ["source.Power Word: Shield"]="Mot de pouvoir : Bouclier",["source.Divine Aegis"]="Égide divine",["source.Holy Binding"]="Lien sacré",["source.Penance"]="Pénitence",
+ ["source.Power Word: Shield"]="Mot de pouvoir : Bouclier",["source.Divine Aegis"]="Égide divine",["source.Holy Binding"]="Lien sacré",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
  ["plain.cell.sp"]="aux sorts",
  ["plain.tab.fight"]="Rôle",["plain.fight.title"]="Ton rôle",["plain.home.play"]="Je joue en",
