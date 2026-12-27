@@ -246,6 +246,8 @@ func tanks(who string) *tank {
 		set := siml_(dir + "/defaults.siml")
 		// What a Judgement of Light gives back, and the threat of it, only depends on who else heals him.
 		set.Debuffs.JudgementOfLight = false
+		// The Judgement of the Crusader is his own: on the one he fights, from the pull on. Nobody else brings it, to the others neither.
+		set.Debuffs.JudgementOfTheCrusader = proto.TristateEffect_TristateEffectMissing
 		set.Player.Consumables.ExtraIds = []int32{12460} // no sapper charge: the addon keeps one explosive
 		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceHuman,
 			// Its page has a single tree and a single outfit before the raids. The second build is ours: Holy Shock and Consecrated Ground in
@@ -261,7 +263,7 @@ func tanks(who string) *tank {
 				p.Buffs, p.Consumables = set.Player.Buffs, set.Player.Consumables
 				return set.RaidBuffs, set.PartyBuffs
 			},
-			debuffs: set.Debuffs, talents: paladinTalents(),
+			debuffs: set.Debuffs, talents: paladinTalents(), last: []int32{20594},
 		}
 		x.cases = append(page, raid("no_shield", wear(15, 0)), raid("no_libram", wear(16, 0)))
 		x.ways = append(append(x.ways, habit("page"), habit("noGround", "-20924"), habit("noCrusader", "-20308"), habit("righteous", "righteous"), habit("noWisdom", "noWisdom")),
@@ -309,16 +311,18 @@ func hide(p *proto.Player, id int32) {
 }
 
 // A line stays and never goes. Out of the list, the spell would be one of the cooldowns that its last line presses as soon as they
-// are ready: Last Stand on the pull, and the racial of the Orc, which costs him a global cooldown.
+// are ready: Last Stand on the pull, and the racial of the Orc, which costs him a global cooldown. A list without that line gets one.
 func never(p *proto.Player, id int32) {
 	found := false
+	no := &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "false"}}}
 	for _, line := range p.Rotation.PriorityList {
 		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
-			found, line.Action.Condition = true, &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "false"}}}
+			found, line.Action.Condition = true, no
 		}
 	}
 	if !found {
-		panic("no line casts " + strconv.Itoa(int(id)))
+		cast := &proto.APLActionCastSpell{SpellId: &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: id}}}
+		p.Rotation.PriorityList = append(p.Rotation.PriorityList, &proto.APLListItem{Action: &proto.APLAction{Condition: no, Action: &proto.APLAction_CastSpell{CastSpell: cast}}})
 	}
 }
 
