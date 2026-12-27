@@ -1762,7 +1762,7 @@ local T={
  ["build.ROGUE.combatRoad"]="Combat, pour monter de niveau",
  ["build.HUNTER.beastRoad"]="Maîtrise des bêtes, pour monter de niveau",["build.HUNTER.marksmanRoad"]="Précision, pour monter de niveau",
  ["build.MAGE.frostRoad"]="Givre, pour monter de niveau",["build.MAGE.fireRoad"]="Feu, pour monter de niveau",["build.MAGE.arcaneRoad"]="Arcanes, pour monter de niveau",
- ["build.PRIEST.shadowRoad"]="Ombre, pour monter de niveau",["build.PRIEST.shadow"]="Ombre",["build.PRIEST.disc"]="Discipline",["build.PRIEST.holy"]="Sacré",
+ ["build.PRIEST.shadowRoad"]="Ombre, pour monter de niveau",["build.PRIEST.shadow"]="Ombre",["build.PRIEST.smiteRoad"]="Châtiment, pour monter de niveau",["build.PRIEST.smite"]="Châtiment",["build.PRIEST.disc"]="Discipline",["build.PRIEST.holy"]="Sacré",
  ["build.SHAMAN.enhancementRoad"]="Amélioration, pour monter de niveau",["build.SHAMAN.elementalRoad"]="Élémentaire, pour monter de niveau",["build.SHAMAN.restorationRoad"]="Restauration, pour monter de niveau",
  ["build.SHAMAN.elemental"]="Élémentaire",["build.SHAMAN.focus"]="Élémentaire, focalisation",["build.SHAMAN.enhancement"]="Amélioration",["build.SHAMAN.riptide"]="Restauration",
  ["build.DRUID.balanceRoad"]="Équilibre, pour monter de niveau",["build.DRUID.catRoad"]="Chat, pour monter de niveau",["build.DRUID.hybridRoad"]="Chat et ours, pour monter de niveau",

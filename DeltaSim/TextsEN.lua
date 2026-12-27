@@ -1828,7 +1828,7 @@ local T={
  ["build.ROGUE.combatRoad"]="Combat, for leveling",
  ["build.HUNTER.beastRoad"]="Beast Mastery, for leveling",["build.HUNTER.marksmanRoad"]="Marksmanship, for leveling",
  ["build.MAGE.frostRoad"]="Frost, for leveling",["build.MAGE.fireRoad"]="Fire, for leveling",["build.MAGE.arcaneRoad"]="Arcane, for leveling",
- ["build.PRIEST.shadowRoad"]="Shadow, for leveling",["build.PRIEST.shadow"]="Shadow",["build.PRIEST.disc"]="Discipline",["build.PRIEST.holy"]="Holy",
+ ["build.PRIEST.shadowRoad"]="Shadow, for leveling",["build.PRIEST.shadow"]="Shadow",["build.PRIEST.smiteRoad"]="Smite, for leveling",["build.PRIEST.smite"]="Smite",["build.PRIEST.disc"]="Discipline",["build.PRIEST.holy"]="Holy",
  ["build.SHAMAN.enhancementRoad"]="Enhancement, for leveling",["build.SHAMAN.elementalRoad"]="Elemental, for leveling",["build.SHAMAN.restorationRoad"]="Restoration, for leveling",
  ["build.SHAMAN.elemental"]="Elemental",["build.SHAMAN.focus"]="Elemental, focus",["build.SHAMAN.enhancement"]="Enhancement",["build.SHAMAN.riptide"]="Restoration",
  ["build.DRUID.balanceRoad"]="Balance, for leveling",["build.DRUID.catRoad"]="Cat, for leveling",["build.DRUID.hybridRoad"]="Cat and bear, for leveling",

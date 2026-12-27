@@ -329,7 +329,10 @@ PLAIN={
   # The raid build of the reference leaves out the two talents that every Priest levels with: a quarter more damage for the
   # wand, and Spirit Tap. Mind Flay at level 22, Shadowform at 42, then the mana of Discipline.
   roads=[('shadowRoad','shadow','wandSpecialization=2 spiritTap=5 improvedShadowWordPain=2 improvedMindBlast=3 mindFlay=1 improvedMindFlay=2 improvedMindBlast=5 '
-   'vampiricEmbrace=1 shadowWeaving=3 shadowFocus=5 shadowReach=1 darkness=5 shadowform=1 twinDisciplines=3 mentalStrength=5 meditation=3 twinDisciplines=5 innerFocus=1 mentalAgility=3 shadowReach=2')]),
+   'vampiricEmbrace=1 shadowWeaving=3 shadowFocus=5 shadowReach=1 darkness=5 shadowform=1 twinDisciplines=3 mentalStrength=5 meditation=3 twinDisciplines=5 innerFocus=1 mentalAgility=3 shadowReach=2'),
+   # With Smite, the talents of the raid from the first point on: only their order was searched.
+   ('smiteRoad','smite','powerInLight=5 twinDisciplines=5 wandSpecialization=2 holyPrecision=3 mentalStrength=5 penance=1 holySpecialization=5 divineFury=5 meditation=3 mentalAgility=3 '
+   'innerFocus=1 powerInfusion=1 twilightFocus=3 holyNova=1 spellWarding=1 searingLight=2 shadowFocus=3 silentResolve=2')]),
  # Both sets of talents of his page wear the same outfits.
  'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana'),fights=('elemental','enhancement'),roles=[
   dict(key='elemental',spec='shaman/elemental',tree=1,weights=[('elemental','shaman/elemental/presets.ts','DefaultEpWeights')],
