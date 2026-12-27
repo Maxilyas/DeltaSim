@@ -354,7 +354,7 @@ def paladin():held((("PALADIN","tank",(18168,275981,12640)),("PALADIN","holy",(1
 def bear():held((("DRUID","bear",(13046,275981,8345)),),"tenir-ours","druid-")
 def mage():caster("MAGE",("frost","fire","arcane"))
 def priest():caster("PRIEST",("shadow","holy"))
-def shaman():caster("SHAMAN",("elemental","enhancement"))
+def shaman():caster("SHAMAN",("elemental","enhancement","restoration"))
 def druid():caster("DRUID",("balance","cat"))
 def warlock():caster("WARLOCK",("affliction","demonology","destruction"))
 
