@@ -825,11 +825,13 @@ function E.NewFight(c)
     m.play=function() go(n,a.every);if toll then wear(toll) end end
    else m.play=function() gain(low+span*roll(name)) end end
   elseif a.bolt then
-   local go=bolt({name=name,id=name},a,a.bolt)
+   local strike=bolt({name=name,id=name},a,a.bolt)
+   -- What has a reach bursts around him: every enemy takes it, each with a roll of its own.
+   local function go() strike(roll(name));if a.reach then for _=2,targets() do strike(roll(name.." others")) end end end
    if a.every then
-    local volley=pulses(function() go(roll(name)) end)
+    local volley=pulses(go)
     m.play=function() volley(a.count,a.every) end
-   else m.play=function() go(roll(name)) end end
+   else m.play=go end
   elseif a.step then
    -- Grows or fades with each damaging cast.
    local n=0
