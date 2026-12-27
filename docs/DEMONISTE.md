@@ -26,7 +26,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 - **Les talents** qui changent un sort, un fléau ou le démon, dont Crépuscule, Ombre et flammes, Trait de l’ombre amélioré, Décimation, Maître démonologue, Lien spirituel, Connaissance démoniaque, Siphon d’âme.
 - **La pierre sur l’arme**, de sort ou de feu, à côté de l’huile. Celle qu’il fabrique est dans Préparation, Consommables.
 - **Les pièces** : tout ce que lit déjà le Mage, et ses propres ensembles (champs de bataille, Zul’Gurub, Ahn’Qiraj, Fléau, Demonheart), The Black Book, le Charme de destruction de Hazza’rah.
-- **Plusieurs cibles** : la malédiction et les fléaux sur chacun, Bane of Havoc, et Flammes infernales à partir de trois ennemis.
+- **Plusieurs cibles** : la malédiction et les fléaux sur chacun, Bane of Havoc, et Flammes infernales à partir de trois ennemis. Les deux listes d’Affliction de WoWSims restent à distance et n’ont pas Flammes infernales : DeltaSim joue alors celle de Destruction avec leurs talents. Sur la tenue de la page, Affliction et Destruction y gagne 22 % contre trois ennemis et plus de 40 % contre quatre ; Wrack, 12 à 36 % contre quatre, et garde sa liste contre trois.
 
 **Chaque choix du joueur se coupe à part** dans l’Atelier, page Adversaire : la malédiction, chaque fléau, Malédiction amplifiée, la marque, Feu de l’âme, Conflagration, Brûlure de l’ombre. Le démon qui l’accompagne et celui qu’il a sacrifié se choisissent aussi. Le dernier rang de trois sorts vient d’un livre.
 
@@ -78,7 +78,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces. `tests/warlock.py` 
 **Les listes**
 
 - **Une décision est prise à la fin de chaque sort**, avant que son effet se voie. Une liste qui demande « est-il en train de lancer ce sort ? » en tient compte (`sim/core/apl.go`).
-- **À partir de trois ennemis, il marche d’abord vers eux** : les bijoux et Eureka! attendent ce premier pas. Un fléau fini depuis moins d’une demi-seconde pendant une recharge compte encore pour présent au regard précédent (`sim/core/apl.go`, `looksThroughGCD`).
+- **À partir de trois ennemis, il marche d’abord vers eux** : les bijoux et Eureka! attendent ce premier pas. Pendant une recharge globale, il regarde encore à chaque temps de réaction, et le dernier de ces regards choisit : un fléau qui finit juste après compte pour présent (`sim/core/apl.go`, `looksThroughGCD`).
 - **Une amélioration se voit après 150 à 350 millisecondes** pour les listes qui demandent le temps de réaction.
 - **Plusieurs cibles** : trois listes marchent vers les ennemis, et regardent encore pendant la recharge globale. Celle de l’Affliction et Destruction pose chaque fléau sur tous avant de passer au suivant, tant qu’il vaut plus que son meilleur sort simple (`sim/core/apl_actions_casting.go`, `strictMultidot`).
 - **Un objet qui frappe à dix ou quinze mètres** ne sert pas à vingt : Briquet de Smokey, Gourde de Tonnebière, Cape de feu (`sim/core/spelldata/resolve_spell.go`).

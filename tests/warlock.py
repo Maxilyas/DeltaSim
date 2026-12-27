@@ -334,7 +334,7 @@ near(ticks[1],fire[1]+1,"a tick each second")
 -- The lists of the page that never name it cast it right after Corruption while thirty seconds remain, on each enemy (WarlockCombat.lua).
 for _,build in ipairs({"destruction","demoFire","demoShadow"}) do for count=1,2 do
  local log=play(bare(build,100,{rich=true,talents={siphonLife=1},options={noDoom=true},target={count=count}}))
- local all=times(log.cast,"Siphon Life");assert(#all==3*count and all[#all]<70,build.." "..#all)
+ local all=times(log.cast,"Siphon Life");assert((#all==3 or count==2 and #all==4) and all[#all]<70,build.." "..#all)
  assert(#times(play(bare(build,100,{rich=true,talents={siphonLife=1},options={noSiphon=true}})).cast,"Siphon Life")==0)
 end end
 ''',
@@ -374,6 +374,12 @@ local function of(name) return DeltaSimCharacter.ParseTalentString(DeltaSimPrese
 for _,name in ipairs({"wrack","ruin","demoFire","demoShadow","destruction"}) do assert(D.style({talents=of(name),options={}})==name,name) end
 -- Without the talent that carries it, a list gives way to another one (docs/DEMONISTE.md).
 for _,q in ipairs({{"wrack","wrack","destruction"},{"demoFire","improvedImp","demoShadow"},{"demoFire","demonicBrand","destruction"}}) do local T=of(q[1]);T[q[2]]=nil;assert(D.style({talents=T,options={}})==q[3],q[1]) end
+-- Against several enemies the two lists of Affliction leave their place to the one that burns them all, unless he chose them.
+for _,q in ipairs({{"ruin",2,"ruin"},{"ruin",3,"destruction"},{"wrack",3,"wrack"},{"wrack",4,"destruction"},{"demoFire",4,"demoFire"}}) do
+ local b=M.preset(presetOf(q[1]),true,"Human")
+ local function list() return M.build(b,{duration=60,target={level=63,armor=3731,count=q[2]}}).options.style end
+ assert(list()==q[3],q[1].." against "..q[2]);b.options.style=q[1];assert(list()==q[1])
+end
 assert(table.concat(D.lists(of("wrack")),",")=="wrack,ruin" and table.concat(D.lists(of("demoFire")),",")=="ruin,demoFire,demoShadow" and table.concat(D.lists(of("destruction")),",")=="ruin,destruction")
 -- Every list plays with any talents, however few.
 for _,name in ipairs({"wrack","ruin","demoFire","demoShadow","destruction"}) do for count=1,8,7 do

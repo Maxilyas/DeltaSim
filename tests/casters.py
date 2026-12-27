@@ -40,6 +40,8 @@ def sheet(vm,token,x):
     builds={(b.name.split(".")[1],b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     name=CLASSES[token][1][x["Name"]]
     b=M.preset(builds.get((name,x["GearName"])) or builds[name,"pre"],x["State"]!="solo",x["Race"])
+    # Against several enemies the addon leaves two lists of the Warlock for another one: the reference plays that of the page.
+    if token=="WARLOCK":b.options.style=name
     for slot,v in zip(M.slots.values(),x["Gear"]["items"]):
         b.gear[slot]=v.get("id") or None;b.ench[slot]=v.get("enchant") or None;b.suffix[slot]=v.get("random_suffix") or None
     # What a case of the Warlock changes beside his pieces: the demon that is out, the one that is gone, the curse.

@@ -153,6 +153,14 @@ function D.style(b)
  if T.demonicBrand then return T.demonicEnergies and T.improvedImp and "demoFire" or "demoShadow" end
  return T.wrack and "wrack" or near=="ruin" and DeltaSimProfiles.points(T,1)>29 and near or "destruction"
 end
+-- Against several enemies, the two lists of Affliction stay at a distance and go on with their banes. The one of Destruction walks to them and
+-- burns them all with Hellfire: with their own talents it does a quarter more against three, two fifths more against four, or an eighth where
+-- it leaves Wrack aside, that keeps its list against three (docs/DEMONISTE.md). Who chose his list keeps it, and so does a fight where the
+-- others only come for a while.
+local crowds={ruin=3,wrack=4}
+local function among(b,style,target)
+ return crowds[style] and not b.options.style and (target.count or 1)>=crowds[style] and not target.addStart and "destruction" or style
+end
 
 -- ---- what the character has with him. By list: the demon that is out, the one that he sacrificed when he can, the stone
 -- on his weapon, and the share of the damage that each school makes: what a piece for one school is worth (docs/DEMONISTE.md).
@@ -218,7 +226,7 @@ end
 local kin={{"Imp",688},{"Succubus",712},{"Voidwalker",697},{"Felhunter",691}}
 function D.habits(b,flag,words)
  local T,text,name=b.talents,DeltaSim.text,DeltaSim.names.spell
- local style=D.style(b)
+ local style=among(b,D.style(b),DeltaSimDB.target)
  local lists={{nil,text("play.auto")}}
  for _,key in ipairs(D.lists(T)) do lists[#lists+1]={key,text("play.list."..key)} end
  local out={(#lists>2 or b.options.style) and words("style",lists) or nil}
@@ -274,7 +282,7 @@ function D.meter(name) return name=="Hellfire" and 11682 or nil end
 D.cooldowns={{18288,"amplifyCurse"}}
 -- Life Tap takes health that no fight counts, Hellfire too from three enemies on: the Combat page says so (Fight.lua).
 function D.toll(b,targets)
- local style=D.style(b)
+ local style=among(b,D.style(b),DeltaSimDB.target)
  return targets>2 and style~="wrack" and style~="ruin" and "fight.noteFire" or "fight.noteLife"
 end
 -- Only two schools are his: a drink for another one brings him nothing. Of his stones, the last rank of each: the others are
@@ -301,6 +309,7 @@ function D.finish(p,b)
  local T=p.talents
  if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level,T)) or 0 end
  p.demon,p.gift=D.demons(T,p.options.style,p.options)
+ p.options.style=among(b,p.options.style,p.target)
  -- A stone quickens the spells by two hundredths at once, where two pieces give one hundredth each.
  local stone=D.imbue(b)
  local quick=stone and stone.stats.cast
