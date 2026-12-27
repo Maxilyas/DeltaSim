@@ -98,7 +98,8 @@ def card():
     vm.execute(TAUGHT+'''
 start();free=1
 levelUp(23);for i=1,40 do advance() end;assert(not shown(),"two seconds for the level animation");settle()
-assert(shown() and kinds()=="talent learn quest place" and #R.rows==2,kinds())
+-- Two pairs of gloves: the better one has its line, the other one is only counted.
+assert(shown() and kinds()=="talent learn quest place" and #R.rows==1 and #R.others==1 and has("+ 1 autre pièce dans tes sacs"),kinds())
 assert(has("Niveau 23") and has("Ce que ce niveau t’apporte") and has("À mettre") and has("Brawler Gloves") and has("À placer") and has("1 point de talent"),texts())
 assert(has("À apprendre") and has("3 techniques") and has("Coup de pied, Disparition, Exposer l’armure") and area("Exposer l’armure   Rang 1"),texts())
 -- The dungeon comes from the goals of this character, whose window was never opened.
@@ -106,7 +107,7 @@ assert(has("À apprendre") and has("3 techniques") and has("Coup de pied, Dispar
 assert(R.lines[3].text=="Quête de ta classe : Pyrewood Signet Ring",R.lines[3].text)
 local p=G.place(R.lines[4].key)
 assert(not S.frame and p.kind=="dungeon" and p.at==23 and has("Nouveau lieu") and has(G.name(p)) and has(#p.pieces.." pièces pour toi, dont "..p.gain.." dès maintenant"),texts())
-assert(has("Rien n’est fait à ta place.") and has("Ne plus me le dire") and engineCalls==0)
+assert(not has("Rien n’est fait à ta place.") and has("Ne plus me le dire") and engineCalls==0)
 ''')
     picture(vm,"23")
     vm.execute('''
@@ -127,7 +128,7 @@ SlashCmdList.DELTASIM("oublis");settle();assert(shown() and has("1 technique") a
 levelUp(24);settle();assert(not shown(),"nothing new: silence")
 SlashCmdList.DELTASIM("oublis tout");settle();assert(not S.state.refused);R.close()
 free,taught[25]=2,{1784};spells[1784]={"Camouflage",""}
-levelUp(25);settle();assert(shown() and #R.rows==0 and has("2 points de talent") and has("1 technique") and has("Camouflage") and not has("À mettre"),texts())
+levelUp(25);settle();assert(shown() and #R.rows==0 and has("2 points de talent") and has("1 technique") and has("Camouflage") and not has("À mettre") and has("Rien n’est fait à ta place."),texts())
 click("point");mockDrain(60000);S.Draw();assert(S.frame:IsShown() and E.page==5 and S.workshop.room=="talents" and not shown() and not S.lastDrawError,S.lastDrawError)
 shut();assert(shown() and has("2 points de talent"),"the card waits for the window to close");R.close();assert(not shown())
 open();shut();assert(not shown(),"closed by the player, it stays closed")
