@@ -51,7 +51,7 @@ local n=spoken;DeltaSim.language.again();assert(spoken==n)
 DeltaSimStage.play("enhancement");DeltaSim.language.again();assert(spoken==n+1)
 ''')
     # A class with one engine: the same question as before, and nothing to play.
-    for token,engine in (("ROGUE","rogue"),("WARRIOR","rage"),("MAGE","caster"),("PALADIN","mana")):
+    for token,engine in (("ROGUE","rogue"),("WARRIOR","rage"),("MAGE","caster")):
         modules.load(token).execute('''
 for _,name in ipairs({"rogue","rage","caster","mana"}) do assert(DeltaSimStage.enter(name)==(name=="%s"),name) end
 assert(DeltaSimStage.play("any")==false)'''%engine)

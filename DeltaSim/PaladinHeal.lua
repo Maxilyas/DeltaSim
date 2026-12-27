@@ -19,7 +19,7 @@ C.heals={
 holyLight={id=10329,name="Holy Light",school="holy",base=1217,gain=26,spread=.1078208,coef=.714,cost=580,cast=2.5,gcd=1.5,oath=600},
 holyLightBook={id=25292,name="Holy Light",school="holy",base=1580,spread=.1071429,coef=.714,cost=660,cast=2.5,gcd=1.5,oath=600},
 flashOfLight={id=19943,name="Flash of Light",school="holy",base=303,gain=5.2,spread=.1101928,coef=.429,cost=140,cast=1.5,gcd=1.5,oath=350},
-flashOfLightFive={id=19942,name="Flash of Light",school="holy",base=223,gain=11,spread=.1130742,coef=.429,cost=115,cast=1.5,gcd=1.5,oath=350},
+flashOfLightFive={id=19942,name="Flash of Light (R5)",school="holy",base=223,gain=11,spread=.1130742,coef=.429,cost=115,cast=1.5,gcd=1.5,oath=350},
 holyShock={id=20930,heal=25903,name="Holy Shock",school="holy",base=768,spread=.07894737,coef=.429,cost=325,gcd=1.5,cd=10,category=892,oath=600},
 lightsVigil={id=1311595,name="Light's Vigil",school="holy",cost=1070,cast=1.5,gcd=1.5,cd=6,category=2576,dur=30},
 lightsVigilHeal={id=1311596,name="Light's Vigil",school="holy",base=704,spread=.05621302,coef=.143},
@@ -223,5 +223,5 @@ function D.habits(b,flag,words)
  out[1].spell=1311595
  return out
 end
-local icons={["Holy Light"]=10329,["Flash of Light"]=19943,["Holy Shock"]=20930,["Light's Vigil"]=1311595,["Divine Favor"]=20216}
+local icons={["Holy Light"]=10329,["Flash of Light"]=19943,["Flash of Light (R5)"]=19942,["Holy Shock"]=20930,["Light's Vigil"]=1311595,["Divine Favor"]=20216}
 function D.icon(name,b) return name=="Holy Light" and b.options.bookHolyLight and D.books.bookHolyLight or icons[name] end

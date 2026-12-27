@@ -1721,6 +1721,7 @@ local T={
  ["role.fightsLater"]="Au niveau 60, DeltaSim simule tes combats.",
  ["role.pointsLater"]="Au niveau 60, des points peuvent aussi résumer une pièce.",
  ["role.noPointsLater"]="Au niveau 60 aussi, DeltaSim comparera les statistiques : ce rôle n’a pas de note globale.",
+ ["later.role.noFight"]="À ton niveau, DeltaSim ne simule pas de combat pour ce rôle : il compare tes pièces par leurs statistiques.",
  ["role.pointsOff"]="Des points peuvent aussi résumer une pièce : Réglages, puis Calcul.",
  ["role.noPoints"]="DeltaSim compare les statistiques : ce rôle n’a pas de note globale.",
  ["role.weapon"]="dégâts de l’arme",["role.wand"]="dégâts de la baguette",
@@ -1853,6 +1854,11 @@ local T={
  ["play.bookRenew"]="Rénovation rang 10 apprise",["play.bookRenewTip"]="Le livre qui donne le dernier rang.",
  ["source.Greater Heal"]="Soins supérieurs",["source.Flash Heal"]="Soins rapides",["source.Prayer of Healing"]="Prière de soins",["source.Renew"]="Rénovation",["source.Prayer of Mending"]="Prière de guérison",
  ["source.Power Word: Shield"]="Mot de pouvoir : Bouclier",["source.Divine Aegis"]="Égide divine",["source.Holy Binding"]="Lien sacré",
+ -- The Paladin who heals.
+ ["source.Holy Light"]="Lumière sacrée",["source.Flash of Light"]="Éclair lumineux",["source.Flash of Light (R5)"]="Éclair lumineux (R5)",["source.Light's Vigil"]="Light’s Vigil",
+ ["play.bookHolyLight"]="Lumière sacrée rang 9 apprise",["play.bookHolyLightTip"]="Le livre qui donne le dernier rang.",
+ ["play.groupTip.PALADIN"]="Une personne : celle qui prend les coups. Un groupe : tes soins restent sur elle, et Light’s Vigil soigne les cinq.",
+ ["fight.noteHeal.PALADIN"]="Le calcul suppose qu’il y a toujours quelqu’un à soigner : c’est ce que tu peux soigner, pas ce qu’affichera un compteur. WoWSims ne publie pas d’ordre de sorts pour ce soigneur : DeltaSim a cherché le sien.",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
  ["plain.cell.sp"]="aux sorts",
  ["plain.tab.fight"]="Rôle",["plain.fight.title"]="Ton rôle",["plain.home.play"]="Je joue en",

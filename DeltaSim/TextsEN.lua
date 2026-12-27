@@ -1787,6 +1787,7 @@ local T={
  ["role.fightsLater"]="At level 60, DeltaSim simulates your fights.",
  ["role.pointsLater"]="At level 60, points can also sum up an item.",
  ["role.noPointsLater"]="At level 60 too, DeltaSim compares the stats: this role has no overall score.",
+ ["later.role.noFight"]="At your level, DeltaSim simulates no fight for this role: it compares your items by their stats.",
  ["role.pointsOff"]="Points can also sum up an item: Settings, then Calculation.",
  ["role.noPoints"]="DeltaSim compares the stats: this role has no overall score.",
  ["role.weapon"]="weapon damage",["role.wand"]="wand damage",
@@ -1918,6 +1919,11 @@ local T={
  ["play.bookRenew"]="Renew Rank 10 learned",["play.bookRenewTip"]="The book that gives the last rank.",
  ["source.Greater Heal"]="Greater Heal",["source.Flash Heal"]="Flash Heal",["source.Prayer of Healing"]="Prayer of Healing",["source.Renew"]="Renew",["source.Prayer of Mending"]="Prayer of Mending",
  ["source.Power Word: Shield"]="Power Word: Shield",["source.Divine Aegis"]="Divine Aegis",["source.Holy Binding"]="Holy Binding",
+ -- The Paladin who heals.
+ ["source.Holy Light"]="Holy Light",["source.Flash of Light"]="Flash of Light",["source.Flash of Light (R5)"]="Flash of Light (R5)",["source.Light's Vigil"]="Light’s Vigil",
+ ["play.bookHolyLight"]="Holy Light Rank 9 learned",["play.bookHolyLightTip"]="The book that gives the last rank.",
+ ["play.groupTip.PALADIN"]="One person: the one who takes the blows. A group: your heals stay on them, and Light’s Vigil heals all five.",
+ ["fight.noteHeal.PALADIN"]="The calculation assumes that somebody always needs a heal: it is what you can heal, not what a meter will show. WoWSims publishes no spell order for this healer: DeltaSim searched for its own.",
  -- The sentences above that speak of a fight, for these classes. S.text takes them first.
  ["plain.cell.sp"]="spell dmg",
  ["plain.tab.fight"]="Role",["plain.fight.title"]="Your role",["plain.home.play"]="I play",

@@ -36,8 +36,9 @@ def text():
         out.append(' ["%s"]={%s,threat={%s},damage={%s}},'%(a[0]['token'],gaps('taken'),gaps('threat'),gaps('damage')))
     # A healer: his fights for one person, then for his group.
     heal=load('heal_results.json')
-    a,b=([abs(x['error']) for x in heal if (x['group']>1)==many] for many in (False,True))
-    out.append(' ["%s"]={cases=%d,gap=%.2f,worst=%.2f,several=%d,severalGap=%.2f},'%(heal[0]['token'],len(a),mean(a),max(a),len(b),mean(b)))
+    for token in dict.fromkeys(x['token'] for x in heal):
+        a,b=([abs(x['error']) for x in heal if x['token']==token and (x['group']>1)==many] for many in (False,True))
+        out.append(' ["%s"]={cases=%d,gap=%.2f,worst=%.2f,several=%d,severalGap=%.2f},'%(token,len(a),mean(a),max(a),len(b),mean(b)))
     return '\n'.join(out+['}',''])
 FILE=ROOT/'DeltaSim'/'Proof.lua'
 def fresh():return FILE.exists() and eol.read(str(FILE))==text()
