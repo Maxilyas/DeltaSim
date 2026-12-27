@@ -20,7 +20,7 @@ Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`
 
 | Classe | Ce qu’il joue | Ce qu’il laisse de côté |
 | --- | --- | --- |
-| Paladin | Sceau et Jugement d’autorité (de piété avant le niveau 20), Frappe sacrée, Marteau de courroux | Le Jugement du Croisé en ouverture, et la Consécration sur un seul ennemi |
+| Paladin | Sceau et Jugement d’autorité (de piété avant le niveau 20), Frappe sacrée, Marteau de courroux | Le Jugement du Croisé en ouverture, la Consécration sur un seul ennemi, et ce qui revient en deux minutes ou plus |
 | Voleur | Attaque pernicieuse ou sa technique de talent, Éviscération, Shank, ses poisons | L’ouverture camouflée, Débiter avant le niveau 42, Riposte, et ce qui revient en deux minutes ou plus |
 | Guerrier | Charge, Frappe héroïque, Pourfendre, Fulgurance, Exécution et sa technique de talent. Fureur passe en posture berserker au niveau 36 et lance Sanguinaire avant Tourbillon | Fracasser armure, Coup de tonnerre, Ivresse de la victoire, Rage berserker, et ce qui revient en deux minutes ou plus |
 | Mage | L’école de ses talents : Éclair de givre et Javelot de glace ; Boule de feu ou Brûlure, Trait de feu et Explosion pyrotechnique ; deux charges des Arcanes, Projectiles et Courroux. Puis la baguette | Évocation, les gemmes, et ce qui revient en deux minutes ou plus |
@@ -31,6 +31,8 @@ Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`
 | Chaman Élémentaire | Horion de flammes, Chaîne d’éclairs, Éclair. Avant le niveau 30, aussi Horion de terre et Totem incendiaire | Ses coups d’arme ([ce qui en est compté](#ce-qui-reste-incertain)), ses autres totems, et ce qui revient en deux minutes ou plus |
 | Druide Équilibre | Éclat lunaire, Essaim d’insectes, puis Feu stellaire dès le niveau 20. Avec Éclipse, Colère la déclenche et Feu stellaire en profite | Lucioles, Ouragan, et ce qui revient en deux minutes ou plus |
 | Chasseur | Morsure de serpent, Tir des arcanes ou ses faucons, Visée, dans la première moitié du combat ; puis son arc et son familier. En mêlée avec Strider Kick, ses coups et ses pièges | Coupure d’ailes, Sniper Shot, et ce qui revient en deux minutes ou plus |
+
+« Ce qui revient en deux minutes ou plus » vaut aussi pour ce que l’on porte : un casque qui lance une boule de feu toutes les cinq minutes ne la lance pas à chaque créature. L’infobulle le dit avec Maj (`B.rare`), et `tests/beta.py rare` joue chacune de ces pièces avec et sans son pouvoir, pour chaque rôle.
 
 Ces choix sont ceux de vrais joueurs : seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
 

@@ -39,6 +39,26 @@ local function piece(id,at)
   if C.LinkParts(seen.link)==id then return L.parse(seen.link) end
  end
 end
+-- The client calls lost whatever lies in a bank that is closed, and the player would be told to save again an outfit that is whole. What
+-- each outfit had there is remembered: by outfit then by slot, a link (state.banked). Without a memory of it, the bank as it was last seen.
+local function stored(mine,slot,held)
+ local known=type(held)=="number" and held>0 and held or nil
+ local item=mine[slot] and L.parse(mine[slot])
+ -- The bank is open, and was read: what is not in it is gone.
+ local gone=L.bankOpen and L.bankWaiting and item
+ for _,v in ipairs(gone and L.bank or {}) do if v.id==item.id then gone=false end end
+ if item and not gone and (not known or item.id==known) then return item end
+ if not known then return end
+ local found,several
+ local function look(v)
+  if not v or v.id~=known then return end
+  if found and (found.suffix~=v.suffix or found.ench~=v.ench) then several=true end
+  found=found or v
+ end
+ for _,v in ipairs(L.bank) do look(v) end
+ if not found then for _,seen in ipairs(S.state and S.state.bankSeen or {}) do if C.LinkParts(seen.link)==known then look(L.parse(seen.link)) end end end
+ return found and (several and {id=known} or found) or nil
+end
 -- What nobody wears to fight: a fishing pole, by its kind for the client, and the carrot of a rider.
 local CARROT=11122
 local function tool(slot,id)
@@ -48,26 +68,39 @@ local function tool(slot,id)
  return class==2 and kind==20
 end
 -- same: the places that this outfit leaves as they are, those that the player set aside and those whose piece is gone. The game
--- too keeps there what is worn. vague: a piece that nobody can read, no answer for its place.
+-- too keeps there what is worn. vague: a piece that nobody can read, no answer for its place. away: how many wait in the bank.
 local function build(id)
  local name,icon,_,on,count,worn,_,lost=ask(C_EquipmentSet.GetEquipmentSetInfo,id)
  if type(name)~="string" then return end
  local ids,places,skip=ask(C_EquipmentSet.GetItemIDs,id),ask(C_EquipmentSet.GetItemLocations,id),ask(C_EquipmentSet.GetIgnoredSlots,id)
  if type(ids)~="table" then return end
- local o={id=id,name=name,icon=type(icon)=="number" and icon or nil,on=on==true,share=(count or 0)>0 and (worn or 0)/count or 0,count=count,wears=worn or 0,lost=lost or 0,gear={},ench={},suffix={},same={},vague={}}
+ local o={id=id,name=name,icon=type(icon)=="number" and icon or nil,on=on==true,share=(count or 0)>0 and (worn or 0)/count or 0,count=count,wears=worn or 0,lost=lost or 0,away=0,gear={},ench={},suffix={},same={},vague={}}
+ local all=S.state and S.state.banked or {}
+ local mine,kept=all[id] or {},{}
  for _,slot in ipairs(M.slots) do
   local held,at=ids[slot],type(places)=="table" and places[slot] or nil
+  local aside=type(skip)=="table" and skip[slot]
+  local far=not aside and at==-1 and stored(mine,slot,held)
   -- An empty place is said by its location, whatever number comes with it.
-  if type(skip)=="table" and skip[slot] or at~=0 and (at==1 or at==-1 or type(held)~="number" or held<0) then o.same[slot]=true
+  if far then
+   local info=db.items[far.id]
+   o.away,o.gear[slot],o.ench[slot],o.suffix[slot],kept[slot]=o.away+1,far.id,far.ench,far.suffix,far.link
+   o.tool=o.tool or tool(slot,far.id)
+   if not info or info.suffix and not far.suffix then o.vague[slot]=true end
+  elseif aside or at~=0 and (at==1 or at==-1 or type(held)~="number" or held<0) then o.same[slot]=true
   elseif at~=0 and held>0 then
    local info=db.items[held]
    local item=info and piece(held,at)
    o.gear[slot]=held
    o.tool=o.tool or tool(slot,held)
    if item then o.ench[slot],o.suffix[slot]=item.ench,item.suffix end
+   if type(at)=="number" and math.floor(at/BANK)%2==1 then o.banked=(o.banked or 0)+1;kept[slot]=item and item.link end
    if not info or info.suffix and not o.suffix[slot] then o.vague[slot]=true end
   end
  end
+ o.lost=math.max(0,o.lost-o.away)
+ o.away=o.away+(o.banked or 0)
+ if S.state then all[id]=next(kept) and kept or nil;S.state.banked=next(all) and all or nil end
  return o
 end
 
@@ -232,13 +265,14 @@ function W.read()
   if o then list[#list+1],text[#text+1]=o,sign(o) end
  end
  text=table.concat(text,"|")
- if text~=W.text then W.text,W.list,W.base=text,list,nil;W.stamp=W.stamp+1 end
+ -- A bank that opens or closes changes no answer: only where the pieces are.
+ if text~=W.text then W.text,W.list,W.base=text,list,nil;W.stamp=W.stamp+1 else for j,o in ipairs(list) do W.list[j].away=o.away end end
  local state=S.state
  -- The client may know nothing yet, just after the login: what the last session said waits for it, one minute at most. Later, or once
  -- some were seen, none means that the player deleted them.
  if #list==0 then
   W.now=nil
-  if W.had or GetTime()-born>60 then state.outfit,state.outfits=nil end
+  if W.had or GetTime()-born>60 then state.outfit,state.outfits,state.banked=nil end
   return
  end
  W.had,W.moved=true,true
@@ -246,6 +280,8 @@ function W.read()
  local known={};for _,o in ipairs(list) do known[o.id]=true end
  for id in pairs(state.outfits or {}) do if not known[id] then state.outfits[id]=nil end end
  if state.outfits and not next(state.outfits) then state.outfits=nil end
+ for id in pairs(state.banked or {}) do if not known[id] then state.banked[id]=nil end end
+ if state.banked and not next(state.banked) then state.banked=nil end
 end
 -- Those that nobody fights in are never the one that he plays: he fishes, and he is a healer all the same. aside: he wears one of them.
 local function dress()
@@ -460,7 +496,8 @@ function W.settings(page)
   local on=(o.on or o==W.now and not W.aside) and T("outfit.worn")
   local old=W.stale(o)
   -- Two lines at most: who says so gives way to what there is to do.
-  if old then text=(o.role and o.role.name..". " or "")..old elseif on then text=text.."  "..on end
+  if old then text=(o.role and o.role.name..". " or "")..old elseif on then text=text.."  "..on
+  elseif o.role~=false and o.away>0 then text=(o.role and o.role.name..". " or "")..T(o.away==1 and "outfit.awayOne" or "outfit.away",o.away) end
   out[#out+1]={kind="choice",key="outfit",title=o.name,text=text,options=options,fit=true}
  end
  if many then out[#out+1]={kind="choice",key="outfitMore",options={{label=T("outfit.next"),run=function() W.page=(W.page or 0)+1 end}}} end
@@ -473,14 +510,25 @@ function W.told()
  for _,o in ipairs(W.list) do
   local pieces,same,vague=0,0,0
   for _ in pairs(o.gear) do pieces=pieces+1 end;for _ in pairs(o.same) do same=same+1 end;for _ in pairs(o.vague) do vague=vague+1 end
-  out[#out+1]=(o.role and o.role.key or o.role==false and "aside" or "-")..":"..tostring(o.how)..":"..pieces.."+"..same.."-"..vague.."/"..o.lost..(o==W.now and "*" or "")
+  out[#out+1]=(o.role and o.role.key or o.role==false and "aside" or "-")..":"..tostring(o.how)..":"..pieces.."+"..same.."-"..vague.."/"..o.lost..(o.away>0 and "b"..o.away or "")..(o==W.now and "*" or "")
  end
  return table.concat(out," ")
 end
 
 local events=CreateFrame("Frame")
-for _,e in ipairs({"EQUIPMENT_SETS_CHANGED","EQUIPMENT_SWAP_FINISHED","BAG_UPDATE_DELAYED","PLAYER_REGEN_ENABLED"}) do pcall(events.RegisterEvent,events,e) end
+-- The bank is open: what each outfit has there can be read, now or never. Again once the bank was read (Loot.lua): what is not in it is gone.
+local function look(self)
+ self:SetScript("OnUpdate",nil)
+ if not S.state then return end
+ local ok,err=pcall(W.read)
+ if not ok then W.lastError=err end
+end
+function W.look() W.dirty=true;events:SetScript("OnUpdate",look) end
+for _,e in ipairs({"EQUIPMENT_SETS_CHANGED","EQUIPMENT_SWAP_FINISHED","BAG_UPDATE_DELAYED","PLAYER_REGEN_ENABLED","BANKFRAME_OPENED","BANKFRAME_CLOSED"}) do pcall(events.RegisterEvent,events,e) end
+local open
 events:SetScript("OnEvent",function(_,e)
  W.dirty=true
- if e~="BAG_UPDATE_DELAYED" and e~="PLAYER_REGEN_ENABLED" then W.follow() end
+ if e=="BANKFRAME_OPENED" then open=true elseif e=="BANKFRAME_CLOSED" then open=nil end
+ if open then W.look() end
+ if e:sub(1,9)=="EQUIPMENT" then W.follow() end
 end)

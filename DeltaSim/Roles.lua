@@ -342,11 +342,12 @@ function R.beyond(old,new)
   end
  end
  local a,b=M.setCounts(old),M.setCounts(new)
- for set,steps in pairs(db.setOpen) do
-  for n in pairs(steps) do
+ -- Only the sets that one of the two outfits holds: the answer is the same for all the others.
+ for _,held in ipairs({a,b}) do for set in pairs(held) do
+  for n in pairs(db.setOpen[set] or {}) do
    if (a[set] or 0)<n and (b[set] or 0)>=n then more=more or "limit.setNew" elseif (a[set] or 0)>=n and (b[set] or 0)<n then less=less or "limit.setOld" end
   end
- end
+ end end
  return more,less
 end
 local function two(id) return (db.items[id] or {}).hand==4 end

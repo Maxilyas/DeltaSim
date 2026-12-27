@@ -298,13 +298,29 @@ end
 -- takes, then the rest. The order never becomes a number. For who holds a shield, a two-handed weapon comes last, and the
 -- shields that wait for a one-handed one are in the order of what they give.
 local FIRST=60
+-- A hand has six hundred pieces, a fifth of a millisecond each: read at once, they held one image for a tenth of a second and more.
+-- What is on screen is read first, then the rest a few milliseconds for each image. A line that waits has its name and no number.
+local reader=CreateFrame("Frame")
+local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
+local function before(x,y)
+ if (x.rank or 7)~=(y.rank or 7) then return (x.rank or 7)<(y.rank or 7) end
+ if x.order~=y.order then return x.order>y.order end
+ return x.key<y.key
+end
+local function resume(self)
+ if not R.reading or not (S.frame and S.frame:IsShown()) or not B.current(R.id) then self:SetScript("OnUpdate",nil);return end
+ local ok,done=pcall(R.reading,8)
+ if ok and not done then return end
+ R.reading=nil;self:SetScript("OnUpdate",nil)
+ if not ok then S.lastDrawError=done else S.Draw() end
+end
 local function read(b)
- local before=S.facts.total(b)
+ local whole=S.facts.total(b)
  local shield=S.roles.now and S.roles.shield(S.roles.now)
  local function one(row)
   local slot=row.slot or R.slot
-  local r=S.facts.row(b,before,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={slot}},slot)
-  row.change=r
+  local r=S.facts.row(b,whole,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={slot}},slot)
+  row.change,row.told=r,nil
   local up,down,more=S.path.balance(r.list)
   local steps=slot==18 and S.path.relic(row.id,b.gear[slot])
   row.rank=row.fixed and 0 or r.error and 6 or shield and row.info.hand==4 and 3 or (steps or r.hands or S.path.useful(r,slot)) and 1 or 2
@@ -317,16 +333,30 @@ local function read(b)
  end
  -- What the fights of his level say costs a third of a millisecond for each piece, and a hand has six hundred of them: the first ones
  -- in the order of the statistics ask for it, the others when they are drawn.
- S.beta.quiet=GetTime() -- for this frame at most, whatever happens
- for _,row in ipairs(R.rows) do one(row) end
- S.beta.quiet=nil
- R.tell=nil
- if not S.beta.on() then return end
- local top={}
- for j,row in ipairs(R.rows) do top[j]=row end
- table.sort(top,function(x,y) if x.rank~=y.rank then return x.rank<y.rank end if x.order~=y.order then return x.order>y.order end return x.key<y.key end)
- for j=1,math.min(FIRST,#top) do one(top[j]) end
- R.tell=function(row)
+ local list,rest,here={},{},{}
+ for _,row in ipairs(R.rows) do here[row],row.change=true,nil end
+ for j=R.first,R.first+15 do local row=(R.shown or {})[j];if row and here[row] then list[#list+1],here[row]=row,nil end end
+ for _,row in ipairs(R.rows) do if here[row] then rest[#rest+1]=row end end
+ table.sort(rest,before)
+ for _,row in ipairs(rest) do list[#list+1]=row end
+ local top,at
+ at=0
+ -- One slice of the reading. True once everything is known.
+ local function go(limit)
+  local start=clock()
+  if not top then
+   S.beta.quiet=GetTime() -- for this frame at most, whatever happens
+   while at<#list do at=at+1;one(list[at]);if at%8==0 and at<#list and clock()-start>=limit then S.beta.quiet=nil;return end end
+   S.beta.quiet=nil
+   if not S.beta.on() then return true end
+   top,at={},0
+   for j,row in ipairs(R.rows) do top[j]=row end
+   table.sort(top,before)
+  end
+  while at<math.min(FIRST,#top) do if clock()-start>=limit then return end;at=at+1;one(top[at]) end
+  return true
+ end
+ R.tell=S.beta.on() and function(row)
   if row.told or not row.change or row.change.error or row.change.list.fights then return end
   local rank,order=row.rank,row.order
   -- A weapon that no sum of statistics can say plays its own fights, while it is on screen.
@@ -335,7 +365,8 @@ local function read(b)
   S.facts.near=nil
   row.asked,row.rank,row.order=true,rank,order
   row.told=row.change.list and row.change.list.fights~=nil
- end
+ end or nil
+ R.reading=not go(12) and go or nil
 end
 -- ---- the list follows the place, the filter and the words. Its numbers follow the sheet.
 local function list()
@@ -361,18 +392,16 @@ local function list()
  if not B.current(id) then
   for _,row in ipairs(R.rows) do row.fixed=current(b,row) and {n=0,delta=0,margin=0,same=true} or nil;row.error=nil end
   B.show(id,R.rows)
+  R.reading=nil
   if S.facts.available() and R.aspect=="item" then read(b) end
  end
+ if R.reading then reader:SetScript("OnUpdate",resume) end
  -- Without a number to rank it, the piece of the player has nothing to do in the list: it stands above.
  local shown,above={},S.facts.available() and R.aspect=="item" and not followed and S.live.gear[R.slot]
  for _,row in ipairs(R.rows) do if not row.error and not (above and row.id==above and (row.suffix or 0)==(S.live.suffix[R.slot] or 0)) then shown[#shown+1]=row end end
  if S.facts.available() then
   if R.aspect=="item" then
-   table.sort(shown,function(x,y)
-    if x.rank~=y.rank then return x.rank<y.rank end
-    if x.order~=y.order then return x.order>y.order end
-    return x.key<y.key
-   end)
+   table.sort(shown,before)
   end
  else
   -- What is measured or estimated first, from the biggest gain to the biggest loss. The rest keeps its rank.
@@ -387,6 +416,8 @@ local function list()
    return x.key<y.key
   end)
  end
+ -- The order of a list that is still being read is not one to keep under the mouse.
+ if R.reading and R.steady~=id then return shown end
  return W.steady(R,id,shown)
 end
 -- Another place keeps the question: the poison of a hand, then the one of the other. list() goes back to the pieces

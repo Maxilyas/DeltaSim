@@ -2,11 +2,12 @@
 
 The bag and bank frames repeat what Bags.lua reads in the interface source of the client 1.60.1:
 Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua, Mainline/BankFrameTemplates.lua and Camelot/BankFrame.xml. The bank of
-the client 1.60.2 (Camelot/BankPanel.lua, Blizzard_PaginatedContainerGrid/Grid.lua) is played too.
+the client 1.60.2 (Camelot/BankPanel.lua, Blizzard_PaginatedContainerGrid/Grid.lua) is played too. The slots of other bag addons
+repeat what Bagnon 12.1.20, BetterBags (branch of December 2026) and ElvUI do with the template of the game.
 Add --zip <archive> to test a release. Pictures go to apercus/ingame-*.png."""
 import sys
 from lupa.lua51 import LuaRuntime
-import display,progression,ui
+import classes,display,progression,ui
 
 # The client writes on its frames, an addon must not: a write, a script or a call that would store a value
 # from outside the client stops the test.
@@ -79,13 +80,15 @@ for _,name in ipairs(names) do
  client(function() f.itemButtonPool=pool(f,Slot);f.Items={} end)()
 end
 function ContainerFrameUtil_EnumerateContainerFrames() own("fills the list of bags") end
+SetItemButtonCount=client(function(b,n) b.count=n end)
 ContainerFrame_GenerateFrame=client(function(f,size,id)
  f.id=id;f.size=size
  f.itemButtonPool:ReleaseAll();f.Items={}
  for bag=(f==ContainerFrameCombinedBags and 4 or id),(f==ContainerFrameCombinedBags and 0 or id),-1 do
   for slot=C_Container.GetContainerNumSlots(bag),1,-1 do
    local b=f.itemButtonPool:Acquire()
-   f.Items[#f.Items+1]=b;b.bagID=bag;b.id=slot;b:Show()
+   f.Items[#f.Items+1]=b;b.bagID=bag;b.id=slot;b.containerFrame=f;b:Show()
+   SetItemButtonCount(b,1)
   end
  end
  f:Show()
@@ -128,6 +131,63 @@ bankPage=client(function(n)
  if nextBank then lay(p);p.PaginatedContainerGrid:LayoutBagEndDividers() else p:GenerateItemSlotsForSelectedTab() end
 end)
 closeBank=client(function() BankFrame:Hide() end)
+-- ---- Another bag addon. kind: "bagnon" gives a slot the bag of a proxy, keeps the link on it, and draws every slot at each
+-- opening; "betterbags" draws a second button under the one that is clicked, and nothing again for a piece that has not moved;
+-- "elvui" keeps the function of the client from its own start.
+foreign={}
+local window,count,style
+local function picture(link) return tonumber(link and link:match("item:(%d+)")) or 134400 end
+local function icon(b) local t={};function t:GetTextureFileID() return b.drawn end;b.icon=t end
+local fill=client(function(bag,slot,link)
+ local b=window.slots[bag][slot]
+ if style=="betterbags" and b.link==link and b.drawn then return end
+ b.link=link;b.drawn=picture(link)
+ if style=="bagnon" then b.info={hyperlink=link} end
+ count(b,link and 1 or 0)
+end)
+function redraw(owner)
+ for bag=0,4 do for slot=1,C_Container.GetContainerNumSlots(bag) do
+  local link=C_Container.GetContainerItemLink(bag,slot)
+  if owner then link=owner[bag.."/"..slot] or link end
+  fill(bag,slot,link)
+ end end
+end
+function otherAddon(kind)
+ style,count=kind,kind=="elvui" and SetItemButtonCount or function(...) SetItemButtonCount(...) end
+ client(function()
+  local top=frame(nil);top.shown=true
+  window=frame(top);window.slots={}
+  for bag=0,4 do
+   window.slots[bag]={}
+   local proxy=frame(window);proxy.id=bag;proxy.shown=true
+   for slot=1,C_Container.GetContainerNumSlots(bag) do
+    local holder=proxy
+    if kind=="betterbags" then holder=frame(window);holder.id=bag;holder.shown=true;local top=frame(holder,Slot);top.id=slot;top.shown=true end
+    local b=frame(holder,Slot);b.id=slot;b.shown=true;icon(b)
+    window.slots[bag][slot]=b;foreign[b]=bag.."/"..slot
+   end
+  end
+  -- The slots it makes in advance, each in a holder that nothing shows yet.
+  for slot=1,kind=="betterbags" and 90 or 0 do
+   local holder=frame(nil);holder.id=1
+   local b=frame(holder,Slot);b.id=slot;b.shown=true;icon(b);count(b,0)
+  end
+ end)()
+end
+-- A frame made inside the window hears that it opens.
+ears={}
+function hear()
+ local make=CreateFrame
+ CreateFrame=function(kind,name,parent,...) local f=make(kind,name,parent,...);if parent then ears[f]=parent end;return f end
+end
+openOther=client(function(owner)
+ window:Show()
+ local was=secure;secure=false
+ for f,host in pairs(ears) do if host:IsVisible() and f.scripts.OnShow then f.scripts.OnShow(f) end end
+ secure=was
+ if style=="bagnon" then redraw(owner) end
+end)
+closeOther=client(function() window:Hide() end)
 -- The sign on each slot on screen: its name in the atlas, or "-".
 function signs()
  local out={}
@@ -147,6 +207,7 @@ function signs()
   local f=_G[name]
   if type(f)=="table" and f:IsVisible() then for _,b in ipairs(f.Items) do look(b,b.bagID,b.id) end end
  end
+ for b,at in pairs(foreign) do if b:IsVisible() then look(b,at:match("(%d+)/(%d+)")) end end
  if BankFrame:IsVisible() then for b in BankFrame.BankPanel:EnumerateValidItems() do look(b,b.bankTabID,b.containerSlotID) end end
  return out
 end
@@ -275,6 +336,66 @@ closeBank();mockEvent("BANKFRAME_CLOSED");mockDrain(60000);assert(agree()==7 and
 """)
     print("Bank signs%s: every page, together with the bags, gone when it closes OK"%(", client 1.60.2" if coming else ""))
 
+def untaught():
+    """What a class can never learn says nothing: the game writes it in red. What nobody knows says that it is unread."""
+    # Class and kind for the client, then who may be told that the catalog does not have it.
+    kinds={"dagger":(2,15,"ROGUE MAGE"),"two-handed sword":(2,8,"PALADIN"),"staff":(2,10,"MAGE"),"mail":(4,3,"PALADIN"),"plate":(4,4,"PALADIN"),"leather":(4,2,"PALADIN ROGUE"),"cloth":(4,1,"PALADIN ROGUE MAGE"),"libram":(4,7,"PALADIN"),"shield":(4,6,"PALADIN"),"ring":(4,0,"PALADIN ROGUE MAGE")}
+    for token in ("PALADIN","ROGUE","MAGE"):
+        vm=classes.session(token,42)
+        for name,(group,kind,who) in kinds.items():
+            told=vm.eval('''(function() C_Item=C_Item or {};C_Item.GetItemInfoInstant=function(id) return id,"","","INVTYPE_CHEST",1,%d,%d end;return tostring(DeltaSim.facts.taught("item:9999999")) end)()'''%(group,kind))
+            assert told==("true" if token in who.split() else "false"),"%s, %s: %s"%(token,name,told)
+        assert vm.eval('(function() C_Item.GetItemInfoInstant=function() error("refused") end;return DeltaSim.facts.taught("item:1")==nil end)()')
+    print("A dagger for a Paladin, plate for a Rogue: no word about the database OK")
+def bag_addons():
+    """The same signs on the slots of Bagnon, BetterBags and ElvUI, and none on what is not in the player's own bags."""
+    for kind in ("bagnon","betterbags","elvui"):
+        vm=session()
+        vm.globals().style=kind
+        vm.execute(LOGIN+AGREE+"""
+local info=C_Container.GetContainerItemInfo
+C_Container.GetContainerItemInfo=function(bag,slot)
+ local link=C_Container.GetContainerItemLink(bag,slot)
+ return link and {hyperlink=link,stackCount=1,iconFileID=tonumber(link:match("item:(%d+)"))}
+end
+hear();otherAddon(style)
+local S=DeltaSim
+local function fine() assert(not S.bags.lastError and not S.auto.lastError,S.bags.lastError or S.auto.lastError) end
+-- Its slots are drawn while the window is closed: nothing is computed, nothing is lit.
+redraw();for i=1,3 do advance() end;assert(engineCalls==0);fine()
+mockEvent("PLAYER_ENTERING_WORLD")
+openOther();assert(not lit() and engineCalls==0)
+mockDrain(60000);fine();assert(agree()==7 and row(0)=="up - same check" and row(1)=="- - up",row(0).." | "..row(1))
+assert(S.bags.told()=="slots 0+7, signs 4",S.bags.told())
+local ears0=0;for _ in pairs(ears) do ears0=ears0+1 end
+-- Closed then opened again with nothing moved: lit in the image after, with no fight simulated for it.
+local calls=engineCalls
+for i=1,3 do closeOther();S.bags.refresh();advance();openOther();advance();assert(agree()==7 and row(0)=="up - same check") end
+-- A piece that moves takes its sign along.
+mockBags[0][1],mockBags[0][2]=mockBags[0][2],mockBags[0][1]
+redraw();mockEvent("BAG_UPDATE_DELAYED");advance();assert(row(0)=="- up same check",row(0));mockDrain(60000);assert(agree()==7)
+-- A fight: the signs leave, a window opened meanwhile stays bare, and closed until the end it finds them when it opens.
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not lit())
+closeOther();openOther();redraw();for i=1,5 do advance() end;assert(not lit())
+closeOther();mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000)
+openOther();advance();assert(agree()==7 and row(0)=="- up same check",row(0))
+-- Off and on.
+S.bags.set(false);advance();assert(not lit());closeOther();openOther();advance();assert(not lit())
+S.bags.set(true);advance();assert(agree()==7 and lit());fine()
+-- The bags of another character in the same slots: neither the arrow of the first piece nor any other on what is not his.
+if style=="bagnon" then
+ closeOther();openOther({["0/2"]=mockItem(19120),["0/3"]=mockItem(9492),["1/3"]=mockItem(17068,1900).." "});advance()
+ local s=signs();assert(s["0/2"]=="-" and s["0/3"]=="-" and s["1/3"]=="-" and s["0/4"]=="check",row(0).." | "..row(1))
+else
+ redraw({["0/2"]=mockItem(19120),["0/3"]=mockItem(9492)});advance()
+ local s=signs();assert(s["0/2"]=="-" and s["0/3"]=="-" and s["0/4"]=="check" and s["1/3"]=="up",row(0).." | "..row(1))
+end
+-- One listener for the window, whatever the number of times it opened.
+local n=0;for f in pairs(ears) do if f.scripts.OnShow then n=n+1 end end;assert(n==1,n)
+fine()
+""")
+    print("Bag signs in Bagnon, BetterBags and ElvUI: opened, closed, moved, in a fight, another character OK")
+
 def leveling():
     vm=session(27)
     vm.execute(AGREE+"""
@@ -312,7 +433,7 @@ S.bags.refresh();mockDrain(10);S.bags.set(false);S.bags.set(true);mockDrain(10)
 assert(S.loot.bags[1].result.best and not S.auto.lastError)
 for _,line in ipairs(printed) do assert(not line:find("Bags.lua",1,true),line) end
 """)
-    print("Another bag addon, or none of these frames: no sign and no error OK")
+    print("None of these frames, or others under the same names: no sign and no error OK")
 
 GOAL="""
 goal={place="Temple d’Atal’Hakkar",note="Dans tes quêtes",lines={
@@ -660,5 +781,5 @@ mockBags[0]={mockItem(1935),mockItem(720),mockItem(252447),mockItem(8250),mockIt
 
 if __name__=="__main__":
     import parallel
-    parallel.run("ingame",[("bank",(True,))]+[(n,()) for n in ("level_sixty","bank","leveling","points","other_addons","tooltips","tracker","tracker_reads","tracker_fight")])
+    parallel.run("ingame",[("bank",(True,))]+[(n,()) for n in ("level_sixty","bank","bag_addons","untaught","leveling","points","other_addons","tooltips","tracker","tracker_reads","tracker_fight")])
     print("In the game: tooltips, bags and tracker OK")

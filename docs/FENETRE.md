@@ -94,6 +94,18 @@ Une réponse est une table. La fenêtre, les infobulles, les petites fenêtres e
 
 **Le combat choisi** (`S.context`, `Modes.lua`). Solo, Donjon et Raid règlent la durée, le niveau et l’armure de la cible, et rien d’autre : jamais la préparation. Les réglages du joueur sont mis de côté (`DeltaSimDB.customContext`) et reviennent avec « Autre ».
 
+## Dans les sacs
+
+`Bags.lua` pose un signe sur les pièces déjà comparées. Il lit des réponses prêtes, n’en calcule aucune, et n’écrit rien sur les cases, qui sont protégées.
+
+- **Les sacs et la banque du jeu** : ses fenêtres donnent la liste de leurs cases.
+- **Un autre addon de sacs** : tous font leurs cases avec le modèle du jeu (`ContainerFrameItemButtonTemplate`), et y écrivent la quantité avec la fonction du jeu (`SetItemButtonCount`). C’est elle que DeltaSim écoute, sans rien savoir de l’addon. Vérifié dans le code de Bagnon, de BetterBags et d’ElvUI, qui annoncent tous les trois le client 1.60.1. Le code de Baganator n’a pas pu être lu.
+- **Le sac d’un autre personnage**, ou une banque de guilde, peut occuper la même case. Un signe demande donc que la case montre l’image de ce qui s’y trouve vraiment, et le même lien quand l’addon le garde (`honest`).
+- **Une fenêtre qui se rouvre** ne redessine pas toujours ses cases : un petit cadre à l’intérieur entend l’ouverture (`watch`).
+- **En combat**, tous les signes partent et rien n’est lu.
+
+`tests/ingame.py` joue les trois façons de faire. Un addon qui n’appelle pas la fonction du jeu n’aura pas de signe, et rien d’autre ne change.
+
 ## Partager une réponse
 
 `Share.lua` écrit une phrase courte dans la ligne de discussion du joueur, qui l’envoie ou non. **L’addon n’envoie jamais rien lui-même.**

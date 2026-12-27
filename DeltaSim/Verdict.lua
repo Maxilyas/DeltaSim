@@ -126,6 +126,8 @@ local function factual(item,plan,required)
     if v.craft then add(v.warnings,v.craft) end
     if v.told then add(v.warnings,v.told) end
     if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
+    local rare=row.list.fights and S.beta.rare(item.id)
+    if rare then add(v.warnings,T("beta.rare",rare)) end
     add(v.warnings,T(row.list.fights and "beta.limit" or "fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end

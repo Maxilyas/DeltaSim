@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.38.3"
+A.build="0.38.4"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -249,7 +249,7 @@ function A.renew(key)
  for t,w in pairs(watching) do if w.item.key==key then focus={item=w.item,t=t,delay=0} end end
  A.collect()
 end
--- An equippable item that the catalog does not know is not worth zero. Say that it is unread.
+-- An equippable item that the catalog does not know is not worth zero. Say that it is unread, unless his class can never wear it.
 local unread={}
 local function unknown(t,link)
  local text=S.text("fact.unknown").."|r"
@@ -279,7 +279,7 @@ local function onItem(t,data)
  if not usable(link) or type(link)~="string" then return end
  local v=L.parse(link,title)
  if fighting and not (v and enabled() and cache[v.key] and S.live and not S.stale) then return end
- if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) then unknown(t,link) end
+ if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) and S.facts.taught(link)~=false then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
  if not enabled() then
   if I.has(v.id) then t:AddLine("|cffffd27a"..S.text("wish.tip").."|r",1,1,1,false) end

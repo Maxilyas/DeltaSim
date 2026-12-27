@@ -232,6 +232,14 @@ function B.foe()
  level=met and math.min(63,level) or own
  return creature(level),met
 end
+-- A power that comes back in two minutes or more is not played (ManaEngine.lua, Abilities.lua, CasterProfiles.lua): what the piece says so
+-- of itself. In minutes.
+function B.rare(id)
+ local mine=S.engine=="caster" and DeltaSimCasters.uses[id]
+ local use=mine or (DeltaSimItems.items[id] or {}).onUse
+ local cd=use and use.cd or 0
+ return cd>=120 and math.floor(cd/60+.5) or nil
+end
 -- The same words as for a fight of level 60 (Modes.lua).
 function B.context()
  local f=B.settings()

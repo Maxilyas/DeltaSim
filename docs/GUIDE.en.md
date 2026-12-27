@@ -1,4 +1,4 @@
-# DeltaSim 0.38.3 • Player guide
+# DeltaSim 0.38.4 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -21,7 +21,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 | Where | What DeltaSim adds |
 | --- | --- |
 | When you hover an item | “Better than your axe”, the DPS you gain or lose, and the bar. **Shift** shows all the rest: the margin, the stats, the enchant that was used, the set bonuses and the limits |
-| On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look |
+| On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look. In the bags of Bagnon, BetterBags or ElvUI too |
 | On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
 | On a loot roll | The same arrow, on the item you roll for |
 | In combat | The tooltip keeps the answers it already has. Nothing is computed |
