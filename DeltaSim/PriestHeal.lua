@@ -134,11 +134,13 @@ function H.fight(c,f,own,k)
   heal("prayerOfMending",{kind="mending",act=function() jump(people>1 and row.count or 1,row.every,row.first) end})
  end
  if T.penance then
-  local row,over=C.heals.penance,nil
+  local row=C.heals.penance
   local bolt=heal("penanceBolt",{sure=both,scale=shine,harmful=false})
+  local function throw() k.send(bolt) end
+  local function over() k.shed(surely) end
   heal("penance",{kind="penance",channeled=true,price=price,done=shorten,act=function(paid)
    k.send(bolt)
-   k.start(S.penance,row.every,row.dur/row.every,function() k.send(bolt) end,function() k.shed(surely) end,paid>0)
+   k.start(S.penance,row.every,row.dur/row.every,throw,over,paid>0)
   end})
  end
  for _,key in ipairs({"penance","prayerOfMending"}) do if S[key] and wears(2104,5) then S[key].cd=S[key].cd-1 end end
