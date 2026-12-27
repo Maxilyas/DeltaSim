@@ -42,8 +42,6 @@ local guesses,gauge,vague={},nil,false
 function A.guess(item) return enabled() and not cache[item.key] and guesses[item.key] or nil end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function shown() return S.frame and S.frame:IsShown() and true or false end
--- What the player looks at can use what he allows. Behind a closed window the work stays gentle.
-local function pace() return shown() and DeltaSimDB.budget or 2 end
 local function redraw()
  if S.bags then S.bags.refresh() end
  if S.tracker then S.tracker.draw() end
@@ -63,6 +61,13 @@ local function usable(v)
 end
 local function allowed(t)
  return (t==GameTooltip or t==ItemRefTooltip or t==AtlasLootTooltip) and not (t.IsForbidden and t:IsForbidden())
+end
+-- What the player looks at can use what he allows: the window, or the bags that wait for their signs. Under a tooltip, never more than
+-- the normal share. The rest of the time the work stays gentle.
+function A.pace()
+ if shown() or S.bags and S.bags.open() then return DeltaSimDB.budget end
+ for t in pairs(watching) do if allowed(t) and t:IsShown() then return math.min(5,DeltaSimDB.budget) end end
+ return 2
 end
 local function itemLink(t,data,info)
  if data and not usable(data.id) then return end
@@ -602,7 +607,7 @@ local function work(dt)
  -- Every waiting piece has its estimate before the first of them fights.
  if vague and not job and not focus and not wanted then
   gauge=gauge or {co=coroutine.create(estimate)}
-  gauge.deadline=clock()+pace()
+  gauge.deadline=clock()+A.pace()
   local ok,why=coroutine.resume(gauge.co)
   if not ok then A.lastGuessError=tostring(why) end
   if gauge and (not ok or coroutine.status(gauge.co)=="dead") then gauge,vague=nil,false;redraw() end
@@ -633,7 +638,7 @@ local function work(dt)
   if job and more then job.asked=true end
   if not job then return end
  end
- local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or pace())
+ local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or A.pace())
  if not ok then
   A.lastError=res
   if job.n>60 then
