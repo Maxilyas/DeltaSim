@@ -77,7 +77,7 @@ Le moteur du Guerrier ajoute 8 ms à son chargement (94 → 102 ms, 0,2 Mo gard�
 
 Lue comme du Lua ordinaire, la même table demanderait 19 Mo au sommet à chaque classe. `Gear.lua` la garde donc en 61 textes, un par groupe de classes, et `Armory.lua` ne compile que ceux de la classe, avec `loadstring`, dont le client de Forever se sert aussi. S’il venait à le refuser, DeltaSim le dirait en une phrase et ne comparerait rien. Pour les trois premières classes, les tables obtenues sont identiques à celles d’avant, champ par champ.
 
-Beaucoup de pièces se ressemblent : le même emplacement, la même qualité, la même phase, parfois les mêmes statistiques ou la même source. `tools/gear.py` écrit chacun de ces groupes une seule fois, et une pièce y renvoie (`common`, `Armory.lua`). Elle répond aux mêmes questions qu’avant, mais `pairs` ne voit plus que ce qu’elle a en propre, et ses statistiques peuvent être celles d’une autre : on ne les modifie jamais.
+Beaucoup de pièces se ressemblent : le même emplacement, la même qualité, la même phase, parfois les mêmes statistiques ou la même source. `tools/gear.py` écrit chacun de ces groupes une seule fois, et une pièce y renvoie (`common`, `Armory.lua`). Elle répond aux mêmes questions qu’avant, mais `pairs` ne voit plus que ce qu’elle a en propre, et ses statistiques peuvent être celles d’une autre : on ne les modifie jamais. Gardée au niveau 27, en Mo, dans la 0.39.0 puis avec ce partage : Voleur 13,4 → 11,3, Chasseur 15,0 → 12,4, Paladin 16,1 → 13,7, Guerrier 17,0 → 14,4, Mage et Démoniste 11,1 → 9,9, Prêtre 11,5 → 10,2, Chaman 16,8 → 14,5, Druide 14,6 → 12,9.
 
 ## Ce qui s’écarte de la référence
 
