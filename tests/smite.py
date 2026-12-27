@@ -174,6 +174,16 @@ local full,small=only(many.cast,HN),only(many.cast,HL)
 assert(#full>=2 and #small>=2 and full[#full].t<small[#small].t and #only(many.cast,SWP)>=5 and #only(many.cast,SM)==1,#full.." "..#small)
 assert(#only(play(bare(17,{rich=true,target={count=3}})).cast,SWP)==3,"each enemy bears it")
 ''',
+"Power Infusion":r'''
+-- A fifth more, for fifteen seconds, for what his items throw as for his spells: here a trinket that every blow sets off, and the opening
+-- Smite lands before the infusion. The one of another Priest follows his own and never adds to it (sim/core/buffs).
+local rule=X.procs[278304][1];local kept,rate=rule.bolts,rule.ppm;rule.bolts,rule.ppm={{school="nature",min=100,max=100},{school="arcane",min=100,max=100}},1e6
+local function thrown(talents) local a=E.Run(bare(14,{rich=true,gear={[13]=278304},talents=talents}),1,3).abilities["Prism of Duality"];return a.dmg,a.hits end
+local more,n=thrown({innerFocus=false});local plain_,m=thrown(plain);rule.bolts,rule.ppm=kept,rate
+assert(n==m and n>=5,n);near(more/plain_,(1+1.2*(n-1))/n,"what the trinket throws")
+local at={};for _,e in ipairs(play(bare(100,{rich=true,buffs={powerInfusions=true}})).major) do if e.name=="Power Infusion" then at[#at+1]=e.t end end
+assert(#at==2 and at[1]==0 and at[2]>=15 and at[2]<18,table.concat(at," "))
+''',
 "misses":r'''
 -- Holy Precision 3/3 finds what a boss resists of the Light, Shadow Focus 3/5 three points of it for the shadows (spell_resistances.go).
 local function missed(talents) local r=E.Run(bare(180,{rich=true,miss=true,target={level=63},talents=with(plain,talents),change=function(p) p.spellHit=0 end}),200,3).abilities
