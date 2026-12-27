@@ -119,8 +119,9 @@ def build(sha):
     # The healers: the list that DeltaSim plays, written for the reference, then its fights.
     bench=ref/'bin/heal_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/heal_bench.go',cwd=src)
-    phase('tests/heal_check.py','cases','.ref/heal.cases.json')
-    run(str(bench),'../heal.cases.json','../../tests/heal_refs.json',cwd=src)
+    for name,file in (('heal_check','heal'),('heal_paladin','heal_paladin'),('heal_shaman','heal_shaman')):
+        phase('tests/'+name+'.py','cases','.ref/'+file+'.cases.json')
+        run(str(bench),'../'+file+'.cases.json','../../tests/'+file+'_refs.json',cwd=src)
     # Talents that no guide publishes, class by class: this bench reads the text that the player copies.
     bench=ref/'bin/any_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/any_bench.go',cwd=src)
@@ -169,7 +170,7 @@ def package():
     phase('tests/enhancement_check.py','all','3000','--parallel','--save','--strict')
     phase('tests/enhancement_check.py','wear','any','1000','--strict')
     phase('tests/cat_check.py','--strict');phase('tests/cat_check.py','3000','--save')
-    phase('tests/heal_check.py','--save')
+    for name in ('heal_check','heal_paladin','heal_shaman'):phase('tests/'+name+'.py','--save')
     phase('tests/tank_check.py','--strict');phase('tests/tank_check.py','refs','multi','3000','--save')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
@@ -178,7 +179,7 @@ def package():
 def release(local=False):
     sys.path.insert(0,str(root/'tests'));import casters
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
-    for name in ('combat','pet','multi','varied','heal','odd',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')],*['warrior_tank'+n for n in ('','_varied','_multi','_ways','_wear')]):
+    for name in ('combat','pet','multi','varied','heal','heal_paladin','heal_shaman','odd',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')],*['warrior_tank'+n for n in ('','_varied','_multi','_ways','_wear')]):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
         # druid_effects_refs.json is one sheet and its changes: it names no revision.
         if not rows or isinstance(rows,list) and any(row['Revision']!=pinned() for row in rows):
@@ -193,7 +194,7 @@ def release(local=False):
     jobs.append(('tests/enhancement_check.py','all','3000','--parallel','--save','--strict'))
     jobs.append(('tests/cat_check.py','3000','--save'))
     jobs.append(('tests/tank_check.py','refs','multi','3000','--save'))
-    jobs.append(('tests/heal_check.py','--save'))
+    jobs.extend(('tests/'+name+'.py','--save') for name in ('heal_check','heal_paladin','heal_shaman'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

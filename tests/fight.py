@@ -108,6 +108,14 @@ end
 -- The chosen fight reads the common result. The others wait for the page to be open.
 assert(m.contexts[3].value==S.results.dps and m.total==S.results.dps and not m.contexts[1].value and not m.contexts[2].value)
 assert(m.contexts[1].tip:find("arrive tout seul",1,true) and mine==0)
+-- More fights were played for the same outfit elsewhere: the tile gives that number, as the bottom of the page does.
+do
+ local one=S.worth.record();local kept=one.value
+ one.value={dps=kept.dps+3,stdev=kept.stdev,n=4000}
+ local t=model().contexts[3]
+ assert(t.value==kept.dps+3 and t.n==4000 and t.tip:find("4 000 combats",1,true)==nil and t.tip:find("4000",1,true) and S.essentialModel().value==t.value,t.tip)
+ one.value=kept
+end
 -- Sources: sorted, eight lines at most, the sum is the total and so is the sum of the whole numbers.
 local function sources(m)
  local sum,shown,last=0,0,math.huge

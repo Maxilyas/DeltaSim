@@ -1,0 +1,21 @@
+siml 1
+
+# WoWSims Forever has no outfit for a Shaman who heals. This one is made of what its item database gives him before the raids: mail and
+# leather that raise his heals, and nothing enchanted, like the outfits that it gives the Priest and the Paladin who heal.
+head       insightful_hood
+neck       animated_chain_necklace
+shoulder   living_shoulders
+back       drape_of_recovery
+chest      red_dragonscale_breastplate
+wrist      loomguard_armbraces
+hands      harmonious_gauntlets
+waist      eyestalk_cord
+legs       ghoul_skin_leggings
+feet       verdant_footpads
+finger1    fordrings_seal
+finger2    band_of_mending
+trinket1   serenity_field
+trinket2   royal_seal_of_eldrethalas_18471
+main_hand  hammer_of_revitalization
+off_hand   rhombeard_protector
+ranged     totem_of_tides

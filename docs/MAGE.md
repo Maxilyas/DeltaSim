@@ -18,7 +18,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 
 ## Ce qui est simulé
 
-- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Chaque talent compte pour ce qu’il apporte à une liste, environ un point pour un pour cent de dégâts (`carried`, `MageCombat.lua`), et la liste qui en a le plus est jouée : ni la ressemblance avec un modèle, ni le nombre de points d’un arbre ne disent si Éclair de givre ou le Feu a été nourri. Sans Déflagration des Arcanes, celle des Arcanes finit par Éclair de givre, et celle d’Arcanes et Feu lance Brûlure : l’Atelier les nomme ainsi, et le parchemin comme la valeur des pièces suivent l’école qui frappe. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Choc de flammes, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
+- **Les listes de priorités** de WoWSims, une par façon de jouer. Elles suivent les talents, ou le choix du joueur dans l’Atelier. Chaque talent compte pour ce qu’il apporte à une liste, environ un point pour un pour cent de dégâts (`carried`, `MageCombat.lua`), et la liste qui en a le plus est jouée : ni la ressemblance avec un modèle, ni le nombre de points d’un arbre ne disent si Éclair de givre ou le Feu a été nourri. La durée du combat, la mana que donne le groupe et le nombre d’ennemis pèsent aussi. Sans Déflagration des Arcanes, celle des Arcanes finit par Éclair de givre, et celle d’Arcanes et Feu lance Brûlure : l’Atelier les nomme ainsi, et le parchemin comme la valeur des pièces suivent l’école qui frappe. Chaque habitude se coupe à part : Brûlure, Trait de feu, Déflagration des Arcanes, Présence spirituelle, Cône de froid, Javelot de glace, Barrière de glace, Blizzard, Choc de flammes, Évocation, gemmes. Le dernier rang de trois sorts vient d’un livre : le client dit s’il est appris.
 - **Le temps** : incantation, recharge globale d’une seconde au moins, hâte arrondie à la milliseconde, distance de vol, temps de réaction du joueur, file d’attente des sorts.
 - **Les dégâts** : part de la puissance, écart autour de la moyenne, critiques, ratés (17 % sur un boss, 4 à 6 % en dessous), pénétration, Malédiction des éléments.
 - **Le mana** : Esprit et règle des cinq secondes, Armure du mage, Méditation des arcanes, Évocation, quatre gemmes, potions, runes, Totem de vague de mana, Innervation, Jugement de sagesse, Maître des éléments, Idées claires.
@@ -42,7 +42,22 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#mage) : moins de 0,2 % 
 | Deux arbres ordinaires, de 31/20 à 26/25 | 580 | 1,6 %, 33 % | 0,5 %, 13 % |
 | Talents tirés au hasard | 580 | 1,9 %, 27 % | 1,0 %, 14 % |
 
-- **La règle vaut pour trois minutes.** Plus le combat dure, plus la mana compte : sur les arbres ordinaires, la liste choisie laisse 1,5 % en 45 secondes (0,9 % avec la règle d’avant) et 3,2 % en 300 secondes (4,0 % avant). Contre trois ennemis, 2,8 % (3,9 % avant). « Régler ma façon de jouer » trouve le reste. `python tests/lists.py MAGE` refait le contrôle sur 186 arbres.
+- **Le combat compte aussi.** Une liste chère, Déflagration des Arcanes en tête, tient tant que la mana suit. Elle demande 160 points par seconde ; il en a 12 000 à lui, et un groupe lui en rend 73 par seconde. La règle mesure la part du combat qu’il ne peut pas payer, et ce qui manque au combat pour durer une minute. En trois minutes avec un raid, rien n’a changé. La durée lue est celle du combat demandé, jamais celle qui est tirée autour, à cinq secondes près : les deux tenues d’une comparaison jouent la même liste. Le tableau vient de 315 autres Mages, que la règle n’a pas servis à régler.
+
+| Combat | Avant | Maintenant |
+| --- | ---: | ---: |
+| 15 secondes | 3,5 %, 22 % | 0,8 %, 16 % |
+| 30 secondes | 2,0 %, 18 % | 0,5 %, 13 % |
+| 45 secondes | 1,6 %, 15 % | 0,5 %, 14 % |
+| 120 secondes | 0,9 %, 10 % | 0,9 %, 11 % |
+| 180 secondes | 0,6 %, 13 % | 0,6 %, 13 % |
+| 300 secondes | 2,5 %, 30 % | 1,5 %, 18 % |
+| 180 secondes, seul | 5,6 %, 45 % | 1,1 %, 23 % |
+| 300 secondes, seul | 7,0 %, 44 % | 1,4 %, 24 % |
+
+- **Contre plusieurs ennemis**, Blizzard les frappe tous, et sa mana ne suit pas la même pente. Chaque ennemi après le troisième, jusqu’au cinquième, donne huit points au Givre. À partir de trois, qui joue le Givre en trois minutes le garde dans un combat court. Sur 165 autres Mages : 1,6 % puis 1,2 % contre trois ennemis en 45 secondes, 3,0 % puis 1,1 % contre cinq, 6,9 % puis 1,9 % contre cinq en 180 secondes et seul. En 180 secondes avec un raid, 1,1 % puis 1,2 % contre quatre.
+- **WoWSims le confirme** sur la page Givrefeu, qui joue maintenant la liste de Feu dans un combat court, avec sa tenue d’avant les raids : Solo, 679 puis 760 DPS ; ouverture d’un raid, 704 puis 733 ; Donjon, 759 puis 788. Avec sa tenue de raid, 11, 4 et 3 % de plus. Sans Enflammer, seule pendant 300 secondes, elle fait 310 DPS avec la liste de Givre et 246 avec la sienne.
+- **Ce qu’elle laisse encore** : la page Arcanes et Feu ferait 6 à 7 % de plus avec la liste de Feu contre trois ennemis en 15 secondes, et quelques Mages aux talents tirés au hasard y perdent 10 à 20 %. « Régler ma façon de jouer » essaie toutes les listes. `python tests/lists.py MAGE` refait le contrôle sur 186 arbres, en 180 et en 45 secondes.
 - **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 887 DPS contre 885 pour la tenue de raid de WoWSims en Arcanes, 1 015 contre 1 018 en Feu, 929 contre 925 en Givre. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
 
 Pour refaire ces nombres : `python tests/combat_check.py --casters --save`, puis `multi_check.py` et `varied_check.py` avec les mêmes mots. `RS_DETAILS=all` montre le premier technique par technique.

@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def load(name):return json.loads((ROOT/'tests'/name).read_text(encoding='utf-8'))
 # The second engine of a class (DeltaSim/Stage.lua) has files of its own, and the name of its role: SHAMAN.enhancement.
 SECOND=('enhancement','cat')
-TANKS=('warrior_tank',)
+TANKS=('warrior_tank','paladin_tank','druid_tank')
 def more(kind):return [x for name in SECOND if (ROOT/'tests'/(name+kind)).exists() for x in load(name+kind)]
 def text():
     rogue=[{'token':'ROGUE','error':100*(x['dps']/x['wow']-1),'n':x['n']} for x in load('comparison.json')]
@@ -35,9 +35,10 @@ def text():
             return 'cases=%d,gap=%.2f,worst=%.2f,several=%d,severalGap=%.2f'%(len(one),mean(one),max(one),len(several),mean(several))
         out.append(' ["%s"]={%s,threat={%s},damage={%s}},'%(a[0]['token'],gaps('taken'),gaps('threat'),gaps('damage')))
     # A healer: his fights for one person, then for his group.
-    heal=load('heal_results.json')
-    a,b=([abs(x['error']) for x in heal if (x['group']>1)==many] for many in (False,True))
-    out.append(' ["%s"]={cases=%d,gap=%.2f,worst=%.2f,several=%d,severalGap=%.2f},'%(heal[0]['token'],len(a),mean(a),max(a),len(b),mean(b)))
+    for name in ('heal','heal_paladin','heal_shaman'):
+        heal=load(name+'_results.json')
+        a,b=([abs(x['error']) for x in heal if (x['group']>1)==many] for many in (False,True))
+        out.append(' ["%s"]={cases=%d,gap=%.2f,worst=%.2f,several=%d,severalGap=%.2f},'%(heal[0]['token'],len(a),mean(a),max(a),len(b),mean(b)))
     return '\n'.join(out+['}',''])
 FILE=ROOT/'DeltaSim'/'Proof.lua'
 def fresh():return FILE.exists() and eol.read(str(FILE))==text()

@@ -177,7 +177,11 @@ func rotation(c character) *proto.APLRotation {
 		}
 		return page("ui/specs/priest/dps/defaults.siml")
 	case "WARLOCK":
-		r := build(name(map[string]string{"wrack": "aff_wrack", "ruin": "sm_ruin", "demoFire": "demo_fire_brand", "demoShadow": "demo_shadow_brand", "destruction": "destro"}))
+		r := build(name(map[string]string{"wrack": "aff_wrack", "ruin": "sm_ruin", "demoFire": "demo_fire_brand", "demoShadow": "demo_shadow_brand", "destruction": "destro", "wrack_bolt": "aff_wrack"}))
+		if list == "wrack_bolt" {
+			// The list of Affliction fills its time with Wrack: who does not have it casts Shadow Bolt instead, as in WarlockCombat.lua.
+			r.PriorityList = slices.Insert(r.PriorityList, len(r.PriorityList)-1, &proto.APLListItem{Action: action(`{"castSpell":{"spellId":{"spellId":11661}}}`)})
+		}
 		if siphons {
 			siphon(r)
 		}

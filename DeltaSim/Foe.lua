@@ -8,23 +8,30 @@
 --   taken                 what multiplies all that he takes (Defensive Stance, a talent), 1 without it
 --   value                 what multiplies the block value (a talent), 1 without it
 --   life                  his health. With it the fight measures what he takes; without it (a Warrior who levels) it only plays the blows
+--   might                 what multiplies the Strength of a bonus over the one of everybody (a talent), 1 without it
+--   hide, tough, skin     a form: what multiplies the armor of the pieces, not that of Agility; the armor of a point of defense; armor of its own
 -- F.fight(x,f) plays them. f is what the engine of the class lends: roll(name), schedule(at,fn,data), now(), crowd and targets(at),
--- busy(), moved() after an event changed its time, and met(what,raw,whole), called for each blow that the engine has something to do with:
+-- busy(), moved() after an event changed its time, and met(what,raw,whole,j), called for each blow that the engine has something to do with:
 --   "dodge", "parry"      he avoided it
 --   "block"               his shield took a part of it. whole: all of it, then nothing hurts
 --   "hit", "crit", "crush"
+-- missed(), for a class that counts those that miss too
 --   raw                   what the blow deals before his armor: that is what gives rage
+--   j                     which one of them strikes, 1 being the one that he fights
 -- It gives back:
 --   start()               each one begins at its own point of its swing. To call at the start of every fight
---   parried()             the first one parried a blow of the character: his next one comes sooner
+--   parried(j)            the foe j, the first one without it, parried a blow of the character: his next one comes sooner
 --   apply(stats,k)        a bonus begins (k=1) or ends (k=-1), in the words of the statistics of a piece
 --   weaken(j,seconds)     the shout of the class lies on the foe j (own.weakens: the attack power that it takes)
 --   slow(j,seconds)       his blows are slower (own.slows: 1.2 for a fifth)
---   shield(points)        so many more points of blocking while a technique lasts, 0 at its end
+--   shield(points,times)  so many more points of blocking while a technique lasts, 0 at its end. times: what multiplies the block value meanwhile
+--   eased(part,seconds)   he takes this part of everything for a while (Iron Creed), 1 being the whole
 --   use(def,luck,broken)  what a piece does for whoever is struck (FoePieces.lua, rows of the kind "guard"): a bubble, a slower foe, a
---                         bonus that so many blows use up. luck, from 0 to 1, sizes the bubble; broken is called when a blow empties it
+--                         bonus that so many blows use up. luck, from 0 to 1, sizes the bubble; broken is called when a blow empties it.
+--                         def.under: how deep a bubble of the class waits below those of his pieces
 --   value()               what the shield takes from a blow, now
 --   taken()               what he took since the start: see "expected" below
+-- F.clock(at,move,now) makes schedule() and moved() from the clock of the engines whose appointments have a key (ManaEngine.lua).
 -- F.arm(c,x) reads those pieces once the engine has listed what is worn (Engine.lua, resolveItems, given F). c.hears.struck and
 -- c.hears.blocked are then the lists to roll when a blow lands and when the shield takes one. It gives back what they multiply his threat by.
 -- F.judge(c,aim,life) says what the fights of a tank are worth, for E.Run (Engine.lua). The engine of the class writes, for each fight:
@@ -33,6 +40,8 @@
 --                         a piece calls are no threat of his
 --   c.taken               what he took, F.fight's taken()
 -- F.outfit(sets), F.dressed(p), F.set(p,word) and F.step(id,n) are what the sets of the class give to whoever is struck (F.sets, F.setUnread).
+-- F.on() says whether a tank is in place, F.join(D,held) gives the class what the windows ask of a tank: his aims, his preparation, what his
+-- pieces and his sets do for him.
 local class=DeltaSimClasses.active
 if not class or not (class.key=="WARRIOR" or class.key=="PALADIN" or class.key=="DRUID") then return end
 local E,G=DeltaSimEngine,DeltaSimGrowth
@@ -61,19 +70,24 @@ end
 F.firm={buffs={markOfTheWild=385,devotionAura=735},
  consumes={[1177]=50,[5997]=50,[3389]=150,[8951]=250,[13445]=450,[250329]=500,[286152]=150,[3013]=60,[1478]=120,[4421]=180,[10305]=240}}
 F.stoneskin=30
+-- What a drink of the moment gives of it, for two minutes and a minute and a half.
+F.potions={[13455]=2000,[4623]=1000}
 -- And the one drink that answers a blow: whoever strikes him takes eight more from every physical hit (consumables_gift_of_arthas.go).
 F.brew={id=9088,row={spell=11374,label="Gift of Arthas",hears="struck",chance=.3,icd=3,kind="taken",amount=8,stacks=1,dur=180,threat=90}}
 -- What a group puts on the boss, or on him, for him to live longer: the raid of the page of the reference (spec.ts). weakness and
--- vindication take from the blow, swarm from its chance to land. inspired: how often a healer has quickened his armor by a quarter
--- (buffs/inspiration.go, InspirationUptime).
+-- vindication take from the blow, shout too, that of a Warrior beside a Paladin; swarm from its chance to land. inspired: how often a
+-- healer has quickened his armor by a quarter (buffs/inspiration.go, InspirationUptime).
 F.group={exposeArmor=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,curseOfWeakness=true,vindication=true,inspired=.53}
+if class.key=="PALADIN" then F.group={exposeArmor=true,sunder=true,curseOfElements=true,giftOfArthas=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,shout=true,inspired=.53}
+elseif class.key=="DRUID" then F.group={exposeArmor=true,sunder=true,vindication=true,inspired=.53} end
+local EASES={"insectSwarm","curseOfWeakness","vindication","shout","inspired"}
 -- A group that takes armor from the boss weakens his blows too, and heals: the player ticks the first ones (RoomPrep.lua), the others
 -- come with them. An answer that is already there stands.
 function F.helped(target)
  if target.front or not (target.sunder or target.exposeArmor or target.curseOfRecklessness or target.faerieFire) then return end
- for _,word in ipairs({"insectSwarm","curseOfWeakness","vindication","inspired"}) do if target[word]==nil then target[word]=F.group[word] end end
+ for _,word in ipairs(EASES) do if target[word]==nil then target[word]=F.group[word] end end
 end
-local WEAKNESS,VINDICATION,SWARM=37,204,.02
+local WEAKNESS,VINDICATION,SHOUT,SWARM=37,204,205,.02
 
 -- ---- what a fight of a tank is worth
 -- What a piece is judged on: the choice of the player. Without one, how long he holds, and his damage alone in front of a creature that
@@ -84,10 +98,10 @@ local function worn(word,by,plain)
  return function(p) local s=p.stats or {};return (s[word] or 0)/(by or 1)+(plain and s[plain] or 0) end
 end
 -- What Strength and Agility bring is told by their own line, as on the piece: not a second time in power, critical and armor.
-local function own(word,from,by,step) return function(p) return math.floor(((p[word] or 0)-(p[from] or 0)*by)/step+.5)*step end end
+local function own(word,from,by,step) return function(p) return math.floor(((p[word] or 0)-(p[from] or 0)*(by or p.perAgility or .05))/step+.5)*step end end
 F.lines={{"maxHealth","cell.hp"},{worn("armorValue"),"fact.armorValue"},{worn("def"),"cell.def"},{worn("dodge",12,"dodgep"),"cell.dodge",true},
  {worn("parry",15,"parryp"),"cell.parry",true},{worn("block",5,"blockp"),"cell.block",true},{worn("blockv"),"cell.blockv"},
- {own("ap","strength",2,1),"power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{own("crit","agility",.05,.1),"crit",true},{"expertise","er",true}}
+ {own("ap","strength",2,1),"power"},{"agility","agi"},{"strength","str"},{"hit","hit",true},{own("crit","agility",nil,.1),"crit",true},{"expertise","er",true}}
 function F.aim(target)
  local chosen=DeltaSim.state and DeltaSim.state.aim
  return chosen or (target or DeltaSimDB.target).front and "damage" or "hold"
@@ -115,9 +129,11 @@ end
 -- A spell of a piece whose threat is not its damage: the share of it that counts, and what it adds on each of so many foes.
 F.odd={[21992]={share=.5,adds=63,most=5}} -- Thunderfury (sim/common/classic/items_weapons.go)
 function F.judge(c,aim,life)
- local beside,called={},{}
+ -- In the order they were called: a sum taken in another one differs by its last digit.
+ local beside,order={},{}
+ local called=setmetatable({},{__newindex=function(t,r,share) order[#order+1]=r;rawset(t,r,share) end})
  c.beside,c.called=beside,called
- function c.lent() local all=0;for r,share in pairs(called) do all=all+share*r.dmg end;return all end
+ function c.lent() local all=0;for _,r in ipairs(order) do all=all+called[r]*r.dmg end;return all end
  function c.worth(sum,d)
   local threat,damage=(sum*c.menace+c.loud)/d,sum/d
   beside.taken=c.taken/d
@@ -133,11 +149,11 @@ function F.judge(c,aim,life)
  end
 end
 
--- Is a tank in place? Only at level 60 for now: below it nothing fights for him (Roles.lua, R.early).
-function F.on()
- local S=DeltaSim
- local now=S.roles and S.roles.now
- return now~=nil and now.side=="hold" and not (S.live and (S.live.level or 60)<60)
+-- A form multiplies the armor of the pieces, not what their set gives beside it (character.go, ApplyEquipScaling).
+local function granted(p)
+ local sum=0
+ for id,steps in pairs(DeltaSimCatalog.setGives) do for n,gives in pairs(steps) do if ((p.sets or {})[id] or 0)>=n then sum=sum+(gives.armorValue or 0) end end end
+ return sum
 end
 -- A point of defense adds a twenty-fifth of a point to each way out, a Night Elf dodges one blow in a hundred more (target.go,
 -- spell_outcome.go). A creature strikes every two seconds for what Growth.lua says, a fifth more or less.
@@ -151,14 +167,16 @@ function F.sheet(p,own)
  local def,less=(s.def or 0)+(own.def or 0),.2*gap
  local whole,agi=floor(def)*.04,p.agility or 0
  local boss=not tgt.front
- local x={boss=boss,rage=anger(level),def=def,perAgility=p.perAgility or .05,primary=p.primaryMult or 1,taken=own.taken or 1,times=own.value or 1,weakens=own.weakens,slows=own.slows,
+ local x={boss=boss,rage=anger(level),def=def,perAgility=p.perAgility or .05,primary=p.primaryMult or 1,might=(p.primaryMult or 1)*(own.might or 1),taken=own.taken or 1,times=own.value or 1,
+  weakens=own.weakens,slows=own.slows,hide=own.hide or 1,tough=own.tough or 0,
   missPlain=5-less,critPlain=({[0]=5,5.2,5.4,5.6})[max(0,gap)],parries=own.parry~=nil,shield=own.block~=nil,
   miss=max(0,5-less+whole)/100,dodge=max(0,agi*(p.perAgility or .05)-less+(own.dodge or 0)+(s.dodge or 0)/12+(s.dodgep or 0)+(p.race=="NightElf" and 1 or 0)+.04*def)/100,
   parry=own.parry and max(0,5-less+own.parry+(s.parry or 0)/15+(s.parryp or 0)+.04*def)/100 or 0,
   block=own.block and max(0,5-less+own.block+(s.block or 0)/5+(s.blockp or 0)+.04*def)/100 or 0,
   crit=max(0,({[0]=5,5.2,5.4,5.6})[max(0,gap)]-whole)/100,crush=gap>=3 and .15 or 0}
  -- His armor, by who strikes. firm: the part that Inspiration leaves alone.
- x.worn,x.constant,x.firm=(s.armorValue or 0)+2*agi,G.armor(level),0
+ local plain=own.hide and granted(p) or 0
+ x.worn,x.constant,x.firm=((s.armorValue or 0)-plain)*x.hide+plain+def*x.tough+(own.skin or 0)+2*agi,G.armor(level),0
  for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+n end end
  for id,n in pairs(F.firm.consumes) do if (p.consumes or {})[id] then x.firm=x.firm+n end end
  x.strength,x.blockValue=p.strength or 0,s.blockv or 0
@@ -167,7 +185,7 @@ function F.sheet(p,own)
   local flat=-(tgt.curseOfWeakness and WEAKNESS or 0)-((p.buffs or {}).stoneskinTotem and F.stoneskin or 0)
   -- Only the strongest of what takes attack power counts.
   local function low(gone) return BOSS.base*(1+max(0,BOSS.ap-gone)*BOSS.each)+flat end
-  local others=tgt.vindication and VINDICATION or 0
+  local others=tgt.shout and SHOUT or tgt.vindication and VINDICATION or 0
   x.every,x.low,x.weak,x.span=BOSS.every,low(others),low(max(others,own.weakens or 0)),BOSS.base*BOSS.spread
  else
   local mean=2*G.blows(level)
@@ -176,15 +194,29 @@ function F.sheet(p,own)
  x.inspired=boss and tgt.inspired or 0
  x.life,x.mend=own.life,(s.hp5 or 0)/5
  -- A blow that his shield stops whole gives nothing: what is left of it after his armor against what the shield takes away.
- x.stops=x.shield and floor(max(0,.05*x.strength-1)+x.blockValue)*(x.worn+x.constant)/x.constant or 0
+ x.stops=x.shield and floor(max(0,.05*x.strength-1)+x.blockValue*x.times)*(x.worn+x.constant)/x.constant or 0
  return x
+end
+-- An event keeps its own time, that the blows of the boss change; the clock of those engines reads it again after each change.
+function F.clock(at,move,now)
+ local events={}
+ local function schedule(when,run,data)
+  local ev={t=when,data=data}
+  local function play()
+   ev.t=huge;run(ev)
+   if ev.t<huge then at(ev,max(ev.t,now()+1e-9),play) end
+  end
+  at(ev,when,play);events[#events+1]=ev
+  return ev
+ end
+ return schedule,function() for i=1,#events do move(events[i],events[i].t) end end,function() for i=#events,1,-1 do events[i]=nil end end
 end
 -- What is left of a swing after a parry: four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste).
 F.sooner=G.sooner
 
 function F.arm(c,x)
  local threat=1
- for _,list in ipairs({c.hears.struck,c.hears.blocked}) do for _,l in ipairs(list) do
+ for _,list in ipairs(c.hears and {c.hears.struck,c.hears.blocked} or {}) do for _,l in ipairs(list) do
   if l.pr.def.foePpm then l.chance=l.pr.def.foePpm*x.every/60 end -- by the speed of who strikes
  end end
  for _,id in pairs(c.profile.equipment or {}) do threat=threat*(1+((F.pieces[id] or {}).threat or 0)/100) end
@@ -194,7 +226,11 @@ end
 -- What the sets of a class give to whoever is struck. Those who strike never read it: their tables leave it out.
 local GIVES={"def","armorValue","blockp","hp5"}
 function F.outfit(sets)
- local whole,given=DeltaSimProfiles.copy(sets),DeltaSimCatalog.setGives
+ local copy,given=DeltaSimProfiles.copy,DeltaSimCatalog.setGives
+ local whole=copy(sets)
+ -- A class whose table only holds a few sets reads the others where nothing fights: tools/tank_effects.py knows every step of them.
+ for id,steps in pairs(given) do if not whole[id] then whole[id]=copy(steps) end end
+ for id,steps in pairs(F.setStats) do for n,stats in pairs(steps) do whole[id][n]=stats end end
  for id,steps in pairs(whole) do for n,stats in pairs(given[id] or {}) do
   for _,word in ipairs(GIVES) do if stats[word] then steps[n]=steps[n] or {};steps[n][word]=stats[word] end end
  end end
@@ -211,18 +247,76 @@ end
 -- In words, what a number of pieces gives to a tank and to nobody else. Nil when it is nothing, or only statistics.
 function F.step(id,n)
  local T=DeltaSim.text
- if (F.sets[id] or {})[n] then return T("bonus."..id.."."..n) end
+ -- The Darksoul gives its bonus to a blacksmith alone (item_sets_auto_gen.go). Whoever wears it is taken for one, and told.
+ if id==444 and n==3 then return T("bonus.444.3") end
+ local one=F.setProcs[id]==true and DeltaSimItems.sets[id].bonuses[n]
+ if one and one.procs[1].kind~="energy" then return T("bonus."..id.."."..n) end
+ for _,word in ipairs({"sets","setStats","setVersus","setProcs"}) do
+  local steps=F[word][id]
+  if type(steps)=="table" and steps[n] then return T("bonus."..id.."."..n) end
+ end
  for _,k in ipairs(F.setUnread[id] or {}) do if k==n then return T("unread."..id.."."..n) end end
 end
 -- A creature that a piece calls strikes beside him, and the reference lets the boss parry it: the next blow comes sooner (sim/core/pet.go).
 -- Nobody has seen it in game, and it decides how long he holds: it is said.
+function F.called(id)
+ local x=DeltaSimItems.items[id]
+ return x and (x.onUse and x.onUse.custom=="guardian" or x.procs and x.procs[1] and x.procs[1].kind=="whelp") or false
+end
 function F.calls(p)
- local I,T=DeltaSimItems.items,DeltaSim.text
+ local T=DeltaSim.text
  for _,id in pairs(p.equipment or {}) do
-  local x=I[id]
-  if x and (x.onUse and x.onUse.custom=="guardian" or x.procs and x.procs[1] and x.procs[1].kind=="whelp") then
-   p.warnings[#p.warnings+1]=T("warn.about",DeltaSimCatalog.items[id].name,T("warn.creature"))
+  if F.called(id) then p.warnings[#p.warnings+1]=T("warn.about",DeltaSimCatalog.items[id].name,T("warn.creature")) end
+ end
+end
+-- ---- what a class exposes once a tank of it fights (docs/CLASSES.md). Only at level 60 for now: below it nothing fights for him (Roles.lua, R.early).
+function F.on()
+ local S=DeltaSim
+ local now=S.roles and S.roles.now
+ return now~=nil and now.side=="hold" and not (S.live and (S.live.level or 60)<60)
+end
+-- held: what the page of the reference drinks for a tank of this class, and what his group gives him. To call once the tables of the class are read.
+function F.join(D,held)
+ local M,S,db,I=DeltaSimProfiles,DeltaSim,DeltaSimCatalog,DeltaSimItems
+ local info=DeltaSimEffectInfo
+ local usual={M.food,M.raid}
+ D.aims,D.aim,D.measure,D.holds=F.aims,F.aim,F.measure,F.lines
+ -- What his sets give to whoever is struck is read by a tank alone (ManaProfiles.lua, Ideal.lua).
+ local guarded=F.outfit(db.sets)
+ function D.outfits() return F.on() and guarded or db.sets end
+ -- Another role is in place. A preparation that nobody touched becomes the one of this role.
+ function D.turn()
+  local new=F.on() and held or usual
+  if M.food==new[1] then return end
+  local old={M.food,M.raid}
+  M.food,M.raid=new[1],new[2]
+  local b=S.state and S.state.sheet
+  if b and S.same(b.consumes,old[1]) and S.same(b.buffs,old[2]) then M.prepareRaid(b,true) end
+ end
+ -- A tank also reads what a piece does for whoever is struck: what the reference does not play is said, the rest is played.
+ local partialItem,partialEnchant=M.partialItem,M.partialEnchant
+ function M.partialItem(id)
+  if F.on() and not S.ep then
+   if F.unread[id] then return true elseif F.pieces[id] and not I.items[id] then return false end
   end
+  return partialItem(id)
+ end
+ function M.partialEnchant(e)
+  if e and F.on() and not S.ep and F.enchants[e.id] then return false end
+  return partialEnchant(e)
+ end
+ -- The armor of a buff or of a drink, for who is struck.
+ function D.firm(kind,id) return F.on() and F.firm[kind][id] or nil end
+ -- What a piece does for a tank: said in his role alone, in place of what the other fights say of it (Insights.lua, Describe.lua).
+ function D.guards(id,enchant)
+  local text=F.on() and F.tell(id,enchant) or nil
+  local also=text and (enchant and I.enchants[id] and info.enchTips[id] or not enchant and I.items[id] and info.tips[id])
+  return also and S.note(also).."   ·   "..text or text
+ end
+ -- What a number of pieces of a set gives to a tank: his own bonuses, what is not counted, or the statistics that keep him alive.
+ function D.step(id,n)
+  if not F.on() then return end
+  return F.step(id,n) or db.setGives[id] and db.setGives[id][n] and not (db.setOpen[id] or {})[n]
  end
 end
 -- What his sets add to one of his techniques, 0 without any.
@@ -239,11 +333,12 @@ function F.fight(x,f)
  local miss,dodge,parry,block,crit,crush=x.miss,x.dodge,x.parry,x.block,x.crit,x.crush
  -- What the bonuses of the moment add, in points of a hundred; a technique of the shield apart.
  local more={dodge=0,parry=0,block=0,def=0,armor=0,firm=0,str=0,blockv=0,less=0}
- local raised,sum=0,0
- local bubbles,charged={},{} -- what absorbs blows, the last one first; the bonuses that blows use up
+ local raised,held,sum=0,1,0 -- held: what a technique multiplies the block value by
+ local soft,softTill=1,0 -- the part of everything that he takes, and until when
+ local bubbles,charged,blown={},{},{} -- what absorbs blows, the last one first; the bonuses that blows use up; a bubble of each kind
  local chills={} -- until when each slow of a piece lies on the first foe
  local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
- local function through(armor) armor=max(0,armor);return 1-armor/(armor+x.constant) end
+ local function through(armor) armor=max(0,armor);return max(.25,1-armor/(armor+x.constant)) end -- no armor stops more than three quarters
  local function settle()
   local whole=floor(x.def+more.def)*.04
   miss=max(0,x.missPlain+whole+(x.swarm or 0))/100
@@ -252,8 +347,8 @@ function F.fight(x,f)
   block=x.shield and max(0,x.block+(more.block+.04*more.def+raised)/100) or 0
   crit=max(0,x.critPlain-whole)/100
   local worn=x.worn+more.armor
-  bare,quick=through(worn+x.firm+more.firm)*x.taken,through(1.25*worn+x.firm+more.firm)*x.taken
-  value=x.shield and floor(max(0,.05*(x.strength+more.str)-1)+(x.blockValue+more.blockv)*x.times) or 0
+  bare,quick=through(worn+x.firm+more.firm)*x.taken*soft,through(1.25*worn+x.firm+more.firm)*x.taken*soft
+  value=x.shield and floor(max(0,.05*(x.strength+more.str)-1)+(x.blockValue+more.blockv)*x.times*held) or 0
  end
  -- What a blow takes from him on average, as he stands when it leaves: every way that the one roll can go, with its chance. The roll
  -- itself only decides what follows, his rage and what a dodge opens. The sum of these averages has the same mean as that of the
@@ -311,11 +406,12 @@ function F.fight(x,f)
   local foe=foes[j]
   ev.t=snap(t+every*foe.slow)
   if j>targets(t) then return end
+  if soft~=1 and softTill<=t then soft=1;settle() end
   local low=(foe.weakened>t and x.weak or x.low)-more.less
   local u,held=roll("foe hit"),busy() -- nothing is dodged, parried or blocked during a cast (gcd.go)
   if measured then sum=sum+expected(low,held) end
   local at=miss
-  if u<at then return end
+  if u<at then if f.missed then f.missed() end return end
   at=at+(held and 0 or dodge)
   if u<at then
    if charged[1] then spend("dodge") end
@@ -332,12 +428,12 @@ function F.fight(x,f)
   if measured then whole=what=="block" and raw*bare<=value else whole=what=="block" and raw<=x.stops end
   if bubbles[1] then burst(max(0,raw*(bare+(quick-bare)*x.inspired)-(what=="block" and value or 0)),t) end
   if charged[1] then spend("struck") end
-  met(what,raw,whole)
+  met(what,raw,whole,j)
  end
  local out={}
  function out.start()
   for word in pairs(more) do more[word]=0 end
-  raised,sum=0,0
+  raised,held,sum,soft,softTill=0,1,0,1,0
   for i=#bubbles,1,-1 do bubbles[i]=nil end
   for i=#charged,1,-1 do charged[i]=nil end
   for def in pairs(chills) do chills[def]=nil end
@@ -348,18 +444,19 @@ function F.fight(x,f)
    foe.ev=schedule(roll(j==1 and "foe start" or "foe start others")*every,struck,j)
   end
  end
- function out.parried()
-  local ev,t=foes[1].ev,now()
-  ev.t=snap(t+F.sooner(ev.t-t,every*foes[1].slow));moved()
+ function out.parried(j)
+  local foe,t=foes[j or 1],now()
+  local ev=foe.ev
+  ev.t=snap(t+F.sooner(ev.t-t,every*foe.slow));moved()
  end
  function apply(st,k)
   local agi=(st.agi or 0)*x.primary
-  more.str=more.str+k*(st.str or 0)*x.primary
+  more.str=more.str+k*(st.str or 0)*x.might
   more.dodge=more.dodge+k*(agi*x.perAgility+(st.dodge or 0)/12+(st.dodgep or 0))
   more.parry=more.parry+k*((st.parry or 0)/15+(st.parryp or 0))
   more.block=more.block+k*((st.block or 0)/5+(st.blockp or 0))
   more.def=more.def+k*(st.def or 0)
-  more.armor=more.armor+k*(2*agi+(st.armorValue or 0))
+  more.armor=more.armor+k*(2*agi+(st.armorValue or 0)*x.hide+(st.def or 0)*x.tough)
   more.firm=more.firm+k*(st.firm or 0)
   more.blockv=more.blockv+k*(st.blockv or 0)
   more.less=more.less+k*(st.less or 0)
@@ -392,16 +489,23 @@ function F.fight(x,f)
  end
  -- Until when this spell of a piece slows the first foe.
  function out.chilled(spell) for def,til in pairs(chills) do if def.spell==spell then return til end end return 0 end
- function out.shield(points) raised=points;settle() end
+ function out.shield(points,times) raised,held=points,times or 1;settle() end
+ function out.eased(part,seconds)
+  softTill=snap(now()+seconds)
+  if soft~=part then soft=part;settle() end
+ end
  function out.use(def,luck,broken)
   local t=now()
   local ends=snap(t+(def.dur or huge))
   if def.absorb then
-   local b
-   for i,one in ipairs(bubbles) do if one.def==def then b=table.remove(bubbles,i);break end end
-   b=b or {def=def,broken=broken}
+   local b=blown[def]
+   for i=1,b and #bubbles or 0 do if bubbles[i]==b then table.remove(bubbles,i);break end end
+   if not b then b={def=def,broken=broken};blown[def]=b end
    b.left,b.untilT=def.absorb*(1+(def.spread or 0)*(luck-.5)),ends
-   bubbles[#bubbles+1]=b
+   -- The deepest waits at the bottom: those of the class below the ones that his pieces give.
+   local at=1
+   while bubbles[at] and (bubbles[at].def.under or 0)>=(def.under or 0) do at=at+1 end
+   table.insert(bubbles,at,b)
   elseif def.slow then
    chills[def]=ends
    slowed(foes[1])
@@ -414,6 +518,7 @@ function F.fight(x,f)
   end
  end
  function out.value() return value end
+ function out.through(raw) return raw*(bare+(quick-bare)*x.inspired) end -- what is left of a blow after his armor
  function out.taken() return sum end
  return out
 end
@@ -428,6 +533,7 @@ local function told(e)
  if e.kind=="damage" then l[1]=DeltaSim.count(amount(e.min,e.max),T("fact."..(e.school=="Physical" and "phys" or e.school:lower())))
  elseif e.absorb then local around=e.absorb*(e.spread or 0)/2;l[1]=T("effect.absorb",amount(e.absorb-around,e.absorb+around))
  elseif e.slow then l[1]=T("effect.slow",floor(100*(e.slow-1)+.5)) end
+ if e.kind=="mana" then l[1]=DeltaSim.count(e.amount,T("fact.mana")) end
  local stats=e.stats or {}
  for _,word in ipairs({"str","agi","def","dodgep","parryp","blockp"}) do
   if stats[word] then l[#l+1]=DeltaSim.count("+"..stats[word]*(e.stacks or 1),T("fact."..word)) end
@@ -446,6 +552,7 @@ function F.tell(id,enchant)
  end
  local use=own.onUse
  if use then l[#l+1]=T("effect.use",told(use),use.cd<=90 and T("effect.seconds",use.cd) or T("effect.minutes",DeltaSim.comma((("%.1f"):format(use.cd/60):gsub("%.0$",""))))) end
+ if own.shieldValue then l[#l+1]=T("relic."..id) end
  if own.threat then l[#l+1]=T("effect.threat",(own.threat>0 and "+" or "")..own.threat) end
  return table.concat(l,"   ·   ")
 end

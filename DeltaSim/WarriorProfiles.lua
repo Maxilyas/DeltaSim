@@ -19,64 +19,36 @@ for id,x in pairs(class.consumes) do db.consumes[id]=x;D.potions[id]=x.rage end
 M.food={[274274]=true,[20452]=true,[13452]=true,[12451]=true,[12460]=true,[8410]=true,[5206]=true,[12217]=true,[260814]=true,[13442]=true}
 -- The tank of the reference has a page of his own: armor and life beside what strikes, and he shouts himself. His stones add to the
 -- blows, the one for blades has the same worth as his weightstone.
-local usual={M.food,M.raid}
+local F=DeltaSimFoe
 local held={M.copy(M.food),M.copy(M.raid)}
 for _,id in ipairs({274274,13442}) do held[1][id]=nil end
 for _,id in ipairs({274275,250943,17048,9088,250335,13445}) do held[1][id]=true end
 held[2].battleShout=nil
-local holds=DeltaSimFoe.on -- is the tank in place?
-function D.oil(b) return not holds() and 18262 or M.stoneFits(db.items[b.gear[16]],db.consumes[12643]) and 12643 or 12404 end
--- What his sets give to whoever is struck is read by a tank alone (ManaProfiles.lua, Ideal.lua).
-local guarded=DeltaSimFoe.outfit(db.sets)
-function D.outfits() return holds() and guarded or db.sets end
--- Another role is in place. A preparation that nobody touched becomes the one of this role.
-function D.turn()
- local new=holds() and held or usual
- if M.food==new[1] then return end
- local old={M.food,M.raid}
- M.food,M.raid=new[1],new[2]
- local b=S.state and S.state.sheet
- if b and S.same(b.consumes,old[1]) and S.same(b.buffs,old[2]) then M.prepareRaid(b,true) end
-end
+function D.oil(b) return not F.on() and 18262 or M.stoneFits(db.items[b.gear[16]],db.consumes[12643]) and 12643 or 12404 end
 -- Strength, Agility and Stamina beside a Human's (base_stats_auto_gen.go).
 local races={Human={0,0,0},Orc={3,-3,2},Dwarf={2,-4,3},NightElf={-3,5,-1},Undead={-1,-2,1},Tauren={5,-5,2},
  Gnome={-5,3,-1},Troll={1,2,1},HighOrderSkyborne={-3,4,-1},WindshaperSkyborne={-4,3,0}}
 
 -- ---- what is not counted is said. As for the Rogue (Profiles.lua): his fights know the same effects.
--- A tank also reads what a piece does for whoever is struck (Foe.lua): what the reference does not play is said, the rest is played.
 local partialItem,partialEnchant=M.partialItem,M.partialEnchant
 function M.partialItem(id)
  if DeltaSim and DeltaSim.ep then return partialItem(id) end
- if holds() then
-  if DeltaSimFoe.unread[id] then return true elseif DeltaSimFoe.pieces[id] and not I.items[id] then return false end
- end
  local i=db.items[id]
  if i and (info.observed[id] or info.missing[id]) then return true end
  return i and i.special and not info.out[id] and (not I.items[id] or info.rate[id]) or false
 end
--- The armor of a buff or of a drink, for who is struck.
-function D.firm(kind,id) return holds() and DeltaSimFoe.firm[kind][id] or nil end
--- What a piece does for a tank: said in his role alone, in place of what the other fights say of it (Insights.lua, Describe.lua).
-function D.guards(id,enchant)
- local text=holds() and DeltaSimFoe.tell(id,enchant) or nil
- local also=text and (enchant and I.enchants[id] and info.enchTips[id] or not enchant and I.items[id] and info.tips[id])
- return also and DeltaSim.note(also).."   ·   "..text or text
-end
--- What a number of pieces of a set gives to a tank: his own bonuses, what is not counted, or the statistics that keep him alive.
-function D.step(id,n)
- if not holds() then return end
- return DeltaSimFoe.step(id,n) or db.setGives[id] and db.setGives[id][n] and not (db.setOpen[id] or {})[n]
-end
 function M.partialEnchant(e)
  if DeltaSim and DeltaSim.ep then return partialEnchant(e) end
- if e and holds() and DeltaSimFoe.enchants[e.id] then return false end
  return e and e.proc and not info.enchOut[e.id] and (not I.enchants[e.id] or e.id==7940) or false
 end
+
+-- What the windows ask of his tank, over the rules above (Foe.lua).
+F.join(D,held)
 
 -- ---- how he fights. The priority list follows the talents and the weapon, so that a change of weapon is judged with
 -- the list that suits it; the player can also choose one himself (options.style). A tank is a role, not a tree (Roles.lua).
 function D.style(t,two)
- if holds() then return "tank" end
+ if F.on() then return "tank" end
  if t.mortalStrike then return "arms" end
  if t.bloodthirst or not two then return two and "fury_2h" or "fury" end
  return M.points(t,1)>M.points(t,2) and "arms" or "fury_2h"
@@ -155,8 +127,8 @@ function D.sheet(p,b)
  if p.options.style=="tank" then
   p.options.aim=p.options.aim or D.aim(p.target)
   p.enchants.chest,p.enchants.hands,p.enchants.back=b.ench[5],b.ench[10],b.ench[15] -- some absorb a blow, or change his threat
-  DeltaSimFoe.helped(p.target);DeltaSimFoe.dressed(p)
-  if p.options.aim=="hold" and not p.target.front then DeltaSimFoe.calls(p) end
+  F.helped(p.target);F.dressed(p)
+  if p.options.aim=="hold" and not p.target.front then F.calls(p) end
  end
  -- Berserker Stance adds 3 % of critical strikes, which the fight counts by itself.
  p.stanceCrit=(p.options.style=="fury" or p.options.style=="fury_2h") and 3 or 0

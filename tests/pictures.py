@@ -331,12 +331,12 @@ function calm() S.Draw();mockDrain(400000);S.Draw() end'''%role)
         for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("preparation",'E.lab("prep")'),("habitudes",'E.lab("target")'),
          *([("arme",'E.lab("pieces",16);W.rooms.pieces.pick(16,"imbue")')] if role=="enhancement" else [])):
             vm.execute(code+";calm()");show(vm,"%s-%s-%s"%(token.lower(),role,name))
-def held():
+def held(who=(("WARRIOR","tank",(18168,275981,278297)),("PRIEST","holy",(19382,17743,13102))),sheet="tenir-soigner",own=""):
     """Who holds and who heals at level 60, in the outfit of a guide: three pieces of the bags, short then with Shift, and the pages of
     their fight."""
     import classes
     columns=[]
-    for token,way,pieces in (("WARRIOR","tank",(18168,275981,278297)),("PRIEST","holy",(19382,17743,13102))):
+    for token,way,pieces in who:
         vm=classes.session(token,60);vm.globals().mockWidth=ui.game_width
         vm.execute(client()+'''
 start();DeltaSimDB.lootAuto,DeltaSimDB.iterations=true,200;W=S.workshop
@@ -348,11 +348,14 @@ function calm() S.Draw();mockDrain(400000);S.Draw() end;calm()'''%(way,",".join(
         for i in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(200000);GameTooltip:Hide()"%i)
         columns.append([ingame.shot(vm,i) for i in pieces]);columns.append([ingame.shot(vm,i,True) for i in pieces])
         for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("mon-combat","E.settings=2;E.navigate(4)")):
-            vm.execute(code+";calm()");show(vm,"%s-%s"%(way,name))
-    ingame.sheet(PREFIX+"tenir-soigner",columns[::2]);ingame.sheet(PREFIX+"tenir-soigner-detail",columns[1::2]);print("apercus/%stenir-soigner.png"%PREFIX)
+            vm.execute(code+";calm()");show(vm,"%s%s-%s"%(own,way,name))
+    ingame.sheet(PREFIX+sheet,columns[::2]);ingame.sheet(PREFIX+sheet+"-detail",columns[1::2]);print("apercus/%s%s.png"%(PREFIX,sheet))
+def paladin():held((("PALADIN","tank",(18168,275981,12640)),("PALADIN","holy",(19382,16727,13102))),"tenir-soigner-paladin","paladin-")
+def bear():held((("DRUID","bear",(13046,275981,8345)),),"tenir-ours","druid-")
+def totems():held((("SHAMAN","restoration",(22466,19382,13102)),),"soigner-chaman","shaman-")
 def mage():caster("MAGE",("frost","fire","arcane"))
 def priest():caster("PRIEST",("shadow","holy"))
-def shaman():caster("SHAMAN",("elemental","enhancement"))
+def shaman():caster("SHAMAN",("elemental","enhancement","restoration"))
 def druid():caster("DRUID",("balance","cat"))
 def warlock():caster("WARLOCK",("affliction","demonology","destruction"))
 
@@ -397,7 +400,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","held","mage","priest","shaman","druid","warlock")
+PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","held","paladin","bear","totems","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel

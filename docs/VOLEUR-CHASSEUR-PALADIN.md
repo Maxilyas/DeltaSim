@@ -1,6 +1,6 @@
-# Le Voleur, le Chasseur et le Paladin Vindicte
+# Le Voleur, le Chasseur et le Paladin
 
-Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
+Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Le Paladin se bat dans ses trois rôles : Vindicte, [Protection](#le-paladin-protection) et [Sacré](#le-paladin-sacré), qui a son propre moteur. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
 
 | Fichier | Ce qu’il contient |
 | --- | --- |
@@ -8,6 +8,8 @@ Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leu
 | `Rotation.lua` | Les priorités du Voleur, compilées par `tools/rotation.py` |
 | `ManaEngine.lua`, `ManaProfiles.lua` | L’horloge, le mana et les fiches du Chasseur et du Paladin |
 | `HunterCombat.lua`, `PaladinCombat.lua` | Leurs techniques et leurs priorités |
+| `PaladinTank.lua` | Ce que Protection y ajoute : sa fiche, ses techniques, sa liste, sa menace. Les coups du boss sont dans `Foe.lua` et `FoePieces.lua`, communs aux tanks |
+| `PaladinHeal.lua` | Le Paladin qui soigne : ses sorts, sa façon de compter sa mana, ses pièces |
 
 Les écarts avec WoWSims sont dans [VALIDATION.md](../VALIDATION.md), cas par cas.
 
@@ -74,6 +76,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Le mana revient par dixièmes de seconde**, et jusqu’à l’instant où un sort se paie (`sim/core/mana.go`, `creditManaRegen`). Deux points perdus à chaque lancer retardaient un sceau de deux secondes au bord de la panne sèche, et tout le combat changeait. De même pour le Paladin.
 - **La hâte raccourcit la recharge globale d’un sort** : morsure de serpent, piège, marque, et tous les sorts du Paladin. Un tir, un coup ou une Frappe sacrée la gardent à une seconde et demie (`sim/core/cast.go`, `IgnoreHaste`).
 - **Qui frappe avec la Survie se place selon ses armes**, au niveau 60 : deux armes restent au contact, une arme à deux mains vient pour un coup entre deux tirs (`D.detect`, `ManaProfiles.lua`). Strider Kick, Lacerating Strikes ou Predator’s Edge disent seulement qu’il frappe. Sur 673 Chasseurs, la place choisie laisse 0,9 % en moyenne à la meilleure des trois, contre 2,6 % quand les talents décidaient seuls. Au pire 22 % au lieu de 28 % : un tireur sans aucun de ces trois talents, avec deux armes rapides en main. Un Survie à distance gagnerait encore 4 à 6 % à venir frapper entre deux tirs : sa page tire de loin, DeltaSim la suit, et « Régler ma façon de jouer » le dit.
+- **Plus le combat est court, plus venir frapper paie.** Sur 235 Chasseurs soutenus par un raid, la place choisie laisse 0,7 % en 180 secondes, 3,0 % en 45 et 4,0 % en 15. C’est presque toujours un tireur qui gagnerait 6 à 7 % à venir donner un coup entre deux tirs. Sans raid, 1,3 % en 45 secondes. DeltaSim ne l’y envoie pas : où se tient un Chasseur est son choix, et ses listes de tir ne changent pas avec la durée.
 - **Le style hybride** marche vraiment : tir à 13,19 mètres, coup à 4,99, et le Tir automatique repart une vitesse d’arme après le coup.
 - **En mêlée contre cinq cibles ou plus**, Salve passe avant l’approche.
 - **L’armure que le Chasseur ignore, son familier la rencontre en entier** (`sim/core/spell_resistances.go`).
@@ -367,6 +370,152 @@ Celles dont la règle surprend, et ce que leur effet fait lui-même, en DPS. Jus
 **Ce que WoWSims ne joue pas, et que DeltaSim compte** : l’effet d’armes de bas niveau, comme pour le Voleur, jusqu’à 6 DPS pour Excavator’s Brand. Rien ne le confirme.
 
 **Un bijou à activer qui rend de la mana** change ce que lance un personnage à court de mana. Le sens est le bon, l’ampleur à 2 DPS près : Golden Banana, +3,6 contre +5,2 pour le Chasseur Précision.
+
+## Le Paladin Protection
+
+Au niveau 60, il se bat contre le même boss que le Guerrier Protection, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien il tiendrait plus longtemps sans soins, et avec Maj ce que la pièce change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
+
+**Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`) :
+
+| | Cas | Ce qu’il encaisse | Menace | Dégâts |
+| --- | ---: | ---: | ---: | ---: |
+| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,17 %, 0,80 % | 0,15 %, 0,42 % | 0,14 %, 0,41 % |
+| Les mêmes, durée tirée | 26 | 0,20 %, 0,81 % | 0,09 %, 0,25 % | 0,08 %, 0,24 % |
+| Deux, trois et quatre cibles | 6 | 0,07 %, 0,15 % | 0,08 %, 0,22 % | 0,10 %, 0,20 % |
+| Un talent, une habitude ou un peuple à la fois | 74 | 0,13 %, 0,35 % | 0,14 %, 0,67 % | 0,12 %, 0,53 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 212 | 0,20 %, 0,73 % | 0,11 %, 0,41 % | 0,10 %, 0,37 % |
+
+Ce qu’un changement apporte s’écarte en moyenne de 0,15 point pour la tenue et de 0,10 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe. Le pire vient de ses combats de 45 secondes au bâti équilibré, où il encaisse 0,3 à 0,6 % de moins que dans WoWSims, sur 100 000 combats. De la cinquième à la quinzième seconde, la référence donne l’Inspiration de son soigneur un peu moins souvent que plus tard : c’est environ un quart de l’écart. Le reste n’est pas expliqué.
+
+**Sa rotation** est la liste de la page de la référence (`default.apl`). Il engage avec le Sceau du croisé et le juge aussitôt, puis garde le Sceau de fureur. Le jugement part dès qu’il est prêt, hors du temps de recharge global. Ensuite, dans l’ordre : Consécration, Horion sacré s’il l’a, Bouclier sacré, Frappe sacrée, Exorcisme contre un mort-vivant ou un démon. Templar’s Bulwark part tout de suite.
+
+| | Mana | Recharge | Ce que cela fait |
+| --- | ---: | ---: | --- |
+| Sceau de fureur | 200 | 30 s | 29 et 8,2 % des dégâts des sorts à chaque coup qui touche. Avec un bouclier, il absorbe autant |
+| Jugement de fureur | 91 | 10 s, 8 avec le talent | 125 à 137 et 35 % des dégâts des sorts |
+| Consécration | 565 | 8 s | Tous les ennemis, et la marque de Terre consacrée |
+| Bouclier sacré | 240 | 10 s | 30 % de blocage en plus, quatre charges. Chaque blocage rend 181 et 6,5 % des dégâts des sorts, menace 20 % plus forte |
+| Frappe sacrée | 20 | 10 s, 6 avec Shieldsworn | La moitié de cette somme : l’arme, 81 à 105, 43 % des dégâts des sorts |
+| Shieldsworn | | avec Frappe sacrée | 181 et 6,5 % des dégâts des sorts tant que Bouclier sacré a une charge, menace 20 % plus forte |
+| Templar’s Bulwark | 110 | 5 min | Absorbe autant que toute sa vie, 8 s |
+
+Fureur vertueuse multiplie sa menace par 1,8, et encore par 1,9 ce qui est du Sacré : Consécration, sceau, jugement et bouclier en font donc presque deux fois plus que le même coup de masse.
+
+**Sa mana borne sa menace.** Avec une barre pleine sans fin, il ferait 29 % de menace de plus, seul. En trois minutes, WoWSims lui compte 3,7 Consécrations seul et 18,7 en raid, pour 22 possibles : c’est la première chose qu’il ne peut plus payer. Le Jugement de sagesse d’un autre Paladin vaut 8 % de menace au bâti équilibré et 19 % au bâti de menace. Une potion ou une rune de mana compte donc dans sa préparation, et l’Intelligence comme la mana par cinq secondes se pèsent sur la page Combat quand son but n’est pas de tenir. Une rune coûte de la vie : ce n’est pas compté.
+
+**Le Sceau de piété fait plus de menace que le Sceau de fureur**, dans WoWSims aussi : 6 % de plus au bâti équilibré, 9 % au bâti de menace, pour 2,6 % de survie en moins, celle qu’absorbait l’autre sceau. L’habitude est dans la salle Adversaire. La page de la référence garde le Sceau de fureur, l’addon aussi.
+
+**Ses habitudes**, dans la salle Adversaire : le sceau, engager sans Sceau du croisé (15 % de menace en moins), laisser Consécration de côté (12 % en moins).
+
+**Sa préparation** est celle de sa page, sans charge de sapeur, et son groupe est le sien : le Cri démoralisant d’un Guerrier, mais ni Malédiction de faiblesse ni Justification ; Épines, l’Aura de vindicte qu’il porte, Jugement de sagesse.
+
+**Ses règles à ne pas reperdre.**
+
+- **Rétribution** garde jusqu’à quatre coups, pour un blocage ou un critique reçu. Le coup blanc suivant, même raté, les donne tous au même instant, et chacun réveille le sceau et l’arme. Une frappe du Totem Furie-des-vents les dépense pour rien.
+- **Le sceau frappe 10 ms après le coup**, et ni lui ni Shieldsworn ne réveillent une pièce. La pose de Consécration, elle, compte comme un sort qui touche chaque ennemi : Jugement de sagesse et les pièces l’entendent, ses battements non.
+- **Frappe sacrée avec Shieldsworn** part du bouclier : elle ne réveille jamais le Totem Furie-des-vents.
+- **Ce qui absorbe se vide dans l’ordre** : la bulle d’une pièce, Templar’s Bulwark, puis celle du Sceau de fureur. Une bulle nouvelle remplace la précédente, elles ne s’ajoutent pas.
+- **Le Sceau du croisé accélère de 40 %** celui qui le porte avant l’engagement. Le sceau qui le remplace au départ étire ce qui reste du premier coup, de 50 millisecondes en moyenne. Une fois sur cinquante, un coup du boss tombe alors après Templar’s Bulwark plutôt que dessous : 0,1 % de ce qu’il encaisse en 45 secondes.
+- **Iron Creed** baisse ce qu’il prend pendant six secondes après chaque Frappe sacrée, qu’elle touche ou non.
+
+**Ses ensembles et ses reliques.** Sont joués : Battlegear of Eternal Justice à 3 pièces (100 points de mana, un jugement sur cinq), Justice Armor à 5 (Horion sacré une seconde plus tôt), Justice Battlegear à 5 (le jugement une demi-seconde plus tôt), Justice Battleplate à 4 (expertise), Lightforge et Soulforge, The Gladiator, Deathbone, Bloodmail. Steadfast Libram renforce son bouclier de 30 % tant que Bouclier sacré est actif, Libram of Fervor le Jugement du Croisé. The Darksoul ne donne sa défense qu’à un forgeron : elle est comptée, et l’infobulle le dit. Sont dits et non comptés : Redemption Armor à 2 et 4 pièces, Chain of the Scarlet Crusade à 4 et 6, Libram of Hope, Libram of Divinity, et 2 % de dégâts contre les morts-vivants de quatre petits ensembles.
+
+**Ce qui n’est pas joué**, en plus de [ce qui ne l’est pour aucun tank](CLASSES.md#les-coups-du-boss) : le Jugement de lumière, les soins qu’il lance, Imposition des mains, le Jugement du Croisé d’un autre Paladin sur les autres créatures, et la Forme de pierre du Nain, que la référence garde pour quand sa vie tombe bas.
+
+### À mesurer en jeu pour le Paladin Protection
+
+- **Ce qu’une potion, une rune ou le Jugement de sagesse lui rend** fait une demi-menace par point dans la référence. Un compteur de menace le dirait en un combat.
+- **Le Sceau de piété contre le Sceau de fureur**, trois minutes chacun, à la même tenue : « Mes vrais combats » a les dégâts, pas la menace.
+- **Les noms français** de Templar’s Bulwark et de Shieldsworn. Le nom du client passe avant celui de l’addon.
+
+## Le Paladin Sacré
+
+Au niveau 60, un Paladin qui soigne lit des **HPS** : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat. C’est ce que ses sorts peuvent soigner, pas ce qu’affichera un compteur ([ce que vaut une pièce pour un soigneur](CLASSES.md#les-soins)). Il a son propre moteur, celui des lanceurs de sorts, à côté de celui qui frappe : `Healers.lua` pour ce que tous les soigneurs partagent, `PaladinHeal.lua` pour lui. Vindicte n’a pas bougé, à la décimale près.
+
+Avec la tenue d’essai de WoWSims, puis une tenue de raid, en HPS, chaque durée à un cinquième près :
+
+| | 15 s | 45 s | 180 s | 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Une personne, en raid | 1 645 | 1 211 | 710 | 631 |
+| Un groupe, en raid | 1 738 | 1 218 | 711 | 632 |
+| Une personne, tenue de raid | 2 234 | 1 860 | 1 207 | 1 108 |
+| Un groupe, tenue de raid | 2 314 | 1 877 | 1 207 | 1 108 |
+
+Seul, sans aucune aide, 704 en quarante-cinq secondes et 301 en trois minutes. Un groupe ne change presque rien : il n’a qu’un sort qui soigne plusieurs personnes, et il coûte cher. Oath of Light, posé sur celui qui prend les coups, ajoute 350 à 600 points à chacun de ses soins sur lui : sans ce talent, il perd 42 % de ses soins en trois minutes.
+
+**Ce que vaut un point**, en points de soin, sur une personne. « 2,3 » : un point d’Intelligence soigne autant que 2,3 points de soin. À 0,4 près au plus pour l’Intelligence et l’Esprit, à 0,7 pour la mana, à deux à dix points pour le critique.
+
+| | Durée | Intelligence | Esprit | Mana par 5 s | 1 % de critique |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Tenue d’essai | 15 s | 0,4 | 0 | 0 | 19 |
+| | 45 s | 3,6 | 0,2 | 1 | 38 |
+| | 180 s | 2,3 | 0,9 | 4 | 25 |
+| Tenue de raid | 45 s | 1,6 | 0,1 | 0 | 42 |
+| | 180 s | 1,8 | 0,4 | 2 | 30 |
+
+Le critique vaut le double de ce qu’il vaut à un Prêtre : Illumination rend 70 % du prix de chaque soin critique, et Infusion of Light en fait partir un autre plus vite. DeltaSim ne se sert pas de ces points pour répondre : il joue les combats avec la pièce.
+
+### Comment il compte sa mana
+
+L’Éclair lumineux rang 5 est son sort le plus économe : il reçoit tout ce qu’Oath of Light ajoute, pour 115 de mana. C’est aussi celui qu’il répète. Les trois allures du Prêtre, qui opposent un sort fort à un sort économe, lui feraient perdre des soins. Il compare donc ce qu’il peut dépenser chaque seconde jusqu’à la fin, potions prêtes et mana qui revient comprises, à ce que coûte la chaîne de ce rang :
+
+| Ce qu’il a | Ce qu’il fait |
+| --- | --- |
+| Trois fois assez, et un groupe | Light’s Vigil, puis l’Horion sacré qui la déclenche |
+| Un quart de trop | Lumière sacrée sous Infusion of Light, sinon Horion sacré, sinon Éclair lumineux au dernier rang |
+| Presque assez (0,85), avec une potion ou une rune qui reviendrait avant la fin | la même chose : elle part plus tôt, et resservira |
+| Moins | Éclair lumineux rang 5 |
+| Moins de la moitié | il se repose d’une traite, jusqu’à ce que sa mana ait un dixième d’avance sur le combat, ou qu’une potion revienne |
+
+**Faveur divine** va à l’Horion sacré quand il est à l’aise : critique à coup sûr, il ouvre quinze secondes de Lumières sacrées rapides. Sinon elle attend une Lumière sacrée déjà rapide.
+
+Chaque seuil a été déplacé, sur soixante combats différents (15 secondes à 7 minutes, seul ou en raid, deux tenues) : aucun autre ne fait mieux de plus de 0,3 % en moyenne. Boire tôt rapporte jusqu’à 5 % d’un combat de trois minutes. Une seule autre façon ferait mieux : vider sa mana, puis ne plus soigner personne pendant une minute entière, 7 à 11 % de plus seul pendant trois à sept minutes. Aucun soigneur ne joue ainsi, et DeltaSim ne le compte pas.
+
+Ses réponses ne vont pas et viennent avec la durée : sur 56 pièces et dix durées, d’une minute à cinq et demie, aucune réponse nette ne s’inverse quand le combat dure trente secondes de plus. Deux passent une seule fois de « moins bien » à « mieux », parce que la mana finit par compter plus que la force.
+
+**D’où vient cette liste.** WoWSims n’en publie pas. La sienne s’appelle « Holy Testing » : elle change de sort à 80 et à 50 % de mana, sans regarder combien de temps le combat dure encore, et vise au hasard. Le même personnage soigne avec elle 943 HPS en quarante-cinq secondes et 596 en trois minutes, contre 1 215 et 719 avec celle de DeltaSim. Le « ? » à côté d’une réponse le dit au joueur.
+
+### Ce qui est simulé
+
+- **Ses sorts** : Lumière sacrée au dernier rang, et le rang du livre à cocher dans l’Atelier, Éclair lumineux aux rangs 5 et 6, Horion sacré, Light’s Vigil, Faveur divine. Oath of Light est sur celui qui prend les coups avant le premier.
+- **Ses talents** : tous ceux qui changent un soin, dont Illumination, Infusion of Light, Holy Power, Lumière guérisseuse, Boundless Light, Reverence.
+- **La mana**, comme pour le Prêtre : l’Esprit et la règle des cinq secondes, la potion, la rune, le totem, Innervation. Ses bénédictions, Sagesse et Rois, sont dans la préparation du raid.
+- **Ses pièces** : ses librams, ses gants d’Éclair lumineux, les cinq pièces de Lightforge et de Soulforge, Freethinker’s, Justice, Green Dragon Mail, et tout ce qui sert à n’importe quel soigneur. **L’ordre de deux bijoux à activer** est mesuré pour lui.
+
+### Ses écarts
+
+Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_paladin.py`), 3 000 combats de chaque côté, d’une seule durée :
+
+| | Cas | Écart moyen | Le plus grand |
+| --- | ---: | ---: | ---: |
+| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,10 % | 0,16 % |
+| Un groupe de cinq, de même | 7 | 0,13 % | 0,24 % |
+| Un talent, un autre peuple, une aide du raid, le livre | 24 | 0,22 % | 0,49 % |
+| Un bijou, un libram, un enchantement, une pièce | 28 | 0,21 % | 0,36 % |
+| Un ensemble | 5 | 0,17 % | 0,30 % |
+
+Ce qu’un changement rapporte, en pour cent du total : à 0,10 point près en moyenne sur 57 changements, 0,34 au pire. Aucun changement d’au moins 1 % n’a le mauvais signe. Deux, presque nuls, n’ont pas le même des deux côtés : Green Dragon Mail (+0,03 contre −0,10 %) et le retrait de Horion sacré avec ce qui en dépend (+0,15 contre −0,04 %).
+
+### Ses règles à ne pas reperdre
+
+`tests/paladin_holy.py` les vérifie sur des combats lus événement par événement.
+
+- **Oath of Light** ajoute ses points avant ce qui multiplie le soin, et sans les tirer au hasard.
+- **Holy Power** ne renforce que la part critique d’un soin (`EV-0290`).
+- **Illumination** rend 70 % du prix écrit, avant toute remise.
+- **La charge de Faveur divine** s’en va un instant après le soin : un Horion sacré lancé aussitôt derrière une Lumière sacrée est critique lui aussi.
+- **Une potion qui revient finit son repos**, même s’il la boit à l’instant même.
+- **Talisman d’ascension** ne monte qu’avec les soins partis après lui.
+
+### Ce qui n’est pas compté
+
+- **Jugement et Sceau de Lumière ou de Sagesse** : ils rendent vie et mana à ceux qui frappent, et ce soigneur ne frappe pas. Un Paladin qui s’approche pour juger soigne donc plus que ne le dit l’addon.
+- **Imposition des mains**, une fois par heure pour toute sa mana, et les coups qui retardent une incantation (Spiritual Focus ne vaut rien ici).
+- **Illumination sur Light’s Vigil** : le texte du talent la nomme, mais son soin n’a pas de prix. Rien n’est rendu, comme dans la référence.
+- **Des pièces annoncées « à vérifier »** : Libram of Divinity, les six pièces de Redemption (Holy Power, dont le sort ne dit ni la force ni la durée), les deux de Teachings of the Furbolgs, et [celles de tous les soigneurs](PRETRE.md#ce-qui-nest-pas-compté). Deux pièces de Redemption renforcent Jugement de Lumière : sans effet ici, puisqu’il ne juge pas.
+- **L’excès de soin**, les blessés, les déplacements, la mort.
+
+**À mesurer en jeu.** Un Horion sacré lancé aussitôt après une Lumière sacrée sous Faveur divine est-il critique lui aussi ? Light’s Vigil soigne-t-elle tout le groupe, et rend-elle l’Horion sacré à l’instant ? Que donne Holy Power de Redemption ? Et comment un vrai Paladin de ce niveau se repose-t-il ?
 
 ## Le Paladin avant le niveau 60
 

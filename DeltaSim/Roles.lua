@@ -186,6 +186,9 @@ end
 function R.sync()
  local role,why=R.read()
  local state=S.state or {}
+ if role.side~="heal" and class.combat and class.combat.heals and state.sheet then state.people=(state.sheet.options or {}).group end
+ -- The healer's side leaves before his engine does: the stage keeps an engine as its files left it (Stage.lua).
+ if role.side~="heal" and class.combat and class.combat.turn then class.combat.turn(false) end
  local turned=DeltaSimStage.play(role.key)
  local engine=S.live and (S.live.level==60 and R.fights(role) or S.beta.level() and R.early(role)) and class.engine or nil
  -- Points are a choice beside a fight, and the first answer without one.
@@ -211,8 +214,8 @@ end
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 local function said(key)
  -- What measures something else than damage says so, or does not name it (S.measure).
- -- A healer keeps his own words with points too: they never speak of damage.
- local other=(S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
+ -- A healer keeps his own words with points too: they never speak of damage. Those that are true of his class alone end with his name, SHAMAN.heal.
+ local other=S.mana and S.mana.heals and S.texts[key.."."..S.mana.key] or (S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
  if other then return other end
  if S.engine=="caster" then return S.texts[key.."."..class.key] or S.texts[key..".caster"] or nil end
  local own=S.engine and S.mana
@@ -223,18 +226,12 @@ local function said(key)
  if not class.engine then return text end
  return text and text:gsub(words["role.ofClass"],words["role.ofRole"]) or key=="role.noFight" and words[key]:gsub(words["role.ofClass"],words["role.ofRole"]) or nil
 end
--- A page asks for hundreds of sentences: each one is looked for once, until another role or another language speaks.
-local heard
-S.language.follow(function() heard={} end)
-function S.language.voice(key)
- local text=heard[key]
- if text==nil then text=said(key) or false;heard[key]=text end
- return text or nil
-end
-local function renew(text)
+function S.language.voice(key) return S.language.heard(key,said) end
+-- borrowed: the talents of the sheet are those of a known build of the last role, that nobody could read in the game.
+local function renew(text,borrowed)
  if S.planner then S.planner.stop() end
  -- What fights is not the same any more: the sheet on trial is made again.
- if S.sheet and S.sheet.engine~=S.engine then S.read(true) end
+ if S.sheet and (S.sheet.engine~=S.engine or borrowed) then S.read(true) end
  S.last=nil;S.past={};S.changed(text)
  if S.auto then S.auto.reset() end
  if S.reminders then S.reminders.update() end
@@ -246,7 +243,7 @@ function R.choose(name)
  S.state.role=name
  -- Talents that nobody could read were those of a known build of the last role: they do not say the next one.
  if not name and class.engines and S.live and S.live.fallback then S.live=M.live(S.state) end
- if R.sync() then renew(T("role.now",R.now.name)) else S.Draw() end
+ if R.sync() then renew(T("role.now",R.now.name),class.engines and S.sheet and S.sheet.fallback) else S.Draw() end
 end
 -- The destination of the talents changed. A new one says how the player wants to play: the last choice wins.
 function R.follow(new)

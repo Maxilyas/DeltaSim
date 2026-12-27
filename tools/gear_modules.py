@@ -3,7 +3,7 @@ enchants and the suffixes are in Gear.lua (tools/gear.py), what a class may wear
 
 The Hunter has an engine and one way to be played (engine="mana", ManaProfiles.lua). For the others the module says how
 the class can be played (roles), which statistics count for each way (epStats of the reference) and the weights that the
-reference publishes for it, if any. Some of them have an engine too: the Paladin the Hunter's, for one role of his three,
+reference publishes for it, if any. Some of them have an engine too: the Paladin the Hunter's, for two of his three roles,
 the Warrior his own (engine="rage"), for all of his, the Mage (engine="caster", CasterProfiles.lua). The Shaman has two, the Mage's and his own.
 docs/CLASSES.md says what each step asks for."""
 import json,re
@@ -140,9 +140,10 @@ def build(key,c):
 # ---- the classes without an engine
 SPECS=repo/'ui/specs'
 def read(path):
-    """A file of the reference. The Smite Priest left it on 26 November 2026, the Warlock's SM/Ruin on 21 December: tools/kept has them."""
+    """A file of the reference. The Smite Priest left it on 26 November 2026, the Warlock's SM/Ruin on 21 December: tools/kept has them.
+    What it never had is ours, in tools/ours: the outfits of a Shaman who heals."""
     p=SPECS/path
-    return (p if p.exists() else root/'tools/kept'/p.name).read_text(encoding='utf8')
+    return next(q for q in (p,root/'tools/kept'/p.name,root/'tools/ours'/p.name) if q.exists()).read_text(encoding='utf8')
 # The numbers of the reference in the words of Gear.lua. A role also reads the percentages that a rating gives: the
 # melee ones, the spell ones, or both. The Paladin's page also weighs a point of skill with the weapon in his hand: no spec
 # lists it (epPseudoStats), so no role keeps it, and a piece that adds one says that this part is not counted.
@@ -297,7 +298,7 @@ PLAIN={
    'twohandedWeaponSpecialization=3 impale=2')]),
  # The four outfits of the first role are those of the fights stored with the tests (tests/combat_refs.json). They stay
  # first and in this order: ManaProfiles.lua finds his two rotations by their place.
- 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',fights=('retribution',),styles=dict(retribution='unsealed_wrath',shock='holy_shock'),pet='PetNone',roles=[
+ 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',engines=dict(retribution='mana',holy='caster',tank='mana'),fights=('retribution','holy','tank'),styles=dict(retribution='unsealed_wrath',shock='holy_shock',tank='tank',threat='tank'),pet='PetNone',roles=[
   dict(key='retribution',spec='paladin/retribution',tree=3,two=True,weights=[('UnsealedWrath','paladin/retribution/presets.ts','UnsealedWrathEpWeights'),('HolyShock','paladin/retribution/presets.ts','HolyShockEpWeights')],
    builds=[('retribution',('paladin/retribution/builds/unsealed_wrath.siml',),dict(pre='paladin/retribution/gear_sets/default.gear.siml',bis='paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml')),
     ('shock',('paladin/retribution/builds/holy_shock.siml',),dict(pre='paladin/retribution/gear_sets/holy_shock.gear.siml',bis='paladin/retribution/gear_sets/p1_holy_shock.gear.siml'))]),
@@ -334,13 +335,13 @@ PLAIN={
    ('smiteRoad','smite','powerInLight=5 twinDisciplines=5 wandSpecialization=2 holyPrecision=3 mentalStrength=5 penance=1 holySpecialization=5 divineFury=5 meditation=3 mentalAgility=3 '
    'innerFocus=1 powerInfusion=1 twilightFocus=3 holyNova=1 spellWarding=1 searingLight=2 shadowFocus=3 silentResolve=2')]),
  # Both sets of talents of his page wear the same outfits.
- 'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana'),fights=('elemental','enhancement'),roles=[
+ 'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana',restoration='caster'),fights=('elemental','enhancement','restoration'),roles=[
   dict(key='elemental',spec='shaman/elemental',tree=1,weights=[('elemental','shaman/elemental/presets.ts','DefaultEpWeights')],
    builds=[('elemental',('shaman/elemental/defaults.siml',),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml')),
     ('focus',('shaman/elemental/presets.ts','ShamanisticFocusTalents'),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml'))]),
   dict(key='enhancement',spec='shaman/enhancement',tree=2,two=True,mind=True,weights=[('enhancement','shaman/enhancement/presets.ts','PreRaidEpWeights')],
    builds=[('enhancement',('shaman/enhancement/defaults.siml',),dict(pre='shaman/enhancement/gear_sets/pre_raid.gear.siml',bis='shaman/enhancement/defaults.siml'))]),
-  dict(key='restoration',spec='shaman/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[('riptide',('shaman/restoration/presets.ts','RestorationTalents'),{})])],
+  dict(key='restoration',spec='shaman/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[('riptide',('shaman/restoration/presets.ts','RestorationTalents'),dict(pre='shaman_healer_pre_raid.gear.siml',bis='shaman_healer_raid.gear.siml'))])],
   # From the top of the trees, the raid builds of the reference learn Stormstrike at level 32 and Water Shield at 43. Here
   # each talent comes the day it opens: Mental Dexterity at 17, Stormstrike at 25, Flurry at 30, then what heals and refills;
   # Elemental Alacrity at 17, Clearcasting at 20; Water Shield at 20, Mana Tide at 25, Purification at 39, Riptide at 40.
@@ -386,9 +387,9 @@ PLAIN={
    'demonicKnowledge=3 demonicEmbrace=1 masterDemonologist=5 demonicPact=1 improvedCorruption=5 improvedLifeTap=2 improvedDrains=3 suppression=5 pandemic=3 malevolence=2'),
    ('destructionRoad','destruction','bane=5 aftermath=5 shadowburn=1 ruin=4 conflagrate=1 agonizingFlames=3 ruin=5 fireAndBrimstone=3 baneOfHavoc=1 cataclysm=1 shadowAndFlame=5 incinerate=1 '
    'cataclysm=3 suppression=5 improvedCorruption=5 improvedLifeTap=2 improvedBaneOfAgony=2 pandemic=3 amplifyCurse=1')]),
- # The Balance Druid fights with spells (DruidCombat.lua), the cat with an engine of his own (DruidCat.lua). The bear and the
- # healer keep statistics and points.
- 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana'),fights=('balance','cat'),styles=dict(cat='cat',hybrid='hybrid'),roles=[
+ # The Balance Druid fights with spells (DruidCombat.lua), the cat and the bear with an engine of their own (DruidCat.lua, DruidBear.lua).
+ # The healer keeps statistics.
+ 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana',bear='mana'),fights=('balance','cat','bear'),styles=dict(cat='cat',hybrid='hybrid',bear='bear'),roles=[
   dict(key='balance',spec='druid/balance',tree=1,weights=[('balance','druid/balance/presets.ts','DefaultEpWeights')],
    builds=[('balance',('druid/balance/defaults.siml',),dict(pre='druid/balance/gear_sets/pre_raid.gear.siml',bis='druid/balance/defaults.siml'))]),
   dict(key='cat',spec='druid/feralcat',tree=2,weights=[('cat','druid/feral_ep.ts','CatEp')],forms=True,

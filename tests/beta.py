@@ -619,8 +619,8 @@ M.prepareRaid(z,true,S.state);S.changed();S.read();assert(z.autoRaid and count(z
 return string.format("%s: %.1f DPS from an old sheet as from a new one, %.1f with the raid that was put on it OK",B.who(),fresh,raised)'''))
 
 def trial():
-    """A Shaman or a Druid of level 60 who heals: his sheet of 0.28 was for statistics, and the piece that he tries stays on it."""
-    for token,role in (('SHAMAN','restoration'),('DRUID','bear')):
+    """A Druid of level 60 who heals, the last role without a fight: his sheet of 0.28 was for statistics, and the piece that he tries stays on it."""
+    for token,role in (('DRUID','restoration'),):
         vm=advice.session(token,role,60,'Alliance')
         vm.execute(LUA,name='tests/beta.py')
         vm.execute('''
@@ -629,7 +629,7 @@ local z=S.sheet;z.engine,z.dpsVersion,z.autoRaid=nil,nil,nil
 local id;for _,q in ipairs(pieces(40,3)) do if q.slot==5 or q.slot==1 or q.slot==9 then id=q break end end
 id=assert(id);assert(M.equip(z,id.slot,id.item.id));local worn=S.live.gear[id.slot];assert(worn~=id.item.id)
 S.changed();S.read();assert(S.sheet==z and z.gear[id.slot]==id.item.id,"the piece on trial is gone")''')
-    print("A piece on trial of a healer and of a tank stays after an update OK")
+    print("A piece on trial of a healer without a fight stays after an update OK")
 
 def rare(name,level):
     """A power that comes back in two minutes or more is not played below level 60, by any engine, and the tooltip says so. A Paladin had a

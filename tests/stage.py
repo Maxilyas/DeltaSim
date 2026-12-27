@@ -8,7 +8,7 @@ import sys
 import ui,modules
 
 # The class as it would be with the engine that casts alone, and words that the other one writes as it loads and with each language.
-CASTS='local c=DeltaSimClasses.active;c.engine,c.engines,c.fights="caster",nil,{elemental=true}'
+CASTS='local c=DeltaSimClasses.active;c.engine,c.engines,c.fights="caster",nil,{elemental=true,restoration=true}'
 WORDS='DeltaSimEffectInfo.tips[17774]="un mot de celui qui frappe";DeltaSim.language.follow(function() spoken=(spoken or 0)+1 end)'
 
 def alone():
@@ -30,7 +30,7 @@ for j,build in ipairs(class.builds) do if build.role=="elemental" then
 end end
 local function keys(t) local l={};for k in pairs(t) do l[#l+1]=tostring(k) end;table.sort(l);return table.concat(l,",") end
 local function whole(v) if type(v)~="table" then return tostring(v) end;local l={};for k,q in pairs(v) do l[#l+1]=tostring(k).."="..whole(q) end;table.sort(l);return "{"..table.concat(l,",").."}" end
-add(whole(db.sets),whole(db.buffs),whole(M.raid),whole(M.food),whole(M.buffGroups),keys(db.consumes),keys(M),keys(E),keys(DeltaSimItems.items),whole(DeltaSimEffectInfo))
+add(whole(db.sets),whole(db.buffs),whole(M.raid),whole(M.food),whole(M.buffGroups),whole(db.consumes),keys(M),keys(E),keys(DeltaSimItems.items),whole(DeltaSimEffectInfo))
 return table.concat(out,"|")'''
     a,b=one.execute(code),two.execute(code)
     assert(a==b),[(x[:200],y[:200]) for x,y in zip(a.split("|"),b.split("|")) if x!=y][:3]
@@ -42,8 +42,15 @@ assert(not DeltaSimStage.play("elemental"),"it was already there")
 assert(DeltaSimStage.play("enhancement") and class.engine=="mana" and class.combat.key=="SHAMAN.enhancement" and not class.combat.caster)
 for j,v in ipairs(now()) do assert(v~=cast[j],"shared by both engines: "..j) end
 assert(DeltaSimEffectInfo.tips[17774]=="un mot de celui qui frappe" and db.sets[122][2].hr==5 and cast[6][122][2]~=db.sets[122][2])
+-- The drinks that neither of them changes are kept once, and one that he changes is his alone.
+local own,all=0,0;for id,row in pairs(db.consumes) do all=all+1;if row~=cast[8][id] then own=own+1 end end
+assert(own>0 and own<all/4 and db.consumes[17708]~=cast[8][17708],own.." of "..all)
 -- A role that has no engine gets the one of the first role, as at login.
-assert(not DeltaSimStage.play("restoration") and class.engine=="mana")
+assert(not DeltaSimStage.play("nobody") and class.engine=="mana")
+-- Who heals has the engine of who casts, and each side of it leaves the other as it was (Healers.lua).
+assert(DeltaSimStage.play("restoration") and class.engine=="caster" and not DeltaSimStage.play("elemental") and class.combat.turn(true) and M.food~=cast[3] and class.combat.turn(false))
+for j,v in ipairs(now()) do assert(v==cast[j],"not back after a healer: "..j) end
+assert(DeltaSimStage.play("enhancement"))
 assert(DeltaSimStage.play("elemental"));for j,v in ipairs(now()) do assert(v==cast[j],"not back in place: "..j) end
 assert(DeltaSimEffectInfo.tips[17774]~="un mot de celui qui frappe")
 -- The files of the one that is away do not write their words over those of the other.
@@ -51,7 +58,7 @@ local n=spoken;DeltaSim.language.again();assert(spoken==n)
 DeltaSimStage.play("enhancement");DeltaSim.language.again();assert(spoken==n+1)
 ''')
     # A class with one engine: the same question as before, and nothing to play.
-    for token,engine in (("ROGUE","rogue"),("WARRIOR","rage"),("MAGE","caster"),("PALADIN","mana")):
+    for token,engine in (("ROGUE","rogue"),("WARRIOR","rage"),("MAGE","caster")):
         modules.load(token).execute('''
 for _,name in ipairs({"rogue","rage","caster","mana"}) do assert(DeltaSimStage.enter(name)==(name=="%s"),name) end
 assert(DeltaSimStage.play("any")==false)'''%engine)
@@ -96,9 +103,16 @@ local talents=DeltaSimProfiles.copy(S.sheet.talents);S.sheet.talents.stormstrike
 W.change(function(b) W.rooms.sets.wear(b,kept.outfit) end);clean("kept outfit worn")
 assert(not S.sheet.talents.stormstrike and not S.sheet.options.air,"the talents of the other way to play came with the pieces")
 S.sheet.talents=talents
--- The third role has no engine: statistics, or points.
-R.choose("restoration");mockDrain(60000);assert(not S.engine and not S.mana and S.unit~="DPS");round("restoration")
-R.choose("elemental");mockDrain(60000);assert(S.engine=="caster" and S.unit=="DPS")
+-- The third role heals with the engine of the first one. Whatever the way from one to another, each has its unit, its sheet, its drinks and its
+-- raid, and the same fights as the first time.
+local M,first=DeltaSimProfiles,{}
+for _,q in ipairs({"restoration","enhancement","elemental","restoration","elemental","enhancement","restoration","elemental"}) do
+ R.choose(q);mockDrain(60000);local heals=q=="restoration"
+ assert(S.engine==(q=="enhancement" and "mana" or "caster") and S.sheet.engine==S.engine and S.unit==(heals and "HPS" or "DPS") and (S.mana.heals or false)==heals,q)
+ assert(S.same(S.sheet.consumes,M.food) and S.same(S.sheet.buffs,M.raid) and (S.sheet.consumes[249869] or false)==heals,q.." drinks what another role does")
+ S.simulate(false,true,true);mockDrain(200000);first[q]=first[q] or S.results.dps;assert(S.results.dps==first[q],q.." "..S.results.dps.." "..first[q])
+ if heals and not first.seen then first.seen=true;round(q) end
+end
 -- Points on request, whichever engine is in place.
 S.toggleMode(true);mockDrain(60000);assert(S.ep and S.unit=="EP");clean("points")
 R.choose("enhancement");mockDrain(60000);assert(S.ep and S.unit=="EP" and S.engine=="mana");clean("points of the other")

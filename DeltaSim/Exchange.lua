@@ -107,7 +107,7 @@ for key,names in pairs(groups) do for name in names:gmatch("%a+") do part[name]=
 local number={strengthOfEarthTotem=1,graceOfAirTotem=1,battleShout=1,greaterBlessingOfMight=1,greaterBlessingOfWisdom=1,manaTideTotems=1,darkInspiration=5,innervates=1,powerInfusions=1,
  atieshMage=1,atieshWarlock=1,atieshDruid=1,atieshPriest=1,stoneskinTotem=1}
 local weakens={sunder="sunderArmor",exposeArmor="exposeArmor",curseOfRecklessness="curseOfRecklessness",faerieFire="faerieFire",curseOfElements="curseOfElements",giftOfArthas="giftOfArthas",
- insectSwarm="insectSwarm",curseOfWeakness="curseOfWeakness",vindication="vindication"}
+ insectSwarm="insectSwarm",curseOfWeakness="curseOfWeakness",vindication="vindication",shout="demoralizingShout"}
 -- The cat of a Hunter, by its attack speed (ManaProfiles.lua).
 local tamed={[.74]="SlowerAttackIII",[.8]="SlowerAttackII",[1.17]="FasterAttackI",[1.25]="FasterAttackII",[1.33]="FasterAttackIII",[1.43]="FasterAttackIV",[1.54]="FasterAttackV",[1.67]="FasterAttackVI",[2]="FasterAttackVII"}
 -- What the page of each class asks besides: its word for the class, the options, the distance and the reaction (presets.ts,
@@ -119,16 +119,18 @@ local pages={
  WARRIOR=function(o) return "dpsWarrior",'{"queueDelay":250,"startingRage":50,"useBattleShout":true,"defaultStance":"WarriorStanceBerserker","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",25 end,
  MAGE=function() return "mage",'{"defaultMageArmor":"MageArmorMageArmor"}',20 end,
  PRIEST=function(_,b) return "dpsPriest",'{"armor":"InnerFire","preShadowform":true}',S.class.combat.homeless(b) and 8 or 20 end,
- WARLOCK=function(o,b)
+ WARLOCK=function(o,b,d)
   local D=S.class.combat
   local demon,gift
-  if D and D.demons then demon,gift=D.demons(b.talents or {},D.style(b),o) end
+  if D and D.demons then demon,gift=D.demons(b.talents or {},D.style(b,d.duration),o) end
   return "warlock",'{"armor":"DemonArmor","soulShards":32,"summon":'..quote(demon or "NoSummon")..',"sacrificedDemon":'..quote(gift or "NoSummon")..',"curseOptions":'..quote(o.noCurse and "NoCurse" or "Elements").."}",20
  end,
  SHAMAN=function() return "elementalShaman","{}",20 end,
  DRUID=function() return "balanceDruid","{}",20 end,
  -- A healer has the page of a healer: a prayer heals his group there, and one jump is enough for one person.
  ["PRIEST.heal"]=function(o) return "healerPriest",'{"armor":"InnerFire"}',20,nil,',"prayerOfMendingJumps":'..(o.group or 1) end,
+ ["PALADIN.heal"]=function() return "holyPaladin","{}",20 end,
+ ["SHAMAN.heal"]=function() return "restorationShaman","{}",20 end,
  -- The second engine of a class has a page of its own (Stage.lua). Then come its reaction, the options that are not those of the
  -- class, whether he stands in front, whether the enemy bleeds.
  ["SHAMAN.enhancement"]=function(o)
@@ -142,6 +144,8 @@ local pages={
 -- Who holds the enemy has the page of a tank: he is the one it looks at, and somebody heals him (defaults.siml, presets.ts).
 local holders={
  WARRIOR=function(o) return "protectionWarrior",'{"queueDelay":250,"useBattleShout":true,"defaultStance":"WarriorStanceDefensive","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",0,nil,nil,true end,
+ PALADIN=function() return "protectionPaladin","{}",5,nil,nil,true end,
+ DRUID=function(o) return "feralBearDruid","{}",25,nil,o.bleeding and not o.bloodless and ',"assumeBleedActive":true' or "",true,o.bloodless end,
 }
 X.pages=pages
 local function object(t) local keys={};for k in pairs(t) do keys[#keys+1]=k end;table.sort(keys);for j,k in ipairs(keys) do keys[j]=quote(k)..":"..t[k] end;return "{"..table.concat(keys,",").."}" end
@@ -168,7 +172,7 @@ function X.fight(b,d)
  for id,on in pairs(b.consumes) do
   local x=on and db.consumes[id]
   local kind=x and x.kind
-  local place=kind==1 and ((x.mana or D and D.potions and D.potions[id]) and "resourcePotId" or "offensivePotId") or kind==2 and "flaskId" or kind==3 and id~=12217 and "foodId"
+  local place=kind==1 and (holds and DeltaSimFoe.potions[id] and "defensivePotId" or (x.mana or D and D.potions and D.potions[id]) and "resourcePotId" or "offensivePotId") or kind==2 and "flaskId" or kind==3 and id~=12217 and "foodId"
    or kind==5 and id~=10646 and "explosiveId" or kind==12 and "conjuredId" or (kind==13 or kind==6) and "mhWeaponImbueId"
   if kind==11 then elixirs[#elixirs+1]=id elseif place and not drinks[place] then drinks[place]=tostring(id) elseif x then rest[#rest+1]=id end
  end
@@ -190,7 +194,7 @@ function X.fight(b,d)
  local stats={}
  for j=1,30 do stats[j]=0 end
  stats[28],stats[30]=max(0,(t.armor or 3731)-(t.armorReduction or 0)),1428900
- local page,options,away,reaction,more,front,bloodless=(holds or D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b)
+ local page,options,away,reaction,more,front,bloodless=(holds or D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b,d)
  -- The creature looks at who is alone: whoever strikes from up close, but for the cat that stands beside it.
  if t.front and S.context.strikes() and not (b.options or {}).place then front=true end
  local one=object({level=tostring(t.level or 63),mobType=tostring(t.mob or 0),creatureFamily=tostring(t.family or 0),bleedImmune=bloodless and "true" or nil,stats="["..table.concat(stats,",").."]"})

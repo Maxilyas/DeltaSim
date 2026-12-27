@@ -1,0 +1,20 @@
+siml 1
+
+# The same Shaman with what the first raids give him, enchanted.
+head       crystalheart_skullcap + lesser_arcane_amalgamation_1509
+neck       umbrinoths_heart + necklace_healing_power
+shoulder   final_bloom_spaulders
+back       shroud_of_vitality
+chest      gloomhide_chestguard + chest_major_intellect
+wrist      spiritbound_wristguards + bracer_healing_power
+hands      hands_of_the_ancestors
+waist      grovemenders_cinch
+legs       kilt_of_eternal_devotion + lesser_arcane_amalgamation_1509
+feet       footpads_of_the_sisterhood
+finger1    astraeas_promise
+finger2    votive_ring
+trinket1   serenity_field
+trinket2   royal_seal_of_eldrethalas_18471
+main_hand  fang_of_the_forlorn + weapon_healing_power
+off_hand   evergreen_shield + shield_superior_spirit
+ranged     tidal_totem

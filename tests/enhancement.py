@@ -680,9 +680,9 @@ for page=1,4 do E.navigate(page);screen("points "..page) end
 says("points 1"," EP");E.pickSlot(18);screen("points relic")
 for _,room in ipairs({"pieces","talents","prep","target","sets"}) do E.lab(room,room=="pieces" and 16 or nil);screen("points "..room) end
 S.toggleMode(false);mockDrain(100000);assert(not S.ep and S.unit=="DPS" and S.engine=="mana")
--- The other role that fights has its own engine, the one that heals none, and he comes back to his.
+-- The two other roles have an engine of their own, and he comes back to his.
 R.choose("elemental");mockDrain(100000);assert(R.now.key=="elemental" and S.engine=="caster" and S.mana.caster and S.mana.key~="SHAMAN.enhancement" and S.unit=="DPS")
-R.choose("restoration");mockDrain(100000);assert(R.now.key=="restoration" and not S.engine and not S.mana and S.unit~="DPS");E.navigate(1);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+R.choose("restoration");mockDrain(100000);assert(R.now.key=="restoration" and S.engine=="caster" and S.mana.heals and S.unit=="HPS");E.navigate(1);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
 R.choose(nil);mockDrain(100000);assert(R.now.key==role and S.engine=="mana" and S.mana.key=="SHAMAN.enhancement" and S.unit=="DPS")
 for _,c in ipairs({"","sacs","objectifs","combat","bilan","atelier","talents","preparation","boss","tenue","contexte solo","contexte donjon","verdict 17068","quetes","role","points","dps","debug","aide"}) do
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
@@ -724,8 +724,8 @@ start();S.state.talentString=nil;S.roles.choose("enhancement");mockDrain(60000);
 assert(S.engine=="mana" and S.live.fallback and S.live.talents.maelstromWeapon and not S.live.talents.lightningOverload)
 local said;for _,w in ipairs(DeltaSimProfiles.build(S.sheet,DeltaSimDB).warnings) do if w:find("Talents illisibles",1,true) and w:find("Amélioration",1,true) then said=true end end
 assert(said,"nothing says that these talents are not his")
--- The role that heals never gets a build that fights.
-S.roles.choose("restoration");mockDrain(60000);reread();assert(not S.engine and not S.live.talents.maelstromWeapon,"a build that nobody chose")
+-- The role that heals gets a build that heals.
+S.roles.choose("restoration");mockDrain(60000);reread();assert(S.engine=="caster" and S.mana.heals and S.live.fallback and S.live.talents.riptide and not S.live.talents.maelstromWeapon,"a build that does not heal")
 ''',name="hidden talents")
     print("From level 59 to 60: answers for later, then the fights begin, and hidden talents are told OK")
 

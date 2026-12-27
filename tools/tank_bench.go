@@ -8,7 +8,8 @@
 //	RS_TRIALS=5000 RS_WEAR=<file> tank_bench warrior     -> tests/warrior_tank_wear_refs.json, one change of gear a line
 //
 // "paladin" and "bear" in the place of "warrior". RS_ONLY=balanced keeps one build, RS_CASE="raid 180" the cases that hold these
-// words, and RS_OUT writes elsewhere. RS_TRACE=1 prints one fight instead, line by line: RS_ONLY=balanced RS_CASE="page raid 180"
+// words, and RS_OUT writes elsewhere. A short fight is mostly luck: 45 seconds are played four times as often.
+// RS_TRACE=1 prints one fight instead, line by line: RS_ONLY=balanced RS_CASE="page raid 180"
 // RS_TRACE=1 tank_bench warrior Revenge 11601. RS_SEED picks it, or another luck for a whole table: what a gap keeps from one to the
 // next is a cause, the rest is luck. RS_HEALED=1 gives the tank the healer of the reference's page, who is what makes a death or a
 // burst mean something (TMI). By default he is healed whole twice a second, and what waits for a low life (Last Stand, Shield Wall,
@@ -37,7 +38,11 @@ import (
 	goproto "google.golang.org/protobuf/proto"
 )
 
-type build struct{ name, talents, pre, bis string }
+type build struct {
+	name, talents, pre, bis string
+	// What changes over the first of his outfits, for a page that has a single one, then over the other one.
+	dress, best func(*proto.Player)
+}
 
 // A tank of the reference: his builds (presets.ts), what his page gives him and what it puts on the boss (spec.ts).
 type tank struct {
@@ -104,7 +109,7 @@ type talent struct {
 }
 
 func (t *talent) turn(code string) string {
-	trees := strings.Split(code, "-")
+	trees := append(strings.Split(code, "-"), "", "")[:3] // an empty tree at the end is not written
 	ranks := []byte(trees[t.tree])
 	for len(ranks) <= t.index {
 		ranks = append(ranks, '0')
@@ -161,6 +166,42 @@ func warriorTalents() (out []talent) {
 	return
 }
 
+func paladinTalents() (out []talent) {
+	for _, t := range []struct {
+		name        string
+		tree, index int
+		ranks       byte
+	}{
+		{"divineStrength", 0, 1, '5'}, {"improvedSeals", 0, 4, '5'}, {"purifyingPower", 0, 5, '2'}, {"holyConduit", 0, 8, '2'}, {"divinePrecision", 0, 9, '2'},
+		{"consecratedGround", 0, 12, '2'}, {"holyShock", 0, 13, '1'},
+		{"divineIntellect", 1, 0, '5'}, {"redoubt", 1, 1, '5'}, {"precision", 1, 2, '3'}, {"sacredDuty", 1, 4, '2'}, {"templarsBulwark", 1, 5, '1'}, {"shieldSpecialization", 1, 7, '2'},
+		{"toughness", 1, 8, '5'}, {"swiftJudgement", 1, 9, '1'}, {"improvedRighteousFury", 1, 10, '3'}, {"anticipation", 1, 11, '5'}, {"holyShield", 1, 13, '1'},
+		{"reckoning", 1, 14, '5'}, {"ironCreed", 1, 15, '3'}, {"shieldsworn", 1, 16, '1'},
+		{"deflection", 2, 0, '5'}, {"benediction", 2, 1, '5'}, {"improvedJudgement", 2, 2, '2'}, {"conviction", 2, 3, '3'}, {"sanctifiedJudgement", 2, 4, '3'},
+		{"vindication", 2, 5, '3'}, {"eyeForAnEye", 2, 9, '2'}, {"sacredArbiter", 2, 10, '1'}, {"vengeance", 2, 14, '3'},
+	} {
+		out = append(out, talent(t))
+	}
+	return
+}
+
+// What can change what a bear deals, threatens or takes (druid.proto gives the order).
+func druidTalents() (out []talent) {
+	for _, t := range []struct {
+		name        string
+		tree, index int
+		ranks       byte
+	}{
+		{"genesis", 0, 1, '5'}, {"naturesMajesty", 0, 4, '2'}, {"naturesReach", 0, 5, '2'}, {"ferocity", 1, 0, '5'}, {"furor", 1, 1, '5'}, {"feralInstinct", 1, 3, '3'},
+		{"thickHide", 1, 5, '3'}, {"savageFury", 1, 7, '2'}, {"feralCharge", 1, 8, '1'}, {"sharpenedClaws", 1, 9, '2'}, {"predatoryStrikes", 1, 10, '3'},
+		{"lacerate", 1, 11, '1'}, {"bloodFrenzy", 1, 13, '2'}, {"leaderOfThePack", 1, 14, '1'}, {"naturalInstinct", 1, 15, '2'}, {"rendAndTear", 1, 16, '5'},
+		{"naturalReaction", 1, 17, '5'}, {"primalBite", 1, 18, '1'}, {"heartOfTheWild", 2, 1, '5'}, {"naturalist", 2, 2, '5'}, {"subtlety", 2, 5, '3'},
+	} {
+		out = append(out, talent(t))
+	}
+	return
+}
+
 func siml_(path string) *proto.IndividualSimSettings {
 	f, err := siml.ReadFile(path)
 	if err != nil {
@@ -195,8 +236,8 @@ func tanks(who string) *tank {
 		dir := "ui/specs/warrior/protection"
 		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceOrc, last: []int32{871, 12975, 20594, 1299026},
 			builds: []build{
-				{"balanced", "04-05050005-050530120301021351", "prebis_balanced", "bis_balanced"},
-				{"threat", "103-0505000500-050032120331021351", "prebis_offensive", "bis_offensive"},
+				{"balanced", "04-05050005-050530120301021351", "prebis_balanced", "bis_balanced", nil, nil},
+				{"threat", "103-0505000500-050032120331021351", "prebis_offensive", "bis_offensive", nil, nil},
 			},
 			player: func() *proto.Player {
 				return &proto.Player{Class: proto.Class_ClassWarrior, Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Blacksmithing,
@@ -221,8 +262,16 @@ func tanks(who string) *tank {
 		paladintank.RegisterProtectionPaladin()
 		dir := "ui/specs/paladin/protection"
 		set := siml_(dir + "/defaults.siml")
-		return &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceHuman,
-			builds: []build{{"balanced", set.Player.TalentsString, "default", "balanced_bis"}, {"threat", set.Player.TalentsString, "default", "offensive_bis"}},
+		// What a Judgement of Light gives back, and the threat of it, only depends on who else heals him.
+		set.Debuffs.JudgementOfLight = false
+		// The Judgement of the Crusader is his own: on the one he fights, from the pull on. Nobody else brings it, to the others neither.
+		set.Debuffs.JudgementOfTheCrusader = proto.TristateEffect_TristateEffectMissing
+		set.Player.Consumables.ExtraIds = []int32{12460} // no sapper charge: the addon keeps one explosive
+		x := &tank{class: who, dir: dir, apl: "default", race: proto.Race_RaceHuman,
+			// Its page has a single tree and a single outfit before the raids. The second build is ours: Holy Shock and Consecrated Ground in
+			// the place of the last talents of Protection and of Retribution, a sword and trinkets that strike again.
+			builds: []build{{"balanced", set.Player.TalentsString, "default", "balanced_bis", nil, nil},
+				{"threat", "05015210222021-053021023033015", "default", "offensive_bis", wear(3, 272411, 11, 19325, 12, 11815, 13, 22321, 14, 17705, -14, 1900, 15, 12602, -15, 1704), nil}},
 			player: func() *proto.Player {
 				p := goproto.Clone(set.Player).(*proto.Player)
 				p.Consumables, p.Buffs = nil, nil
@@ -232,13 +281,24 @@ func tanks(who string) *tank {
 				p.Buffs, p.Consumables = set.Player.Buffs, set.Player.Consumables
 				return set.RaidBuffs, set.PartyBuffs
 			},
-			debuffs: set.Debuffs, cases: page, ways: []scenario{habit("page")},
+			debuffs: set.Debuffs, talents: paladinTalents(), last: []int32{20594},
 		}
+		x.cases = append(page, raid("no_shield", wear(15, 0)), raid("no_libram", wear(16, 0)))
+		x.ways = append(append(x.ways, habit("page"), habit("noGround", "-20924"), habit("noCrusader", "-20308"), habit("righteous", "righteous"), habit("noWisdom", "noWisdom")),
+			peoples(proto.Race_RaceDwarf, proto.Race_RaceUndead)...)
+		return x
 	case "bear":
 		feralbear.RegisterFeralBearDruid()
 		dir := "ui/specs/druid/feralbear"
-		return &tank{class: who, dir: dir, apl: "adaptive", race: proto.Race_RaceTauren,
-			builds: []build{{"bear", "-50230332123110125511-055", "bear", "bear"}, {"hybrid", "050012-50230302123110125011-055", "hybrid", "hybrid"}},
+		x := &tank{class: "druid", dir: dir, apl: "adaptive", race: proto.Race_RaceTauren,
+			// Its page has a single outfit for each tree, before the raids. The second ones are ours: the raid's set for tanks with armor and
+			// avoidance, then its set for damage with what strikes again.
+			builds: []build{
+				{"bear", "-50230332123110125511-055", "bear", "bear", nil,
+					wear(0, 280986, 1, 21506, 2, 280987, 4, 280988, 6, 280991, 8, 280989, 9, 280990, 10, 18879, 11, 21601, 12, 19406, 13, 13965, 14, 943)},
+				{"hybrid", "050012-50230302123110125011-055", "hybrid", "hybrid", nil,
+					wear(0, 280992, 1, 19377, 2, 280993, 4, 280994, 5, 21602, 6, 280997, 8, 280995, 9, 280996, 10, 19384, 11, 21205, 12, 11815, 13, 19406, 14, 17073, -14, 1900)},
+			},
 			player: func() *proto.Player {
 				return &proto.Player{Class: proto.Class_ClassDruid, Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Blacksmithing, DistanceFromTarget: 25,
 					Spec: &proto.Player_FeralBearDruid{FeralBearDruid: &proto.FeralBearDruid{Options: &proto.FeralBearDruid_Options{ClassOptions: &proto.DruidOptions{}, AssumeBleedActive: true}}}}
@@ -251,8 +311,13 @@ func tanks(who string) *tank {
 						StrengthOfEarthTotem: 1, GraceOfAirTotem: 1, WindfuryTotem: true, BattleShout: 1},
 					&proto.PartyBuffs{DevotionAura: true, ManaSpringTotem: proto.TristateEffect_TristateEffectRegular, RetributionAura: true}
 			},
-			debuffs: &proto.Debuffs{JudgementOfLight: true, JudgementOfWisdom: true, ExposeArmor: true, SunderArmor: true, Vindication: true}, cases: page, ways: []scenario{habit("page")},
+			debuffs: &proto.Debuffs{JudgementOfWisdom: true, ExposeArmor: true, SunderArmor: true, Vindication: true}, last: []int32{22812, 22842}, talents: druidTalents(),
 		}
+		x.cases = append(page, raid("no_idol", wear(16, 0)), raid("no_weapon_enchant", wear(-14, 0)))
+		x.ways = append(append(x.ways, habit("page"), habit("noFire", "-9907"),
+			habit("noEnrage", "-5229"), habit("openArmor", "openArmor"), habit("weak", "weak"), habit("noRoar", "weak", "-9898")),
+			peoples(proto.Race_RaceNightElf, proto.Race_RaceHighOrderSkyborne, proto.Race_RaceWindshaperSkyborne)...)
+		return x
 	}
 	panic("warrior, paladin or bear")
 }
@@ -265,22 +330,52 @@ func hide(p *proto.Player, id int32) {
 			found, line.Hide = true, true
 		}
 	}
+	for _, line := range p.Rotation.PrepullActions {
+		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
+			found, line.Hide = true, true
+		}
+	}
 	if !found {
 		panic("no line casts " + strconv.Itoa(int(id)))
 	}
 }
 
 // A line stays and never goes. Out of the list, the spell would be one of the cooldowns that its last line presses as soon as they
-// are ready: Last Stand on the pull, and the racial of the Orc, which costs him a global cooldown.
+// are ready: Last Stand on the pull, and the racial of the Orc, which costs him a global cooldown. A list without that line gets one.
 func never(p *proto.Player, id int32) {
 	found := false
+	no := &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "false"}}}
 	for _, line := range p.Rotation.PriorityList {
 		if line.Action.GetCastSpell().GetSpellId().GetSpellId() == id {
-			found, line.Action.Condition = true, &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "false"}}}
+			found, line.Action.Condition = true, no
 		}
 	}
 	if !found {
-		panic("no line casts " + strconv.Itoa(int(id)))
+		cast := &proto.APLActionCastSpell{SpellId: &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: id}}}
+		p.Rotation.PriorityList = append(p.Rotation.PriorityList, &proto.APLListItem{Action: &proto.APLAction{Condition: no, Action: &proto.APLAction_CastSpell{CastSpell: cast}}})
+	}
+}
+
+// The list of a bear keeps a line aside for each trinket that he may wear, to enable with it, and some of them wait for a low life. Those of
+// the other tanks press all that they wear as soon as it is ready (autocast_other_cooldowns): so does he here, a piece that his list ignores too.
+// The last group comes after his explosive, whose blow on himself would empty a bubble.
+func enable(p *proto.Player) {
+	last := p.Rotation.Groups[len(p.Rotation.Groups)-1]
+	for _, one := range p.Equipment.Items {
+		found := one.Id == 0
+		for _, group := range p.Rotation.Groups {
+			for _, line := range group.Actions {
+				id := line.Action.GetCastSpell().GetSpellId()
+				if one.Id != 0 && (id.GetItemId() == one.Id || id.GetSpellId() == 29602 && one.Id == 23570) {
+					line.Hide, line.Action.Condition = group != last, nil
+					found = found || group == last
+				}
+			}
+		}
+		if !found && one.Id != 9449 { // the Manual Crowd Pummeler has its line in the list itself
+			cast := &proto.APLActionCastSpell{SpellId: &proto.ActionID{RawId: &proto.ActionID_ItemId{ItemId: one.Id}}}
+			last.Actions = append(last.Actions, &proto.APLListItem{Action: &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: cast}}})
+		}
 	}
 }
 
@@ -487,12 +582,19 @@ func main() {
 					never(p, id)
 				}
 			}
+			if b.dress != nil && !s.bis {
+				b.dress(p)
+			}
+			if b.best != nil && s.bis {
+				b.best(p)
+			}
 			if s.change != nil {
 				s.change(p)
 			}
 			if s.talent != nil {
 				p.TalentsString = s.talent.turn(p.TalentsString)
 			}
+			enable(p)
 			foe := goproto.Clone(boss).(*proto.Target)
 			foe.MobType = s.foe
 			for _, habit := range s.habits {
@@ -501,6 +603,17 @@ func main() {
 					debuffs.ExposeArmor = false
 				case "weak":
 					debuffs.CurseOfWeakness, debuffs.Vindication, debuffs.InsectSwarm = false, false, false
+				case "noWisdom":
+					debuffs.JudgementOfWisdom = false
+				case "righteous": // his page has the line of this seal, put aside
+					for _, line := range p.Rotation.PriorityList {
+						switch line.Action.GetCastSpell().GetSpellId().GetSpellId() {
+						case 20423:
+							line.Hide = true
+						case 20293:
+							line.Hide = false
+						}
+					}
 				default:
 					id, _ := strconv.Atoi(strings.TrimPrefix(habit, "-"))
 					hide(p, int32(id))
@@ -535,6 +648,10 @@ func main() {
 				stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
 				if seed == 0 {
 					seed = 12345
+				}
+				n := n
+				if s.duration < 180 {
+					n = int(float64(n) * 180 / s.duration)
 				}
 				r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: seed}})
 				if r.Error != nil {

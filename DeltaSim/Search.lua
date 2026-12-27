@@ -273,12 +273,12 @@ local function ways(talents,options,free)
  end
  -- A class that casts: each list of priorities that these talents can play.
  if S.mana.lists then
-  for _,name in ipairs(S.mana.lists(talents)) do if free or name==options.style then add({style=name}) end end
-  if #list==0 then add({style=S.mana.style({talents=talents})}) end
+  for _,name in ipairs(S.mana.lists(talents,base)) do if free or name==options.style then add({style=name}) end end
+  if #list==0 then add({style=S.mana.style({talents=talents,buffs=base.buffs})}) end
   return list
  end
- -- The Warrior's list follows the talents and the weapon by itself (WarriorProfiles.lua).
- if S.mana.warrior then add({});return list end
+ -- The Warrior's list follows the talents and the weapon by itself (WarriorProfiles.lua), that of a tank his role (ManaProfiles.lua).
+ if S.mana.warrior or DeltaSimFoe and DeltaSimFoe.on() then add({});return list end
  local known=S.class.builds[S.mana.detect(talents)]
  if not S.mana.hunter then add({style=known.style});return list end
  -- Lone Wolf is worth something without a pet only, the other builds with one.
@@ -306,7 +306,9 @@ local function explore(job,q,floor,n,free,limit)
  for _=1,3 do
   q=climb(job,q,floor,n,limit)
   local z=played(job,q,3*n,free)
-  if not z or z.key==q.key or gain(q,z,3*n)<=0 then break end
+  if not z or z.key==q.key then break end
+  fight(job,{q},3*n) -- a climb that found nothing left it with fewer
+  if gain(q,z,3*n)<=0 then break end
   q=z;publish(job,q)
  end
  return q
@@ -408,7 +410,7 @@ local function automatic(q)
   if o.useSnD==((q.talents.ImprovedSliceAndDice or 0)>=3) then o.useSnD=nil end
   local z=sheet({talents=q.talents,options=M.copy(o)});z.options.backstab=nil
   if o.backstab==(M.build(z,DeltaSimDB).options.backstab and true or false) then o.backstab=nil end
- elseif S.mana.lists and o.style==S.mana.style({talents=q.talents}) then o.style=nil end
+ elseif S.mana.lists and o.style==S.mana.style({talents=q.talents,buffs=last.base.buffs}) then o.style=nil end
  return o
 end
 local function answers(job,list)

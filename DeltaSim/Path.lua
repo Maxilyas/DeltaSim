@@ -552,7 +552,7 @@ end
 -- each role, the best last. The sentence of each one is "relic." and its number. Two totems too close to call are left out of
 -- the order.
 -- The Paladin: four more seconds on a seal of thirty save an eighth of its casts, more than a twentieth of its mana. What only
--- serves at level 60 is there for his two roles that nothing fights for.
+-- serves at level 60 is there for his roles that nothing fights for: the healer, and the tank until Protection fights (PaladinTank.lua).
 local relics={["PALADIN.retribution"]={249397,249442,22401},["PALADIN.holy"]={249442,22401,22400,22402,228175,279248,272436,23006},
  ["PALADIN.tank"]={249397,249442,22401,272435,23203,279247},
  ["DRUID.cat"]={263411,22397},["DRUID.bear"]={263411},["DRUID.balance"]={263411,249396,249441},["DRUID.restoration"]={263411,249396,22398},

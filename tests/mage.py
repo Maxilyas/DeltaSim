@@ -494,6 +494,31 @@ for _,name in ipairs({"arcane","arcaneFire","fire","frostfire","frost"}) do asse
 for _,q in ipairs({{"arcane",{missileBarrage=false},"arcaneFire"},{"arcane",{arcaneBlast=false,arcaneWrath=false},"fire"},{"frostfire",{fingersOfFrost=false},"arcaneFire"},{"frost",{wintersChill=false},"frost"},{"frost",{improvedFrostbolt=false},"frost"}}) do
  assert(list(q[1],q[2])==q[3],q[1].." becomes "..list(q[1],q[2]))
 end
+-- The fight weighs in: with the mana of a group the dear lists hold for three minutes; alone they do not, and the cheaper one takes over.
+-- In a short fight nobody runs dry. The length is the one of the settings: the seconds that are drawn around it change nothing, nor do
+-- the clothes, and who chose his list keeps it.
+local function played(name,change,seconds,raid,more)
+ local b=M.preset(presetOf(name),raid,"Human");for k,v in pairs(change) do b.talents[k]=v or nil end
+ for k,v in pairs(more or {}) do b[k]=v end
+ local style=M.build(b,{duration=seconds,durationVariation=0,rates={}}).options.style
+ for _,around in ipairs({1,5,10}) do assert(M.build(b,{duration=seconds,durationVariation=around,rates={}}).options.style==style) end
+ b.gear=M.copy(M.preset(presetOf(name=="frost" and "fire" or "frost"),raid,"Human").gear);assert(M.build(b,{duration=seconds,durationVariation=5,rates={}}).options.style==style)
+ return style
+end
+for _,q in ipairs({{"arcane",{},45,false,"arcane"},{"arcane",{},300,false,"arcane"},{"arcaneFire",{},300,true,"arcaneFire"},{"arcaneFire",{},300,false,"fire"},{"frostfire",{},180,true,"frostfire"},{"frostfire",{},45,true,"fire"},
+ {"frostfire",{ignite=false},300,true,"frostfire"},{"frostfire",{ignite=false},300,false,"frost"},{"frost",{},15,true,"frost"},{"frost",{},300,false,"frost"}}) do local style=played(q[1],q[2],q[3],q[4]);assert(style==q[5],q[1].." "..q[3].." "..tostring(q[4])..": "..style) end
+assert(played("arcaneFire",{},300,false,{options={style="arcaneFire"}})=="arcaneFire")
+-- Blizzard takes over against four enemies and more; from three on, who plays Frost in a long fight plays it in a short one too.
+for _,q in ipairs({{0,180,1,"arcaneFire"},{0,180,3,"arcaneFire"},{0,180,4,"frost"},{0,45,9,"frost"},{1,180,1,"frost"},{1,15,1,"arcane"},{1,15,2,"arcane"},{1,15,3,"frost"}}) do
+ local b={talents={arcaneBlast=1,improvedFrostbolt=5,iceShards=q[1]}}
+ assert(D.style(b,q[2],{count=q[3]})==q[4] and D.style(b,q[2],{count=q[3],addStart=5})==D.style(b,q[2],{count=1}),q[2].." "..q[3])
+end
+-- The rooms ask without a fight: they get the list of the settings, the one that is played.
+do
+ local kept=DeltaSimDB;local b=M.preset(presetOf("frostfire"),true,"Human")
+ for seconds,name in pairs({[45]="fire",[180]="frostfire"}) do DeltaSimDB={duration=seconds,target={}};assert(D.style(b)==name and M.build(b,DeltaSimDB).options.style==name and D.lists(b.talents,b)[1]) end
+ DeltaSimDB=kept
+end
 -- Without Arcane Blast, the list of Arcane and Fire throws Scorch: the scroll and the worth of a piece are those of Fire, and it has its name.
 local b=M.preset(presetOf("frostfire"),true,"Human");b.talents.fingersOfFrost=nil
 assert(D.style(b)=="arcaneFire" and D.heart(b)=="fire" and D.uses[D.heart(b)].fire>.8)

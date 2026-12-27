@@ -36,6 +36,15 @@ function D.turn(heals)
  return true
 end
 
+-- Whom he heals is a fact, not a habit to look for: nobody picks the wounded. It stays when he learns other talents (CasterProfiles.lua), and when
+-- he comes back from a role that another engine plays (S.state.people, Roles.lua).
+function H.people(words,spell)
+ local text=S.text
+ local row=words("group",{{nil,text("play.groupOne")},{5,text("play.groupFive")}},nil,nil,true)
+ row.spell=spell
+ return row
+end
+
 -- ---- what a piece gives to heals, in the layout of Casters.lua. The rows of that file hold what an effect gives to blows.
 -- What a drink, an oil or a blessing adds to heals (tools/heal_bench.go, the statistics of a character who takes it alone).
 for id,n in pairs({[20744]=8,[20745]=10,[20746]=16,[20747]=20,[20750]=24,[22239]=44,[23211]=44,[249865]=2,[249866]=7,[249867]=11,[249868]=22,[249869]=33,[249870]=44,
@@ -44,14 +53,14 @@ for id,n in pairs({[20744]=8,[20745]=10,[20746]=16,[20747]=20,[20750]=24,[22239]
  if row then row.stats=M.copy(row.stats or {});row.stats.heal=n end
 end
 for name,n in pairs({atieshPriest=62,atieshWarlock=33}) do db.buffs[name].heal=n end
--- The page of a healer in WoWSims (ui/specs/priest/healer/builds): who is with him, what he drinks.
-H.own(M,"raid",{arcaneIntellect=true,markOfTheWild=true,powerWordFortitude=true,prayerOfSpirit=true,greaterBlessingOfKings=true,greaterBlessingOfWisdom=true,manaSpringTotem=true})
+-- The page of a healer in WoWSims (ui/specs/priest/healer/builds): who is with him, what he drinks. A Shaman brings his own totem.
+H.own(M,"raid",{arcaneIntellect=true,markOfTheWild=true,powerWordFortitude=true,prayerOfSpirit=true,greaterBlessingOfKings=true,greaterBlessingOfWisdom=true,manaSpringTotem=class.key~="SHAMAN" or nil})
 H.own(M,"food",{[12662]=true,[13444]=true,[249869]=true,[250328]=true,[250333]=true,[250337]=true,[250338]=true,[250341]=true,[250351]=true})
 H.own(D,"oil",20747)
 -- Pieces and enchants, in the layout of Casters.lua: what a heal sets off in WoWSims, and what it gives to a heal. What hurts somebody gives
 -- nothing (idle). What helps and that nothing measures is said (open): spells that cost less mana (940, 11832), more healing received
--- (278208), a shield for each heal (21625), and the pieces that heal by themselves (1713, 18637, 19990, 280065).
-H.open={[940]=true,[1713]=true,[11832]=true,[18637]=true,[19990]=true,[21625]=true,[278208]=true,[280065]=true}
+-- (278208), a shield for each heal (21625), and the pieces that heal by themselves (1713, 8346, 18637, 19990, 266153, 280065).
+H.open={[940]=true,[1713]=true,[8346]=true,[11832]=true,[18637]=true,[19990]=true,[21625]=true,[266153]=true,[278208]=true,[280065]=true}
 local uses,procs,idle={},{},M.copy(X.idle)
 for _,list in ipairs({X.uses,X.procs,X.low}) do for id in pairs(list) do idle[id]=true end end
 for _,id in ipairs({5198,7734,9492,10455,10725,10844,13353,13382,16022,17067,18082,269741,274647,274759,274760,278990,286014}) do idle[id]=true end
@@ -68,8 +77,10 @@ H.own(X,"enchants",{[7941]=setmetatable({stats={heal=140}},{__index=X.enchants[7
 -- Every set gives what its spells say (Armory.lua), and some of them give mana to who casts. Vestments of Faith: 24 mana every 5 seconds, for
 -- 30 seconds. A shield after a critical heal, a share of a heal for himself and more healing over time are not counted: unread.
 H.own(X,"sets",db.setGives);H.own(db,"sets",db.setGives);H.own(X,"against",{})
-H.own(X,"bonuses",{[181]=X.bonuses[181],[182]=X.bonuses[182],[1675]={[4]=X.bonuses[182][5]},[525]={[8]={id=28802,on="cast",chance=.05,kind="buff",spell=28804,stats={mp5=24},dur=30}}})
-H.own(X,"unread",{[507]={[3]=true},[525]={[4]=true},[2133]={[4]=true,[5]=true}})
+H.bonuses={[181]=X.bonuses[181],[182]=X.bonuses[182],[1675]={[4]=X.bonuses[182][5]},[525]={[8]={id=28802,on="cast",chance=.05,kind="buff",spell=28804,stats={mp5=24},dur=30}}}
+H.unread={[507]={[3]=true},[525]={[4]=true},[2133]={[4]=true,[5]=true}}
+H.own(X,"bonuses",H.bonuses);H.own(X,"unread",H.unread)
+H.idle=idle
 -- ---- what the pages ask, in the words of a healer (CasterProfiles.lua has those of who hurts). His numbers are healing per second (S.measure).
 H.own(D,"measure",function() return "heal" end)
 H.own(D,"key",class.key..".heal") -- his name where each engine has its own: UseOrder.lua, Proof.lua, the pages of Exchange.lua
@@ -108,7 +119,12 @@ function H.settle(p,guidance)
  p.buffs.judgementOfWisdom,p.target.curseOfElements,p.bomb=nil,nil,nil
 end
 
--- ---- how a healer counts his mana. When it is enough for the end of the fight, or nearly (two thirds of it, a potion that waits included),
+-- The mana that a heal cast again and again takes each second, what comes back meanwhile taken off.
+function H.burn(mana,time,p,k)
+ local spirit=min(k.spirit(),50)/4+max(0,k.spirit()-50)/8 -- as in CasterEngine.lua
+ return mana/time-p.mp5/5-min(1,p.castingRegen)*spirit
+end
+-- ---- how a healer counts his mana, unless his class has a way of its own (PaladinHeal.lua). When it is enough for the end of the fight, or nearly (two thirds of it, a potion that waits included),
 -- he casts what heals the fastest (fast). Otherwise he keeps a pace: while the share of his mana that is left is above the share of the fight
 -- that is left, or while a potion waits, he casts what heals the most for its mana (rich); below it, only the best heal among those that come
 -- back on their own (poor), and he waits. So a short fight is all strength, and a long one spares itself.
@@ -140,8 +156,7 @@ function H.plan(options,p,k,springs)
   local need=one.back and one.hits and math.ceil(one.hits*max(strong.fast*one.time,strong.thrifty*one.mana)/one.heal-1e-9)
   one.least=need and one.first+(min(need,one.hits)-1)*one.every or 0
  end
- local spirit=min(k.spirit(),50)/4+max(0,k.spirit()-50)/8 -- as in CasterEngine.lua
- local burn=max(1e-6,strong.mana/strong.time-p.mp5/5-min(1,p.castingRegen)*spirit)
+ local burn=max(1e-6,H.burn(strong.mana,strong.time,p,k))
  plan.pace,plan.lasts=burn*2/3,min(600,k.left()/burn)
  return plan
 end

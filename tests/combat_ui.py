@@ -85,8 +85,8 @@ assert(W.rooms.pieces.rows[1].id==12082 and W.rooms.pieces.rows[1].value.margin)
 """)
     print(token,'DPS, talent imports, gear migration, every page, known builds, weights, points and back, automatic tooltip OK')
 def paladin():
-    """The Paladin at level 60: the rooms of his fights only know Retribution, Holy and Protection have no number of a fight
-    on any page, and his numbers are the same when he comes back."""
+    """The Paladin at level 60: the rooms of his fights only know the role that he plays, and his numbers are the same when he comes back from
+    Holy and from Protection, which have fights of their own (tests/paladin_holy.py, tests/paladin_tank.py)."""
     vm=display.session("PALADIN",first=True)
     ui.bind(vm)
     vm.execute("""
@@ -111,27 +111,22 @@ E.lab("talents");W.rooms.talents.models=true;S.Draw();finish()
 local t={};for _,q in ipairs(W.rooms.talents.rows) do t[#t+1]=q.name end;t=table.concat(t," | ");assert(t=="Tes talents | Vindicte | Vindicte, Horion sacré",t)
 E.lab("sets");W.rooms.sets.models=true;S.Draw();finish()
 local n=0;for _,q in ipairs(W.rooms.sets.rows) do if q.model then n=n+1;assert(q.name:find("Vindicte"),q.name) end end;assert(n==4,n)
--- Without a fight: statistics, on every page and in the tooltip of a helmet that heals. Its damage is all that a tank
--- reads of it (Facts.lua).
+-- The two others: their fights, their models, and the tooltip of a helmet that heals: a tank reads what it makes of his life, his threat and his damage.
+R.choose("holy");finish();assert(S.engine=="caster" and S.unit=="HPS" and S.sheet.engine=="caster")
 local cure;for id,i in pairs(DeltaSimCatalog.items) do if i.stats and i.stats.heal and M.fits(i,1) and not i.suffix and (not cure or id<cure) then cure=id end end
-local heads={holy="Sacré",tank="Protection"}
 S.auto.set(true);finish()
-for _,name in ipairs({"holy","tank"}) do
- R.choose(name);mockDrain(60000)
- assert(not S.engine and not S.mana and not S.ep and S.unit=="" and not S.sheet.engine and S.facts.available())
- for page=1,5 do
-  E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
-  for _,c in ipairs(S.layout()) do assert(not (c.text or ""):find("DPS",1,true) and not (c.tip or ""):find("DPS",1,true),name.." "..page.." "..tostring(c.text)..tostring(c.tip)) end
- end
- local on;for _,c in ipairs(S.essentialModel().contexts) do if c.on then on=c.label end end;assert(on==heads[name],on)
- GameTooltip:hover(mockItem(cure));mockDrain(60000);local body=GameTooltip:body();GameTooltip:Hide()
- assert(not body:find("DPS",1,true) and body:find("|cff45E650%+%d+|r |cffFFFFFFaux sorts") and (body:find("|cff45E650%+%d+ soins")~=nil)==(name=="holy"),body:gsub("|","!"))
-end
+R.choose("tank");finish();assert(S.engine=="mana" and S.unit=="survie" and S.sheet.engine=="mana" and S.sheet.autoRaid and not S.profile().error)
+for page=1,5 do E.navigate(page);finish();S.Draw();assert(not S.lastDrawError,S.lastDrawError) end
+E.lab("sets");W.rooms.sets.models=true;S.Draw();finish()
+local n=0;for _,q in ipairs(W.rooms.sets.rows) do if q.model then n=n+1;assert(q.name:find("Protection"),q.name) end end;assert(n>0,n)
+GameTooltip:hover(mockItem(cure));mockDrain(60000);local body=GameTooltip:body();GameTooltip:Hide()
+assert(body:find("% survie",1,true) and body:find("TPS",1,true) and not body:find("HPS",1,true) and not body:find("soins",1,true),body:gsub("|","!"))
+W.rooms.sets.models=nil
 -- And back to the same number.
 S.auto.set(false);R.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS" and S.sheet.engine=="mana" and S.sheet.autoRaid)
 S.seed=234;S.stop();S.simulate(false,true);finish();assert(S.results.dps==dps,S.results.dps.." after "..dps)
 """)
-    print("PALADIN fights, healing, holding and back: models of his fights only, no DPS without one, same numbers OK")
+    print("PALADIN fights, healing, holding and back: models of his role only, his own unit, same numbers OK")
 
 def warrior():
     """The Warrior: his fights for Arms and Fury, those of Protection apart, and nothing of a Rogue or of a caster."""
