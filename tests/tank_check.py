@@ -103,7 +103,7 @@ def compare(token,name,n,only=None,case="",detail=False):
         label="%s %s %s %d x%d"%(x["Name"],x["GearName"],x["State"],x["Duration"],x["Targets"])
         if only and x["Name"]!=only or not all(w in label.split() for w in case.split()):continue
         p=profile(vm,x,token,5 if name=="varied" else 0)
-        r,have=measured(vm,p,n,luck(token,x["Name"],x["Duration"],x["State"]!="solo",x["Targets"]))
+        r,have=measured(vm,p,n*max(1,x["N"]//5000),luck(token,x["Name"],x["Duration"],x["State"]!="solo",x["Targets"])) # short fights, more of them
         want={w:f(x) for w,f in MEASURES}
         assert p.maxHealth==x["Life"],(label,p.maxHealth,x["Life"])
         row=dict(label=label,error={w:100*(have[w]/want[w]-1) for w in want});rows.append(row)
@@ -117,7 +117,7 @@ def compare(token,name,n,only=None,case="",detail=False):
         if detail:techniques(r,x)
     if rows:summary(token+" "+name,rows)
     if "--save" in sys.argv and name in ("refs","multi") and len(rows)==len(data):
-        lines=[json.dumps(dict(token=token+".tank",label=r["label"],n=n,wowN=x["N"],revision=x["Revision"],**{w:round(v,3) for w,v in r["error"].items()})) for r,x in zip(rows,data)]
+        lines=[json.dumps(dict(token=token+".tank",label=r["label"],n=n*max(1,x["N"]//5000),wowN=x["N"],revision=x["Revision"],**{w:round(v,3) for w,v in r["error"].items()})) for r,x in zip(rows,data)]
         Path("tests/%s_tank%s_results.json"%(token.lower(),"" if name=="refs" else "_multi")).write_text("[\n"+",\n".join(lines)+"\n]\n",encoding="utf-8",newline="\n")
 def wear(token,n,case=""):
     """Each change of gear in the raid of the page. The first line of the file has none."""

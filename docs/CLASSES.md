@@ -5,7 +5,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 | Classe | Rôles | Points au niveau 60 | Destinations de talents |
 | --- | --- | --- | ---: |
 | Guerrier | Armes, Fureur et Protection, simulés au niveau 60 | tous : deux armes ou une à deux mains, équilibré ou menace | 5 |
-| Paladin | Vindicte, simulé au niveau 60 ; Sacré, Protection | Vindicte : avec ou sans Horion sacré. Aucun poids publié pour les deux autres | 4 |
+| Paladin | Vindicte et Protection, simulés au niveau 60 ; Sacré | Vindicte : avec ou sans Horion sacré. Aucun poids publié pour les deux autres | 4 |
 | Mage | Arcanes, Feu, Givre | des combats | 6 |
 | Démoniste | Affliction, Démonologie, Destruction, simulées au niveau 60 | aucun poids publié | 5 |
 | Prêtre | tous, simulés au niveau 60 | tous : une cible ou tout le raid pour les soins | 4 |
@@ -51,7 +51,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. Ou lui donner son propre banc, comme `tools/warrior_bench.go` : caractéristiques, tenues, plusieurs cibles, habitudes, pièces et talents un par un. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
-`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
+`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont deux rôles se battent et un non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
 ## Les coups du boss
 
@@ -110,7 +110,7 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, les enchantements 
 
 | Quand | Quoi |
 | --- | --- |
-| Avant | `c.creature=F.sheet(p, own)`. `own` : `dodge`, `parry`, `block`, `def`, `taken`, `value`, `life`, et `weakens`, `slows` pour son cri et son ralentissement. Pas de `parry` ni de `block` pour l’Ours. Le premier chiffre d’`own.dodge` vient de sa classe (`base_stats_auto_gen.go`) |
+| Avant | `c.creature=F.sheet(p, own)`. `own` : `dodge`, `parry`, `block`, `def`, `taken`, `value`, `life`, et `weakens`, `slows` pour son cri et son ralentissement. Pas de `parry` ni de `block` pour l’Ours. Le premier chiffre d’`own.dodge` vient de sa classe (`sim/core/base_stats_auto_gen.go`) |
 | Avant | `F.judge(c, but, vie)`, puis `c.menace=c.menace*F.arm(c, c.creature)`. Un moteur à lui appelle entre les deux `E.resolveItems(p, c, DeltaSimFoe)` ; `ManaEngine.lua` le fait seul |
 | Une fois | `foe=F.fight(x, f)`. `f` prête `roll`, `schedule`, `now`, `targets`, `crowd`, `busy`, `moved`, et `met(quoi, brut, entier)` : ce que rend un coup esquivé, paré, bloqué ou reçu (rage, mana, une technique qui s’ouvre, `c.hears.struck` et `c.hears.blocked` à lancer) |
 | Pendant | `foe.weaken`, `foe.slow`, `foe.shield`, `foe.eased` (il prend moins pendant quelques secondes), `foe.apply`, `foe.use`, et `foe.parried()` quand le boss pare un de ses coups. Quand c’est lui qui pare, `F.sooner` dit quand part son propre coup |
@@ -166,7 +166,7 @@ La même règle s’écrit dans une liste de WoWSims, ce qui la rend comparable 
 
 **Pour qu’une autre classe soigne**, dans cet ordre. `PriestHeal.lua` est l’exemple à suivre.
 
-1. **Un moteur de lanceur de sorts.** Un Chaman et un Druide l’ont déjà, avec un second à côté : ajouter le rôle à `fights` et à `engines` dans `PLAIN` (`tools/gear_modules.py`). Le Paladin n’a que celui des coups : il lui en faut deux ([ci-dessus](#ce-quil-faut-à-une-classe-étape-par-étape)), et ses nombres dans la forme de `Casters.lua`.
+1. **Un moteur de lanceur de sorts.** Un Chaman et un Druide l’ont déjà, avec un second à côté : ajouter le rôle à `fights` et à `engines` dans `PLAIN` (`tools/gear_modules.py`). Le Paladin n’a que celui des coups, que partage son tank : il lui en faut deux ([ci-dessus](#ce-quil-faut-à-une-classe-étape-par-étape)), et ses nombres dans la forme de `Casters.lua`.
 2. **Un fichier à la classe**, après `Healers.lua` dans `DeltaSim.toc`, qui commence par `if not … class.combat.healer then return end`. Il écrit `C.heals` (`base`, `gain`, `spread`, `coef`, `cost`, `cast`, `cd`, `dot`, `talents`) et les points de talents qui manquent à `C.talents`.
 3. **Son combat** : `H.own(D,"fight",…)`. `k.spell` prépare un sort, `k.send` le fait arriver, `k.burn` un soin sur la durée, `k.pulses` ce qui saute, `k.start` un canal, `k.wear` et `k.shed` un effet, `k.major` ce qui se lance sans prendre de temps, `k.gain` et `k.pay` la mana, `k.expect` ce qu’un sort soigne en moyenne. Le moteur appelle `own.list` (que lancer), `own.landed` (un soin arrive, critique ou non : Illumination), `own.done` (un sort est fini : Prompte guérison, Faveur divine), `own.free`, `own.sure`, `own.item` et `own.reset`.
 4. **Ce que chaque sort vaut** : `H.plan(options, p, k, H.springs(k))`, une ligne par sort. `back` pour ce qui revient tout seul, `hits`, `first` et `every` pour ce qui n’a pas fini de soigner quand le combat s’arrête. Les trois allures, la durée de la mana et la force d’un sort en sortent.

@@ -277,8 +277,8 @@ local function ways(talents,options,free)
   if #list==0 then add({style=S.mana.style({talents=talents,buffs=base.buffs})}) end
   return list
  end
- -- The Warrior's list follows the talents and the weapon by itself (WarriorProfiles.lua).
- if S.mana.warrior then add({});return list end
+ -- The Warrior's list follows the talents and the weapon by itself (WarriorProfiles.lua), that of a tank his role (ManaProfiles.lua).
+ if S.mana.warrior or DeltaSimFoe and DeltaSimFoe.on() then add({});return list end
  local known=S.class.builds[S.mana.detect(talents)]
  if not S.mana.hunter then add({style=known.style});return list end
  -- Lone Wolf is worth something without a pet only, the other builds with one.
@@ -306,7 +306,9 @@ local function explore(job,q,floor,n,free,limit)
  for _=1,3 do
   q=climb(job,q,floor,n,limit)
   local z=played(job,q,3*n,free)
-  if not z or z.key==q.key or gain(q,z,3*n)<=0 then break end
+  if not z or z.key==q.key then break end
+  fight(job,{q},3*n) -- a climb that found nothing left it with fewer
+  if gain(q,z,3*n)<=0 then break end
   q=z;publish(job,q)
  end
  return q

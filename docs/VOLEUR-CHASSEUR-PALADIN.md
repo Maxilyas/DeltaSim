@@ -1,6 +1,6 @@
-# Le Voleur, le Chasseur et le Paladin Vindicte
+# Le Voleur, le Chasseur et le Paladin
 
-Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
+Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Le Paladin a deux rôles qui se battent, Vindicte et [Protection](#le-paladin-protection). Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
 
 | Fichier | Ce qu’il contient |
 | --- | --- |
@@ -8,6 +8,7 @@ Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leu
 | `Rotation.lua` | Les priorités du Voleur, compilées par `tools/rotation.py` |
 | `ManaEngine.lua`, `ManaProfiles.lua` | L’horloge, le mana et les fiches du Chasseur et du Paladin |
 | `HunterCombat.lua`, `PaladinCombat.lua` | Leurs techniques et leurs priorités |
+| `PaladinTank.lua` | Ce que Protection y ajoute : sa fiche, ses techniques, sa liste, sa menace. Les coups du boss sont dans `Foe.lua` et `FoePieces.lua`, communs aux tanks |
 
 Les écarts avec WoWSims sont dans [VALIDATION.md](../VALIDATION.md), cas par cas.
 
@@ -368,6 +369,63 @@ Celles dont la règle surprend, et ce que leur effet fait lui-même, en DPS. Jus
 **Ce que WoWSims ne joue pas, et que DeltaSim compte** : l’effet d’armes de bas niveau, comme pour le Voleur, jusqu’à 6 DPS pour Excavator’s Brand. Rien ne le confirme.
 
 **Un bijou à activer qui rend de la mana** change ce que lance un personnage à court de mana. Le sens est le bon, l’ampleur à 2 DPS près : Golden Banana, +3,6 contre +5,2 pour le Chasseur Précision.
+
+## Le Paladin Protection
+
+Au niveau 60, il se bat contre le même boss que le Guerrier Protection, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien il tiendrait plus longtemps sans soins, et avec Maj ce que la pièce change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
+
+**Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`) :
+
+| | Cas | Ce qu’il encaisse | Menace | Dégâts |
+| --- | ---: | ---: | ---: | ---: |
+| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,17 %, 0,80 % | 0,15 %, 0,42 % | 0,14 %, 0,41 % |
+| Les mêmes, durée tirée | 26 | 0,20 %, 0,81 % | 0,09 %, 0,25 % | 0,08 %, 0,24 % |
+| Deux, trois et quatre cibles | 6 | 0,07 %, 0,15 % | 0,08 %, 0,22 % | 0,10 %, 0,20 % |
+| Un talent, une habitude ou un peuple à la fois | 74 | 0,13 %, 0,35 % | 0,14 %, 0,67 % | 0,12 %, 0,53 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 212 | 0,20 %, 0,73 % | 0,11 %, 0,41 % | 0,10 %, 0,37 % |
+
+Ce qu’un changement apporte s’écarte en moyenne de 0,15 point pour la tenue et de 0,10 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe. Le pire vient de ses combats de 45 secondes au bâti équilibré, où il encaisse 0,3 à 0,6 % de moins que dans WoWSims, sur 100 000 combats. De la cinquième à la quinzième seconde, la référence donne l’Inspiration de son soigneur un peu moins souvent que plus tard : c’est environ un quart de l’écart. Le reste n’est pas expliqué.
+
+**Sa rotation** est la liste de la page de la référence (`default.apl`). Il engage avec le Sceau du croisé et le juge aussitôt, puis garde le Sceau de fureur. Le jugement part dès qu’il est prêt, hors du temps de recharge global. Ensuite, dans l’ordre : Consécration, Horion sacré s’il l’a, Bouclier sacré, Frappe sacrée, Exorcisme contre un mort-vivant ou un démon. Templar’s Bulwark part tout de suite.
+
+| | Mana | Recharge | Ce que cela fait |
+| --- | ---: | ---: | --- |
+| Sceau de fureur | 200 | 30 s | 29 et 8,2 % des dégâts des sorts à chaque coup qui touche. Avec un bouclier, il absorbe autant |
+| Jugement de fureur | 91 | 10 s, 8 avec le talent | 125 à 137 et 35 % des dégâts des sorts |
+| Consécration | 565 | 8 s | Tous les ennemis, et la marque de Terre consacrée |
+| Bouclier sacré | 240 | 10 s | 30 % de blocage en plus, quatre charges. Chaque blocage rend 181 et 6,5 % des dégâts des sorts, menace 20 % plus forte |
+| Frappe sacrée | 20 | 10 s, 6 avec Shieldsworn | La moitié de cette somme : l’arme, 81 à 105, 43 % des dégâts des sorts |
+| Shieldsworn | | avec Frappe sacrée | 181 et 6,5 % des dégâts des sorts tant que Bouclier sacré a une charge, menace 20 % plus forte |
+| Templar’s Bulwark | 110 | 5 min | Absorbe autant que toute sa vie, 8 s |
+
+Fureur vertueuse multiplie sa menace par 1,8, et encore par 1,9 ce qui est du Sacré : Consécration, sceau, jugement et bouclier en font donc presque deux fois plus que le même coup de masse.
+
+**Sa mana borne sa menace.** Avec une barre pleine sans fin, il ferait 29 % de menace de plus, seul. En trois minutes, WoWSims lui compte 3,7 Consécrations seul et 18,7 en raid, pour 22 possibles : c’est la première chose qu’il ne peut plus payer. Le Jugement de sagesse d’un autre Paladin vaut 8 % de menace au bâti équilibré et 19 % au bâti de menace. Une potion ou une rune de mana compte donc dans sa préparation, et l’Intelligence comme la mana par cinq secondes se pèsent sur la page Combat quand son but n’est pas de tenir. Une rune coûte de la vie : ce n’est pas compté.
+
+**Le Sceau de piété fait plus de menace que le Sceau de fureur**, dans WoWSims aussi : 6 % de plus au bâti équilibré, 9 % au bâti de menace, pour 2,6 % de survie en moins, celle qu’absorbait l’autre sceau. L’habitude est dans la salle Adversaire. La page de la référence garde le Sceau de fureur, l’addon aussi.
+
+**Ses habitudes**, dans la salle Adversaire : le sceau, engager sans Sceau du croisé (15 % de menace en moins), laisser Consécration de côté (12 % en moins).
+
+**Sa préparation** est celle de sa page, sans charge de sapeur, et son groupe est le sien : le Cri démoralisant d’un Guerrier, mais ni Malédiction de faiblesse ni Justification ; Épines, l’Aura de vindicte qu’il porte, Jugement de sagesse.
+
+**Ses règles à ne pas reperdre.**
+
+- **Rétribution** garde jusqu’à quatre coups, pour un blocage ou un critique reçu. Le coup blanc suivant, même raté, les donne tous au même instant, et chacun réveille le sceau et l’arme. Une frappe du Totem Furie-des-vents les dépense pour rien.
+- **Le sceau frappe 10 ms après le coup**, et ni lui ni Shieldsworn ne réveillent une pièce. La pose de Consécration, elle, compte comme un sort qui touche chaque ennemi : Jugement de sagesse et les pièces l’entendent, ses battements non.
+- **Frappe sacrée avec Shieldsworn** part du bouclier : elle ne réveille jamais le Totem Furie-des-vents.
+- **Ce qui absorbe se vide dans l’ordre** : la bulle d’une pièce, Templar’s Bulwark, puis celle du Sceau de fureur. Une bulle nouvelle remplace la précédente, elles ne s’ajoutent pas.
+- **Le Sceau du croisé accélère de 40 %** celui qui le porte avant l’engagement. Le sceau qui le remplace au départ étire ce qui reste du premier coup, de 50 millisecondes en moyenne. Une fois sur cinquante, un coup du boss tombe alors après Templar’s Bulwark plutôt que dessous : 0,1 % de ce qu’il encaisse en 45 secondes.
+- **Iron Creed** baisse ce qu’il prend pendant six secondes après chaque Frappe sacrée, qu’elle touche ou non.
+
+**Ses ensembles et ses reliques.** Sont joués : Battlegear of Eternal Justice à 3 pièces (100 points de mana, un jugement sur cinq), Justice Armor à 5 (Horion sacré une seconde plus tôt), Justice Battlegear à 5 (le jugement une demi-seconde plus tôt), Justice Battleplate à 4 (expertise), Lightforge et Soulforge, The Gladiator, Deathbone, Bloodmail. Steadfast Libram renforce son bouclier de 30 % tant que Bouclier sacré est actif, Libram of Fervor le Jugement du Croisé. The Darksoul ne donne sa défense qu’à un forgeron : elle est comptée, et l’infobulle le dit. Sont dits et non comptés : Redemption Armor à 2 et 4 pièces, Chain of the Scarlet Crusade à 4 et 6, Libram of Hope, Libram of Divinity, et 2 % de dégâts contre les morts-vivants de quatre petits ensembles.
+
+**Ce qui n’est pas joué**, en plus de [ce qui ne l’est pour aucun tank](CLASSES.md#les-coups-du-boss) : le Jugement de lumière, les soins qu’il lance, Imposition des mains, le Jugement du Croisé d’un autre Paladin sur les autres créatures, et la Forme de pierre du Nain, que la référence garde pour quand sa vie tombe bas.
+
+### À mesurer en jeu pour le Paladin Protection
+
+- **Ce qu’une potion, une rune ou le Jugement de sagesse lui rend** fait une demi-menace par point dans la référence. Un compteur de menace le dirait en un combat.
+- **Le Sceau de piété contre le Sceau de fureur**, trois minutes chacun, à la même tenue : « Mes vrais combats » a les dégâts, pas la menace.
+- **Les noms français** de Templar’s Bulwark et de Shieldsworn. Le nom du client passe avant celui de l’addon.
 
 ## Le Paladin avant le niveau 60
 
