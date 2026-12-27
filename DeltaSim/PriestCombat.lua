@@ -459,8 +459,8 @@ function D.fight(c,f,own,k)
      follow=false
      one,at=go(dear);if one then return one,at end
     end
-    if S.darkSacrifice and k.full()-left()>=A.darkSacrifice.mana[1]*spells.darkSacrifice.dur/spells.darkSacrifice.every+k.spirit() then one,at=go(S.darkSacrifice);if one then return one,at end end
     if others() then return true end
+    if S.darkSacrifice and k.full()-left()>=A.darkSacrifice.mana[1]*spells.darkSacrifice.dur/spells.darkSacrifice.every+k.spirit() then one,at=go(S.darkSacrifice);if one then return one,at end end
     if mode==AFTER then return end
    end
    local foes=k.targets()
