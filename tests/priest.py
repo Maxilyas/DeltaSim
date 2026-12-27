@@ -71,8 +71,8 @@ end
 still={shadowWeaving=false,darkInspiration=false}
 function with(...) local t={};for _,one in ipairs({...}) do for k,v in pairs(one) do t[k]=v end end;return t end
 '''
-def fights():
-    vm=modules.load("PRIEST");vm.execute(FIGHT,name="tests/priest.py");return vm
+def fights(token="PRIEST"):
+    vm=modules.load(token);vm.execute(FIGHT,name="tests/priest.py");return vm
 
 # ---- the changes of the page of WoWSims, one at a time: talents, then habits. The names are those of the files.
 PAGE="00530200103-3-50042201251312051"
@@ -94,15 +94,15 @@ def edits(kind):
         out.append("|".join((name,PAGE,C.TalentString(T),*(("race human","race night_elf") if name=="starshards" else ()))))
     return ";;".join(out)
 FILES=("","varied","multi","gear","talents","habits")
-def statistics():
+def statistics(token="PRIEST"):
     """Every sheet of the references: Intellect, Spirit, Stamina, mana, health, power, hit, crit, haste, to the last digit."""
-    vm=casters.load("PRIEST");M=vm.globals().DeltaSimProfiles;X=vm.globals().DeltaSimCasters;n=0
+    vm=casters.load(token);M=vm.globals().DeltaSimProfiles;X=vm.globals().DeltaSimCasters;n=0
     fields=dict(intellect=3,spirit=13,stamina=2,mana=30,mp5=31,sp=5,pierce=12,maxHealth=29)
     # The staff of the pre-raid outfit is used three seconds before the fight, once WoWSims has written its sheet.
     staff=dict(X.buffs.headmastersCharge.items());assert staff=={"int":20};X.buffs.headmastersCharge=vm.table()
     for kind in FILES:
-        for x in casters.cases("PRIEST",kind):
-            p=casters.profile(vm,"PRIEST",x);s,q=x["Stats"],x["Pseudo"]
+        for x in casters.cases(token,kind):
+            p=casters.profile(vm,token,x);s,q=x["Stats"],x["Pseudo"]
             want={k:s[i] for k,i in fields.items()}|dict(spellHit=q[13],spellCrit=q[15],castSpeed=q[19]*(1+s[19]/1000))
             have={k:p[k] for k in want}|{k:p.power[k] for k in ("arcane","fire","frost","holy","nature","shadow")}
             want|=dict(arcane=s[6],fire=s[7],frost=s[8],holy=s[9],nature=s[10],shadow=s[11])
@@ -519,20 +519,20 @@ end
 local r=E.Run(bare(60,{rich=true,talents={mindFlay=false,innerFocus=false,shadowform=false,vampiricEmbrace=false}}),4,1);assert(r.abilities[MB].casts>0 and not (r.abilities[MF] and r.abilities[MF].casts>0))
 ''',
 }
-def rules():
-    vm=fights()
-    for name,code in RULES.items():
+def rules(vm=None,every=RULES):
+    vm=vm or fights()
+    for name,code in every.items():
         vm.execute(code,name=name)
-    print("Rules:",len(RULES),"of them, one fight each, event by event: "+", ".join(RULES)+" OK")
+    print("Rules:",len(every),"of them, one fight each, event by event: "+", ".join(every)+" OK")
 
-def gaps():
+def gaps(token="PRIEST"):
     """Each talent and each habit alone, as the reference plays its page with that change: the numbers of a thousand fights, less
     than 1 % apart, and a change that counts goes the same way in both."""
-    vm=casters.load("PRIEST");g=vm.globals();worst=0;n=0
+    vm=casters.load(token);g=vm.globals();worst=0;n=0
     for kind in ("talents","habits"):
         base=None
-        for x in casters.cases("PRIEST",kind):
-            r=g.DeltaSimEngine.Run(casters.profile(vm,"PRIEST",x),1000,luck("PRIEST",x["Name"],x["Duration"],x["State"]));e=100*(r.dps/x["DPS"]-1)
+        for x in casters.cases(token,kind):
+            r=g.DeltaSimEngine.Run(casters.profile(vm,token,x),1000,luck(token,x["Name"],x["Duration"],x["State"]));e=100*(r.dps/x["DPS"]-1)
             base=base or (r.dps,x["DPS"]);mine,theirs=r.dps-base[0],x["DPS"]-base[1]
             print("%-19s %7.1f vs %7.1f %+5.2f%%   change %+7.1f vs %+7.1f"%(x["GearName"],r.dps,x["DPS"],e,mine,theirs))
             assert abs(e)<1 and (abs(theirs)<5 or mine*theirs>0),x["GearName"]
