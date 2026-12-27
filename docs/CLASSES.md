@@ -124,9 +124,12 @@ Sa fiche remplit `maxHealth`, `options.style`, `options.aim`, l’enchantement d
 
 **Les pièges rencontrés.**
 
-- **La chance d’un seul tirage.** 2 000 combats laissent encore 0,15 % d’erreur sur les dégâts, et une mauvaise série 0,5 %. Avant de chercher une cause, rejouer avec cinq autres graines.
-- **La rage et le mana font de la menace**, cinq points par rage, mais la rage des coups n’en fait pas, et celle que la référence marque `UnscaledThreat` ne suit pas la posture. Rien de ce qui est gagné avant le départ ne compte.
-- **Une créature appelée par un bijou** ajoute à ses dégâts, jamais à sa menace.
+- **La chance d’un seul tirage.** 2 000 combats laissent encore 0,15 % d’erreur sur les dégâts, et une mauvaise série 0,5 %. Avant de chercher une cause, rejouer avec d’autres graines, des deux côtés : `RS_SEED=2` en donne une autre au banc. Ce qui reste est une cause.
+- **Tout ce qui frappe comme une arme peut être paré**, et chaque parade avance le coup du boss : l’effet physique d’une arme (Bloodfist), une créature appelée (Arcanite Dragonling). Donner `parried` à `Extras.lua`, et appeler `foe.parried()` pour les effets.
+- **Pendant une incantation ou un explosif, il n’évite rien** : `busy()` doit le dire, sinon il encaisse 1,2 % de moins.
+- **La rage et le mana font de la menace**, cinq points par rage, mais la rage des coups n’en fait pas, ni celle qui déborde de la barre : ce que rend un blocage vient après la rage du coup, et celle que la référence marque `UnscaledThreat` ne suit pas la posture. Rien de ce qui est gagné avant le départ ne compte.
+- **Une créature appelée par un bijou** ajoute à ses dégâts, jamais à sa menace. Lame-tonnerre a la sienne (`F.odd`).
+- **Une aura écrite dans `Items.lua` et dans `FoePieces.lua`** doit rester un seul effet (`joined`, Engine.lua) : la seconde effaçait la première, un tiers du temps de Quel’Serrar.
 - **Les compteurs d’une technique** s’ajoutent d’un combat à l’autre quand une série reprend : retenir ceux du départ avant de compter les coups d’un seul combat.
 - **Une question de la liste sur une aura qui n’existe pas** est supprimée sans rien dire par la référence. Lire la trace, pas seulement la liste.
 - **Ce qui attend une vie basse** ne dépend que du soigneur : à retirer des deux côtés, sinon l’écart monte à 3 % contre plusieurs cibles.
