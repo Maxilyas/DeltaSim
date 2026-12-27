@@ -159,8 +159,9 @@ end
 local counted={}
 -- The unit of a role speaks for it: nobody else reads "% survie". Its name is only missing there when the talents say another one.
 local function spoken(role)
+ if S.measure==nil then return false end
  local base,why=S.roles.base()
- return S.measure~=nil and role==base and why~="first"
+ return role==base and why~="first"
 end
 local function hint(whole,key)
  local d,words=DeltaSimDB,{}

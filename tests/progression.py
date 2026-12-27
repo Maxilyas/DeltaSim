@@ -138,9 +138,11 @@ for _,item in ipairs(L.bags) do
    end
   end
  end
- local before=serialize(v)
+ -- The fight that waits for level 60 sharpens once the piece is chosen: its answer stays, its number may move.
+ local function said(v) local z={};for k,x in pairs(v) do z[k]=x end;if z.ahead then z.ahead=z.ahead.face end;return serialize(z) end
+ local before=said(v)
  L.select(item);mockDrain(60000)
- assert(not S.busy and serialize(V.current(item))==before,item.name)
+ assert(not S.busy and said(V.current(item))==before,item.name)
 end
 -- From level 50 on the pieces also fight as if at level 60, on a line of their own (tests/leveling.py).
 assert(level>=50 or engineCalls==0)

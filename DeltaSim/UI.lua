@@ -14,7 +14,7 @@ RS.engine=not DeltaSimClasses and "rogue" or RS.class and RS.class.engine or nil
 RS.unit="DPS"
 -- What the number of a fight counts: damage, unless the role in place measures something else (Roles.lua): RS.measure is its word.
 -- How long a tank holds is counted in seconds. They say nothing to who never stands without heals: a gap is a share of the time that he
--- holds with what he wears, in percent (pairedDiff). RS.scale: what a gap is a share of. RS.total: the unit of the number itself.
+-- holds with what he wears, in percent (pairedDiff). RS.scale: what a gap is a share of. RS.whose: the unit of the number itself.
 -- RS.grain: a percent is worth ten DPS, the fights go on until they tell ten times less apart. Gives back the unit of a gap.
 RS.grain=1
 function RS.measured(word)
@@ -22,7 +22,7 @@ function RS.measured(word)
  return word and RS.text("unit."..word) or "DPS"
 end
 function RS.scale(v) return RS.measure=="hold" and 100 or v end
-function RS.total(unit) return RS.measure=="hold" and RS.text("unit.time") or unit or RS.unit end
+function RS.whose(unit) return RS.measure=="hold" and RS.text("unit.time") or unit or RS.unit end
 -- The number of an outfit from the one of another and their gap, then the way back.
 function RS.after(base,gap) return RS.measure=="hold" and base*(1+gap/100) or base+gap end
 function RS.before(total,gap) return RS.measure=="hold" and total/(1+gap/100) or total-gap end
