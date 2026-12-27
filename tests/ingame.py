@@ -275,7 +275,7 @@ local steps,seen={},{}
 for i=1,60000 do
  local busy=advance()
  assert(not S.bags.lastError and not S.auto.lastError,S.bags.lastError or S.auto.lastError)
- if i%20==0 then local now=row(0).." | "..row(1);if now~=steps[#steps] then steps[#steps+1]=now end end
+ local now=row(0).." | "..row(1);if now~=steps[#steps] then steps[#steps+1]=now end -- every frame: a fast machine answers in a few
  if not busy then break end
 end
 -- They came one by one, each right as soon as it was there.
