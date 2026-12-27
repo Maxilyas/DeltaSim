@@ -1004,6 +1004,7 @@ function E.NewFight(c)
    return function() K.foe.use(def,def.spread and roll(size) or .5);r.casts=r.casts+1 end
   elseif kind=="strike" then return strikeEffect(pr,r)
   elseif kind=="shahram" then
+   if K then c.called[r]=1 end -- the threat of its flames is Shahram's (items_blackblade_of_shahram.go)
    -- 34, 25 and 10 times in a hundred: flames, will, fist. The other three do nothing for him, or stun (ManaEngine.lua). Each will
    -- fades at its own time, five at most.
    local will,fist,turn={str=50,agi=50},{haste=30},0

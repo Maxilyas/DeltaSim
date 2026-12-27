@@ -200,5 +200,6 @@
 {"Name": "balanced", "Change": "-6:2613", "DPS": 473.55, "TPS": 1592.08, "Taken": 469.14, "Life": 8174, "N": 5000, "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c"},
 {"Name": "balanced", "Change": "-3:2621", "DPS": 476.54, "TPS": 1540.2, "Taken": 471.37, "Life": 8174, "N": 5000, "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c"},
 {"Name": "balanced", "Change": "-6:2613,-3:2621", "DPS": 472.62, "TPS": 1558.28, "Taken": 471.49, "Life": 8174, "N": 5000, "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c"},
-{"Name": "balanced", "Change": "12:10725", "DPS": 481.67, "TPS": 1552.57, "Taken": 494.96, "Life": 8174, "N": 5000, "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c"}
+{"Name": "balanced", "Change": "12:10725", "DPS": 481.67, "TPS": 1552.57, "Taken": 494.96, "Life": 8174, "N": 5000, "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c"},
+{"Name": "balanced", "Change": "14:12592,15:0", "DPS": 246.42, "TPS": 604.53, "Taken": 658.91, "Life": 7784, "N": 5000, "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c"}
 ]
