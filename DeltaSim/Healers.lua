@@ -55,83 +55,55 @@ function H.settle(p,guidance)
  p.buffs.judgementOfWisdom,p.target.curseOfElements,p.bomb=nil,nil,nil
 end
 
--- ---- how a healer counts his mana. In a short fight it holds, and only the strongest heals matter. In a long one it runs out: he then has
--- to choose between what heals fast and what heals much for its price, and to wait at times. One number settles all of it: what a point of
--- mana is worth in healing. A heal is worth what it heals, less its mana at that price, by second of cast. The right price is the one that
--- empties his bar as the fight ends.
--- options: {spell=, heal=, time=, mana=, most=}: most is how many times it can go in the fight, nothing for what he can cast again and again.
--- Two lists come out, on each side of that price: rich, for when he has more mana than time left, and poor. strong: the heal that he fills
--- with. least: how long the fight must still last for a heal that takes its time to be worth its turn.
-local function weigh(options,seconds,price)
- local rate,filler=0,nil
- for _,one in ipairs(options) do
-  if not one.most then
-   local v=(one.heal-price*one.mana)/one.time
-   if v>rate then rate,filler=v,one end
-  end
- end
- local order={}
- for _,one in ipairs(options) do
-  if one.most and (one.heal-price*one.mana)/one.time>rate then order[#order+1]=one end
- end
- table.sort(order,function(a,b) return (a.heal-price*a.mana)/a.time>(b.heal-price*b.mana)/b.time end)
- local left,spent=seconds,0
- for _,one in ipairs(order) do
-  local n=min(one.most,left/one.time)
-  left,spent=left-n*one.time,spent+n*one.mana
- end
- if filler then spent=spent+left/filler.time*filler.mana;order[#order+1]=filler end
- return spent,order,filler,rate
-end
--- What comes back each second to who casts all the time, as in CasterEngine.lua.
-local function regen(p,spirit) return p.mp5/5+min(1,p.castingRegen)*(min(spirit,50)/4+max(0,spirit-50)/8) end
+-- ---- how a healer counts his mana. When it is enough for the end of the fight, or nearly (two thirds of it, a potion that waits included),
+-- he casts what heals the fastest (fast). Otherwise he keeps a pace: while the share of his mana that is left is above the share of the fight
+-- that is left, or while a potion waits, he casts what heals the most for its mana (rich); below it, only the best heal among those that come
+-- back on their own (poor), and he waits. So a short fight is all strength, and a long one spares itself.
+-- options: {spell=, heal=, mana=, time=, back=, open=, first=, every=, hits=}. back: this heal comes back on its own (a cooldown, a Renew that
+-- ends), when open says that somebody can receive it; without it, it can go again and again. hits, first and every: the heals that follow
+-- each other in it. The answer: the three lists, whose entries say how long the fight must still last (least); strong, the fastest heal of
+-- those that he can repeat; pace, the mana that he needs for each second left to cast at full speed.
 function H.plan(options,p,k,springs)
- local seconds=p.duration
- local back=regen(p,k.spirit())
- local have=k.left()+back*seconds
- for _,spring in ipairs(springs) do if seconds>=20 then have=have+spring.gives*(1+floor((seconds-20)/spring.cd)) end end
- local low,high=0,20 -- no heal gives twenty points for one of mana
- local spent,_,strong=weigh(options,seconds,0)
- local plan={free=spent<=have,lasts=min(600,k.left()/max(1e-6,spent/seconds-back))}
- if plan.free then high=0
- else
-  for _=1,30 do
-   local price=(low+high)/2
-   if weigh(options,seconds,price)>have then low=price else high=price end
+ local strong,thrift
+ for _,one in ipairs(options) do
+  one.fast,one.thrifty=one.heal/one.time,one.heal/one.mana
+  if not one.back then
+   if not strong or one.fast>strong.fast then strong=one end
+   if not thrift or one.thrifty>thrift.thrifty then thrift=one end
   end
  end
- local function list(price)
-  local _,order,filler,rate=weigh(options,seconds,price)
+ -- What comes back and beats the one that he fills with, which goes last.
+ local function list(word,filler)
   local out={}
-  for i,one in ipairs(order) do
-   -- The heals that must still land for it to beat the one that he fills with.
-   local need=one.hits and math.ceil(one.hits*(rate*one.time+price*one.mana)/one.heal-1e-9)
-   out[i]={spell=one.spell,open=one.open,least=need and one.first+(need-1)*one.every or 0}
-  end
-  return out,filler
+  for _,one in ipairs(options) do if one.back and one[word]>filler[word] then out[#out+1]=one end end
+  table.sort(out,function(a,b) return a[word]>b[word] end)
+  out[#out+1]=filler
+  return out
  end
- plan.poor=list(high)
- plan.rich,strong=list(low)
- -- When the spells that come back would already take all his mana, the heal that gives the most for its price takes what they leave.
- if not strong then
-  for _,one in ipairs(options) do if not one.most and (not strong or one.heal/one.mana>strong.heal/strong.mana) then strong=one end end
-  plan.rich[#plan.rich+1]={spell=strong.spell,open=strong.open,least=0}
+ local plan={springs=springs,strong=strong.spell,heal=strong.heal,fast=list("fast",strong),rich=list("thrifty",thrift)}
+ plan.poor={plan.rich[1]}
+ for _,one in ipairs(options) do
+  -- The heals that must still land for it to beat the one that he fills with.
+  local need=one.back and one.hits and math.ceil(one.hits*max(strong.fast*one.time,strong.thrifty*one.mana)/one.heal-1e-9)
+  one.least=need and one.first+(min(need,one.hits)-1)*one.every or 0
  end
- plan.strong,plan.heal,plan.price=strong.spell,strong.heal,high
+ local spirit=min(k.spirit(),50)/4+max(0,k.spirit()-50)/8 -- as in CasterEngine.lua
+ local burn=max(1e-6,strong.mana/strong.time-p.mp5/5-min(1,p.castingRegen)*spirit)
+ plan.pace,plan.lasts=burn*2/3,min(600,k.left()/burn)
  H.last=plan
  return plan
 end
--- Where mana still waits: a potion, a rune, an item that gives some. While one of them is ready he does not spare himself: it only goes once
--- there is room for it.
+-- The mana that waits for him at that instant: a potion, a rune, an item that gives some. It only goes once there is room for it.
 function H.springs(k)
  local out={}
- for _,m in ipairs(k.majors) do if m.gives then out[#out+1]={m=m,cd=m.cd or m.categoryCd,gives=m.gives} end end
+ for _,m in ipairs(k.majors) do if m.gives then out[#out+1]={name=m.name,m=m,gives=m.gives} end end
  function out.ready(t)
+  local n=0
   for i=1,#out do
    local m=out[i].m
-   if m.at<=t and (not m.clock or m.clock.at<=t) then return true end
+   if m.at<=t and (not m.clock or m.clock.at<=t) then n=n+out[i].gives end
   end
-  return false
+  return n
  end
  return out
 end

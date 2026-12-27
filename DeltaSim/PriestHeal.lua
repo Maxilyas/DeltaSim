@@ -11,9 +11,6 @@ local min,max,floor,ceil=math.min,math.max,math.floor,math.ceil
 -- heals .87 s after its cast, then jumps every 1.55 s. Penance is a channel, whose three bolts are another spell.
 C.heals={
 greaterHeal={id=10965,name="Greater Heal",school="holy",base=1782,gain=15,spread=.1093586,coef=.857,cost=655,cast=3,gcd=1.5},
-greaterHeal3={id=10964,name="Greater Heal (R3)",school="holy",base=1403,gain=33,spread=.112935,coef=.857,cost=545,cast=3,gcd=1.5},
-greaterHeal2={id=10963,name="Greater Heal (R2)",school="holy",base=1099,gain=29,spread=.1148482,coef=.857,cost=455,cast=3,gcd=1.5},
-greaterHeal1={id=2060,name="Greater Heal (R1)",school="holy",base=844,gain=25.5,spread=.1192469,coef=.72845,cost=370,cast=3,gcd=1.5},
 greaterHealBook={id=25314,name="Greater Heal",school="holy",base=1960,spread=.1096154,coef=.857,cost=710,cast=3,gcd=1.5},
 flashHeal={id=10917,name="Flash Heal",school="holy",base=825,gain=16.8,spread=.1649718,coef=.429,cost=380,cast=1.5,gcd=1.5},
 prayerOfHealing={id=10961,name="Prayer of Healing",school="holy",base=583,spread=.05388601,coef=.286,cost=1030,cast=3,gcd=1.5},
@@ -27,7 +24,7 @@ powerWordShield={id=10901,name="Power Word: Shield",school="holy",base=928,coef=
 }
 -- What each talent changes, the lower ranks and the pages of the books like the usual one.
 local great={direct={spiritualHealing=1},crit={holySpecialization=1},cast={divineFury=1},cost={improvedHealing=1}}
-for _,key in ipairs({"greaterHeal","greaterHeal3","greaterHeal2","greaterHeal1","greaterHealBook"}) do C.heals[key].talents=great end
+C.heals.greaterHeal.talents=great;C.heals.greaterHealBook.talents=great
 C.heals.flashHeal.talents={direct={spiritualHealing=1},crit={holySpecialization=1}}
 C.heals.prayerOfHealing.talents=C.heals.flashHeal.talents;C.heals.prayerOfHealingBook.talents=C.heals.flashHeal.talents
 C.heals.renew.talents={direct={improvedRenew=1,spiritualHealing=2,twinDisciplines=2},crit={holySpecialization=1},cost={mentalAgility=1}}
@@ -62,8 +59,10 @@ function H.fight(c,f,own,k)
  local hope,shorter=V(T,"renewedHope"),-V(T,"renewedHope",2)/1000
  local function hopeful() return now()<weak[1] and hope or 0 end
  local function shorten() if now()<weak[1] then weak[1]=weak[1]-shorter end end
- -- Inner Focus: the next heal is free and critical more often. Its cooldown starts once it is spent.
+ -- Inner Focus: the next heal is free and critical more often. Its cooldown starts once it is spent. A heal that was already on its way
+ -- spends it as it lands: a jump of Prayer of Mending, a bolt of Penance.
  local focused=false
+ local function unfocus() focused=false;S.innerFocus.clock.at=now()+S.innerFocus.cd end
  local sure=C.auras.innerFocus.e[2]
  local function focus() return focused and sure or 0 end
  local function both() return focus()+hopeful() end
@@ -84,6 +83,7 @@ function H.fight(c,f,own,k)
  own.landed=function(one,amount,critical)
   if critical and aegis>0 then ward.dmg=ward.dmg+min(20*p.level,amount*aegis) end
   if one==S.flashHeal and binding>0 then bound.dmg=bound.dmg+amount*binding end
+  if focused and (one==S.prayerOfMending or one==S.penanceBolt) then unfocus() end
  end
  -- Litany of Light: a heal that is not the one before gives back a share of its price, its rank aside. A shield is not a heal.
  local litany,last=V(T,"litanyOfLight")/100,nil
@@ -92,7 +92,7 @@ function H.fight(c,f,own,k)
    if last and last~=one.kind and litany>0 then k.gain(one.raw*litany) end
    last=one.kind
   end
-  if focused and one.raw>0 then focused=false;S.innerFocus.clock.at=now()+S.innerFocus.cd end
+  if focused and one.raw>0 then unfocus() end
  end
 
  -- ---- the heals
@@ -101,7 +101,7 @@ function H.fight(c,f,own,k)
   S[key]=k.spell(book or C.heals[key],how)
   return S[key]
  end
- for _,key in ipairs({"greaterHeal","greaterHeal3","greaterHeal2","greaterHeal1"}) do heal(key,{kind="greater",sure=both,scale=shine,price=price,done=shorten}) end
+ heal("greaterHeal",{kind="greater",sure=both,scale=shine,price=price,done=shorten})
  heal("flashHeal",{kind="flash",sure=both,scale=shine,price=price,done=shorten})
  heal("prayerOfHealing",{kind="prayer",sure=focus,scale=shine,price=price,act=function() for _=1,people do k.send(S.prayerOfHealing) end end})
  -- Renew, on each of them.
@@ -151,21 +151,18 @@ function H.fight(c,f,own,k)
   local n=row.dur/row.every
   local drink=k.pulses(function() k.gain(each+k.spirit()/n) end)
   S.darkSacrifice=k.spell(row,{harmful=false,act=function() drink(n,row.every) end})
-  springs[#springs+1]={m=S.darkSacrifice.clock,cd=row.cd,gives=each*n+p.spirit}
+  springs[#springs+1]={name=row.name,m=S.darkSacrifice.clock,gives=each*n+p.spirit}
  end
 
- -- ---- the list. What each heal gives and costs says which ones are worth their time and their mana in a fight of this length (H.plan).
+ -- ---- the list: what each heal gives, costs and takes, on average, says which ones are fast and which ones are thrifty (H.plan).
  local plan
  local function count()
   local instant=max(1,k.hasted(1.5))
   local options={}
-  -- one: the spell. all: what a whole cast heals. how: most, how many times at most; hits, the heals that follow each other in it, first and
-  -- every; open, whether somebody can receive it.
   local function put(one,all,how)
    how=how or {}
-   how.spell,how.heal=one,all
+   how.spell,how.heal,how.mana=one,all,one.cost-(how.back and one.kind and litany*one.raw or 0)
    how.time=how.time or max(instant,k.castTime(one))
-   how.mana=one.cost-(how.most and one.kind and litany*one.raw or 0)
    options[#options+1]=how
   end
   local function direct(one,n)
@@ -173,25 +170,22 @@ function H.fight(c,f,own,k)
    local all=k.expect(one)
    return n*(all+chance*min(20*p.level,aegis*one.critMult*all/(1+chance*(one.critMult-1))))
   end
-  local seconds=p.duration
-  put(S.greaterHeal,direct(S.greaterHeal,1));put(S.greaterHeal3,direct(S.greaterHeal3,1));put(S.greaterHeal2,direct(S.greaterHeal2,1));put(S.greaterHeal1,direct(S.greaterHeal1,1))
+  put(S.greaterHeal,direct(S.greaterHeal,1))
   put(S.flashHeal,direct(S.flashHeal,1)+binding*k.expect(S.flashHeal))
   if people>1 then put(S.prayerOfHealing,direct(S.prayerOfHealing,people)) end
-  put(renew,ticks*tick()*(1+max(0,k.crit()+renew.critStatic)/100*(renew.critMult-1)),{most=people*seconds/(ticks*dot.period),hits=ticks,first=dot.period,every=dot.period,
+  put(renew,ticks*tick()*(1+max(0,k.crit()+renew.critStatic)/100*(renew.critMult-1)),{back=true,hits=ticks,first=dot.period,every=dot.period,
    open=function() for i=1,people do if renews[i].left==0 then aim=i;return true end end end})
   if S.prayerOfMending then
    local row=C.heals.prayerOfMending
    local n=people>1 and row.count or 1
-   put(S.prayerOfMending,direct(S.prayerOfMending,n),{most=seconds/S.prayerOfMending.cd,hits=n,first=row.first,every=row.every})
+   put(S.prayerOfMending,direct(S.prayerOfMending,n),{back=true,hits=n,first=row.first,every=row.every})
   end
   if S.penance then
    local row=C.heals.penance
    local n=1+row.dur/row.every
-   put(S.penance,direct(S.penanceBolt,n),{time=row.dur+.2,most=seconds/S.penance.cd,hits=n,first=f.distance/S.penanceBolt.flight,every=row.every})
+   put(S.penance,direct(S.penanceBolt,n),{back=true,time=row.dur+.2,hits=n,first=f.distance/S.penanceBolt.flight,every=row.every})
   end
-  -- Fifteen seconds after a shield somebody can receive another one, sooner when a Penance shortens that.
-  local wait=15/(1+(S.penance and people==1 and shorter/S.penance.cd or 0))
-  put(shield,k.expect(shield),{most=seconds/max(shield.cd,wait/people),open=function() for i=1,people do if weak[i]<=now() then bear=i;return true end end end})
+  put(shield,k.expect(shield),{back=true,open=function() for i=1,people do if weak[i]<=now() then bear=i;return true end end end})
   return H.plan(options,p,k,springs)
  end
  local function usher(one) local at=one and usable(one);if at then return one,at end end
@@ -210,12 +204,18 @@ function H.fight(c,f,own,k)
    return S.innerFocus,now()
   end
   local remain=f.duration-now()
-  local rich=plan.free or k.left()/k.full()>=remain/f.duration or springs.ready(now())
-  for _,one in ipairs(rich and plan.rich or plan.poor) do
-   if remain>=one.least and (not one.open or one.open()) then
-    local at=usable(one.spell);if at then return one.spell,at end
+  local waits=plan.springs.ready(now())
+  local list=k.left()+waits>=plan.pace*remain and plan.fast or (waits>0 or k.left()/k.full()>=remain/f.duration) and plan.rich or plan.poor
+  repeat
+   for _,one in ipairs(list) do
+    if remain>=one.least and (not one.open or one.open()) then
+     local at=usable(one.spell);if at then return one.spell,at end
+     if k.ready(one.spell) then break end -- the best one is worth waiting for its mana
+    end
    end
-  end
+   -- Not enough left for a big heal: a cheap one still goes.
+   list=list==plan.fast and plan.rich
+  until not list
  end
  local watch=H.beside(c,f,own,k)
  own.reset=function()

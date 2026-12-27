@@ -4,7 +4,7 @@ plays (Healers.lua, H.plan), written in its own language, on the same character:
 python tests/heal_check.py                 every stored case, DELTASIM_N fights each (20000), .5 % allowed
 python tests/heal_check.py --only text     the cases whose name holds this text, with each spell
 python tests/heal_check.py cases file      writes the cases for tools/heal_bench.go, whose answer is tests/heal_refs.json (docs/PRETRE.md)"""
-import json,os,sys
+import itertools,json,os,sys
 from pathlib import Path
 import modules
 from check import luck
@@ -73,7 +73,7 @@ def player(vm,b,p,how,plan):
     on={k for k,v in b.buffs.items() if v}
     raid={k:True for k in on&{"arcaneIntellect","prayerOfSpirit","markOfTheWild","powerWordFortitude"}}
     party={k:True for k in on&{"moonkinAura"}}
-    if "manaSpringTotem" in on:party["manaSpringTotem"]="TristateEffectRegular"
+    if "manaSpringTotem" in on:party["manaSpringTotem"]="TristateEffectImproved"
     mine={}
     if "greaterBlessingOfKings" in on:mine["greaterBlessingOfKings"]=True
     if "greaterBlessingOfWisdom" in on:mine["greaterBlessingOfWisdom"]=1
@@ -82,7 +82,7 @@ def player(vm,b,p,how,plan):
     options={"classOptions":{"armor":"InnerFire"},"prayerOfMendingJumps":5 if how["group"]>1 else 1}
     who={"apiVersion":2,"name":"Player","race":RACES.get(p.race,"Race"+p.race),"class":"ClassPriest","equipment":{"items":items},"consumables":drinks,"buffs":mine,
         "healerPriest":{"options":options},"talentsString":g.DeltaSimCharacter.TalentString(b.talents),"profession1":"Tailoring","profession2":"Enchanting",
-        "reactionTimeMs":150,"reactionTimeMaxMs":350,"channelClipDelayMs":100,"channelClipDelayMaxMs":250,"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":apl(b,p,how,plan)}}
+        "reactionTimeMs":150,"reactionTimeMaxMs":350,"channelClipDelayMs":100,"channelClipDelayMaxMs":250,"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":apl(b,p,how,plan,db)}}
     return who,raid,party
 def someone(i):return {"type":"Player","index":i}
 def action(spell,target,*when,tag=0):
@@ -94,23 +94,38 @@ def action(spell,target,*when,tag=0):
     return {"action":one}
 def least(what,than):return {"cmp":{"op":"OpGe","lhs":{what:{}},"rhs":than}}
 def bare(spell,i,aura):return {"auraIsInactive":{"sourceUnit":someone(i),"auraId":{"spellId":aura}}}
-def apl(b,p,how,plan):
+def apl(b,p,how,plan,db):
+    """The rule of own.list (PriestHeal.lua) in the language of WoWSims: the fast list, the thrifty one, then its best heal alone."""
     out=[{"action":{"autocastOtherCooldowns":{}}}]
     group=how["group"];people=[1] if group==1 else [1,2,3,4,0]
-    springs=[{"spellIsReady":{"spellId":{"itemId":i}}} for i in (13444,12662) if b.consumes[i]]+[{"spellIsReady":{"spellId":{"spellId":1277328}}}]*(p.race=="Undead")
-    rich=None if plan.free else {"or":{"vals":[least("currentManaPercent",{"remainingTimePercent":{}})]+springs}}
+    ids={"Dark Sacrifice":{"spellId":1277328},**{db.consumes[i].name:{"itemId":i} for i in b.consumes},**{db["items"][i].name:{"itemId":i} for i in (b.gear[13],b.gear[14]) if i}}
+    springs=[(one.gives,{"spellIsReady":{"spellId":ids[one.name]}}) for i,one in plan.springs.items() if isinstance(i,int)]
+    # The share of his mana that a share of the fight costs at two thirds of full speed.
+    speed=plan.pace*p.duration/p.mana
+    def covers(ready):
+        have={"math":{"op":"OpAdd","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"%.5f"%(sum(n for n,_ in ready)/p.mana)}}}}
+        return {"and":{"vals":[{"cmp":{"op":"OpGe","lhs":have,"rhs":{"math":{"op":"OpMul","lhs":{"remainingTimePercent":{}},"rhs":{"const":{"val":"%.5f"%speed}}}}}}]+[x for _,x in ready]}}
+    fast={"or":{"vals":[covers(ready) for n in range(len(springs)+1) for ready in itertools.combinations(springs,n)]}}
+    rich={"or":{"vals":[least("currentManaPercent",{"remainingTimePercent":{}})]+[x for _,x in springs]}}
     def lines(order,*when):
+        guards=[]
         for one in order.values():
             spell=one.spell.row.id
-            times=[*when]+([least("remainingTime",{"const":{"val":"%.3fs"%one.least}})] if one.least>0 else [])
+            times=[*when,*[g for cost,g in guards if cost>one.spell.cost]]+([least("remainingTime",{"const":{"val":"%.3fs"%one.least}})] if one.least>0 else [])
             if spell==10901:out.extend(action(spell,i,*times,bare(spell,i,6788)) for i in people)
             elif spell in (10929,25315):out.extend(action(spell,i,*times,bare(spell,i,spell)) for i in people)
             elif spell==1316995:out.append(action(1316991,1,*times,tag=1))
             else:out.append(action(spell,1,*times))
+            # A cheaper heal does not go while this one only waits for its mana.
+            if one.spell.cd and one.spell.cost:
+                known={"spellId":1316991,"tag":1} if spell==1316995 else {"spellId":spell}
+                guards.append((one.spell.cost,{"or":{"vals":[least("currentMana",{"const":{"val":"%.2f"%one.spell.cost}}),{"not":{"val":{"spellIsReady":{"spellId":known}}}}]+
+                    ([{"cmp":{"op":"OpLt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"%.3fs"%one.least}}}}] if one.least>0 else [])}}))
     if b.talents.innerFocus:
         out.append(action(plan.strong.row.id,1,{"auraIsActive":{"sourceUnit":someone(0),"auraId":{"spellId":14751}}}))
         out.append(action(14751,0))
-    if rich:lines(plan.rich,rich)
+    lines(plan.fast,fast)
+    lines(plan.rich,rich)
     lines(plan.poor)
     return out
 def write(path):
