@@ -10,12 +10,13 @@
 --   life                  his health. With it the fight measures what he takes; without it (a Warrior who levels) it only plays the blows
 --   might                 what multiplies the Strength of a bonus over the one of everybody (a talent), 1 without it
 -- F.fight(x,f) plays them. f is what the engine of the class lends: roll(name), schedule(at,fn,data), now(), crowd and targets(at),
--- busy(), moved() after an event changed its time, and met(what,raw,whole), called for each blow that the engine has something to do with:
+-- busy(), moved() after an event changed its time, and met(what,raw,whole,j), called for each blow that the engine has something to do with:
 --   "dodge", "parry"      he avoided it
 --   "block"               his shield took a part of it. whole: all of it, then nothing hurts
 --   "hit", "crit", "crush"
 -- missed(), for a class that counts those that miss too
 --   raw                   what the blow deals before his armor: that is what gives rage
+--   j                     which one of them strikes, 1 being the one that he fights
 -- It gives back:
 --   start()               each one begins at its own point of its swing. To call at the start of every fight
 --   parried()             the first one parried a blow of the character: his next one comes sooner
@@ -401,7 +402,7 @@ function F.fight(x,f)
   if measured then whole=what=="block" and raw*bare<=value else whole=what=="block" and raw<=x.stops end
   if bubbles[1] then burst(max(0,raw*(bare+(quick-bare)*x.inspired)-(what=="block" and value or 0)),t) end
   if charged[1] then spend("struck") end
-  met(what,raw,whole)
+  met(what,raw,whole,j)
  end
  local out={}
  function out.start()

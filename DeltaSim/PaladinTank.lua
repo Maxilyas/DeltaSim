@@ -217,13 +217,14 @@ function D.stand(c,f,own,k,K,s)
  end
  local function crumbles() redoubt=0;guard() end
  local function lowers() charges=0;guard() end
- local shieldHit,swornHit=holy("Holy Shield",.065,"pulse"),holy("Shieldsworn",.065,"spell")
+ local shieldHit,shieldOther=holy("Holy Shield",.065,"pulse"),attack("Holy Shield","pulse","Holy") -- his judgement only lies on the first
+ local swornHit=holy("Shieldsworn",.065,"spell")
  local function store() stored=min(4,stored+1) end
  local storeReady=0
  local function redoubts() redoubt=5;guard();at(crumbles,now()+10,crumbles) end
  local eye,mirror=.05*rank"eyeForAnEye",record("Eye for an Eye")
  local function missed() if raised>0 and roll("redoubt")<.1 then at(redoubts,now()+LATER,redoubts) end end
- local function met(what,raw)
+ local function met(what,raw,_,j)
   local t=now()
   if what=="dodge" or what=="parry" then
    if what=="parry" then
@@ -235,7 +236,7 @@ function D.stand(c,f,own,k,K,s)
   if what=="block" then
    if redoubt>0 then redoubt=redoubt-1;if redoubt==0 then guard() end end
    if charges>0 then
-    shieldHit(t,181+.065*f.sp,-200)
+    if j==1 then shieldHit(t,181+.065*f.sp,-200) else shieldOther(181+.065*f.sp,-200) end
     charges=charges-1
     if charges==0 then guard() end
    end
@@ -323,7 +324,7 @@ function D.stand(c,f,own,k,K,s)
    if T.sacredArbiter then s.struck(t) end
    if sworn then
     rested(true)
-    if charges>0 then swornHit(t,181+.065*f.sp) end
+    if charges>0 and shieldUntil>t then swornHit(t,181+.065*f.sp) end
    end
    wise()
    if wears and roll("vindication")<vindicated and roll("vindication hit")>=resisted() then own.foe.weaken(1,30) end
