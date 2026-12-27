@@ -196,6 +196,7 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-châtiment). Le
 - **Personne ne l’a vu en jeu.** Sur 585 Prêtres de raids de niveau 60 dont les talents se lisent, aucun n’avait ceux du Châtiment. Avant le niveau 60, une dizaine sur 292 : leurs combats n’ont pas été lus.
 - **Le rang 2 de Châtiment** garde toute la puissance des sorts que dit sa ligne. WoWSims l’a mesuré en jeu sur les bas rangs de dix-sept sorts de dégâts, Flammes sacrées et Nova sacrée compris (EV-0246), mais peu sur Châtiment. Et trois rangs 1, dont Nova sacrée, y perdent un peu quand la puissance monte, sans que personne sache pourquoi. Si c’était son cas aussi, le total serait trop haut avec une très bonne tenue.
 - Les mêmes que l’Ombre : il ne bouge pas, ne meurt pas, ne tire pas à la baguette au niveau 60, et Peste dévorante reste sur le premier ennemi.
+- **Un peu plus de mana peut faire perdre jusqu’à 0,7 %** dans un combat de 45 secondes sans raid : une seconde Peste dévorante part alors trop tard pour finir. La même règle est la meilleure trouvée partout ailleurs.
 - L’ensemble de cinq pièces qui raccourcit Pénitence d’une seconde n’est pas compté.
 - WoWSims n’a pas de page pour lui : l’Atelier y envoie sa tenue, pas le combat entier.
 - Le jour où WoWSims publie sa liste, la comparer à celle-ci et garder la meilleure.
