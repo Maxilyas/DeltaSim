@@ -150,6 +150,8 @@ local function style(b,p)
  if class.key=="ROGUE" then local o=p and p.options or b.options or {};return ((o.useSnD==nil and (b.talents.ImprovedSliceAndDice or 0)>=3 or o.useSnD) and "slice" or "plain")..(o.backstab and not (p and p.target.front) and "backstab" or "") end
  if class.combat and class.combat.key and class.combat.key:find("%.") then return class.combat.key:match("%.(.*)") end
  if class.key=="SHAMAN" and not b.talents.lightningMastery and not (b.options or {}).noChain then return "elemental_chain" end
+ if class.key=="MAGE" and not b.talents.arcaneBlast and p.options.style=="arcane" then return "arcane_bolt" end
+ if class.key=="WARLOCK" and b.talents.siphonLife and not (b.options or {}).noSiphon and (p.options.style=="destruction" or p.options.style:find("^demo")) then return p.options.style.."_siphon" end
  -- A list that follows the talents and the weapon is settled in the profile.
  return p.options and p.options.style or D and D.style and D.style(b)
 end

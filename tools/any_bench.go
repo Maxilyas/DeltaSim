@@ -4,7 +4,8 @@
 //	RS_TRIALS=1000 RS_LIST=list.json RS_OUT=out.json ../bin/any_bench
 //
 // The list: [{"Token":"HUNTER","Style":"mm","Text":"{...}"}, ...]. A word of the text that the reference does not know stops
-// everything. "List", the path of an .apl file without its two last words, plays another list of priorities than the one of the page. tests/any_check.py writes the list and reads the answer. RS_TRACE=7 prints fight 7 of the first of them line by line
+// everything. "List", the path of an .apl file without its two last words, plays another list of priorities than the one of the
+// page. tests/any_check.py writes the list and reads the answer. RS_TRACE=7 prints fight 7 of the first of them line by line
 // instead, the lines that hold one of the words of the command line. RS_WHEN=200 says how often each spell goes off, twenty seconds
 // after twenty seconds, on the average of so many fights.
 package main
@@ -15,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -34,6 +36,7 @@ import (
 	"github.com/wowsims/forever/sim/warlock"
 	"github.com/wowsims/forever/sim/warrior/dps"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
 type character struct{ Token, Style, Text, List string }
@@ -72,12 +75,64 @@ func build(name string) *proto.APLRotation {
 	}
 	return own.Rotation
 }
+
+// A piece of a list that no page holds.
+func value(text string) *proto.APLValue {
+	out := &proto.APLValue{}
+	if err := protojson.Unmarshal([]byte(text), out); err != nil {
+		panic(err)
+	}
+	return out
+}
+func action(text string) *proto.APLAction {
+	out := &proto.APLAction{}
+	if err := protojson.Unmarshal([]byte(text), out); err != nil {
+		panic(err)
+	}
+	return out
+}
+
+// Three lists of the Warlock never name Siphon Life, that nobody takes with these talents. Who has it casts it right after Corruption
+// while thirty seconds remain, on each enemy, as in WarlockCombat.lua.
+func siphon(r *proto.APLRotation) {
+	copied := func(one *proto.APLAction) *proto.APLAction {
+		raw, _ := protojson.Marshal(one)
+		return action(regexp.MustCompile(`("spellId":\s*)11672\b`).ReplaceAllString(string(raw), "${1}18881"))
+	}
+	for _, g := range r.Groups {
+		if !strings.HasSuffix(g.Name, "Target DoT Logic") {
+			continue
+		}
+		own, end := []*proto.APLListItem{}, len(g.Actions)
+		for i, one := range g.Actions {
+			if one.Action.GetCastSpell().GetSpellId().GetSpellId() == 11672 {
+				own = append(own, &proto.APLListItem{Action: copied(one.Action)})
+				if g.Name == "Single Target DoT Logic" {
+					end = i + 1
+				} else {
+					// The turn to the next enemy follows its spell, and the last line goes back to the first enemy once all is there.
+					own = append(own, &proto.APLListItem{Action: copied(g.Actions[i+1].Action)})
+					end = len(g.Actions) - 1
+					all := g.Actions[end].Action.Condition.GetAnd()
+					for _, v := range all.Vals {
+						if strings.Contains(protojson.Format(v), "11672") {
+							all.Vals = append(all.Vals, copied(&proto.APLAction{Condition: v}).Condition)
+							break
+						}
+					}
+				}
+			}
+		}
+		g.Actions = slices.Insert(g.Actions, end, own...)
+	}
+}
 func rotation(c character) *proto.APLRotation {
 	if c.List != "" {
 		return core.GetAplRotation(filepath.Dir(c.List), filepath.Base(c.List)).Rotation
 	}
+	list, siphons := strings.CutSuffix(c.Style, "_siphon")
 	name := func(names map[string]string) string {
-		if v, ok := names[c.Style]; ok {
+		if v, ok := names[list]; ok {
 			return v
 		}
 		panic("no list for " + c.Token + " " + c.Style)
@@ -102,11 +157,21 @@ func rotation(c character) *proto.APLRotation {
 	case "WARRIOR":
 		return apl("ui/specs/warrior/dps", name(map[string]string{"fury": "fury", "fury_2h": "fury_2h", "arms": "arms"}))
 	case "MAGE":
+		if c.Style == "arcane_bolt" {
+			// The list of the page ends with Arcane Blast: who does not have it casts Frostbolt instead, as in MageCombat.lua.
+			r := apl("ui/specs/mage/dps", "arcane")
+			r.PriorityList = append(r.PriorityList, &proto.APLListItem{Action: action(`{"castSpell":{"spellId":{"spellId":10181}}}`)})
+			return r
+		}
 		return apl("ui/specs/mage/dps", name(map[string]string{"arcane": "arcane", "arcaneFire": "arcaneFireFill", "frostfire": "ffb", "fire": "deepFire", "frost": "frost", "frostMana": "frost"}))
 	case "PRIEST":
 		return page("ui/specs/priest/dps/defaults.siml")
 	case "WARLOCK":
-		return build(name(map[string]string{"wrack": "aff_wrack", "ruin": "sm_ruin", "demoFire": "demo_fire_brand", "demoShadow": "demo_shadow_brand", "destruction": "destro"}))
+		r := build(name(map[string]string{"wrack": "aff_wrack", "ruin": "sm_ruin", "demoFire": "demo_fire_brand", "demoShadow": "demo_shadow_brand", "destruction": "destro"}))
+		if siphons {
+			siphon(r)
+		}
+		return r
 	case "SHAMAN":
 		if c.Style == "enhancement" {
 			return page("ui/specs/shaman/enhancement/defaults.siml")
@@ -114,10 +179,13 @@ func rotation(c character) *proto.APLRotation {
 		r := page("ui/specs/shaman/elemental/defaults.siml")
 		if c.Style == "elemental_chain" {
 			// The line of Chain Lightning names Lightning Mastery. Without this talent the reference drops the half of the
-			// condition that it cannot read, and never casts the spell on a single target.
+			// condition that it cannot read, and never casts the spell on a single target. Here he casts it as long as his mana
+			// pays for Lightning Bolts until the end, as in ShamanCombat.lua.
 			for _, item := range r.PriorityList {
 				if item.Action.GetCastSpell().GetSpellId().GetSpellId() == 10605 {
-					item.Action.Condition = nil
+					item.Action.Condition = value(`{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}},
+						{"cmp":{"op":"OpGe","lhs":{"currentMana":{}},"rhs":{"math":{"op":"OpMul","rhs":{"spellCurrentCost":{"spellId":{"spellId":15208}}},
+						"lhs":{"math":{"op":"OpDiv","lhs":{"remainingTime":{}},"rhs":{"spellCastTime":{"spellId":{"spellId":15208}}}}}}}}}]}}`)
 				}
 			}
 		}
@@ -129,6 +197,90 @@ func rotation(c character) *proto.APLRotation {
 		return page("ui/specs/druid/balance/defaults.siml")
 	}
 	panic("no such class: " + c.Token)
+}
+
+// The lists of the page are written for its talents. A condition on an aura that the character does not have is dropped there: Cone of
+// Cold "at five Winter's Chill" then leaves on every cooldown, Arcane Missiles "under Missile Barrage" all the time. Here such an aura
+// is not active, and a spell that he does not know is not ready, as in our lists.
+var unknown = regexp.MustCompile(`(No aura found|does not know spell).*\{SpellID: (\d+)`)
+var never = map[protoreflect.Name]string{"aura_is_active": "false", "aura_is_inactive": "true", "aura_num_stacks": "0", "aura_remaining_time": "0",
+	"aura_is_active_on_any_target": "false", "aura_is_active_on_all_targets": "false", "dot_is_active": "false", "dot_remaining_time": "0",
+	"spell_is_ready": "false", "spell_time_to_ready": "9999s", "spell_is_casting": "false", "spell_can_cast": "false"}
+
+func misses(s *proto.APLStats) (auras, spells map[int32]bool) {
+	auras, spells = map[int32]bool{}, map[int32]bool{}
+	for _, m := range unknown.FindAllStringSubmatch(protojson.Format(s), -1) {
+		id, _ := strconv.Atoi(m[2])
+		if m[1] == "No aura found" {
+			auras[int32(id)] = true
+		} else {
+			spells[int32(id)] = true
+		}
+	}
+	return
+}
+func without(m protoreflect.Message, auras, spells map[int32]bool) {
+	if v, ok := m.Interface().(*proto.APLValue); ok {
+		if f := m.WhichOneof(m.Descriptor().Oneofs().ByName("value")); f != nil && never[f.Name()] != "" {
+			id := 0
+			held := spells
+			inner := m.Get(f).Message()
+			for _, word := range []protoreflect.Name{"aura_id", "spell_id"} {
+				if q := inner.Descriptor().Fields().ByName(word); q != nil && inner.Has(q) {
+					id = int(inner.Get(q).Message().Interface().(*proto.ActionID).GetSpellId())
+					if word == "aura_id" {
+						held = auras
+					}
+				}
+			}
+			if held[int32(id)] {
+				v.Value = &proto.APLValue_Const{Const: &proto.APLValueConst{Val: never[f.Name()]}}
+				return
+			}
+		}
+	}
+	m.Range(func(f protoreflect.FieldDescriptor, v protoreflect.Value) bool {
+		if f.Message() == nil || f.IsMap() {
+			return true
+		}
+		if f.IsList() {
+			for i := 0; i < v.List().Len(); i++ {
+				without(v.List().Get(i).Message(), auras, spells)
+			}
+		} else {
+			without(v.Message(), auras, spells)
+		}
+		return true
+	})
+}
+
+// What our lists cast in place of a spell that a talent teaches: before the fight, and where the mana for it is counted.
+func instead(c character, r *proto.APLRotation, spells map[int32]bool) {
+	replace := func(m protoreflect.ProtoMessage, old, new int32) {
+		raw, _ := protojson.Marshal(m)
+		named := regexp.MustCompile(fmt.Sprintf(`"spellId":\s*%d\b`, old))
+		if err := protojson.Unmarshal(named.ReplaceAll(raw, []byte(fmt.Sprintf(`"spellId":%d`, new))), m); err != nil {
+			panic(err)
+		}
+	}
+	first := map[string][2]int32{"arcane": {1326082, 10181}, "arcane_bolt": {1326082, 10181}, "arcaneFire": {1326082, 10207}, "fire": {18809, 10151}, "frostfire": {18809, 10151},
+		"destruction": {1293813, 11661}}[strings.TrimSuffix(c.Style, "_siphon")]
+	if !spells[first[0]] {
+		return
+	}
+	for _, one := range r.PrepullActions {
+		replace(one, first[0], first[1])
+	}
+	for _, one := range r.PriorityList {
+		if one.Action.GetGroupReference() != nil || c.Token == "WARLOCK" {
+			replace(one, first[0], first[1])
+		}
+	}
+	for _, one := range r.Groups {
+		if c.Token == "WARLOCK" {
+			replace(one, first[0], first[1])
+		}
+	}
 }
 func collect(x *proto.UnitMetrics, prefix string, foes int, n, seconds float64, out map[string][6]float64) {
 	for _, a := range x.Actions {
@@ -213,6 +365,25 @@ func play(c character, n int) (out answer) {
 		return answer{Error: stats.ErrorResult}
 	}
 	final := stats.RaidStats.Parties[0].Players[0].FinalStats
+	if c.List == "" && (c.Token == "MAGE" || c.Token == "WARLOCK") {
+		auras, spells := misses(stats.RaidStats.Parties[0].Players[0].RotationStats)
+		instead(c, p.Rotation, spells)
+		list := p.Rotation.PriorityList[:0]
+		for _, one := range p.Rotation.PriorityList {
+			// Nothing to wait for before his long cooldowns, and no Improved Scorch to keep: these two follow the talent.
+			scorch := one.Action.GetCastSpell().GetSpellId().GetSpellId() == 10207 && one.Action.Condition != nil && auras[22959]
+			if one.Action.GetAutocastOtherCooldowns() == nil {
+				without(one.ProtoReflect(), auras, spells)
+			}
+			if !scorch {
+				list = append(list, one)
+			}
+		}
+		p.Rotation.PriorityList = list
+		for _, one := range p.Rotation.Groups {
+			without(one.ProtoReflect(), auras, spells)
+		}
+	}
 	if fights, _ := strconv.Atoi(os.Getenv("RS_WHEN")); fights > 0 {
 		when(raid, s.Encounter, fights)
 		return out
