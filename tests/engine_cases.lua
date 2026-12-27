@@ -3,9 +3,9 @@
 local M,db=DeltaSimProfiles,DeltaSimCatalog
 local class=DeltaSimClasses.active
 local presets=class.builds or DeltaSimPresets
--- The Paladin's prints are older than his roles: they start from the builds that his engine plays, the first ones.
+-- The Paladin's prints are older than his roles: they start from the builds of his fights, the first ones.
 local known=#presets
-if class.key=="PALADIN" then while not presets[known].style do known=known-1 end end
+if class.key=="PALADIN" and way=="" then while presets[known].role~="retribution" do known=known-1 end end
 -- A class that casts with some of its roles only: their builds are the first ones too.
 -- One who heals beside one who hurts: the side that is in place, both of its roles (DeltaSim/Healers.lua).
 local healer=class.combat and class.combat.heals
@@ -116,7 +116,8 @@ local consumes={}
 for id in pairs(db.consumes) do consumes[#consumes+1]=id end
 table.sort(consumes)
 local buffs={}
-for name in pairs(db.buffs) do buffs[#buffs+1]=name end
+-- The judgement of another Paladin only helps the one who holds: the prints of the others are older than it.
+for name in pairs(db.buffs) do if name~="judgementOfWisdom" or class.key~="PALADIN" or tank then buffs[#buffs+1]=name end end
 table.sort(buffs)
 local strikes=class.key=="SHAMAN" and class.engine=="mana" -- the second engine of the Shaman
 local races=(class.key=="WARRIOR" or strikes) and M.races or class.key=="DRUID" and {"NightElf","Tauren","HighOrderSkyborne","WindshaperSkyborne"} or {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}

@@ -14,6 +14,7 @@
 --   "dodge", "parry"      he avoided it
 --   "block"               his shield took a part of it. whole: all of it, then nothing hurts
 --   "hit", "crit", "crush"
+-- missed(), for a class that counts those that miss too
 --   raw                   what the blow deals before his armor: that is what gives rage
 -- It gives back:
 --   start()               each one begins at its own point of its swing. To call at the start of every fight
@@ -25,9 +26,10 @@
 --   eased(part,seconds)   he takes this part of everything for a while (Iron Creed), 1 being the whole
 --   use(def,luck,broken)  what a piece does for whoever is struck (FoePieces.lua, rows of the kind "guard"): a bubble, a slower foe, a
 --                         bonus that so many blows use up. luck, from 0 to 1, sizes the bubble; broken is called when a blow empties it.
---                         def.under: a bubble of the class, which waits below those of his pieces
+--                         def.under: how deep a bubble of the class waits below those of his pieces
 --   value()               what the shield takes from a blow, now
 --   taken()               what he took since the start: see "expected" below
+-- F.clock(at,move,now) makes schedule() and moved() from the clock of the engines whose appointments have a key (ManaEngine.lua).
 -- F.arm(c,x) reads those pieces once the engine has listed what is worn (Engine.lua, resolveItems, given F). c.hears.struck and
 -- c.hears.blocked are then the lists to roll when a blow lands and when the shield takes one. It gives back what they multiply his threat by.
 -- F.judge(c,aim,life) says what the fights of a tank are worth, for E.Run (Engine.lua). The engine of the class writes, for each fight:
@@ -66,19 +68,23 @@ end
 F.firm={buffs={markOfTheWild=385,devotionAura=735},
  consumes={[1177]=50,[5997]=50,[3389]=150,[8951]=250,[13445]=450,[250329]=500,[286152]=150,[3013]=60,[1478]=120,[4421]=180,[10305]=240}}
 F.stoneskin=30
+-- What a drink of the moment gives of it, for two minutes and a minute and a half.
+F.potions={[13455]=2000,[4623]=1000}
 -- And the one drink that answers a blow: whoever strikes him takes eight more from every physical hit (consumables_gift_of_arthas.go).
 F.brew={id=9088,row={spell=11374,label="Gift of Arthas",hears="struck",chance=.3,icd=3,kind="taken",amount=8,stacks=1,dur=180,threat=90}}
 -- What a group puts on the boss, or on him, for him to live longer: the raid of the page of the reference (spec.ts). weakness and
--- vindication take from the blow, swarm from its chance to land. inspired: how often a healer has quickened his armor by a quarter
--- (buffs/inspiration.go, InspirationUptime).
+-- vindication take from the blow, shout too, that of a Warrior beside a Paladin; swarm from its chance to land. inspired: how often a
+-- healer has quickened his armor by a quarter (buffs/inspiration.go, InspirationUptime).
 F.group={exposeArmor=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,curseOfWeakness=true,vindication=true,inspired=.53}
+if class.key=="PALADIN" then F.group={exposeArmor=true,sunder=true,curseOfElements=true,giftOfArthas=true,curseOfRecklessness=true,faerieFire=true,insectSwarm=true,shout=true,inspired=.53} end
+local EASES={"insectSwarm","curseOfWeakness","vindication","shout","inspired"}
 -- A group that takes armor from the boss weakens his blows too, and heals: the player ticks the first ones (RoomPrep.lua), the others
 -- come with them. An answer that is already there stands.
 function F.helped(target)
  if target.front or not (target.sunder or target.exposeArmor or target.curseOfRecklessness or target.faerieFire) then return end
- for _,word in ipairs({"insectSwarm","curseOfWeakness","vindication","inspired"}) do if target[word]==nil then target[word]=F.group[word] end end
+ for _,word in ipairs(EASES) do if target[word]==nil then target[word]=F.group[word] end end
 end
-local WEAKNESS,VINDICATION,SWARM=37,204,.02
+local WEAKNESS,VINDICATION,SHOUT,SWARM=37,204,205,.02
 
 -- ---- what a fight of a tank is worth
 -- What a piece is judged on: the choice of the player. Without one, how long he holds, and his damage alone in front of a creature that
@@ -164,7 +170,7 @@ function F.sheet(p,own)
   local flat=-(tgt.curseOfWeakness and WEAKNESS or 0)-((p.buffs or {}).stoneskinTotem and F.stoneskin or 0)
   -- Only the strongest of what takes attack power counts.
   local function low(gone) return BOSS.base*(1+max(0,BOSS.ap-gone)*BOSS.each)+flat end
-  local others=tgt.vindication and VINDICATION or 0
+  local others=tgt.shout and SHOUT or tgt.vindication and VINDICATION or 0
   x.every,x.low,x.weak,x.span=BOSS.every,low(others),low(max(others,own.weakens or 0)),BOSS.base*BOSS.spread
  else
   local mean=2*G.blows(level)
@@ -175,6 +181,20 @@ function F.sheet(p,own)
  -- A blow that his shield stops whole gives nothing: what is left of it after his armor against what the shield takes away.
  x.stops=x.shield and floor(max(0,.05*x.strength-1)+x.blockValue*x.times)*(x.worn+x.constant)/x.constant or 0
  return x
+end
+-- An event keeps its own time, that the blows of the boss change; the clock of those engines reads it again after each change.
+function F.clock(at,move,now)
+ local events={}
+ local function schedule(when,run,data)
+  local ev={t=when,data=data}
+  local function play()
+   ev.t=huge;run(ev)
+   if ev.t<huge then at(ev,max(ev.t,now()+1e-9),play) end
+  end
+  at(ev,when,play);events[#events+1]=ev
+  return ev
+ end
+ return schedule,function() for i=1,#events do move(events[i],events[i].t) end end,function() for i=#events,1,-1 do events[i]=nil end end
 end
 -- What is left of a swing after a parry: four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste).
 F.sooner=G.sooner
@@ -364,7 +384,7 @@ function F.fight(x,f)
   local u,held=roll("foe hit"),busy() -- nothing is dodged, parried or blocked during a cast (gcd.go)
   if measured then sum=sum+expected(low,held) end
   local at=miss
-  if u<at then return end
+  if u<at then if f.missed then f.missed() end return end
   at=at+(held and 0 or dodge)
   if u<at then
    if charged[1] then spend("dodge") end
@@ -454,7 +474,10 @@ function F.fight(x,f)
    for i,one in ipairs(bubbles) do if one.def==def then b=table.remove(bubbles,i);break end end
    b=b or {def=def,broken=broken}
    b.left,b.untilT=def.absorb*(1+(def.spread or 0)*(luck-.5)),ends
-   if def.under then table.insert(bubbles,1,b) else bubbles[#bubbles+1]=b end
+   -- The deepest waits at the bottom: those of the class below the ones that his pieces give.
+   local at=1
+   while bubbles[at] and (bubbles[at].def.under or 0)>=(def.under or 0) do at=at+1 end
+   table.insert(bubbles,at,b)
   elseif def.slow then
    chills[def]=ends
    slowed(foes[1])
@@ -467,6 +490,7 @@ function F.fight(x,f)
   end
  end
  function out.value() return value end
+ function out.through(raw) return raw*(bare+(quick-bare)*x.inspired) end -- what is left of a blow after his armor
  function out.taken() return sum end
  return out
 end

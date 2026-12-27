@@ -49,6 +49,8 @@ function D.fight(c,f,own,k)
  local at,dot,targets,spend,aura,now=k.at,k.dot,k.targets,k.spend,k.aura,k.now
  local known=D.known(p)
  local function rank(word) return known[word] or none end
+ local K=O.style=="tank" and {} or nil -- what only a tank does (PaladinTank.lua), nothing for the others
+ if K then own.hallows={} end
 
  ------------------------------------------------------------------------------
  -- What the profile decides
@@ -108,7 +110,7 @@ function D.fight(c,f,own,k)
  local precise=4*(T.divinePrecision or 0)
  own.sure={["Holy Strike"]=precise,Consecration=precise,["Holy Shock"]=precise,Exorcism=precise}
  -- What Conviction does not give to two of them, and the one of the ranged table that a shield can still stop (EV-0249).
- own.lost={["Judgement of Righteousness"]=-conviction,["Hammer of Wrath"]=-conviction}
+ own.lost={["Judgement of Righteousness"]=-conviction,["Hammer of Wrath"]=-conviction,["Judgement of Fury"]=-conviction}
  own.blocked={["Hammer of Wrath"]=true}
  own.scale=function(school,mode)
   if school=="Holy" then return holyMult end
@@ -180,12 +182,14 @@ function D.fight(c,f,own,k)
  own.extra=function(name,bonus,from)
   local hit,damageRoll=attack(name,from and "white" or "special"),name.." damage"
   return function(u)
-   if hit(weapon(w,damageRoll,nil,bonus),nil,u)<=0 then return end
+   local dealt=hit(weapon(w,damageRoll,nil,bonus),nil,u)
+   if K then K.swung(now(),from) end
+   if dealt<=0 then return end
    local t=now()
    debuffUntil=t+40
    -- A Windfury Totem strike or an item's extra attack can trigger the active seal, but it neither
    -- stores nor uses an Echo (talents_retribution.go, EV-0136).
-   if sealUntil>t then moreSeal,moreFrom=seal,from or true;at(more,t+STRIKE,more) end
+   if K then K.lands(t) elseif sealUntil>t then moreSeal,moreFrom=seal,from or true;at(more,t+STRIKE,more) end
    if from then mhWhite(t,from) else mhSpecial(t,"wind") end
   end
  end
@@ -332,12 +336,34 @@ function D.fight(c,f,own,k)
   local certain=favorUp or sure>t
   favorUp=nil
   if sure>t then sure=0 end
-  reveal(t,shockHit(t,shockLow+shockWidth*roll("Holy Shock damage")+.429*f.sp,certain and 100 or libram=="shock" and 6 or 0))
+  local dealt,critical=shockHit(t,shockLow+shockWidth*roll("Holy Shock damage")+.429*f.sp,certain and 100 or libram=="shock" and 6 or 0)
+  reveal(t,dealt,critical)
   shockReady=t+10
-  return true
+  return true,dealt>0
  end
  local exorcismHit=holy("Exorcism",.429)
  local exorcismLow,exorcismWidth=rank("exorcism").low,rank("exorcism").width
+ -- A tank has his own list, and more to do with the same blows. What a fight changes here is his too: he starts it with open().
+ if K then
+  return D.stand(c,f,own,k,K,{w=w,holy=holy,improved=improved,law=law,wild=wild,refund=.20*sanctified,often=sanctified/3,noGround=noGround,useShock=useShock,swift=swift,swiftCD=swiftCD,exorcismCD=exorcismCD,
+   judgementCD=judgementCD,conviction=conviction,precise=precise,cost=cost,thrift=thrift,costs={judge=judgeCost,ground=groundCost,shock=shockCost,strike=strikeCost,exorcism=exorcismCost},
+   crusader=crusader,mhWhite=mhWhite,mhSpecial=mhSpecial,mhSeal=mhSeal,onCast=onCast,shock=shock,ground=ground,sealHit=sealHit,
+   sure=function(t) return sure>t end,
+   exorcise=function(t)
+    local dealt,critical=exorcismHit(t,exorcismLow+exorcismWidth*roll("Exorcism damage")+.429*f.sp)
+    reveal(t,dealt,critical)
+    return dealt>0
+   end,
+   strike=function(t) return strikeHit(t,strikeShare*(weapon(w,"Holy Strike damage",strikeSpeed)+strikeLow+strikeWidth*roll("Holy Strike damage")+.429*f.sp)*(T.sacredArbiter and 1.20 or 1)) end,
+   judged=function(t) return righteousJudge(t,(judged.righteous.low+judged.righteous.width*roll("Judgement damage")+.429*f.sp)*improved*law,sure>t and 100 or conviction) end,
+   bless=function(t) if favor<=t and spend(favorCost) then favor=t+120;favorUp=true end return favor end,
+   struck=function(t) debuffUntil=t+40 end,marked=function(t) return groundUntil>t end,
+   ready=function() return groundReady,shockReady end,
+   open=function()
+    f.sp=f.sp+p.holy
+    sealUntil,debuffUntil,groundUntil,stacks,vengeanceUntil,waiting,favor,favorUp,shockReady,groundReady,sure=0,crusader and 40 or 0,0,0,0,0,0,nil,0,0,0
+   end})
+ end
 
  ------------------------------------------------------------------------------
  -- The rotation

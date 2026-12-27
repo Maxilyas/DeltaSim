@@ -1,0 +1,429 @@
+-- What only a Protection Paladin does in the fights of ManaEngine.lua and PaladinCombat.lua, whose swings, seals, spells and pieces he
+-- shares: Righteous Fury, Holy Shield, the Seal of Fury, his talents, his list of priorities, and what a fight of a tank is worth. The
+-- blows of the boss are those of Foe.lua. File names in the comments are those of the reference, github.com/wowsims/forever.
+--
+-- What he exposes, for the windows (docs/VOLEUR-CHASSEUR-PALADIN.md, « Le Paladin Protection ») is what Foe.lua says of every tank.
+local class=DeltaSimClasses.active
+if not class or class.key~="PALADIN" then return end
+local M,S,db,D,F=DeltaSimProfiles,DeltaSim,DeltaSimCatalog,class.combat,DeltaSimFoe
+local min,max,huge,floor=math.min,math.max,math.huge,math.floor
+
+------------------------------------------------------------------------------
+-- His preparation and his sheet
+------------------------------------------------------------------------------
+-- What the page of the reference drinks for him, without the sapper charge: one explosive, as for everybody here. Then his group, where
+-- nobody has the totem of Strength (ui/specs/paladin/protection/defaults.siml).
+local held={{},{arcaneIntellect=true,prayerOfSpirit=true,markOfTheWild=true,powerWordFortitude=true,graceOfAirTotem=true,windfuryTotem=true,battleShout=true,
+ leaderOfThePack=true,manaSpringTotem=true,thorns=true,greaterBlessingOfKings=true,greaterBlessingOfMight=true,greaterBlessingOfWisdom=true,judgementOfWisdom=true}}
+for _,id in ipairs({13512,13935,12662,18588,21546,13454,250335,250341,13445,250350,13452,13455,12460}) do held[1][id]=true end
+db.buffs.judgementOfWisdom=db.buffs.judgementOfWisdom or {}
+D.tips={"judgementOfWisdom"}
+function D.help(name) return name~="judgementOfWisdom" or F.on() end
+local oil,detect=D.oil,D.detect
+function D.oil(b) return F.on() and 20750 or oil(b) end
+F.join(D,held)
+local home=1
+for i,x in ipairs(class.builds) do if x.role=="tank" then home=i;break end end
+-- A tank is a role, not a tree (Roles.lua).
+function D.detect(t) return F.on() and home or detect(t) end
+-- A rune gives between 900 and 1,500 mana, for some of his health that nothing here counts.
+local RUNES={[12662]={900,1500,cd=120},[20520]={900,1500,cd=120}}
+function D.drink(id,row) return row.kind~=12 or D.potions[id]~=nil or F.on() and RUNES[id]~=nil end
+local STAMINA={Human=100,Dwarf=103,Undead=101} -- base_stats_auto_gen.go
+-- What is left to read once ManaProfiles.lua has built his sheet.
+function D.armed(p,b)
+ local t,has=p.stats,p.talents
+ p.stamina=floor(((STAMINA[b.race] or 100)+(t.sta or 0))*p.primaryMult+1e-8)
+ p.maxHealth=1381+20+(p.stamina-20)*15+(t.hp or 0)
+ t.armorValue=(t.armorValue or 0)*(1+.02*(has.toughness or 0))
+ -- The blessing of his page is without its talent: 36 mana every five seconds.
+ if b.buffs.greaterBlessingOfWisdom then p.mp5=p.mp5-4 end
+ p.enchants.chest,p.enchants.hands,p.enchants.back=b.ench[5],b.ench[10],b.ench[15] -- some absorb a blow, or change his threat
+ for id,rune in pairs(RUNES) do if b.consumes[id] then p.rune=rune end end
+ p.options.aim=p.options.aim or F.aim(p.target)
+ F.helped(p.target);F.dressed(p)
+ if p.options.aim=="hold" and not p.target.front then F.calls(p) end
+end
+
+-- The statistics that the Combat page weighs for him (UI.lua, RS.variants): what keeps him alive, or what strikes.
+local function more(word,n) return function(p) p.stats[word]=(p.stats[word] or 0)+n end end
+local function strong(p)
+ local n=50*p.primaryMult*(1+.02*(p.talents.divineStrength or 0))
+ p.strength,p.ap=p.strength+n,p.ap+2*n
+end
+local function quick(p)
+ local n=50*p.primaryMult
+ p.agility=p.agility+n;p.agiCrit,p.crit=p.agiCrit+n*p.perAgility,p.crit+n*p.perAgility
+end
+local lasts={{label="Endurance",unit="End",delta=50,change=function(p) p.maxHealth=p.maxHealth+50*p.primaryMult*15 end},
+ {label="Armure",unit="armure",by=100,delta=1000,change=more("armorValue",1000)},{label="Défense",unit="déf",delta=20,change=more("def",20)},{label="Agilité",unit="Agi",delta=50,change=quick},
+ {label="Esquive",unit="%",delta=2,change=more("dodgep",2)},{label="Parade",unit="%",delta=2,change=more("parryp",2)},{label="Blocage",unit="%",delta=2,change=more("blockp",2)},
+ {label="Valeur de blocage",unit="VB",delta=50,change=more("blockv",50)}}
+local strikes={{label="Force",unit="For",delta=50,change=strong},{label="Dégâts des sorts",unit="DS",delta=50,change=function(p) p.sp=p.sp+50 end},
+ {label="Intelligence",unit="Int",delta=50,change=function(p) local n=50*p.primaryMult;p.intellect,p.mana,p.spellCrit=p.intellect+n,p.mana+15*n,p.spellCrit+n*p.perIntellect end},
+ {label="Mana / 5 s",unit="mp5",delta=20,change=function(p) p.mp5=p.mp5+20 end},
+ {label="Critique",unit="%",delta=2,change=function(p) p.crit,p.spellCrit=p.crit+2,p.spellCrit+2 end},{label="Toucher",unit="%",delta=2,change=function(p) p.hit,p.spellHit=p.hit+2,p.spellHit+2 end},
+ {label="Expertise",unit="%",delta=2,change=function(p) p.expertise=p.expertise+2 end},{label="Hâte",unit="%",delta=3,change=function(p) p.hasteMult,p.castHaste=p.hasteMult*1.03,p.castHaste*1.03 end}}
+function D.counts()
+ local now=S.roles.now
+ return now and now.side=="hold" and (F.aim()=="hold" and lasts or strikes) or nil
+end
+
+------------------------------------------------------------------------------
+-- What strikes him, and what a fight is worth
+------------------------------------------------------------------------------
+-- Righteous Fury: 1.8 times the threat of all that he does, 1.9 times more for what is Holy (righteous_fury.go).
+local FURY,HOLY=1.8,1.9
+local function shielded(p) return (db.items[(p.equipment or {})[17]] or {}).wt=="Shield" end
+function D.guard(c,p)
+ local T=p.talents or {}
+ local function t(name) return T[name] or 0 end
+ local shield=shielded(p)
+ c.tank,c.shielded=true,shield
+ -- He dodges .7 % without Agility (base_stats_auto_gen.go). weakens: his own Vindication, from which the raid's stronger one takes nothing.
+ c.creature=F.sheet(p,{dodge=.7,parry=t"deflection",block=shield and 0 or nil,def=4*t"anticipation",taken=1-.04*t"improvedRighteousFury",value=1+.15*t"shieldSpecialization",
+  might=1+.02*t"divineStrength",life=p.maxHealth,weakens=t"vindication">0 and 68*t"vindication" or nil})
+ local two=p.mh and p.mh.two and t"twohandedWeaponSpecialization" or 0
+ c.menace=FURY*({[0]=1,.93,.86,.8})[two]*F.arm(c,c.creature)
+ F.judge(c,p.options.aim or "hold",p.maxHealth)
+end
+
+------------------------------------------------------------------------------
+-- The fight
+------------------------------------------------------------------------------
+-- Mana before the talents: Righteous Fury, Holy Shield, Seal of Fury, Templar's Bulwark (spell_data_auto_gen.go).
+local COST={fury=454,shield=240,seal=200,bulwark=110}
+-- A press is remembered during the last 0.4 s of a cooldown (spell_queueing.go). A trigger acts 10 ms later (aura_helpers.go).
+local QUEUE,LATER,STRIKE=.4,.01,.010001
+-- s holds what PaladinCombat.lua shares with him.
+function D.stand(c,f,own,k,K,s)
+ local p,x=c.profile,c.creature
+ local T,O=p.talents,p.options
+ local roll,record,attack,weapon,at,now,spend,gain,holy=k.roll,k.record,k.attack,k.weapon,k.at,k.now,k.spend,k.gain,s.holy
+ local function rank(name) return T[name] or 0 end
+ local w,shield,costs=s.w,c.shielded,s.costs
+ local mine=O.seal=="righteous" and "righteous" or "fury"
+ local sealCost={fury=COST.seal*s.thrift,righteous=huge,crusader=s.crusader and s.crusader.mana*s.thrift or huge}
+ do local known=D.known(p);if known.righteous then sealCost.righteous=known.righteous.mana*s.thrift end end
+ local shieldCost,bulwarkCost,furyCost=COST.shield*s.cost,COST.bulwark*s.cost,COST.fury*s.cost
+ local sworn=T.shieldsworn and shield
+ local steadfast=1
+ local gap=min(3,(p.target.level or 63)-(p.level or 60))
+
+ local flat,fed=0,0 -- threat that is no damage, and mana that is threat
+ own.adds=function(n) flat=flat+n end
+ own.fed=function(n) fed=fed+n end
+ local quickCast=max(1,1.5/p.castHaste)
+
+ ---- his own state
+ local gcd,seal,sealUntil,judgeReady,swiftReady,strikeReady,shieldReady,bulwarkReady,exorcismReady,opened
+ local queued,queuedAt
+ local shieldUntil,charges,redoubt,stored,owed -- Holy Shield and its charges, the blows of Redoubt, the swings of Reckoning
+ local hands=1 -- what quickens the running swing
+
+ ---- mana
+ -- Judgement of Wisdom, that another Paladin of his group keeps up: one landed blow in two (buffs/paladin.go).
+ local wisdom=p.buffs.judgementOfWisdom
+ local function wise()
+  if wisdom and roll("wisdom")<.5 then
+   local was=f.mana
+   gain(59);fed=fed+f.mana-was
+  end
+ end
+ local restReady=0
+ -- Shield Specialization gives him 4 % of his mana, three seconds apart when he blocks (talents_protection.go).
+ local function rested(free)
+  if not T.shieldSpecialization or not free and now()<restReady then return end
+  if roll(free and "sworn mana" or "shield mana")<.5*rank"shieldSpecialization" then
+   if not free then restReady=now()+3 end
+   gain(.04*f.full)
+  end
+ end
+
+ ---- what his swings set off
+ local bubble={absorb=0,dur=30,under=2}
+ local furyHit,furyJudge=holy("Seal of Fury",.082,"critOnly"),holy("Judgement of Fury",.352,"undodgeable")
+ local pending=0
+ local function unleash(t)
+  local n=pending
+  pending=0
+  for _=1,n do
+   if seal=="fury" then
+    local dealt=furyHit(t,(29+.082*f.sp)*s.improved)
+    if shield and dealt>0 then bubble.absorb=dealt;own.foe.use(bubble,.5) end
+    s.mhSeal(t,true)
+   elseif seal=="righteous" then s.sealHit(t,"righteous",false,nil) end
+  end
+ end
+ -- Vindication lies on who he strikes five times a minute (talents_retribution.go).
+ local wears,vindicated=rank"vindication">0,w.speed*5/60
+ local function resisted() return max(0,(gap>=3 and 17 or max(0,4+gap))-p.spellHit-k.bonuses())/100 end
+ -- A blow of the weapon landed.
+ function K.lands(t)
+  if sealUntil>t and seal~="crusader" then pending=pending+1;if pending==1 then at(unleash,t+STRIKE,unleash) end end
+  wise()
+  if wears and roll("vindication")<vindicated and roll("vindication hit")>=resisted() then own.foe.weaken(1,30) end
+ end
+ -- Reckoning: the next swing of the main hand, one that misses too, brings those that he has stored. The strike of the totem of the
+ -- winds spends them for nothing (talents_protection.go).
+ local again=attack("Reckoning","white")
+ local function reckon(t)
+  local n=owed
+  owed=0
+  for _=1,n do
+   if again(weapon(w,"Reckoning damage"))>0 then s.struck(t);K.lands(t);s.mhWhite(t,false) end
+  end
+ end
+ function K.swung(t,from)
+  if stored==0 then return end
+  if from then owed=stored;at(reckon,t,reckon) end
+  stored=0
+ end
+ local swingHit=attack("Main Hand","white")
+ local function swing(t)
+  local dealt=swingHit(weapon(w,"Main Hand damage"))
+  K.swung(t,true)
+  if dealt>0 then
+   if s.onCast then s.onCast() end
+   s.struck(t);K.lands(t);s.mhWhite(t,false)
+  end
+  hands=p.hasteMult*f.speed
+  at("main",t+w.speed/hands,swing)
+ end
+ own.paced=function(t)
+  local rate=p.hasteMult*f.speed
+  local when=k.due("main") or huge
+  if when<huge and when>t then k.move("main",t+(when-t)*hands/rate) end
+  hands=rate
+ end
+ own.restart=function(t) k.move("main",t+w.speed/hands) end
+
+ ---- what a blow of the boss brings
+ local schedule,moved,forget=F.clock(at,k.move,now)
+ local struck,blocked=k.answers("struck",x.every),k.answers("blocked",x.every)
+ -- What answers a blow rolls like a spell, is never critical and wakes nothing (buffs/retribution_aura.go, buffs/thorns.go).
+ local aura,thorns=attack("Retribution Aura","pulse","Holy"),p.buffs.thorns and attack("Thorns","pulse","Nature")
+ local function answer()
+  aura(20+.06*f.sp,-200)
+  if thorns then thorns(18,-200) end
+ end
+ local raised=6*rank"redoubt"
+ local function guard()
+  local up=charges>0
+  own.foe.shield((up and 30 or 0)+(redoubt>0 and raised or 0),up and steadfast or 1)
+ end
+ local function crumbles() redoubt=0;guard() end
+ local function lowers() charges=0;guard() end
+ local shieldHit,swornHit=holy("Holy Shield",.065,"pulse"),holy("Shieldsworn",.065,"spell")
+ local function store() stored=min(4,stored+1) end
+ local storeReady=0
+ local function redoubts() redoubt=5;guard();at(crumbles,now()+10,crumbles) end
+ local eye,mirror=.05*rank"eyeForAnEye",record("Eye for an Eye")
+ local function missed() if raised>0 and roll("redoubt")<.1 then at(redoubts,now()+LATER,redoubts) end end
+ local function met(what,raw)
+  local t=now()
+  if what=="dodge" or what=="parry" then
+   if what=="parry" then
+    local when=k.due("main")
+    if when and when<huge and when>t then k.move("main",t+F.sooner(when-t,w.speed/hands)) end
+   end
+   return missed()
+  end
+  if what=="block" then
+   if redoubt>0 then redoubt=redoubt-1;if redoubt==0 then guard() end end
+   if charges>0 then
+    shieldHit(t,181+.065*f.sp,-200)
+    charges=charges-1
+    if charges==0 then guard() end
+   end
+   rested()
+   if t>=storeReady and roll("reckoning")<.08*rank"reckoning" then storeReady=t+1.5;at(store,t+LATER,store) end
+   blocked(t)
+  elseif what=="crit" then
+   if roll("reckoning crit")<.2*rank"reckoning" then at(store,t+LATER,store) end
+   if eye>0 then
+    local back=min(own.foe.through(raw)*eye,p.maxHealth/2)
+    mirror.hits,mirror.dmg=mirror.hits+1,mirror.dmg+back
+   end
+  end
+  at(answer,t+LATER,answer)
+  struck(t)
+  missed()
+ end
+ own.foe=F.fight(x,{roll=roll,schedule=schedule,moved=moved,now=now,targets=k.targets,crowd=k.crowd,met=met,missed=missed,busy=function() return false end})
+ own.parried=own.foe.parried
+
+ ---- his spells
+ local function judgement(t,swift)
+  if not swift and not spend(costs.judge) then return false end
+  if roll("sanctified")<s.often then gain(sealCost[seal]*s.refund) end
+  if seal=="fury" then
+   if furyJudge(t,(125.32+11.48*roll("Judgement damage")+.352*f.sp)*s.improved*s.law,s.sure(t) and 100 or s.conviction)>0 then wise() end
+  elseif seal=="righteous" then if s.judged(t)>0 then wise() end end
+  if swift then swiftReady=t+s.swiftCD else judgeReady=t+s.judgementCD end
+  if s.wild then strikeReady=strikeReady-1 end
+  return true
+ end
+ local wall={absorb=p.maxHealth,dur=8,under=1}
+ local walls=record("Templar's Bulwark")
+ -- What goes by itself, beside the global cooldown, before all the rest (autocast_other_cooldowns).
+ local function presses(t)
+  if T.templarsBulwark and bulwarkReady<=t and spend(bulwarkCost) then
+   walls.casts=walls.casts+1
+   bulwarkReady=t+300-30*rank"sacredDuty"
+   own.foe.use(wall,.5)
+  end
+  if T.divineFavor and s.useShock then s.bless(t) end
+ end
+ local shields=record("Holy Shield")
+ local creed=rank"ironCreed"
+ local function eased() own.foe.eased(1-.02*creed,6) end
+ local play={}
+ function play.seal(t) if spend(sealCost[mine]) then seal,sealUntil=mine,t+30;return quickCast end end
+ function play.ground(t)
+  if not spend(costs.ground) then return end
+  s.ground(t)
+  -- The ground lands on each enemy as a spell of its own: that wakes the Judgement of Wisdom, its ticks do not (consecration.go).
+  local lost=max(0,resisted()-s.precise/100-(p.stats.holyHit or 0)/100)
+  for _=1,k.targets() do if roll("ground lands")>=lost then wise() end end
+  return quickCast
+ end
+ function play.shock(t)
+  local cast,landed=s.shock(t)
+  if landed then wise() end
+  return cast and quickCast
+ end
+ function play.shield(t)
+  if not spend(shieldCost) then return end
+  shields.casts=shields.casts+1
+  shieldReady,shieldUntil,charges=t+10,t+10,4
+  guard();at(lowers,t+10,lowers)
+  return quickCast
+ end
+ function play.strike(t)
+  if not spend(costs.strike) then return end
+  strikeReady=t+(T.shieldsworn and 6 or 10)
+  local dealt=s.strike(t)
+  if creed>0 then at(eased,t+LATER,eased) end
+  if dealt>0 then
+   if T.sacredArbiter then s.struck(t) end
+   if sworn then
+    rested(true)
+    if charges>0 then swornHit(t,181+.065*f.sp) end
+   end
+   wise()
+   if wears and roll("vindication")<vindicated and roll("vindication hit")>=resisted() then own.foe.weaken(1,30) end
+   s.mhSpecial(t,sworn) -- a blow of the shield never wakes the totem of the winds (attack.go, StrikesWithShield)
+  end
+  return 1.5
+ end
+ function play.exorcism(t)
+  if not spend(costs.exorcism) then return end
+  exorcismReady=t+s.exorcismCD
+  if s.exorcise(t) then wise() end
+  return quickCast
+ end
+
+ ---- his list (ui/specs/paladin/protection/apls/default.apl.siml)
+ -- The first spell of the list that he can pay and that comes back within the last instants of its cooldown, and when.
+ local function pick(t)
+  local soon,mana=t+QUEUE,f.mana
+  local groundReady,shockReady=s.ready()
+  if (seal~=mine or sealUntil<=t) and mana>=sealCost[mine] then return "seal",t end
+  if not s.noGround and groundReady<=soon and mana>=costs.ground then return "ground",groundReady end
+  if s.useShock and shockReady<=soon and mana>=costs.shock and (not T.consecratedGround or s.marked(t)) then return "shock",shockReady end
+  if T.holyShield and shield and shieldReady<=soon and mana>=shieldCost then return "shield",shieldReady end
+  if strikeReady<=soon and mana>=costs.strike then return "strike",strikeReady end
+  if exorcismReady<=soon and mana>=costs.exorcism then return "exorcism",exorcismReady end
+ end
+ -- Until when a look finds nothing more, with how much mana.
+ local least,first
+ local function option(t,ready,price) if ready>t then first=min(first,ready-QUEUE) else least=min(least,price) end end
+ local function rest(t)
+  local groundReady,shockReady=s.ready()
+  least,first=huge,huge
+  if sealUntil>t then option(t,judgeReady,costs.judge);first=min(first,sealUntil);if s.swift then option(t,swiftReady,0) end end
+  if seal~=mine or sealUntil<=t then least=min(least,sealCost[mine]) end
+  if not s.noGround then option(t,groundReady,costs.ground) end
+  if s.useShock then option(t,shockReady,costs.shock) end
+  if T.holyShield and shield then option(t,shieldReady,shieldCost) end
+  option(t,strikeReady,costs.strike);option(t,exorcismReady,costs.exorcism)
+  if T.templarsBulwark then option(t,bulwarkReady,bulwarkCost) end
+  if T.divineFavor and s.useShock then least=0 end
+  if first>t then k.rest(least,first,nil,"look") end
+ end
+ local function act(t)
+  -- His pieces go first, at the very start of the fight (ManaEngine.lua, starters).
+  if not opened then opened=true;k.look(t+1e-9);return end
+  local react=.15+.2*roll("look")
+  if queued and t>=queuedAt then
+   local one=queued
+   queued=nil
+   if one=="judge" then if sealUntil>t then judgement(t) end
+   elseif one=="swift" then if sealUntil>t then judgement(t,true) end
+   elseif gcd<=t then local wait=play[one](t);if wait then gcd=t+wait end end
+  end
+  queued=nil
+  local more
+  repeat
+   more=false
+   presses(t)
+   local live=sealUntil>t
+   if live and judgeReady<=t and judgement(t) then more=true
+   elseif live and judgeReady>t and judgeReady-t<=QUEUE and f.mana>=costs.judge then queued,queuedAt="judge",judgeReady
+   elseif live and s.swift and judgeReady-t<=s.judgementCD-react and swiftReady<=t then more=judgement(t,true)
+   elseif live and s.swift and judgeReady-t<=s.judgementCD-react and swiftReady-t<=QUEUE then queued,queuedAt="swift",swiftReady
+   elseif gcd<=t then
+    local one,when=pick(t)
+    if one and when<=t then
+     local wait=play[one](t)
+     if wait then gcd=t+wait;more=true end
+    elseif one then queued,queuedAt=one,when end
+   end
+  until not more
+  local next
+  if gcd>t then
+   -- A judgement whose cooldown ends meanwhile brings a look a hundredth of a second later (judgement.go).
+   next=gcd
+   if judgeReady>t then next=min(next,judgeReady+LATER) end
+   if s.swift and swiftReady>t then next=min(next,swiftReady+LATER) end
+  else next=t+react end
+  if queued then next=min(next,queuedAt) end
+  k.look(max(t+1e-6,next))
+  if gcd<=t and not queued then rest(t) end
+ end
+ own.look=act
+ own.casts=function(t,seconds)
+  if gcd>t+1e-8 then return false,gcd-1e-9 end
+  gcd=t+seconds/p.castHaste
+  return true,gcd
+ end
+
+ ---- a fight
+ -- Before the pull: Righteous Fury at -20 s, his aura at -18.5, the Seal of the Crusader at -1.5. Spirit works again from -15 on.
+ local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
+ local early=min(p.mana,p.mana-furyCost+18.5*p.mp5/5+(13.5+5*min(1,f.castingRegen))*spirit)
+ local function begin()
+  s.open();forget()
+  gcd,judgeReady,swiftReady,strikeReady,shieldReady,bulwarkReady,exorcismReady,opened=0,0,0,0,0,0,(p.target.mob==8 or p.target.mob==2) and costs.exorcism<huge and 0 or huge,nil
+  queued,queuedAt,shieldUntil,charges,redoubt,stored,owed,pending,restReady,storeReady=nil,0,0,0,0,0,0,0,0,0
+  flat,fed=0,0
+  local mana=early
+  seal,sealUntil=nil,0
+  if s.crusader then mana=mana-sealCost.crusader;seal,sealUntil="crusader",28.5 end
+  f.mana=min(p.mana,mana+1.5*(p.mp5/5+min(1,f.castingRegen)*spirit))
+  hands=p.hasteMult*f.speed
+  own.foe.start()
+  -- The boss is there: he strikes with his first reaction (attack.go).
+  at("main",roll("first swing")*(.15+.2*roll("look")),swing)
+  k.look(0)
+ end
+ local strike,sent=record("Holy Strike"),record("Shieldsworn")
+ own.over=function()
+  local all=0
+  for r in pairs(own.hallows) do all=all+r.dmg end
+  c.taken=own.foe.taken()
+  c.loud=((HOLY-1)*(all+mirror.dmg)+HOLY*(.1*creed*strike.dmg+.2*(shields.dmg+sent.dmg))-c.lent()+flat)*c.menace+.5*fed
+ end
+ return begin
+end
