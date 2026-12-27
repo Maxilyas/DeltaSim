@@ -796,7 +796,7 @@ function E.NewFight(c)
   local shot=E.wounds.thrown[def.spell]
   local strike=pr.hand and physical and not shot
   local bonus=strike and c.mhCritBonus or -c.cruelty-c.stoneCrit
-  local outcome=not def.magic and special(mhT,bonus,canCrit,always or shot,always and 100,nil,true)
+  local outcome=not def.magic and special(mhT,bonus,not def.plain and canCrit,always or shot,always and 100,nil,true)
   local wears=def.wears and wearing(pr.key,def.wears)
   local other=magicTaken*c.twoHand
   local dot=def.dot
