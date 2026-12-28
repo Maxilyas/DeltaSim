@@ -10,19 +10,20 @@ end
 function S.damageIcons(b)
  local map={}
  local counts=M.setCounts(b.gear)
- local function register(name,id,spell,texture)
+ -- picture: the one of the enchant. The client has none for what some of them send, and draws its own emblem.
+ local function register(name,id,spell,texture,picture)
   if name and not map[name] then
-   map[name]={id=id,spell=spell,icon=texture or (spell and DeltaSimSpellIcons[spell]) or (id and item(id).icon)}
+   map[name]={id=id,spell=spell,icon=texture or (spell and DeltaSimSpellIcons[spell]) or (id and item(id).icon),picture=picture}
   end
  end
  for name,id in pairs(consumables) do register(name,id) end
  for name,id in pairs(spells) do register(name,nil,id) end
  for id in pairs(b.consumes) do if db.consumes[id] then register(db.consumes[id].name,id) end end
- local function addEffects(def,id)
+ local function addEffects(def,id,picture)
   if not def then return end
   if id then register(def.name,id) end
   for _,p in ipairs(def.procs or {}) do
-   register(p.label or def.name,id,p.spell)
+   register(p.label or def.name,id,p.spell,nil,picture)
   end
  end
  for _,slot in ipairs(M.slots) do
@@ -36,7 +37,7 @@ function S.damageIcons(b)
     end
    end
   end
-  addEffects(DeltaSimItems.enchants[b.ench[slot]])
+  addEffects(DeltaSimItems.enchants[b.ench[slot]],nil,b.ench[slot] and (M.enchant(b,slot) or {}).icon)
  end
  register("Main Hand",b.gear[16]);register("Off Hand",b.gear[17])
  local ranks={Backstab=b.options.backstabRank9 and 9 or 8,Eviscerate=b.options.eviscerateRank9 and 9 or 8}

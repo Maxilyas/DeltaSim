@@ -53,10 +53,10 @@ local basis={
  -- of Wrath and two of his judgements.
  PALADIN={str=2,agi=.9,ap=1,sp=2.2,holy=1.9,int=.3,sta=.7,spi=.5,mp5=2,rhit=2,mh=14,armorValue=.05,effect=1,slow={.55,4},
   rates={cr=1.4,hr=2,er=2.8},quiet={armorValue=true,spi=true},{20,sp=1.7,holy=1.4},{38,int=1},{40,agi=1.2,sp=2,holy=1.8}},
- -- What mana is worth to the four healers comes from tools/healer.py: the middle between a healer who never lacks any and one
- -- who empties his, fight after fight. Each of the two is as true as the other: W.tilt asks both. Flash of Light spares the
- -- mana of a Paladin more than the spells of the others spare theirs. Alone, he kills with the same spells as everybody.
- ["PALADIN.holy"]={heal=1,int=1,spi=.4,mp5=1.1,sp=.3,holy=.15,{30,int=1.4,spi=.5,mp5=1.6},{40,int=1.6,spi=.6,mp5=1.8},{50,int=2,spi=.8,mp5=2.3}},
+ -- What mana is worth to the four healers below level 60 is the middle that Dungeon.lua finds for a usual outfit and usual talents
+ -- (tests/low_healer.py), between a group in danger and a quiet dungeon. Each of the two is as true as the other: W.tilt asks both.
+ -- What fights ask at level 60 is another matter. Alone, a Paladin kills with the same spells as everybody.
+ ["PALADIN.holy"]={heal=1,int=.45,spi=1.5,mp5=2.6,sp=.3,holy=.15,{30,int=.5,spi=1,mp5=3},{40,int=.6,spi=1.2,mp5=3.3},{60,int=2,spi=.8,mp5=2.3}},
  -- What helps to hold is `shield` above; the rest is his threat, that Holy damage makes.
  ["PALADIN.tank"]={sta=1,str=.25,agi=.1,ap=.08,sp=.3,holy=.3,armorValue=.014,def=.06,dodge=.03,parry=.02,block=.015,blockv=.25,hp=.067,hp5=.35,rhit=.3,mh=1.2,
   shield[1],shield[2],shield[3],shield[4],{20,agi=.2},{30,agi=.26},{40,str=.35,agi=.31},{50,agi=.34},
@@ -87,10 +87,9 @@ local basis={
  -- rates: against the usual spell below. A point of spell damage adds more to Wrath, for its size, than to a Fireball: one
  -- more hit in a hundred is worth half as many points.
  ["DRUID.balance"]={sp=1,arcane=.4,nature=.6,int=.4,spi=.2,rates={cr=.5,hr=.5,haste=.5}},
- -- A point of Intelligence is fifteen mana, one hundredth of what a healer of level 30 has, and a point of healing adds two
- -- thousandths to his spells (tools/healer.py). Spirit brings mana back between two spells, and as much healing as points each
- -- time that a Rejuvenation ends (Bloom). He kills with his spells too.
- ["DRUID.restoration"]={heal=1,int=2.3,spi=1,mp5=2.6,sp=.25,{40,int=2.6,mp5=3}},
+ -- Spirit brings mana back, and as much healing as points each time that a Rejuvenation ends, for who has Bloom. He kills with his
+ -- spells too.
+ ["DRUID.restoration"]={heal=1,int=.55,spi=1.2,mp5=3.1,sp=.25,talents={bloom={spi=.9}},{30,int=.65,spi=1.6,mp5=3.7},{60,int=2.6,spi=1,mp5=3,talents={}}},
  -- docs/CLASSES.md, « Le Chaman avant le niveau 60 »: where each number comes from. He strikes with one weapon. Talents
  -- that everybody takes change what a point brings: at level 17 one of Intellect is one of attack power (Mental
  -- Dexterity), at 35 some spell damage too (Mental Quickness), and Flurry makes a critical strike worth more. His shocks
@@ -100,17 +99,17 @@ local basis={
  -- Lightning is of Nature, Flame Shock alone of Fire. A spell that strikes twice as hard is half of one more spell, all of
  -- it once Elemental Fury has its five points. Up to level 34 he strikes three times in twenty seconds, when he spares his mana. The armor of a shield is worth something to who levels alone, a little.
  ["SHAMAN.elemental"]={sp=1,nature=.9,fire=.2,int=.4,spi=.3,mp5=1.2,mh=.5,armorValue=.003,rates={cr=.55,haste=.65},quiet={armorValue=true},{35,mh=0},{40,int=.5,rates={cr=.85,haste=.65}}},
- -- The mana ends before the dungeon does. Half of what Spirit brings goes on during a fight (Mindfulness), and three
- -- globes of Water Shield give back a share of the whole pool. He kills with his spells too.
- ["SHAMAN.restoration"]={heal=1,int=1.8,spi=1,mp5=2.1,sp=.25,armorValue=.003,quiet={armorValue=true}},
+ -- Half of what Spirit brings goes on during a fight (Mindfulness), and the globes of Water Shield give back a share of the whole
+ -- pool. He kills with his spells too.
+ ["SHAMAN.restoration"]={heal=1,int=.75,spi=1.8,mp5=3.8,sp=.25,armorValue=.003,quiet={armorValue=true},{60,int=1.8,spi=1,mp5=2.1}},
  -- A fight of a Priest lasts twenty seconds, fifteen of them with the wand: a point of its damage per second adds fifteen
  -- damage and more, a point of spell damage two. That stops with Shadowform, at level 40, for who takes it. Spirit Tap
- -- doubles the Spirit after each kill, so that a point of it saves more drinking than a point of Intellect. For a healer,
- -- tools/healer.py says what a point of Intellect is worth. The wand only serves him alone.
+ -- doubles the Spirit after each kill, so that a point of it saves more drinking than a point of Intellect. The
+ -- wand of a healer only serves him alone.
  ["PRIEST.shadow"]={sp=1,shadow=1,int=.5,spi=.7,mp5=1,bow=7,{40,bow=1}},
  ["PRIEST.smite"]={sp=1,shadow=.5,int=.5,spi=.7,mp5=1,bow=7},
- ["PRIEST.disc"]={heal=1,int=2.2,spi=1,mp5=2.5,bow=5,{40,int=2.6,mp5=3,bow=3}},
- ["PRIEST.holy"]={heal=1,int=2.2,spi=1,mp5=2.5,bow=5,{40,int=2.6,mp5=3,bow=3}},
+ ["PRIEST.disc"]={heal=1,int=.55,spi=1.1,mp5=3.3,bow=5,{30,int=.65,spi=1.4,mp5=3.7},{40,bow=3},{60,int=2.6,spi=1,mp5=3}},
+ ["PRIEST.holy"]={heal=1,int=.55,spi=1.1,mp5=3.3,bow=5,{30,int=.65,spi=1.4,mp5=3.7},{40,bow=3},{60,int=2.6,spi=1,mp5=3}},
  -- docs/MAGE.md, « Avant le niveau 60 »: where each number comes from. The wand ends his first fights, less and less from
  -- level 20 on, when three spells kill. Some of his damage is Arcane, the free missiles of Missile Barrage: his school is
  -- worth nine tenths. Spirit works while he walks and drinks, sixteen times faster during Evocation: alone it saves more
@@ -221,7 +220,8 @@ function W.minds(word) W.weights();return quiet[word] or false end
 -- what is written in grey and still helps this class. The effect of a weapon that the page tells counts too (Facts.lua).
 -- fights: what is known at this level of one side, all that kills without another word (Beta.lua). It takes the place of the weights of
 -- that side. What Agility gives to the blows of a tank is not in how long he holds: it stays, as critical strikes.
-local function answers(said,side) return said~=nil and side==said end
+-- What a healer gives back counts his mana too (Dungeon.lua).
+local function answers(said,side) return said~=nil and (side==said or said=="heal" and side=="mana") end
 function W.balance(list)
  local w,one=W.weights()
  local up,down,more=0,0,0
@@ -315,9 +315,10 @@ end
 -- can be wrong by this share of itself. It was measured: 2 700 exchanges of pieces, played in the fights of level 60 for the
 -- eighteen ways to fight that have some (tools/tilt.py, docs/PROGRESSION.md). What helps to hold on is worth nothing or
 -- twice as much to who kills: that is for the player to say. Mana too depends on his fights. Hit stops counting at a cap.
--- For a healer, mana is worth nearly nothing when he never lacks it, and twice the middle when he empties it (tools/healer.py).
--- Intellect, Spirit and mana go wrong together then: DRY is said of their sum.
-local DRY,dry=.8,{int=true,spi=true,mp5=true,mana=true}
+-- For a healer, what comes back is worth little when somebody is in danger, and nearly twice the middle over a whole dungeon; what fills his
+-- bar once is worth a fifth more in the first case, and a fifth less in the other (Dungeon.lua). They go wrong together: this is said of
+-- their sum. At level 60 the fights count another mana, and all of it goes the same way (DRY).
+local DRY,dry=.8,{int=-.2,spi=.8,mp5=.8,mana=-.2}
 local doubts={str=.2,agi=.2,ap=.2,rap=.2,feral=.2,phys=.2,sp=.2,heal=.2,mh=.2,oh=.2,bow=.2,arcane=.3,fire=.3,frost=.3,holy=.3,nature=.3,shadow=.3,
  cr=.4,crit=.4,rcrit=.4,sc=.4,er=.4,exp=.4,haste=.4,speed=.4,rspeed=.4,cast=.4,hr=.8,hit=.8,rhit=.8,sh=.8,int=.6,spi=.6,mp5=.6,mana=.6}
 local function doubt(word,side)
@@ -357,7 +358,7 @@ function W.tilt(row,id,base)
   local v=delta*(kills and side=="mana" and mere[word] or w[word] or none or .1*one)/one
   gap=gap+v;stats=stats+v
   -- What the blows of a tank are worth beside how long he holds is his to say: nothing, or twice as much. It never turns that number round.
-  if heals and dry[word] or said=="hold" and side=="kill" then flow=flow+v else open=open+(v*doubt(word,side))^2 end
+  if heals and dry[word] then flow=flow+v*((S.live.level or 60)<60 and dry[word] or DRY) elseif said=="hold" and side=="kill" then flow=flow+v else open=open+(v*doubt(word,side))^2 end
   return v
  end
  local function aside(v) if v<0 then less=less-v else more=more+v end end
@@ -386,7 +387,7 @@ function W.tilt(row,id,base)
  if fights then
   -- Three thousandths of the damage more or less are no error: nobody would feel them, and no answer is called wrong for them
   -- (tools/tilt.py).
-  -- torn: how far a healer takes it, on the other side (Foe.lua).
+  -- torn: how far a healer takes it, on the other side (Foe.lua), or the other end of his own dungeon (Dungeon.lua).
   local v=fights.delta/fights.rate
   gap=gap+v;rest=rest+math.max(0,fights.margin-.003*fights.dps,fights.torn or 0)/fights.rate;fights.weight=v
   signs[v>0 and "up" or v<0 and "down" or "none"]=true
@@ -412,14 +413,14 @@ function W.tilt(row,id,base)
   end
  end
  -- One weight is too high when another is too low: together they go wrong by less than their sum.
- open=math.sqrt(1.5625*open+((heals and DRY or 1)*flow)^2)
+ open=math.sqrt(1.5625*open+flow^2)
  -- When every number goes the same way, how much each is worth does not change the answer: a fifth of it stays, at the least.
  if signs.up~=signs.down then open=math.min(open,.8*math.abs(stats)) end
  local low,high=gap-open-rest-less,gap+open+rest+more
  -- A weapon that strikes a twentieth harder and leaves a tank weaker, or the other way round: he chooses. So does his healer.
- if said=="hold" then
+ if said=="hold" or said=="heal" then
   local held=db.items[base.gear[16]] or {}
-  if fights.torn or struck*fights.delta<0 and math.abs(struck)>.05*((held.low or 0)+(held.high or 0))/2/math.max(.1,held.speed or 1) then low,high=math.min(low,-1e-6),math.max(high,1e-6) end
+  if fights.torn or said=="hold" and struck*fights.delta<0 and math.abs(struck)>.05*((held.low or 0)+(held.high or 0))/2/math.max(.1,held.speed or 1) then low,high=math.min(low,-1e-6),math.max(high,1e-6) end
  end
  local function side() return low>1e-9 and "gain" or high<-1e-9 and "loss" or nil end
  local told=side()
@@ -505,7 +506,10 @@ function W.sides(list)
  end
  -- More armor and less life: one number says what they make together.
  local fights=list and list.fights
- if fights and fights.side and out[fights.side] and math.abs(fights.delta)>fights.margin and not fights.torn then out[fights.side]=fights.delta>0 and "gain" or "loss" end
+ if fights and fights.side and (out[fights.side] or fights.side=="heal" and out.mana) and math.abs(fights.delta)>fights.margin and not fights.torn then
+  out[fights.side]=fights.delta>0 and "gain" or "loss"
+  if fights.side=="heal" then out.mana=nil end
+ end
  return out[W.job()],out.hold,out.mana
 end
 -- The facts of a trade-off that has both sides, what the player is there for first. Nil otherwise.

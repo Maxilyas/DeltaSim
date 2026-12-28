@@ -562,6 +562,8 @@ function G.weakest()
  local function worth(one)
   if not one.place.reach or not clear(one.value) then return end
   if not G.facts then return not open(one.value) and one.value.delta or nil end
+  -- What a guess carries is to be looked at, never the first thing to go for (Beta.lua).
+  if S.beta.on() and S.beta.guessed(one.row.item.id)>0 then return end
   return not one.value.later and planned[one.place.kind] and not one.luck and not one.value.facts.swap and one.value.gap or nil
  end
  for _,slot in ipairs(M.slots) do

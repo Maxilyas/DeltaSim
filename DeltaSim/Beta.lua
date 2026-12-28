@@ -95,7 +95,7 @@ function B.on() return wanted() and B.possible() end
 -- A role that does not kill has an answer of its own at these levels, by its side. It is worked out at once, without a fight, and B.on stays
 -- false: no DPS stands anywhere. The fact that it gives says its side: it takes the place of what this side counts (Path.lua), as the fights
 -- take that of all that kills.
-B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts}
+B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts,heal=DeltaSimDungeon and DeltaSimDungeon.answer}
 function B.answers()
  local level=S.live and S.live.level
  return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil
@@ -312,6 +312,7 @@ end
 -- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
 -- it is told on the page (Facts.lua), to half of itself.
 local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
+B.guessed=silent
 -- The damage a second of a weapon, as its tooltip tells it.
 local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.low and i.speed and (i.low+i.high)/2/i.speed or 0 end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
@@ -370,11 +371,6 @@ function B.tell(sheet,trial,slot,near,before,after)
  end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
  return out
-end
--- Do the fights of this level play what these two weapons do, or is there nothing to play?
-function B.plain(old,new)
- if not B.on() then return false end
- return silent(old)==0 and silent(new)==0
 end
 -- What the worn equipment does in this fight, from the fights that measured the rest: {dps,n}.
 function B.total() local m=B.on() and around(L.baseline());return m and (m.own.n or 0)>0 and Q.dps(m) or nil,m and m.own.n or 0 end

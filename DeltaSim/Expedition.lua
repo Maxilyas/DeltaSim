@@ -607,7 +607,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   hover(ui,pick,X+12,Y+10,WI-130,66,nil,rowTip(r),r).slot=r.slot
   if number then
    F.text(ui,X+WI-118,Y+10,102,38,number,guess and dim or tone[face],(guess or fights) and 22 or 28,"RIGHT")
-   F.text(ui,X+WI-118,Y+46,102,20,r.unit or own and T("unit."..own) or "DPS",dim,13,"RIGHT")
+   F.text(ui,X+WI-118,Y+46,102,20,r.unit or own and T(own=="heal" and "fact.heal" or "unit."..own) or "DPS",dim,13,"RIGHT")
    ui.hit(X+WI-116,Y+10,104,58,told and S.share.shift(tell) or nil,rowTip(r)..(told and "\n"..T("share.shift") or "")).answer={row=r,titled=true,required=pick.verdict and pick.verdict.required,notes=told and T("share.shift") or nil}
   elseif told then S.share.button(ui,X+WI-90,Y+18,tell) end
   if guess then word=T("answer.guess") end
@@ -798,7 +798,7 @@ local function column(ui,v,o,cx,Y,w)
   F.text(ui,cx-w/2+2,Y+top+(j-1)*19,w-4,19,fit(more and T("view.more",#list-most+1) or F.word(list[j],size,w-4),size,w-4),more and dim or shade(list[j]),size,"CENTER")
  end
  local trait=o.verdict.trait
- if trait and o.verdict.traitBrief and F.width(trait,size)>w-4 then trait=o.verdict.traitBrief end
+ for _,less in ipairs({"traitBrief","traitShort"}) do if trait and o.verdict[less] and F.width(trait,size)>w-4 then trait=o.verdict[less] end end
  if trait and #list<most then F.text(ui,cx-w/2+2,Y+top+#list*19,w-4,19,fit(trait,size,w-4),dim,size,"CENTER") end
  hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict),o.verdict,o.from).slot=o.slot
 end
