@@ -150,6 +150,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/rogue_ranks.py` | `RogueRanks.lua` : ce que les premiers rangs du Voleur ont de plus que `Data.lua`, qu’il vérifie en passant. `--check` ne fait que le dire |
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
 | `tools/raids.py`, `tools/raid_tanks.py` | Rien : le premier rejoue de vrais raids et donne la table `B.raid`, à recopier dans `Beta.lua`. Le second fait de même pour les tanks, et compare chaque coup reçu à la table de `Foe.lua`. Ils demandent une clé Warcraft Logs |
+| `tools/heal_raids.py` | Rien : `save` écrit les combats que rejoue `heal_druid`, `stand` donne les soigneurs de la table `B.raid`, à recopier dans `Beta.lua`. Les pages lues restent dans `.ref/logs` |
 | `tools/roads.py` | Rien : il mesure l’ordre des talents d’une voie et cherche mieux. L’ordre s’écrit ensuite dans `gear_modules.py` ou `generate.py` |
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
