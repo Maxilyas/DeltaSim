@@ -21,7 +21,7 @@ GALLERY=[
     ('6-upgrades','Every upgrade, from easy to hard','Your item is at zero. Higher brings more, further right is harder to get.','Chaque amélioration, du facile au dur. Ta pièce est à zéro. Plus haut rapporte plus, plus à droite est plus dur à obtenir.'),
     ('7-map','Know where to go','Quests, dungeons, crafting, raids: the next stop that pays, based on the bosses you already killed.','Sache où aller. Quêtes, donjons, artisanat, raids : l’étape qui rapporte, selon les boss que tu as déjà tués.'),
     ('8-talents','Find your best talents','Tested on your own gear, in simulated fights: the points to remove, the points to add, the gain.','Trouve tes meilleurs talents. Testés sur ta tenue, dans des combats simulés : les points à retirer, ceux à mettre, le gain.'),
-    ('9-classes','All nine classes, level 1 to 60','DPS from level 10, in beta until 60. Tanks and healers read the stats that count for them.','Les neuf classes, du niveau 1 au 60. Un DPS dès le niveau 10, en bêta jusqu’au 60. Tanks et soigneurs lisent les statistiques qui comptent pour eux.'),
+    ('9-classes','All nine classes, level 1 to 60','DPS from level 10, in beta until 60. At 60, tanks see how much longer they live, healers what their mana can heal.','Les neuf classes, du niveau 1 au 60. Un DPS dès le niveau 10, en bêta jusqu’au 60. Au 60, un tank voit combien de temps il tient en plus, un soigneur ce que sa mana peut soigner.'),
 ]
 FRENCH=('4-outfits','5-window')     # the pictures of the French text
 def run(*a):subprocess.run([str(q) for q in a],cwd=ROOT,check=True)
@@ -34,7 +34,7 @@ def main():
         page=ROOT/'docs/curseforge';film('gallery','en',page);film('gallery','fr',OUT/'gallery-fr');(page/'fr').mkdir(exist_ok=True)
         for n in FRENCH:shutil.copy(OUT/'gallery-fr'/(n+'.jpg'),page/'fr')
     if 'animation' in what:
-        film('loop','en',ROOT/'docs/media/en/deltasim.gif');film('loop','fr',ROOT/'docs/media/deltasim.gif')
+        film('loop','en',ROOT/'docs/media/en/deltasim.gif');film('loop','fr',ROOT/'docs/media/deltasim.gif',192)     # longer words: under 2 MB with fewer colours
     if 'film' in what:
         run(sys.executable,HERE/'sound.py',OUT/'sound.wav')
         for language in ('en','fr'):
