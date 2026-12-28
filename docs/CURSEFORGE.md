@@ -65,7 +65,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Tanks from level 10 to 59 can ask for their damage. In Settings, My fight, "Your aim" offers Survive or Damage. With Damage, each item shows its DPS against two elites of a dungeon, and Shift tells what it changes in your survival.
 - Fixed: the Bear at level 60 dealt too much damage alone. A talent counted for enemies that were not bleeding yet. He is now within 0.34% of WoWSims against one enemy, 1.27% before.
 - Fixed: the first estimate of a two-handed weapon forgot the shield that a Protection Paladin puts away.
-- Tanks at level 60 were compared with real raids: 41,938 blows from bosses, in 706 fights. Dodges, parries, blocks and crushing blows are within one point of the table of the addon. My real fights now places a tank among real tanks.
+- Tanks at level 60 were compared with real raids: thirteen bosses, 41,938 blows, 706 fights. On eleven of them, dodges, parries, blocks and crushing blows are within one point of the table of the addon. My real fights now places a tank among real tanks.
 - Up to half a megabyte less memory at login.
 - Fixed: below level 60, Mages and Warlocks did not read how many pieces a set needs. A healing Druid with an unnamed Cat outfit was taken for a Bear. "Trade-off, rather for it" no longer stands over a negative number.
 
