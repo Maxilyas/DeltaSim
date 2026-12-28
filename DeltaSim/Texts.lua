@@ -169,7 +169,7 @@ local T={
  ["caps.room"]="Critique encore utile",["caps.holy"]="Ratés du Sacré",["caps.spells"]="Ratés des sorts",["caps.shadow"]="Ratés de l’Ombre",
  ["caps.spellCrit"]="Critique des sorts",["caps.cast"]="Hâte des sorts",["caps.pierce"]="Résistances percées",
  -- The meter of the game.
- ["review.fight"]="Combat",["review.session"]="Session Blizzard",["review.manual"]="Saisie manuelle",["review.both"]="%d min %d",
+ ["review.fight"]="Combat",["review.session"]="Combat sans nom",["review.rival"]="Un autre joueur",["real.rival"]="Contre un autre joueur, rien ne se compare : ni l’estimation, ni les vrais joueurs. Ce combat n’entre pas dans le carnet.",["review.manual"]="Saisie manuelle",["review.both"]="%d min %d",
  ["review.unreadable"]="Dernier combat illisible : données protégées ou absentes.",["review.typeIt"]="Tu peux saisir ton DPS.",
  ["review.noMeter"]="Compteur Blizzard indisponible.",["review.options"]="Options",["review.meterOff"]="Compteur de dégâts éteint : %s.",["review.noSession"]="Aucune session accessible hors combat.",["review.nothingNew"]="Aucune nouvelle session terminée.",
  ["review.otherLength"]="La durée du compteur diffère du combat. Importe-le manuellement.",["review.noDamage"]="Rien de toi dans la dernière session du compteur.",

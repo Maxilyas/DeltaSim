@@ -101,7 +101,7 @@ function G.renew(saved)
   state.lootMemo,state.plannerMemo,state.sixty=nil,nil,nil
   for _,seen in ipairs(state.bankSeen or {}) do seen.origin=nil end
   for _,r in ipairs(state.reviews or {}) do
-   r.label=again(r.label,{"review.session","review.manual","review.fight"},old)
+   r.label=again(r.label,{"review.session","review.manual","review.fight","review.rival"},old)
    r.model,r.sd,r.n,r.predicted,r.reference,r.scenario,r.warn,r.advice=nil,nil,nil,nil,nil,nil,nil,nil
   end
   if type(state.goal)=="table" then state.goal.name=again(state.goal.name,{"goal.quests","goal.party","goal.shop","goal.auction","goal.world","goal.craft","goal.honor"},old) end

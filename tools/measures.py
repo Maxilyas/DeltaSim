@@ -18,7 +18,8 @@ def sheet(text):
     numbers={}
     for one in filter(None,q[5].split(',')):
         k,v=one.split('=',1)
-        if k=='on':numbers[k]=v;continue # what he carried: the numbers of these spells, some with an amount, or "-" for nothing
+        # What he carried, what he had left off: the numbers of these spells, some with an amount, or "-" for nothing.
+        if k in ('on','off'):numbers[k]=v;continue
         numbers[k]=[float(x) if re.fullmatch(r'-?[\d.]+',x) else x for x in re.split(r'[/]',v)] if '/' in v else float(v)
     return dict(level=int(q[0]),role=q[1],gear={int(a):b for a,b in re.findall(r'(\d+)=([^,]+)',q[2])},talents=q[3],coats=q[4],numbers=numbers)
 def fight(text,sheets,heals=False):

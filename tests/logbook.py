@@ -449,6 +449,33 @@ return lost.." DPS of "..S.whole(r.model)''')
         print("%s level %d without what he puts on himself: %s, told by the fight and by the level OK"%(token,level,said))
         if token=="HUNTER":drawn(vm,"faucon")
 
+def rival():
+    """Against another player: his numbers, and nothing beside them. No estimate, no real players, no name of the other one, and not a line in the book."""
+    for token,level,role in (("PALADIN",43,"retribution"),("ROGUE",60,None)):
+        vm=session(token,level,role)
+        vm.execute('''
+if S.live.level<60 then S.beta.set(true) end;Log.set(true);mockDrain(60000)
+local foe,cat,wolf={level=44,id=2,name="Zorglub",player=true},{level=44,id=3,name="Minouche",pet=true},{level=44,id=5,name="Loup"}
+local function fight(who,more) battle{target=who,next=more,seconds=30,gap=9,casts={20271,1752},swings={[0]=9},spells=dealt{[6603]=1500,[20271]=600}};return S.state.reviews[1] end
+local function page(r) real();Rv.choose(1);S.Draw();assert(not S.lastDrawError,S.lastDrawError);return texts() end
+-- A duel, a creature that belongs to somebody, then a creature that a player disturbs.
+for j,one in ipairs({{foe},{cat},{wolf,{foe}}}) do speak("fr")
+ local n,r=Log.count(),fight(one[1],one[2]);assert(r.rival and r.label==T["review.rival"] and Log.count()==n,j)
+ for _,language in ipairs({"en","fr"}) do speak(language)
+  local text=page(r);assert(text:find(r.label,1,true) and text:find(T["real.rival"]:sub(1,30),1,true) and not text:find("%",1,true),text)
+  assert(not text:find(T["real.compare"],1,true) and not text:find(T["real.again"],1,true),text)
+ end
+ Rv.compare();mockDrain(400000);assert(not r.model and not Rv.error,Rv.error)
+end
+-- Nothing of the other one is kept, nowhere.
+local function names(v,seen) if type(v)=="string" then assert(not v:find("Zorglub",1,true) and not v:find("Minouche",1,true),v) elseif type(v)=="table" and not seen[v] then seen[v]=true;for k,x in pairs(v) do names(k,seen);names(x,seen) end end end
+names(DeltaSimDB,{});assert(not S.checkup.text():find("Zorglub",1,true))
+-- A creature alone still compares.
+local n,r=Log.count(),fight(wolf);assert(not r.rival and r.label=="Loup" and Log.count()==n+1);page(r)
+if S.live.level<60 then press(T["real.compare"]);mockDrain(900000);assert(r.model,Rv.error) end
+''')
+    print("Against another player: his own numbers, no estimate, no name, no line in the book OK")
+
 def claimed():
     """An ability is only asked of who learned it, under its own name in both languages, and never one that waits for an enemy whose life is low."""
     vm=session("WARRIOR",50,"fury")
@@ -620,7 +647,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","helped","paused","claimed","off","full","way","healer")
+PARTS=("low","book","helped","paused","claimed","rival","off","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

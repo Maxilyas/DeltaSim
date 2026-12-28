@@ -263,7 +263,7 @@ local T={
  ["caps.spellCrit"]="Spell crit",["caps.cast"]="Spell haste",["caps.pierce"]="Resistances pierced",
  ["caps.holy"]="Holy misses",["caps.spells"]="Spell misses",["caps.shadow"]="Shadow misses",
  -- The meter of the game.
- ["review.fight"]="Fight",["review.session"]="Blizzard session",["review.manual"]="Typed by hand",["review.both"]="%d min %d sec",
+ ["review.fight"]="Fight",["review.session"]="Unnamed fight",["review.rival"]="Another player",["real.rival"]="Against another player nothing compares: neither the estimate, nor the real players. This fight stays out of the fight log.",["review.manual"]="Typed by hand",["review.both"]="%d min %d sec",
  ["review.unreadable"]="Your last fight cannot be read: hidden or missing.",["review.typeIt"]="You can type your DPS.",
  ["review.noMeter"]="The Blizzard damage meter is not available.",["review.options"]="Options",["review.meterOff"]="The damage meter is off: %s.",["review.noSession"]="No session can be read out of combat.",["review.nothingNew"]="No new finished session.",
  ["review.otherLength"]="The meter differs in length. Read it by hand.",["review.noDamage"]="Nothing of yours in the last session of the meter.",

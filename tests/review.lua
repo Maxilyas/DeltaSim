@@ -181,7 +181,7 @@ assert(R.import(true)==row and #h==1 and R.error and R.error:find("illisible",1,
 local _,mine=session(9,50,25000,{{spellID=spells[1].spellID,totalAmount=25000}})
 mine.sourceGUID=secret()
 local third=R.import(true)
-assert(third and #h==2 and h[1]==third and third.duration==50 and third.dps==500 and third.label=="Session Blizzard" and not third.snapshot and not R.error)
+assert(third and #h==2 and h[1]==third and third.duration==50 and third.dps==500 and third.label=="Combat sans nom" and not third.snapshot and not R.error)
 assert(third.spells[spells[1].spellID]==25000 and misuse==0)
 -- A fully secret reply is refused without touching it.
 local keep=C_DamageMeter.GetCombatSessionFromID
@@ -212,7 +212,7 @@ meter.sessions={}
 session(1,45,90000)
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");wait(45);mockCombat=false
 mockEvent("PLAYER_REGEN_ENABLED");wait(.7)
-assert(#h==4 and h[1].dps==2000 and h[1].label=="Session Blizzard" and h[1].snapshot)
+assert(#h==4 and h[1].dps==2000 and h[1].label=="Combat sans nom" and h[1].snapshot)
 
 -- Manual entry: validation, decimal comma, and only the ten latest rows are kept.
 R.dps="abc";R.seconds="60";R.manual()
