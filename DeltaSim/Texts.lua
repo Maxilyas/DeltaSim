@@ -1279,11 +1279,11 @@ local T={
 ["real.fights"]="%d combats, %s en tout",["real.spread"]="De %s à %s DPS d’un combat à l’autre.",
 ["real.low"]="Ce que le jeu a compté pour toi : ces nombres sont les vrais.",
 ["real.only"]="Ce que le jeu a compté pour toi dans ce combat : tes dégâts.",
--- What he healed. None of these words promises more: the meter keeps what was of use, and says nothing of the rest.
+-- What he healed. None of these words promises more: the meter gives one number for a heal, and nothing of what fell on somebody already healed.
 ["healed.line"]="%s HPS en %s",["healed.each"]="Par lancer",["healed.how"]="Tu vois alors tes vrais soins par seconde, et ce que rend chaque sort.",
-["healed.eachTip"]="Les soins utiles divisés par le nombre de lancers. Un tiret : un soin qui part tout seul.",
+["healed.eachTip"]="Les soins comptés divisés par le nombre de lancers. Un tiret : un soin qui part tout seul.",
 ["healed.spread"]="De %s à %s HPS d’un combat à l’autre.",["healed.left"]="Il te restait %d %% de mana à la fin.",
-["healed.only"]="Compté par le jeu, sans ce qui tombe sur quelqu’un déjà guéri.",
+["healed.only"]="Compté par le jeu, qui ne dit pas ce qui tombe sur quelqu’un déjà guéri.",
 ["healed.excess"]="Chez de vrais %s en raid, c’est de %d à %d %% de leurs soins.",
 ["healed.what"]="Ce que tes soins ont vraiment rendu dans ce combat.",["healed.counted"]="soins comptés par le jeu",
 ["healed.rested"]="Il te restait %d %% de mana : tu pouvais lancer plus de soins.",

@@ -1346,11 +1346,11 @@ local T={
 ["real.fights"]="%d fights, %s in all",["real.spread"]="From %s to %s DPS from one fight to the next.",
 ["real.low"]="What the game counted for you: these numbers are the real ones.",
 ["real.only"]="What the game counted for you in this fight: your damage.",
--- What he healed. None of these words promises more: the meter keeps what was of use, and says nothing of the rest.
+-- What he healed. None of these words promises more: the meter gives one number for a heal, and nothing of what fell on somebody already healed.
 ["healed.line"]="%s HPS in %s",["healed.each"]="Per cast",["healed.how"]="Then you see your real healing per second, and what each spell gives.",
-["healed.eachTip"]="The useful healing divided by the number of casts. A dash: a heal that goes off by itself.",
+["healed.eachTip"]="The healing counted, divided by the number of casts. A dash: a heal that goes off by itself.",
 ["healed.spread"]="From %s to %s HPS from one fight to another.",["healed.left"]="You had %d%% of your mana left at the end.",
-["healed.only"]="Counted by the game, without what falls on somebody already healed.",
+["healed.only"]="Counted by the game, which does not tell what falls on somebody already healed.",
 ["healed.excess"]="For real %s in a raid, that is %d to %d%% of their healing.",
 ["healed.what"]="What your heals really gave in this fight.",["healed.counted"]="healing counted by the game",
 ["healed.rested"]="You had %d%% of your mana left: you could cast more heals.",
