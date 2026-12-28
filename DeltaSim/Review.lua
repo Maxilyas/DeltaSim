@@ -576,15 +576,15 @@ local function zone(ui,F,X,Y,w,name,real,model,top,tip)
  ui.hit(X+16,Y,w-36,24,nil,name.."\n"..tip)
 end
 -- What the simulation gave him, in one sentence: his group, his bags, the bonuses of the world by their names. A fight kept by an older version
--- does not say whether he had one of these. Nil when nothing is known. brief: at the foot of the page, two lines hold these names alone.
+-- does not say whether he had one of these: the second value says so. Nil when nothing is known. brief: at the foot of the page, two lines hold these names alone.
 local function held(r,brief)
  if r.fights then
   if not r.had or not r.had[1] then return end
-  for _,q in ipairs(r.had) do if q[1]=="" and q[2]>=.1*r.duration then return T("real.unsaid") end end
+  for _,q in ipairs(r.had) do if q[1]=="" and q[2]>=.1*r.duration then return T("real.unsaid"),true end end
   return T("real.carriedAll")
  end
  if not r.carried then return end
- if not r.carried[3] then return T("real.unsaid") end
+ if not r.carried[3] then return T("real.unsaid"),true end
  local b=r.snapshot and r.snapshot.sheet
  local world=b and S.present.world(b.buffs)
  if brief and world then return T("real.with",world) end
@@ -646,7 +646,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.advice or r.warn or r.bare and T("real.blind") or place and not sure and T("beta.short") or held(r,true) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-78,w-240,40,F.lay(select(2,held(r)) and held(r) or r.advice or r.warn or r.bare and T("real.blind") or place and not sure and T("beta.short") or held(r,true) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "real.compareTip" or "real.compareNow"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.

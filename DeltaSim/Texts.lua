@@ -1297,7 +1297,7 @@ local T={
 ["healed.among"]="%d combats de vrais %s qui soignaient un raid, lus dans des rapports publics.\nLa zone verte est la moitié du milieu, le trait blanc le milieu. Elle dit ce que ces combats demandaient, pas qui soigne le mieux.",
 ["healed.compareTip"]="Calcule ce que ta mana pouvait tenir dans ce combat, avec ta tenue de ce moment-là.",["healed.compareNow"]="Calcule ce que ta mana pouvait tenir dans ce combat, avec ta tenue d’aujourd’hui.",
 ["log.title"]="Carnet de combats",
-["log.tip"]="Éteint au départ. Allumé, DeltaSim garde tes combats dans tes propres fichiers : ton niveau, ta tenue, tes talents, et ce que chaque technique a fait. Ni nom, ni royaume, ni lieu, ni date. Rien n’est envoyé : tu copies ces mesures toi-même, si tu veux aider la bêta.",
+["log.tip"]="Éteint au départ. Allumé, DeltaSim garde tes combats dans tes propres fichiers : ton niveau, ta tenue, tes talents, tes améliorations, et ce que chaque technique a fait. Ni nom, ni royaume, ni lieu, ni date. Rien n’est envoyé : tu copies ces mesures toi-même, si tu veux aider la bêta.",
 ["log.off"]="Garde tous tes combats : leur moyenne en dit plus que le dernier.",
 ["log.none"]="Bats-toi : chaque combat d’au moins quatre secondes sera gardé.",
 ["log.one"]="%d combat gardé",["log.many"]="%d combats gardés",

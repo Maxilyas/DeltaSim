@@ -236,6 +236,8 @@ assert(two.hasteMult==one.hasteMult and math.abs(three.hasteMult/one.hasteMult-1
 assert(S.lastDrawError==nil);local text=texts()
 assert(all.advice and all.advice:find("Horion sacré",1,true) and text:find("Jamais lancé ici : Horion sacré",1,true),tostring(all.advice).." in "..text)
 local said=all.advice;all.advice,all.warn,all.duration=nil,nil,61;S.Draw();assert(texts():find("Cri de ralliement, Puissance",1,true),texts());all.advice,all.duration=said,26;ALL=all
+-- One that an older version kept does not say whether he had a bonus: the page says that first.
+all.carried[3]=nil;S.Draw();assert(texts():find(T["real.unsaid"]:sub(1,40),1,true));all.carried[3]=2
 -- He used it: nothing to say. Neither when nobody knows what he used, nor of one that he has not learned.
 local shock=fight({},{20473,20116,20915});assert(not shock.advice,shock.advice)
 shock.casts=nil;Rv.compare();mockDrain(400000);assert(not shock.advice)

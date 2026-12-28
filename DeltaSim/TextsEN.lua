@@ -1364,7 +1364,7 @@ local T={
 ["healed.among"]="%d fights of real %s who healed a raid, read in public reports.\nThe green zone is the half in the middle, the white line is the middle. It tells what these fights asked for, not who heals best.",
 ["healed.compareTip"]="Works out what your mana could keep up in this fight, with the gear you had then.",["healed.compareNow"]="Works out what your mana could keep up in this fight, with the gear you wear today.",
 ["log.title"]="Fight log",
-["log.tip"]="Off at first. Once on, DeltaSim keeps your fights in your own files: your level, your gear, your talents, and what each ability did. No name, no realm, no place, no date. Nothing is sent: you copy these measures yourself, if you want to help the beta.",
+["log.tip"]="Off at first. Once on, DeltaSim keeps your fights in your own files: your level, your gear, your talents, your buffs, and what each ability did. No name, no realm, no place, no date. Nothing is sent: you copy these measures yourself, if you want to help the beta.",
 ["log.off"]="Keep all your fights: their average tells more than the last one.",
 ["log.none"]="Go and fight: every fight of four seconds or more will be kept.",
 ["log.one"]="%d fight kept",["log.many"]="%d fights kept",
