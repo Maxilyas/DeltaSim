@@ -177,7 +177,7 @@ local T={
  ["review.wrong"]="Un DPS positif, une durée de 10 à 1 200 s.",["review.none"]="Importe un combat ou saisis un DPS.",["review.length"]="Durée hors simulation (%d à 1 200 s).",["review.brief"]="Tu ne t’es battu que %d s : trop peu pour comparer.",["review.briefAll"]="Tu te bats %d s par combat en moyenne : trop peu pour comparer.",
  ["review.stale"]="Relis ton équipement.",["review.sheet"]="Vérifie le niveau et les talents.",["review.fallback"]="Talents de secours",
  ["review.then"]="Équipement au départ",["review.now"]="Équipement actuel",["review.swings"]="Attaques",["review.spell"]="Sort #%d",
- ["review.off"]="Sans %s : l’estimation en tire %s DPS.",["review.offIn"]="Sans %s dans %d de tes %d combats : l’estimation en tire %s DPS.",
+ ["review.off"]="Sans %s : l’estimation en tire %s DPS.",["review.offIn"]="Sans %s dans %d de tes %d combats : l’estimation en tire %s DPS.",["review.offSome"]="Sans %s dans %d de tes combats : l’estimation en tire %s DPS.",
  ["review.never"]="Jamais lancé ici : %s. L’estimation en tire %s DPS.",
  ["review.unused"]="Aucune utilisation observée · %s. Vérifie sa disponibilité.",
  ["review.spell.13750"]="Poussée d’adrénaline",["review.spell.13877"]="Déluge de lames",["review.spell.3045"]="Tir rapide",["review.spell.19574"]="Courroux bestial",["review.spell.20216"]="Faveur divine",

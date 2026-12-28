@@ -87,6 +87,7 @@ function battle(f)
  for j,id in ipairs(f.pet or {}) do acts[#acts+1]={f.seconds*(j-.5)/#f.pet,#acts,function() mockEvent("UNIT_SPELLCAST_SUCCEEDED","pet","x",id) end} end
  table.sort(acts,function(a,b) if a[1]~=b[1] then return a[1]<b[1] end return a[2]<b[2] end)
  for _,one in ipairs(acts) do mockTime=began+math.min(one[1],f.seconds);one[3]() end
+ if f.during then f.during() end
  mockTime=began
  mockEvent("UNIT_SPELLCAST_SUCCEEDED","party1","x",116)
  for _,other in ipairs(f.next or {}) do target=other;mockEvent("PLAYER_TARGET_CHANGED") end
@@ -404,7 +405,7 @@ local ogre={level=40,id=1190,name="Ogre"}
 local all={};for _,id in ipairs(S.beta.learned()) do all[#all+1]=id end
 local own={};for _,rows in pairs({DeltaSimHunterRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks,DeltaSimStrikeRanks}) do for word,list in pairs(rows) do if ({aspect=1,trueshot=1,shout=1,markOfTheWild=1,windfury=1,flametongue=1,rockbiter=1,frostbrand=1})[word] then for _,q in ipairs(list) do own[q[1]]=true end end end end
 local casts={};for _,id in ipairs(all) do if not own[id] then casts[#casts+1]=id end end;for _,id in ipairs({3045,19574,12328}) do casts[#casts+1]=id end
-local function fight(more) local list={};for _,id in ipairs(casts) do list[#list+1]=id end;list[#list+1]=more;battle{target=ogre,seconds=40,gap=9,casts=list,swings={[0]=14,[2]=token=="HUNTER" and 14 or nil},spells=dealt{[6603]=3000}};return S.state.reviews[1] end
+local function fight(more,during) local list={};for _,id in ipairs(casts) do list[#list+1]=id end;list[#list+1]=more;battle{target=ogre,seconds=40,gap=9,during=during,casts=list,swings={[0]=14,[2]=token=="HUNTER" and 14 or nil},spells=dealt{[6603]=3000}};return S.state.reviews[1] end
 local function told(r) real();Rv.choose(1);Rv.whole=nil;S.Draw();Rv.compare();mockDrain(400000);S.Draw();assert(not S.lastDrawError and r.model,S.lastDrawError or S.review.error);return r.advice end
 local function names(r,id) for _,one in ipairs(r.off or {}) do if one==id then return true end end return false end
 -- Off from one end to the other.
@@ -421,16 +422,27 @@ for _,language in ipairs({"en","fr"}) do speak(language);real();Rv.choose(1);S.D
 local function on(who) auras,from={mine},who or "player";weapon=not mine and 283 or nil end
 on();assert(not names(fight(),first));auras,weapon={},nil
 assert(not names(fight(mine or 16362),first))
-if other then on("party1");assert(not names(fight(),first));auras={} end
+if other then
+ on("party1");assert(not names(fight(),first));auras={}
+ -- The friend gives it once the fight has begun: nobody can tell how long he went without. Nor when the client hides the end.
+ assert(not names(fight(nil,function() on("party1") end),first));auras={}
+end
+assert(fight(nil,function() hides=true end).off==nil);hides=false
+-- The shout of the last rank has a name of its own on a sheet.
+if S.class.key=="WARRIOR" then auras,from={25289},"party1";assert(not names(fight(),first));auras={} end
 -- The client hid it as the fight began: nobody knows.
 hides=true;mockCombat=true;assert(fight().off==nil);hides=false
 -- One that he does not know is no advice.
 knows=false;assert(not names(fight(),first));knows=true
 -- A whole level: in how many of the fights that say it. A line of before says nothing.
-real();Rv.whole=true;S.Draw();local sum=Log.level(40);assert(sum.asked==sum.fights-1 and sum.offIn[first]==1,sum.asked.." "..sum.fights.." "..tostring(sum.offIn[first]))
-for _=1,6 do fight() end;sum=Log.level(40);assert(sum.offIn[first]==7 and sum.fights==sum.asked+1)
+real();Rv.whole=true;S.Draw();local sum=Log.level(40);assert(sum.asked==sum.fights-2 and sum.offIn[first]==1,sum.asked.." "..sum.fights.." "..tostring(sum.offIn[first]))
+for _=1,6 do fight() end;sum=Log.level(40);assert(sum.offIn[first]==7 and sum.fights==sum.asked+2)
 real();Rv.whole=true;S.Draw();Rv.compare();mockDrain(900000);S.Draw();sum=Log.level(40)
-assert(sum.advice and sum.advice==T["review.offIn"]:format("Technique "..first,7,sum.asked,sum.advice:match("(%d+) DPS")) and texts():find(sum.advice,1,true),sum.advice)
+assert(sum.advice and sum.advice==T["review.offSome"]:format("Technique "..first,7,sum.advice:match("(%d+) DPS")) and texts():find(sum.advice,1,true),sum.advice)
+-- Once all of them say it, they are counted.
+local rows={};for _,row in ipairs(S.state.log.rows) do if S.state.log.sheets[tonumber(row:match("^%d+"))]:find(",off=",1,true) then rows[#rows+1]=row end end
+S.state.log.rows=rows;Log.known=nil;S.Draw();Rv.compare();mockDrain(900000);S.Draw();sum=Log.level(40)
+assert(sum.asked==sum.fights and sum.advice==T["review.offIn"]:format("Technique "..first,7,sum.asked,sum.advice:match("(%d+) DPS")) and texts():find(sum.advice,1,true),sum.advice)
 for id,line in pairs(S.state.log.sheets) do S.state.log.sheets[id]=line:gsub(",off=[%d/%-]+","") end;Log.known=nil;assert(Log.level(40).asked==0 and #Log.level(40).off==0)
 assert(S.checkup.text():find(", off "..first,1,true),S.checkup.text():match("last=[^;]+"))
 return lost.." DPS of "..S.whole(r.model)''')

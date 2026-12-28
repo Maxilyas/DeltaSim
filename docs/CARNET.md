@@ -24,7 +24,8 @@ Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux »
 
 Une amélioration à soi dure plus longtemps qu’un combat, et l’estimation la compte du premier coup au dernier (`B.off`, `Beta.lua`) : l’Aspect du faucon et l’Aura de précision d’un Chasseur, le Cri de guerre d’un Guerrier, la Marque du fauve d’un Druide, l’Intelligence des arcanes d’un Mage, ce qu’un Chaman met sur son arme. Le Paladin n’y est pas : l’estimation ne compte sa bénédiction que si elle est sur lui. Un totem et un sceau non plus : ils se posent pendant le combat.
 
-- **« Sans » est un fait lu**, au début du combat : elle n’est pas sur le joueur, il en connaît un rang, et il ne l’a pas lancée ensuite. Donnée par un autre, elle est là. Cachée par le jeu à cet instant, rien n’est dit.
+- **« Sans » est un fait lu**, au début du combat et à sa fin : elle n’est pas sur le joueur, il en connaît un rang, et il ne l’a pas lancée entre les deux. Donnée par un autre, avant ou pendant, elle ne manque pas. Cachée par le jeu, ou le joueur mort à la fin, rien n’est dit.
+- **Sur tout un niveau**, le total n’est écrit que si tous ses combats le disent : ceux d’avant la 0.45 se taisent, et la phrase devient « dans 3 de tes combats ».
 - **Le nombre vient du même combat**, joué avec et sans elle, talents compris. Avec Deadly Aspects, qui accélère les tirs, l’Aspect du faucon rapporte près du double de sa seule puissance d’attaque. Il n’est dit qu’au-delà de sa marge, et de 1 DPS sur l’ensemble des combats lus.
 - **C’est fréquent** : dans les journaux publics qui le disent, près d’un tir sur cinq part sans l’Aspect du faucon, et un coup de Guerrier sur trois sans son cri.
 

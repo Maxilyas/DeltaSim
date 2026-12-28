@@ -290,7 +290,7 @@ function B.off(seen)
  local out,on={},{}
  for _,id in ipairs(seen.spells) do on[id]=true end
  for _,q in ipairs(lasts) do
-  local known,there=false,q.weapon and not seen.bare or q[2] and seen.buffs[q[2]]
+  local known,there=false,q.weapon and not seen.bare or q[2] and (seen.buffs[q[2]] or seen.buffs[q[2].."2"]) -- 2: the last rank of the shout
   for _,row in ipairs(rows(q)) do known,there=known or B.knows(row[1]),there or on[row[1]] end
   if known and not there then out[#out+1]=rows(q)[1][1] end
   if known and q.weapon then break end
@@ -637,7 +637,9 @@ function B.set(on)
  if S.frame and S.frame:IsShown() then S.total() end
  if S.worth then S.worth.wake() end
 end
--- A rank that he has just learned, or taught to his pet: the estimate and the advice are those of before.
+-- A rank that he has just learned, or taught to his pet: the estimate and the advice are those of before. The client says that a book changed many
+-- times in a row, and the one of a pet that comes back may be empty for a moment: it is read a second later, and not while he waits for a simulation.
+local due
 local function heard()
  if not missing or not S.live or S.stale or combat() then return end
  local before=missing
@@ -646,12 +648,18 @@ local function heard()
  S.changed()
  if S.frame and S.frame:IsShown() then S.Draw();S.total() end
 end
+local function soon()
+ if due then return end
+ due=true
+ local function read() due=nil;if S.busy then soon() else heard() end end
+ if C_Timer and C_Timer.After then C_Timer.After(1,read) else due=nil;heard() end
+end
 for _,event in ipairs({"PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED"}) do worker:RegisterEvent(event) end
 for _,event in ipairs({"LEARNED_SPELL_IN_SKILL_LINE","SPELLS_CHANGED"}) do pcall(worker.RegisterEvent,worker,event) end
 worker:SetScript("OnEvent",function(_,event)
  if event=="PLAYER_REGEN_DISABLED" then rest()
  elseif DeltaSimDB then
-  heard()
+  soon()
   if event=="PLAYER_REGEN_ENABLED" then wake() end
  end
 end)

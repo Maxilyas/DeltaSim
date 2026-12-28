@@ -271,7 +271,7 @@ local T={
  ["review.wrong"]="Type a DPS, and a length from 10 to 1,200 sec.",["review.none"]="Read a fight or type a DPS.",["review.length"]="Fights of %d to 1,200 sec can be simulated.",["review.brief"]="You only fought for %d sec: too little to compare.",["review.briefAll"]="You fight for %d sec a fight on average: too little to compare.",
  ["review.stale"]="Read your gear again.",["review.sheet"]="Check your level and your talents.",["review.fallback"]="Stand-in talents",
  ["review.then"]="Gear at the start",["review.now"]="Gear of today",["review.swings"]="Auto attacks",["review.spell"]="Spell #%d",
- ["review.off"]="Without %s: the estimate gets %s DPS from it.",["review.offIn"]="Without %s in %d of your %d fights: the estimate gets %s DPS from it.",
+ ["review.off"]="Without %s: the estimate gets %s DPS from it.",["review.offIn"]="Without %s in %d of your %d fights: the estimate gets %s DPS from it.",["review.offSome"]="Without %s in %d of your fights: the estimate gets %s DPS from it.",
  ["review.never"]="Never used here: %s. The estimate gets %s DPS from it.",
  ["review.unused"]="Never used in this fight · %s. Check that it was available.",
  ["review.spell.13750"]="Adrenaline Rush",["review.spell.13877"]="Blade Flurry",["review.spell.3045"]="Rapid Fire",["review.spell.19574"]="Bestial Wrath",["review.spell.20216"]="Divine Favor",

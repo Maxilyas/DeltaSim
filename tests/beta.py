@@ -590,6 +590,15 @@ points={120,120};assert(#told()==0);points={120,90};assert(#told()==1);points={0
 local function dps() return DeltaSimEngine.Run(M.build(S.sheet,DeltaSimDB),1200,3).dps end
 local with=dps();family=nil;S.version=S.version+1;S.read();assert(dps()==with,dps().." and "..with.." "..S.sheet.options.pet)
 family="Bear";for _,list in pairs(R) do for _,row in ipairs(list) do knows[row[1]]=true end end;assert(#told()==0 and dps()>with)
+-- The client says ten times that a book changed, and a pet that comes back has an empty one for a moment: one look, a second later, and never
+-- under a simulation that he waits for.
+local later,n,changed,full={},0,S.changed,knows
+C_Timer={After=function(_,fn) later[#later+1]=fn end};S.changed=function(...) n=n+1;return changed(...) end
+local function look() local list=later;later={};for _,fn in ipairs(list) do fn() end end
+knows={};for _=1,10 do mockEvent("SPELLS_CHANGED") end;knows=full;assert(#later==1);look();assert(n==0 and #later==0,"an empty book for a moment")
+knows={};for id in pairs(full) do knows[id]=true end;for j=3,#R.Claw do knows[R.Claw[j][1]]=nil end
+S.busy=true;mockEvent("SPELLS_CHANGED");look();assert(n==0 and #later==1,"under a simulation");S.busy=nil;look();assert(n==1 and #later==0,n)
+S.changed,C_Timer,knows=changed,nil,full
 return string.format("HUNTER level 40: the Claw of his bear waits for four ranks, %+.1f DPS; its own level, its own points, its own family OK",whole)"""))
 
 def hunter():

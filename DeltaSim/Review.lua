@@ -297,7 +297,9 @@ local function advice(r,p,pressed,lost)
  local name,dps=missed(r,pressed)
  local gone=lost and spellName(lost.id)
  if gone and (not name or lost.delta*(lost.fights and lost.fights/lost.of or 1)>dps) then
-  return lost.fights and T("review.offIn",gone,lost.fights,lost.of,S.whole(lost.delta)) or T("review.off",gone,S.whole(lost.delta))
+  if not lost.fights then return T("review.off",gone,S.whole(lost.delta)) end
+  -- Those that an older version kept do not say it: they are not counted among them.
+  return lost.of==r.fights and T("review.offIn",gone,lost.fights,lost.of,S.whole(lost.delta)) or T("review.offSome",gone,lost.fights,S.whole(lost.delta))
  end
  if name then return T("review.never",name,S.whole(dps)) end
  for _,v in ipairs(S.mana and S.mana.cooldowns or cooldowns[S.class.key] or {}) do
@@ -415,6 +417,18 @@ local function carried(q)
   if not q.elapsed and S.beta.on() then seen.off=S.beta.off(seen) end
  end
 end
+-- What was off as the fight began and is on him at its end came meanwhile, from him or from a friend: nobody knows how long he went without. Nor
+-- when the end says nothing, or when he died.
+local function stays(q)
+ local off=q.seen and q.seen.off
+ if not off or not off[1] then return end
+ local now=not query(UnitIsDeadOrGhost,"player") and S.present.read()
+ if not now or now.hidden then q.seen.off=nil;return end
+ local still,kept={},{}
+ for _,id in ipairs(S.beta.off(now)) do still[id]=true end
+ for _,id in ipairs(off) do if still[id] then kept[#kept+1]=id end end
+ q.seen.off=kept
+end
 -- The first creature that he looks at in this fight is the one that the simulation plays, below level 60 (Beta.lua).
 local function against(q)
  if not q.snapshot or q.met or not q.snapshot.sheet.at then return end
@@ -484,7 +498,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  elseif event=="PLAYER_REGEN_ENABLED" and pending then
   pending.elapsed=GetTime()-pending.started
   pending.left=pending.heal and left() or nil
-  carried(pending)
+  carried(pending);stays(pending)
   before={}
   local id=serial
   local function finish(retry)
