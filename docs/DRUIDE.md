@@ -212,7 +212,7 @@ De vrais félins en montée de niveau ont déjà répondu : Griffure ignore bien
 
 ## L’Ours
 
-Au niveau 60, l’Ours tient le boss des pages de WoWSims, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien une pièce le ferait tenir plus longtemps sans soins, « +2,3 % survie », et avec Maj ce qu’elle change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
+Au niveau 60, l’Ours tient le boss des pages de WoWSims, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien une pièce le ferait tenir plus longtemps sans soins, « +2,3 % survie », et avec Maj ce qu’elle change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce. Avant le niveau 60, il lit [sa survie](AVANT-60.md#les-trois-tanks), ou [ses dégâts](AVANT-60.md#les-dégâts-dun-tank) contre deux élites d’un donjon s’il choisit ce but.
 
 **Pourquoi le moteur du Chat.** Les deux partagent la patte, ce que fait une arme en forme, Idées claires, le totem Furie-des-vents, Lucioles, les idoles, les ensembles et la fiche, déjà justes chez le Chat. Celui du Guerrier aurait apporté des postures, deux mains et une garde dont un ours n’a que faire. `DruidCatCombat.lua` garde l’horloge et ce qui est commun ; `DruidBear.lua` apporte la rage, ses techniques, sa liste, sa peau et les coups du boss.
 
@@ -285,6 +285,7 @@ En plus de [ce qui ne l’est pour aucun tank](CLASSES.md#les-coups-du-boss) :
 **Avec la bêta** ([AVANT-60.md](AVANT-60.md)), chaque sort prend le dernier rang appris :
 
 - **Équilibre** : Éclat lunaire, Essaim d’insectes, puis Feu stellaire dès le niveau 20. Avec Éclipse, Colère la déclenche et Feu stellaire en profite. Sans elle, Feu stellaire tout le temps : une créature prend 6 à 10 % de temps en moins qu’avec Colère.
+- **Ours**, quand son but est les dégâts : Mutiler, Balayage, Lacérer dès le niveau 25, Primal Bite au 40, et Lucioles.
 - **Chat**, dès le niveau 20 qui lui apprend sa forme : Griffe, Griffure, Déchirure, Morsure féroce, Shifting Power, et Lucioles au niveau 30. Lambeau demande le dos de la créature : seul, il ne l’a pas.
 
 Ses quatre rôles ont chacun leur ligne dans `Path.lua` (`DRUID.cat`, `DRUID.bear`, `DRUID.balance`, `DRUID.restoration`). Les nombres viennent des rangs de sorts de la référence à chaque niveau et de ses mesures en jeu, avec une tenue de quêtes et de donjons. Ils trient les pièces et ne s’affichent jamais.

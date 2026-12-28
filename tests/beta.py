@@ -161,7 +161,7 @@ assert(S.live.level==60 and not B.on() and not B.possible() and S.sheet.at==nil 
 return "Level 60: "..some.." answers for later are the same to the last digit with the beta, and nothing of it is left at level 60 OK"'''))
 
 def roles():
-    """A Paladin who heals or tanks has no fights: nothing of the beta is his. Neither is it of a character who is not there yet."""
+    """A Paladin who heals, or who tanks to hold, has no fights: nothing of the beta is his. Neither is it of a character who is not there yet."""
     vm=session('PALADIN',38,False)
     print(vm.execute('''
 -- Off, one button of the page offers it, and the page of the role says that it exists. A click, and the number is there.
@@ -199,7 +199,7 @@ DeltaSim.class={key="PALADIN"}
 for ratio,word in pairs({[1.3]="top",[1.1]="high",[.95]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
 DeltaSim.class={key="SHAMAN",combat={key="SHAMAN.enhancement"}};assert(B.who()=="SHAMAN.enhancement" and B.place(.9)=="top")
 DeltaSim.class={key="SHAMAN",combat={}};assert(B.who()=="SHAMAN" and B.place(.9)==nil)
-table.sort(out);assert(#out==10);return table.concat(out,", ")..", "..crowd.." outfits"''')
+table.sort(out);assert(#out==13);return table.concat(out,", ")..", "..crowd.." outfits"''')
     print("Where a real fight stands among real players: %s OK"%said)
 
 def coats(name,level):

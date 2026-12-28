@@ -268,10 +268,16 @@ function D.stand(c,K,f)
   if not free then f.gcd(snap(now()+1.5)) end
   return n
  end
- local function rend() return f.open() and c.rend or 1 end
- -- What a landed technique deals: its points, what multiplies it, how loud it is, the enemy that it reaches.
- local function deals(r,crit,dmg,mult,loud,j)
-  dmg=((dmg*rend()+f.flat())*mult+f.thorn())*f.armor(j or 1)
+ -- Rend and Tear, enemy by enemy (feral.go). At level 60 those beside the first one bleed as it does: the others of the raid see to it.
+ local bleeds,apart={},c.level<60 and not O.bleeding
+ for j=1,min(2,f.crowd) do bleeds[j]={j=j} end
+ local function rend(j)
+  if apart and j and j>1 then return bleeds[j] and bleeds[j].untilT>now() and c.rend or 1 end
+  return f.open() and c.rend or 1
+ end
+ -- What a landed technique deals: its points, what multiplies it, how loud it is, the enemy that it reaches, whether that one bled before.
+ local function deals(r,crit,dmg,mult,loud,j,bled)
+  dmg=((dmg*(bled or rend(j))+f.flat())*mult+f.thorn())*f.armor(j or 1)
   if crit then dmg=dmg*c.critMult end
   r.dmg=r.dmg+dmg
   over=over+(loud-1)*dmg
@@ -300,8 +306,6 @@ function D.stand(c,K,f)
  end
  -- Lacerate: what is cast can miss, then a share of a blow for each stack, this one too, that no more than a critical strike can change.
  -- The bleed keeps its rhythm when another stack comes (lacerate.go).
- local bleeds={}
- for j=1,min(2,f.crowd) do bleeds[j]={j=j} end
  local torn,outcome=record("Lacerate"),f.special(0,false)
  local mult=c.might*c.genesis
  local function tick(ev)
@@ -309,7 +313,7 @@ function D.stand(c,K,f)
   -- It ends at its own time, that its rhythm may not meet: until then another stack still finds the others.
   if now()>one.untilT+1e-9 then ev.t=huge;one.ev,one.stacks=nil,0;return end
   if targets(now())>=one.j then
-   local dmg=c.tick*one.stacks*rend()*mult
+   local dmg=c.tick*one.stacks*rend(one.j)*mult
    if roll("Lacerate tick")<f.critical() then dmg=dmg*c.critMult end
    torn.ticks=torn.ticks+1;torn.dmg=torn.dmg+dmg
    over=over+(LOUD.tick-1)*dmg
@@ -325,6 +329,8 @@ function D.stand(c,K,f)
   local result=outcome(roll("Lacerate hit"))
   K.aimed=1
   if result~="hits" then torn[result]=torn[result]+1;gain(.8*n);return end
+  -- The first one finds no bleed (lacerate.go): in a short fight, one Lacerate in five.
+  local bled=c.level<60 and rend(one.j) or nil
   local ended=now()>=one.untilT
   one.stacks=ended and 1 or min(5,one.stacks+1)
   one.untilT=snap(now()+15)
@@ -332,7 +338,7 @@ function D.stand(c,K,f)
   local crit=roll("Lacerate crit")<f.critical()
   local word=crit and "crits" or "hits"
   torn[word]=torn[word]+1
-  deals(torn,crit,f.paw("Lacerate damage")*STACK*one.stacks,c.might,LOUD.lacerate,one.j)
+  deals(torn,crit,f.paw("Lacerate damage")*STACK*one.stacks,c.might,LOUD.lacerate,one.j,bled)
   if bitten and c.twins>0 and roll("twins")<c.twins then biteAt=0 end
   if not one.ev then one.ev=schedule(now()+3,tick,one) elseif ended then one.ev.t=snap(now()+3);f.moved() end
  end

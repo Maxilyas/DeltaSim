@@ -375,6 +375,8 @@ Celles dont la règle surprend, et ce que leur effet fait lui-même, en DPS. Jus
 
 Au niveau 60, il se bat contre le même boss que le Guerrier Protection, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien il tiendrait plus longtemps sans soins, et avec Maj ce que la pièce change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
 
+Avant le niveau 60, il lit [sa survie](AVANT-60.md#les-trois-tanks), ou [ses dégâts](AVANT-60.md#les-dégâts-dun-tank) contre deux élites d’un donjon s’il choisit ce but.
+
 **Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`) :
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |

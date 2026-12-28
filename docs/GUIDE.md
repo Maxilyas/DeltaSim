@@ -109,10 +109,11 @@ Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des d�
 
 #### Combien de temps tu tiendrais
 
-Un Guerrier ou un Paladin Protection et un Druide Ours lisent « ≈ +4 % survie » dès le niveau 10 : sans soins, dans un donjon de ton niveau, tu resterais debout 4 % plus longtemps avec cette pièce. Même barre, même bêta, aucun DPS.
+Un Guerrier ou un Paladin Protection et un Druide Ours lisent « ≈ +4 % survie » dès le niveau 10 : sans soins, dans un donjon de ton niveau, tu resterais debout 4 % plus longtemps avec cette pièce. Même barre, même bêta.
 
 - **Tu montes seul ?** La réponse vaut aussi pour toi : la marge le compte. Et l’arme, la Force, tout ce qui t’aide à tuer reste dans la réponse. Une arme qui frappe plus fort et tient moins est un compromis : à toi de choisir.
 - **« Incertain » entre la vie et l’armure** veut souvent dire que ça dépend de ton soigneur : plus il te soigne, plus l’armure compte. Maj le dit.
+- **Tu veux frapper plus fort en restant tank ?** **Réglages**, **Mon combat**, puis **Ton but** : **Dégâts**. Chaque pièce porte alors ton DPS de tank, contre deux élites d’un donjon de ton niveau. Avec Maj, tu lis aussi ce qu’elle change à ta survie.
 
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 
