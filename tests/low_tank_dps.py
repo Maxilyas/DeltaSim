@@ -7,7 +7,7 @@
    character by character, level by level, technique by technique, and the same sheets.
 2. No talents, no missing shield, no missing rank and no creature ever break a fight, a fight is the same twice, and nothing is played that
    he has not learned.
-3. The choice: « Ton but » offers to hold or his damage, no threat, and each answer is of the kind that he asked for. What he chose for level
+3. The choice (tests/beta.py asks the estimates and the pages): « Ton but » offers to hold or his damage, no threat, and each answer is of the kind that he asked for. What he chose for level
    60 is not lost below it. Who holds reads the same as before."""
 import argparse,json,math,statistics as st,sys
 from pathlib import Path
@@ -46,6 +46,36 @@ function low.any(level,k)
   if (had or 0)<q[2] then t[q[1]]=(had or 0)+1;if M.validTalents(t) then left=left-1 else t[q[1]]=had end end
  end
  return C.TalentString(t)
+end
+'''
+STORM=r'''
+-- Any piece of his level in any place, with or without a shield, any habit, ranks that he lacks, one creature or eight.
+local function pick(t) return t[math.floor(u()*#t)+1] end
+local arms={}
+function low.storm(level,k)
+ local b=low.sheet(level,pick({"Human","Tauren","NightElf","Dwarf"}),low.any(level,k))
+ if not arms[level] then
+  local a={};arms[level]=a
+  for id,i in pairs(db.items) do local at=DeltaSimLevels[id] or 60;if at<=level and at>=level-15 then for _,slot in ipairs(M.slots) do if M.fits(i,slot) then a[slot]=a[slot] or {};table.insert(a[slot],id) end end end end
+  for _,l in pairs(a) do table.sort(l) end
+ end
+ for _,slot in ipairs(M.slots) do local l=arms[level][slot];if l and (slot==16 or u()<.6) then local id=pick(l);if M.canEquip(b.gear,slot,id) then b.gear[slot]=id end end end
+ for _,o in ipairs({"rend","thunder","cooldowns","noConsecration","noShock","noFaerie","noLacerate","bloodless","noEnrage","noRoar"}) do if u()<.2 then b.options[o]=u()<.5 end end
+ if u()<.2 then b.options.sunder=pick({"keep","none"}) end
+ if u()<.2 then b.options.seal="righteous" end
+ if u()<.4 then b.lack={[16]=math.floor(u()*5*level)} end
+ if u()<.4 then b.unlearned={};for _,rows in pairs(ranks) do if type(rows)=="table" and type(rows[1])=="table" then for _,r in ipairs(rows) do if u()<.4 then b.unlearned[r[1]]=true end end end end end
+ local d=low.settings(3+u()*40,u()*3,math.max(1,math.min(63,level+math.floor(u()*9)-5)))
+ d.target.mob,d.target.count,d.target.hard=math.floor(u()*11),pick({1,2,2,3,5,8}),pick({1,1.5,2.3})
+ local p=M.build(b,d)
+ if p.error then return p.error end
+ local r,again=E.Run(p,3,k),E.Run(M.build(b,d),3,k)
+ assert(r.dps==r.dps and r.dps>=0 and r.dps<1e5,"a strange number")
+ for i=1,3 do assert(r.samples[i]==again.samples[i],"not the same twice") end
+ assert(not r.beside,"a measure that nobody checked")
+ local known=S.class.combat.known(p)
+ for name,a in pairs(r.abilities) do assert(a.casts==0 or not words[name] or known[words[name]],name.." is not learned at level "..level) end
+ return r.dps
 end
 '''
 ROLE={'WARRIOR':'tank','PALADIN':'tank','DRUID':'bear'}
@@ -109,7 +139,91 @@ def gaps(n,detail=False,file=REFS):
         off,share=100*off/count[token],100*share/count[token]
         if detail:print('  %-8s %-20s %5.1f %% of the damage, %+.2f points apart'%(token,name,share,off))
         assert detail or abs(off)<.25,(token,name,'points of the whole',off)
+def storm(each=5):
+    n=0;said=set()
+    for token in ROLE:
+        for level in range(10,60,3):
+            vm=lua(token,level);g=vm.globals()
+            g.ranks,g.words=g[TABLE[token]],vm.table_from({v:k for k,v in RANKS[token].items() if k!='aura'})
+            vm.execute(LUA.split('-- ---- any legal talents')[1].join(('-- ',STORM)),name='tests/low_tank_dps.py')
+            for k in range(each):
+                got=g.low.storm(level,k+1)
+                if isinstance(got,str):said.add(got)
+                else:n+=1
+    assert n>.8*len(ROLE)*17*each and len(said)<=2,(n,said)
+    print('%d tanks of any talents, levels 10 to 58: no error, the same fights twice, nothing that is not learned OK'%n)
+CHOICE=r'''
+local T=S.text
+local function plain(text) return (text:gsub("|T.-|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r","")) end
+local base=S.loot.baseline()
+local ids={};for id,i in pairs(db.items) do if i.ilvl and i.ilvl<=level+3 and i.ilvl>=level-8 and not i.suffix and i.stats then ids[#ids+1]=id end end
+table.sort(ids)
+local function rest() for _=1,60 do pcall(mockDrain,300);if not S.beta.awake and S.auto.idle() then return end end error("the beta never rests") end
+local function told()
+ local out={}
+ for pass=1,2 do
+  for j=1,#ids,23 do
+   local item=S.loot.parse(mockItem(ids[j]));local v=item and S.verdict.of(item,(S.loot.plan(item)))
+   out[ids[j]]=v and v.rows and {rows=v.rows,short=plain(table.concat((S.verdict.lines(item,v,"stats")),"\n")),long=plain(table.concat((S.verdict.lines(item,v,true)),"\n"))} or nil
+  end
+  rest()
+ end
+ return out
+end
+local function row()
+ local rows={};S.roles.settings(rows)
+ for _,r in ipairs(rows) do if r.key=="aim" then return r end end
+end
+-- To hold is the usual one, and the two answers that are proven are offered: no threat.
+S.beta.set(true)
+local first=row();assert(first and #first.options==2 and first.options[1].on and first.options[1].label==T("aim.hold") and first.options[2].label==T("aim.damage") and not first.options[2].on)
+assert(S.beta.answer()=="hold" and not S.beta.on() and S.engine==nil and S.unit~="DPS")
+local before=told()
+first.options[2].run();rest()
+local now=row();assert(now.options[2].on and S.beta.on() and S.engine==S.class.engine and S.unit=="DPS" and S.measure==nil and S.beta.answer()==nil and S.fought==S.roles.now)
+assert(not S.profile().error and S.profile().target.count==2 and S.profile().options.style==S.roles.now.key,tostring(S.profile().error))
+local n,sure,turned=0,0,0
+for id,one in pairs(told()) do for _,v in ipairs(one.rows) do
+ local f=v.facts and v.facts.fights
+ if f and v.tilt then
+  n=n+1
+  assert(f.side==nil and f.dps>0 and f.holds and f.holds.side=="hold",id)
+  local face=S.verdict.answer(v)
+  if face=="up" or face=="down" then
+   sure=sure+1
+   -- What it changes to how he holds never turns his damage round.
+   if math.abs(f.delta)>f.margin and (face=="up")~=(f.delta>0) then turned=turned+1 end
+  end
+ end
+end
+if #one.rows==1 and one.rows[1].facts and one.rows[1].facts.fights then
+ assert(one.long:find("DPS",1,true) and one.long:find(T("tip.beta"),1,true) and not one.long:find("TPS",1,true),one.long)
+ local h=one.rows[1].facts.fights.holds
+ if math.abs(h.delta)>math.max(.05,h.margin,h.torn or 0) then assert(one.long:find(T("beside.hold",S.percent(string.format("%+."..S.digits(h.delta).."f",h.delta))),1,true),one.long) end
+end end
+assert(n>=20 and turned==0,n.." "..turned)
+-- Back to holding: the same words as before. A choice of level 60 that these fights do not know holds.
+S.roles.aim("hold");rest();for id,one in pairs(told()) do assert(one.short==before[id].short and one.long==before[id].long,before[id].long.."\n---\n"..one.long) end
+S.state.aim="threat";S.roles.sync();assert(S.engine==nil and S.beta.answer()=="hold" and row().options[1].on)
+S.roles.aim("damage");assert(S.beta.on())
+S.beta.set(false);assert(row()==nil and S.engine==nil and not S.beta.on());S.beta.set(true)
+-- Another role of his has nothing of it.
+return n,sure
+'''
+def choice():
+    sys.path.insert(0,'tools');import advice,beta
+    if ONLY[0] not in advice.SETUP:raise AssertionError('tools/advice.py draws the outfits another way')
+    if ONLY[1] not in advice.SETUP:advice.SETUP=advice.SETUP.replace(ONLY[0],ONLY[1]+ONLY[0])
+    n=sure=0
+    for name,level,lang in (('WARRIOR.tank',30,'fr'),('PALADIN.tank',50,'en'),('DRUID.bear',20,'fr')):
+        vm=advice.session(name.split('.')[0],beta.ROLE[name],level,'Alliance','',2,lang,beta.LEARNED[name][level])
+        a,b=vm.execute(CHOICE);n+=a;sure+=b
+        assert not vm.eval('S.lastDrawError')
+    print('To hold or his damage: %d exchanges told in DPS, %.0f %% for sure, none against its number; the words of who holds come back whole OK'%(n,100*sure/n))
+# A tank holds a shield, and a bear what he finds (tests/low_tank.py).
+ONLY='M.fits(i,slot) and not taken[id]','(S.class.key=="DRUID" or (slot~=17 or i.wt=="Shield") and (slot~=16 or i.hand~=4)) and '
 if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument('--zip');args.add_argument('--detail',nargs='?',const='yes');args.add_argument('--fights',type=int,default=1200);args.add_argument('--refs',default=REFS);a=args.parse_args()
     gaps(a.fights,a.detail,a.refs)
+    if not a.detail:storm();choice();print('What a young tank deals OK')

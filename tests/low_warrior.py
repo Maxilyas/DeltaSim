@@ -283,7 +283,7 @@ def storm(vm,each=16):
 
 def ranks(vm):
     g=vm.globals();table={w:[tuple(q.values()) for q in v.values()] for w,v in g.DeltaSimWarriorRanks.items()}
-    assert set(table)=={'heroic','cleave','execute','rend','hamstring','overpower','slam','sunder','shout','mortal','thirst','whirlwind','charge','bloodrage','fury','reckless','berserker','tactics'}
+    assert set(table)=={'heroic','cleave','execute','rend','hamstring','overpower','slam','sunder','shout','mortal','thirst','whirlwind','charge','bloodrage','fury','reckless','berserker','tactics','bash','revenge','clap','guard'}
     for level in range(1,61):
         want=' '.join(sorted('%s:%d'%(w,[q[0] for q in l if q[1]<=level][-1]) for w,l in table.items() if any(q[1]<=level for q in l)))
         assert g.low.techniques(level)==want,(level,g.low.techniques(level),want)

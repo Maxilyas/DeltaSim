@@ -860,7 +860,7 @@ pages[2]=function(v)
  elseif S.engine then list[#list+1]={kind="note",key="low"} end
  if S.beta.possible() or S.beta.answers() then
   local on=S.beta.on() or S.beta.answer()~=nil
-  list[#list+1]={kind="switch",key=S.beta.answers() and "beta."..S.roles.now.side or "beta",on=on,run=function() S.beta.set(not on) end}
+  list[#list+1]={kind="switch",key=S.beta.answers(true) and "beta."..S.roles.now.side or "beta",on=on,run=function() S.beta.set(not on) end}
  end
  if S.live.level==60 then
   local state=S.state

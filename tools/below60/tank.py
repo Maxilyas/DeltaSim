@@ -140,7 +140,7 @@ def played(vm,r,n,seed,trace=()):
         hidden=['"auraId":{"spellId":27648']+([] if options.get('sunder') else [said(ids['11597'])])+([said(ids['11574'])] if options.get('rend') is False else [])
         r['shout']=round(g.DeltaSimEngine.Prepare(p).shout,4)
         # Without Shield Slam the reference drops the question of its cooldown, and never presses Rend again: here nothing delays it.
-        if ids['23925']==1:sure=['DelayCheck']
+        if ids['23925']==1 or not p.talents.shieldSlam:sure=['DelayCheck']
         rage=10*(1-.05*(p.talents.boomingVoice or 0));before=[[str(ids['11551']),'-3s']]
     elif token=='PALADIN':
         never=[20594,1311015,20216]

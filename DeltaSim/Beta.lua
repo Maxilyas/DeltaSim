@@ -14,7 +14,7 @@ local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
 B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
- ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
+ ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},["DRUID.bear"]={27,.93,1.01,1.13},["WARRIOR.tank"]={136,.70,.80,.91},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
 -- (PriestCombat.lua).
 function B.who()
@@ -256,7 +256,9 @@ function B.foe()
  local level=ask(UnitExists,"target") and not ask(UnitIsPlayer,"target") and ask(UnitCanAttack,"player","target")~=false and ask(UnitLevel,"target") or nil
  local met=type(level)=="number" and level>0
  level=met and math.min(63,level) or own
- return creature(level),met
+ local one=creature(level)
+ if holds() and ask(IsInGroup) then local usual=DeltaSimFoe.meets(own);one.count,one.hard=usual.count,usual.hard end
+ return one,met
 end
 -- A power that comes back in two minutes or more is not played (ManaEngine.lua, Abilities.lua, CasterProfiles.lua): what the piece says so
 -- of itself. In minutes.

@@ -221,7 +221,8 @@ local function combat(level)
  E.navigate(3);main("fight waiting");settle();main("fight")
  way(level);dealt(level)
  -- A class without an engine has a page for its roles instead.
- if not S.engine then for j=1,#S.roles.list do S.essentialModel().contexts[j].run();settle();main("role "..j);E.navigate(1);settle();main("gear as role "..j);E.navigate(3) end;S.roles.choose(nil);return end
+ -- With the beta, the first of his roles that fights ends this page.
+ if not S.engine then for j=1,#S.roles.list do if S.engine then break end;S.essentialModel().contexts[j].run();settle();main("role "..j);E.navigate(1);settle();main("gear as role "..j);E.navigate(3) end;S.roles.choose(nil);return end
  if level==60 and not S.ep then
   S.simulate(true,true,true);settle();main("fight weights")
   for _,c in ipairs(S.essentialModel().contexts or {}) do c.run();settle();main("fight "..c.label) end
@@ -565,6 +566,8 @@ function walk(token,level,mode,parts)
   if mode=="EP" and not S.ep then S.toggleMode(true) end
   -- A role that the engine of the class leaves out ("holy", "tank"), or the only one that has it ("balance").
   if S.roles.list and S.roles.find(mode) then S.roles.choose(mode);settle() end
+  -- Before level 60 the two shields ask for their damage, the bear for how long he holds.
+  if level<60 and mode=="tank" then S.roles.aim("damage");settle() end
   local on={};for _,p in ipairs(parts) do on[p]=true end
   SlashCmdList.DELTASIM("");main("first");settle();said("opening")
   if on.tips then for j,link in ipairs(mockBags[0]) do tip("tip "..j,link) end;for _,s in ipairs({16,5}) do if worn[s] then tip("tip worn "..s,GetInventoryItemLink("player",s)) end end;tip("tip unknown",mockItem(99999)) end

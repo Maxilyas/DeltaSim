@@ -181,7 +181,9 @@ function W.weights()
  local learned=S.live and not S.live.fallback and not S.live.unreadable and S.live.talents or {}
  -- Asked for each statistic of each piece: the same row, the same level and the same talents give the same weights.
  local way=role or W.strikes()
- if known and known.row==row and known.way==way and known.level==level then
+ -- A tank who asks what he deals looks for it first (Roles.lua, R.aim).
+ local bold=role~=nil and kind=="hold" and level<60 and S.fought==role
+ if known and known.row==row and known.way==way and known.level==level and known.bold==bold then
   local new
   for word,n in pairs(known.ranks) do if (learned[word] or 0)~=n then new=true;break end end
   if not new then return scale,first end
@@ -199,6 +201,8 @@ function W.weights()
  mere={int=w.int,spi=w.spi,mp5=w.mp5,mana=w.mana}
  for _,step in ipairs(row) do if level>=step[1] then lay(step) end end
  for talent,adds in pairs(mark.talents) do for word,v in pairs(adds) do w[word]=(w[word] or 0)+v*(learned[talent] or 0) end end
+ -- What helps to hold then weighs what it does for who strikes: Strength is worth twice Stamina to a Warrior who kills, half of it to one who holds.
+ if bold then for _,word in ipairs({"sta","hp","hp5","armorValue","def","dodge","parry","block","blockv"}) do if w[word] then w[word]=.25*w[word] end end end
  -- A wand is a weapon until the last level, like in Roles.lua.
  if role and level>=60 then w.bow=nil end
  if role and kind=="cast" then for _,word in ipairs({"arcane","fire","frost","holy","nature","shadow"}) do if role.count[word] then w[word]=w[word] or .8 end end end
@@ -211,7 +215,7 @@ function W.weights()
  for _,v in pairs({w.str or 0,w.agi or 0,w.sp or 0,w.heal or 0,w.sta or 0}) do main=math.max(main,v) end
  for word,share in pairs({sta=.27,hp=.027,int=.1,spi=.1,mp5=.6,hp5=.4,mana=.005}) do w[word]=w[word] or share*main end
  for word,rating in pairs(percent) do w[word]=w[word] or (w[rating] or 0)*(rated[rating] or 12)*(mark.rates[word] or 1) end
- known,scale,first={row=row,way=way,level=level,ranks=ranks},w,main
+ known,scale,first={row=row,way=way,level=level,bold=bold,ranks=ranks},w,main
  return w,main
 end
 -- Does this class look at a number that its role does not count?

@@ -85,7 +85,7 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
     assert not found,"French left:\n"+"\n".join("%s: %r in %r"%(where,word,text[:200]) for text,(where,word) in list(found.items())[:60])+"\n%d texts"%len(found)
     assert not bare,"Texts that nobody wrote:\n"+"\n".join("%s: %s"%(where,key) for key,where in bare.items())
     assert not wide,"Out of its box:\n"+"\n".join("%s: %s"%(where,why[:260]) for why,where in list(wide.items())[:60])+"\n%d texts"%len(wide)
-    if saved:assert vm.eval("DeltaSim.beta.on() or DeltaSim.live.level==60"),"the beta went off on the way"
+    if saved:assert vm.eval("DeltaSim.beta.on() or DeltaSim.beta.answer()~=nil or DeltaSim.live.level==60"),"the beta went off on the way"
     print("%s, level %d, %s: %d screens in %s%s, every text in its box OK"%(token,level,mode,steps,"French" if own else "English"," with the beta" if saved else ""))
 
 def keys():
@@ -209,6 +209,8 @@ WALKS+=[(t,l,"DPS",LOW,(),"frFR") for t,l in (("PRIEST",25),("PALADIN",38),("DRU
 WALKS+=[("ROGUE",60,"DPS",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
 # And with the DPS of his level (Beta.lua): four classes that fight four ways, in both languages.
 WALKS+=[(t,l,"DPS",LOW,(),locale,"{beta=true}") for t,l,locale in (("WARLOCK",45,"enUS"),("PRIEST",25,"frFR"),("DRUID",45,"enUS"),("PALADIN",38,"frFR"))]
+# The three tanks at their level: what two of them deal, how long the third one holds.
+WALKS+=[(t,l,role,LOW,(),locale,"{beta=true}") for t,l,role,locale in (("WARRIOR",35,"tank","enUS"),("PALADIN",45,"tank","frFR"),("DRUID",25,"bear","enUS"))]
 
 if __name__=="__main__":
     args=[a for a in sys.argv[1:] if not a.startswith("--") and not a.endswith(".zip")]

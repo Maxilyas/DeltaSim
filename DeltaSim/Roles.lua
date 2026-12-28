@@ -217,6 +217,8 @@ end
 -- its table the sentences that it borrows from the caster (says).
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 local function said(key)
+ -- A tank who asks what he deals before level 60 meets two elites of a dungeon, where the others are alone in front of one creature.
+ if S.fought and S.fought.side=="hold" and S.live.level<60 and S.texts[key..".dungeon"] then return S.texts[key..".dungeon"] end
  -- What measures something else than damage says so, or does not name it (S.measure).
  -- A healer keeps his own words with points too: they never speak of damage. Those that are true of his class alone end with his name, SHAMAN.heal.
  local other=S.mana and S.mana.heals and S.texts[key.."."..S.mana.key] or (S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
@@ -258,7 +260,7 @@ end
 function R.aims()
  if R.now.side~="hold" or S.ep or not S.live then return end
  if S.live.level==60 then return S.mana and S.mana.aims end
- return S.beta.answers(true) and R.fights() and {"hold","damage"} or nil
+ return S.beta.answers(true) and DeltaSimDB.beta~=false and R.fights() and {"hold","damage"} or nil
 end
 function R.aimed() return S.live.level==60 and S.mana.aim() or S.fought and "damage" or "hold" end
 -- What the fights of a tank measure (Foe.lua, F.aim).
@@ -305,7 +307,7 @@ function R.settings(rows)
  if words then
   local aims={}
   for j,word in ipairs(words) do aims[j]={label=T("aim."..word),tip=T("aim."..word..".tip"),on=R.aimed()==word,run=function() R.aim(word) end} end
-  rows[#rows+1]={kind="choice",key="aim",options=aims,fit=true}
+  rows[#rows+1]={kind="choice",key="aim",options=aims,fit=true,text=#words==2 and T("set.aimYoung") or nil}
  end
 end
 function R.variants()

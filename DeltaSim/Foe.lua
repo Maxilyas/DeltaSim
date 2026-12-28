@@ -165,6 +165,10 @@ end
 -- What it reads there and that the fights of the others leave aside, with the step that measures each one (Estimate.lua).
 F.reads={maxHealth=500,strength=40,agility=40}
 F.reads.stats={armorValue=500,def=10,dodge=12,dodgep=1,parry=15,parryp=1,block=10,blockp=2,blockv=30,hp5=20}
+-- Before level 60 these fights only say his damage: his health, his armor and what mends him change nothing of it.
+local strikes={maxHealth=false,strength=40,agility=40,stats={}}
+for word,by in pairs(F.reads.stats) do if word~="armorValue" and word~="hp5" then strikes.stats[word]=by end end
+function F.read() return DeltaSim.live and (DeltaSim.live.level or 60)<60 and strikes or F.reads end
 function F.sheet(p,own)
  local s,tgt=p.stats or {},p.target or {}
  local level=tgt.level or 63
