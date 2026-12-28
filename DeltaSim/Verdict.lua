@@ -248,7 +248,12 @@ end
 function V.lean(v)
  if v.open~="mixed" or v.hands or not (v.facts or v.list) then return end
  local t=v.tilt
- if t then local share=t.gap/math.max(1e-9,(t.high-t.low)/2);return share>=.3 and "for" or share<=-.3 and "against" or nil end
+ if t then
+  local share,fights=t.gap/math.max(1e-9,(t.high-t.low)/2),v.facts and v.facts.fights
+  -- "Leaning towards" over a number of the other sign would say two things at once.
+  if fights and share*fights.delta<0 then return end
+  return share>=.3 and "for" or share<=-.3 and "against" or nil
+ end
  local up,down=S.path.balance(v.facts or v.list)
  return up>=1.25*down and "for" or down>=1.25*up and "against" or nil
 end

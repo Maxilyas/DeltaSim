@@ -751,6 +751,7 @@ local tusken=now;now=offered(1);tusken=now["Tusken Helm"].value.facts
 local view={open="mixed",facts=tusken.list}
 assert(V.lean(view)=="for" and V.reading(view)==S.texts["fact.mixed.for"] and select(2,V.answer(view))==S.texts["answer.mixed"])
 local turned={};for j,fact in ipairs(tusken.list) do turned[j]=M.copy(fact);turned[j].delta=fact.delta and -fact.delta end
+do local gap={gap=2,low=-1,high=5};local function one(n) return V.lean({open="mixed",tilt=gap,facts={fights={delta=n}}}) end;assert(one(.5)=="for" and one(-.5)==nil) end
 assert(V.lean({open="mixed",facts=turned})=="against" and V.lean({open="mixed",facts={{key="str",delta=3},{key="agi",delta=-8}}})==nil)
 -- Stones: those of this level, with what they add to this weapon.
 R.pick(16,"stone");S.Draw()
