@@ -1,6 +1,6 @@
 """What the three tanks deal from level 10 to 59, when they ask for it (docs/AVANT-60.md, « Les dégâts d’un tank »).
 
-    python tests/low_tank_dps.py             every check, under a minute
+    python tests/low_tank_dps.py             every check, about two minutes
     python tests/low_tank_dps.py --detail    each fight, then each technique, beside the reference. Add --zip <archive> to test a release
 
 1. The same fights as in a copy of WoWSims that accepts another level (tests/low_tank_dps_refs.json, made by tools/below60/tank.py --fights):
@@ -100,7 +100,8 @@ RANKS={'WARRIOR':dict(heroic='Heroic Strike',cleave='Cleave',rend='Rend',sunder=
  'DRUID':dict(maul='Maul',gore='Primal Bite',swipe='Swipe',lacerate='Lacerate')}
 TABLE={'WARRIOR':'DeltaSimWarriorRanks','PALADIN':'DeltaSimPaladinRanks','DRUID':'DeltaSimStrikeRanks'}
 MORE={'PALADIN':{**dict.fromkeys(map(str,(1311647,1311654,20231,20415,20416,20417,20418)),'Seal of Fury'),**dict.fromkeys(map(str,(1311650,1311655,20183,20411,20412,20413,20414)),'Judgement of Fury'),
- **dict.fromkeys(map(str,(1280345,1280346,1280347,1280348,1280349)),'Consecration'),**dict.fromkeys(map(str,(1311604,25912,25911,25902)),'Holy Shock')}}
+ **dict.fromkeys(map(str,(1280345,1280346,1280347,1280348,1280349)),'Consecration'),**dict.fromkeys(map(str,(1311604,25912,25911,25902)),'Holy Shock'),
+ **dict.fromkeys(map(str,(20187,*range(20280,20287))),'Judgement of Righteousness'),**dict.fromkeys(map(str,(25713,*range(25735,25743))),'Seal of Righteousness')}}
 def named(vm,token):
     out=dict(NAMES,**MORE.get(token,{}))
     for word,name in RANKS[token].items():
@@ -112,6 +113,10 @@ def gaps(n,detail=False,file=REFS):
         vm=lua(*key);low=vm.globals().low
         for j,r in enumerate(data):
             if (r['class'],r['level'])!=key:continue
+            theirs={}
+            for k,v in r['by'].items():
+                k=MORE.get(r['class'],{}).get(k,k);theirs[k]=[a+b for a,b in zip(theirs.get(k,[0]*len(v)),v)]
+            r['by']=theirs
             b,d=sheet(vm,r);got=low.play(b,d,n*20//r['seconds'],1000+j)
             assert not isinstance(got,str),(r['kind'],r['level'],got)
             dps,sd,names,p=got;mine={}
@@ -196,7 +201,8 @@ for id,one in pairs(told()) do for _,v in ipairs(one.rows) do
   end
  end
 end
-if #one.rows==1 and one.rows[1].facts and one.rows[1].facts.fights then
+-- The same piece again, or one that changes nothing of his damage, has no number to write.
+if #one.rows==1 and one.rows[1].facts and one.rows[1].facts.fights and math.abs(one.rows[1].facts.fights.delta)>=.05 then
  assert(one.long:find("DPS",1,true) and one.long:find(T("tip.beta"),1,true) and not one.long:find("TPS",1,true),one.long)
  local h=one.rows[1].facts.fights.holds
  if math.abs(h.delta)>math.max(.05,h.margin,h.torn or 0) then assert(one.long:find(T("beside.hold",S.percent(string.format("%+."..S.digits(h.delta).."f",h.delta))),1,true),one.long) end

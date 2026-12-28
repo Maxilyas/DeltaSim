@@ -11,6 +11,7 @@ D.key="DRUID.cat"
 D.levels,D.first=true,DeltaSimStrikeRanks.form[1][2] -- his fights know every level from his form on (DruidCatCombat.lua)
 for id,paw in pairs(DeltaSimStrikeRanks.paws) do class.paws[id]=class.paws[id] or paw end
 for id,paw in pairs(DeltaSimStrikeRanks.weaker) do class.casterPaws[id]=class.casterPaws[id] or paw end
+DeltaSimStrikeRanks.paws,DeltaSimStrikeRanks.weaker=nil,nil
 for id,steps in pairs(class.sets) do db.sets[id]=steps end
 -- The Feralheart is the Wildheart again, one piece sooner (items_sets.go, wildheartEnergize).
 I.sets[1667]={name="Feralheart Raiment",bonuses={[4]=I.sets[185].bonuses[5]}}

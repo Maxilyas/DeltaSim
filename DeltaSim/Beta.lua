@@ -14,7 +14,7 @@ local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
 B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
- ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},["DRUID.bear"]={27,.93,1.01,1.13},["WARRIOR.tank"]={136,.70,.80,.91},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
+ ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},["DRUID.bear"]={27,.93,1.01,1.13},["WARRIOR.tank"]={136,.70,.80,.91},["PALADIN.tank"]={71,.70,.79,.88},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
 -- (PriestCombat.lua).
 function B.who()
@@ -39,6 +39,7 @@ B.raid={DRUID={[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}
  SHAMAN={[1]={50,.7,.78,.85,.63,.71,.81},[2]={81,.66,.78,.89,.49,.61,.69}},
  WARLOCK={[1]={87,.76,.86,.93,.71,.78,.87}},
  WARRIOR={[1]={54,.58,.67,.83,.51,.58,.72},[2]={89,.58,.66,.75,.46,.53,.62}}}
+for key in pairs(B.raid) do if not S.class or key~=S.class.key then B.raid[key]=nil end end
 -- The bosses where they were read: Ancient of Decay and Chillhowl. The Well of Sorrow hurries who fights it, twice the strikes of
 -- anywhere else: 78 raiders in 100 pass the simulation there, 4 in 100 on the two others. The end of the number that names a boss.
 local LONE={[3344]=true,[3491]=true}
@@ -123,18 +124,21 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 -- ---- what fights
 -- Ranks that this level allows and that the client does not know. It is believed only where it knows another rank of the same
 -- technique: a client that answers no to everything says nothing.
-local ladders={}
 local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or DeltaSimHunterRanks or {}
-for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
--- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
-for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
- if type(rows)=="table" and type(rows[1])=="table" then
-  -- Every Paladin is born with the first rank of this one, under another number.
-  local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
-  for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
-  ladders[#ladders+1]=ladder
- end
-end end
+local function ladders()
+ local out={}
+ for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do out[#out+1]=ladder end
+ -- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
+ for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
+  if type(rows)=="table" and type(rows[1])=="table" then
+   -- Every Paladin is born with the first rank of this one, under another number.
+   local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
+   for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
+   out[#out+1]=ladder
+  end
+ end end
+ return out
+end
 -- What the pet of a Hunter has learned, asked of its own book. Its master teaches it each skill, often late: a real pet is one or two
 -- ranks behind. As soon as it knows one skill of its class, those that it does not know are missing.
 local function untaught(ask,missing)
@@ -153,7 +157,7 @@ local function unlearned()
  missing,seen={},S.version
  local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
  if type(ask)~="function" then return missing end
- for _,ladder in pairs(ladders) do
+ for _,ladder in ipairs(ladders()) do
   local none,any={},false
   for i,id in ipairs(ladder.ids or {}) do
    if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
@@ -171,7 +175,7 @@ function B.ranks()
  local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
  local known,all,list=0,0,{}
  if not S.live or type(ask)~="function" then return known,all,list end
- for _,ladder in pairs(ladders) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
+ for _,ladder in ipairs(ladders()) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
   all=all+1
   local ok,has=pcall(ask,id)
   if ok and plain(has) and has==true then known=known+1 end

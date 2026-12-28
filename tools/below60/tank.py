@@ -136,7 +136,7 @@ def played(vm,r,n,seed,trace=()):
     hidden,never,before,rage,sure=[],[],[],0,[]
     if token=='WARRIOR':
         # Alone he only sunders when he says so, and a Thunder Clap is for several (WarriorTank.lua).
-        ids.update({'11556':1,'20230':1,'12328':1,'20662':1});never=[871,12975,20594,1299026]
+        ids.update({'11556':1,'20230':1,'12328':1,'20662':1});never=[871,12975,12328,20594,1299026]
         hidden=['"auraId":{"spellId":27648']+([] if options.get('sunder') else [said(ids['11597'])])+([said(ids['11574'])] if options.get('rend') is False else [])
         r['shout']=round(g.DeltaSimEngine.Prepare(p).shout,4)
         # Without Shield Slam the reference drops the question of its cooldown, and never presses Rend again: here nothing delays it.
