@@ -179,22 +179,24 @@ assert(not S.lastDrawError,S.lastDrawError)
 ''',name="present world "+token)
     print("Rallying Cry, the Warchief, a fortune, Zandalar: read, named, taken off and back, worth something but against the boss of a raid OK")
 def beside():
-    """A bonus that raises his damage raises his own blows: a pet or a demon has a multiplier of its own."""
-    for token,theirs in (("HUNTER",("Pet Attack","Claw","Bite","Hawk")),("WARLOCK",("Demon Attack","Firebolt","Lash of Pain"))):
-        vm=session(token);vm.globals().list=vm.table_from({n:True for n in theirs})
+    """A bonus that raises his damage raises his own blows: a pet or a demon has a multiplier of its own. A hawk takes that of its master
+    (hunter/summon_hawk.go), and the brand is a blow of the demon (warlock/pets.go)."""
+    for token,theirs,also in (("HUNTER",("Pet Attack","Claw","Bite"),"Hawk"),("WARLOCK",("Demon Attack","Firebolt","Lash of Pain","Demonic Brand"),"Demonic Brand")):
+        vm=session(token);vm.globals().list=vm.table_from({n:True for n in theirs});vm.globals().also=also
         got=vm.execute('''
 local b=M.copy(S.sheet);b.needsTalents=nil;local far={level=60,armor=3000}
 local function run() local p=M.build(b,{duration=60,durationVariation=0,target=far});return not p.error and DeltaSimEngine.Run(p,60,5).abilities or {} end
-local plain
--- A build where the companion fights: some give it away.
+local his,hers,found=0,0,{}
+-- Every build: some give their companion away, few have the hawk or the brand.
 for _,one in ipairs(S.companion.builds(true)) do
- if not plain then b.talents,b.options=DeltaSimCharacter.ParseTalentString(one.code),{};local try=run();for name in pairs(try) do if list[name] then plain=try end end end
+ b.talents,b.options=DeltaSimCharacter.ParseTalentString(one.code),{pet="Cat"};b.buffs.sayge=nil
+ local plain=run();b.buffs.sayge=23768;local more=run()
+ for name,v in pairs(plain) do if v.dps>0 then
+  local k=more[name].dps/v.dps;assert(math.abs(k-(list[name] and 1 or 1.1))<1e-9,name.." "..k)
+  found[name]=true;if list[name] then hers=hers+1 else his=his+1 end
+ end end
 end
-assert(plain);b.buffs.sayge=23768;local more=run();local his,hers=0,0
-for name,v in pairs(plain) do if v.dps>0 then
- local k=more[name].dps/v.dps;assert(math.abs(k-(list[name] and 1 or 1.1))<1e-9,name.." "..k)
- if list[name] then hers=hers+1 else his=his+1 end
-end end
+assert(found[also],"no build has "..also)
 return his.." "..hers''')
         his,hers=map(int,got.split());assert his>0 and hers>0,(token,got)
     print("A tenth more damage: his own blows, and none of his pet or of his demon OK")

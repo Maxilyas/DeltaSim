@@ -739,6 +739,7 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local baseSeed = seed or 1
 	-- hurt: a bonus of the world that multiplies what he deals (Profiles.lua, M.times). A heal is no damage. c.theirs: the names of what a pet or a
 	-- demon deals. It has a multiplier of its own, and takes none of those of its master (hunter/pets_test.go).
+	-- The hawks of a Hunter take his (hunter/summon_hawk.go): they are not among them.
 	local plain, hurt = c.vsMob and 1.05 or 1, not profile.heals and profile.hurt or 1
 	local more = plain * hurt
 	-- c.dry: when the mana was first nearly gone, for the engines that pay with it.

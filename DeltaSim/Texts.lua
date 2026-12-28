@@ -174,7 +174,7 @@ local T={
  ["review.noMeter"]="Compteur Blizzard indisponible.",["review.options"]="Options",["review.meterOff"]="Compteur de dégâts éteint : %s.",["review.noSession"]="Aucune session accessible hors combat.",["review.nothingNew"]="Aucune nouvelle session terminée.",
  ["review.otherLength"]="La durée du compteur diffère du combat. Importe-le manuellement.",["review.noDamage"]="Rien de toi dans la dernière session du compteur.",
  ["review.fighting"]="Le compteur se lit hors combat uniquement.",["review.protected"]="Données protégées ou compteur incompatible.",
- ["review.wrong"]="Un DPS positif, une durée de 10 à 1 200 s.",["review.none"]="Importe un combat ou saisis un DPS.",["review.length"]="Durée hors simulation (%d à 1 200 s).",["review.brief"]="Tu ne t’es battu que %d s : trop peu pour comparer.",
+ ["review.wrong"]="Un DPS positif, une durée de 10 à 1 200 s.",["review.none"]="Importe un combat ou saisis un DPS.",["review.length"]="Durée hors simulation (%d à 1 200 s).",["review.brief"]="Tu ne t’es battu que %d s : trop peu pour comparer.",["review.briefAll"]="Tu te bats %d s par combat en moyenne : trop peu pour comparer.",
  ["review.stale"]="Relis ton équipement.",["review.sheet"]="Vérifie le niveau et les talents.",["review.fallback"]="Talents de secours",
  ["review.then"]="Équipement au départ",["review.now"]="Équipement actuel",["review.swings"]="Attaques",["review.spell"]="Sort #%d",
  ["review.never"]="Jamais lancé ici : %s. L’estimation en tire %s DPS.",

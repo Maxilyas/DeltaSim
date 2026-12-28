@@ -303,7 +303,7 @@ function R.compare()
  local r=low and R.whole and level() or current()
  if not r then R.error=T("review.none");return end
  local seconds=(low and r.busy or r.duration)/(r.fights or 1)
- if low and r.busy and r.busy<r.duration and seconds<LEAST then R.error=T("review.brief",math.floor(seconds+.5));return end
+ if low and r.busy and r.busy<r.duration and seconds<LEAST then R.error=T(r.fights and "review.briefAll" or "review.brief",math.floor(seconds+.5));return end
  if seconds<(low and LEAST or 10) or seconds>1200 then R.error=T("review.length",low and LEAST or 10);return end
  if not plays(r) then return end
  local snap=r.snapshot or copyBase()
@@ -422,7 +422,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   if pending and not pending.elapsed and pending.swings[hand] then
    -- The client says how long this weapon takes with the haste of that moment.
    local speed=number(a)
-   if speed and speed<10 then pending.pace=max(pending.pace or 0,speed) end
+   if speed and speed>0 and speed<10 then pending.pace=max(pending.pace or 0,speed) end
    pending.swings[hand]=pending.swings[hand]+1;pending.acts[#pending.acts+1]=GetTime() end
  elseif event=="PLAYER_TARGET_CHANGED" or event=="UNIT_TARGET" then
   if pending and not pending.elapsed then look(pending) end
@@ -647,7 +647,7 @@ local function held(r,brief)
   return T("real.carriedAll")
  end
  if not r.carried then return end
- if not r.carried[3] then return T("real.unsaid")..(brief and "" or " "..T("real.unsaidTip")),true end
+ if not r.carried[3] then return T("real.unsaid")..((brief or r.raid) and "" or " "..T("real.unsaidTip")),true end -- in a raid, most of them do nothing
  local b=r.snapshot and r.snapshot.sheet
  local world,many
  if b then world,many=S.present.world(b.buffs) end

@@ -268,7 +268,7 @@ local T={
  ["review.noMeter"]="The Blizzard damage meter is not available.",["review.options"]="Options",["review.meterOff"]="The damage meter is off: %s.",["review.noSession"]="No session can be read out of combat.",["review.nothingNew"]="No new finished session.",
  ["review.otherLength"]="The meter differs in length. Read it by hand.",["review.noDamage"]="Nothing of yours in the last session of the meter.",
  ["review.fighting"]="The meter is only read out of combat.",["review.protected"]="Protected data, or a meter of another kind.",
- ["review.wrong"]="Type a DPS, and a length from 10 to 1,200 sec.",["review.none"]="Read a fight or type a DPS.",["review.length"]="Fights of %d to 1,200 sec can be simulated.",["review.brief"]="You only fought for %d sec: too little to compare.",
+ ["review.wrong"]="Type a DPS, and a length from 10 to 1,200 sec.",["review.none"]="Read a fight or type a DPS.",["review.length"]="Fights of %d to 1,200 sec can be simulated.",["review.brief"]="You only fought for %d sec: too little to compare.",["review.briefAll"]="You fight for %d sec a fight on average: too little to compare.",
  ["review.stale"]="Read your gear again.",["review.sheet"]="Check your level and your talents.",["review.fallback"]="Stand-in talents",
  ["review.then"]="Gear at the start",["review.now"]="Gear of today",["review.swings"]="Auto attacks",["review.spell"]="Spell #%d",
  ["review.never"]="Never used here: %s. The estimate gets %s DPS from it.",

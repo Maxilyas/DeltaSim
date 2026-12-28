@@ -360,6 +360,13 @@ battle{target=ogre,seconds=38,speed=1.6,swings={[0]=10},spells=dealt{[6603]=1500
 S.beta.set(false);assert(select(2,Rv.rate(whole))==false);S.beta.set(true)
 ''')
     text=vm.eval("(Log.text())");one=measures.parse(text)["fights"][:2];assert one[1]["busy"]==20 and one[0]["busy"] is None and one[0]["swings"]==[6,0,0],one[0]
+    # A whole level of such fights says that it is an average.
+    vm=session("PALADIN",42,"retribution")
+    vm.execute('''
+S.beta.set(true);mockDrain(60000);Log.set(true)
+for _=1,3 do battle{target={level=42,id=1190,name="Ogre"},seconds=30,late=27,casts={20271},swings={[0]=1},spells=dealt{[6603]=800}} end
+local sum=Log.level(42);assert(sum.fights==3 and sum.busy<12);real();Rv.whole=true;S.Draw();Rv.compare();S.Draw()
+assert(not sum.model and texts():find(T["review.briefAll"]:format(math.floor(sum.busy/3+.5)),1,true),texts())''')
     # A pet has a time of its own, by its skills: sent first, it did not make him fight longer.
     vm=session("HUNTER",42)
     vm.execute('''

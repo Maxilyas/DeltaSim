@@ -573,7 +573,6 @@ function D.fight(c,f,own,k)
  if hasHawk then
   -- The dive cannot miss (OutcomeRangedCritOnly). Unleashed Fury and Ferocity add points to its first effect, 3 and 2 a rank,
   -- nothing to its critical chance. Mortal Shots does not name it: its critical strikes do double.
-  c.theirs=c.theirs or {};c.theirs.Hawk=true
   local dive,summonHit,peckHit=record("Summon Hawk"),attack("Summon Hawk","shot",nil,nil,-100),attack("Hawk","pet")
   local points=K.hawk.points+3*(T.unleashedFury or 0)+2*(T.ferocity or 0)
   local scale=2.5/(1.15*1.02)*(1+.03*(T.unleashedFury or 0))*(1+.01*(T.focusedFire or 0))
