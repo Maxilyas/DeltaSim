@@ -138,7 +138,7 @@ function low.pieces(step)
     assert(math.abs(50*(danger+run)-f.delta)<1e-9 and (f.torn~=nil)==(danger*run<0) and math.abs(f.delta)+f.margin>=100*math.max(math.abs(danger),math.abs(run))-1e-9,ids[j])
     local face=S.verdict.answer(row)
     if f.torn then torn=torn+1;assert(face~="up" and face~="down","a quiet dungeon turns it round: "..ids[j]) end
-    if face=="up" or face=="down" then sure=sure+1 end
+    if face=="up" or face=="down" then sure=sure+1;assert(math.abs(f.delta)<1e-9 or (face=="up")==(f.delta>0),"against its own number: "..ids[j]) end
     if #v.rows==1 and n%5==0 then
      local short,long=said(item,v,"stats"),said(item,v,true)
      assert((math.abs(f.delta)<.05 or short:find(S.facts.cell(f).text,1,true)) and long:find(T("tip.beta"),1,true) and not (short..long):find("DPS",1,true) and not (short..long):find("HPS",1,true),short.."\n====\n"..long)

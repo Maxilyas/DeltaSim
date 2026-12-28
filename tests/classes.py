@@ -1220,7 +1220,7 @@ local F,V=S.facts,S.verdict
 local function row(id) local item=S.loot.parse(mockItem(id));return F.plan(S.live,item).rows[1],item end
 local function said(r) local t={};for _,fact in ipairs(r.list) do t[#t+1]=F.text(fact) end;return table.concat(t,", ") end
 -- Nothing in the bags. A good weapon is no loss, one far behind is.
-local shank,item=row(6691)
+local shank,item=row(2816)
 assert(shank.open=="mixed" and shank.hands=="object" and not shank.mate and said(shank):find("main gauche libre pour un objet",1,true),said(shank))
 local v=V.of(item,{facts=F.plan(S.live,item)});assert(V.label(v.rows[1])=="Libère ta main gauche pour un objet",V.label(v.rows[1]))
 assert(row(285212).direction=="loss" and not said(row(285212)):find("main gauche",1,true))

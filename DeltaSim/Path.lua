@@ -357,8 +357,8 @@ function W.tilt(row,id,base)
   -- The fights counted already what Intellect gives to the blows and to the spells: it is mana that is left.
   local v=delta*(kills and side=="mana" and mere[word] or w[word] or none or .1*one)/one
   gap=gap+v;stats=stats+v
-  -- What the blows of a tank are worth beside how long he holds is his to say: nothing, or twice as much. It never turns that number round.
-  if heals and dry[word] then flow=flow+v*((S.live.level or 60)<60 and dry[word] or DRY) elseif said=="hold" and side=="kill" then flow=flow+v else open=open+(v*doubt(word,side))^2 end
+  -- What the blows of a tank or of a healer are worth beside his number is his to say: nothing, or twice as much. It never turns it round.
+  if heals and dry[word] then flow=flow+v*((S.live.level or 60)<60 and dry[word] or DRY) elseif (said=="hold" or said=="heal") and side=="kill" then flow=flow+v else open=open+(v*doubt(word,side))^2 end
   return v
  end
  local function aside(v) if v<0 then less=less-v else more=more+v end end
