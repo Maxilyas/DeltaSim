@@ -107,7 +107,7 @@ local function factual(item,plan,required)
    local worth=not row.swap and S.facts.effect(item.id)
    v.told,v.craft=row.told or row.beyond,row.craft
    v.trait=row.swap and T("cell.swap."..row.swap) or worth and T("cell.effectOf",S.facts.number(worth)) or item.info.low and S.roles.silent and S.roles.silent(item.id) and T("cell.effect") or row.craft and T("cell.craft") or nil
-   v.traitBrief=worth and T("brief.effectOf",S.facts.number(worth)) or nil
+   v.traitBrief,v.traitShort=worth and T("brief.effectOf",S.facts.number(worth)) or nil,worth and T("short.effectOf",S.facts.number(worth)) or nil
    v.enchant,v.enchantId,v.lost,v.sets,v.mobs=clean(row.enchantName),row.ench,clean(row.enchantLost),row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
@@ -128,9 +128,11 @@ local function factual(item,plan,required)
     if v.craft then remark(v.craft) end
     if v.told then remark(v.told) end
     if row.plain then v.plain=true;remark(T("fact.plain")) end
-    local rare=row.list.fights and S.beta.rare(item.id)
+    local fights=row.list.fights
+    local rare=fights and not fights.side and S.beta.rare(item.id)
     if rare then remark(T("beta.rare",rare)) end
-    add(v.warnings,T(row.list.fights and "beta.limit" or "fact.limit"))
+    if fights and fights.torn and row.open=="mixed" then remark(T("beta.torn"..(fights.better or ""))) end
+    add(v.warnings,T(fights and S.facts.said("beta.limit",fights) or "fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end
    for _,fact in ipairs(row.list) do add(v.reasons,S.facts.text(fact)) end
@@ -246,7 +248,12 @@ end
 function V.lean(v)
  if v.open~="mixed" or v.hands or not (v.facts or v.list) then return end
  local t=v.tilt
- if t then local share=t.gap/math.max(1e-9,(t.high-t.low)/2);return share>=.3 and "for" or share<=-.3 and "against" or nil end
+ if t then
+  local share,fights=t.gap/math.max(1e-9,(t.high-t.low)/2),v.facts and v.facts.fights
+  -- "Leaning towards" over a number of the other sign would say two things at once.
+  if fights and share*fights.delta<0 then return end
+  return share>=.3 and "for" or share<=-.3 and "against" or nil
+ end
  local up,down=S.path.balance(v.facts or v.list)
  return up>=1.25*down and "for" or down>=1.25*up and "against" or nil
 end
@@ -310,7 +317,7 @@ local function source(name)
 end
 -- The picture of a technique or of a piece, a name of file or a number. Nil when nothing tells it.
 local function face(v)
- local tex=v.icon
+ local tex=v.picture or v.icon
  if not tex and v.spell and C_Spell and C_Spell.GetSpellTexture then tex=C_Spell.GetSpellTexture(v.spell) end
  if not tex and v.id and C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(v.id) end
  return tex~=0 and tex or nil
@@ -354,6 +361,10 @@ function V.price(v)
  -- Nothing threatens him with either piece: that is why both are worth the same (Foe.lua, SAFE).
  if S.measure=="hold" and v.margin and v.base and v.value and math.min(v.base,v.value)>=DeltaSimFoe.SAFE then return T("safe.hold") end
  if V.answer(v)~="up" then return end
+ if V.against(v) then
+  local fights=v.facts.fights
+  return -fights.delta>fights.margin and T("price.fights",S.facts.cell(fights).text) or nil
+ end
  local worst,threat
  for _,one in ipairs(v.beside or {}) do
   if -one.delta>one.margin and one.share<=-DEAR then
@@ -399,11 +410,17 @@ function V.bar(ui,x,y,w,h,v,kind,full)
 end
 -- A piece that moves no DPS below level 60 is told by what it does move.
 local function still(fights) return math.abs(fights.delta)<.05 end
+-- A sure answer that its statistics carry against its fights: "better, -0.3 DPS" would say two things at once. What carries it stands first,
+-- and what it costs is told under it, unless it is within its margin.
+function V.against(v)
+ local fights=v.tilt and v.facts and v.facts.fights
+ return fights~=nil and (v.direction=="gain" and fights.delta<0 or v.direction=="loss" and fights.delta>0) or false
+end
 -- The number that weighs the most on the side of an answer without a fight: it stands where the DPS would.
 -- any: an uncertain answer has one too, on whichever side.
 function V.lead(v,any)
  local fights=v.tilt and v.facts and v.facts.fights
- if fights and not still(fights) then return fights end
+ if fights and not still(fights) and not V.against(v) then return fights end
  local way=v.tilt and v.facts and (v.direction=="gain" and 1 or v.direction=="loss" and -1 or any and v.open=="mixed" and 0)
  local best,most=nil,0
  for _,fact in ipairs(way and v.facts or {}) do
@@ -416,7 +433,7 @@ end
 function V.unsure(v)
  local fights=v.facts and v.facts.fights
  if fights then
-  local text=T(still(fights) and "beta.even" or "beta.within",comma(string.format("%.1f",math.max(.1,fights.margin))))
+  local text=T(S.facts.said(still(fights) and "beta.even" or "beta.within",fights),S.facts.within(fights))
   return v.open=="mixed" and (V.sides(v) or V.reading(v)).."   ·   "..text or text
  end
  if v.open=="mixed" then return V.sides(v) or V.reading(v) end
@@ -435,7 +452,7 @@ function V.origin(v,later)
  local function add(key,...) out[#out+1]=T("origin."..key,...) end
  -- The piece on trial has the enchant of the one it replaces.
  local function charm() if v.lost then add("enchantLost",v.lost) elseif v.enchant then add("enchant",v.enchant) end end
- if v.view or not v.delta then add("facts");if v.facts and v.facts.fights then add("beta") else if v.tilt then add("bar") end;out[#out+1]=S.beta.hint() end;charm()
+ if v.view or not v.delta then add("facts");if v.facts and v.facts.fights then add(S.facts.said("beta",v.facts.fights)) else if v.tilt then add("bar") end;out[#out+1]=S.beta.hint() end;charm()
  elseif S.ep then add("score");add("scoreWhy")
  else
   add("fights",v.samples or 0);charm()

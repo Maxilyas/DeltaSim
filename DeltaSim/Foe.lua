@@ -10,6 +10,9 @@
 --   life                  his health. With it the fight measures what he takes; without it (a Warrior who levels) it only plays the blows
 --   might                 what multiplies the Strength of a bonus over the one of everybody (a talent), 1 without it
 --   hide, tough, skin     a form: what multiplies the armor of the pieces, not that of Agility; the armor of a point of defense; armor of its own
+-- F.brings(p)         before level 60, what the class adds (own), from the file of each tank. raised: what his techniques add to his shield, 1 for
+--   all blows. hearty: what multiplies his Stamina. grown: the health of a form
+-- F.outlasts(...)     before level 60, how much longer another outfit holds, without a fight. Beta.lua asks it
 -- F.fight(x,f) plays them. f is what the engine of the class lends: roll(name), schedule(at,fn,data), now(), crowd and targets(at),
 -- busy(), moved() after an event changed its time, and met(what,raw,whole,j), called for each blow that the engine has something to do with:
 --   "dodge", "parry"      he avoided it
@@ -175,7 +178,7 @@ function F.sheet(p,own)
   block=own.block and max(0,5-less+own.block+(s.block or 0)/5+(s.blockp or 0)+.04*def)/100 or 0,
   crit=max(0,({[0]=5,5.2,5.4,5.6})[max(0,gap)]-whole)/100,crush=gap>=3 and .15 or 0}
  -- His armor, by who strikes. firm: the part that Inspiration leaves alone.
- local plain=own.hide and granted(p) or 0
+ local plain=own.hide and p.sets and granted(p) or 0
  x.worn,x.constant,x.firm=((s.armorValue or 0)-plain)*x.hide+plain+def*x.tough+(own.skin or 0)+2*agi,G.armor(level),0
  for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+n end end
  for id,n in pairs(F.firm.consumes) do if (p.consumes or {})[id] then x.firm=x.firm+n end end
@@ -196,6 +199,87 @@ function F.sheet(p,own)
  -- A blow that his shield stops whole gives nothing: what is left of it after his armor against what the shield takes away.
  x.stops=x.shield and floor(max(0,.05*x.strength-1)+x.blockValue*x.times)*(x.worn+x.constant)/x.constant or 0
  return x
+end
+-- What a blow takes on average, as he stands when it leaves: every way that the one roll can go, with its chance. First how often his
+-- shield takes a part of it, then what is left for the others, a critical strike counted twice and a crushing blow for one and a half.
+local function chances(miss,dodge,parry,block,crit,crush)
+ local left=1-miss
+ left=left-min(left,dodge);left=left-min(left,parry)
+ local blocked=min(left,block)
+ left=left-blocked
+ local critical=min(left,crit)
+ left=left-critical
+ local crushing=min(left,crush)
+ left=left-crushing
+ return blocked,2*critical+1.5*crushing+left
+end
+-- let: what his armor lets through. value: what the shield takes, some of the smallest blows may be stopped whole.
+local function average(blocked,whole,let,value,low,span)
+ local a,b=let*low-value,let*(low+span)-value
+ local passed=a>=0 and (a+b)/2 or b>0 and b*b/(2*(b-a)) or 0
+ return blocked*passed+whole*let*(low+span/2)
+end
+local function through(armor,constant) return max(.25,1-armor/(armor+constant)) end -- no armor stops more than three quarters
+local function shielded(strength,value) return floor(max(0,.05*strength-1)+value) end
+
+-- ---- before level 60: how long he would hold without a healer, worked out without a fight (docs/AVANT-60.md, « Les trois tanks »).
+-- What strikes a tank in the dungeons of his level was read in 110 of them: creatures three levels under him, whose blow is one and a
+-- half times that of the table, more than twice from level 40 on, and spells, a sixth of what he takes, that no armor stops. What nobody
+-- knows of the next fight is asked again one thing at a time. A row: the levels between the creature and him, how hard it strikes
+-- beside the usual one (false: a creature of the table), the share of the spells, what is left of his dodges and of his parries, then of
+-- what his shield does more often with his techniques than without them (raised, in F.brings of each class).
+local HARD,USUAL={1.5,2.3},{-3,1,.17,1,1}
+local OTHERWISE={{1,{-6,1}},{2,{false,1.2}},{3,{.05,.3}},{4,{.8}},{5,{.5,1.6}}}
+-- What strikes who levels alone: a creature about his level, which is no elite and rarely casts.
+local ALONE={1,false,.05,1,1}
+-- He pulls two of them at once. Life every five seconds is a share of what they take together.
+local CROWD=2
+local function outfit(total,b)
+ local level,t=DeltaSim.live.level,total.stats
+ local bare=G.bare(b.race,level)
+ local p={stats=t,level=level,race=b.race,talents=b.talents,equipment=b.gear,perAgility=G.agility(level),agility=bare.agi+(t.agi or 0),strength=bare.str+(t.str or 0),target={level=level+USUAL[1],front=true}}
+ local own=F.brings(p)
+ local tall=b.race=="Tauren" and 1.05 or 1
+ p.strength=floor(p.strength*(own.might or 1))
+ local x=F.sheet(p,own)
+ x.level,x.raised,x.mend,x.point=level,own.raised or 0,(t.hp5 or 0)/5,15*(own.hearty or 1)*tall
+ x.life=(bare.hp+20+(floor((bare.sta+(t.sta or 0))*(own.hearty or 1)+1e-8)-20)*15+(t.hp or 0)+(own.grown or 0))*tall
+ x.value=x.shield and shielded(x.strength,x.blockValue*x.times) or 0
+ return x
+end
+-- What one creature of this row takes from him in a second, without its spells. A level more takes a fifth of a point from each way out,
+-- as in F.sheet, and its critical strikes come more often above his own level only.
+local function takes(x,row)
+ local level,less=x.level+row[1],.002*(row[1]-USUAL[1])
+ local blow=(row[2] and HARD[level<40 and 1 or 2]*row[2] or 1)*2*G.blows(level)
+ local blocked,whole=chances(x.miss-less,(x.dodge-less)*row[4],x.parries and max(0,x.parry-less)*row[4] or 0,x.shield and max(0,x.block-less+x.raised*row[5]) or 0,x.crit+.002*max(0,row[1]),0)
+ return average(blocked,whole,through(x.worn,G.armor(level))*x.taken,x.value,.8*blow,.4*blow)/x.every
+end
+-- How much longer he holds with the other outfit, in points of a hundred. healed: the part of what he takes today that a healer gives back.
+local function longer(old,new,row,healed)
+ local a,b=takes(old,row),takes(new,row)
+ local spells=row[3]/(1-row[3])*a
+ local back=(healed or 0)*(a+spells)*CROWD
+ return 100*(new.life*((a+spells)*CROWD-old.mend-back)/(old.life*max(1e-6,(b+spells)*CROWD-new.mend-back))-1)
+end
+local worn
+-- One exchange, in the form of B.tell (Beta.lua). side: what it says takes the place of the weights of all that holds. torn: a healer
+-- who gives back half of what he takes would turn the answer round, by so much.
+function F.outlasts(sheet,trial,slot,before,after)
+ if sheet.needsTalents or sheet.fallback or DeltaSim.live.unreadable then return end
+ if not worn or worn.of~=before or worn.level~=DeltaSim.live.level then worn=outfit(before,sheet);worn.of,worn.level=before,DeltaSim.live.level end
+ local new=outfit(after,trial)
+ local delta=longer(worn,new,USUAL)
+ local row,open={},0
+ for _,other in ipairs(OTHERWISE) do
+  local most=0
+  for j=1,5 do row[j]=USUAL[j] end
+  for _,v in ipairs(other[2]) do row[other[1]]=v;most=max(most,math.abs(longer(worn,new,row)-delta)) end
+  open=open+most^2
+ end
+ local healed=longer(worn,new,USUAL,.5)
+ return {key="fights",side="hold",slot=slot,delta=delta,margin=max(math.sqrt(open),math.abs(longer(worn,new,ALONE)-delta)),dps=100,n=0,
+  torn=healed*delta<0 and math.abs(healed-delta) or nil,rate=DeltaSim.path.rate(100*worn.point/worn.life,"sta")}
 end
 -- An event keeps its own time, that the blows of the boss change; the clock of those engines reads it again after each change.
 function F.clock(at,move,now)
@@ -338,7 +422,6 @@ function F.fight(x,f)
  local bubbles,charged,blown={},{},{} -- what absorbs blows, the last one first; the bonuses that blows use up; a bubble of each kind
  local chills={} -- until when each slow of a piece lies on the first foe
  local bare,quick,value -- what his armor lets through, without and with Inspiration, and what his shield takes
- local function through(armor) armor=max(0,armor);return max(.25,1-armor/(armor+x.constant)) end -- no armor stops more than three quarters
  local function settle()
   local whole=floor(x.def+more.def)*.04
   miss=max(0,x.missPlain+whole+(x.swarm or 0))/100
@@ -347,30 +430,15 @@ function F.fight(x,f)
   block=x.shield and max(0,x.block+(more.block+.04*more.def+raised)/100) or 0
   crit=max(0,x.critPlain-whole)/100
   local worn=x.worn+more.armor
-  bare,quick=through(worn+x.firm+more.firm)*x.taken*soft,through(1.25*worn+x.firm+more.firm)*x.taken*soft
-  value=x.shield and floor(max(0,.05*(x.strength+more.str)-1)+(x.blockValue+more.blockv)*x.times*held) or 0
+  bare,quick=through(max(0,worn+x.firm+more.firm),x.constant)*x.taken*soft,through(max(0,1.25*worn+x.firm+more.firm),x.constant)*x.taken*soft
+  value=x.shield and shielded(x.strength+more.str,(x.blockValue+more.blockv)*x.times*held) or 0
  end
- -- What a blow takes from him on average, as he stands when it leaves: every way that the one roll can go, with its chance. The roll
- -- itself only decides what follows, his rage and what a dodge opens. The sum of these averages has the same mean as that of the
- -- blows, and a tenth of its luck: two pieces are told apart in as many fights less.
+ -- What a blow takes from him on average. The roll itself only decides what follows, his rage and what a dodge opens. The sum of these
+ -- averages has the same mean as that of the blows, and a tenth of its luck: two pieces are told apart in as many fights less.
  local function expected(low,held)
-  local left=1-miss
-  if not held then left=left-min(left,dodge);left=left-min(left,parry) end
-  local blocked=held and 0 or min(left,block)
-  left=left-blocked
-  local critical=min(left,crit)
-  left=left-critical
-  local crushing=min(left,crush)
-  left=left-crushing
-  local mean,out=low+span/2,0
-  for i=1,x.inspired>0 and 2 or 1 do
-   local let=i==1 and bare or quick
-   -- What the shield leaves of a blow: some of the smallest may be stopped whole.
-   local a,b=let*low-value,let*(low+span)-value
-   local passed=a>=0 and (a+b)/2 or b>0 and b*b/(2*(b-a)) or 0
-   out=out+(i==1 and 1-x.inspired or x.inspired)*(blocked*passed+(2*critical+1.5*crushing+left)*let*mean)
-  end
-  return out
+  local blocked,whole=chances(miss,held and 0 or dodge,held and 0 or parry,held and 0 or block,crit,crush)
+  local out=(1-x.inspired)*average(blocked,whole,bare,value,low,span)
+  return x.inspired>0 and out+x.inspired*average(blocked,whole,quick,value,low,span) or out
  end
  local function burst(blow,t)
   for i=#bubbles,1,-1 do

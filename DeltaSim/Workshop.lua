@@ -79,6 +79,7 @@ function W.fight(fn,message)
 end
 function W.undo()
  if #S.past==0 or combat() then return end
+ W.rooms.prep.back(S.past[#S.past])
  S.undo();W.run()
 end
 function W.reset()

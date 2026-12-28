@@ -65,6 +65,8 @@ Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.l
 
 **Son but.** Le joueur le choisit dans les Réglages, page **Mon combat**, à **Ton but** : tenir, la menace, ou ses dégâts. Il dit laquelle des trois mesures répond. Les deux autres viennent des mêmes combats et se lisent avec Maj, sauf celles qui restent dans leur marge. L’infobulle courte n’en dit une que si elle change la décision : la pièce est meilleure, mais lui coûte au moins un vingtième de sa menace, de ses dégâts ou du temps qu’il tient (`V.price`). Quand une arme coûte de la menace et des dégâts, c’est la menace qui est dite : ses dégâts en sont la plus grande part. Sans choix, il est jugé sur le temps qu’il tient, et seul devant une créature sur ses dégâts : elle ne le tue pas. Seuls les dégâts s’appellent DPS ; la menace par seconde s’appelle TPS, comme chez les joueurs.
 
+**Avant le niveau 60**, les trois lisent aussi leur survie, par un calcul sans combat : [les trois tanks](AVANT-60.md#les-trois-tanks). Il partage avec les combats la fiche (`F.sheet`) et la table des coups (`expected`).
+
 **Un coup**, dans l’ordre de la référence (`sim/core/spell_outcome.go`) : raté, esquivé, paré, bloqué, critique, écrasant, normal, sur un seul jet.
 
 - Le boss est « Raid Target », celui de la référence qui ne fait que frapper : 5 085 à 5 675 avant l’armure, toutes les trois secondes. Trois niveaux de plus lui donnent 15 % de coups écrasants, une fois et demie plus forts.
@@ -97,6 +99,8 @@ RS_TRACE=1 RS_ONLY=balanced RS_CASE="page raid 180" ../bin/tank_bench paladin   
 python tools/tank_wear.py PALADIN 0 40                          # une pièce à la fois, par parts, après avoir rempli BUILD, PLAIN et SETS
 python tests/tank_check.py PALADIN refs 2000 --case="page raid 180" --detail    # chaque technique : lancers, dégâts, menace
 ```
+
+Avant le niveau 60, sa classe écrit `F.brings(p)` : ce que ses talents et ses techniques font des coups qu’il reçoit, à son niveau. `tests/low_tank.py` la compare à WoWSims.
 
 **2. Le brancher.** Dans `tools/gear_modules.py`, `fights` reçoit son rôle, `styles` ses bâtis, et `engines` quand la classe a deux moteurs, comme le Paladin et le Druide : celui des coups, `mana`, joue le tank ; puis relancer l’outil. Un tank et celui qui frappe ont alors la même fiche : ce qu’elle dit du rôle, `options.style` chez le Paladin, change avec lui (`D.turn`). `Roles.lua` met alors le moteur en place au niveau 60, et montre **Ton but** dès que la classe a `aims`. Le mot du rôle n’est pas toujours `tank`, celui d’un Druide est `bear` : le code demande `role.side=="hold"` ou `F.on()`, jamais le mot. Les tests, l’écart affiché et les empreintes disent `CLASSE.tank` pour tous.
 
@@ -153,6 +157,8 @@ Avec `ManaEngine.lua`, `F.clock` règle les rendez-vous du boss sur l’horloge 
 ## Les soins
 
 Un soigneur est jugé sur les soins par seconde qu’il peut **tenir** jusqu’à la fin du combat, boucliers compris. `Healers.lua` a ce que toutes les classes partagent, `PriestHeal.lua`, `PaladinHeal.lua` et `ShamanHeal.lua` ce qui est propre à chacune, et leurs pages les nombres et les mesures : [le Prêtre](PRETRE.md#discipline-et-sacré), [le Paladin](VOLEUR-CHASSEUR-PALADIN.md#le-paladin-sacré), [le Chaman](CHAMAN.md#le-chaman-restauration).
+
+**Avant le niveau 60**, les quatre lisent combien de vie ils rendraient en plus, par un calcul sans combat : [les quatre soigneurs](AVANT-60.md#les-quatre-soigneurs). Un point d’Intelligence y vaut un demi-point de soin, bien moins que dans un combat de trois minutes : un donjon laisse boire.
 
 **Ce que vaut une pièce.** Un seul nombre, et la durée du combat décide du reste. En quarante-cinq secondes sur une personne, un soigneur a plus de mana que de temps : la force d’un sort compte, la mana presque pas. En trois minutes, la même Intelligence vaut au moins cinq fois plus de points de soin, parce qu’elle devient un sort de plus. Sur un groupe, où il dépense davantage, elle compte dès quarante-cinq secondes ([les nombres du Prêtre](PRETRE.md#ce-que-vaut-un-point)). Personne n’a donc à choisir entre « force » et « mana » : il choisit son combat, comme tout le monde. À côté, tirés des mêmes combats, la force du sort qu’il répète (`beside.spell`) et le temps que durerait sa mana sans jamais attendre (`beside.lasts`).
 

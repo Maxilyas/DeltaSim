@@ -1,4 +1,4 @@
-# DeltaSim 0.41.0 • Player guide
+# DeltaSim 0.42.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -84,7 +84,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ![A level 27 Rogue](media/en/niveau-27.jpg)
 
-From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in-beta). Before that, and at these levels for a tank or a healer, DeltaSim compares the stats of both items, on the same bar.
+From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in-beta). A tank reads [how long he would hold](#how-long-you-would-hold) there, a healer [how much life he would give back](#how-much-life-you-would-give-back). Before that, DeltaSim compares the stats of both items, on the same bar.
 
 - **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. Without a DPS, the difference that weighs the most stands on its right.
 
@@ -92,7 +92,6 @@ From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in
 
 - An uncertain answer sorts its differences into **To kill** and **To survive**: that one is yours to make.
 - Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such. If it is really worth the trip, the page of the slot shows it, marked “To learn”, from a weapon master.
-- **For a healer**, an item that heals more but gives less mana is only “better” if it is whether you end your fights with mana or without. Otherwise the bar stays amber and says “Heals more, but less mana”: if you run dry, keep the mana.
 - **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
 
 ### A DPS at your level, in beta
@@ -109,6 +108,20 @@ All nine classes have a DPS from level 10 on, in every role that deals damage. O
 
 ![Your DPS, the estimate, and the real players of your class](media/en/vrais-joueurs.jpg)
 
+#### How long you would hold
+
+A Protection Warrior or Paladin and a Bear Druid read “≈ +4% survival” from level 10 on: without heals, in a dungeon of your level, you would stay up 4% longer with this item. The same bar, the same beta, no DPS.
+
+- **You level alone?** The answer holds for you too: the margin counts it. And the weapon, Strength, all that helps you kill stays in the answer. A weapon that hits harder and holds less is a trade-off: that one is yours to make.
+- **“Uncertain” between health and armor** often means that it depends on your healer: the more he heals you, the more armor counts. Shift says so.
+
+#### How much life you would give back
+
+A Discipline or Holy Priest, a Holy Paladin, a Restoration Shaman or Druid read “≈ +3.4% healing” from level 10 on: over the same dungeon, without one more pause, your heals would give back 3.4% more life with this item. The same bar, the same beta, no DPS.
+
+- **“Uncertain” between healing and mana**: the item helps when your group is in danger and costs you pauses, or the other way round. Shift says which. If you drink often, keep Spirit and mana; if somebody dies, take the healing.
+- **Intellect is worth less than people think** before level 60: about half a point of healing. It fills your bar once, when Spirit fills it over the whole dungeon.
+
 On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 
 In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them. From level 10 on, each talent that can take a point says what this point adds to your DPS.
@@ -117,7 +130,7 @@ In the Workshop, under **Talents**, choose **the build you want**. The trees sho
 
 ![The Role page of a level 27 Druid](media/en/role.jpg)
 
-At level 60, DeltaSim simulates the fights of all nine classes, in every role but one: for a Restoration **Druid**, it compares items by their stats, at every level. It says so and gives no DPS.
+At level 60, DeltaSim simulates the fights of all nine classes, in every role but one: for a Restoration **Druid**, it compares items by their stats. It says so and gives no DPS.
 
 ![A Warrior who holds, a Priest who heals: the same tooltip, their own measure](media/en/tenir-soigner.png)
 

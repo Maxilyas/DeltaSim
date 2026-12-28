@@ -6,6 +6,9 @@ local R={part="group",kind="all",query="",first=1,needs="fights"}
 W.rooms.prep=R
 local parts={"group","drink","enemy"}
 local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,6,7,12,13}}
+-- The enemy: by family, and only one counts in each of the first two (Engine.lua, majorArmor and minorArmor).
+local families={{"major","sunder","exposeArmor"},{"minor","curseOfRecklessness","faerieFire"},{"rest","curseOfElements","giftOfArthas"}}
+local rival={sunder="exposeArmor",exposeArmor="sunder",curseOfRecklessness="faerieFire",faerieFire="curseOfRecklessness"}
 local debuffs={{"sunder",7386},{"exposeArmor",8647},{"curseOfRecklessness",704},{"faerieFire",770},{"curseOfElements",1311680},{"giftOfArthas",11374}}
 -- The curse has a new spell in this client. Its picture comes from there, this one stands for it before it answers.
 DeltaSimSpellIcons[1311680]=DeltaSimSpellIcons[1311680] or "warlock_curse_shadow"
@@ -59,8 +62,8 @@ local function enemyRows()
  local rows={}
  for _,q in ipairs(debuffs) do
   local k=q[1]
-  if not (S.mana and S.mana.debuffs) or S.mana.debuffs[k] then rows[#rows+1]={key="d"..k,debuff=k,name=T("debuff."..k),spell=q[2],text="",
-   base=function(_,fight) fight.target[k]=nil end,
+  if not (S.mana and S.mana.debuffs) or S.mana.debuffs[k] then rows[#rows+1]={key="d"..k,debuff=k,name=T("debuff."..k),spell=q[2],text=T("debuff."..k..".text"),
+   base=function(_,fight) fight.target[k]=nil;if rival[k] then fight.target[rival[k]]=nil end end,
    apply=function(_,fight) fight.target[k]=true end} end
  end
  return rows
@@ -75,7 +78,8 @@ end
 -- Many choices share one place: a click puts one in and takes another out. Beside a choice that waits, the number is
 -- the one of that click, once both are measured.
 local function replaced(row)
- if row.debuff or active(row) or not row.run then return end
+ if row.debuff then return not active(row) and rival[row.debuff] and DeltaSimDB.target[rival[row.debuff]] and {"d"..rival[row.debuff]} or nil end
+ if active(row) or not row.run then return end
  local b,out=M.copy(S.sheet),{}
  row.run(b)
  local field=row.buff and "buffs" or "consumes"
@@ -147,10 +151,29 @@ local function list()
  return rows
 end
 local function toggle(row)
- if row.debuff then W.fight(function(d) d.target[row.debuff]=not d.target[row.debuff] end)
+ if row.debuff then W.fight(function(d)
+  local t,k=d.target,row.debuff
+  -- "false", never nothing: what is missing takes its first value back at the next login (UI.lua).
+  t[k]=not t[k]
+  if t[k] and rival[k] then t[rival[k]]=false end
+ end)
  else W.change(row.run) end
 end
 R.toggle=toggle
+-- What a raid puts on a boss when nobody chose anything (Profiles.lua, M.target), or nothing at all.
+local function weaken(t,on) for _,q in ipairs(debuffs) do t[q[1]]=on and M.target[q[1]] or false end end
+-- A whole raid, or nobody: the enemy goes with the rest, and comes back with it one step earlier.
+local before=setmetatable({},{__mode="k"})
+local function whole(on)
+ local was,t={},DeltaSimDB.target
+ for _,q in ipairs(debuffs) do was[q[1]]=t[q[1]] or false end
+ local n=S.past[#S.past]
+ if W.change(function(b) M.prepareRaid(b,on,S.state);weaken(t,on) end,T(on and "prep.raidDone" or "prep.noneDone")) and S.past[#S.past]~=n then before[S.past[#S.past]]=was end
+end
+function R.back(step)
+ local was=before[step]
+ if was then for _,q in ipairs(debuffs) do DeltaSimDB.target[q[1]]=was[q[1]] end end
+end
 
 -- ---- drawing
 local function tiles(ui,rows,x,y,w,h)
@@ -177,6 +200,54 @@ local function tiles(ui,rows,x,y,w,h)
  end
  B.look(seen)
  F.scroll(ui,x+w-5,y,lines*tall-4,R.first,lines,total,function(step) R.first=R.first+step end)
+end
+-- What the raid puts on the enemy: a family on each line, what each one does, and how far this is from the usual raid.
+local function enemy(ui,rows,x,y,w,h)
+ local by,seen,more,less,any={},{},{},{},false
+ for _,row in ipairs(rows) do by[row.debuff]=row end
+ local wide,tall=math.floor((w-8)/2),50
+ for _,family in ipairs(families) do
+  local n=0
+  for j=2,#family do
+   local row=by[family[j]]
+   if row then
+    if n==0 then
+     local title=T("prep.family."..family[1])
+     F.text(ui,x+4,y,w-8,20,title,F.gold,14)
+     F.text(ui,x+14+F.width(title,14),y,w-24-F.width(title,14),20,T("prep.family."..family[1]..".how"),F.dim,12)
+     y=y+24
+    end
+    seen[#seen+1]=row
+    local on,usual=active(row),M.target[row.debuff]
+    local left=x+n*(wide+8)
+    any=any or on
+    if on and not usual then more[#more+1]=row.name elseif usual and not on then less[#less+1]=row.name end
+    F.well(ui,left,y,wide,tall,on)
+    ui.icon(left+7,y+7,36,nil,row.spell,not on)
+    local note,color=W.note((click(row)))
+    F.text(ui,left+52,y+4,wide-112,22,F.fit(row.name,14,wide-112),on and F.ink or F.dim,14)
+    F.text(ui,left+52,y+25,wide-60,18,F.fit(row.text..(usual and "   ·   "..T("prep.usual") or ""),12,wide-60),F.dim,12)
+    F.text(ui,left+wide-62,y+4,54,22,note or "",color or F.dim,13,"RIGHT")
+    local tip=row.name.."\n"..row.text..told(row).."\n"..T(on and "prep.takeOff" or "prep.putOn")
+    local area=ui.hit(left,y,wide,tall,function() toggle(row) end,tip,nil,nil,row.spell)
+    area.nativeTip,area.answer=tip:gsub("^[^\n]*\n","",1),answer(row,on)
+    n=n+1
+   end
+  end
+  if n>0 then y=y+tall+12 end
+ end
+ B.look(seen)
+ -- Where this stands beside what the addon takes when nobody chose anything, and the way back to it.
+ local same=#more+#less==0
+ local function named(list) local last=table.remove(list);return #list>0 and table.concat(list,", ")..T("tip.and")..last or last end
+ local said={}
+ if #less>0 then said[1]=T("prep.enemyLess",named(less)) end
+ if #more>0 then said[#said+1]=T("prep.enemyMore",named(more)) end
+ local text=same and T("prep.enemyUsual") or not any and T("prep.enemyNone") or
+  T("prep.enemyChanged",table.concat(said,", "))
+ local room=same and w-12 or w-220
+ F.text(ui,x+6,y+4,room,40,F.lay(text,13,room,2),same and F.dim or F.tone.same,13,nil,2)
+ if not same then F.button(ui,x+w-200,y+4,200,34,T("prep.enemyBack"),function() W.fight(function(d) weaken(d.target,true) end,T("prep.enemyBackDone")) end,"red",T("prep.enemyBackTip"),14) end
 end
 local function line(ui,row,x,y,w,full)
  local on=active(row)
@@ -219,8 +290,8 @@ function R.draw(ui,X,Y,w,h)
   F.button(ui,X+(j-1)*118,Y,113,30,T("prep."..key),function() R.part,R.first,R.query=key,1,"" end,R.part==key and "red" or "dark",T("prep."..key.."Tip"),13)
  end
  F.button(ui,X+w-419,Y,163,30,T("prep.now"),now,"dark",T("prep.nowTip"),13)
- F.button(ui,X+w-250,Y,122,30,T("prep.raid"),function() W.change(function(b) M.prepareRaid(b,true,S.state) end,T("prep.raidDone")) end,"dark",T("prep.raidTip"),13)
- F.button(ui,X+w-122,Y,122,30,T("prep.none"),function() W.change(function(b) M.prepareRaid(b,false) end,T("prep.noneDone")) end,"dark",T("prep.noneTip"),13)
+ F.button(ui,X+w-250,Y,122,30,T("prep.raid"),function() whole(true) end,"dark",T("prep.raidTip"),13)
+ F.button(ui,X+w-122,Y,122,30,T("prep.none"),function() whole(false) end,"dark",T("prep.noneTip"),13)
  local rows=list()
  R.shown=rows
  local top=Y+38
@@ -232,10 +303,8 @@ function R.draw(ui,X,Y,w,h)
    F.button(ui,X+204+(j-1)*116,top,110,30,T("prep.kind."..k[1]),function() R.kind,R.first=k[1],1 end,R.kind==k[1] and "red" or "dark",nil,13)
   end
   W.window(ui,R,rows,X,top+38,w,tall-38,function(...) line(ui,...) end)
- else
-  tiles(ui,rows,X,top,w,tall)
-  if R.part=="enemy" then F.text(ui,X+6,top+86,w-12,40,T("prep.enemyNote"),F.dim,13,nil,2) end
- end
+ elseif R.part=="enemy" then enemy(ui,rows,X,top+4,w,tall)
+ else tiles(ui,rows,X,top,w,tall) end
  if arms>0 then
   local wide=weapon(16) and weapon(17) and (w-8)/2 or w
   if weapon(16) then hand(ui,16,X,Y+h-46,wide) end

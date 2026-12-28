@@ -221,7 +221,7 @@ local function combat(level)
  E.navigate(3);main("fight waiting");settle();main("fight")
  way(level);dealt(level)
  -- A class without an engine has a page for its roles instead.
- if not S.engine then for j=1,#S.roles.list do S.essentialModel().contexts[j].run();settle();main("role "..j);E.navigate(1);settle();main("gear as role "..j);E.navigate(3) end;S.roles.choose(nil);return end
+ if not S.engine then for j=1,#S.roles.list do S.roles.choose(S.roles.list[j].key);settle();main("role "..j);E.navigate(1);settle();main("gear as role "..j);E.navigate(3) end;S.roles.choose(nil);return end
  if level==60 and not S.ep then
   S.simulate(true,true,true);settle();main("fight weights")
   for _,c in ipairs(S.essentialModel().contexts or {}) do c.run();settle();main("fight "..c.label) end
@@ -563,6 +563,13 @@ function walk(token,level,mode,parts)
   mockEvent("PLAYER_ENTERING_WORLD");settle();said("login")
   if level==60 and S.sheet.needsTalents and token~="ROGUE" then S.replace(DeltaSimProfiles.preset(1,true,S.sheet.race)) end
   if mode=="EP" and not S.ep then S.toggleMode(true) end
+  -- Before level 60, a tank and a healer have their own answer: it asks for their talents.
+  local role=level<60 and d.beta and S.roles.list and S.roles.find(mode)
+  if role and role.side~="kill" then
+   local have={}
+   for j,step in ipairs((S.companion.steps(DeltaSimCharacter.ParseTalentString(learned),{}))) do if j<=level-9 then have[step.talent.key]=step.rank end end
+   S.state.talentString=DeltaSimCharacter.TalentString(have);S.read(true);settle()
+  end
   -- A role that the engine of the class leaves out ("holy", "tank"), or the only one that has it ("balance").
   if S.roles.list and S.roles.find(mode) then S.roles.choose(mode);settle() end
   local on={};for _,p in ipairs(parts) do on[p]=true end

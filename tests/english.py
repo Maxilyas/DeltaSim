@@ -199,7 +199,7 @@ WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"conte
 WALKS+=[("PALADIN",60,"holy",LOW)]+[("PALADIN",60,"tank",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
 WALKS+=[("WARRIOR",60,"tank",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
 WALKS+=[("SHAMAN",60,"restoration",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("SHAMAN",60,"restoration",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings")]
-# The Druid has two engines, one for the cat, his usual role, and the bear, one for Balance. The healer has no fight.
+# The Druid has two engines, one for the cat, his usual role, and the bear, one for Balance. The healer has no fight at level 60.
 WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat","bear") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("DRUID",60,"restoration",LOW)]
 # The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.
 PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
@@ -209,6 +209,8 @@ WALKS+=[(t,l,"DPS",LOW,(),"frFR") for t,l in (("PRIEST",25),("PALADIN",38),("DRU
 WALKS+=[("ROGUE",60,"DPS",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
 # And with the DPS of his level (Beta.lua): four classes that fight four ways, in both languages.
 WALKS+=[(t,l,"DPS",LOW,(),locale,"{beta=true}") for t,l,locale in (("WARLOCK",45,"enUS"),("PRIEST",25,"frFR"),("DRUID",45,"enUS"),("PALADIN",38,"frFR"))]
+# And the share of who holds and of who heals there.
+WALKS+=[(t,l,role,LOW,(),locale,"{beta=true}") for t,l,role,locale in (("WARRIOR",42,"tank","enUS"),("PALADIN",42,"holy","frFR"),("SHAMAN",24,"restoration","enUS"))]
 
 if __name__=="__main__":
     args=[a for a in sys.argv[1:] if not a.startswith("--") and not a.endswith(".zip")]

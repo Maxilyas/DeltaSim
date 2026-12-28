@@ -33,10 +33,14 @@ end
 local LAST={heroic=11567,cleave=20569,execute=20662,rend=11574,hamstring=7373,overpower=11585,slam=11605,sunder=11597,shout=11551,whirlwind=1680,bloodrage=2687,fury=18499,
  reckless=1719,berserker=2458}
 -- What strikes him, and what he makes of it (Foe.lua): the creature in front of a Warrior who fights alone, the boss of a tank.
-local function foe(p,own)
+function D.facing(p,own)
  local T=p.talents or {}
  local shield=(DeltaSimCatalog.items[(p.equipment or {})[17]] or {}).wt=="Shield"
  own.def,own.parry,own.block=4*(T.anticipation or 0),T.deflection or 0,shield and (T.shieldSpecialization or 0) or nil
+ return own,T,shield
+end
+local function foe(p,own)
+ local _,T,shield=D.facing(p,own)
  local x=DeltaSimFoe.sheet(p,own)
  -- Five points of rage: Shield Specialization when he blocks, Master of Defense when he dodges or parries behind a shield.
  x.blocks,x.avoids=shield and .2*(T.shieldSpecialization or 0) or 0,shield and .5*(T.masterOfDefense or 0) or 0

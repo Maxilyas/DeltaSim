@@ -246,7 +246,8 @@
   "must": [
    12551
   ],
-  "why": "Stoneshield Cloak: 150 armor and 6 Stamina on the back of a bear."
+  "top": 4,
+  "why": "Stoneshield Cloak: 150 armor and 6 Stamina on the back of a bear. The first four are worth nearly the same, and it holds the longest of them."
  },
  {
   "role": "bear",
@@ -418,8 +419,9 @@
   "worn": "16=7721,17=7685,5=6682",
   "slot": 16,
   "must": [
-   17710
+   17743
   ],
-  "why": "Charstone Dirk, from Princess Theradras: 116 healing and 11 Intelligence."
+  "top": 1,
+  "why": "Resurgence Rod, from Princess Theradras like Charstone Dirk: 112 healing and 11 mana every five seconds. The object of the other hand lost, it gives back 5.2 % more over a dungeon, the dirk 3.3 %. The dirk heals more in danger only, 3.6 % against 1.6: the list shows one weapon of each place."
  }
 ]

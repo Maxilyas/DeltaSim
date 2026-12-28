@@ -335,14 +335,14 @@
   "worn": "16=6318,18=7001",
   "slot": 16,
   "must": [
-   6689,
    9457,
-   2816
+   6689,
+   271767
   ],
   "never": [
    2549
   ],
-  "why": "The three weapons of a healer at this level, from Gnomeregan and Razorfen Kraul."
+  "why": "Royal Diplomatic Scepter, from Gnomeregan, with an orb in the other hand gives back 9.0 % more over a dungeon, Wind Spirit Staff, from Razorfen Kraul, 5.4 %, Healer's Staff 5.2 %. Death Speaker Scepter, from the Kraul too, gives 0.8 % alone and, with the orb, no more than the staff that asks for nothing."
  },
  {
   "role": "holy",
@@ -384,13 +384,26 @@
   "role": "holy",
   "level": 39,
   "faction": "Horde",
-  "worn": "16=6689,18=9381,1=7691",
+  "worn": "16=6689,18=9381,1=7048",
   "slot": 1,
   "must": [
    9431,
    7720
   ],
-  "why": "Papal Fez and Whitemane's Chapeau: healing with a lot of Intellect and Spirit."
+  "top": 2,
+  "why": "Papal Fez and Whitemane's Chapeau: 22 and 20 healing with Intellect and Spirit, 6.8 % and 6.3 % more over a dungeon than a hood without any healing."
+ },
+ {
+  "role": "holy",
+  "level": 39,
+  "faction": "Horde",
+  "worn": "16=6689,18=9381,1=7691",
+  "slot": 1,
+  "never": [
+   9431,
+   7720
+  ],
+  "why": "Beside Embalmed Shroud, 24 healing and 12 Spirit, the Intellect of Papal Fez and of Whitemane's Chapeau gives back 1.0 % and 0.5 % more over a dungeon: not worth the trip."
  },
  {
   "role": "holy",
@@ -413,10 +426,10 @@
   "worn": "16=7721,17=7685,18=274655",
   "slot": 16,
   "must": [
-   17710
+   17743
   ],
   "top": 1,
-  "why": "Charstone Dirk, from Princess Theradras: 116 of healing in one hand, with Intellect, beside the object of the other hand."
+  "why": "Resurgence Rod, from Princess Theradras like Charstone Dirk: 112 healing and 11 mana every five seconds. The object of the other hand lost, it gives back 4.9 % more over a dungeon, the dirk 3.1 %."
  },
  {
   "role": "disc",
@@ -428,7 +441,7 @@
    18491
   ],
   "top": 4,
-  "why": "Lorespinner, the reward of a quest of Dire Maul: 124 of healing in one hand, right behind three staves. Beside Charstone Dirk it is worth next to nothing: 8 more of healing for 5 less Intellect."
+  "why": "Lorespinner, the reward of a quest of Dire Maul: 124 of healing in one hand, right behind three staves. It gives back 3.7 % more over a dungeon, Charstone Dirk 2.4 %."
  },
  {
   "role": "holy",

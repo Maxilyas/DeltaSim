@@ -92,6 +92,16 @@ local function kills() return not S.roles.now or S.roles.early() end
 function B.possible() return reached() and kills() or false end
 local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta~=false end
 function B.on() return wanted() and B.possible() end
+-- A role that does not kill has an answer of its own at these levels, by its side. It is worked out at once, without a fight, and B.on stays
+-- false: no DPS stands anywhere. The fact that it gives says its side: it takes the place of what this side counts (Path.lua), as the fights
+-- take that of all that kills.
+B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts,heal=DeltaSimDungeon and DeltaSimDungeon.answer}
+function B.answers()
+ local level=S.live and S.live.level
+ return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil
+end
+-- Its side, unless the player turned the beta off.
+function B.answer() return B.answers() and wanted() and S.roles.now.side or nil end
 -- Before the role of the character is known (Roles.lua).
 function B.level() return wanted() and reached() end
 -- Why no DPS stands there, in one sentence: it waits for a click, or for a level. Nothing for a role that does not kill, nor once it is on.
@@ -302,11 +312,14 @@ end
 -- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
 -- it is told on the page (Facts.lua), to half of itself.
 local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
+B.guessed=silent
 -- The damage a second of a weapon, as its tooltip tells it.
 local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.low and i.speed and (i.low+i.high)/2/i.speed or 0 end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
 -- weights of the class where no sum of steps can say.
-function B.tell(sheet,trial,slot,near)
+-- before and after: the totals of both, that the comparison has already (Facts.lua).
+function B.tell(sheet,trial,slot,near,before,after)
+ if B.answers() then return after and B.answer() and B.sides[S.roles.now.side](sheet,trial,slot,before,after) or nil end
  if B.quiet==GetTime() or not B.on() then return end
  local m=around(sheet)
  if not m then return end
@@ -358,11 +371,6 @@ function B.tell(sheet,trial,slot,near)
  end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
  return out
-end
--- Do the fights of this level play what these two weapons do, or is there nothing to play?
-function B.plain(old,new)
- if not B.on() then return false end
- return silent(old)==0 and silent(new)==0
 end
 -- What the worn equipment does in this fight, from the fights that measured the rest: {dps,n}.
 function B.total() local m=B.on() and around(L.baseline());return m and (m.own.n or 0)>0 and Q.dps(m) or nil,m and m.own.n or 0 end

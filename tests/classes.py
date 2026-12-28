@@ -665,7 +665,7 @@ R.choose("cat");r=row(plain[#plain],5);assert(fact(r,"armorValue").neutral and r
 local list=S.facts.diff({stats={ap=12},weapons={}},{stats={feral=30},weapons={}});assert(#list==1 and list[1].key=="feral" and list[1].delta==18 and #list[1].parts==2)
 -- One point of Strength is two of attack power: a loss of one and a gain of the other are one number, both are told.
 list=S.facts.diff({stats={ap=12},weapons={}},{stats={str=11},weapons={}});assert(#list==1 and list[1].key=="ap" and list[1].delta==10)
-assert(S.facts.text(list[1])=="+10 puissance d’attaque   (+11 Force, -12 PA)",S.facts.text(list[1]))
+assert(S.facts.text(list[1])=="+10 puissance d’attaque   (+11 For., -12 PA)",S.facts.text(list[1]))
 list=S.facts.diff({stats={str=11},weapons={}},{stats={ap=12,feral=20},weapons={}});assert(#list==1 and list[1].delta==10 and #list[1].parts==3,serialize(list))
 list=S.facts.diff({stats={str=6},weapons={}},{stats={ap=12},weapons={}});assert(#list==0)
 list=S.facts.diff({stats={str=6},weapons={}},{stats={str=8,ap=12},weapons={}});assert(#list==2 and list[1].key=="str")
@@ -1220,7 +1220,7 @@ local F,V=S.facts,S.verdict
 local function row(id) local item=S.loot.parse(mockItem(id));return F.plan(S.live,item).rows[1],item end
 local function said(r) local t={};for _,fact in ipairs(r.list) do t[#t+1]=F.text(fact) end;return table.concat(t,", ") end
 -- Nothing in the bags. A good weapon is no loss, one far behind is.
-local shank,item=row(6691)
+local shank,item=row(2816)
 assert(shank.open=="mixed" and shank.hands=="object" and not shank.mate and said(shank):find("main gauche libre pour un objet",1,true),said(shank))
 local v=V.of(item,{facts=F.plan(S.live,item)});assert(V.label(v.rows[1])=="Libère ta main gauche pour un objet",V.label(v.rows[1]))
 assert(row(285212).direction=="loss" and not said(row(285212)):find("main gauche",1,true))

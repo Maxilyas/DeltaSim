@@ -15,6 +15,10 @@ local offense=({
 -- somebody who levels: in attack power for who strikes, in spell damage for a caster, in healing for a healer. Strength
 -- against attack power, or weapon damage against both, does not depend on the level. A percentage does: it is worth a
 -- hundredth of what the character already does. That is why the weights of a raid are no use here.
+-- What helps to hold behind a shield, in points of Stamina, from level 20, 30, 40 and 50 on: the middle of the outfits asked, with the time
+-- that each number adds (F.outlasts, Foe.lua). The share of life in a point of Stamina shrinks with the levels, not what a dodge stops.
+local shield={{20,armorValue=.026,def=.19,dodge=.09,parry=.07,block=.065,blockv=.65,hp5=.55},{30,armorValue=.031,def=.3,dodge=.14,parry=.11,block=.12,blockv=1,hp5=.63},
+ {40,armorValue=.033,def=.42,dodge=.2,parry=.155,blockv=.65,hp5=.41},{50,armorValue=.032,def=.55,dodge=.26,parry=.21,block=.13}}
 local basis={
  -- docs/VOLEUR-CHASSEUR-PALADIN.md, « Le Voleur avant le niveau 60 »: where each of his numbers comes from. One row for every
  -- way to fight: a sword or a dagger, Backstab, Hemorrhage or Mutilate, the fights of level 60 ask for the same pieces. Agility
@@ -49,21 +53,21 @@ local basis={
  -- of Wrath and two of his judgements.
  PALADIN={str=2,agi=.9,ap=1,sp=2.2,holy=1.9,int=.3,sta=.7,spi=.5,mp5=2,rhit=2,mh=14,armorValue=.05,effect=1,slow={.55,4},
   rates={cr=1.4,hr=2,er=2.8},quiet={armorValue=true,spi=true},{20,sp=1.7,holy=1.4},{38,int=1},{40,agi=1.2,sp=2,holy=1.8}},
- -- What mana is worth to the four healers comes from tools/healer.py: the middle between a healer who never lacks any and one
- -- who empties his, fight after fight. Each of the two is as true as the other: W.tilt asks both. Flash of Light spares the
- -- mana of a Paladin more than the spells of the others spare theirs. Alone, he kills with the same spells as everybody.
- ["PALADIN.holy"]={heal=1,int=1,spi=.4,mp5=1.1,sp=.3,holy=.15,{30,int=1.4,spi=.5,mp5=1.6},{40,int=1.6,spi=.6,mp5=1.8},{50,int=2,spi=.8,mp5=2.3}},
- -- A third for how long he lives, a third for the healing he asks for, a third for his threat, that Holy damage makes. The
- -- share of life in a point of Stamina shrinks with the levels, not the blows that a point of defense turns away.
- ["PALADIN.tank"]={sta=1,str=.25,agi=.3,ap=.08,sp=.3,holy=.3,armorValue=.04,def=.3,dodge=.13,parry=.1,block=.15,blockv=1,hp5=.3,rhit=.3,mh=1.2,
-  {30,agi=.4,armorValue=.06,def=.7,dodge=.3,parry=.25,block=.4,blockv=3},{40,str=.35,agi=.5,armorValue=.07,def=1.1,dodge=.5,parry=.4,block=.6},
-  {50,agi=.7,armorValue=.08,def=1.8,dodge=.8,parry=.65,block=1.1},
+ -- What mana is worth to the four healers below level 60 is the middle that Dungeon.lua finds for a usual outfit and usual talents
+ -- (tests/low_healer.py), between a group in danger and a quiet dungeon. Each of the two is as true as the other: W.tilt asks both.
+ -- What fights ask at level 60 is another matter. Alone, a Paladin kills with the same spells as everybody.
+ ["PALADIN.holy"]={heal=1,int=.45,spi=1.5,mp5=2.6,sp=.3,holy=.15,{30,int=.5,spi=1,mp5=3},{40,int=.6,spi=1.2,mp5=3.3},{60,int=2,spi=.8,mp5=2.3}},
+ -- What helps to hold is `shield` above; the rest is his threat, that Holy damage makes.
+ ["PALADIN.tank"]={sta=1,str=.25,agi=.1,ap=.08,sp=.3,holy=.3,armorValue=.014,def=.06,dodge=.03,parry=.02,block=.015,blockv=.25,hp=.067,hp5=.35,rhit=.3,mh=1.2,
+  shield[1],shield[2],shield[3],shield[4],{20,agi=.2},{30,agi=.26},{40,str=.35,agi=.31},{50,agi=.34},
   -- A raid heals him and asks for threat: with these, the outfits that the reference gives to its tanks stand first.
-  {60,str=.5,agi=.5,ap=.2,sp=.8,holy=.7,armorValue=.1,def=1.2,dodge=.7,parry=.6,block=.6,blockv=.5,mh=3,rates={hr=4,er=4}}},
+  {60,str=.5,agi=.5,ap=.2,sp=.8,holy=.7,armorValue=.1,def=1.2,dodge=.7,parry=.6,block=.6,blockv=.5,hp5=.3,mh=3,rates={hr=4,er=4}}},
  -- docs/GUERRIER.md, « Avant le niveau 60 »: where each of his numbers comes from.
  WARRIOR={str=2,agi=1.2,ap=1,sta=1,mh=14,oh=6,armorValue=.05,spi=.5,rates={cr=1.8},quiet={armorValue=true,spi=true}},
  ["WARRIOR.fury"]={str=2,agi=1.2,ap=1,sta=1,mh=10,oh=4,armorValue=.05,spi=.5,rates={cr=1.8},quiet={armorValue=true,spi=true}},
- ["WARRIOR.tank"]={sta=1,str=.5,agi=.5,ap=.2,armorValue=.05,def=.5,dodge=.3,parry=.25,block=.15,blockv=.5,hp5=.3,mh=1.7,rates={cr=2.2,hr=2.2,er=2.2}},
+ ["WARRIOR.tank"]={sta=1,str=.5,agi=.13,ap=.2,armorValue=.014,def=.06,dodge=.03,parry=.02,block=.02,blockv=.2,hp=.067,hp5=.35,mh=1.7,rates={cr=2.2,hr=2.2,er=2.2},
+  shield[1],shield[2],shield[3],shield[4],{20,agi=.27},{30,agi=.35},{40,agi=.43},{50,agi=.49},
+  {60,agi=.5,armorValue=.05,def=.5,dodge=.3,parry=.25,block=.15,blockv=.5,hp5=.3}},
  -- bow is the wand. Before level 40, casters let it finish what their mana does not: a point of its damage per second
  -- shoots for ten seconds of a fight, a point of spell damage goes into three spells.
  cast={sp=1,int=.5,spi=.3,bow=4,{40,bow=1}},
@@ -75,18 +79,17 @@ local basis={
  -- and bites, which only read the attack power, join them. Agility gives attack power to the cat alone, and nobody is a
  -- cat before level 20: until then it is a bear who fights.
  ["DRUID.cat"]={str=2,agi=.6,ap=1,feral=1,mh=14,phys=9,{20,str=2.1,agi=1.6,mh=10.5}},
- -- A same share of life for each: ten points of life, two of armor and a little dodge for Agility. A point of defense is
- -- four hundredths of a percent on four rolls, and three points of armor with Thick Hide, that nobody has whole before level 17.
+ -- Measured as `shield` was. A point of defense is three points of armor too with Thick Hide, that nobody has whole before level 17.
  -- The form multiplies the armor of the pieces, and that one, by 2.8, by 4.6 from level 40.
- ["DRUID.bear"]={sta=1,str=.45,agi=.4,ap=.22,feral=.22,armorValue=.06,def=.3,dodge=.25,mh=3,phys=1,{20,armorValue=.1,def=.5},{40,armorValue=.18,def=1}},
+ ["DRUID.bear"]={sta=1,str=.45,agi=.09,ap=.22,feral=.22,armorValue=.034,def=.04,dodge=.025,hp=.067,hp5=.3,mh=3,phys=1,{20,agi=.19,armorValue=.067,def=.33,dodge=.09,hp5=.52},
+  {30,agi=.25,armorValue=.082,def=.46,dodge=.135},{40,agi=.29,armorValue=.126,def=.67,dodge=.19,hp5=.43},{50,agi=.34,armorValue=.127,def=.79,dodge=.27},{60,agi=.4,armorValue=.18,def=1,dodge=.25,hp5=.4}},
  -- Wrath is of Nature, Starfire and Moonfire of the Arcane: what helps one school helps a part of the spells.
  -- rates: against the usual spell below. A point of spell damage adds more to Wrath, for its size, than to a Fireball: one
  -- more hit in a hundred is worth half as many points.
  ["DRUID.balance"]={sp=1,arcane=.4,nature=.6,int=.4,spi=.2,rates={cr=.5,hr=.5,haste=.5}},
- -- A point of Intelligence is fifteen mana, one hundredth of what a healer of level 30 has, and a point of healing adds two
- -- thousandths to his spells (tools/healer.py). Spirit brings mana back between two spells, and as much healing as points each
- -- time that a Rejuvenation ends (Bloom). He kills with his spells too.
- ["DRUID.restoration"]={heal=1,int=2.3,spi=1,mp5=2.6,sp=.25,{40,int=2.6,mp5=3}},
+ -- Spirit brings mana back, and as much healing as points each time that a Rejuvenation ends, for who has Bloom. He kills with his
+ -- spells too.
+ ["DRUID.restoration"]={heal=1,int=.55,spi=1.2,mp5=3.1,sp=.25,talents={bloom={spi=.9}},{30,int=.65,spi=1.6,mp5=3.7},{60,int=2.6,spi=1,mp5=3,talents={}}},
  -- docs/CLASSES.md, « Le Chaman avant le niveau 60 »: where each number comes from. He strikes with one weapon. Talents
  -- that everybody takes change what a point brings: at level 17 one of Intellect is one of attack power (Mental
  -- Dexterity), at 35 some spell damage too (Mental Quickness), and Flurry makes a critical strike worth more. His shocks
@@ -96,17 +99,17 @@ local basis={
  -- Lightning is of Nature, Flame Shock alone of Fire. A spell that strikes twice as hard is half of one more spell, all of
  -- it once Elemental Fury has its five points. Up to level 34 he strikes three times in twenty seconds, when he spares his mana. The armor of a shield is worth something to who levels alone, a little.
  ["SHAMAN.elemental"]={sp=1,nature=.9,fire=.2,int=.4,spi=.3,mp5=1.2,mh=.5,armorValue=.003,rates={cr=.55,haste=.65},quiet={armorValue=true},{35,mh=0},{40,int=.5,rates={cr=.85,haste=.65}}},
- -- The mana ends before the dungeon does. Half of what Spirit brings goes on during a fight (Mindfulness), and three
- -- globes of Water Shield give back a share of the whole pool. He kills with his spells too.
- ["SHAMAN.restoration"]={heal=1,int=1.8,spi=1,mp5=2.1,sp=.25,armorValue=.003,quiet={armorValue=true}},
+ -- Half of what Spirit brings goes on during a fight (Mindfulness), and the globes of Water Shield give back a share of the whole
+ -- pool. He kills with his spells too.
+ ["SHAMAN.restoration"]={heal=1,int=.75,spi=1.8,mp5=3.8,sp=.25,armorValue=.003,quiet={armorValue=true},{60,int=1.8,spi=1,mp5=2.1}},
  -- A fight of a Priest lasts twenty seconds, fifteen of them with the wand: a point of its damage per second adds fifteen
  -- damage and more, a point of spell damage two. That stops with Shadowform, at level 40, for who takes it. Spirit Tap
- -- doubles the Spirit after each kill, so that a point of it saves more drinking than a point of Intellect. For a healer,
- -- tools/healer.py says what a point of Intellect is worth. The wand only serves him alone.
+ -- doubles the Spirit after each kill, so that a point of it saves more drinking than a point of Intellect. The
+ -- wand of a healer only serves him alone.
  ["PRIEST.shadow"]={sp=1,shadow=1,int=.5,spi=.7,mp5=1,bow=7,{40,bow=1}},
  ["PRIEST.smite"]={sp=1,shadow=.5,int=.5,spi=.7,mp5=1,bow=7},
- ["PRIEST.disc"]={heal=1,int=2.2,spi=1,mp5=2.5,bow=5,{40,int=2.6,mp5=3,bow=3}},
- ["PRIEST.holy"]={heal=1,int=2.2,spi=1,mp5=2.5,bow=5,{40,int=2.6,mp5=3,bow=3}},
+ ["PRIEST.disc"]={heal=1,int=.55,spi=1.1,mp5=3.3,bow=5,{30,int=.65,spi=1.4,mp5=3.7},{40,bow=3},{60,int=2.6,spi=1,mp5=3}},
+ ["PRIEST.holy"]={heal=1,int=.55,spi=1.1,mp5=3.3,bow=5,{30,int=.65,spi=1.4,mp5=3.7},{40,bow=3},{60,int=2.6,spi=1,mp5=3}},
  -- docs/MAGE.md, « Avant le niveau 60 »: where each number comes from. The wand ends his first fights, less and less from
  -- level 20 on, when three spells kill. Some of his damage is Arcane, the free missiles of Missile Barrage: his school is
  -- worth nine tenths. Spirit works while he walks and drinks, sixteen times faster during Evocation: alone it saves more
@@ -130,6 +133,8 @@ local basis={
  ["WARLOCK.destruction"]={sp=1,shadow=.7,fire=.45,int=.35,spi=.3,sta=.3,mp5=.8,hp5=.6,bow=6,rates={haste=.6},{15,bow=4.5},{20,bow=4},{30,bow=2},{40,shadow=.4,fire=.8,bow=1},
   {60,shadow=.35,fire=.67,int=.34,spi=.13,sta=.1,mp5=.3,hp5=.1,pierce=2.7,rates={cr=1.2,hr=1.35,haste=1}}},
 }
+-- The rows of the other classes are left behind.
+for key in pairs(basis) do if key:find("^%u") and not (S.class and key:find(S.class.key,1,true)) then basis[key]=nil end end
 local rated={cr=14,hr=10,haste=10,er=10}
 local percent={hit="hr",rhit="hr",sh="hr",crit="cr",rcrit="cr",sc="cr",speed="haste",rspeed="haste",cast="haste",exp="er",dodgep="dodge",parryp="parry",blockp="block"}
 local hands={[16]="mh",[17]="oh",[18]="bow"}
@@ -213,23 +218,31 @@ function W.minds(word) W.weights();return quiet[word] or false end
 -- What rises and what falls, each as so many points of the first statistic of the class. A weapon of a type that is not
 -- trained yet is trained within the hour: that cost is written, not weighed. The third number is for the order alone:
 -- what is written in grey and still helps this class. The effect of a weapon that the page tells counts too (Facts.lua).
--- fights: what the fights of this level say of everything that kills (Beta.lua). They take the place of those weights.
+-- fights: what is known at this level of one side, all that kills without another word (Beta.lua). It takes the place of the weights of
+-- that side. What Agility gives to the blows of a tank is not in how long he holds: it stays, as critical strikes.
+-- What a healer gives back counts his mana too (Dungeon.lua).
+local function answers(said,side) return said~=nil and (side==said or said=="heal" and side=="mana") end
 function W.balance(list)
  local w,one=W.weights()
  local up,down,more=0,0,0
  local fights=list and list.fights
+ local said=fights and (fights.side or "kill")
  for _,fact in ipairs(list or {}) do
-  if fact.delta and fact.key~="unskilled" and not (fights and not fact.neutral and W.side(fact)=="kill") then
+  local mine=not fact.neutral and answers(said,W.side(fact))
+  if fact.delta and fact.key~="unskilled" and (not mine or said=="hold" and fact.key=="agi") then
    local v=0
    -- both: the same number for a second statistic, that the page writes once (Facts.lua).
-   if fact.force then for _,q in ipairs(fact.parts) do v=v+q[2]*(w[q[1]] or .1*one)/one end
+   if mine then v=fact.delta*DeltaSimGrowth.agility(S.live.level)*(w.crit or 0)/one
+   elseif fact.force then for _,q in ipairs(fact.parts) do v=v+q[2]*(w[q[1]] or .1*one)/one end
    elseif fact.both then v=fact.delta*((w[fact.key] or 0)+(w[fact.both] or 0))/one
    else v=fact.delta*(w[fact.key=="dps" and hands[fact.slot] or fact.key] or .1*one)/one end
    if fact.neutral then more=more+(quiet[fact.key] and v or 0) elseif v>0 then up=up+v else down=down-v end
   end
  end
- local told=list and list.effect
- local v=fights and fights.delta/fights.rate or told and share(told.slot)*told.delta*(w[hands[told.slot]] or 0)/one or 0
+ local told=said~="kill" and list and list.effect
+ local v=fights and fights.delta/fights.rate or 0
+ if v>0 then up=up+v else down=down-v end
+ v=told and share(told.slot)*told.delta*(w[hands[told.slot]] or 0)/one or 0
  if v>0 then up=up+v else down=down-v end
  return up,down,more
 end
@@ -302,14 +315,15 @@ end
 -- can be wrong by this share of itself. It was measured: 2 700 exchanges of pieces, played in the fights of level 60 for the
 -- eighteen ways to fight that have some (tools/tilt.py, docs/PROGRESSION.md). What helps to hold on is worth nothing or
 -- twice as much to who kills: that is for the player to say. Mana too depends on his fights. Hit stops counting at a cap.
--- For a healer, mana is worth nearly nothing when he never lacks it, and twice the middle when he empties it (tools/healer.py).
--- Intellect, Spirit and mana go wrong together then: DRY is said of their sum.
-local DRY,dry=.8,{int=true,spi=true,mp5=true,mana=true}
+-- For a healer, what comes back is worth little when somebody is in danger, and nearly twice the middle over a whole dungeon; what fills his
+-- bar once is worth a fifth more in the first case, and a fifth less in the other (Dungeon.lua). They go wrong together: this is said of
+-- their sum. At level 60 the fights count another mana, and all of it goes the same way (DRY).
+local DRY,dry=.8,{int=-.2,spi=.8,mp5=.8,mana=-.2}
 local doubts={str=.2,agi=.2,ap=.2,rap=.2,feral=.2,phys=.2,sp=.2,heal=.2,mh=.2,oh=.2,bow=.2,arcane=.3,fire=.3,frost=.3,holy=.3,nature=.3,shadow=.3,
  cr=.4,crit=.4,rcrit=.4,sc=.4,er=.4,exp=.4,haste=.4,speed=.4,rspeed=.4,cast=.4,hr=.8,hit=.8,rhit=.8,sh=.8,int=.6,spi=.6,mp5=.6,mana=.6}
 local function doubt(word,side)
  local goal=S.roles.now and S.roles.now.side or "kill"
- -- Nothing fights for a tank: his numbers were never measured this way.
+ -- What helps a tank to hold moves by so much with his outfit and his healer; what the rest is worth beside it is his to say.
  if goal=="hold" then return side=="hold" and .4 or .6 end
  return side=="hold" and 1 or doubts[word] or 1
 end
@@ -325,7 +339,8 @@ local function half(base)
  return heft.sum/7
 end
 -- One point of the first statistic in damage a second, when one of attack power brings so much (Beta.lua).
-function W.rate(power) local w,one=W.weights();return math.max(1e-6,power*one/math.max(.05,w.ap or w.rap or one)) end
+-- word: another statistic than attack power (Foe.lua).
+function W.rate(power,word) local w,one=W.weights();return math.max(1e-6,power*one/math.max(.05,word and w[word] or w.ap or w.rap or one)) end
 -- row is one of Facts.lua, id the new piece. gap: the balance. low and high: how far it goes when every weight is as wrong as it can
 -- be, on the same side. full: the half of the gauge. sure: "gain" or "loss" when the whole of it is on one side. told: the same
 -- before the effects that nobody reads.
@@ -334,13 +349,16 @@ function W.tilt(row,id,base)
  -- less and more: what can only lower the balance, or raise it. open: how wrong the weights can be. rest: what no statistic says.
  local gap,open,rest,less,more,stats,flow=0,0,0,0,0,0,0
  local heals=S.roles.now and S.roles.now.side=="heal"
- local signs={}
+ local signs,struck={},0
  local fights=row.list.fights
+ local said=fights and (fights.side or "kill") -- the side that it answers for, whose weights it replaces
+ local kills=said=="kill"
  local function put(word,delta,side,none)
   -- The fights counted already what Intellect gives to the blows and to the spells: it is mana that is left.
-  local v=delta*(fights and side=="mana" and mere[word] or w[word] or none or .1*one)/one
+  local v=delta*(kills and side=="mana" and mere[word] or w[word] or none or .1*one)/one
   gap=gap+v;stats=stats+v
-  if heals and dry[word] then flow=flow+v else open=open+(v*doubt(word,side))^2 end
+  -- What the blows of a tank or of a healer are worth beside his number is his to say: nothing, or twice as much. It never turns it round.
+  if heals and dry[word] then flow=flow+v*((S.live.level or 60)<60 and dry[word] or DRY) elseif (said=="hold" or said=="heal") and side=="kill" then flow=flow+v else open=open+(v*doubt(word,side))^2 end
   return v
  end
  local function aside(v) if v<0 then less=less-v else more=more+v end end
@@ -348,7 +366,7 @@ function W.tilt(row,id,base)
   if fact.delta and fact.key=="unskilled" then
    -- An hour of practice: the whole cost today, nothing once it is over.
    less=less-fact.delta*((w.hit or 0)+(w.crit or 0))/one
-  elseif row.open=="guard" and fact.key=="armorValue" then
+  elseif row.open=="guard" and fact.key=="armorValue" and said~="hold" then
    -- Alone between two white pieces, armor decides.
    fact.weight=put("armorValue",fact.delta,"hold",.04*one);signs[fact.delta>0 and "up" or "down"]=true
   elseif fact.delta and fact.neutral then
@@ -356,10 +374,12 @@ function W.tilt(row,id,base)
    if fact.key=="dps" and fact.slot~=18 and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then aside(fact.delta*(w[hands[fact.slot]] or 0)/one) end
   elseif fact.delta then
    local side,v=W.side(fact),0
-   if fights and side=="kill" then
+   if answers(said,side) then
+    if side=="hold" and fact.key=="agi" then put("crit",fact.delta*DeltaSimGrowth.agility(S.live.level),"kill",0) end
    elseif fact.force then for _,q in ipairs(fact.parts) do v=v+put(q[1],q[2],side) end
    elseif fact.both then v=put(fact.key,fact.delta,side,0)+put(fact.both,fact.delta,side,0)
    else v=put(fact.key=="dps" and hands[fact.slot] or fact.key,fact.delta,side) end
+   if fact.key=="dps" then struck=struck+fact.delta end
    fact.weight=v
    signs[v>0 and "up" or v<0 and "down" or "none"]=true
   end
@@ -367,20 +387,21 @@ function W.tilt(row,id,base)
  if fights then
   -- Three thousandths of the damage more or less are no error: nobody would feel them, and no answer is called wrong for them
   -- (tools/tilt.py).
+  -- torn: how far a healer takes it, on the other side (Foe.lua), or the other end of his own dungeon (Dungeon.lua).
   local v=fights.delta/fights.rate
-  gap=gap+v;rest=rest+math.max(0,fights.margin-.003*fights.dps)/fights.rate;fights.weight=v
+  gap=gap+v;rest=rest+math.max(0,fights.margin-.003*fights.dps,fights.torn or 0)/fights.rate;fights.weight=v
   signs[v>0 and "up" or v<0 and "down" or "none"]=true
  end
  local new,old=db.items[id],db.items[row.old]
  local slot=row.slot
  local hand=slot==18 and "bow" or slot==17 and "oh" or "mh"
  local function blows(i) return (i.low+i.high)/2/math.max(.1,i.speed or 1)*(w[hand] or 0)/one end
- local own=not fights and row.list.effect
+ local own=not kills and row.list.effect
  if own then
   local v=share(own.slot)*own.delta*(w[hands[own.slot]] or 0)/one
   gap=gap+v;rest=rest+math.abs(v)*.6
  end
- if slot>=16 and new and new.low and not fights then
+ if slot>=16 and new and new.low and not kills then
   local v=W.extra(id,slot,true)-W.extra(row.old,slot,true)
   gap=gap+v;rest=rest+math.abs(v)
   if old and old.low and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then
@@ -392,10 +413,15 @@ function W.tilt(row,id,base)
   end
  end
  -- One weight is too high when another is too low: together they go wrong by less than their sum.
- open=math.sqrt(1.5625*open+(DRY*flow)^2)
+ open=math.sqrt(1.5625*open+flow^2)
  -- When every number goes the same way, how much each is worth does not change the answer: a fifth of it stays, at the least.
  if signs.up~=signs.down then open=math.min(open,.8*math.abs(stats)) end
  local low,high=gap-open-rest-less,gap+open+rest+more
+ -- A weapon that strikes a twentieth harder and leaves a tank weaker, or the other way round: he chooses. So does his healer.
+ if said=="hold" or said=="heal" then
+  local held=db.items[base.gear[16]] or {}
+  if fights.torn or said=="hold" and struck*fights.delta<0 and math.abs(struck)>.05*((held.low or 0)+(held.high or 0))/2/math.max(.1,held.speed or 1) then low,high=math.min(low,-1e-6),math.max(high,1e-6) end
+ end
  local function side() return low>1e-9 and "gain" or high<-1e-9 and "loss" or nil end
  local told=side()
  -- An effect that nobody reads only helps who wears it: a weapon as much as the strongest effect that the reference knows. That of
@@ -477,6 +503,12 @@ function W.sides(list)
    local way=fact.delta>0 and "gain" or "loss"
    out[side]=(out[side]==nil or out[side]==way) and way or "both"
   end
+ end
+ -- More armor and less life: one number says what they make together.
+ local fights=list and list.fights
+ if fights and fights.side and (out[fights.side] or fights.side=="heal" and out.mana) and math.abs(fights.delta)>fights.margin and not fights.torn then
+  out[fights.side]=fights.delta>0 and "gain" or "loss"
+  if fights.side=="heal" then out.mana=nil end
  end
  return out[W.job()],out.hold,out.mana
 end

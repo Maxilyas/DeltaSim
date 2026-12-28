@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.41.0"
+A.build="0.42.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -793,7 +793,7 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
   L.bankOpen=true;requestScan()
  elseif event=="BANKFRAME_CLOSED" then
   L.bankOpen=nil;scan=nil;if S.planner then S.planner.inventory({},true) end;L.bank={};L.bankWaiting=nil
-  if L.source==3 then L.pick=nil end
+  if L.source==3 then L.setSource(1) end
   A.collect();redraw()
  elseif event=="ITEM_DATA_LOAD_RESULT" then
   if ok and usable(id) and ((L.waiting and L.waiting[id]) or (L.bankWaiting and L.bankWaiting[id])) then requestScan(true) end

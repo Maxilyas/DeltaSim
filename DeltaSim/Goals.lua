@@ -562,6 +562,8 @@ function G.weakest()
  local function worth(one)
   if not one.place.reach or not clear(one.value) then return end
   if not G.facts then return not open(one.value) and one.value.delta or nil end
+  -- What a guess carries is to be looked at, never the first thing to go for (Beta.lua).
+  if S.beta.on() and S.beta.guessed(one.row.item.id)>0 then return end
   return not one.value.later and planned[one.place.kind] and not one.luck and not one.value.facts.swap and one.value.gap or nil
  end
  for _,slot in ipairs(M.slots) do
@@ -1037,7 +1039,7 @@ local function prepare(work)
       if r.error or r.errand and G.low and reach>S.live.level then return end
       local up,down,more=W.balance(r.list)
       -- The fights of his level already play the speed and the effect of every weapon (Beta.lua).
-      local played=r.list.fights
+      local played=r.list.fights and not r.list.fights.side
       if not played then more=more+W.extra(row.item.id,slot,true)-W.extra(work.base.gear[slot],slot,true)-(slot==16 and i.hand==4 and W.extra(work.base.gear[17],17) or 0) end
       -- What the second weapon does not say counts too. One that has to be found is a second trip: at equal worth, the
       -- two-handed one comes first.

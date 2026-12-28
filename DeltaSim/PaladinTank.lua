@@ -84,14 +84,26 @@ end
 -- Righteous Fury: 1.8 times the threat of all that he does, 1.9 times more for what is Holy (righteous_fury.go).
 local FURY,HOLY=1.8,1.9
 local function shielded(p) return (db.items[(p.equipment or {})[17]] or {}).wt=="Shield" end
+local function brings(t,shield)
+ return {dodge=.7,parry=t"deflection",block=shield and 0 or nil,def=4*t"anticipation",taken=1-.04*t"improvedRighteousFury",value=1+.15*t"shieldSpecialization",might=1+.02*t"divineStrength"}
+end
+-- Before level 60 (Foe.lua, F.outlasts). A real Paladin blocks as often as his shield says, thirteen blows in a hundred more with the
+-- five points of Redoubt, ten more again with Holy Shield (docs/AVANT-60.md).
+function F.brings(p)
+ local function t(name) return p.talents[name] or 0 end
+ local own=brings(t,shielded(p))
+ own.raised,own.hide=.027*t"redoubt"+.1*t"holyShield",1+.02*t"toughness"
+ return own
+end
 function D.guard(c,p)
  local T=p.talents or {}
  local function t(name) return T[name] or 0 end
  local shield=shielded(p)
  c.tank,c.shielded=true,shield
  -- He dodges .7 % without Agility (base_stats_auto_gen.go). weakens: his own Vindication, from which the raid's stronger one takes nothing.
- c.creature=F.sheet(p,{dodge=.7,parry=t"deflection",block=shield and 0 or nil,def=4*t"anticipation",taken=1-.04*t"improvedRighteousFury",value=1+.15*t"shieldSpecialization",
-  might=1+.02*t"divineStrength",life=p.maxHealth,weakens=t"vindication">0 and 68*t"vindication" or nil})
+ local own=brings(t,shield)
+ own.life,own.weakens=p.maxHealth,t"vindication">0 and 68*t"vindication" or nil
+ c.creature=F.sheet(p,own)
  local two=p.mh and p.mh.two and t"twohandedWeaponSpecialization" or 0
  c.menace=FURY*({[0]=1,.93,.86,.8})[two]*F.arm(c,c.creature)
  F.judge(c,p.options.aim or "hold",p.maxHealth)

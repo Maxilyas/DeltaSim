@@ -1,6 +1,6 @@
 # Un DPS avant le niveau 60
 
-Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank, un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
+Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank lit à la place [combien de temps il tiendrait](#les-trois-tanks), un soigneur [combien de vie il rendrait](#les-quatre-soigneurs), dans la même bêta. Un personnage plus jeune compare ses statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
@@ -150,6 +150,95 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 - **Le niveau du familier** est supposé celui de son maître. Cinq Chasseurs sur 160 en ont un de 3 à 6 niveaux de moins. La mana d’un démon et les rangs qu’il a appris sont supposés aussi.
 - **Un point de compétence d’arme qui manque** : 0,04 % pour la page du client, 0,1 % pour WoWSims, que DeltaSim suit.
 
+## Les trois tanks
+
+Un Guerrier ou un Paladin Protection et un Druide Ours lisent « ≈ +4 % survie » du niveau 10 au niveau 59 : combien de temps en plus ils tiendraient **sans soigneur**, comme [au niveau 60](CLASSES.md#les-coups-du-boss), dans un donjon de leur niveau. Même ligne, même barre, même marge que le DPS, et aucun DPS nulle part. `B.sides` (`Beta.lua`) dit quel côté a sa réponse, `F.outlasts` (`Foe.lua`) la donne, `F.brings` lit ce qu’ajoute chaque classe.
+
+**Aucun combat n’est joué.** La table des coups donne la moyenne exacte de ce qui reste d’un coup : la réponse arrive tout de suite, sans hasard. C’est la fiche du niveau 60 (`F.sheet`), avec le personnage nu et les scores de son niveau. Ses talents, ses pièces et ce que donnent ses ensembles comptent ; un effet qui part sur un coup n’y est pas, et se lit à côté.
+
+**Ce qui frappe** vient de 110 donjons de vrais joueurs, des niveaux 13 à 55, un tank par groupe ([Warcraft Logs](https://www.warcraftlogs.com), décembre 2026) :
+
+| Niveau du tank | 10 à 19 | 20 à 29 | 30 à 39 | 40 à 49 | 50 à 59 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ennemis qui le frappent à la fois | 1,6 | 1,9 | 2,1 | 2,3 | 2,6 |
+| Le temps que durerait sa vie, au milieu | 44 s | 52 s | 53 s | 54 s | 66 s |
+| Combats où il meurt | 1,2 % | 1,0 % | 1,6 % | 2,2 % | 0,9 % |
+
+Le calcul prend deux créatures trois niveaux sous lui, un coup toutes les deux secondes. Une élite frappe 1,5 fois comme la table des créatures simples, 2,3 fois à partir du niveau 40. Un sixième de ce qu’il prend est un sort, que l’armure n’arrête pas (11 à 22 % en vrai).
+
+**La marge est ce que personne ne sait du prochain combat**, une chose à la fois, puis ensemble comme des erreurs indépendantes :
+
+- des créatures six niveaux sous lui, ou un au-dessus ;
+- des coups de créatures simples, ou un cinquième plus forts ;
+- un vingtième de sorts, ou trois dixièmes ;
+- un cinquième d’esquives et de parades en moins ;
+- la moitié des blocages que ses techniques ajoutent, ou six dixièmes de plus.
+
+Et jamais moins que l’écart avec **qui monte seul** : une créature simple, un niveau au-dessus de lui, qui lance peu de sorts. Il lit donc la même phrase, et le [plafond du niveau 60](CLASSES.md#les-coups-du-boss) ne s’applique jamais ici.
+
+**Un soigneur peut retourner la réponse.** Il rend des points de vie, pas une part de la barre : avec lui, l’armure compte plus et l’Endurance moins. Quand la réponse changerait de sens s’il rendait la moitié des dégâts, elle est « Incertain », et Maj dit « Vie contre protection : ça dépend de ton soigneur ». C’est 7 échanges sur 100. Le nombre affiché reste celui sans soigneur.
+
+**Le reste de la pièce compte toujours.** Le nombre remplace le poids de tout ce qui sert à tenir. La Force, les dégâts des sorts et l’arme gardent le leur, sans jamais retourner la réponse. Une arme qui frappe un vingtième plus fort et tient moins reste un compromis. L’Agilité compte des deux côtés : ses esquives dans le nombre, ses critiques à côté. « Ton but » n’existe pas avant le niveau 60, puisque les dégâts d’un tank n’y sont pas joués.
+
+**Ce qui le prouve.**
+
+- **WoWSims.** 72 tanks aux niveaux 12, 20, 35 et 50, trois tenues chacun, contre une créature trois niveaux dessous et une d’un niveau au-dessus : ce qu’un coup leur prend est à 0,19 % près au pire, leur vie à 0,01 % (`tools/below60/tank.py`, `tests/low_tank.py`). Ce contrôle a trouvé une erreur : l’armure de Peau épaisse grandit avec le niveau de l’Ours.
+- **Les règles, dans de vrais coups.** L’armure retient ce que dit la formule, la Posture défensive un dixième. Le bouclier retire un nombre fixe, après l’armure, à 3 % près chez 26 tanks sur 28. Un point d’Endurance donne 15 points de vie depuis le 1er décembre 2026.
+- **Les coups critiques.** Le jeu a changé début décembre : 0 à 0,6 % avant, 4,0 % depuis (62 948 coups, à 0,2 point près). La règle en dit 4,7 au même mélange de niveaux. Par écart de niveau avec la créature, de −9 à +4, ce sont 4,0 à 5,4 %, sans pente nette : la règle reste.
+- **L’esquive par point d’Agilité** est celle de la règle : la pente mesurée chez 49 tanks vaut 1,00 fois la sienne. Le total, lui, est plus bas : 6,5 % d’esquives au lieu de 7,4, et 4,7 % de parades au lieu de 6,0. Une part vient sans doute des coups reçus de dos. La marge le compte.
+- **Ce que les techniques ajoutent au bouclier** : 13 points de blocage à un Guerrier (30 tanks) ; à un Paladin 13 avec Redoute (17 tanks), 23 avec Bouclier sacré en plus (13), rien sans (6).
+
+**Ce que cela change.** Sur 4 959 échanges de vraies pièces, des niveaux 12 à 59, chacun a son nombre. La réponse ne va jamais contre lui. Les poids des statistiques, qui rangent encore les listes, viennent du même calcul : au-delà de la marge, ils mettaient deux pièces dans le mauvais ordre 6,2, 7,3 et 4,4 fois sur cent (Guerrier, Paladin, Ours), et 0,9, 1,5 et 1,1 fois depuis.
+
+**Ce qui n’y est pas** : les dégâts et la menace du tank à ces niveaux, les soins qu’il se donne, une potion ou Régénération frénétique, et les étourdissements.
+
+## Les quatre soigneurs
+
+Un Prêtre Discipline ou Sacré, un Paladin Sacré, un Chaman et un Druide Restauration lisent « ≈ +3,4 % de soins » du niveau 10 au niveau 59. **1 % de soins, c’est 1 % de vie rendue en plus sur le même donjon, sans une pause de plus.** Même ligne, même barre, même marge que le DPS, ni DPS ni HPS nulle part. `D.answer` (`Dungeon.lua`) la donne, par la même entrée que les tanks (`B.sides`).
+
+**Aucun combat n’est joué.** La force d’un soin, son prix, la barre de mana et ce qui revient se lisent sur la fiche, talents compris : la réponse arrive tout de suite, sans hasard. Reste à savoir ce qui manque au joueur, et la fiche ne le dit pas. La réponse tient donc entre deux bouts :
+
+- **le groupe est en danger** : seule compte la force d’un soin, sauf une fois sur cinq, où sa mana est à bout et où compte aussi ce qu’elle le laisse lancer ;
+- **rien ne presse** : il ne sent que ses pauses, et toute la mana du donjon décide de ce qu’il rend.
+
+**Le nombre affiché est leur milieu, et rien de plus.** La marge va jusqu’au bout le plus proche de zéro, ou de l’autre côté, avec l’incertitude des habitudes en plus. Quand les deux bouts ne sont pas d’accord, il n’y a jamais de « Mieux » : la réponse est « Incertain », et Maj dit « Mieux quand ton groupe est en danger, moins bien pour tes pauses », ou l’inverse. C’est 19 échanges sur 100.
+
+**Ses habitudes** viennent de 189 donjons entiers de 160 vrais soigneurs, des niveaux 7 à 57 ([Warcraft Logs](https://www.warcraftlogs.com), décembre 2026). Elles se ressemblent dans les quatre classes :
+
+| | Le calcul | La moitié d’entre eux |
+| --- | ---: | ---: |
+| Quand sa mana est à bout : barres dépensées depuis la dernière fois qu’elle était pleine | 1,5 | 0,9 à 2,5 |
+| Le temps que dure une barre | 66 s | 49 à 97 s |
+| La part de ce temps où son Esprit rend tout, cinq secondes après un sort | 30 % | 20 à 37 % |
+| Sur le donjon entier : barres dépensées | 11 | 5 à 22 |
+| Le temps que dure une barre | 102 s | 79 à 128 s |
+| La part où son Esprit rend tout | 44 % | 37 à 53 % |
+
+Quand quelqu’un tombe sous un quart de sa vie, le soigneur ne peut plus payer un gros soin 13 à 30 fois sur cent, et il lance sans arrêt 15 à 36 fois : c’est le « une fois sur cinq ».
+
+**L’Intelligence comptait deux à quatre fois trop.** DeltaSim lui donnait 1 à 2,6 points de soin, le milieu entre un combat de 90 secondes sans manque et le même à sec. Dans un vrai donjon, elle en vaut 0,5 à 0,75. Le bilan de la mana dit pourquoi : ce qu’il a en entrant fait 2 à 3 % de ce qu’il dépense, son Esprit un peu moins de la moitié, et le reste vient de ce qu’il boit et de ce que lui rendent ses sorts, ses talents et son groupe. Quinze points de mana de plus dans la barre ne servent qu’à l’entrée, et à chaque pause où il la remplit.
+
+**Compté deux fois, de deux façons qui ne se doivent rien**, sur les mêmes donjons. Le *rejeu* reprend chaque donjon sort par sort : ce qu’un point de plus aurait laissé quand la mana manquait, et épargné des pauses. Le *bilan* additionne tout ce qu’il a payé, et d’où c’est venu. En points de soin, au milieu des quatre classes :
+
+| Un point de… | | Le rejeu | Le bilan | DeltaSim |
+| --- | --- | ---: | ---: | ---: |
+| Intelligence | quand sa mana est à bout | 2,8 à 3,7 | 3,3 | 3,2 |
+| Intelligence | sur tout le donjon | 0,62 | 0,43 | 0,52 |
+| Esprit | quand sa mana est à bout | 1,2 à 1,5 | | 1,1 |
+| Esprit | sur tout le donjon | 2,5 | 2,7 | 2,3 |
+| Mana par 5 s | quand sa mana est à bout | 4,2 à 4,6 | | 4,0 |
+| Mana par 5 s | sur tout le donjon | 6,2 | 6,6 | 6,2 |
+
+`tests/low_healer.py` les tient à un tiers près, classe par classe, et l’Intelligence au milieu des deux bouts aussi. Le critique qu’elle donne y est, l’Illumination du Paladin aussi, qui rend de la mana sur un critique. Un point d’Esprit rend un quart de mana par seconde jusqu’à 50 points, la moitié ensuite ; le talent Bloom en fait aussi des soins.
+
+**Les plus jeunes et les plus vieux.** Il n’y a que 20 donjons des niveaux 10 à 19, presque tous de Prêtres et de Druides, et 14 des niveaux 50 à 57. Une barre y dure 73 et 128 s sur le donjon, au lieu de 102. Avec leurs habitudes à la place des habitudes ordinaires, chacun des 1 681 échanges essayés aux niveaux 14 et 56 reste dans la marge affichée. La suite le vérifie.
+
+**Le reste de la pièce compte toujours.** Le nombre remplace le poids des soins et de la mana. L’Endurance et les dégâts des sorts gardent le leur, sans jamais retourner la réponse.
+
+**Ce que cela change.** Sur 11 075 échanges de vraies pièces, des niveaux 15 à 55, la réponse est nette 60 fois sur cent, contre 69 avec la 0.41.0. Une réponse nette sur quatre devient « Incertain » : c’était surtout de l’Intelligence contre des soins, ou de l’Esprit que l’on ne savait pas compter. Une réponse incertaine sur quatre devient nette. Aucune ne va contre son nombre. La bêta éteinte, les statistiques tranchent plus souvent, 69 fois sur cent, et 0,1 % de ces réponses vont contre le nombre.
+
+**Ce qui n’y est pas** : le suffixe d’une pièce que portaient ces joueurs, qu’un rapport ne nomme pas ; les soins perdus sur une vie déjà pleine ; le choix d’un rang plus bas pour économiser. Le niveau 60 a [ses propres combats](CLASSES.md#les-soins), et ces nombres n’y touchent pas.
+
 ## Ce que cela change pour un joueur
 
 **Des réponses un peu plus nettes, jamais contredites.** Sur 180 échanges d’un Paladin aux niveaux 20, 30, 40 et 50, les statistiques seules tranchent 96 fois, la bêta 106 fois. Aucune de ces réponses n’est démentie par mille combats de la même tenue. Ce qui reste ouvert, une fois sur deux, oppose les dégâts à l’Endurance : c’est au joueur de choisir.
@@ -199,12 +288,16 @@ python tests/low_mage.py
 python tests/low_hunter.py
 python tests/low_enhancement.py
 python tests/low_cat.py
+python tests/low_tank.py                                              # les trois tanks : leur calcul, puis leurs réponses
+python tests/low_healer.py --detail                                   # les quatre soigneurs, à côté de leurs vrais donjons
 python tests/low_casters.py --class WARLOCK                            # puis PRIEST, SHAMAN et DRUID
 python tools/below60/logs.py find 100 --since 2026-12-05              # de vrais combats, avec ta clé Warcraft Logs
 python tools/below60/logs.py read ROGUE
 python tools/below60/logs.py rules ROGUE
 python tools/below60/logs.py dps ROGUE
 python tools/below60/logs.py dps SHAMAN.enhancement                   # un des deux rôles d’une classe, ou DRUID.cat
+python tools/below60/healing.py read PALADIN                           # les donjons entiers de ceux qui soignent, puis ce qu’ils disent
+python tools/below60/healing.py --save
 python tools/below60/logs.py schools WARLOCK                          # la part de chaque école dans les sorts d’un vrai joueur
 ~~~
 

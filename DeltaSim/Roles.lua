@@ -564,5 +564,5 @@ function R.command(cmd,arg)
  end
  if S.engine then return end
  if cmd=="debug" then say(T("role.now",R.now.name).."   "..C.TalentString(S.live.talents));return true end
- if fights[cmd] then say(S.beta.hint() or T("role.noFight"));return true end
+ if fights[cmd] then say(S.beta.hint() or S.beta.answer() and T("role.noFight."..S.beta.answer()) or T("role.noFight"));return true end
 end

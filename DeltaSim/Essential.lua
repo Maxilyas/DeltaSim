@@ -168,6 +168,16 @@ local function order(a,b)
  return a.index<b.index
 end
 -- Words and colors of a comparison without a fight, for Expedition.lua.
+-- After what the fights of his level say, the one number that weighs the most among those that they leave out: with it, a piece that moves
+-- no DPS says why it is better.
+local function beyond(facts,side)
+ local best
+ for j,fact in ipairs(facts) do
+  local n=fact.delta and not fact.neutral and math.abs(fact.weight or 0) or 0
+  if n>0 and S.path.side(fact)~=side and (not best or n>math.abs(facts[best].weight)) then best=j end
+ end
+ return best and facts[best]
+end
 local function describe(row)
  local view={cells={}}
  row.view=view
@@ -177,14 +187,21 @@ local function describe(row)
  end
  local lead=V.lead(row,true)
  -- What the fights of his level say comes first, before the statistics that make it.
- if lead and lead.key=="fights" then view.main=S.facts.cell(lead);view.cells[1]=view.main end
+ local fights=row.facts.fights
+ local next
+ if fights and (fights==lead or V.against(row)) then
+  view.cells[1]=S.facts.cell(fights)
+  if fights==lead then view.main=view.cells[1] end
+  next=beyond(row.facts,fights.side or "kill")
+  if next then view.cells[2]=S.facts.cell(next) end
+ end
  for _,fact in ipairs(row.facts) do
-  local cell=S.facts.cell(fact)
+  local cell=fact==next and view.cells[2] or S.facts.cell(fact)
   if fact==lead then view.main=cell end
   -- Alone between two white pieces, armor decides: it is not one of the greys of a role.
   if S.roles.now and row.open=="guard" and fact.key=="armorValue" then cell.tone=fact.delta>0 and "gain" or "loss" end
   -- A full weapon skill is no news on a page, where each line counts. The tooltip still says it.
-  if fact.key~="skill" or fact.rank<fact.max then view.cells[#view.cells+1]=cell end
+  if fact~=next and (fact.key~="skill" or fact.rank<fact.max) then view.cells[#view.cells+1]=cell end
  end
  view.reading=V.sides(row) or V.reading(row)
  view.parted=S.path.parted(row)~=nil or nil
@@ -323,7 +340,7 @@ local function result(v,profile,blocked)
   -- No fight is simulated there. What the player really did, when he keeps his fights, is no simulation.
   local real=S.logbook.here()
   local hint=S.beta.hint()
-  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T("bar.facts")
+  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T(S.beta.answer() and "bar.facts."..S.beta.answer() or "bar.facts")
   v.summaryTip=T("essential.levelTip")..(hint and "\n"..hint or "");return
  end
  if blocked or profile.error then
@@ -653,17 +670,23 @@ local function chart(v,env)
   local r=o.verdict
   return not o.later and not o.luck and not r.swap and not r.errand and (not (o.entry and r.facts) or r.direction=="gain" or S.path.useful({list=r.facts,direction=r.direction,open=r.open,once=r.learn},slot))
  end
+ -- From the statistics, one that is sure goes before one that is not, whatever this one promises.
+ local firm=false
+ -- What a guess carries is not sure either (Beta.lua), as for the advice of the first page (Goals.lua).
+ local function sure(o) return pays(o) and o.verdict.direction=="gain" and not (S.beta.on() and S.beta.guessed(o.item.id)>0) end
+ for _,o in ipairs(c.facts and c.options or {}) do firm=firm or sure(o) end
+ local function first(o) if firm then return sure(o) end return pays(o) end
  local best
  for _,o in ipairs(c.options) do
   o.open=function() E.choice=o.key end
   if o.key==E.choice then c.selected=o end
   -- Without a click, the piece that is easiest to get among those that bring most of the gain.
-  if pays(o) and (not best or worth(o)>worth(best)) then best=o end
+  if first(o) and (not best or worth(o)>worth(best)) then best=o end
  end
  local tried=S.workshop.tried(slot)
  local worn=S.live.gear[slot]
  if not c.selected then
-  for _,o in ipairs(c.options) do if best and pays(o) and worth(o)>=.75*worth(best) and (not o.place or o.place.reach) then c.selected=o;break end end
+  for _,o in ipairs(c.options) do if best and first(o) and worth(o)>=.75*worth(best) and (not o.place or o.place.reach) then c.selected=o;break end end
   c.selected=c.selected or best or not worn and c.options[1] or nil
  end
  -- The piece of the player stands first, at the height of zero: everything is compared to it.
@@ -706,10 +729,10 @@ local function chart(v,env)
  local fights,aside=false,false
  for _,o in ipairs(c.options) do
   local r=o.verdict
-  fights=fights or r and r.facts and r.facts.fights and true
+  fights=fights or r and r.facts and r.facts.fights
   aside=aside or r and r.delta and not o.rough and V.badge(r)=="check"
  end
- v.sub=T(free or c.facts and (fights and "page.slotBeta" or "page.slotFacts") or (S.ep and "plain." or "")..(aside and "page.slotAside" or "page.slot"),S.yours(slot,c.worn))
+ v.sub=T(free or c.facts and (fights and S.facts.said("page.slotBeta",fights) or "page.slotFacts") or (S.ep and "plain." or "")..(aside and "page.slotAside" or "page.slot"),S.yours(slot,c.worn))
  if #c.options==(c.own and 1 or 0) then
   -- Nothing is looked for in the hand that a two-handed weapon fills: a shield is not "nothing better".
   local filled=slot==17 and wide and "page.slotFilled" or slot==16 and grip and "page.slotGrip"
@@ -858,7 +881,10 @@ pages[2]=function(v)
  elseif S.engine and v.contexts and not v.roles then list[#list+1]={kind="choice",key="context",options=v.contexts}
  elseif S.beta.possible() then
  elseif S.engine then list[#list+1]={kind="note",key="low"} end
- if S.beta.possible() then list[#list+1]={kind="switch",key="beta",on=S.beta.on(),run=function() S.beta.set(not S.beta.on()) end} end
+ if S.beta.possible() or S.beta.answers() then
+  local on=S.beta.on() or S.beta.answer()~=nil
+  list[#list+1]={kind="switch",key=S.beta.answers() and "beta."..S.roles.now.side or "beta",on=on,run=function() S.beta.set(not on) end}
+ end
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end

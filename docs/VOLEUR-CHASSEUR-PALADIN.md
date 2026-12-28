@@ -546,21 +546,17 @@ Sans [la bêta](AVANT-60.md), aucun combat, aucun DPS avant le niveau 60 : la pa
 - **L’effet d’une arme compte entier**, quand les autres classes en comptent la moitié : les coups que donnent ses sceaux et sa Frappe sacrée tirent l’effet de nouveau (`sim/paladin/seal_of_righteousness.go`). Un dégât par seconde d’effet a valu 1,1 à 1,7 dégât par seconde de l’arme entre les niveaux 20 et 39.
 - **Une arme à une main et un bouclier** allongent son tour de 15 % à niveau égal. Une arme à deux mains tenue, DeltaSim ne lui en propose plus d’autre sorte à partir du niveau 20.
 
-**Sacré.** Une Lumière sacrée du niveau 30 rend 452 points de vie pour 275 de mana. Un point de soin l’améliore de 0,15 %, un Éclair lumineux de 0,5 %. Un point d’Intelligence fait quinze points de mana, presque 1 % de ce qu’il dépense avant de boire. Ce qu’il vaut dépend de sa façon de jouer, de 0,1 à 3,1 points de soin au niveau 40 : [le calcul](PROGRESSION.md#ce-que-vaut-la-mana-dun-soigneur). Le milieu range les pièces : 1 au niveau 20, 1,4 à 30, 1,6 à 40, 2 à 50. L’Éclair lumineux est économe : la mana lui vaut moins qu’aux trois autres soigneurs. L’Esprit rend quatre dixièmes de cela, moins au-dessus de 50 points.
+**Sacré.** Il lit [combien de vie il rendrait](AVANT-60.md#les-quatre-soigneurs) en plus ou en moins. Trente-trois donjons entiers de vrais Paladins disent ce que vaut son Intelligence : un demi-point de soin, 0,45 au niveau 10, 0,5 au niveau 30, 0,6 au niveau 40, critique et Illumination compris. DeltaSim disait 1 à 2. Un point fait quinze points de mana, mais une seule fois par barre pleine, et il boit. L’Esprit vaut 1 à 1,5, la mana par 5 s 2,6 à 3,3. Ses soins rendent moins que ceux des autres sans aucune pièce : un point de soin lui apporte plus.
 
-**Protection**, en Endurance. Deux monstres d’élite de son niveau, un tiers pour la durée d’une vie sans soin, un tiers pour les soins qu’il demande, un tiers pour sa menace :
+**Protection**, en Endurance. Ce qui sert à tenir a les poids du [Guerrier Protection](GUERRIER.md#avant-le-niveau-60), mesurés sur les deux avec le calcul de [sa survie](AVANT-60.md#les-trois-tanks). Ceux d’avant, comptés avec un soigneur et sa menace, disaient trois fois trop de la défense et de la valeur de blocage au niveau 50. Le reste est sa menace, que font surtout ses dégâts du Sacré :
 
-| Un point de | 20 | 30 | 40 | 50 | 59 |
+| Un point de | 10 à 19 | 20 | 30 | 40 | 50 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Défense | 0,28 | 0,61 | 1,07 | 1,54 | 2,17 |
-| Score d’esquive | 0,13 | 0,29 | 0,49 | 0,71 | 0,99 |
-| Score de parade | 0,10 | 0,23 | 0,39 | 0,57 | 0,79 |
-| Score de blocage | 0,15 | 0,29 | 0,59 | 0,89 | 1,36 |
-| Armure | 0,04 | 0,06 | 0,07 | 0,07 | 0,09 |
-| Force | 0,21 | 0,27 | 0,34 | 0,35 | 0,42 |
-| Dégâts des sorts | 0,29 | 0,24 | 0,25 | 0,25 | 0,29 |
+| Force | 0,25 | 0,25 | 0,25 | 0,35 | 0,35 |
+| Dégâts des sorts | 0,3 | 0,3 | 0,3 | 0,3 | 0,3 |
+| Agilité | 0,1 | 0,2 | 0,26 | 0,31 | 0,34 |
 
-Un point d’Endurance vaut 1,8 % de sa vie au niveau 20 et 0,4 % à 59, un point de défense évite toujours les mêmes coups : aucun nombre unique ne va. Sa ligne change donc aux niveaux 30, 40 et 50. Au niveau 60, un raid le soigne et attend sa menace : les dégâts des sorts et le toucher pèsent plus. Les pièces des trois tenues que la référence donne à ses tanks valent alors 82 % de la meilleure de leur emplacement, contre 67 % avec les nombres du niveau 50 et 77 % avec la ligne commune d’avant.
+Au niveau 60, un raid le soigne et attend sa menace : les dégâts des sorts et le toucher pèsent plus. Les pièces des trois tenues que la référence donne à ses tanks valent alors 82 % de la meilleure de leur emplacement, contre 67 % avec les nombres du niveau 50 et 77 % avec la ligne commune d’avant.
 
 **Ses librams** n’ont qu’un effet. `W.relic` en garde l’ordre pour chaque rôle, avec une phrase. Avant le niveau 52, seuls les enchanteurs en portent, faits pour eux-mêmes.
 

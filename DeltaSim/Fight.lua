@@ -287,7 +287,7 @@ local function sources(r)
    if extra then tip[#tip+1]=T("fight.extra") end
    tip[#tip+1]=T(r.preview and "fight.rough" or "fight.average",r.n or r.iterations)
    -- Fights of different lengths: the engine averages the total by fight and the sources by second.
-   list[#list+1]={name=name,key=key,value=v.dps*damage/sum,native=table.concat(tip,"\n"),item=not visual.spell and visual.id or nil,spell=visual.spell,icon=visual.icon}
+   list[#list+1]={name=name,key=key,value=v.dps*damage/sum,native=table.concat(tip,"\n"),item=not visual.spell and visual.id or nil,spell=not visual.picture and visual.spell or nil,icon=visual.picture or visual.icon}
   end
  end
  local out=lines(list,damage)
@@ -569,7 +569,7 @@ local function played(m,p)
  end
  advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
- known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or S.beta.answer() and T("role.noFight."..S.beta.answer()) or T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
 end
 function F.model()
