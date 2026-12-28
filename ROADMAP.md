@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.44 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.45 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
 4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -14,6 +14,16 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.45.0 · 28 décembre 2026 · Ce qui t’attend déjà
+
+Deux gains gratuits que rien ne disait, vus dans les vrais combats d’un Chasseur. Avant le niveau 60, avec la bêta.
+
+- **« Un rang t’attend »** : la page Équipement nomme la technique dont l’entraîneur t’apprendrait un meilleur rang, et ce qu’il rapporte. Une seule, la plus utile. Le conseil part dès que tu l’as apprise ([comment](docs/AVANT-60.md#un-rang-qui-attend)).
+- **Et pour ton familier** : « Griffe (Rang 6). ≈ +8,1 DPS. » Dans les journaux publics, 25 familiers sur 29 sont en retard sur Griffe entre les niveaux 34 et 41.
+- **« Sans Aspect du faucon : l’estimation en tire 14 DPS. »** « Mes vrais combats » dit ce que tu avais oublié de mettre sur toi, et dans combien de tes combats : l’aspect et l’aura d’un Chasseur, le cri d’un Guerrier, la Marque du fauve, l’Intelligence des arcanes, l’arme d’un Chaman ([le détail](docs/CARNET.md#ce-quil-avait-oublié-de-mettre-sur-lui)).
+- **L’estimation suit un rang appris** tout de suite. Elle gardait l’ancien jusqu’au prochain changement du personnage.
+- **L’Atelier s’ouvre plus vite** : la première image d’une longue liste attend un tiers de moins pour un tank, et la recherche des objectifs rend la main plus souvent.
 
 ### 0.44.1 · 28 décembre 2026 · Ce que de vrais joueurs avaient sur eux
 

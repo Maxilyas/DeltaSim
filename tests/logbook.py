@@ -87,6 +87,7 @@ function battle(f)
  for j,id in ipairs(f.pet or {}) do acts[#acts+1]={f.seconds*(j-.5)/#f.pet,#acts,function() mockEvent("UNIT_SPELLCAST_SUCCEEDED","pet","x",id) end} end
  table.sort(acts,function(a,b) if a[1]~=b[1] then return a[1]<b[1] end return a[2]<b[2] end)
  for _,one in ipairs(acts) do mockTime=began+math.min(one[1],f.seconds);one[3]() end
+ if f.during then f.during() end
  mockTime=began
  mockEvent("UNIT_SPELLCAST_SUCCEEDED","party1","x",116)
  for _,other in ipairs(f.next or {}) do target=other;mockEvent("PLAYER_TARGET_CHANGED") end
@@ -381,6 +382,73 @@ for _,v in ipairs(Rv.techniques(r)) do if v.pet and v.id==0 then assert(math.abs
 battle{target={level=42,id=1190,name="Ogre"},seconds=30,casts={75,14284},swings={[2]=9},spells=pet,pet={16828,16828}}
 assert(not S.state.reviews[1].petBusy)''')
     print("A friend first, a pet first, a pause, an end without him: what he did while he fought compares, the number of the meter stays OK")
+def off():
+    """What he puts on himself and had not as the fight began: said with what the estimate gets from it, alone or beside the fights of a whole level. Never when the
+    client hid it, when he put it on during the fight, when somebody else gave it, nor for a fight of before."""
+    for token,level,role,cast,mine,other in (("HUNTER",40,None,75,14319,None),("WARRIOR",40,"fury",1680,11549,11549),("DRUID",40,"cat",9849,8907,8907),("SHAMAN",40,"enhancement",17364,None,None)):
+        vm=session(token,level,role);g=vm.globals();g.cast,g.mine,g.other=cast,mine,other
+        said=vm.execute('''
+if S.sheet.needsTalents or not next(S.live.talents) then
+ local t={}
+ for i,step in ipairs(S.companion.steps(DeltaSimCharacter.ParseTalentString(S.companion.builds(true)[1].code),{},nil)) do if i<=level-9 then t[step.talent.key]=step.rank end end
+ S.state.talentString=DeltaSimCharacter.TalentString(t);S.read()
+end
+S.beta.set(true);Log.set(true);mockDrain(60000)
+C_SpellBook=C_SpellBook or {};local knows=true;C_SpellBook.IsSpellKnown=function() return knows end
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) return "Technique "..id end
+auras,from,hides={},"player",false
+C_UnitAuras={GetBuffDataByIndex=function(_,j) if hides then error("secret") end;local id=auras[j];return id and {spellId=id,points={},sourceUnit=from} or nil end}
+local weapon;C_PaperDollInfo=C_PaperDollInfo or {};C_PaperDollInfo.GetTemporaryEnchantmentInfo=function(slot) if slot==16 and weapon then return {enchantID=weapon} end end
+local first=({HUNTER=13165,WARRIOR=6673,DRUID=1126,SHAMAN=8232})[S.class.key]
+local ogre={level=40,id=1190,name="Ogre"}
+-- Every technique that the estimate gets something from was used: only what was off is left to say.
+local all={};for _,id in ipairs(S.beta.learned()) do all[#all+1]=id end
+local own={};for _,rows in pairs({DeltaSimHunterRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks,DeltaSimStrikeRanks}) do for word,list in pairs(rows) do if ({aspect=1,trueshot=1,shout=1,markOfTheWild=1,windfury=1,flametongue=1,rockbiter=1,frostbrand=1})[word] then for _,q in ipairs(list) do own[q[1]]=true end end end end
+local casts={};for _,id in ipairs(all) do if not own[id] then casts[#casts+1]=id end end;for _,id in ipairs({3045,19574,12328}) do casts[#casts+1]=id end
+local function fight(more,during) local list={};for _,id in ipairs(casts) do list[#list+1]=id end;list[#list+1]=more;battle{target=ogre,seconds=40,gap=9,during=during,casts=list,swings={[0]=14,[2]=token=="HUNTER" and 14 or nil},spells=dealt{[6603]=3000}};return S.state.reviews[1] end
+local function told(r) real();Rv.choose(1);Rv.whole=nil;S.Draw();Rv.compare();mockDrain(400000);S.Draw();assert(not S.lastDrawError and r.model,S.lastDrawError or S.review.error);return r.advice end
+local function names(r,id) for _,one in ipairs(r.off or {}) do if one==id then return true end end return false end
+-- Off from one end to the other.
+local r=fight();assert(names(r,first));local text,lost=told(r)
+assert(text and text==T["review.off"]:format("Technique "..first,text:match("(%d+) DPS") or "?"),text)
+lost=tonumber(text:match("(%d+) DPS"));assert(lost>=2,text)
+-- The number is that of the same fight without it.
+local d={duration=40,durationVariation=0,target=r.snapshot.target,rates={}};local x=M.copy(r.snapshot.sheet);local y=M.copy(x);S.beta.without(y,first)
+local function dps(b) local p=M.build(b,d);S.beta.played(p,r.casts,nil,r.petCasts);return DeltaSimEngine.Run(p,3000,5).dps end
+assert(math.abs(dps(x)-dps(y)-lost)<=1+.1*lost,dps(x).." "..dps(y).." "..lost)
+-- The page says it on two lines, whole, in both languages.
+for _,language in ipairs({"en","fr"}) do speak(language);real();Rv.choose(1);S.Draw();Rv.compare();mockDrain(400000);S.Draw();assert(texts():find(T["review.off"]:format("Technique "..first,S.whole(lost)),1,true),texts()) end
+-- On him, or on his weapon: nothing to say. Put on during the fight: neither. By somebody else: neither.
+local function on(who) auras,from={mine},who or "player";weapon=not mine and 283 or nil end
+on();assert(not names(fight(),first));auras,weapon={},nil
+assert(not names(fight(mine or 16362),first))
+if other then
+ on("party1");assert(not names(fight(),first));auras={}
+ -- The friend gives it once the fight has begun: nobody can tell how long he went without. Nor when the client hides the end.
+ assert(not names(fight(nil,function() on("party1") end),first));auras={}
+end
+assert(fight(nil,function() hides=true end).off==nil);hides=false
+-- The shout of the last rank has a name of its own on a sheet.
+if S.class.key=="WARRIOR" then auras,from={25289},"party1";assert(not names(fight(),first));auras={} end
+-- The client hid it as the fight began: nobody knows.
+hides=true;mockCombat=true;assert(fight().off==nil);hides=false
+-- One that he does not know is no advice.
+knows=false;assert(not names(fight(),first));knows=true
+-- A whole level: in how many of the fights that say it. A line of before says nothing.
+real();Rv.whole=true;S.Draw();local sum=Log.level(40);assert(sum.asked==sum.fights-2 and sum.offIn[first]==1,sum.asked.." "..sum.fights.." "..tostring(sum.offIn[first]))
+for _=1,6 do fight() end;sum=Log.level(40);assert(sum.offIn[first]==7 and sum.fights==sum.asked+2)
+real();Rv.whole=true;S.Draw();Rv.compare();mockDrain(900000);S.Draw();sum=Log.level(40)
+assert(sum.advice and sum.advice==T["review.offSome"]:format("Technique "..first,7,sum.advice:match("(%d+) DPS")) and texts():find(sum.advice,1,true),sum.advice)
+-- Once all of them say it, they are counted.
+local rows={};for _,row in ipairs(S.state.log.rows) do if S.state.log.sheets[tonumber(row:match("^%d+"))]:find(",off=",1,true) then rows[#rows+1]=row end end
+S.state.log.rows=rows;Log.known=nil;S.Draw();Rv.compare();mockDrain(900000);S.Draw();sum=Log.level(40)
+assert(sum.asked==sum.fights and sum.advice==T["review.offIn"]:format("Technique "..first,7,sum.asked,sum.advice:match("(%d+) DPS")) and texts():find(sum.advice,1,true),sum.advice)
+for id,line in pairs(S.state.log.sheets) do S.state.log.sheets[id]=line:gsub(",off=[%d/%-]+","") end;Log.known=nil;assert(Log.level(40).asked==0 and #Log.level(40).off==0)
+assert(S.checkup.text():find(", off "..first,1,true),S.checkup.text():match("last=[^;]+"))
+return lost.." DPS of "..S.whole(r.model)''')
+        print("%s level %d without what he puts on himself: %s, told by the fight and by the level OK"%(token,level,said))
+        if token=="HUNTER":drawn(vm,"faucon")
+
 def claimed():
     """An ability is only asked of who learned it, under its own name in both languages, and never one that waits for an enemy whose life is low."""
     vm=session("WARRIOR",50,"fury")
@@ -552,7 +620,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","helped","paused","claimed","full","way","healer")
+PARTS=("low","book","helped","paused","claimed","off","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

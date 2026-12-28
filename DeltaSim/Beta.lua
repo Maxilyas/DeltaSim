@@ -169,16 +169,24 @@ local function ladders()
  return out
 end
 -- What the pet of a Hunter has learned, asked of its own book. Its master teaches it each skill, often late: a real pet is one or two
--- ranks behind. As soon as it knows one skill of its class, those that it does not know are missing.
+-- ranks behind. As soon as it knows one skill of its class, those that it does not know are missing. While it is away, what the last one
+-- lacked still counts, as its family does (UI.lua).
+local function hers(ask) return ranks.pet and ask~=IsSpellKnown and Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Pet or nil end
+local late
 local function untaught(ask,missing)
- local bank=Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Pet
- if not ranks.pet or not bank or ask==IsSpellKnown then return end
+ local bank=hers(ask)
+ if not bank then return end
  local none,any={},false
  for _,rows in pairs(ranks.pet) do for _,row in ipairs(rows) do if row[2]<=S.live.level then
   local ok,has=pcall(ask,row[1],bank)
   if ok and plain(has) and has==true then any=true elseif ok and plain(has) and has==false then none[#none+1]=row[1] end
  end end end
- if any then for _,id in ipairs(none) do missing[id]=true end end
+ if any then late=none
+ else
+  local ok,there=pcall(UnitExists,"pet")
+  if ok and plain(there) and there then late=nil end
+ end
+ for _,id in ipairs(late or {}) do missing[id]=true end
 end
 local missing,seen
 local function unlearned()
@@ -199,6 +207,42 @@ local function unlearned()
  untaught(ask,missing)
  return missing
 end
+-- The ranks of a technique that a level opens, and the place of the last one that is known: 0 when none is.
+local function climbed(ask,ladder,level,bank)
+ local open,last={},0
+ for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=level then
+  open[#open+1]=id
+  local ok,has=pcall(ask,id,bank)
+  if ok and plain(has) and has==true then last=#open end
+ end end
+ return open,last
+end
+-- The best rank of each technique that he knows at a lower one, once his level opens it: {id, ids: all that he lacks up to it, pet: its word in
+-- the book of his pet, which has a level of its own}. A technique of which he knows no rank is a choice, or a talent: no rank waits for him.
+function B.waiting()
+ local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
+ local out,told={},{}
+ if not S.live or type(ask)~="function" then return out end
+ local gone=unlearned()
+ local function add(ladder,level,bank,word)
+  local open,last=climbed(ask,ladder,level,bank)
+  local top=open[#open]
+  if last==0 or last==#open or told[top] then return end
+  local one={id=top,ids={},pet=word}
+  for i=last+1,#open do if not gone[open[i]] then return end;one.ids[open[i]]=true end
+  told[top]=true;out[#out+1]=one
+ end
+ for _,ladder in ipairs(ladders()) do add(ladder,S.live.level) end
+ local bank=hers(ask)
+ local ok,level=pcall(UnitLevel,"pet")
+ if bank and ok and plain(level) and type(level)=="number" then for word,rows in pairs(ranks.pet) do
+  local ladder={ids={},lvl={}}
+  for j,row in ipairs(rows) do ladder.ids[j],ladder.lvl[j]=row[1],row[2] end
+  add(ladder,level,bank,word)
+ end end
+ table.sort(out,function(x,y) return x.id<y.id end)
+ return out
+end
 -- For the diagnostic (Checkup.lua): how many ranks of this level he has learned, out of how many, those above the last one that he knows and
 -- what his pet lacks, and the first one of each technique of which he knows none. The client
 -- forgets the lower ranks of an aura.
@@ -207,12 +251,7 @@ function B.ranks()
  local known,all,list,never=0,0,{},{}
  if not S.live or type(ask)~="function" then return known,all,list,never end
  for _,ladder in ipairs(ladders()) do
-  local open,last={},0
-  for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
-   open[#open+1]=id
-   local ok,has=pcall(ask,id)
-   if ok and plain(has) and has==true then last=#open end
-  end end
+  local open,last=climbed(ask,ladder,S.live.level)
   known,all=known+last,all+#open
   if last==0 then never[#never+1]=open[1] else for i=last+1,#open do list[#list+1]=open[i] end end
  end
@@ -237,6 +276,43 @@ function B.learned()
   if ok and plain(has) and has==true then out[#out+1]=id end
  end end
  return out
+end
+-- ---- what he puts on himself, that lasts longer than a fight, and that the estimate counts from the first blow to the last: the aspect and the
+-- aura of a Hunter, the shout of a Warrior, the mark of a Druid, the intellect of a Mage, what a Shaman puts on his weapon. Each one: the word
+-- of its ranks, then the name of the buff on a sheet, where somebody else can give it too. worn: the sheet itself carries it.
+local lasts=({HUNTER={{"aspect"},{"trueshot","trueshotAura"}},WARRIOR={{"shout","battleShout"}},DRUID={{"markOfTheWild","markOfTheWild",worn=true}},
+ MAGE={{"arcaneIntellect","arcaneIntellect",worn=true}},SHAMAN={{"windfury",weapon=true},{"flametongue",weapon=true},{"rockbiter",weapon=true}}})[S.class and S.class.key] or {}
+local function rows(q) return ranks[q[1]] or (DeltaSimStrikeRanks or {})[q[1]] or {} end
+local function whose(id) for _,q in ipairs(lasts) do for _,row in ipairs(rows(q)) do if row[1]==id then return q end end end end
+-- Those that he knows and that were not there, by the number of their first rank, whatever the one that he has. seen: what was read on him
+-- (Present.lua).
+function B.off(seen)
+ local out,on={},{}
+ for _,id in ipairs(seen.spells) do on[id]=true end
+ for _,q in ipairs(lasts) do
+  local known,there=false,q.weapon and not seen.bare or q[2] and (seen.buffs[q[2]] or seen.buffs[q[2].."2"]) -- 2: the last rank of the shout
+  for _,row in ipairs(rows(q)) do known,there=known or B.knows(row[1]),there or on[row[1]] end
+  if known and not there then out[#out+1]=rows(q)[1][1] end
+  if known and q.weapon then break end
+ end
+ return out
+end
+-- Was it put on during the fight? casts: how often, by spell. Another one on the same weapon is as good.
+function B.renewed(id,casts)
+ local own=whose(id)
+ for _,q in ipairs(own and lasts or {}) do if q==own or q.weapon then for _,row in ipairs(rows(q)) do if casts[row[1]] then return true end end end end
+ return false
+end
+-- The same sheet without it.
+function B.without(b,id)
+ local q=whose(id)
+ if not q then return end
+ if q.weapon then b.options.imbue="none"
+ elseif q.worn then b.buffs[q[2]]=nil
+ else
+  b.taught=b.taught or {}
+  for _,row in ipairs(rows(q)) do b.taught[row[1]]=false end
+ end
 end
 -- What a Hunter carries for his bow (Character.lua): the damage a second of his arrows, the haste of his quiver. What the client does not
 -- say stays open: the engine then takes what most have at his level (D.supplies, HunterCombat.lua).
@@ -290,13 +366,22 @@ function B.played(p,casts,fights,pet)
   p.options[key]=n<.5*(fights or 1)
  end
 end
+-- taught: ranks that a question gives him (true) or takes from him (false), beside those that the client knows.
+local function supposed(taught)
+ local gone=unlearned()
+ if not taught then return gone end
+ local out={}
+ for id in pairs(gone) do if taught[id]==nil then out[id]=true end end
+ for id,has in pairs(taught) do if not has then out[id]="off" end end -- not even the rank that a talent gives (HunterCombat.lua)
+ return out
+end
 -- The fight that the player chose is one of level 60: in its place, the one of his level.
 DeltaSimStage.over(M,"build",function(build) return function(b,settings)
  -- Without a character in front of it, a sheet says by itself what it lacks and how it plays (tests/low_paladin.py).
  if not b.at or b.at>=60 or not S.live then return build(b,settings) end
  if settings==DeltaSimDB then settings=B.settings() end
  -- role: the spells of a Mage follow the page that he reads, not only his talents.
- b.lack,b.unlearned,b.shots,b.role=lacking(b),unlearned(),carried(),S.roles.now and S.roles.now.key or nil
+ b.lack,b.unlearned,b.shots,b.role=lacking(b),supposed(b.taught),carried(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
  -- A Consecration is for several: a tank meets two at once.
  for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] and not (holds() and key=="noConsecration") then p.options[key]=true end end
@@ -361,6 +446,10 @@ local function sign(b)
  for _,hand in ipairs({"mh","oh"}) do local q=b.poisons and b.poisons[hand];out[#out+1]=q and q.kind..q.rank or "" end
  for slot=16,17 do out[#out+1]=b.stones and b.stones[slot] or "" end
  out[#out+1]=DeltaSimCharacter.TalentString(b.talents or {})
+ local taught={}
+ for id,has in pairs(b.taught or {}) do taught[#taught+1]=has and id or -id end
+ table.sort(taught)
+ for _,id in ipairs(taught) do out[#out+1]=id end
  return table.concat(out,",")
 end
 local function blur(margin,doubt,armed) return math.sqrt(margin^2+doubt^2+armed^2) end
@@ -548,5 +637,29 @@ function B.set(on)
  if S.frame and S.frame:IsShown() then S.total() end
  if S.worth then S.worth.wake() end
 end
+-- A rank that he has just learned, or taught to his pet: the estimate and the advice are those of before. The client says that a book changed many
+-- times in a row, and the one of a pet that comes back may be empty for a moment: it is read a second later, and not while he waits for a simulation.
+local due
+local function heard()
+ if not missing or not S.live or S.stale or combat() then return end
+ local before=missing
+ missing=nil
+ if S.same(before,unlearned()) then return end
+ S.changed()
+ if S.frame and S.frame:IsShown() then S.Draw();S.total() end
+end
+local function soon()
+ if due then return end
+ due=true
+ local function read() due=nil;if S.busy then soon() else heard() end end
+ if C_Timer and C_Timer.After then C_Timer.After(1,read) else due=nil;heard() end
+end
 for _,event in ipairs({"PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED"}) do worker:RegisterEvent(event) end
-worker:SetScript("OnEvent",function(_,event) if event=="PLAYER_REGEN_DISABLED" then rest() elseif DeltaSimDB then wake() end end)
+for _,event in ipairs({"LEARNED_SPELL_IN_SKILL_LINE","SPELLS_CHANGED"}) do pcall(worker.RegisterEvent,worker,event) end
+worker:SetScript("OnEvent",function(_,event)
+ if event=="PLAYER_REGEN_DISABLED" then rest()
+ elseif DeltaSimDB then
+  soon()
+  if event=="PLAYER_REGEN_ENABLED" then wake() end
+ end
+end)

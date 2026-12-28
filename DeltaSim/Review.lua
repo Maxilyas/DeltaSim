@@ -97,6 +97,8 @@ local function pace(snap)
 end
 -- Before level 60, a fight shorter than that compares with nothing.
 local LEAST=4
+-- A buff of his own that was off is told from that much DPS on, over all the fights that are read.
+local LOST=1
 -- What he did a second while he fought, for the comparisons before level 60 alone, and whether it is known. A pet has a time of its own: that of its
 -- skills, or the whole fight when it has too few of them.
 function R.rate(r)
@@ -219,6 +221,10 @@ local function readMeter(manual)
    end
    r.casts,r.swings,r.petCasts=ctx and ctx.casts or nil,ctx and ctx.swings or nil,ctx and ctx.petCasts or nil
    r.outcome=ctx and ctx.outcome or nil
+   if ctx and ctx.seen and ctx.seen.off and not r.heals then
+    r.off={}
+    for _,id in ipairs(ctx.seen.off) do if not S.beta.renewed(id,ctx.casts) then r.off[#r.off+1]=id end end
+   end
    if ctx and not r.heals then
     local mine,hers=acting(ctx.acts,S.beta.pause(ctx.pace or pace(ctx.snapshot)),ctx.lasting,ctx.started+ctx.elapsed),#ctx.petActs>=r.duration/8 and acting(ctx.petActs,5) or nil
     -- Nearly the whole fight is the whole fight.
@@ -273,21 +279,28 @@ local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={
 local WEIGHS=.08
 local lasting={"^Seal of","Poison$","Weapon$","Totem$","Aura$","Shield$","^Windfury","^Thorns","^Firebolt","^Lash of Pain","^Execute$","^Hammer of Wrath$"}
 local function presses(name) for _,word in ipairs(lasting) do if name:find(word) then return false end end return true end
-local missed
+local missed,spellName
 -- Several series as one, each with its share of the seconds.
 local function mixed(results,shares)
  local all,out=0,{dps=0,stdev=0,abilities={}}
  for _,seconds in ipairs(shares) do all=all+seconds end
  for j,z in ipairs(results) do
-  local k=shares[j]/all
+  local k=(shares[j] or 0)/all -- a series beyond them asks something else
   out.dps,out.stdev=out.dps+k*z.dps,out.stdev+k*z.stdev
   for name,v in pairs(z.abilities) do out.abilities[name]=out.abilities[name] or {dps=0};out.abilities[name].dps=out.abilities[name].dps+k*v.dps end
  end
  return out
 end
-local function advice(r,p,pressed)
+-- lost: what the best of his own buffs would have brought, and in how many of these fights he went without: {id, delta, fights, of}.
+local function advice(r,p,pressed,lost)
  if not r.casts or not next(r.casts) then return end
  local name,dps=missed(r,pressed)
+ local gone=lost and spellName(lost.id)
+ if gone and (not name or lost.delta*(lost.fights and lost.fights/lost.of or 1)>dps) then
+  if not lost.fights then return T("review.off",gone,S.whole(lost.delta)) end
+  -- Those that an older version kept do not say it: they are not counted among them.
+  return lost.of==r.fights and T("review.offIn",gone,lost.fights,lost.of,S.whole(lost.delta)) or T("review.offSome",gone,lost.fights,S.whole(lost.delta))
+ end
  if name then return T("review.never",name,S.whole(dps)) end
  for _,v in ipairs(S.mana and S.mana.cooldowns or cooldowns[S.class.key] or {}) do
   local name=S.names.spell(v[1]) or S.texts["review.spell."..v[1]]
@@ -318,7 +331,7 @@ function R.compare()
  if S.mana and S.mana.aims then p.options.aim="damage" end
  -- What he had on him that day is not known: a fight of before 0.31, one read by hand, or one where the client hid it. The truth lies between
  -- the preparation of the workshop and nothing at all but his poisons: both are played.
- local jobs,shares={p},nil
+ local jobs,shares,sheet={p},nil,snap.sheet
  -- The fights of a level were not all fought with the same help: each kind of it is played, the four that lasted longest, and counts for its
  -- seconds. The stones of the sheet stay: what a line of the logbook says of them is the number of an enchant.
  if r.fights and r.had then
@@ -333,6 +346,7 @@ function R.compare()
    if one.error then jobs,shares={p},nil;break end
    if S.mana and S.mana.aims then one.options.aim="damage" end
    jobs[j],shares[j]=one,r.had[j][2]
+   if j==1 then sheet=b end
   end
  end
  if not low and not r.carried then
@@ -341,10 +355,19 @@ function R.compare()
   jobs[2]=M.build(bare,d)
   if jobs[2].error then jobs[2]=nil elseif S.mana and S.mana.aims then jobs[2].options.aim="damage" end
  end
+ -- What he puts on himself and did not have: the same fight without it. It counts for nothing in the estimate itself.
+ local first,off=#jobs,{}
+ for _,id in ipairs(low and not r.heals and r.off or {}) do
+  local z=M.copy(sheet);S.beta.without(z,id)
+  local one=M.build(z,d)
+  S.beta.played(one,r.casts,r.fights,r.petCasts)
+  if S.mana and S.mana.aims then one.options.aim="damage" end
+  if not one.error then off[#off+1]=id;jobs[first+#off]=one end
+ end
  local n=DeltaSimDB.iterations
  local icons=S.damageIcons(snap.sheet)
  S.runSeries(jobs,n,nil,nil,function(results)
-  local z,least=results[1],results[2]
+  local z,least=results[1],first>1 and results[2] or nil
   if shares then z,least=mixed(results,shares),nil end
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
   -- False once it was asked: nothing on him that day would have changed it.
@@ -364,7 +387,14 @@ function R.compare()
    local id=S.mana and S.mana.meter and S.mana.meter(name,snap.sheet) or aliases[name] or icon.spell
    if id and v.dps>0 then r.predicted[id]=(r.predicted[id] or 0)+v.dps;pressed[id]=presses(name) or nil end
   end
-  r.advice=not r.heals and advice(r,p,pressed) or nil
+  local lost,most
+  for j,id in ipairs(off) do
+   local delta,margin=S.pairedDiff(results[first+j].samples,results[1].samples,n)
+   local fights=r.fights and r.offIn[id]
+   local weight=delta*(fights and fights/r.asked or 1)
+   if delta>margin and weight>=LOST and (not most or weight>most) then lost,most={id=id,delta=delta,fights=fights,of=r.asked},weight end
+  end
+  r.advice=not r.heals and advice(r,p,pressed,lost) or nil
  end)
 end
 local frame=CreateFrame("Frame")
@@ -381,7 +411,23 @@ local function carried(q)
  if not q.snapshot or q.seen or query(UnitIsDeadOrGhost,"player") then return end
  local seen=S.present.read()
  -- The sheet of the client at that moment, for the diagnosis alone (Checkup.lua).
- if seen and not seen.hidden then q.seen,q.gauge=seen,S.checkup and S.checkup.gauge() or nil end
+ if seen and not seen.hidden then
+  q.seen,q.gauge=seen,S.checkup and S.checkup.gauge() or nil
+  -- Only the start of a fight says that something of his own was off all along.
+  if not q.elapsed and S.beta.on() then seen.off=S.beta.off(seen) end
+ end
+end
+-- What was off as the fight began and is on him at its end came meanwhile, from him or from a friend: nobody knows how long he went without. Nor
+-- when the end says nothing, or when he died.
+local function stays(q)
+ local off=q.seen and q.seen.off
+ if not off or not off[1] then return end
+ local now=not query(UnitIsDeadOrGhost,"player") and S.present.read()
+ if not now or now.hidden then q.seen.off=nil;return end
+ local still,kept={},{}
+ for _,id in ipairs(S.beta.off(now)) do still[id]=true end
+ for _,id in ipairs(off) do if still[id] then kept[#kept+1]=id end end
+ q.seen.off=kept
 end
 -- The first creature that he looks at in this fight is the one that the simulation plays, below level 60 (Beta.lua).
 local function against(q)
@@ -452,7 +498,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  elseif event=="PLAYER_REGEN_ENABLED" and pending then
   pending.elapsed=GetTime()-pending.started
   pending.left=pending.heal and left() or nil
-  carried(pending)
+  carried(pending);stays(pending)
   before={}
   local id=serial
   local function finish(retry)
@@ -468,7 +514,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   if C_Timer and C_Timer.After then C_Timer.After(.6,function()finish(true)end) else finish(false) end
  end
 end)
-local function spellName(id)
+spellName=function(id)
  local name=C_Spell and query(C_Spell.GetSpellName,id)
  return name or query(GetSpellInfo,id) or (id==0 and T("review.swings") or T("review.spell",id))
 end

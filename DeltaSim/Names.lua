@@ -22,6 +22,8 @@ function N.of(id)
  return N.item(id) or i and i.name
 end
 function N.spell(id) return read(C_Spell,"GetSpellName",id) end
+-- Which rank of it: "Rang 3", in the words of the client.
+function N.rank(id) return read(C_Spell,"GetSpellSubtext",id) end
 -- The name of an equipment set.
 function N.set(id) return read(C_Item,"GetItemSetInfo",id) or db.setNames[id] end
 -- A piece with a random suffix, under its whole name: "Cape de magistrat de l’aigle".

@@ -82,7 +82,7 @@ function builders.wish(b)
   local i=db.items[id]
   for _,slot in ipairs(i and M.slots or {}) do
    if M.fits(i,slot) and matches(i.name,S.describe.name(id),id,M.slotNames[slot]) then
-    rows[#rows+1]={key=slot.."i"..id.."/0",id=id,slot=slot,info=i,mine=mine[id.."/0"],place=slot,order=facts and S.engine and i.ilvl or P.priority({id=id,info=i},sets,slot),
+    rows[#rows+1]={key=slot.."i"..id.."/0",id=id,slot=slot,info=i,mine=mine[id.."/0"],place=slot,order=facts and i.ilvl or P.priority({id=id,info=i},sets,slot),
      apply=function(sheet) local ok,err=M.equip(sheet,slot,id);if not ok then return err end end}
    end
   end
@@ -99,7 +99,8 @@ function builders.item(b,slot)
   if R.filter=="mine" and not mine[key] then return end
   local v={id=id,info=i,suffix=sid}
   -- lost: nobody knows where it comes from. It stands after the ones that he can go for.
-  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],lost=not mine[key] and I.where(id)[1][1]==9 or nil,order=facts and S.engine and i.ilvl or P.priority(v,sets,slot),
+  -- Where statistics answer, this order is only the one in which the pieces are read: read() weighs each of them.
+  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],lost=not mine[key] and I.where(id)[1][1]==9 or nil,order=facts and i.ilvl or P.priority(v,sets,slot),
    apply=function(sheet)
     local ok,err=M.equip(sheet,slot,id)
     if not ok then return err end
@@ -112,13 +113,12 @@ function builders.item(b,slot)
      and (S.facts.low() and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) or not S.facts.low() and not i.leveling) and (R.query=="" or matches(i.name,S.describe.name(id),id)) then
    if i.suffix then
     -- One suffix per piece, the best on paper. The others wait behind « Suffixe » once it is tried.
-    local best,top
+    local best,top=facts and S.path.finest(id) or nil
     for _,sid in ipairs(i.suffix) do
-     local s=db.suffixes[sid]
-     if s then
+     if db.suffixes[sid] then
       if mine[id.."/"..sid] or id==b.gear[slot] and sid==b.suffix[slot] then add(id,i,sid) end
-      local order=facts and S.path.measure(id,sid) or P.priority({id=id,info=i,suffix=sid},sets,slot)
-      if not top or order>top then best,top=sid,order end
+      local order=not facts and P.priority({id=id,info=i,suffix=sid},sets,slot)
+      if order and (not top or order>top) then best,top=sid,order end
      end
     end
     if best and not mine[id.."/"..best] and not (id==b.gear[slot] and best==b.suffix[slot]) then add(id,i,best) end

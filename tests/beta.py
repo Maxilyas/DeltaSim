@@ -520,6 +520,87 @@ assert(pet("Raubvogel",26)=="BirdOfPrey" and pet("Wildschwein",5)=="Boar" and pe
 assert(pet("Teufelsjäger",15)=="Cat" and pet("Félin",2)=="Cat","a family that he cannot lead changes nothing")
 return "HUNTER: the beast at his side, until he chooses another one OK"'''))
 
+def waiting(name,level,late,idle):
+    """A better rank waits at his trainer: the strongest one alone, with what the fights of his level say of it, and not a word when the client says
+    nothing, when he knows no rank of it, once he refused it, or a moment after he learned it."""
+    vm=session(name,level);vm.globals().late,vm.globals().idle=vm.table_from(late),vm.table_from(idle)
+    print(vm.execute(r"""
+local gone={}
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) return "Technique "..id end;C_Spell.GetSpellSubtext=function(id) return "Rang de "..id end
+local function client(ask) C_SpellBook={IsSpellKnown=ask};S.version=S.version+1;S.read(true) end
+local function told() for i=1,4 do S.tips.rows();settle() end;local out={};for _,e in ipairs(S.tips.rows()) do if e.key:find("^tip/rank") then out[#out+1]=e end end;return out end
+client(function() return true end);assert(#told()==0,"he knows everything")
+client(function() return false end);assert(#told()==0,"a client that says no to everything says nothing")
+client(function(id) if not gone[id] then return true end end);for _,id in ipairs(late) do gone[id]=true end;assert(#told()==0,"no answer is no refusal")
+client(function(id) return not gone[id] end)
+local rows=told();assert(#rows==1,#rows.." ranks told: a list is read by nobody")
+local e=rows[1];assert(e.key=="tip/rank/own" and e.name=="Technique "..late[1].." (Rang de "..late[1]..")" and e.caption==S.text("rank.own") and e.quiet,e.name)
+assert(e.worth.delta>e.worth.margin and e.worth.delta>=S.tips.least)
+-- The number is that of the fights, with this rank and without it.
+local base=L.baseline();local z=M.copy(base);e.put(z)
+local gain=DeltaSimEngine.Run(M.build(z,DeltaSimDB),4000,11).dps-DeltaSimEngine.Run(M.build(base,DeltaSimDB),4000,11).dps
+assert(math.abs(gain-e.worth.delta)<=e.worth.margin,gain.." and "..e.worth.delta)
+for _,one in ipairs(B.waiting()) do local y=M.copy(base);y.taught=one.ids;local r=B.tell(base,y,16,"rank/"..one.id);assert(not r or r.delta<=e.worth.delta,one.id.." brings more") end
+-- One that changes nothing in his fights is not worth the walk.
+gone={};for _,id in ipairs(idle) do gone[id]=true end;client(C_SpellBook.IsSpellKnown);assert(#idle==0 or #B.waiting()>0 and #told()==0,"a useless rank")
+gone={};for _,id in ipairs(late) do gone[id]=true end;client(C_SpellBook.IsSpellKnown);assert(#told()==1)
+-- On the screen, in both languages, then the refusal of the player: this rank is never named again.
+DeltaSimDB.goalsAuto=true;if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.advise("tip/rank/own");S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+local v=S.essentialModel();assert(v.selected.key=="tip/rank/own" and v.action.label==S.text("coat.hush") and v.selected.note==S.text("rank.ownWhy"))
+-- The card of a level that names it on the screen says it first.
+local R=S.reminders;local was,named=R.active,S.companion.told
+R.active,S.companion.told=true,{[late[1]]=true};for _,q in ipairs(S.tips.rows()) do assert(q.name~=e.name,"said twice") end;R.active,S.companion.told=was,named
+-- Learned at last: the client says so, and the estimate follows without another click.
+local before=B.total();gone[late[1]]=nil;mockEvent("LEARNED_SPELL_IN_SKILL_LINE",late[1],1,false);for i=1,3 do settle();S.tips.rows() end
+local after=told();assert(not after[1] or after[1].name~=e.name,"still told")
+B.total();settle();assert(B.total()>before,B.total().." after "..before)
+gone[late[1]]=true;mockEvent("SPELLS_CHANGED");assert(told()[1].name==e.name);told()[1].go();S.Draw()
+after=told();assert(not after[1] or after[1].name~=e.name,"refused and told again");assert(S.state.refused["rank/"..late[1]])
+return string.format("%s level %d: a rank that waits brings %+.1f DPS (%+.1f), told alone, until he learns it or refuses it OK",S.class.key,S.live.level,e.worth.delta,gain)"""))
+
+def beast():
+    """The same for the pet of a Hunter: the rank that its own level opens, of a skill that it knows, and what the client proves of the way to learn it."""
+    vm=session('HUNTER',40)
+    print(vm.execute(r"""
+Enum=Enum or {};Enum.SpellBookSpellBank={Player=0,Pet=1}
+local R=DeltaSimHunterRanks.pet
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) return "Technique "..id end;C_Spell.GetSpellSubtext=function(id) return "Rang de "..id end
+local family,lvl,knows,points="Bear",40,{},{0,0}
+UnitCreatureFamily=function(unit) if unit=="pet" then return family end end
+local there=UnitExists;UnitExists=function(unit) if unit=="pet" then return family~=nil end return there(unit) end
+local level=UnitLevel;UnitLevel=function(unit) if unit=="pet" then return lvl end return level(unit) end
+C_PetInfo={GetPetTrainingPoints=function() return points[1],points[2] end}
+C_SpellBook={IsSpellKnown=function(id,bank) if bank==1 then return family~=nil and knows[id]==true end return true end}
+local function told() S.version=S.version+1;S.read(true);for i=1,4 do S.tips.rows();settle() end;local out={};for _,e in ipairs(S.tips.rows()) do if e.key:find("^tip/rank") then out[#out+1]=e end end;return out end
+local function learn(word,upto) for j,row in ipairs(R[word]) do knows[row[1]]=j<=upto or nil end end
+assert(S.live.beast=="Bear" or not told()[1],"a pet that says nothing")
+learn("Claw",2);learn("Bite",6);learn("Swipe",3)
+local rows=told();assert(S.live.beast=="Bear" and #rows==1 and rows[1].key=="tip/rank/pet",#rows)
+local e=rows[1];assert(e.name=="Technique "..R.Claw[6][1].." (Rang de "..R.Claw[6][1]..")" and e.caption==S.text("rank.pet") and e.note:find("Technique 5149",1,true),e.name)
+assert(e.worth.delta>4 and e.worth.delta>e.worth.margin,e.worth.delta)
+local whole=e.worth.delta
+-- Its level is its own: at 30 it can learn the fourth rank, no more.
+lvl=30;rows=told();assert(rows[1].name=="Technique "..R.Claw[4][1].." (Rang de "..R.Claw[4][1]..")" and rows[1].worth.delta<whole,rows[1].name);lvl=40
+-- A skill of another family is no advice, and one of which it knows no rank is a choice.
+learn("Swipe",0);learn("LavaBreath",1);rows=told();assert(#rows==1 and rows[1].name==e.name)
+-- Not one of its points is left: it learns nothing today.
+points={120,120};assert(#told()==0);points={120,90};assert(#told()==1);points={0,0}
+-- While it is away, the estimate keeps what it lacked. Another one that knows everything lacks nothing.
+local function dps() return DeltaSimEngine.Run(M.build(S.sheet,DeltaSimDB),1200,3).dps end
+local with=dps();family=nil;S.version=S.version+1;S.read();assert(dps()==with,dps().." and "..with.." "..S.sheet.options.pet)
+family="Bear";for _,list in pairs(R) do for _,row in ipairs(list) do knows[row[1]]=true end end;assert(#told()==0 and dps()>with)
+-- The client says ten times that a book changed, and a pet that comes back has an empty one for a moment: one look, a second later, and never
+-- under a simulation that he waits for.
+local later,n,changed,full={},0,S.changed,knows
+C_Timer={After=function(_,fn) later[#later+1]=fn end};S.changed=function(...) n=n+1;return changed(...) end
+local function look() local list=later;later={};for _,fn in ipairs(list) do fn() end end
+knows={};for _=1,10 do mockEvent("SPELLS_CHANGED") end;knows=full;assert(#later==1);look();assert(n==0 and #later==0,"an empty book for a moment")
+knows={};for id in pairs(full) do knows[id]=true end;for j=3,#R.Claw do knows[R.Claw[j][1]]=nil end
+S.busy=true;mockEvent("SPELLS_CHANGED");look();assert(n==0 and #later==1,"under a simulation");S.busy=nil;look();assert(n==1 and #later==0,n)
+S.changed,C_Timer,knows=changed,nil,full
+return string.format("HUNTER level 40: the Claw of his bear waits for four ranks, %+.1f DPS; its own level, its own points, its own family OK",whole)"""))
+
 def hunter():
     """What a Hunter does alone, what he carries for his bow, what his pet has learned, which weapons count: each goes from the client to
     his fights, and from his own fights to their estimate."""
@@ -555,6 +636,7 @@ C_SpellBook={IsSpellKnown=function(id,bank) if bank==1 then return not behind[id
 p=now();local young=dps(p)
 local missing=0;for id in pairs(p.unlearned) do assert(behind[id],id);missing=missing+1 end
 assert(missing>=5 and young<whole,missing.." "..young.." "..whole)
+local there=UnitExists;UnitExists=function(unit) return unit=="pet" or there(unit) end
 C_SpellBook={IsSpellKnown=function(id,bank) return bank~=1 end};p=now()
 assert(next(p.unlearned)==nil and dps(p)==whole,"a pet that knows nothing is a client that says nothing")
 C_SpellBook=nil
@@ -742,11 +824,11 @@ return table.concat(out,"\n")""")
     assert a==b,[p for p in zip(a.split("\n"),b.split("\n")) if p[0]!=p[1]][:3]
     print("%s %d: a list read over several images ends like one read at once, %s, %d lines OK"%(name,level,"with its fights" if beta else "statistics",len(a.split("\n"))))
 
-PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","hunter")
+PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","waiting","beast","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(tree=[(name,) for name in ROLE if name not in HOLD],kept=[(name,) for name in ROLE if name not in ('ROGUE','WARRIOR',*HOLD)],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
+    each=dict(waiting=[('WARRIOR',40,(20660,),(8380,)),('MAGE',40,(8408,),()),('ROGUE',40,(8621,),(1767,)),('DRUID.cat',40,(5201,),()),('PALADIN',40,(20918,),(20306,)),('SHAMAN.enhancement',40,(10412,),())],tree=[(name,) for name in ROLE if name not in HOLD],kept=[(name,) for name in ROLE if name not in ('ROGUE','WARRIOR',*HOLD)],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
      rare=[(name,42) for name in ROLE],
      spread=[(name,level,beta) for name,level in (('PALADIN',38),('ROGUE',30)) for beta in (False,True)],hands=[('ROGUE',),('WARRIOR',)],blows=[(20,),(40,)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])

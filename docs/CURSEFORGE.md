@@ -59,6 +59,14 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.45.0
+
+- "A rank waits for you": below level 60, the Gear page names the ability whose better rank your trainer can teach you, and the DPS that it brings. Only one, the most useful. It leaves as soon as you have learned it.
+- The same for the pet of a Hunter: "Claw (Rank 6), about +8.1 DPS". In public logs, 25 pets out of 29 are behind on Claw between levels 34 and 41.
+- "Without Aspect of the Hawk: the estimate gets 14 DPS from it." My real fights tells what you forgot to put on yourself, and in how many of your fights: the aspect and the aura of a Hunter, the shout of a Warrior, Mark of the Wild, Arcane Intellect, what a Shaman puts on his weapon.
+- The estimate follows a rank as soon as you learn it. It kept the old one until something else changed on your character.
+- The long lists of the workshop open faster, most of all for a tank.
+
 ## Changelog · 0.44.1
 
 - My real fights counts what you really had on you: the bonuses of the world (Rallying Cry, Might of Stormwind, Warchief's Blessing, Songflower and the others) and the exact rank of each buff. The estimate could be a quarter too low, and your percentage too flattering.

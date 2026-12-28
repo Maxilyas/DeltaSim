@@ -103,6 +103,8 @@ local function numbers(seen)
  -- The stance of a Warrior, the form of a Druid or of a Priest: the numbers above are those of it.
  add("form",short((ask(GetShapeshiftFormID))))
  add("on",seen and (seen.told~="" and seen.told or "-"))
+ -- What he puts on himself and had not (Beta.lua, B.off): absent when the start of the fight does not say.
+ add("off",seen and seen.off and (seen.off[1] and table.concat(seen.off,"/") or "-"))
  return table.concat(out,",")
 end
 -- What it wore, read from the client itself: the window may not have looked since a piece was changed.
@@ -247,16 +249,18 @@ function L.level(level,healed)
  L.known=L.known or {}
  local key=healed and -level or level
  if L.known[key]~=nil then return L.known[key] or nil end
- local at,blade,on={},{},{}
+ local at,blade,on,off={},{},{},{}
  for id,text in pairs(b.sheets) do
   local q=split(text,";")
   on[id]=(","..(q[6] or "")):match(",on=([%d/:%-]+)") or ""
+  off[id]=(","..(q[6] or "")):match(",off=([%d/%-]+)")
   at[id],blade[id]=tonumber(q[1]),tonumber((","..(q[3] or "")):match(",16=(%d+)"))
  end
  local all
  local sum={heals=healed or nil,spells={},casts={},pet={},petCasts={},swings={[0]=0,[1]=0,[2]=0},weapons={}}
  local by,had={},{}
  local timed,busy,pets=0,0,0
+ local asked,gone,list=0,{},{}
  for _,text in ipairs(b.rows) do
   local r=L.read(text)
   if r and at[r.sheet]==level and r.heals==(healed or nil) then
@@ -264,6 +268,10 @@ function L.level(level,healed)
    local id=not healed and blade[r.sheet]
    if id then by[id]=tally(by[id],r.duration,r.total) end
    had[on[r.sheet]]=(had[on[r.sheet]] or 0)+r.duration
+   if off[r.sheet] then
+    asked=asked+1
+    for word in off[r.sheet]:gmatch("%d+") do local id=tonumber(word);if not S.beta.renewed(id,r.casts) then gone[id]=(gone[id] or 0)+1 end end
+   end
    if r.busy then timed,busy,pets=timed+r.duration,busy+r.busy,pets+(r.petBusy or r.duration) end
    for _,part in ipairs({"spells","casts","pet","petCasts"}) do
     for spell,n in pairs(r[part]) do sum[part][spell]=(sum[part][spell] or 0)+n end
@@ -276,6 +284,9 @@ function L.level(level,healed)
  sum.level=level
  -- How long he fought in all, once nine tenths of these seconds say it: the others are taken for alike.
  if timed>=.9*sum.duration then sum.busy,sum.petBusy=busy*sum.duration/timed,pets*sum.duration/timed end
+ -- In how many of those that say it a buff of his own was off: {spell=fights}, out of so many.
+ for id in pairs(gone) do list[#list+1]=id end
+ table.sort(list);sum.off,sum.offIn,sum.asked=list,gone,asked
  -- What he carried in them, and for how many seconds: {what, seconds}, the longest first. "" for a fight of before 0.44.1, which does not say.
  sum.had={}
  for what,seconds in pairs(had) do sum.had[#sum.had+1]={what,seconds} end

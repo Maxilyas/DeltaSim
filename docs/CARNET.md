@@ -9,6 +9,7 @@ La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour to
 - son vrai DPS, technique par technique : combien de fois, et combien par coup, ratés compris ;
 - là où ses combats sont simulés, au niveau 60 et dans la bêta, le même combat rejoué à côté avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) : le rang exact de chaque amélioration et les bonus du monde. L’infobulle des barres les nomme ;
 - la technique qui manque le plus, quand le joueur la connaît, qu’elle pèse au moins 8 % de l’estimation et qu’il ne l’a jamais lancée : « Jamais lancé ici : Horion sacré. L’estimation en tire 33 DPS. » C’est un constat. Rien n’est dit d’un sceau, d’un poison, d’un totem ou d’une aura, qui peuvent être là avant le combat, ni quand le jeu ne dit pas ce qui a été lancé ;
+- ou ce qu’il a oublié de mettre sur lui, quand cela compte davantage : « Sans Aspect du faucon : l’estimation en tire 14 DPS. » Sur tout un niveau : « dans 37 de tes 68 combats ». [Le détail](#ce-quil-avait-oublié-de-mettre-sur-lui) ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
 
 Un soigneur y lit [ses soins](#le-combat-dun-soigneur) à la place.
@@ -18,6 +19,17 @@ Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux »
 **La comparaison ne porte que sur le temps où il se bat.** Le compteur du jeu commence au premier coup d’un camarade ou du familier, et finit à la mort de la dernière créature. Les vrais joueurs de la bêta, eux, ont été mesurés sur ce qu’ils faisaient. L’addon note donc l’heure de chaque sort et de chaque coup (`UNIT_SPELLCAST_SUCCEEDED`, `PLAYER_SWING`), et compte du premier geste au dernier, sans les longues pauses (`acting`, `Review.lua`). Une pause est longue quand elle dépasse ce que prend un coup de son arme la plus lente, sa hâte comprise, plus une seconde et demie pour un pas ou un sort (`S.beta.pause`) : 5,3 secondes avec une masse de 3,8. Jamais moins de 3,5, ni de 5 pour qui lance des sorts ou tient. Un sort qui agit seul, une morsure, une brûlure, compte aussi longtemps qu’il agit. Le familier a son propre temps, celui de ses techniques. Le DPS du compteur reste écrit : « 47–112 », avec « 36 s, dont 15 s à te battre », et c’est 112 qui se compare à l’estimation, aux techniques et aux vrais joueurs. Au niveau 60, rien ne change : un boss dure ce que dure son combat. Un combat sans ces heures, saisi à la main ou d’avant la 0.44.1, a sa part de l’estimation, mais aucune place parmi les vrais joueurs. Moins de quatre secondes à se battre ne se comparent à rien, et la page le dit. La phrase à partager donne le DPS, la durée et la part de ce même temps.
 
 **Tout un niveau** se rejoue avec ce que chaque combat avait : le carnet note ce que le joueur portait, chaque sorte de combat est jouée, les quatre qui ont duré le plus longtemps, et compte pour ses secondes (`sum.had`). Un combat gardé avant la 0.44.1 ne le dit pas : la page prévient que son estimation est trop basse si le joueur avait un bonus du monde.
+
+## Ce qu’il avait oublié de mettre sur lui
+
+Une amélioration à soi dure plus longtemps qu’un combat, et l’estimation la compte du premier coup au dernier (`B.off`, `Beta.lua`) : l’Aspect du faucon et l’Aura de précision d’un Chasseur, le Cri de guerre d’un Guerrier, la Marque du fauve d’un Druide, l’Intelligence des arcanes d’un Mage, ce qu’un Chaman met sur son arme. Le Paladin n’y est pas : l’estimation ne compte sa bénédiction que si elle est sur lui. Un totem et un sceau non plus : ils se posent pendant le combat.
+
+- **« Sans » est un fait lu**, au début du combat et à sa fin : elle n’est pas sur le joueur, il en connaît un rang, et il ne l’a pas lancée entre les deux. Donnée par un autre, avant ou pendant, elle ne manque pas. Cachée par le jeu, ou le joueur mort à la fin, rien n’est dit.
+- **Sur tout un niveau**, le total n’est écrit que si tous ses combats le disent : ceux d’avant la 0.45 se taisent, et la phrase devient « dans 3 de tes combats ».
+- **Le nombre vient du même combat**, joué avec et sans elle, talents compris. Avec Deadly Aspects, qui accélère les tirs, l’Aspect du faucon rapporte près du double de sa seule puissance d’attaque. Il n’est dit qu’au-delà de sa marge, et de 1 DPS sur l’ensemble des combats lus.
+- **C’est fréquent** : dans les journaux publics qui le disent, près d’un tir sur cinq part sans l’Aspect du faucon, et un coup de Guerrier sur trois sans son cri.
+
+Avant le niveau 60 seulement, avec la bêta.
 
 ## Le combat d’un soigneur
 
@@ -59,6 +71,7 @@ DeltaSim-carnet-1;0.30.0;ROGUE;NightElf;2 T1;23;;16=2140,17=…;talents;323/;str
 - **`T` et son numéro** : une tenue. Niveau ; rôle ; pièces ; talents ; revêtements ; chiffres de la fiche. Une tenue n’est écrite qu’une fois.
 - **`C` et le numéro de sa tenue** : un combat. Niveau, rang et numéro de la créature ; adversaires ; groupe ; secondes ; total ; `sort=dégâts/fois` ; coups de la main droite, de la gauche, tirs. Le sort 0 est celui des coups simples.
 - **`on=` dans les chiffres de la fiche** : ce qu’il portait, `on=19837/22888/460939`, avec sa valeur pour un repas (`1248420:20`), ou `on=-` pour rien. Absent quand le jeu l’a caché, et avant la 0.44.1.
+- **`off=` à côté** : ce qu’il met sur lui d’ordinaire et qui manquait au début du combat, par son premier rang, `off=13165`, ou `off=-` pour rien. Absent quand personne ne le sait.
 - **Après les tirs, `8/11/0/15.2/30`** : les secondes où il s’est battu, puis celles de son familier. Absentes d’un combat soigné, et avant la 0.44.1.
 - **`S` à la place de `C`** : la même ligne pour un combat soigné, en soins. Dans le fichier du jeu, un `s` devant le numéro de la tenue. Une version d’avant la 0.44 ne sait pas la lire et l’efface de son fichier, sans toucher au reste.
 

@@ -296,6 +296,7 @@ local function collect(work,pause)
    p.rows[#p.rows+1]=row
    if not row.rank then rows[#rows+1]=row end
    row.rank=math.min(row.rank or j,j)
+   pause()
   end
  end
  for _,p in pairs(places) do
