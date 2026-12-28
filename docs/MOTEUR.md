@@ -266,12 +266,33 @@ WoWSims dit si les règles sont bien recopiées. De vrais combats disent si le n
 - **La cadence fait l’écart.** Avec ce qu’il avait sur lui, le joueur du milieu fait 0,78 fois le DPS simulé : il lance moins souvent, s’écarte, hésite. L’écart change avec le rôle, de 0,61 en Givre à 0,86 en Affliction.
 - **Face au DPS affiché en raid**, qui suppose toute la préparation, le milieu descend entre 0,53 et 0,78 selon le rôle.
 
-L’addon s’en sert de deux façons (`B.raid`, `B.raiders` et `B.lone`, dans `Beta.lua`), pour les 18 rôles qui ont au moins 20 combats :
+L’addon s’en sert de deux façons (`B.raid`, `B.raiders` et `B.lone`, dans `Beta.lua`), pour les 21 rôles qui ont au moins 20 combats :
 
 - **Mes vrais combats** place le joueur parmi les vrais, avec la barre verte de [la bêta](AVANT-60.md) : sur ces deux boss, une seule cible, et un combat d’une minute au moins pour la phrase. Les autres boss gardent la seule simulation.
 - **Le DPS de raid** porte une phrase : entre quels nombres se tient la moitié des vrais joueurs du même rôle, ramenés à l’équipement de celui qui lit.
 
-Ce que ces combats ne disent pas : un rapport tait le plat mangé, le peuple et les totems des voisins. L’outil les déduit des statistiques du joueur. Et ceux qui publient leurs combats jouent peut-être mieux que les autres.
+### Les tanks
+
+Un tank est jugé sur ce qu’il encaisse. C’est donc ce qui a été relu, coup par coup : 41 938 coups de treize boss, dans 706 combats de décembre 2026 (`tools/raid_tanks.py`). Un rapport dit ce que devient chaque coup, l’armure du tank à cet instant et ce qu’il a sur lui.
+
+- **La table des coups est juste.** Sur cent coups de onze boss, 31 075 en tout :
+
+| | Ratés | Esquivés | Parés | Bloqués | Critiques | Écrasants | Normaux |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| En vrai | 9,3 | 16,8 | 10,4 | 33,7 | 1,0 | 9,6 | 19,2 |
+| La table de `Foe.lua` | 8,8 | 17,1 | 10,7 | 34,2 | 1,0 | 9,8 | 18,4 |
+
+- **Les ratés en plus** sont ceux d’Essaim d’insectes : deux points de plus tant qu’il est sur le boss, un quart du temps là où il a été relevé.
+- **Ce qui reste d’un coup est exact.** 21 706 coups encaissés : armure, posture, Iron Creed, critique doublé, écrasant une fois et demie. 96 sur cent tombent à moins de 1 % de la formule. Un bouclier retire 77 points à un Guerrier, 76 dans l’addon ; 82 et 79 à un Paladin.
+- **Le tout ensemble, techniques comprises**, sur Ancient of Decay, le boss dont l’addon joue les coups. D’un coup, un Ours laisse passer 24,2 %, 24,1 dans nos combats ; un Guerrier 23,2 contre 21,9 ; un Paladin 22,9 contre 20,7.
+- **« % survie » range bien les tanks.** Ceux qui doivent laisser passer le moins, d’après l’addon, sont ceux qui laissent passer le moins : du premier au dernier tiers, 20,5, 22,4 et 26,5 % pour les Guerriers, 21,0, 22,8 et 24,7 pour les Paladins, 21,9, 22,9 et 27,9 pour les Ours.
+- **Leurs coups sont justes, leur cadence fait l’écart**, comme chez les autres. Une technique fait en vrai 97 à 101 % de ce que dit l’addon. Avec ce qu’il avait sur lui, le tank du milieu fait 0,67 fois les dégâts simulés chez les Guerriers (96 combats), 0,73 chez les Paladins (48), 0,64 chez les Ours (29). Seuls comptent ceux qui ont tenu un des deux boss d’un bout à l’autre.
+
+Deux boss sont à part. L’un fait rater un coup sur cinq à tout le monde. **Ancient of Decay** se fait esquiver 2,6 points de moins que prévu et parer 1,6 de moins, sur 4 785 coups. Un point vient du totem de Grâce aérienne : l’armure du tank montre qu’il en sort souvent. Le reste n’est pas expliqué. C’est à peu près ce qui sépare les Guerriers de nos combats, et la moitié de ce qui en sépare les Paladins : leur Bouclier sacré est levé pour 76 coups sur cent, contre 92 ici. Aucun nombre du moteur n’a été changé pour ce boss.
+
+### Ce qu’ils ne disent pas
+
+Un rapport tait le plat mangé, le peuple et les totems des voisins. L’outil les déduit des statistiques du joueur. Et ceux qui publient leurs combats jouent peut-être mieux que les autres.
 
 ## Vérifier
 

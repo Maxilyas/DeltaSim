@@ -265,6 +265,29 @@ r.snapshot.target.count=3;S.Draw();assert(not texts():find(folk,1,true));r.snaps
 S.context.apply("raid");mockDrain(60000);assert(S.beta.crowd(100) and S.beta.crowd(100):find("en raid",1,true))
 S.context.apply("solo");mockDrain(60000);assert(S.beta.crowd(100)==nil)
 ''',name="present dungeon")
+    # Who holds the boss stands among those who held it: his damage, whatever he asks of his pieces. The number of his window says it when it is a DPS.
+    for token,role,name in (("WARRIOR","tank","WARRIOR.tank"),("DRUID","bear","DRUID.bear")):
+        vm=logbook.session(token,60,role)
+        vm.globals().name=name
+        print(vm.execute(CLIENT+'''
+local R=S.beta
+for j=1,#DeltaSimPresets do
+ local q=M.preset(j,true)
+ if q.role=="tank" or q.role=="bear" then for _,b in ipairs({S.sheet,S.live}) do b.talents,b.options,b.needsTalents,b.fallback=M.copy(q.talents),M.copy(q.options),nil,nil end;break end
+end
+local table_=assert(R.raiders(S.sheet));assert(table_==R.raid[S.class.key].hold and #table_==7 and table_[1]>=20 and table_[2]<table_[3] and table_[3]<table_[4] and table_[7]<table_[4])
+mockEvent("ENCOUNTER_START",53344,"Un raid",9,20)
+battle{target={level=63,id=12017,name="Le boss"},seconds=90,casts={11601},swings={[0]=20,[1]=0},spells=dealt{[6603]=20000}}
+mockEvent("ENCOUNTER_END",53344,"Un raid",9,20,1)
+real();press(T["real.compare"]);mockDrain(900000)
+local r=S.state.reviews[1];assert(r.model and r.raid,tostring(S.review.error))
+r.dps=(table_[3]+.01)*r.model;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+assert(texts():find(T["raid.ratio.high"]:format(T["folk.hold"],math.floor((table_[3]+.01)*100+.5)),1,true) and texts():find(T["beta.folk"]:format(T["folk.hold"]),1,true),texts())
+S.context.apply("raid");mockDrain(60000)
+S.roles.aim("hold");mockDrain(60000);assert(S.beta.crowd(100)==nil,"seconds are no DPS")
+S.roles.aim("damage");mockDrain(60000);assert(S.beta.crowd(100):find(T["folk."..name],1,true))
+return "Real "..name..": he has his place, and the sentence stands beside his damage alone OK"''',name="present tank"))
+        logbook.drawn(vm,"en-raid-"+role)
     # The note under the bars has four lines: the sentence is whole, or left to the tooltip of the number.
     said=[]
     for token,role in (("ROGUE",None),("MAGE","fire"),("WARLOCK",None),("SHAMAN","enhancement"),("PRIEST","shadow")):

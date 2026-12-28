@@ -451,7 +451,10 @@ local function report(ui,F,T,r,X,Y,w,h)
  -- One short fight is luck for a good part: he has his place among them once a minute was counted.
  local sure=place and r.duration>=60
  local function hundred(v) return math.floor(v*100+.5) end
- local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,T("folk."..(beta and S.beta.who() or S.class.key)),hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and r.least and T("real.between",hundred(ratio),hundred(r.dps/r.least)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ -- A tank stands among tanks: their whole name would not fit in the sentence.
+ local holds=S.roles.now and S.roles.now.side=="hold"
+ local folk=T("folk."..(holds and "hold" or beta and S.beta.who() or S.class.key))
+ local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,folk,hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and r.least and T("real.between",hundred(ratio),hundred(r.dps/r.least)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  local line,size=F.snug(text,16,w-40,13)
  F.text(ui,X+20,Y+10,w-40,28,line,ratio and F.gold or F.ink,size)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
@@ -471,14 +474,14 @@ local function report(ui,F,T,r,X,Y,w,h)
  -- Where the half in the middle of the real players of his class stands, beside the same estimate.
  local lower=place and 26 or 0
  if place then
-  local y,folk=Y+118,T("beta.folk",T("folk."..S.class.key))
+  local y,crowd=Y+118,T("beta.folk",T("folk."..(holds and "hold" or S.class.key)))
   local function at(j) return (wide-2)*real[j]*r.model/top end
-  F.text(ui,X+20,y,120,22,F.fit(folk,13,118),F.dim,13)
+  F.text(ui,X+20,y,120,22,F.fit(crowd,13,118),F.dim,13)
   F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
   F.fill(ui,X+141+at(2),y+5,at(4)-at(2),12,"5FA86B")
   F.fill(ui,X+140+at(3),y+5,2,12,"FFFFFF")
   F.text(ui,X+w-110,y,90,22,whole(real[2]*r.model).."–"..whole(real[4]*r.model),F.dim,13,"RIGHT")
-  ui.hit(X+16,y,w-36,24,nil,folk.."\n"..T(beta and "beta.among" or "raid.among",real[1],T("folk."..(beta and S.beta.who() or S.class.key))))
+  ui.hit(X+16,y,w-36,24,nil,crowd.."\n"..T(beta and "beta.among" or holds and "raid.amongHold" or "raid.among",real[1],T("folk."..((beta or holds) and S.beta.who() or S.class.key))))
  end
  if r.least then ui.hit(X+16,Y+62,w-36,54,nil,T("real.blind"))
  elseif r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end

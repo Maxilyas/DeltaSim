@@ -29,26 +29,28 @@ function B.place(ratio,r)
  if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
 end
 -- The same at level 60, on a boss of a raid who stands alone (docs/MOTEUR.md), by the tree that holds most of the talents: how many
--- raiders, the three shares of the fight simulated with what they had on them, then those of the whole preparation of a raid.
-B.raid={DRUID={[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
+-- raiders, the three shares of the fight simulated with what they had on them, then those of the whole preparation of a raid. hold: the tanks
+-- who held that boss from one end to the other (tools/raid_tanks.py).
+B.raid={DRUID={hold={29,.56,.64,.72,.43,.51,.61},[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
  HUNTER={[1]={51,.73,.81,.86,.63,.73,.8},[2]={52,.78,.85,.9,.68,.75,.81},[3]={27,.63,.79,.88,.53,.68,.75}},
  MAGE={[1]={86,.68,.78,.88,.54,.65,.71},[2]={50,.7,.77,.81,.61,.68,.73},[3]={26,.54,.61,.67,.48,.53,.64}},
- PALADIN={[3]={89,.71,.8,.9,.56,.63,.71}},
+ PALADIN={hold={48,.7,.73,.84,.54,.6,.66},[3]={89,.71,.8,.9,.56,.63,.71}},
  PRIEST={[3]={58,.71,.8,.88,.63,.71,.83}},
  ROGUE={[1]={48,.69,.79,.87,.56,.66,.74},[2]={51,.63,.76,.83,.51,.62,.69},[3]={86,.72,.79,.89,.6,.64,.76}},
  SHAMAN={[1]={50,.7,.78,.85,.63,.71,.81},[2]={81,.66,.78,.89,.49,.61,.69}},
  WARLOCK={[1]={87,.76,.86,.93,.71,.78,.87}},
- WARRIOR={[1]={54,.58,.67,.83,.51,.58,.72},[2]={89,.58,.66,.75,.46,.53,.62}}}
+ WARRIOR={hold={96,.59,.67,.76,.49,.56,.63},[1]={54,.58,.67,.83,.51,.58,.72},[2]={89,.58,.66,.75,.46,.53,.62}}}
 for key in pairs(B.raid) do if not S.class or key~=S.class.key then B.raid[key]=nil end end
 -- The bosses where they were read: Ancient of Decay and Chillhowl. The Well of Sorrow hurries who fights it, twice the strikes of
 -- anywhere else: 78 raiders in 100 pass the simulation there, 4 in 100 on the two others. The end of the number that names a boss.
 local LONE={[3344]=true,[3491]=true}
 function B.lone(boss) return boss and LONE[boss%10000] or false end
--- Nothing for who holds or heals: these raiders struck.
+-- Nothing for who heals.
 function B.raiders(b)
  local role=S.roles.now
- local list=S.class and (not role or role.side=="kill") and B.raid[S.class.key]
+ local list=S.class and not(role and role.side=="heal") and B.raid[S.class.key]
  if not list or not b or b.at or not b.talents or B.on() then return nil end
+ if role and role.side=="hold" then return list.hold end
  local best,most
  for j,tree in ipairs(DeltaSimData.talentTrees or {}) do
   local n=0
@@ -61,7 +63,7 @@ end
 function B.crowd(dps,brief)
  local on=B.on()
  local fight=not on and S.sheet and S.sheet.autoRaid and S.context.current()
- local r=on and B.among() or fight and fight.key=="raid" and B.raiders(S.sheet)
+ local r=on and B.among() or fight and fight.key=="raid" and not S.measure and B.raiders(S.sheet) -- a tank reads it beside his damage alone
  if not r or not dps then return nil end
  return S.text(on and "beta.real" or brief and "raid.brief" or "raid.real",S.text("folk."..B.who()),S.whole(dps*r[on and 2 or 5]),S.whole(dps*r[on and 4 or 7]))
 end
