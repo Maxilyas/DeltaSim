@@ -151,8 +151,8 @@ function K.text()
  add("gear",table.concat(gear," ")..(late>0 and " waiting "..late or ""))
  add("talents",C.TalentString(live.talents or {}).." ("..M.points(live.talents or {})..(live.unreadable and ", unreadable" or live.fallback and ", supposed" or "")..(C.bought and C.bought~=M.points(live.talents or {}) and ", bought "..C.bought or "")..", free "..tostring(C.unspent())..")")
  add("skills",S.facts.skills())
- local known,all,missing=S.beta.ranks()
- add("ranks",known.."/"..all..(#missing>0 and " missing "..table.concat(missing," ",1,min(12,#missing)) or ""))
+ local known,all,missing,never=S.beta.ranks()
+ add("ranks",known.."/"..all..(#missing>0 and " missing "..table.concat(missing," ",1,min(12,#missing)) or "")..(#never>0 and " never "..table.concat(never," ",1,min(12,#never)) or ""))
  if class.ammo then local mine=C.Shots();add("shots",short(mine.ammo)..","..short(mine.bag)..","..short(mine.quiver)) end
  if class.key=="HUNTER" or class.key=="WARLOCK" then
   add("pet",ask("UnitGUID","pet")..", family "..ask("UnitCreatureFamily","pet")..", speed "..ask("UnitAttackSpeed","pet")..", read "..tostring(S.mana and S.mana.beside and S.mana.beside() or "-"))

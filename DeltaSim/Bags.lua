@@ -174,7 +174,8 @@ end
 if type(hooksecurefunc)=="function" then
  -- The game's own slots know their frame, and are read from it above.
  local function found(button)
-  if type(button)~="table" or button.containerFrame or type(button.GetBagID)~="function" then return end
+  -- Nor those of the bag bar, which are bags and hold nothing themselves.
+  if type(button)~="table" or button.containerFrame or type(button.GetBagID)~="function" or type(button.IsBackpack)=="function" then return end
   others[button]=true
   if not combat() then frame:SetScript("OnUpdate",later) end
  end

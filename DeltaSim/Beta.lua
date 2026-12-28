@@ -131,7 +131,8 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or DeltaSimHunterRanks or {}
 local function ladders()
  local out={}
- for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do out[#out+1]=ladder end
+ -- Those of a Rogue are in the data that every class reads.
+ for _,ladder in pairs(S.class and S.class.key=="ROGUE" and DeltaSimData and DeltaSimData.ranks or {}) do out[#out+1]=ladder end
  -- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
  for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
   if type(rows)=="table" and type(rows[1])=="table" then
@@ -174,19 +175,28 @@ local function unlearned()
  untaught(ask,missing)
  return missing
 end
--- For the diagnostic (Checkup.lua): how many ranks of this level the client says known, out of how many, and those that are not played.
+-- For the diagnostic (Checkup.lua): how many ranks of this level he has learned, out of how many, those above the last one that he knows and
+-- what his pet lacks, and the first one of each technique of which he knows none. The client
+-- forgets the lower ranks of an aura.
 function B.ranks()
  local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
- local known,all,list=0,0,{}
- if not S.live or type(ask)~="function" then return known,all,list end
- for _,ladder in ipairs(ladders()) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
-  all=all+1
-  local ok,has=pcall(ask,id)
-  if ok and plain(has) and has==true then known=known+1 end
- end end end
- for id in pairs(unlearned()) do list[#list+1]=id end
- table.sort(list)
- return known,all,list
+ local known,all,list,never=0,0,{},{}
+ if not S.live or type(ask)~="function" then return known,all,list,never end
+ for _,ladder in ipairs(ladders()) do
+  local open,last={},0
+  for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
+   open[#open+1]=id
+   local ok,has=pcall(ask,id)
+   if ok and plain(has) and has==true then last=#open end
+  end end
+  known,all=known+last,all+#open
+  if last==0 then never[#never+1]=open[1] else for i=last+1,#open do list[#list+1]=open[i] end end
+ end
+ local pet={}
+ untaught(ask,pet)
+ for id in pairs(pet) do list[#list+1]=id end
+ table.sort(list);table.sort(never)
+ return known,all,list,never
 end
 -- What a Hunter carries for his bow (Character.lua): the damage a second of his arrows, the haste of his quiver. What the client does not
 -- say stays open: the engine then takes what most have at his level (D.supplies, HunterCombat.lua).
