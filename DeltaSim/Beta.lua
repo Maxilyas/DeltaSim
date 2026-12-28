@@ -198,6 +198,15 @@ function B.ranks()
  table.sort(list);table.sort(never)
  return known,all,list,never
 end
+-- The spells of his class that he knows, by their numbers: what he can cast (Review.lua). Empty when the client does not answer.
+function B.learned()
+ local ask,out=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown,{}
+ for _,ladder in ipairs(type(ask)=="function" and ladders() or {}) do for _,id in ipairs(ladder.ids or {}) do
+  local ok,has=pcall(ask,id)
+  if ok and plain(has) and has==true then out[#out+1]=id end
+ end end
+ return out
+end
 -- What a Hunter carries for his bow (Character.lua): the damage a second of his arrows, the haste of his quiver. What the client does not
 -- say stays open: the engine then takes what most have at his level (D.supplies, HunterCombat.lua).
 local function carried()

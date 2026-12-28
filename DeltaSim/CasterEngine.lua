@@ -1032,7 +1032,7 @@ function E.NewFight(c)
  for _,q in ipairs(c.hit) do onHit[#onHit+1]=effect(q) end
  for _,q in ipairs(c.damage) do onDamage[#onDamage+1]=effect(q) end
  for _,q in ipairs(c.miss) do onMiss[#onMiss+1]=effect(q) end
- for name in pairs(p.buffs) do if D.energizes[name] and p.buffs[name] then energized=energized+(DeltaSimCatalog.buffs[name].mp5 or 0) end end
+ for name in pairs(p.buffs) do if D.energizes[name] and p.buffs[name] then energized=energized+DeltaSimProfiles.part(p,name,"mp5",DeltaSimCatalog.buffs[name].mp5 or 0) end end
  for _,q in ipairs(c.tick) do for _,l in ipairs(onDamage) do if l.id==q.id then onTick[#onTick+1]=l end end end
  for i,q in ipairs(c.damage) do if q.rule.dots then onTrail[#onTrail+1]=onDamage[i] end end
  local procs={onCast,onHit,onDamage,onMiss}

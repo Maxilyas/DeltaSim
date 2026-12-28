@@ -245,6 +245,8 @@ function D.stand(c,K,f)
  local buffs=p.buffs or {}
  local aura,thorns=buffs.retributionAura and record("Retribution Aura"),buffs.thorns and record("Thorns")
  if thorns then c.called[thorns]=c.hush end
+ local part=DeltaSimProfiles.part
+ local holy,spikes=part(p,"retributionAura","back",20),part(p,"thorns","back",18)
  for _,u in ipairs(c.onUse) do if u.def.breaks and SOFT[u.def.breaks.school] then c.called[record(u.def.breaks.label)]=c.hush end end
  local function met(what,raw)
   if what=="dodge" then
@@ -253,8 +255,8 @@ function D.stand(c,K,f)
   end
   gain(raw*x.rage*x.taken)
   -- What answers a blow rolls like a spell and is never critical (buffs/retribution_aura.go, buffs/thorns.go).
-  if aura then f.spell(aura,20,roll("aura"),false,true) end
-  if thorns then f.spell(thorns,18,roll("thorns"),false,true) end
+  if aura then f.spell(aura,holy,roll("aura"),false,true) end
+  if thorns then f.spell(thorns,spikes,roll("thorns"),false,true) end
   if hears.struck[1] then f.hits(hears.struck) end
   if c.wild and roll("feralheart")<1/30 then gain(10,2) end
  end

@@ -91,6 +91,7 @@ function E.setupAbilities(c,p,val)
  -- What Eureka! takes off a cost: the reference keeps the half points (spell.go, ApplyCostModifiers), level 60 rounds them down.
  c.whole=low and function(n) return n end or floor
  c.wind=p.buffs and p.buffs.windfuryTotem
+ c.gust=c.wind and DeltaSimProfiles.part(p,"windfuryTotem","gust",246) -- the attack power of the blow that it adds
  c.chili=p.consumes and p.consumes[12217]
  c.potion=p.potion
  E.prepareExtras(c,p)
@@ -504,7 +505,7 @@ function E.NewFight(c)
   if result=="hits" or result=="crits" then
    local base=weapon(mhLow,mhSpan,mhSpeed,"wind damage")
    if t>=armorUntil then setArmor() end
-   local dmg=(base+246/14*mhSpeed+flat+gift)*armor
+   local dmg=(base+c.gust/14*mhSpeed+flat+gift)*armor
    if result=="crits" then dmg=dmg*2 end
    r.dmg=r.dmg+dmg
    -- A main-hand special for Blade Flurry, but Death Mark's store leaves it out (death_mark.go).

@@ -128,9 +128,11 @@ function D.sheet(p,b)
  local G=p.level<60 and DeltaSimGrowth
  local low=G and G.bare(b.race,p.level)
  local own,r=low and {low.str,low.agi,low.int,low.spi} or bare,low and {0,0,0,0} or peoples[b.race] or peoples.Orc
- local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
+ local times=M.times(b,p.target)
+ local mult=(b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1)*times.all
+ if times.hurt~=1 then p.hurt=times.hurt end -- all that he deals (Engine.lua, E.Run)
  p.primaryMult,p.intMult=mult,mult*(1+.02*(has.ancestralKnowledge or 0))
- local function stat(j,word,k) return floor((own[j]+r[j]+(t[word] or 0))*k+1e-8) end
+ local function stat(j,word,k) return floor((own[j]+r[j]+(t[word] or 0))*k*times[word]+1e-8) end
  p.strength,p.agility=stat(1,"str",mult),stat(2,"agi",mult)
  p.intellect,p.spirit=stat(3,"int",p.intMult),stat(4,"spi",mult)
  p.baseMana=low and low.mana or 1520 -- what the level gives alone: Stormstrike costs a share of it
@@ -154,8 +156,8 @@ function D.sheet(p,b)
  local wind=b.race=="WindshaperSkyborne" and 1.02 or 1
  -- A Weapon Counterweight is one bonus of 3 %, not three of 1 %.
  local weight=p.enchants.mh==34 and 1.03/1.01^3 or 1
- p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)*weight*wind
- p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*wind
+ p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)*weight*wind*times.quick*times.swift
+ p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*wind*times.quick
  p.castingRegen=rank(has,"mindfulness")/100+(b.gear[18]==249398 and .08 or 0)
  return p
 end

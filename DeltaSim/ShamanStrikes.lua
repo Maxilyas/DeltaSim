@@ -214,13 +214,13 @@ function E.Prepare(p)
  if worn(278238) then for _,S in pairs(spells) do if S.cost then S.cost=S.cost*.99 end end end
  -- ---- his totems beside those of the group: the stronger of two alike counts (buffs_auto_gen.go).
  local buffs=p.buffs or {}
- local given=max(buffs.strengthOfEarthTotem2 and 53 or buffs.strengthOfEarthTotem and 42 or 0,buffs.campSharpeningWheel and 34 or 0)
- local graced=buffs.graceOfAirTotem2 and 89 or buffs.graceOfAirTotem and 77 or 0
+ local given=max(buffs.strengthOfEarthTotem2 and 53 or buffs.strengthOfEarthTotem and DeltaSimProfiles.part(p,"strengthOfEarthTotem","str",42) or 0,buffs.campSharpeningWheel and 34 or 0)
+ local graced=buffs.graceOfAirTotem2 and 89 or buffs.graceOfAirTotem and DeltaSimProfiles.part(p,"graceOfAirTotem","agi",77) or 0
  for _,key in ipairs({"strength","strengthBook"}) do local S=spells[key];S.gives={str=max(0,S.str-given)} end
  for _,key in ipairs({"grace","graceBook"}) do local S=spells[key];S.gives={agi=max(0,S.agi-graced)} end
  -- Mana Spring: ten points every two seconds, rounded down with its talent and its set.
  local spring=floor(spells.spring.drops*(1+.05*t"restorativeTotems")*(points(527,4) and 1.25 or 1)+1e-9)*2.5
- spells.spring.gives={mp5=max(0,spring-(buffs.manaSpringTotem and 30 or 0))}
+ spells.spring.gives={mp5=max(0,spring-(buffs.manaSpringTotem and DeltaSimProfiles.part(p,"manaSpringTotem","mp5",30) or 0))}
  spells.tide.gives={mp5=spells.tide.drops*5/3}
  c.tide=T.manaTideTotem and c.long and not spells.tide.none and spells.tide
  c.windGiven=buffs.windfuryTotem

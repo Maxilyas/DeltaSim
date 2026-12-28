@@ -78,8 +78,8 @@ assert(text==S.text("prep.nowDone",6,3),text)
 -- The dish is the one of that amount: 5 points are not 20. Without its amount, no dish is supposed.
 auras={{1248420,5}};b=now();local only=next(b.consumes);assert(only and not next(b.consumes,only) and only~=250072 and only~=250069,only)
 auras={{1248420}};b,text=now();assert(keys(b.consumes)=="" and text==S.text("prep.nowBare"))
--- A lower rank counts, and it is said.
-auras={{1126,2}};b,text=now();assert(b.buffs.markOfTheWild and text==S.text("prep.nowDone",1,0).." "..S.text("prep.nowWeaker"),text)
+-- A lower rank counts for what it gives: its number stays on the sheet.
+auras={{8907,11}};b,text=now();assert(b.buffs.markOfTheWild==8907 and text==S.text("prep.nowDone",1,0),text)
 -- The client hides: nothing changes, and a sentence says why. One hidden aura among others is left out.
 auras={{17538,25,secret=true}};b,text,wears=now();assert(not wears and text==S.text("prep.nowHidden") and keys(b.buffs)==keys(S.sheet.buffs),text)
 auras={{21850,16},{17538,25,secret=true}};b,text,wears=now();assert(wears and b.buffs.markOfTheWild and not next(b.consumes))

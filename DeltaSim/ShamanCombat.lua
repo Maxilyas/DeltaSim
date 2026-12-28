@@ -380,7 +380,7 @@ function D.fight(c,f,own,k)
  local spring={dur=rows.manaSpring.dur}
  do
   local mine=floor(A.manaSpring.e[1]*(1+V(T,"restorativeTotems")/100)*(points(527,4) and 1+A.springSet.e[1]/100 or 1)+1e-9)*2.5
-  spring.stats={mp5=math.max(0,mine-(p.buffs.manaSpringTotem and X.buffs.manaSpringTotem.mp5 or 0))}
+  spring.stats={mp5=math.max(0,mine-(p.buffs.manaSpringTotem and DeltaSimProfiles.part(p,"manaSpringTotem","mp5",X.buffs.manaSpringTotem.mp5 or 0) or 0))}
  end
  local tidal={dur=rows.manaTide.dur,stats={mp5=A.manaTide.e[1]*5/A.manaTide.every}}
  local MS=totem("manaSpring","water",function() wear(spring) end)

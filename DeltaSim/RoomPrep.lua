@@ -15,18 +15,31 @@ DeltaSimSpellIcons[1311680]=DeltaSimSpellIcons[1311680] or "warlock_curse_shadow
 local function weapon(slot) local i=db.items[S.sheet.gear[slot]];return i and i.low and i.kind==13 end
 
 -- ---- the choices
+-- What was read on him (« Comme en ce moment ») keeps the number of its spell: a tile that was taken off comes back as it was.
+local read={}
+local function put(b,k) b.buffs[k]=read[k] or true end
 local function groupRows()
  local rows={}
+ for k,on in pairs(S.sheet.buffs) do if on~=true and on then read[k]=on end end
  for _,q in ipairs(D.buffs) do
   local k=q[1]
-  local text=S.mana and S.mana.help and not S.mana.help(k) and "" or D.buffTips[k] or D.worn("buffs",k,D.item({stats=db.buffs[k] or {}}))
+  local text=S.mana and S.mana.help and not S.mana.help(k) and "" or D.buffTips[k] or D.worn("buffs",k,D.item({stats=M.gives({buffs={[k]=read[k] or true},at=S.sheet.at},k) or {}}),read[k])
   -- One that changes nothing in this simulation only shows while an older sheet still holds it.
   if text~="" or S.sheet.buffs[k] then rows[#rows+1]={key="b"..k,buff=k,name=q[2],text=text,idle=text=="",
    base=function(b)
     if b.buffs[k] then M.toggleBuff(b,k) else M.toggleBuff(b,k);b.buffs[k]=nil end
    end,
-   apply=function(b) b.buffs[k]=true end,
-   run=function(b) M.toggleBuff(b,k) end} end
+   apply=function(b) put(b,k) end,
+   run=function(b) M.toggleBuff(b,k);if b.buffs[k] then put(b,k) end end} end
+ end
+ -- The bonuses of the world that he carries: only those that were read on him have a tile, nobody chooses them from here.
+ local far={}
+ for k,on in pairs(read) do if DeltaSimAuras.world[on] then far[#far+1]={k,on,S.names.spell(on) or T("prep.world")} end end
+ table.sort(far,function(x,y) return x[3]..x[1]<y[3]..y[1] end)
+ for _,q in ipairs(far) do
+  local k=q[1]
+  rows[#rows+1]={key="b"..k,buff=k,spell=q[2],name=q[3],text=D.world(q[2]),base=function(b) b.buffs[k]=nil end,apply=function(b) put(b,k) end,
+   run=function(b) if b.buffs[k] then b.buffs[k]=nil else put(b,k) end end}
  end
  return rows
 end
@@ -130,6 +143,8 @@ local function sorted(rows)
  return rows
 end
 local function list()
+ -- One that he carries and that has no tile yet: another outfit was put on.
+ for k,on in pairs(R.part=="group" and S.sheet.buffs or {}) do if on~=true and on and read[k]~=on then R.id=nil end end
  local id="prep|"..R.part.."|"..(R.part=="drink" and R.kind.."|"..R.query or "")
  if R.id~=id then R.id,R.rows=id,(R.part=="group" and groupRows or R.part=="drink" and drinkRows or enemyRows)() end
  if not B.current(id) then
@@ -290,8 +305,8 @@ end
 local function now()
  if InCombatLockdown and InCombatLockdown() then S.message=T("prep.nowFight");return end
  local seen=S.present.read()
- local text,wears=S.present.say(seen)
- if wears then W.change(function(b) S.present.wear(b,seen) end,text) else S.message=text end
+ local text,wears=S.present.say(seen,D.raid())
+ if wears then read,R.id={},nil;W.change(function(b) S.present.wear(b,seen) end,text) else S.message=text end
 end
 function R.draw(ui,X,Y,w,h)
  for j,key in ipairs(parts) do

@@ -164,6 +164,7 @@ function E.Prepare(p)
  if c.long==nil then c.long=not (low and c.front) end
  local buffs=p.buffs or {}
  c.wind=buffs.windfuryTotem
+ c.gust=c.wind and DeltaSimProfiles.part(p,"windfuryTotem","gust",246) -- the attack power of the blow that it adds
  c.raidShout=buffs.battleShout or buffs.battleShout2 or false
  c.chili=p.consumes and p.consumes[12217]
  c.potion=p.potion
@@ -735,7 +736,7 @@ function E.NewFight(c)
    if result=="miss" then return elseif result=="dodge" then avoided(parried);return end
    local base=weapon(mhLow,mhSpan,mhSpeed,"wind damage")
    if armorUntil<0 then setArmor() end
-   local dmg=((base+246/14*mhSpeed+phys)*might+thorn)*armor
+   local dmg=((base+c.gust/14*mhSpeed+phys)*might+thorn)*armor
    local crit=result=="crits"
    if crit then dmg=dmg*2 end
    r.dmg=r.dmg+dmg

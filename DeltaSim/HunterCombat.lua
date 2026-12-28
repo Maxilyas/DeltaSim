@@ -582,7 +582,7 @@ function D.fight(c,f,own,k)
   if low and mh then blade=floor(14*(mh.min+mh.max)/2/normal(mh)) end
   -- It strikes at the pace of what speeds up shots alone: the quiver, an enchant, Quick Shots, which a melee Hunter does not
   -- have, and Rapid Fire. Neither haste rating nor attack speed reaches it (core/pet.go, EV-0302).
-  local pace=2.5/((low and 1+select(2,D.supplies(p))/100 or O.noQuiver and 1 or 1.15)*1.01^(p.stats.rspeed or 0))
+  local pace=2.5/((low and 1+select(2,D.supplies(p))/100 or O.noQuiver and 1 or 1.15)*1.01^(p.stats.rspeed or 0)*(p.quick or 1))
   local swing=.125*K.creature
   local stops,pecks={0,0},{}
   for i=1,2 do

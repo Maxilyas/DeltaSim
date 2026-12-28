@@ -737,7 +737,8 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local total, sq, totalDur = acc.total or 0, acc.sq or 0, acc.duration or 0
 	local samples = acc.samples or {}
 	local baseSeed = seed or 1
-	local more = c.vsMob and 1.05 or 1
+	-- hurt: a bonus of the world that multiplies all that he deals (Profiles.lua, M.times). A heal is no damage.
+	local more = (c.vsMob and 1.05 or 1) * (not profile.heals and profile.hurt or 1)
 	-- c.dry: when the mana was first nearly gone, for the engines that pay with it.
 	local dried, dryAt = acc.dried or 0, acc.dryAt or 0
 	local worth, aside = c.worth, acc.aside or {}

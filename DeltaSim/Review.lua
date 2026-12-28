@@ -168,7 +168,8 @@ local function readMeter(manual)
    -- The same fight is played with what he had on him, not with the preparation of the workshop.
    if r.snapshot and ctx.seen then
     S.present.wear(r.snapshot.sheet,ctx.seen);S.present.used(r.snapshot.sheet,ctx.casts)
-    r.carried={ctx.seen.help,ctx.seen.drunk}
+    r.snapshot.sheet.lived=true -- what he had there worked there (Profiles.lua, M.gives)
+    r.carried={ctx.seen.help,ctx.seen.drunk,ctx.seen.world}
    end
    r.casts,r.swings,r.petCasts=ctx and ctx.casts or nil,ctx and ctx.swings or nil,ctx and ctx.petCasts or nil
    r.outcome=ctx and ctx.outcome or nil
@@ -214,8 +215,25 @@ local aliases={["Main Hand"]=0,["Off Hand"]=0,["Pet Attack"]="p0",["Demon Attack
  ["Deep Wounds"]=412609,["Sweeping Strikes"]=12723,["Extra Attack: Weaponmaster"]=0}
 local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={{3045},{19574,"bestialWrath"}},PALADIN={{20216,"divineFavor"}},
  WARRIOR={{12328,"deathWish"}}}
+-- A technique that he knows, that weighs in the estimate and that he never used: a fact, for him to judge. The client gives the names, which join
+-- the ranks of one technique and the number of its damage. A seal lasts longer than a fight: cast before it, nothing would tell it.
+local WEIGHS=.08
+local missed
+-- Several series as one, each with its share of the seconds.
+local function mixed(results,shares)
+ local all,out=0,{dps=0,stdev=0,abilities={}}
+ for _,seconds in ipairs(shares) do all=all+seconds end
+ for j,z in ipairs(results) do
+  local k=shares[j]/all
+  out.dps,out.stdev=out.dps+k*z.dps,out.stdev+k*z.stdev
+  for name,v in pairs(z.abilities) do out.abilities[name]=out.abilities[name] or {dps=0};out.abilities[name].dps=out.abilities[name].dps+k*v.dps end
+ end
+ return out
+end
 local function advice(r,p)
  if not r.casts or not next(r.casts) then return end
+ local id,dps=missed(r)
+ if id then return T("review.never",id,S.whole(dps)) end
  for _,v in ipairs(S.mana and S.mana.cooldowns or cooldowns[S.class.key] or {}) do
   if not r.casts[v[1]] and (not v[2] or p.talents[v[2]]) and r.duration>=30 then
    return T("review.unused",T("review.spell."..v[1]))
@@ -243,7 +261,23 @@ function R.compare()
  if S.mana and S.mana.aims then p.options.aim="damage" end
  -- What he had on him that day is not known: a fight of before 0.31, one read by hand, or one where the client hid it. The truth lies between
  -- the preparation of the workshop and nothing at all but his poisons: both are played.
- local jobs={p}
+ local jobs,shares={p},nil
+ -- The fights of a level were not all fought with the same help: each kind of it is played, the four that lasted longest, and counts for its
+ -- seconds. The stones of the sheet stay: what a line of the logbook says of them is the number of an enchant.
+ if r.fights and r.had then
+  jobs,shares={},{}
+  for j=1,min(4,#r.had) do
+   local what,b=r.had[j][1],M.copy(snap.sheet)
+   if what~="" then
+    S.present.wear(b,S.present.recall(what));b.stones,b.lived=M.copy(snap.sheet.stones),true
+   end
+   local one=M.build(b,d)
+   S.beta.played(one,r.casts,r.fights,r.petCasts)
+   if one.error then jobs,shares={p},nil;break end
+   if S.mana and S.mana.aims then one.options.aim="damage" end
+   jobs[j],shares[j]=one,r.had[j][2]
+  end
+ end
  if not low and not r.carried then
   local bare=M.copy(snap.sheet)
   M.prepareRaid(bare,false);bare.poisons=M.copy(snap.sheet.poisons or {})
@@ -254,6 +288,7 @@ function R.compare()
  local icons=S.damageIcons(snap.sheet)
  S.runSeries(jobs,n,nil,nil,function(results)
   local z,least=results[1],results[2]
+  if shares then z,least=mixed(results,shares),nil end
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
   -- False once it was asked: nothing on him that day would have changed it.
   r.bare=least and least.dps<.98*z.dps and least.dps or false
@@ -425,6 +460,20 @@ local function techniques(r,met)
  return rows
 end
 R.techniques=techniques
+-- What he never cast and that is there before a fight begins, or leaves by itself: the damage of a seal, of an aura, of a shield of lightning.
+local lasting={[20424]=true,[25713]=true,[20418]=true}
+missed=function(r)
+ local known,best={},nil
+ for _,id in ipairs(S.beta.learned()) do known[spellName(id)]=true end
+ local cast={}
+ for _,list in ipairs({r.casts or {},r.petCasts or {}}) do for id in pairs(list) do cast[spellName(id)]=true end end
+ for _,v in ipairs(techniques(r)) do
+  local name=not v.pet and spellName(v.id)
+  if name and v.model and not v.real and not v.times and v.id~=0 and not lasting[v.id] and known[name] and not cast[name]
+   and v.model>=WEIGHS*r.model and (not best or v.model>best.model) then best=v end
+ end
+ if best then return spellName(best.id),best.model end
+end
 -- The fights kept at this level, as one row: the logbook adds them up.
 level=function()
  local sum=S.logbook.today()
@@ -516,6 +565,20 @@ local function zone(ui,F,X,Y,w,name,real,model,top,tip)
  F.text(ui,X+w-110,Y,90,22,whole(real[2]*model).."–"..whole(real[4]*model),F.dim,13,"RIGHT")
  ui.hit(X+16,Y,w-36,24,nil,name.."\n"..tip)
 end
+-- What the simulation gave him, in one sentence: his group, his bags, the bonuses of the world by their names. A fight kept by an older version
+-- does not say whether he had one of these. Nil when nothing is known.
+local function held(r)
+ if r.fights then
+  if not r.had or not r.had[1] then return end
+  for _,q in ipairs(r.had) do if q[1]=="" and q[2]>=.1*r.duration then return T("real.unsaid") end end
+  return T("real.carriedAll")
+ end
+ if not r.carried then return end
+ if not r.carried[3] then return T("real.unsaid") end
+ local b=r.snapshot and r.snapshot.sheet
+ local world=b and S.present.world(b.buffs)
+ return T("real.carried",r.carried[1],r.carried[2])..(world and " "..T("real.world",world) or "")
+end
 local function report(ui,F,T,r,X,Y,w,h)
  F.well(ui,X,Y,w,h)
  local ratio=r.model and r.model>0 and r.dps/r.model
@@ -548,7 +611,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   zone(ui,F,X,Y+118,w,crowd,real,r.model,top,T(beta and "beta.among" or holds and "raid.amongHold" or "raid.among",real[1],T("folk."..((beta or holds) and S.beta.who() or S.class.key))))
  end
  if r.bare then ui.hit(X+16,Y+62,w-36,54,nil,T("real.blind"))
- elseif r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end
+ elseif held(r) then ui.hit(X+16,Y+62,w-36,54,nil,held(r).."\n"..T("real.carriedTip")) end
  local rows=techniques(r)
  local y=Y+130+lower
  F.text(ui,X+20,y,w-220,20,T("real.by"),F.gold,14)
@@ -572,7 +635,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.bare and T("real.blind") or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.bare and T("real.blind") or place and not sure and T("beta.short") or held(r) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "real.compareTip" or "real.compareNow"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.
@@ -650,7 +713,7 @@ local function mended(ui,F,T,r,X,Y,w,h)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
  local top=max(r.dps,r.model or 0,1)
  bars(ui,F,X,Y+66,w,{{T("real.you"),r.dps,"FFD94F"},{T("healed.mana"),r.model,"8FC7FF",r.bare}},top)
- ui.hit(X+16,Y+62,w-36,54,nil,T("healed.manaTip")..(r.bare and "\n"..T("real.blind") or r.carried and "\n"..T("real.carried",r.carried[1],r.carried[2]) or ""))
+ ui.hit(X+16,Y+62,w-36,54,nil,T("healed.manaTip")..(r.bare and "\n"..T("real.blind") or held(r) and "\n"..held(r) or ""))
  local folk=T("folk."..S.class.key)
  if real then zone(ui,F,X,Y+118,w,T("beta.folk",folk),real,r.model,top,T("healed.among",real[1],folk)) end
  local y=Y+130+(real and 26 or 0)

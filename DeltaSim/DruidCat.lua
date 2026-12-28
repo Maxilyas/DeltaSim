@@ -148,13 +148,15 @@ function D.sheet(p,b)
  local G,low=p.level<60 and DeltaSimGrowth,bare(p)
  if G and not D.known(p)[bear and "bear" or "form"] then p.error=T("error.level") end
  local r=low and {0,0,0,0,0} or races[p.race] or races.Tauren
- local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
+ local times=M.times(b,p.target)
+ local mult=(b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1)*times.all
+ if times.hurt~=1 then p.hurt=times.hurt end -- all that he deals (Engine.lua, E.Run)
  p.primaryMult=mult
  -- One floor at the end: the multipliers of a statistic act on what is not rounded yet.
  local function whole(v,more) return floor(v*mult*(more or 1)+1e-8) end
- p.strength,p.agility,p.stamina=whole(raw.str,wild),whole(raw.agi),whole((low and low.sta or 70)+r[3]+(t.sta or 0),bear and 1+.04*rank"heartOfTheWild")
- p.intellect=whole(raw.int,1+.02*rank"heartOfTheWild")
- p.spirit=whole((low and low.spi or 110)+r[5]+(t.spi or 0),(1+.05*rank"livingSpirit")*(b.gear[18]==249396 and 1.05 or 1))
+ p.strength,p.agility,p.stamina=whole(raw.str,wild*times.str),whole(raw.agi,times.agi),whole((low and low.sta or 70)+r[3]+(t.sta or 0),(bear and 1+.04*rank"heartOfTheWild" or 1)*times.sta)
+ p.intellect=whole(raw.int,(1+.02*rank"heartOfTheWild")*times.int)
+ p.spirit=whole((low and low.spi or 110)+r[5]+(t.spi or 0),(1+.05*rank"livingSpirit")*(b.gear[18]==249396 and 1.05 or 1)*times.spi)
  p.maxHealth=((low and low.hp or 1483)+20+(p.stamina-20)*15+(t.hp or 0)+(bear and D.thick(p.level) or 0))*(b.race=="Tauren" and 1.05 or 1)
  p.baseMana=low and low.mana or 1244 -- what the level gives alone: his form costs a share of it
  p.mana=p.baseMana+20+(p.intellect-20)*15+(t.mana or 0)
@@ -183,8 +185,8 @@ function D.sheet(p,b)
  local sky=b.race and b.race:find("Skyborne") and 1.02 or 1
  -- Each source multiplies the others: one per cent each, but for the counterweight of a weapon, which gives three at once.
  local heavy=b.ench[16]==34 and 3 or 0
- p.hasteMult=(1+(t.haste or 0)/1000)*1.01^((t.speed or 0)-heavy)*(1+heavy/100)*sky
- p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*sky
+ p.hasteMult=(1+(t.haste or 0)/1000)*1.01^((t.speed or 0)-heavy)*(1+heavy/100)*sky*times.quick*times.swift
+ p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*sky*times.quick
  -- What strikes is his paw: the damage a second of the weapon, once a second whatever its speed, a fifth less or more, or that of two
  -- seconds and a half for a bear. A stone or an enchant adds its number as it is (forms.go, feralWeapon). Without a weapon, one point.
  local i=p.mh and db.items[b.gear[16]]

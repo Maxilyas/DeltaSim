@@ -23,7 +23,7 @@ function E.prepareExtras(c,p)
  c.cenarius=gear[11]==21190 or gear[12]==21190
  c.vsMob=mob==1 and (p.race=="Dwarf" or p.race=="Troll") or mob==4 and p.race and p.race:find("Skyborne")
  c.grave=p.race=="Undead" and p.maxHealth and .04*p.maxHealth
- c.flame=p.buffs and p.buffs.flametongueTotem
+ c.flame=p.buffs and p.buffs.flametongueTotem and DeltaSimProfiles.part(p,"flametongueTotem","flame",13.63) -- for each second of his weapon
  c.extra=c.grave or c.flame
  c.sp=p.stats and p.stats.sp or 0
  -- Gift of Arthas: the target takes 8 more from any physical blow.
@@ -184,7 +184,7 @@ function E.Extras(c,f)
    -- A spell that can miss (racials.go, OutcomeMagicHit): one in six against a boss.
    if f.missed(roll("grave hit")) then r.miss=r.miss+1 else r.hits=r.hits+1;r.dmg=r.dmg+c.grave end
   end
-  if c.flame and main and not yellow then spell("Flametongue Totem",13.63*c.mh.speed,roll("flametongue")) end
+  if c.flame and main and not yellow then spell("Flametongue Totem",c.flame*c.mh.speed,roll("flametongue")) end
  end
  function X.drink(r)
   local potion=c.potion

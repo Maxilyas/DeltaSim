@@ -99,9 +99,11 @@ function D.sheet(p,b)
  local G=p.level<60 and DeltaSimGrowth
  local bare=G and G.bare(b.race,p.level)
  local r=bare and {0,0,0} or races[b.race] or races.Human
- local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
+ local times=M.times(b,p.target)
+ local mult=(b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1)*times.all
  p.primaryMult=mult
- local function stat(base,index,key) return floor((base+r[index]+(t[key] or 0))*mult+1e-8) end
+ if times.hurt~=1 then p.hurt=times.hurt end -- all that he deals (Engine.lua, E.Run)
+ local function stat(base,index,key) return floor((base+r[index]+(t[key] or 0))*mult*times[key]+1e-8) end
  p.strength,p.agility,p.stamina=stat(bare and bare.str or 120,1,"str"),stat(bare and bare.agi or 80,2,"agi"),stat(bare and bare.sta or 110,3,"sta")
  p.maxHealth=((bare and bare.hp or 1689)+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
  p.ap=(bare and bare.ap or 160)+2*p.strength+(t.ap or 0)
@@ -118,6 +120,7 @@ function D.sheet(p,b)
  -- Each piece quickens by one per cent, the counterweight of a two-handed weapon by three at once.
  p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)*(b.ench[16]==34 and 1.03/1.01^3 or 1)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end
+ p.hasteMult=p.hasteMult*times.quick*times.swift
  if b.gear[10]==278264 then p.ohHit=p.hit+2 end
  for id,steps in pairs(class.setMissing) do for n,text in pairs(steps) do
   if (p.sets[id] or 0)>=n then p.warnings[#p.warnings+1]=T("warn.about",db.setNames[id] or T("warn.anySet"),S.note(text)) end
