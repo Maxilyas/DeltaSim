@@ -83,6 +83,7 @@ Healers.lua
 PriestHeal.lua
 PaladinHeal.lua
 ShamanHeal.lua
+DruidHeal.lua
 UI.lua
 Roles.lua
 Modes.lua

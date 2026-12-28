@@ -14,7 +14,7 @@ local D=class and class.combat
 if not D or not D.caster then return end
 -- Only for a class with a healer who fights.
 local fights
-for _,role in ipairs(class.roles or {}) do fights=fights or role.side=="heal" and class.fights and class.fights[role.key] end
+for _,role in ipairs(class.roles or {}) do fights=fights or role.side=="heal" end
 if not fights then return end
 local S,M,db,X=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimCasters
 local min,max,floor=math.min,math.max,math.floor
@@ -31,6 +31,8 @@ function D.turn(heals)
  D.heals=heals
  local food,raid,b=M.food,M.raid,S.state and S.state.sheet
  for _,q in ipairs(sides) do local owner,word=q[1],q[2];q[3],owner[word]=owner[word],q[3] end
+ -- What only a healer uses says nothing to the others.
+ if not heals then for id in pairs(H.uses) do if not X.uses[id] then DeltaSimEffectInfo.tips[id]=nil end end end
  -- A preparation that nobody touched becomes the one of this role.
  if b and S.same(b.consumes,food) and S.same(b.buffs,raid) then M.prepareRaid(b,true) end
  return true
@@ -57,13 +59,13 @@ for name,n in pairs({atieshPriest=62,atieshWarlock=33}) do db.buffs[name].heal=n
 H.own(M,"raid",{arcaneIntellect=true,markOfTheWild=true,powerWordFortitude=true,prayerOfSpirit=true,greaterBlessingOfKings=true,greaterBlessingOfWisdom=true,manaSpringTotem=class.key~="SHAMAN" or nil})
 H.own(M,"food",{[12662]=true,[13444]=true,[249869]=true,[250328]=true,[250333]=true,[250337]=true,[250338]=true,[250341]=true,[250351]=true})
 H.own(D,"oil",20747)
--- Pieces and enchants, in the layout of Casters.lua: what a heal sets off in WoWSims, and what it gives to a heal. What hurts somebody gives
--- nothing (idle). What helps and that nothing measures is said (open): spells that cost less mana (940, 11832), more healing received
--- (278208), a shield for each heal (21625), and the pieces that heal by themselves (1713, 8346, 18637, 19990, 266153, 280065).
+-- Pieces and enchants, in the layout of Casters.lua: what a heal sets off in WoWSims, and what it gives to a heal. What hurts somebody, a mirror
+-- or a seed that points to a flower give nothing (idle). What helps and that nothing measures is said (open): spells that cost less mana
+-- (940, 11832), more healing received (278208), a shield for each heal (21625), and the pieces that heal by themselves (1713, 8346, 18637, 19990, 266153, 280065).
 H.open={[940]=true,[1713]=true,[8346]=true,[11832]=true,[18637]=true,[19990]=true,[21625]=true,[266153]=true,[278208]=true,[280065]=true}
 local uses,procs,idle={},{},M.copy(X.idle)
 for _,list in ipairs({X.uses,X.procs,X.low}) do for id in pairs(list) do idle[id]=true end end
-for _,id in ipairs({5198,7734,9492,10455,10725,10844,13353,13382,16022,17067,18082,269741,274647,274759,274760,278990,286014}) do idle[id]=true end
+for _,id in ipairs({867,5198,7734,9492,10455,10725,10844,13353,13382,16022,17067,18082,269741,274647,274759,274760,277844,277910,278990,286014}) do idle[id]=true end
 for id,row in pairs(X.uses) do if row.mana then uses[id]=row end end
 for _,id in ipairs({19339,270226,272438,272439,284042}) do uses[id]=X.uses[id] end
 local function gives(id,row) uses[id]=setmetatable(row,{__index=X.uses[id]}) end
@@ -80,7 +82,7 @@ H.own(X,"sets",db.setGives);H.own(db,"sets",db.setGives);H.own(X,"against",{})
 H.bonuses={[181]=X.bonuses[181],[182]=X.bonuses[182],[1675]={[4]=X.bonuses[182][5]},[525]={[8]={id=28802,on="cast",chance=.05,kind="buff",spell=28804,stats={mp5=24},dur=30}}}
 H.unread={[507]={[3]=true},[525]={[4]=true},[2133]={[4]=true,[5]=true}}
 H.own(X,"bonuses",H.bonuses);H.own(X,"unread",H.unread)
-H.idle=idle
+H.idle,H.uses=idle,uses
 -- ---- what the pages ask, in the words of a healer (CasterProfiles.lua has those of who hurts). His numbers are healing per second (S.measure).
 H.own(D,"measure",function() return "heal" end)
 H.own(D,"key",class.key..".heal") -- his name where each engine has its own: UseOrder.lua, Proof.lua, the pages of Exchange.lua

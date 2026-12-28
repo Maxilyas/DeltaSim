@@ -30,11 +30,10 @@ for name,points in pairs({healingWay={{8,17,25}},improvedHealingWave={{-100,-200
 C.talents.restorativeTotems[2]={10,20,30,40,50}
 local RELIC={tides=22345,life=22396,flowing=23005,tidal=272431,urgency=279249,sustaining=23200,icon=249398}
 local CLAW,VISION,BOOTS,HEART=280605,19609,278238,249473
--- What is read by number in his fight, and what gives nothing to who heals: a blow, a mirror, a seed that points to a flower.
+-- What is read by number in his fight.
 local read={[CLAW]=true,[VISION]=true,[BOOTS]=true,[HEART]=true}
 for _,id in pairs(RELIC) do read[id]=true end
 for id in pairs(read) do H.idle[id]=true end
-for _,id in ipairs({867,277844,277910}) do H.idle[id]=true end
 H.own(X,"read",read)
 DeltaSim.language.follow(function()
  local tips,texts=DeltaSimEffectInfo.tips,DeltaSim.texts

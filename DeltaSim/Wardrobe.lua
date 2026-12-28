@@ -170,8 +170,10 @@ local function rarest(o,list,worn,best,first,base)
  local top,much,second
  for side,v in pairs(best) do
   if best[first]-v<=CLEAR then
-   local sum=0
-   for _,p in ipairs(rest) do local most=0;for role,w in pairs(p.likes) do if role.side==side then most=math.max(most,w) end end;sum=sum+most end
+   -- The role that likes it so much, not another one of its side: the clothes of a healer please a Balance Druid, never a Cat.
+   local sum,who=0
+   for role,w in pairs(o.likes) do if role.side==side and w==v then who=role end end
+   for _,p in ipairs(rest) do sum=sum+(p.likes[who] or 0) end
    local apart=v-sum/#rest
    if not much or apart>much then top,much,second=side,apart,much elseif not second or apart>second then second=apart end
   end

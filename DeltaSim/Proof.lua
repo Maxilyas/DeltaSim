@@ -18,4 +18,5 @@ DeltaSimProof={fights=1000,
  ["PRIEST.heal"]={cases=14,gap=0.14,worst=0.68,several=14,severalGap=0.07},
  ["PALADIN.heal"]={cases=7,gap=0.10,worst=0.16,several=7,severalGap=0.13},
  ["SHAMAN.heal"]={cases=7,gap=0.11,worst=0.19,several=7,severalGap=0.06},
+ ["DRUID.heal"]={cases=168,gap=0.50,worst=1.80,several=168,severalGap=0.50},
 }

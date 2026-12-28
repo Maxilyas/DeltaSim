@@ -356,7 +356,7 @@ def totems():held((("SHAMAN","restoration",(22466,19382,13102)),),"soigner-chama
 def mage():caster("MAGE",("frost","fire","arcane"))
 def priest():caster("PRIEST",("shadow","holy"))
 def shaman():caster("SHAMAN",("elemental","enhancement","restoration"))
-def druid():caster("DRUID",("balance","cat"))
+def druid():caster("DRUID",("balance","cat","restoration"))
 def warlock():caster("WARLOCK",("affliction","demonology","destruction"))
 
 def of_class(token,level):

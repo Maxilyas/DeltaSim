@@ -668,19 +668,6 @@ S.read();assert(count(z.buffs)==buffs and not z.autoRaid and total()==fresh,tota
 M.prepareRaid(z,true,S.state);S.changed();S.read();assert(z.autoRaid and count(z.buffs)>buffs and count(z.consumes)>0)
 return string.format("%s: %.1f DPS from an old sheet as from a new one, %.1f with the raid that was put on it OK",B.who(),fresh,raised)'''))
 
-def trial():
-    """A Druid of level 60 who heals, the last role without a fight: his sheet of 0.28 was for statistics, and the piece that he tries stays on it."""
-    for token,role in (('DRUID','restoration'),):
-        vm=advice.session(token,role,60,'Alliance')
-        vm.execute(LUA,name='tests/beta.py')
-        vm.execute('''
-assert(S.engine==nil and S.roles.now.key==wantRole,tostring(S.roles.now and S.roles.now.key))
-local z=S.sheet;z.engine,z.dpsVersion,z.autoRaid=nil,nil,nil
-local id;for _,q in ipairs(pieces(40,3)) do if q.slot==5 or q.slot==1 or q.slot==9 then id=q break end end
-id=assert(id);assert(M.equip(z,id.slot,id.item.id));local worn=S.live.gear[id.slot];assert(worn~=id.item.id)
-S.changed();S.read();assert(S.sheet==z and z.gear[id.slot]==id.item.id,"the piece on trial is gone")''')
-    print("A piece on trial of a healer without a fight stays after an update OK")
-
 def rare(name,level):
     """A power that comes back in two minutes or more is not played below level 60, by any engine, and the tooltip says so. A Paladin had a
     helm at +23 DPS for a ball of fire thrown every five minutes."""
@@ -755,7 +742,7 @@ return table.concat(out,"\n")""")
     assert a==b,[p for p in zip(a.split("\n"),b.split("\n")) if p[0]!=p[1]][:3]
     print("%s %d: a list read over several images ends like one read at once, %s, %d lines OK"%(name,level,"with its fights" if beta else "statistics",len(a.split("\n"))))
 
-PARTS=("rare","spread","kept","trial","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","hunter")
+PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS

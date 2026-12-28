@@ -153,9 +153,9 @@ def rules():
     print("Rules:",len(RULES),"of them, one fight each, event by event: "+", ".join(RULES)+" OK")
 # ---- the numbers of PriestHeal.lua, written by hand, against the spell rows of the pinned revision
 OPS=dict(HEALING="direct",DAMAGE="direct",DOT="direct",EFFECT1="direct",COOLDOWN="cd",COST="cost",CASTING_TIME="cast",CRITICAL_CHANCE="crit")
-def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("prayerOfMending","direct","twinDisciplines",1)}),spared=("innerFocus",)):
+def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("prayerOfMending","direct","twinDisciplines",1)}),spared=("innerFocus",),worn=()):
     """Points, prices, clocks, and the links between a talent and a heal: each number is the one of its row. aside: the links that no row
-    has. spared: the talents of the rows that do something else than raise a heal, or (heal, talent) for a line that does."""
+    has. spared: the talents of the rows that do something else than raise a heal, or (heal, talent) for a line that does. worn: those whose points are in the row of what they put on him."""
     if not (FOREVER/"sim/core/spelldata/spells_auto_gen.go").exists():print("Numbers: no .ref/forever here, nothing compared");return
     from mage import Rows,lua
     R=Rows();vm=modules.load(token);C=vm.globals().DeltaSimCasters["class"];seen=0;wrong=[]
@@ -184,7 +184,7 @@ def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("p
     have=lua(C.talents);mine={(k,f,t,n) for k,s in heals.items() for f,ts in s.get("talents",{}).items() for t,n in ts.items()};reach=set()
     for t in (t for tree in json.loads((FOREVER/"ui/sim/talents/trees"/(tree+".json")).read_text(encoding="utf-8")) for t in tree["talents"]):
         i,key=t["spellId"],t["fieldName"];curve=R.curves.get(i,[])
-        for n,values in enumerate(have.get(key,[])):
+        for n,values in enumerate(have.get(key,[]) if key not in worn else ()):
             for r,v in enumerate(values):
                 want=[curve[n][r]] if n<len(curve) else R.points(i)
                 seen+=1
@@ -202,8 +202,9 @@ def numbers(token="PRIEST.disc",tree="priest",family=FAMILY,aside=frozenset({("p
     beside={q for q in reach-mine if not {q[2],q[::2]}&set(spared)};assert not beside,beside
     assert not wrong,wrong
     print("Numbers:",seen,"numbers of %sHeal.lua as in the spell rows of WoWSims,"%tree.capitalize(),len(mine),"links between a talent and a heal OK")
-def mana(token="PRIEST.disc"):
-    """The three paces of Healers.lua: all his strength when it lasts, a share of it otherwise, and a statistic never costs him anything."""
+def mana(token="PRIEST.disc",brief=45):
+    """The three paces of Healers.lua: all his strength when it lasts, a share of it otherwise, and a statistic never costs him anything. brief: a fight
+    that does not take all his mana."""
     vm=session(token)
     vm.execute(r'''
 -- What he does between two casts, and the mana that he has left at the end.
@@ -217,7 +218,7 @@ end
 for _,role in ipairs({healer,healer~=holy and holy or nil}) do
  local short,long=look(role,45),look(role,300)
  assert(short.dps>1.4*long.dps,short.dps.." "..long.dps)
- local _,kept=look(role,45);assert(kept>.1,kept) -- he does not need all of it
+ local _,kept=look(role,BRIEF);assert(kept>.1,kept) -- he does not need all of it
  _,kept=look(role,300);assert(kept<.12,kept) -- he leaves nothing
 end
 -- What a second of casting costs says how long he lasts: more mana lasts longer, and the strength of a heal does not depend on it.
@@ -238,21 +239,21 @@ for _,seconds in ipairs({15,45,120,240}) do
  end
 end
 -- Nobody knows the length of a fight to the half minute: a fifth more or less, or what the player asked for if it is more, and two pieces keep
--- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again. A Paladin's answer turns between
--- the two, once and for good: more healing is worth less than mana as the fight goes on.
+-- their order when it is thirty seconds longer. With five seconds, the talisman won, lost, then won again. The answer of a Paladin or of a
+-- Druid turns between the two, once and for good: more healing is worth less than mana as the fight goes on.
 local function drawn(id,seconds,vary)
  local b=M.preset(holy or healer,false,"Human");M.prepareRaid(b,true);b.options.group=5;M.equip(b,13,id)
  return M.build(b,{duration=seconds,durationVariation=vary or 5})
 end
 assert(drawn(18469,180).durationVariation==36 and drawn(18469,180,60).durationVariation==60 and drawn(18469,15,0).durationVariation==3)
-local before,turns,paladin=nil,0,DeltaSimClasses.active.key=="PALADIN"
-for _,seconds in ipairs(paladin and {180,210,240,270,300,330} or {240,270,300}) do
+local before,turns,close=nil,0,DeltaSimClasses.active.key=="PALADIN" or DeltaSimClasses.active.key=="DRUID"
+for _,seconds in ipairs(close and {180,210,240,270,300,330} or {240,270,300}) do
  local seal,talisman=E.Run(drawn(18469,seconds),200,7),E.Run(drawn(18371,seconds),200,7)
  local delta,margin=S.pairedDiff(seal.samples,talisman.samples,200);local clear=math.abs(delta)>margin
  if clear then turns=turns+(before==(delta<0) and 1 or 0);before=delta>0 end
- assert((clear or paladin) and turns<=(paladin and 1 or 0),seconds.." "..delta.." "..margin)
+ assert((clear or close) and turns<=(close and 1 or 0),seconds.." "..delta.." "..margin)
 end
-''',name="mana")
+'''.replace("BRIEF",str(brief)),name="mana")
     print("Mana: a short fight is all strength, a long one leaves nothing, no statistic ever costs healing from 15 seconds to four minutes, two pieces never trade places twice as it lasts OK")
 def sides():
     """Both sides of the class in one session: each comes back exactly as it was."""

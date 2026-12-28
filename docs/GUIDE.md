@@ -129,17 +129,17 @@ Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres
 
 ![La page Rôle d’un Druide de niveau 27](media/role.jpg)
 
-Au niveau 60, DeltaSim simule les combats des neuf classes, dans tous leurs rôles sauf un : pour un **Druide** Restauration, il compare les pièces par leurs statistiques. Il le dit et ne donne pas de DPS.
+Au niveau 60, DeltaSim simule les combats des neuf classes, dans tous leurs rôles.
 
 ![Un Guerrier qui tient, un Prêtre qui soigne : la même infobulle, leur propre mesure](media/tenir-soigner.png)
 
 **Un Guerrier ou un Paladin Protection, un Druide Ours** de niveau 60 lit s’il tiendrait mieux : « +4 % survie » veut dire que sans soins, avec cette pièce, il resterait debout 4 % plus longtemps. Une pièce meilleure qui coûte cher ailleurs le dit : « Mais -12 % de menace ». Avec Maj, il lit ce qu’elle change à sa menace (TPS, la menace par seconde) et à son DPS. Tu veux d’abord tenir l’ennemi, ou frapper plus fort en restant tank ? **Réglages**, **Mon combat**, puis **Ton but** : c’est cette mesure qui juge alors chaque pièce. Seul devant une créature, ce sont tes dégâts.
 
-**Un Prêtre Discipline ou Sacré, un Paladin Sacré, un Chaman Restauration** de niveau 60 lisent des HPS : les soins par seconde que leur mana peut tenir jusqu’à la fin du combat. La durée décide donc de ce que vaut la mana : choisis ton combat en bas de la page **Combat**. En quinze secondes, seule la force compte ; en trois minutes, l’Intelligence, l’Esprit et la mana pèsent autant que les soins. Un clic sur **Atelier**, puis **Adversaire**, dit si tu soignes une personne ou un groupe de cinq. Un Chaman y choisit aussi son totem d’eau. C’est ce que tu peux soigner, pas ce qu’affichera un compteur : l’addon ne sait pas qui sera blessé.
+**Un Prêtre Discipline ou Sacré, un Paladin Sacré, un Chaman ou un Druide Restauration** de niveau 60 lisent des HPS : les soins par seconde que leur mana peut tenir jusqu’à la fin du combat. La durée décide donc de ce que vaut la mana : choisis ton combat en bas de la page **Combat**. En quinze secondes, seule la force compte ; en trois minutes, l’Intelligence, l’Esprit et la mana pèsent autant que les soins. Un clic sur **Atelier**, puis **Adversaire**, dit si tu soignes une personne ou un groupe de cinq. Un Chaman y choisit aussi son totem d’eau, un Druide à qui va son Innervation. C’est ce que tu peux soigner, pas ce qu’affichera un compteur : l’addon ne sait pas qui sera blessé. Pour un Druide, aucun simulateur ne sert de référence : ses combats sont vérifiés sur ceux de [58 vrais Druides](DRUIDE.md#ses-soins-à-côté-de-vrais-raids).
 
 Un Druide qui tient et qui frappe a souvent les mêmes talents en ours et en chat : clique alors sur **Ours** dans les réglages, ou porte une tenue enregistrée dont le nom le dit.
 
-Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide peut être un chat, un ours, un lanceur de sorts ou un soigneur, un Paladin peut tuer, soigner ou tenir, et chacun regarde d’autres statistiques.
+Tant que ton rôle n’a pas de combat à ton niveau, une page **Rôle** prend la place de **Combat**. Un Druide peut être un chat, un ours, un lanceur de sorts ou un soigneur, un Paladin peut tuer, soigner ou tenir, et chacun regarde d’autres statistiques.
 
 - **Ton rôle** suit la destination de tes talents, sinon les talents que tu as appris. Clique sur un autre rôle pour choisir toi-même, sur cette page ou dans la barre du bas. Au niveau 60, si ton rôle a ses combats, un clic sur son nom dans la barre ouvre le choix. Dans les réglages, **Auto** revient à tes talents.
 - **En vert et en rouge**, ce qui compte pour ton rôle. En gris, ce qui ne compte pas.
@@ -147,7 +147,7 @@ Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide 
 - **Au niveau 60, avec des points**, la page dit où tu en es du plafond : « 7 / 8 % » à côté du toucher. Au-delà, un point de plus vaut moins, ou rien.
 - **Une réponse incertaine** range ses écarts en **Pour tuer**, **Pour tenir** et **Pour soigner**.
 - **Un bonus d’ensemble** fait de statistiques est compté avec elles. **Un effet spécial** ne l’est pas : quand il peut changer la réponse, la pièce est « à vérifier ».
-- **L’Atelier** garde les salles **Pièces** et **Talents**, et **Tenues** quand ton rôle a des points.
+- **L’Atelier** garde les salles **Pièces** et **Talents**.
 
 **Des points au niveau 60.** WoWSims publie le poids de chaque statistique pour certains rôles : le Guerrier Protection, tous ceux du Prêtre, le Druide Équilibre, Chat et Ours. DeltaSim s’en sert pour résumer une pièce en un nombre. Sous un point d’écart, il ne tranche pas. **Réglages**, puis **Calcul**, permet de revenir aux statistiques. Les autres rôles n’ont pas de poids publié : ils gardent les statistiques.
 

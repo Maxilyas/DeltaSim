@@ -49,7 +49,7 @@ X.unread[528],X.unread[2071]={[6]=true},{[2]=true}
 -- What only serves who strikes, judges, is struck or runs gives nothing to his heals. A judgement that heals the party is said: nothing here judges.
 for _,list in ipairs({class.harmless,class.unrated}) do for _,id in ipairs(list) do X.idle[id]=true end end
 for _,list in ipairs({class.effects,class.missing}) do for id in pairs(list) do X.idle[id]=true end end
-for _,id in ipairs({867,2243,4264,8348,9449,14554,16410,16471,22332,23203,23274,249397,249442,272434,272435,277844,277910,278264,278278}) do X.idle[id]=true end
+for _,id in ipairs({2243,4264,8348,9449,14554,16410,16471,22332,23203,23274,249397,249442,272434,272435,278264,278278}) do X.idle[id]=true end
 for _,id in pairs(LIBRAM) do X.idle[id],X.read[id]=true,true end
 for id in pairs(GLOVES) do X.read[id]=true end
 X.idle[BOOTS],X.read[BOOTS]=true,true

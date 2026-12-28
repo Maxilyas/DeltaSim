@@ -23,7 +23,7 @@ local function pool(slot)
 end
 local builds,odd={}
 -- WoWSims gives here the damage alone: those who hold and who heal are compared by tank_check.py and heal_check.py.
-for j,x in ipairs(presets) do if (not x.role or S.roles.find(x.role).side=="kill") and (not class.engines and (not class.fights or not x.role or class.fights[x.role]) or class.engines and class.engines[x.role]==class.engine) then builds[#builds+1]=j end end
+for j,x in ipairs(presets) do if (not x.role or S.roles.find(x.role).side=="kill") and (not class.engines or class.engines[x.role]==class.engine) then builds[#builds+1]=j end end
 -- anyCases.odd: talents that no guide advises. Twenty-one points or more in one tree, most of the others in a second one, each way
 -- in its turn; a talent is most often taken to its last rank. Two times in three his weapons come from the whole catalogue too, and
 -- a Hunter has any beast. The list of priorities is then the one that the addon settles for these talents.

@@ -43,13 +43,13 @@ Ce que laisse chaque geste, en Mo, dans le client simulé et sans les combats, d
 
 | | Voleur, niveau 60 | Paladin, niveau 42 |
 | --- | ---: | ---: |
-| Gardée après la connexion | 15,8 → 12,0 | 16,6 → 14,1 |
-| Gardée après tous ces gestes | 25,2 → 16,0 | 25,9 → 23,0 |
+| Gardée après la connexion | 15,8 → 12,3 | 16,6 → 14,9 |
+| Gardée après tous ces gestes | 25,2 → 16,4 | 25,9 → 23,8 |
 | Survoler vingt pièces | 0,2 | 0,3 |
 | Ouvrir la fenêtre | 1,4 → 0,4 | 1,4 → 0,3 |
 | Tourner les cinq pages | 4,4 → 1,2 | 13,0 → 0,7 |
-| Changer une pièce, les recherches comprises | 47 → 21 | 122 → 55 |
-| Un DPS complet, les recherches comprises | 47 → 21 | 122 → 55 |
+| Changer une pièce, les recherches comprises | 47 → 23 | 122 → 56 |
+| Un DPS complet, les recherches comprises | 47 → 23 | 122 → 56 |
 
 - **Ce qui est gardé** : 4 Mo de code et 6 à 8 de données au chargement, puis les réponses des sacs, des listes et des objectifs, que le joueur retrouve sans attendre.
 - **Avant le niveau 60, une pièce changée laisse plus** : les objectifs sont cherchés deux fois, tout de suite par les statistiques, puis avec les combats de ce niveau.

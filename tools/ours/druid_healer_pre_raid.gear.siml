@@ -1,0 +1,23 @@
+siml 1
+
+# WoWSims Forever has neither outfit nor talents for a Druid who heals. These are those of real ones: of 274 Druids who healed the first raids in
+# December 2026 (public reports of Warcraft Logs, no name asked), the piece that most of them wear in each place, and the talents that most of
+# them learned. Nothing is enchanted, like the outfits that WoWSims gives the Priest and the Paladin who heal.
+talents "05302001--5553005103113251"
+head       living_crown
+neck       animated_chain_necklace
+shoulder   feralheart_mantle
+back       hide_of_the_wild
+chest      robes_of_the_exalted
+wrist      feralheart_bindings
+hands      feralheart_gauntlets
+waist      feralheart_cord
+legs       feralheart_pants
+feet       feralheart_sandals
+finger1    fordrings_seal
+finger2    blessed_band_of_light
+trinket1   serenity_field
+trinket2   royal_seal_of_eldrethalas_18470
+main_hand  gift_of_the_elven_magi
+off_hand   penelopes_rose
+ranged     idol_of_synthesis

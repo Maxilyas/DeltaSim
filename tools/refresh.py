@@ -170,7 +170,7 @@ def package():
     phase('tests/enhancement_check.py','all','3000','--parallel','--save','--strict')
     phase('tests/enhancement_check.py','wear','any','1000','--strict')
     phase('tests/cat_check.py','--strict');phase('tests/cat_check.py','3000','--save')
-    for name in ('heal_check','heal_paladin','heal_shaman'):phase('tests/'+name+'.py','--save')
+    for name in ('heal_check','heal_paladin','heal_shaman','heal_druid'):phase('tests/'+name+'.py','--save')
     phase('tests/tank_check.py','--strict');phase('tests/tank_check.py','refs','multi','3000','--save')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
@@ -194,7 +194,7 @@ def release(local=False):
     jobs.append(('tests/enhancement_check.py','all','3000','--parallel','--save','--strict'))
     jobs.append(('tests/cat_check.py','3000','--save'))
     jobs.append(('tests/tank_check.py','refs','multi','3000','--save'))
-    jobs.extend(('tests/'+name+'.py','--save') for name in ('heal_check','heal_paladin','heal_shaman'))
+    jobs.extend(('tests/'+name+'.py','--save') for name in ('heal_check','heal_paladin','heal_shaman','heal_druid'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

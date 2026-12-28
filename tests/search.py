@@ -39,12 +39,6 @@ def session(token="ROGUE"):
     vm=display.session(token,first=True)
     vm.globals().mode="DPS";vm.globals().length=15
     vm.execute(SETUP+(workshop.CLASSES if token!="ROGUE" else ""),name="search setup")
-    # A class whose usual role has no fight: the first one that fights is chosen.
-    vm.execute('''
-local enter=login
-function login() enter()
- if S.class.fights and not S.engine then for _,role in ipairs(S.class.roles) do if S.class.fights[role.key] then S.roles.choose(role.key);mockDrain(60000);break end end end
-end''',name="a role that fights")
     return vm
 
 def solver():

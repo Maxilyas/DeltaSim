@@ -41,11 +41,8 @@ function G.speak()
  if key~="fr" then for k,v in pairs(G.list[key]) do T[k]=v end end
  G.again()
 end
--- A character that nothing fights for hears other words wherever a sentence speaks of fights (Roles.lua).
-function G.voice(key)
- local class=DeltaSimClasses and DeltaSimClasses.active
- if class and not class.engine then return S.texts["plain."..key] end
-end
+-- Who waits for his fights hears other words wherever a sentence speaks of them (Roles.lua).
+function G.voice() end
 function S.text(key,...)
  local s=G.voice(key) or S.texts[key] or key
  if select("#",...)>0 then return string.format(s,...) end

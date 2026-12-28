@@ -930,9 +930,8 @@ pages[4]=function()
  end
  -- Below level 60 nothing here has an effect yet but the speed: one line says what waits.
  local fights=S.engine and S.live.level==60
- if not S.engine then S.roles.methods(list)
- elseif not fights then list[1]={kind="note",key="low"}
- elseif (S.mana or S.ep) and not (S.roles.now and #S.roles.now.profiles==0) then
+ if S.engine and not fights then list[1]={kind="note",key="low"}
+ elseif fights and (S.mana or S.ep) and not (S.roles.now and #S.roles.now.profiles==0) then
   list[1]={kind="choice",key="method",options={{label=S.mana and S.mana.aims and S.roles.now.side=="hold" and T("set.fought") or S.mana and S.mana.heals and T("unit.heal") or "DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
    {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
  end

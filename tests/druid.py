@@ -722,11 +722,11 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(c:find("poison") or not line:find(word),c..": "..line) end end
 end
--- The role that nothing fights for keeps its statistics, without a DPS anywhere, and the same number is there when he comes back. The cat
--- and the bear have fights of their own (tests/cat.py, tests/druid_tank.py).
+-- The three other roles have fights of their own (tests/druid_heal.py, tests/cat.py, tests/druid_tank.py), and the same number is there when he comes
+-- back.
 S.auto.set(false);S.seed=234;S.stop();S.simulate(false,true);mockDrain(200000);local dps=S.results.dps
 R.choose("restoration");mockDrain(100000)
-assert(not S.engine and not S.mana and not S.ep and S.unit=="" and not S.sheet.engine)
+assert(S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS" and S.sheet.engine=="caster")
 for page=1,5 do
  E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
  for _,c in ipairs(S.layout()) do for _,word in ipairs({c.text or "",c.tip or ""}) do assert(not word:find("DPS",1,true) or word:find("Équilibre",1,true) or word:find("Chat",1,true),page.." "..word) end end
@@ -763,7 +763,7 @@ def arrival():
     vm.execute('''
 local token,level="DRUID",59
 start();S.state.talentString=learn("balance",59);dress(59);reread();open()
-assert(S.roles.now.key=="balance" and not S.engine and not S.mana and S.facts.available() and S.unit=="" and S.roles.fights())
+assert(S.roles.now.key=="balance" and not S.engine and not S.mana and S.facts.available() and S.unit=="")
 -- What a piece will be worth at level 60, with the talents of the destination: a number and its margin.
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 local mine;for _,b in ipairs(H.builds()) do if b.role=="balance" then mine=mine or b end end

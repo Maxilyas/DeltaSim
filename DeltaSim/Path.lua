@@ -89,7 +89,7 @@ local basis={
  ["DRUID.balance"]={sp=1,arcane=.4,nature=.6,int=.4,spi=.2,rates={cr=.5,hr=.5,haste=.5}},
  -- Spirit brings mana back, and as much healing as points each time that a Rejuvenation ends, for who has Bloom. He kills with his
  -- spells too.
- ["DRUID.restoration"]={heal=1,int=.55,spi=1.2,mp5=3.1,sp=.25,talents={bloom={spi=.9}},{30,int=.65,spi=1.6,mp5=3.7},{60,int=2.6,spi=1,mp5=3,talents={}}},
+ ["DRUID.restoration"]={heal=1,int=.55,spi=1.2,mp5=3.1,sp=.25,talents={bloom={spi=.9}},{30,int=.65,spi=1.6,mp5=3.7},{60,int=1.4,spi=2,mp5=2.6,talents={}}},
  -- docs/CLASSES.md, « Le Chaman avant le niveau 60 »: where each number comes from. He strikes with one weapon. Talents
  -- that everybody takes change what a point brings: at level 17 one of Intellect is one of attack power (Mental
  -- Dexterity), at 35 some spell damage too (Mental Quickness), and Flurry makes a critical strike worth more. His shocks
