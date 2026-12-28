@@ -114,7 +114,7 @@ meter.available=false
 assert(not R.import(true) and R.error=="Compteur Blizzard indisponible.")
 draw();assert(texts():find("indisponible",1,true))
 meter.available=true
-assert(not R.import(true) and R.error:find("Aucun dégât personnel lisible",1,true))
+assert(not R.import(true) and R.error:find("Rien de toi dans la dernière session",1,true))
 assert(#(S.state.reviews or {})==0)
 
 -- A fight. Nothing is read from the meter until combat has ended.
