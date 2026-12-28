@@ -61,8 +61,6 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 
 ## Changelog · 0.44.1
 
-The first real fights that players sent: a Paladin, a Hunter and a tank. They showed what our own tests did not.
-
 - My real fights counts what you really had on you: the bonuses of the world (Rallying Cry, Might of Stormwind, Warchief's Blessing, Songflower and the others) and the exact rank of each buff. The estimate could be a quarter too low, and your percentage too flattering.
 - The comparison only covers the time in which you fight: neither the wait, nor the friend or the pet who goes first.
 - "Never used here: Holy Shock. The estimate gets 33 DPS from it." An ability that you know and did not use is told, when it matters.

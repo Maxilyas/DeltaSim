@@ -291,7 +291,9 @@ local function advice(r,p,pressed)
  if name then return T("review.never",name,S.whole(dps)) end
  for _,v in ipairs(S.mana and S.mana.cooldowns or cooldowns[S.class.key] or {}) do
   local name=S.names.spell(v[1]) or S.texts["review.spell."..v[1]]
-  if name and not r.casts[v[1]] and (not v[2] or p.talents[v[2]]) and r.duration>=30 and S.beta.knows(v[1]) then return T("review.unused",name) end
+  -- His talents say that he has it. The client says it of what a trainer teaches: too young a Hunter has no Rapid Fire.
+  local has=v[2] and p.talents[v[2]] or not v[2] and S.beta.knows(v[1])
+  if name and has and not r.casts[v[1]] and r.duration>=30 then return T("review.unused",name) end
  end
 end
 function R.compare()
