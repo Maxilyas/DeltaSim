@@ -134,6 +134,8 @@ local basis={
  ["WARLOCK.destruction"]={sp=1,shadow=.7,fire=.45,int=.35,spi=.3,sta=.3,mp5=.8,hp5=.6,bow=6,rates={haste=.6},{15,bow=4.5},{20,bow=4},{30,bow=2},{40,shadow=.4,fire=.8,bow=1},
   {60,shadow=.35,fire=.67,int=.34,spi=.13,sta=.1,mp5=.3,hp5=.1,pierce=2.7,rates={cr=1.2,hr=1.35,haste=1}}},
 }
+-- The rows of the other classes are left behind.
+for key in pairs(basis) do if key:find("^%u") and not (S.class and key:find(S.class.key,1,true)) then basis[key]=nil end end
 local rated={cr=14,hr=10,haste=10,er=10}
 local percent={hit="hr",rhit="hr",sh="hr",crit="cr",rcrit="cr",sc="cr",speed="haste",rspeed="haste",cast="haste",exp="er",dodgep="dodge",parryp="parry",blockp="block"}
 local hands={[16]="mh",[17]="oh",[18]="bow"}
