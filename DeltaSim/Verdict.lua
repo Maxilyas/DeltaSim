@@ -131,7 +131,7 @@ local function factual(item,plan,required)
     local fights=row.list.fights
     local rare=fights and not fights.side and S.beta.rare(item.id)
     if rare then remark(T("beta.rare",rare)) end
-    if fights and fights.torn and row.open=="mixed" then remark(T("beta.torn")) end
+    if fights and fights.torn and row.open=="mixed" then remark(T("beta.torn"..(fights.better or ""))) end
     add(v.warnings,T(fights and S.facts.said("beta.limit",fights) or "fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end

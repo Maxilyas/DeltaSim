@@ -607,7 +607,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   hover(ui,pick,X+12,Y+10,WI-130,66,nil,rowTip(r),r).slot=r.slot
   if number then
    F.text(ui,X+WI-118,Y+10,102,38,number,guess and dim or tone[face],(guess or fights) and 22 or 28,"RIGHT")
-   F.text(ui,X+WI-118,Y+46,102,20,r.unit or own and T("unit."..own) or "DPS",dim,13,"RIGHT")
+   F.text(ui,X+WI-118,Y+46,102,20,r.unit or own and T(own=="heal" and "fact.heal" or "unit."..own) or "DPS",dim,13,"RIGHT")
    ui.hit(X+WI-116,Y+10,104,58,told and S.share.shift(tell) or nil,rowTip(r)..(told and "\n"..T("share.shift") or "")).answer={row=r,titled=true,required=pick.verdict and pick.verdict.required,notes=told and T("share.shift") or nil}
   elseif told then S.share.button(ui,X+WI-90,Y+18,tell) end
   if guess then word=T("answer.guess") end

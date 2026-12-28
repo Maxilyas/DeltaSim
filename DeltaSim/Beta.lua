@@ -95,7 +95,7 @@ function B.on() return wanted() and B.possible() end
 -- A role that does not kill has an answer of its own at these levels, by its side. It is worked out at once, without a fight, and B.on stays
 -- false: no DPS stands anywhere. The fact that it gives says its side: it takes the place of what this side counts (Path.lua), as the fights
 -- take that of all that kills.
-B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts}
+B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts,heal=DeltaSimDungeon and DeltaSimDungeon.answer}
 function B.answers()
  local level=S.live and S.live.level
  return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil
