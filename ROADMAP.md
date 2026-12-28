@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.43 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.44 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
 4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -14,6 +14,15 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.44.0 · 28 décembre 2026 · Les vrais combats d’un soigneur
+
+- **« Mes vrais combats » lit les soins de qui soigne**, à tous les niveaux : ses soins par seconde, chaque sort avec combien de fois et combien par lancer, et la mana qu’il lui restait à la fin. Un combat où il a surtout frappé se lit en dégâts, comme avant.
+- **Au niveau 60, un clic montre ce que sa mana permettait** dans ce combat, avec ce qu’il avait sur lui. Ce n’est jamais un pourcentage : la simulation suppose toujours quelqu’un à soigner, un vrai combat non, et l’écran le dit.
+- **Sur un boss de raid, une barre verte montre de vrais soigneurs du même rôle** : 736 combats de 247 joueurs. Elle dit ce que ces combats demandaient, pas qui soigne le mieux ([les nombres](docs/MOTEUR.md#les-soigneurs)).
+- **Le jeu ne compte pas les soins en trop**, et l’addon ne les invente pas : une estimation a été essayée à côté de 686 vrais combats, elle se trompait trop pour deux classes sur quatre ([pourquoi](docs/CARNET.md#le-combat-dun-soigneur)).
+- **Le carnet, Ma progression, le partage et le diagnostic** suivent. Les soins ne s’ajoutent jamais aux dégâts.
+- **Corrigé** : le carnet laissait de côté tout combat où l’on avait un ami pour cible, donc presque tous ceux d’un soigneur.
 
 ### 0.43.0 · 28 décembre 2026 · Le Druide Restauration, et les dégâts des tanks avant le niveau 60
 

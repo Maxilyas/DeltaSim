@@ -59,6 +59,15 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.44.0
+
+- My real fights now reads the healing of a healer, at every level: healing per second, each spell with how often and how much per cast, and the mana left at the end. A fight in which you mostly struck still reads as damage.
+- At level 60, one click shows what your mana allowed in that very fight, with what you had on you. It is never a percentage: the simulation always has somebody to heal, a real fight does not, and the screen says so.
+- On a raid boss, a green bar shows real healers of your role: 736 fights of 247 players. It tells what these fights asked for, not who heals best.
+- The game does not count overhealing, so DeltaSim does not show any. An estimate was tried beside 686 real fights and was too far off for two classes out of four.
+- The fight log, My progress, sharing and the diagnosis follow. Healing is never added to damage.
+- Fixed: the fight log left out every fight in which you had a friend as your target, so almost all those of a healer.
+
 ## Changelog · 0.43.0
 
 - Restoration Druid at level 60: simulated fights at last, for one person or a group. The healing per second that your mana can keep up. WoWSims does not heal with a Druid, so 168 raid fights of 58 real Druids were played again, spell by spell: the one in the middle gives back 99.5% of the real healing. No role is left without fights at level 60.
