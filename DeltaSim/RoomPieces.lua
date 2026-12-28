@@ -301,6 +301,8 @@ end
 local FIRST=60
 -- A hand has six hundred pieces, a fifth of a millisecond each: read at once, they held one image for a tenth of a second and more.
 -- What is on screen is read first, then the rest a few milliseconds for each image. A line that waits has its name and no number.
+-- R.plain: what the statistics alone said of these pieces, and their order then. Other fights change nothing of it, nor does another seed: only the
+-- lines that the fights speak of are read again.
 local reader=CreateFrame("Frame")
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function before(x,y)
@@ -319,9 +321,11 @@ end
 local function read(b)
  local whole=S.facts.total(b)
  local shield=S.roles.now and S.roles.shield(S.roles.now)
+ local item={slots={}} -- one for all of them: a row of Facts.lua keeps nothing of it
  local function one(row)
   local slot=row.slot or R.slot
-  local r=S.facts.row(b,whole,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={slot}},slot)
+  item.id,item.info,item.suffix,item.key,item.slots[1]=row.id,row.info,row.suffix,row.key,slot
+  local r=S.facts.row(b,whole,item,slot)
   row.change,row.told=r,nil
   local up,down,more=S.path.balance(r.list)
   local steps=slot==18 and S.path.relic(row.id,b.gear[slot])
@@ -335,12 +339,19 @@ local function read(b)
  end
  -- What the fights of his level say costs a third of a millisecond for each piece, and a hand has six hundred of them: the first ones
  -- in the order of the statistics ask for it, the others when they are drawn.
+ local of=S.auto.inputs()
+ of.fights,of.seed,of.sheet,of.on=nil,nil,M.copy(b),S.beta.on()
+ local plain=R.plain
+ if not plain or plain.rows~=R.rows or not S.same(plain.of,of) then plain,R.plain=nil,nil end
  local list,rest,here={},{},{}
- for _,row in ipairs(R.rows) do here[row],row.change=true,nil end
- for j=R.first,R.first+15 do local row=(R.shown or {})[j];if row and here[row] then list[#list+1],here[row]=row,nil end end
- for _,row in ipairs(R.rows) do if here[row] then rest[#rest+1]=row end end
- table.sort(rest,before)
- for _,row in ipairs(rest) do list[#list+1]=row end
+ if plain then for _,row in ipairs(R.rows) do if row.told then list[#list+1]=row end end
+ else
+  for _,row in ipairs(R.rows) do here[row],row.change=true,nil end
+  for j=R.first,R.first+15 do local row=(R.shown or {})[j];if row and here[row] then list[#list+1],here[row]=row,nil end end
+  for _,row in ipairs(R.rows) do if here[row] then rest[#rest+1]=row end end
+  table.sort(rest,before)
+  for _,row in ipairs(rest) do list[#list+1]=row end
+ end
  local top,at
  at=0
  -- One slice of the reading. True once everything is known.
@@ -351,9 +362,12 @@ local function read(b)
    while at<#list do at=at+1;one(list[at]);if at%8==0 and at<#list and clock()-start>=limit then S.beta.quiet=nil;return end end
    S.beta.quiet=nil
    if not S.beta.on() then return true end
-   top,at={},0
-   for j,row in ipairs(R.rows) do top[j]=row end
-   table.sort(top,before)
+   if not plain then
+    plain={of=of,rows=R.rows,top={}}
+    for j,row in ipairs(R.rows) do plain.top[j]=row end
+    table.sort(plain.top,before);R.plain=plain
+   end
+   top,at=plain.top,0
   end
   while at<math.min(FIRST,#top) do if clock()-start>=limit then return end;at=at+1;one(top[at]) end
   return true

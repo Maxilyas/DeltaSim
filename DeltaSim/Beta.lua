@@ -419,6 +419,10 @@ end
 
 -- ---- the worth of each statistic, around what the character wears
 local base,model,version
+-- What the hundreds of pieces of the goals and of the Workshop change, by place and by piece: their lists are read again each time that a few more
+-- fights are over, and what separates a piece from the worn one stays the same. A kilobyte each, and never more than so many.
+local FAR=1200
+local parted={n=0}
 local function around(sheet)
  if version==S.version and base==sheet then return model or nil end
  local p=M.build(sheet,DeltaSimDB)
@@ -435,6 +439,7 @@ local function around(sheet)
   model.probe,model.casts=Q.read(model,more),word=="sp"
  end
  base,version=sheet,S.version
+ if parted.model~=model or not S.same(parted.worn,sheet) then parted={model=model,worn=M.copy(sheet),n=0} end
  return model or nil
 end
 -- One exchange: {delta,margin,n}, n fights of its own or none for an estimate. Nil until something is known of it.
@@ -476,16 +481,29 @@ local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems
 B.guessed=silent
 -- The damage a second of a weapon, as its tooltip tells it.
 local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.low and i.speed and (i.low+i.high)/2/i.speed or 0 end
+-- What a long reading learned from these fights, so that it is not done again for others that change nothing of it (Goals.lua): B.asked holds the
+-- steps of its answers while it asks, B.still says whether each of them stands as it was.
+function B.ask() local m=B.on() and model;return {model=m,own=m and m.own.n or 0,turn=m and m.turn or 0,steps={}} end
+local function unmoved(q,terms) for _,t in ipairs(terms) do if (t.step.turn or 0)>q.turn then return false end end return true end
+function B.still(q)
+ local m=B.on() and around(L.baseline())
+ if not m or m~=q.model or (m.own.n or 0)~=q.own or not unmoved(q,m.probe) then return false end
+ for s in pairs(q.steps) do if (s.turn or 0)>q.turn then return false end end
+ return true
+end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
 -- weights of the class where no sum of steps can say.
--- before and after: the totals of both, that the comparison has already (Facts.lua).
-function B.tell(sheet,trial,slot,near,before,after)
+-- before and after: the totals of both, that the comparison has already (Facts.lua). piece: what names the trial for who only reads it from afar.
+local worth,whole={},{} -- two estimates written over
+function B.tell(sheet,trial,slot,near,before,after,piece)
  if B.answers() then return after and B.answer() and B.sides[S.roles.now.side](sheet,trial,slot,before,after) or nil end
  if B.quiet==GetTime() or not B.on() or S.fought and S.fought~=S.roles.now then return end
  local m=around(sheet)
  if not m then return end
  local key=near and sign(trial)
- local one=key and known[key]
+ local far=not near and piece and parted
+ local one=key and known[key] or far and far[slot] and far[slot][piece]
+ if one and far then Q.again(one.terms) end
  if not one or one.model~=m then
   local p=M.build(trial,DeltaSimDB)
   if p.error then return end
@@ -496,11 +514,15 @@ function B.tell(sheet,trial,slot,near,before,after)
   if key then
    known[key]=one;order[#order+1]=key
    if #order>200 then known[table.remove(order,1)]=nil end
+  elseif far and far.n<FAR then
+   one.profile=nil
+   far[slot]=far[slot] or {};far[slot][piece],far.n=one,far.n+1
   end
  end
+ if B.asked then for _,t in ipairs(one.terms) do B.asked.steps[t.step]=true end end
  local dps,out=Q.dps(m),nil
  local armed=one.armed and ARMED*dps or 0
- local unit,sum=Q.value(m,m.probe),not one.blind and Q.value(m,one.terms) or nil
+ local unit,sum=Q.value(m,m.probe,nil,worth),not one.blind and Q.value(m,one.terms,nil,whole) or nil
  if not unit or not sum and not one.blind then wake()
  elseif not one.n then out=sum and {delta=sum.delta,margin=blur(sum.margin,changed(one.terms,m.casts and unit.delta/100),armed),n=0} or nil
  else
