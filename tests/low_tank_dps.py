@@ -161,7 +161,7 @@ CHOICE=r'''
 local T=S.text
 local function plain(text) return (text:gsub("|T.-|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r","")) end
 local base=S.loot.baseline()
-local ids={};for id,i in pairs(db.items) do if i.ilvl and i.ilvl<=level+3 and i.ilvl>=level-8 and not i.suffix and i.stats then ids[#ids+1]=id end end
+local ids={};for id,i in pairs(db.items) do if i.ilvl and i.ilvl<=level+9 and i.ilvl>=level-8 and not i.suffix and i.stats then ids[#ids+1]=id end end
 table.sort(ids)
 local function rest() for _=1,60 do pcall(mockDrain,300);if not S.beta.awake and S.auto.idle() then return end end error("the beta never rests") end
 local function told()
@@ -187,7 +187,7 @@ local before=told()
 first.options[2].run();rest()
 local now=row();assert(now.options[2].on and S.beta.on() and S.engine==S.class.engine and S.unit=="DPS" and S.measure==nil and S.beta.answer()==nil and S.fought==S.roles.now)
 assert(not S.profile().error and S.profile().target.count==2 and S.profile().options.style==S.roles.now.key,tostring(S.profile().error))
-local n,sure,turned=0,0,0
+local n,sure,turned,later=0,0,0,0
 for id,one in pairs(told()) do for _,v in ipairs(one.rows) do
  local f=v.facts and v.facts.fights
  if f and v.tilt then
@@ -205,9 +205,9 @@ end
 if #one.rows==1 and one.rows[1].facts and one.rows[1].facts.fights and math.abs(one.rows[1].facts.fights.delta)>=.05 then
  assert(one.long:find("DPS",1,true) and one.long:find(T("tip.beta"),1,true) and not one.long:find("TPS",1,true),one.long)
  local h=one.rows[1].facts.fights.holds
- if math.abs(h.delta)>math.max(.05,h.margin,h.torn or 0) then assert(one.long:find(T("beside.hold",S.percent(string.format("%+."..S.digits(h.delta).."f",h.delta))),1,true),one.long) end
+ if math.abs(h.delta)>math.max(.05,h.margin,h.torn or 0) then later=later+(one.rows[1].cause=="level_item" and 1 or 0);assert(one.long:find(T("beside.hold",S.percent(string.format("%+."..S.digits(h.delta).."f",h.delta))),1,true),one.long) end
 end end
-assert(n>=20 and turned==0,n.." "..turned)
+assert(n>=20 and turned==0 and later>0,n.." "..turned.." "..later)
 -- Back to holding: the same words as before. A choice of level 60 that these fights do not know holds.
 S.roles.aim("hold");rest();for id,one in pairs(told()) do assert(one.short==before[id].short and one.long==before[id].long,before[id].long.."\n---\n"..one.long) end
 S.state.aim="threat";S.roles.sync();assert(S.engine==nil and S.beta.answer()=="hold" and row().options[1].on)

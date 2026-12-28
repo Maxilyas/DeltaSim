@@ -112,6 +112,7 @@ local function factual(item,plan,required)
    if locked then
     v.status,v.cause="unusable","level_item"
     v.tilt,v.weighed=not row.untrained and row.direction~="equal" and row.tilt or nil,row.weighed
+    v.beside=row.list.fights and row.list.fights.beside -- a piece for later has the same two sides
     add(v.reasons,T("reason.level_item",required,plan.level))
     add(v.reasons,row.untrained)
    elseif row.untrained then
