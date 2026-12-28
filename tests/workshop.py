@@ -548,6 +548,27 @@ for _,q in ipairs(rooms.prep.shown) do if q.debuff=="sunder" then
  off.target,on.target=M.copy(DeltaSimDB.target),M.copy(DeltaSimDB.target);off.target.sunder=nil;on.target.sunder=true
  same(q,S.sheet,S.sheet,on,off)
 end end
+-- The enemy: two families where one takes the place of the other, how far it is from the usual raid, and the way back to it alone.
+local foe,T=DeltaSimDB.target,S.text
+local function on() local l={};for _,k in ipairs({"sunder","exposeArmor","curseOfRecklessness","faerieFire","curseOfElements","giftOfArthas"}) do if foe[k] then l[#l+1]=k end end return table.concat(l," ") end
+local function said(text) S.Draw();for _,c in ipairs(S.layout()) do if type(c.text)=="string" and c.text:find(text,1,true) then return c end end end
+local function push(text) S.Draw();for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and type(c.tip)=="string" and c.tip:find(text,1,true) then c.fn();return end end error("no button: "..text) end
+local usual="sunder curseOfRecklessness curseOfElements giftOfArthas"
+assert(on()==usual and said(T("prep.enemyUsual")) and not said(T("prep.enemyBack")),on())
+local gone=rooms.prep.by.dsunder.value.delta
+rooms.prep.toggle(rooms.prep.by.dexposeArmor);S.Draw();settle()
+assert(on()=="exposeArmor curseOfRecklessness curseOfElements giftOfArthas",on())
+assert(math.abs(rooms.prep.by.dsunder.value.delta-gone)<1e-6,"each one is measured without the other")
+assert(said(T("prep.enemyLess",T("debuff.sunder"))) and said(T("prep.enemyMore",T("debuff.exposeArmor"))))
+rooms.prep.toggle(rooms.prep.by.dgiftOfArthas);S.Draw();settle()
+local buffs=M.copy(S.sheet.buffs);assert(next(buffs))
+push(T("prep.enemyBackTip"));settle();assert(on()==usual and S.same(buffs,S.sheet.buffs),"the enemy alone: "..on())
+-- Nobody at all is nobody on the enemy either. One step back gives everything back, and a whole raid too.
+rooms.prep.toggle(rooms.prep.by.dfaerieFire);S.Draw();settle()
+push(T("prep.noneTip"));settle();assert(on()=="" and not next(S.sheet.buffs) and said(T("prep.enemyNone")),on())
+for _,k in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do assert(foe[k]==false,k.." would be back at the next login") end
+W.undo();settle();assert(on()=="sunder faerieFire curseOfElements giftOfArthas" and S.same(buffs,S.sheet.buffs),on())
+push(T("prep.raidTip"));settle();assert(on()==usual,on())
 W.enter("talents");S.Draw();settle()
 local q=rooms.talents.by.Precision
 local without=M.copy(S.sheet);without.loose=true;without.talents.Precision=nil

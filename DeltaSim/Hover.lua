@@ -286,8 +286,11 @@ local function main(p,v)
   if x~=y then return x>y end
   return list[a]<list[b]
  end)
+ -- To who heals, a piece for damage and healing alike is its healing.
+ local heals=S.roles.now and S.roles.now.side=="heal"
  for _,one in ipairs(list) do
-  if one.key=="offHand" or one.key=="bothHands" then table.insert(lost,1,ink(T("fact."..one.key),S.native.tone.down))
+  if heals and one.key=="sp" then
+  elseif one.key=="offHand" or one.key=="bothHands" then table.insert(lost,1,ink(T("fact."..one.key),S.native.tone.down))
   elseif one.delta and not one.neutral then local side=one.delta>0 and won or lost;side[#side+1]=fact(one)
   elseif hands[one.key] then table.insert(won,1,ink(T("fact."..one.key),S.native.tone.up)) end
  end
@@ -350,7 +353,7 @@ local function sure(v,context,expand,plain)
  if v.delta then return T("tip.score") end
  local fights=expand and not plain and v.facts and v.facts.fights
  -- What pulls each way is under this line, a picture before each side: no sentence for it.
- if fights then return T("context.beta").." · ± "..S.facts.within(fights)..(fights.side and "" or " DPS").." · "..T("tip.beta") end
+ if fights then return T("context.beta").." · "..(V.against(v) and S.facts.gap(fights).." " or "").."± "..S.facts.within(fights)..(fights.side and "" or " DPS").." · "..T("tip.beta") end
  if expand and not plain and v.open=="mixed" and S.path.parted(v) then return end
  return V.unsure(v)
 end

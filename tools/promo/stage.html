@@ -165,7 +165,7 @@ scene('hero',8.1,root=>{
  }});
 
 scene('verdicts',4.3,root=>{
- const u=2.22,list=D.verdicts,tips=list.map(v=>tooltip(root,v,u)),words=[[TEXT.better,'green','green'],[TEXT.worse,'red','red'],[TEXT.close,'amber','amber']];
+ const u=3.2,list=D.verdicts,tips=list.map(v=>tooltip(root,v,u)),words=[[TEXT.better,'green','green'],[TEXT.worse,'red','red'],[TEXT.close,'amber','amber']];
  const gap=(1920-tips.reduce((a,q)=>a+q.w,0))/4;let x=gap;const cols=tips.map((tip,i)=>{const c={tip,x,mid:x+tip.w/2};x+=tip.w+gap;return c});
  const kinds=[['axe',870],['mace',7721],['helm',10574]];
  cols.forEach((c,i)=>{c.icon=icon(root,kinds[i][0],kinds[i][1]*7%30,170,list[i].color);c.word=title(root,words[i][0],84,words[i][1],Math.min(c.mid,1920-60-(i===2?300:0)),150)});
