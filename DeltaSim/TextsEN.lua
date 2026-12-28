@@ -1345,7 +1345,7 @@ local T={
 ["real.eachTip"]="Damage divided by the number of uses, misses included. A dash: an ability that goes off by itself, or a fight that is too old.",
 ["real.fights"]="%d fights, %s in all",["real.spread"]="From %s to %s DPS from one fight to the next.",
 ["real.low"]="What the game counted for you: these numbers are the real ones.",
-["real.only"]="What the game counted for you. This role has no simulated fight.",
+["real.only"]="What the game counted for you: your damage, not your healing yet.",
 ["log.title"]="Fight log",
 ["log.tip"]="Off at first. Once on, DeltaSim keeps your fights in your own files: your level, your gear, your talents, and what each ability did. No name, no realm, no place, no date. Nothing is sent: you copy these measures yourself, if you want to help the beta.",
 ["log.off"]="Keep all your fights: a minute tells your DPS better than a single fight.",

@@ -381,7 +381,7 @@ local function inputs()
  return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,measure=S.measure,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil,
-  company=S.facts.available() and (S.facts.company(S.live) or {}).id or nil,fights=S.beta.on() and S.beta.stamp or nil}
+  company=S.facts.available() and (S.facts.company(S.live) or {}).id or nil,fights=S.beta.on() and S.beta.stamp or nil,answer=S.beta.answer()}
 end
 A.inputs=inputs
 -- Persist only compact completed comparisons. Never persist frames, profiles with

@@ -28,6 +28,10 @@ local function history()
   for _,r in ipairs(list) do
    local white=r.spells and r.spells[6603]
    if white then r.spells[0]=(r.spells[0] or 0)+white;r.spells[6603]=nil end
+   -- Compared by an older version with a whole raid, when nobody knew what he had on him: the question is asked again.
+   if r.model and r.bare==nil and not r.carried and not (r.snapshot and r.snapshot.sheet and r.snapshot.sheet.at) then
+    r.model,r.sd,r.n,r.predicted,r.reference,r.scenario,r.warn,r.advice,r.least=nil
+   end
   end
  end
  return list
@@ -227,7 +231,8 @@ function R.compare()
  S.runSeries(jobs,n,nil,nil,function(results)
   local z,least=results[1],results[2]
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
-  r.least=least and least.dps<.98*z.dps and least.dps or nil
+  -- False once it was asked: nothing on him that day would have changed it.
+  r.bare=least and least.dps<.98*z.dps and least.dps or false
   r.reference=T(r.snapshot and "review.then" or "review.now")
   r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or S.encounter.label(p.target)
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
@@ -344,8 +349,9 @@ function S.meterIcon(ui,x,y,size,r,v)
  end
  return ui.icon(x,y,size,item and {id=item,icon=(DeltaSimCatalog.items[item] or {}).icon} or nil,not item and v.id or nil)
 end
--- One line per technique of either side: what was measured, what the simulation expects.
-local function techniques(r)
+-- One line per technique of either side: what was measured, what the simulation expects. met: only what the game counted, for a page that
+-- has no simulation to show, even when the fight was simulated as another role.
+local function techniques(r,met)
  local by,rows={},{}
  for id,total in pairs(r.spells or {}) do
   local n=times(r,id)
@@ -356,7 +362,7 @@ local function techniques(r)
   local n=r.petCasts and r.petCasts[id]
   by["p"..id]={id=id,pet=true,real=total/r.duration,times=n,each=n and total/n}
  end
- for id,dps in pairs(r.predicted or {}) do
+ for id,dps in pairs(not met and r.predicted or {}) do
   local key=id~="p0" and not by[id] and by["p"..id] and "p"..id or id
   -- Another rank of the same technique has another number, and the same name.
   if type(id)=="number" and id~=0 and not by[key] then
@@ -447,14 +453,14 @@ local function report(ui,F,T,r,X,Y,w,h)
  local snap=r.raid and r.snapshot
  local foe=snap and snap.target
  if ratio and beta then place,real=S.beta.place(ratio)
- elseif ratio and not r.least and foe and foe.level==63 and (foe.count or 1)==1 and not foe.front then place,real=S.beta.place(ratio,S.beta.raiders(snap.sheet) or false) end
+ elseif ratio and not r.bare and foe and foe.level==63 and (foe.count or 1)==1 and not foe.front then place,real=S.beta.place(ratio,S.beta.raiders(snap.sheet) or false) end
  -- One short fight is luck for a good part: he has his place among them once a minute was counted.
  local sure=place and r.duration>=60
  local function hundred(v) return math.floor(v*100+.5) end
  -- A tank stands among tanks: their whole name would not fit in the sentence.
  local holds=S.roles.now and S.roles.now.side=="hold"
  local folk=T("folk."..(holds and "hold" or beta and S.beta.who() or S.class.key))
- local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,folk,hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and r.least and T("real.between",hundred(ratio),hundred(r.dps/r.least)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,folk,hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and r.bare and T("real.between",hundred(ratio),hundred(r.dps/r.bare)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  local line,size=F.snug(text,16,w-40,13)
  F.text(ui,X+20,Y+10,w-40,28,line,ratio and F.gold or F.ink,size)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
@@ -466,7 +472,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   F.text(ui,X+20,y,120,22,v[1],F.ink,13)
   F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
   -- Unknown between the two ends: dark there, like the margin of every other bar.
-  local from=j==2 and v[2] and r.least
+  local from=j==2 and v[2] and r.bare
   if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,from and "43607A" or v[3]) end
   if from then F.fill(ui,X+141,y+5,(wide-2)*from/top,12,v[3]) end
   F.text(ui,X+w-110,y,90,22,from and whole(from).."–"..whole(v[2]) or v[2] and whole(v[2]) or "?",F.ink,from and 13 or 15,"RIGHT")
@@ -483,7 +489,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   F.text(ui,X+w-110,y,90,22,whole(real[2]*r.model).."–"..whole(real[4]*r.model),F.dim,13,"RIGHT")
   ui.hit(X+16,y,w-36,24,nil,crowd.."\n"..T(beta and "beta.among" or holds and "raid.amongHold" or "raid.among",real[1],T("folk."..((beta or holds) and S.beta.who() or S.class.key))))
  end
- if r.least then ui.hit(X+16,Y+62,w-36,54,nil,T("real.blind"))
+ if r.bare then ui.hit(X+16,Y+62,w-36,54,nil,T("real.blind"))
  elseif r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end
  local rows=techniques(r)
  local y=Y+130+lower
@@ -508,7 +514,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.least and T("real.blind") or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.bare and T("real.blind") or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("real.compareTip"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.
@@ -538,7 +544,7 @@ local function counted(ui,F,T,r,X,Y,w,h)
  F.text(ui,x,Y+34,w-(x-X)-20,20,F.fit(r.fights and T("real.fights",r.fights,length(r.duration)) or length(r.duration),12,w-(x-X)-24),F.dim,12)
  if r.fights and r.fights>1 then F.text(ui,X+20,Y+60,w-40,20,(r.margin and T("log.nearly",digits(max(.1,r.margin))).." " or "")..T("real.spread",digits(r.least),digits(r.most)),F.dim,12) end
  S.share.button(ui,X+w-94,Y+12,function() return S.share.fight(r) end)
- local rows=techniques(r)
+ local rows=techniques(r,true)
  local y=Y+88
  F.text(ui,X+20,y,w-250,20,T("real.byAll"),F.gold,14)
  for j,key in ipairs({"dpsHead","times","each"}) do F.text(ui,X+w-222+(j-1)*68,y,66,20,T("real."..key),F.dim,12,"RIGHT") end
