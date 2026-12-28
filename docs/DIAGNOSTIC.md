@@ -51,7 +51,8 @@ Ce que laisse chaque geste, en Mo, dans le client simulé et sans les combats, d
 | Changer une pièce, les recherches comprises | 47 → 23 | 122 → 56 |
 | Un DPS complet, les recherches comprises | 47 → 23 | 122 → 56 |
 
-- **Ce qui est gardé** : 4 Mo de code et 6 à 8 de données au chargement, puis les réponses des sacs, des listes et des objectifs, que le joueur retrouve sans attendre.
+- **Ce qui est gardé** : 4 Mo de code et 6 à 8 de données au chargement, puis les réponses des sacs, des listes et des objectifs, que le joueur retrouve sans attendre. Au niveau 59 les listes sont plus longues : 25 Mo pour un Paladin qui frappe, 27 au plus pour un tank. La langue n’y change rien, vingt combats réels ajoutent 0,02 Mo, et une soirée simulée de quatorze pièces changées cesse de grandir à 20 Mo.
+- **Un tank en montre plus sans en garder plus** : la première fois qu’il change [son but](AVANT-60.md#les-dégâts-dun-tank), les recherches repartent et laissent 80 Mo, combats compris. Une fois les deux buts connus, refaire tous ces gestes n’en laisse que 7. Seul avec son ramasseur, le client simulé affiche jusqu’à 74 Mo pour 22 gardés.
 - **Avant le niveau 60, une pièce changée laisse plus** : les objectifs sont cherchés deux fois, tout de suite par les statistiques, puis avec les combats de ce niveau.
 - **DeltaSim ne demande jamais au client de ramasser.** Pour sa seule mémoire, cela arrête le jeu 30 à 45 ms, deux ou trois images, et le client ramasserait en même temps celle de tous les autres addons.
 

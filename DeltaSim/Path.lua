@@ -302,18 +302,39 @@ local function gather(v,stats,w,role,by)
  for word,n in pairs(stats or {}) do if not role or role.count[word] or quiet[word] then v=v+(w[word] or 0)*n*(by or 1) end end
  return v
 end
--- The same measure for a whole piece, in one place of the character: which ones are worth comparing first. A one-handed weapon
--- strikes with the main hand unless the place says otherwise.
+-- The parts of a piece: its own statistics, those of a random suffix on top, and its blows. A one-handed weapon strikes with the main hand
+-- unless the place says otherwise.
+local function bare(id,i,w,role)
+ local v=gather(0,i.stats,w,role)
+ if role and (role.count.armorValue or quiet.armorValue) then v=v+(w.armorValue or 0)*(DeltaSimArmor[id] or 0) end
+ return v
+end
+local function dressed(v,i,s,w,role) return gather(gather(v,s.stats,w,role,(i.points or 0)/10000),s.extra,w,role) end
+local function blows(i,slot,w)
+ return i.low and i.speed and i.speed>0 and (w[i.ranged and "bow" or (slot==17 or i.hand==3) and "oh" or "mh"] or 0)*(i.low+i.high)/2/i.speed or 0
+end
+-- The same measure for a whole piece, in one place of the character: which ones are worth comparing first.
 function W.measure(id,suffix,slot)
  local i,w,one=db.items[id],W.weights()
  if not i then return 0 end
  local role=S.roles.now
- local v=gather(0,i.stats,w,role)
- if role and (role.count.armorValue or quiet.armorValue) then v=v+(w.armorValue or 0)*(DeltaSimArmor[id] or 0) end
+ local v=bare(id,i,w,role)
  local s=i.suffix and db.suffixes[suffix]
- if s then v=gather(gather(v,s.stats,w,role,(i.points or 0)/10000),s.extra,w,role) end
- if i.low and i.speed and i.speed>0 then v=v+(w[i.ranged and "bow" or (slot==17 or i.hand==3) and "oh" or "mh"] or 0)*(i.low+i.high)/2/i.speed end
- return v/one+W.extra(id,slot)
+ if s then v=dressed(v,i,s,w,role) end
+ return (v+blows(i,slot,w))/one+W.extra(id,slot)
+end
+-- The random suffix with the best measure. A green can have twenty of them and a list has hundreds of greens: the piece itself is read once.
+function W.finest(id)
+ local i,w,one=db.items[id],W.weights()
+ local role=S.roles.now
+ local v,blow,more=bare(id,i,w,role),blows(i,nil,w),W.extra(id)
+ local best,top
+ for _,sid in ipairs(i.suffix) do
+  local s=db.suffixes[sid]
+  local n=s and (dressed(v,i,s,w,role)+blow)/one+more
+  if n and (not top or n>top) then best,top=sid,n end
+ end
+ return best
 end
 -- ---- the answer in one look: better, worse, or nobody can say. What rises and what falls is weighed as above, and each weight
 -- can be wrong by this share of itself. It was measured: 2 700 exchanges of pieces, played in the fights of level 60 for the
