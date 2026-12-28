@@ -133,11 +133,11 @@ Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infob
 | Dégâts d’une seule école | 30 % |
 | Critique, hâte, expertise | 40 % |
 | Intelligence, Esprit, mana | 60 % |
-| Les mêmes pour un soigneur, comptés ensemble | [80 %](#ce-que-vaut-la-mana-dun-soigneur) |
+| L’Esprit et la mana par 5 s d’un soigneur, et en sens inverse son Intelligence, comptés ensemble | [80 % et 20 %](#ce-que-vaut-la-mana-dun-soigneur) |
 | Toucher, qui ne sert plus passé un plafond | 80 % |
 | Endurance et armure de qui est là pour tuer : c’est à lui de dire ce qu’elles valent | 100 % |
 | Un tank sans son nombre, avant le niveau 10 ou la bêta éteinte | 40 % pour tenir, 60 % pour le reste |
-| Un tank qui lit [sa survie](AVANT-60.md#les-trois-tanks) | celle de son nombre pour tenir, 100 % pour le reste |
+| Un tank qui lit [sa survie](AVANT-60.md#les-trois-tanks), un soigneur [ses soins](AVANT-60.md#les-quatre-soigneurs) | celle de son nombre, 100 % pour le reste |
 
 - **Les marges s’ajoutent** comme des erreurs indépendantes, et le total est élargi d’un quart, sauf la mana d’un soigneur. Quand tous les écarts vont dans le même sens, le poids de chacun ne change pas la réponse.
 - **Ce qu’aucune statistique ne dit** a sa propre marge : la vitesse de l’arme, un effet compté pour une partie, et tout ce que rapporterait un effet que personne ne lit.
@@ -147,24 +147,25 @@ Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infob
 - **Une pièce pour plus tard** garde sa couleur : la jeter ou la garder se lit tout de suite.
 - **Plusieurs récompenses supérieures** : l’une est « Meilleur choix » quand elle apporte au moins plus que les autres au mieux, quel que soit leur emplacement.
 
-**Mesuré.** `tools/tilt.py` habille des personnages de niveau 59 au hasard, change une pièce, et rejoue l’échange dans les combats du niveau 60, seul contre une cible. Sur 3 908 échanges et dix-huit façons de se battre, la réponse est nette 56 fois sur cent, et les combats la contredisent 1,6 fois sur cent, de plus de 0,3 % du DPS. La plupart du temps, le personnage manque de mana à la fin d’un combat de quarante secondes. En vingt secondes, plus près d’une vraie montée de niveau, c’est 0,9 fois sur cent, sur 2 601 échanges. Rien de tel n’a été mesuré pour les soigneurs : leur marge est plus large. Pour un tank, [le calcul de sa survie](AVANT-60.md#les-trois-tanks) répond, et aucune réponse ne va contre lui.
+**Mesuré.** `tools/tilt.py` habille des personnages de niveau 59 au hasard, change une pièce, et rejoue l’échange dans les combats du niveau 60, seul contre une cible. Sur 3 908 échanges et dix-huit façons de se battre, la réponse est nette 56 fois sur cent, et les combats la contredisent 1,6 fois sur cent, de plus de 0,3 % du DPS. La plupart du temps, le personnage manque de mana à la fin d’un combat de quarante secondes. En vingt secondes, plus près d’une vraie montée de niveau, c’est 0,9 fois sur cent, sur 2 601 échanges. Pour un tank, [le calcul de sa survie](AVANT-60.md#les-trois-tanks) répond, pour un soigneur [celui de ses soins](AVANT-60.md#les-quatre-soigneurs), et aucune réponse ne va contre eux.
 
 ### Ce que vaut la mana d’un soigneur
 
-Deux soigneurs habillés pareil n’en font pas la même chose. L’un finit ses combats avec de la mana : l’Intelligence ne lui donne qu’un peu de critique. L’autre la vide : chaque point lui rend un bout de sort de plus. `tools/healer.py` calcule les deux avec les sorts de son niveau, sur un combat de 90 secondes :
+Deux soigneurs habillés pareil n’en font pas la même chose. Quand le groupe est en danger, c’est la force d’un soin qui compte. Quand rien ne presse, c’est la mana de tout le donjon, qui décide des pauses. [Le calcul](AVANT-60.md#les-quatre-soigneurs) tient les deux bouts, et les statistiques qui rangent les listes pèsent leur milieu, avec la tenue et les talents d’un soigneur ordinaire de ce niveau :
 
-| Un point d’Intelligence, en points de soin | Niveau 20 | 40 | 60 |
-| --- | ---: | ---: | ---: |
-| Paladin | 0,05 à 1,9 | 0,09 à 3,1 | 0,16 à 5,0 |
-| Prêtre | 0,10 à 4,3 | 0,13 à 5,1 | 0,22 à 7,1 |
-| Druide | 0,11 à 4,8 | 0,13 à 5,1 | 0,23 à 7,9 |
-| Chaman | 0,09 à 3,6 | 0,09 à 3,6 | 0,16 à 5,3 |
+| En points de soin | Niveau | Intelligence | Esprit | Mana par 5 s |
+| --- | ---: | ---: | ---: | ---: |
+| Prêtre | 10, puis 30 | 0,55, puis 0,65 | 1,1, puis 1,4 | 3,3, puis 3,7 |
+| Paladin | 10, 30, 40 | 0,45, 0,5, 0,6 | 1,5, 1, 1,2 | 2,6, 3, 3,3 |
+| Chaman | 10 | 0,75 | 1,8 | 3,8 |
+| Druide | 10, puis 30 | 0,55, puis 0,65 | 1,2, puis 1,6 | 3,1, puis 3,7 |
+| Druide avec le talent Bloom | 10, puis 30 | comme lui | 2,1, puis 2,5 | comme lui |
 
-Un addon qui n’écrit qu’un nombre donne en général le second. DeltaSim garde le milieu pour ranger les pièces, et sa marge couvre presque toute la fourchette : l’Intelligence, l’Esprit et la mana se trompent ensemble, dans le même sens, donc leur marge se compte sur leur somme. La réponse n’est nette que si elle vaut pour les deux soigneurs. Sinon, « Soigne plus, mais moins de mana », ou « Plus de mana, mais soigne moins » (`V.sides`, `tests/healers.py`).
+**La marge suit les deux bouts.** Un point d’Esprit ou de mana par 5 s vaut un cinquième de cela en danger, presque le double sur le donjon. Un point d’Intelligence vaut un cinquième de plus en danger, un cinquième de moins sur le donjon. Ils se trompent donc ensemble, l’Intelligence dans l’autre sens, et leur marge se compte sur leur somme. La réponse n’est nette que si elle vaut dans les deux cas. Sinon, « Soigne plus, mais moins de mana », ou « Plus de mana, mais soigne moins » (`V.sides`, `tests/healers.py`).
 
-L’Intelligence d’un soigneur est donc rangée sous « Pour la mana », et non sous « Pour soigner ».
+L’Intelligence d’un soigneur reste rangée sous « Pour la mana », et non sous « Pour soigner ».
 
-Au niveau 60, un Prêtre qui soigne n’a plus à deviner : [ses combats](PRETRE.md#discipline-et-sacré) comptent sa mana, et la durée choisie dit ce qu’elle vaut.
+**Au niveau 60**, rien de cela ne sert : [les combats](CLASSES.md#les-soins) comptent la mana, et la durée choisie dit ce qu’elle vaut. Le Druide Restauration, le dernier sans combats, garde les siens : 2,6 pour l’Intelligence, 1 pour l’Esprit, 3 pour la mana par 5 s, à 80 % près.
 
 ## Pour tuer, pour tenir
 

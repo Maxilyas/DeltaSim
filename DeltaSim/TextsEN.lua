@@ -607,7 +607,7 @@ local T={
  ["fact.fights.heal"]="≈ %s healing at your level, give or take %s (beta)",["cell.fights.heal"]="≈ %s healing",["beta.within.heal"]="within %s   ·   beta",["beta.even.heal"]="same healing, within %s   ·   beta",
  ["beta.torn.danger"]="Better when your group is in danger, worse for your breaks.",["beta.torn.rests"]="Better for your breaks, worse when your group is in danger.",
  ["beta.limit.heal"]="Beta: your healing over a dungeon of your level, mana included.",["tip.footBeta.heal"]="Beta: in a dungeon of your level",
- ["origin.beta.heal"]="Beta: 1% healing is 1% more health given back over the same dungeon, without one more break. The habits are those of 137 real healers. The margin goes from a group in danger, where the size of a heal counts most, to a quiet dungeon, where your mana decides when you stop.",
+ ["origin.beta.heal"]="Beta: 1% healing is 1% more health given back over the same dungeon, without one more break. The habits are those of 160 real healers. The margin goes from a group in danger, where the size of a heal counts most, to a quiet dungeon, where your mana decides when you stop.",
  ["beta.sign.heal"]="≈: how much more or less health you would give back over a dungeon. It is an estimate (beta).",["page.slotBeta.heal"]="Compared to %s, in estimated healing at your level. From the easiest to get to the hardest.",
  ["set.beta.heal"]="Healing before level 60 (beta)",["set.beta.healText"]="What each piece changes in your healing over a dungeon, mana included.",
  ["fact.fights"]="≈ %s DPS at your level, give or take %s (beta)",["cell.fights"]="≈ %s DPS",["beta.within"]="within %s DPS   ·   beta",["beta.even"]="same DPS, within %s   ·   beta",

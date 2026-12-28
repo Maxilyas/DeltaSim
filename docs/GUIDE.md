@@ -82,7 +82,7 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 ![Un Voleur de niveau 27](media/niveau-27.jpg)
 
-Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau-en-bêta). Un tank y lit [combien de temps il tiendrait](#combien-de-temps-tu-tiendrais). Avant, et à ces niveaux pour un soigneur, DeltaSim compare les statistiques des deux pièces, avec la même barre.
+Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau-en-bêta). Un tank y lit [combien de temps il tiendrait](#combien-de-temps-tu-tiendrais), un soigneur [combien de vie il rendrait](#combien-de-vie-tu-rendrais). Avant, DeltaSim compare les statistiques des deux pièces, avec la même barre.
 
 - **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. Sans DPS, à droite se lit l’écart qui pèse le plus.
 
@@ -90,7 +90,6 @@ Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau
 
 - Une réponse incertaine range ses écarts en **Pour tuer** et **Pour tenir** : à toi de choisir.
 - Une arme d’un autre type est signalée, avec ta compétence dans ce type. Une arme que tu n’as pas appris à manier est nommée comme telle. Si elle vaut vraiment le détour, la page de l’emplacement la montre avec « À apprendre », chez un maître d’armes.
-- **Pour un soigneur**, une pièce qui soigne plus mais donne moins de mana n’est « mieux » que si elle l’est avec ou sans mana à la fin du combat. Sinon la barre reste ambre et dit « Soigne plus, mais moins de mana » : si tu finis tes combats à sec, garde la mana.
 - **Dès le niveau 50**, certaines pièces portent aussi une réponse pour plus tard : « Garde cette pièce pour le niveau 60 ». Ce calcul suppose le niveau 60, ton équipement actuel et les talents de ta destination.
 
 ### Un DPS à ton niveau, en bêta
@@ -114,6 +113,13 @@ Un Guerrier ou un Paladin Protection et un Druide Ours lisent « ≈ +4 % survie
 - **Tu montes seul ?** La réponse vaut aussi pour toi : la marge le compte. Et l’arme, la Force, tout ce qui t’aide à tuer reste dans la réponse. Une arme qui frappe plus fort et tient moins est un compromis : à toi de choisir.
 - **« Incertain » entre la vie et l’armure** veut souvent dire que ça dépend de ton soigneur : plus il te soigne, plus l’armure compte. Maj le dit.
 
+#### Combien de vie tu rendrais
+
+Un Prêtre Discipline ou Sacré, un Paladin Sacré, un Chaman et un Druide Restauration lisent « ≈ +3,4 % de soins » dès le niveau 10 : sur le même donjon, sans une pause de plus, tes soins rendraient 3,4 % de vie en plus avec cette pièce. Même barre, même bêta, aucun DPS.
+
+- **« Incertain » entre les soins et la mana** : la pièce t’aide quand ton groupe est en danger et te coûte des pauses, ou l’inverse. Maj dit lequel. Si tu bois souvent, garde l’Esprit et la mana ; si quelqu’un meurt, prends les soins.
+- **L’Intelligence vaut moins qu’on ne croit** avant le niveau 60 : un demi-point de soin, environ. Elle remplit ta barre une fois, quand l’Esprit la remplit tout le donjon.
+
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 
 Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres montrent les prochains points, dans un ordre proposé, et la carte de niveau les rappelle. Dès le niveau 10, chaque talent où un point peut aller dit ce que ce point ajoute à ton DPS.
@@ -122,7 +128,7 @@ Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres
 
 ![La page Rôle d’un Druide de niveau 27](media/role.jpg)
 
-Au niveau 60, DeltaSim simule les combats des neuf classes, dans tous leurs rôles sauf un : pour un **Druide** Restauration, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
+Au niveau 60, DeltaSim simule les combats des neuf classes, dans tous leurs rôles sauf un : pour un **Druide** Restauration, il compare les pièces par leurs statistiques. Il le dit et ne donne pas de DPS.
 
 ![Un Guerrier qui tient, un Prêtre qui soigne : la même infobulle, leur propre mesure](media/tenir-soigner.png)
 

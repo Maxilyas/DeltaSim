@@ -1,6 +1,6 @@
 # Un DPS avant le niveau 60
 
-Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank lit à la place [combien de temps il tiendrait](#les-trois-tanks), dans la même bêta. Un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
+Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank lit à la place [combien de temps il tiendrait](#les-trois-tanks), un soigneur [combien de vie il rendrait](#les-quatre-soigneurs), dans la même bêta. Un personnage plus jeune compare ses statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
@@ -192,6 +192,53 @@ Et jamais moins que l’écart avec **qui monte seul** : une créature simple, u
 
 **Ce qui n’y est pas** : les dégâts et la menace du tank à ces niveaux, les soins qu’il se donne, une potion ou Régénération frénétique, et les étourdissements.
 
+## Les quatre soigneurs
+
+Un Prêtre Discipline ou Sacré, un Paladin Sacré, un Chaman et un Druide Restauration lisent « ≈ +3,4 % de soins » du niveau 10 au niveau 59. **1 % de soins, c’est 1 % de vie rendue en plus sur le même donjon, sans une pause de plus.** Même ligne, même barre, même marge que le DPS, ni DPS ni HPS nulle part. `D.answer` (`Dungeon.lua`) la donne, par la même entrée que les tanks (`B.sides`).
+
+**Aucun combat n’est joué.** La force d’un soin, son prix, la barre de mana et ce qui revient se lisent sur la fiche, talents compris : la réponse arrive tout de suite, sans hasard. Reste à savoir ce qui manque au joueur, et la fiche ne le dit pas. La réponse tient donc entre deux bouts :
+
+- **le groupe est en danger** : seule compte la force d’un soin, sauf une fois sur cinq, où sa mana est à bout et où compte aussi ce qu’elle le laisse lancer ;
+- **rien ne presse** : il ne sent que ses pauses, et toute la mana du donjon décide de ce qu’il rend.
+
+**Le nombre affiché est leur milieu, et rien de plus.** La marge va jusqu’au bout le plus proche de zéro, ou de l’autre côté, avec l’incertitude des habitudes en plus. Quand les deux bouts ne sont pas d’accord, il n’y a jamais de « Mieux » : la réponse est « Incertain », et Maj dit « Mieux quand ton groupe est en danger, moins bien pour tes pauses », ou l’inverse. C’est 19 échanges sur 100.
+
+**Ses habitudes** viennent de 189 donjons entiers de 160 vrais soigneurs, des niveaux 7 à 57 ([Warcraft Logs](https://www.warcraftlogs.com), décembre 2026). Elles se ressemblent dans les quatre classes :
+
+| | Le calcul | La moitié d’entre eux |
+| --- | ---: | ---: |
+| Quand sa mana est à bout : barres dépensées depuis la dernière fois qu’elle était pleine | 1,5 | 0,9 à 2,5 |
+| Le temps que dure une barre | 66 s | 49 à 97 s |
+| La part de ce temps où son Esprit rend tout, cinq secondes après un sort | 30 % | 20 à 37 % |
+| Sur le donjon entier : barres dépensées | 11 | 5 à 22 |
+| Le temps que dure une barre | 102 s | 79 à 128 s |
+| La part où son Esprit rend tout | 44 % | 37 à 53 % |
+
+Quand quelqu’un tombe sous un quart de sa vie, le soigneur ne peut plus payer un gros soin 13 à 30 fois sur cent, et il lance sans arrêt 15 à 36 fois : c’est le « une fois sur cinq ».
+
+**L’Intelligence comptait deux à quatre fois trop.** DeltaSim lui donnait 1 à 2,6 points de soin, le milieu entre un combat de 90 secondes sans manque et le même à sec. Dans un vrai donjon, elle en vaut 0,5 à 0,75. Le bilan de la mana dit pourquoi : ce qu’il a en entrant fait 2 à 3 % de ce qu’il dépense, son Esprit un peu moins de la moitié, et le reste vient de ce qu’il boit et de ce que lui rendent ses sorts, ses talents et son groupe. Quinze points de mana de plus dans la barre ne servent qu’à l’entrée, et à chaque pause où il la remplit.
+
+**Deux preuves, qui ne se doivent rien.** Le *rejeu* reprend chaque donjon sort par sort : ce qu’un point de plus aurait laissé quand la mana manquait, et épargné des pauses. Le *bilan* additionne tout ce qu’il a payé, et d’où c’est venu. En points de soin, au milieu des quatre classes :
+
+| Un point de… | | Le rejeu | Le bilan | DeltaSim |
+| --- | --- | ---: | ---: | ---: |
+| Intelligence | quand sa mana est à bout | 2,8 à 3,7 | 3,3 | 3,2 |
+| Intelligence | sur tout le donjon | 0,62 | 0,43 | 0,52 |
+| Esprit | quand sa mana est à bout | 1,2 à 1,5 | | 1,1 |
+| Esprit | sur tout le donjon | 2,5 | 2,7 | 2,3 |
+| Mana par 5 s | quand sa mana est à bout | 4,2 à 4,6 | | 4,0 |
+| Mana par 5 s | sur tout le donjon | 6,2 | 6,6 | 6,2 |
+
+`tests/low_healer.py` les tient à un tiers près, classe par classe, et l’Intelligence au milieu des deux bouts aussi. Le critique qu’elle donne y est, l’Illumination du Paladin aussi, qui rend de la mana sur un critique. Un point d’Esprit rend un quart de mana par seconde jusqu’à 50 points, la moitié ensuite ; le talent Bloom en fait aussi des soins.
+
+**Les plus jeunes et les plus vieux.** Il n’y a que 20 donjons des niveaux 10 à 19, presque tous de Prêtres et de Druides, et 14 des niveaux 50 à 57. Une barre y dure 73 et 128 s sur le donjon, au lieu de 102. Avec leurs habitudes à la place des habitudes ordinaires, chacun des 1 681 échanges essayés aux niveaux 14 et 56 reste dans la marge affichée. La suite le vérifie.
+
+**Le reste de la pièce compte toujours.** Le nombre remplace le poids des soins et de la mana. L’Endurance et les dégâts des sorts gardent le leur, sans jamais retourner la réponse.
+
+**Ce que cela change.** Sur 11 075 échanges de vraies pièces, des niveaux 15 à 55, la réponse est nette 60 fois sur cent, contre 69 avec la 0.41.0. Une réponse nette sur quatre devient « Incertain » : c’était surtout de l’Intelligence contre des soins, ou de l’Esprit que l’on ne savait pas compter. Une réponse incertaine sur quatre devient nette. Aucune ne va contre son nombre. La bêta éteinte, les statistiques tranchent plus souvent, 69 fois sur cent, et 0,1 % de ces réponses vont contre le nombre.
+
+**Ce qui n’y est pas** : le suffixe d’une pièce que portaient ces joueurs, qu’un rapport ne nomme pas ; les soins perdus sur une vie déjà pleine ; le choix d’un rang plus bas pour économiser. Le niveau 60 a [ses propres combats](CLASSES.md#les-soins), et ces nombres n’y touchent pas.
+
 ## Ce que cela change pour un joueur
 
 **Des réponses un peu plus nettes, jamais contredites.** Sur 180 échanges d’un Paladin aux niveaux 20, 30, 40 et 50, les statistiques seules tranchent 96 fois, la bêta 106 fois. Aucune de ces réponses n’est démentie par mille combats de la même tenue. Ce qui reste ouvert, une fois sur deux, oppose les dégâts à l’Endurance : c’est au joueur de choisir.
@@ -242,12 +289,15 @@ python tests/low_hunter.py
 python tests/low_enhancement.py
 python tests/low_cat.py
 python tests/low_tank.py                                              # les trois tanks : leur calcul, puis leurs réponses
+python tests/low_healer.py --detail                                   # les quatre soigneurs, à côté de leurs vrais donjons
 python tests/low_casters.py --class WARLOCK                            # puis PRIEST, SHAMAN et DRUID
 python tools/below60/logs.py find 100 --since 2026-12-05              # de vrais combats, avec ta clé Warcraft Logs
 python tools/below60/logs.py read ROGUE
 python tools/below60/logs.py rules ROGUE
 python tools/below60/logs.py dps ROGUE
 python tools/below60/logs.py dps SHAMAN.enhancement                   # un des deux rôles d’une classe, ou DRUID.cat
+python tools/below60/healing.py read PALADIN                           # les donjons entiers de ceux qui soignent, puis ce qu’ils disent
+python tools/below60/healing.py --save
 python tools/below60/logs.py schools WARLOCK                          # la part de chaque école dans les sorts d’un vrai joueur
 ~~~
 

@@ -177,7 +177,7 @@ def rows(kinds):
         if low and low['paid']>.05*mana and low['mp5']:habits(low,'bars','each','still')
         if high and high['paid']>.05*mana and high['mp5']:habits(high,'bars, back as high','each, back as high','still, back as high')
         if rests:habits(rests,'run, where he stopped','long','calm')
-        r.update({'run':paid/mana,'power adds, beside the addon':f/(x['addon'][1]/10),'his bar, beside the addon':line[0][2]/mana})
+        r.update({'run':paid/mana,'power adds, beside the addon':f/x['addon'][1],'his bar, beside the addon':line[0][2]/mana})
         for j,w in enumerate(STATS):
             r['gone %s, addon'%w]=x['addon'][3*j+6]/x['addon'][3];r['rests %s, addon'%w]=x['addon'][3*j+5]/x['addon'][2];r['danger %s, addon'%w]=x['addon'][3*j+4]/x['addon'][1]
             if low:r['gone %s, replay'%w]=low[w]/low['heal'];r['gone %s, replay as high'%w]=high[w]/high['heal']

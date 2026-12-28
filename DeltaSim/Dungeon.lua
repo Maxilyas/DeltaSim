@@ -1,4 +1,4 @@
--- What a healer gives back in a dungeon before level 60, worked out at once, without a fight (docs/AVANT-60.md, « Les soigneurs »). One per
+-- What a healer gives back in a dungeon before level 60, worked out at once, without a fight (docs/AVANT-60.md, « Les quatre soigneurs »). One per
 -- cent: over the same dungeon, without one more pause, his heals can give back one per cent more life.
 -- Two ends hold every healer. Somebody is in danger: how much a heal gives is all that counts, but one time in five his mana is gone, and
 -- then what it lets him cast counts too. Or nobody is, and he lacks nothing but time: his mana decides how much he heals before he drinks.

@@ -331,7 +331,7 @@ Ses trois rôles ont chacun leur ligne dans `Path.lua`. Les nombres viennent d�
 | | Une arme lente | À dégâts/s égaux, une seconde de moins en coûte 9 à 11 % dès Frappe-tempête, au niveau 25 : la règle du Guerrier Armes |
 | Élémentaire | Dégâts des sorts 1, Nature 0,9, Feu 0,2. Intelligence 0,4, puis 0,5 | Éclair et Horion de terre font l’essentiel. Seul, la mana compte peu ; en donjon, un point d’Intelligence vaut 1 à 2. Retenu : le bas de la fourchette |
 | | Critique 0,55 fois la règle commune, 0,85 au niveau 40 | Un critique ne donne que la moitié du coup avant Fureur élémentaire |
-| Restauration | 1 d’Intelligence vaut 1,8 soin, 1 d’Esprit 1, 1 mana par 5 s 2,1, et 4 dégâts des sorts 1 | [Le calcul](PROGRESSION.md#ce-que-vaut-la-mana-dun-soigneur). La moitié de ce que rend l’Esprit continue en combat (spell 1223033) |
+| Restauration | 1 d’Intelligence vaut 0,75 soin, 1 d’Esprit 1,8, 1 mana par 5 s 3,8, et 4 dégâts des sorts 1 | [Le calcul](PROGRESSION.md#ce-que-vaut-la-mana-dun-soigneur). La moitié de ce que rend l’Esprit continue en combat (spell 1223033) |
 
 - **Un bouclier.** Son armure compte pour l’ordre : comme pour un Guerrier quand le Chaman frappe, à peine quand il lance des sorts. Mille points y valent trois de dégâts des sorts.
 - **Les armes de la Tempête** (Rage of the Storm, Lightning’s Grasp, Tidebringer’s Claw et le bouclier Elementalist’s Guard) s’annoncent au niveau 30, où leur quête est donnée aux deux camps, et non à 35. Chacune est la meilleure de son rôle à ce niveau.

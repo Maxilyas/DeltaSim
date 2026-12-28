@@ -16,7 +16,7 @@ import modules
 STORED=Path('tests/low_healer_refs.json')
 ROLES={'PRIEST':('disc','holy'),'DRUID':('restoration',),'SHAMAN':('restoration',),'PALADIN':('holy',)}
 STATS=('int','spi','mp5')
-# What the addon says of an outfit: the mana that he has, then what ten points of healing, Intellect, Spirit and mana bring when somebody is in
+# What the addon says of an outfit: the mana that he has, then what one point of healing, Intellect, Spirit and mana brings when somebody is in
 # danger, over a whole dungeon, and when his mana is gone.
 MINE=r'''
 function mine(level,talents,stats)
@@ -27,7 +27,7 @@ function mine(level,talents,stats)
  for k,v in pairs(stats) do s[k]=v end
  local a,out=D.outfit({stats=s},b),{}
  for _,word in ipairs({"heal","int","spi","mp5"}) do
-  local was=s[word];s[word]=(was or 0)+10
+  local was=s[word];s[word]=(was or 0)+1
   local new,dry=D.outfit({stats=s},b),D.usual.dry
   s[word]=was
   local danger,run=D.gains(a,new,D.usual)
@@ -120,7 +120,7 @@ local function said(item,v,how) return plain(table.concat((S.verdict.lines(item,
 local base=S.loot.baseline()
 local before=F.total(base)
 -- Every piece near his level for a slot, one in so many.
-function low.pieces(step)
+function low.pieces(step,there)
  local ids={};for id,i in pairs(db.items) do if i.ilvl and i.ilvl<=level+4 and i.ilvl>=math.max(1,level-12) and not i.suffix and i.stats and (i.stats.int or i.stats.spi or i.stats.heal or i.stats.mp5) then ids[#ids+1]=id end end
  table.sort(ids)
  local n,sure,torn=0,0,0
@@ -136,6 +136,8 @@ function low.pieces(step)
     local t=S.loot.trial(base,item,row.slot)
     local danger,run=D.gains(D.outfit(before,base),D.outfit(F.total(t),t),D.usual)
     assert(math.abs(50*(danger+run)-f.delta)<1e-9 and (f.torn~=nil)==(danger*run<0) and math.abs(f.delta)+f.margin>=100*math.max(math.abs(danger),math.abs(run))-1e-9,ids[j])
+    -- The habits of those who heal at that age are not quite the usual ones: the margin holds what they would give.
+    if there then local x,y=D.gains(D.outfit(before,base),D.outfit(F.total(t),t),there);assert(math.abs(50*(x+y)-f.delta)<=f.margin+1e-9,"outside of the margin with the habits of his level: "..ids[j]) end
     local face=S.verdict.answer(row)
     if f.torn then torn=torn+1;assert(face~="up" and face~="down","a quiet dungeon turns it round: "..ids[j]) end
     if face=="up" or face=="down" then sure=sure+1;assert(math.abs(f.delta)<1e-9 or (face=="up")==(f.delta>0),"against its own number: "..ids[j]) end
@@ -172,18 +174,21 @@ end
 def learned(token,level):
     """The usual talents of the nearest level, as a string of the game."""
     vm=modules.load(token);return vm.eval('DeltaSimCharacter.TalentString')(vm.table_from(min(USUAL[token],key=lambda r:abs(r[0]-level))[2]))
+# What healers do from level 10 to 19 and from 50 on, where fewer dungeons were read (tools/below60/healing.py prints it): a bar lasts less time for the youngest, more for the oldest.
+AGES=((10,20,dict(dry=.2,bars=1.6,each=64,still=.31,run=10.4,long=73,calm=.44,fed=1)),(50,60,dict(dry=.2,bars=1.3,each=90,still=.34,run=15.9,long=128,calm=.48,fed=1)))
 def answers():
     sys.path.insert(0,'tools');import advice
     n=sure=torn=0
-    for token,role,levels in (('PALADIN','holy',(15,42,59)),('PRIEST','holy',(20,)),('PRIEST','disc',(45,)),('DRUID','restoration',(20,45)),('SHAMAN','restoration',(24,45))):
+    for token,role,levels in (('PALADIN','holy',(15,42,59)),('PRIEST','holy',(14,20)),('PRIEST','disc',(45,)),('DRUID','restoration',(12,20,45)),('SHAMAN','restoration',(17,24,45,56))):
         for level in levels:
             code=learned(token,level)
             for lang in ('fr','en')[:1+(level in (42,20))]:
                 vm=advice.session(token,role,level,'Horde' if level%2 and token!='PALADIN' else 'Alliance','',level%4+1,lang,code);vm.execute(ANSWER,name='tests/low_healer.py')
                 vm.execute('low.off();low.more()')
-                got=vm.eval('{low.pieces(%d)}'%(5 if lang=='fr' else 23));n+=got[1];sure+=got[2];torn+=got[3]
+                habits=next((vm.table_from(h) for a,b,h in AGES if a<=level<b),None)
+                got=vm.eval('function(step,there) return {low.pieces(step,there)} end')(5 if lang=='fr' else 23,habits);n+=got[1];sure+=got[2];torn+=got[3]
                 assert not vm.eval('S.lastDrawError')
-    print('%d exchanges of a healer from level 15 to 59: %.0f %% told for sure, %.0f %% where a danger and a quiet dungeon disagree, never told; no DPS written, more never gives back less OK'%(n,100*sure/n,100*torn/n))
+    print('%d exchanges of a healer from level 12 to 59: %.0f %% told for sure, %.0f %% where a danger and a quiet dungeon disagree, never told; no DPS written, more never gives back less OK'%(n,100*sure/n,100*torn/n))
 def nobody():
     """Who strikes, who is too young, who is level 60: none of it."""
     sys.path.insert(0,'tools');import advice

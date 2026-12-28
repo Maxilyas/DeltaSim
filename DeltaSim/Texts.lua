@@ -527,7 +527,7 @@ local T={
  ["fact.fights.heal"]="≈ %s de soins à ton niveau, à %s près (bêta)",["cell.fights.heal"]="≈ %s de soins",["beta.within.heal"]="à %s près   ·   bêta",["beta.even.heal"]="mêmes soins, à %s près   ·   bêta",
  ["beta.torn.danger"]="Mieux quand ton groupe est en danger, moins bien pour tes pauses.",["beta.torn.rests"]="Mieux pour tes pauses, moins bien quand ton groupe est en danger.",
  ["beta.limit.heal"]="Bêta : tes soins sur un donjon de ton niveau, mana comprise.",["tip.footBeta.heal"]="Bêta : dans un donjon de ton niveau",
- ["origin.beta.heal"]="Bêta : 1 % de soins, c’est 1 % de vie rendue en plus sur le même donjon, sans une pause de plus. Les habitudes sont celles de 137 vrais soigneurs. La marge va d’un groupe en danger, où compte surtout la force d’un soin, à un donjon calme, où ta mana décide de tes pauses.",
+ ["origin.beta.heal"]="Bêta : 1 % de soins, c’est 1 % de vie rendue en plus sur le même donjon, sans une pause de plus. Les habitudes sont celles de 160 vrais soigneurs. La marge va d’un groupe en danger, où compte surtout la force d’un soin, à un donjon calme, où ta mana décide de tes pauses.",
  ["beta.sign.heal"]="≈ : ce que tu rendrais de vie en plus ou en moins sur un donjon. C’est une estimation (bêta).",["page.slotBeta.heal"]="Comparé à %s, en soins estimés à ton niveau. Du plus facile au plus dur à obtenir.",
  ["set.beta.heal"]="Soins avant le niveau 60 (bêta)",["set.beta.healText"]="Ce que chaque pièce change à tes soins sur un donjon, mana comprise.",
  ["fact.fights"]="≈ %s DPS à ton niveau, à %s près (bêta)",["cell.fights"]="≈ %s DPS",["beta.within"]="à %s DPS près   ·   bêta",["beta.even"]="même DPS, à %s près   ·   bêta",

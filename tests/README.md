@@ -40,7 +40,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `progression` | Les écarts de statistiques des niveaux 1 à 59, le passage au niveau 60, aucun combat simulé avant |
 | `leveling`, `reminders` | La carte de niveau, l’entrée d’un donjon, les compétences d’armes, la voie des talents, les pièces à porter |
 | `quests`, `rolls` | Les récompenses de quête et les jets de butin, dans leur fenêtre |
-| `healers` | Un soigneur avant le niveau 60 : ce que vaut sa mana suit `tools/healer.py`, un échange de soins contre de la mana n’est net que s’il l’est avec ou sans mana, et les mots le disent. Le détail d’une autre tenue parle de son rôle |
+| `healers` | Un soigneur avant le niveau 60, la bêta allumée ou éteinte : un échange de soins contre de la mana n’est net que s’il l’est en danger et sur tout un donjon, et les mots le disent. Le détail d’une autre tenue parle de son rôle |
 | `outfits` | Les tenues du gestionnaire d’équipement : une ligne chacune, la même réponse qu’une fois portée, le rôle deviné sur cinq classes, les pièces à la banque ou perdues, la flèche bleue, la page des réglages |
 | `simple` | Ce que voit un joueur qui vient d’installer l’addon : l’infobulle de deux lignes avec son DPS, la flèche sur la récompense à prendre et sur un jet de butin, rien qui s’ouvre tout seul, « Accompagne-moi » |
 | `classes` | Les rôles sans combat, à cinq niveaux : aucun DPS, aucun mot d’une autre classe |
@@ -69,6 +69,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `low_enhancement` | Le Chaman qui frappe, avant le niveau 60 : 157 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, avec leur fiche, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, 62 moyennes de coups de vrais Chamans, et le niveau 60 qui ne bouge pas |
 | `low_cat` | Le Druide en félin, avant le niveau 60 : la même chose dès le niveau 20, qui apprend la forme, sur 109 personnages, avec 19 moyennes de coups de vrais félins |
 | `low_tank` | Les trois tanks avant le niveau 60 : ce qu’un coup leur prend et leur vie, chez 72 personnages des niveaux 12 à 50, contre WoWSims. Puis leurs réponses du niveau 10 au niveau 59 : jamais un DPS, plus de défense ne dit jamais moins de survie, rien de sûr quand un soigneur retourne la réponse |
+| `low_healer` | Les quatre soigneurs avant le niveau 60 : le calcul contre la même formule écrite à part, puis contre 189 donjons entiers de vrais joueurs, à un tiers près ; les poids des listes en sont le milieu, ceux du niveau 60 n’ont pas bougé. Puis leurs réponses : rien de sûr quand un groupe en danger et un donjon calme ne sont pas d’accord, jamais contre le nombre, aucun DPS |
 | `short` | Les combats des boutons Solo et Donjon, et l’ouverture d’un raid : chaque build publié de chaque classe contre 20 000 combats de WoWSims. `--refs` les refait, `--detail` montre chaque ligne |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
@@ -145,7 +146,6 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/rogue_ranks.py` | `RogueRanks.lua` : ce que les premiers rangs du Voleur ont de plus que `Data.lua`, qu’il vérifie en passant. `--check` ne fait que le dire |
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
 | `tools/raids.py` | Rien : il rejoue de vrais raids et donne la table `B.raid`, à recopier dans `Beta.lua`. Il demande une clé Warcraft Logs |
-| `tools/healer.py` | Rien : ce que valent l’Intelligence, l’Esprit et la mana d’un soigneur, en points de soin, à recopier dans `Path.lua` |
 | `tools/roads.py` | Rien : il mesure l’ordre des talents d’une voie et cherche mieux. L’ordre s’écrit ensuite dans `gear_modules.py` ou `generate.py` |
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
@@ -153,6 +153,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/hunter_ranks.py`, `tools/below60/hunter.py` | Les rangs des techniques du Chasseur et de son familier, les carquois (`HunterRanks.lua`), puis les combats de référence de `low_hunter` |
 | `tools/tank_effects.py` | Ce qu’une pièce fait pour qui est frappé (`FoePieces.lua`), lu dans la référence |
 | `tools/warrior_ranks.py`, `tools/below60/warrior.py` | Les rangs des techniques du Guerrier (`WarriorRanks.lua`), puis les combats de référence de `low_warrior`. `warrior_ranks.py --check` relit aussi les coups des créatures (`Growth.lua`) |
+| `tools/below60/healing.py` | Les donjons de `low_healer` (`low_healer_refs.json`) : les sorts et la mana de vrais soigneurs, et ce que vaut un point de chaque statistique |
 | `tools/caster_ranks.py`, `tools/below60/mage.py`, `warlock.py`, `priest.py`, `shaman.py`, `druid.py` | Les rangs des sorts des cinq classes à sorts (`MageRanks.lua`, `WarlockRanks.lua`, `PriestRanks.lua`, `ShamanRanks.lua`, `DruidRanks.lua`) et l’école de chaque baguette, puis les combats de référence de `low_mage` et de `low_casters`. Les quatre derniers partagent `casters.py`. `tools/below60/spells.py` lit les vrais combats de ces classes pour `logs.py` ; `rules SHAMAN --spells` n’y garde que les Chamans qui lancent des sorts |
 | `tools/striker_ranks.py`, `tools/below60/enhancement.py`, `tools/below60/cat.py` | Les rangs des sorts du Chaman qui frappe (`ShamanStrikeRanks.lua`) et des techniques du félin (`CatRanks.lua`), puis les combats de référence de `low_enhancement` et de `low_cat` |
 | `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py`, `tools/enhancement_wear.py`, `tools/cat_wear.py`, `tools/tank_wear.py` | Les pièces du Guerrier, du Voleur, du Chasseur et du Paladin, puis du Chaman Amélioration, du Druide Chat et des tanks, jouées une par une dans la référence |
