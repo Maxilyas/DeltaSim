@@ -1,7 +1,7 @@
 """What stays when something else changes: a role, what a tank asks for, the switch of the beta, a level, a step back, a version. Each case was a
 page lost or a sentence of somebody else (0.43.0).
 
-    python tests/turns.py          all of them, half a minute. Add --zip <archive> to test a release, or some of: sum met switch words undo older sides"""
+    python tests/turns.py          all of them, half a minute. Add --zip <archive> to test a release, or some of: sum met healed switch words undo older sides"""
 import sys
 from pathlib import Path
 import parallel
@@ -59,6 +59,33 @@ myFights();S.review.compare();for i=1,20000 do if not S.busy then break end;adva
 sight();assert(S.state.reviews[1].model and next(S.state.reviews[1].predicted))
 if other then S.roles.choose(other) else S.roles.aim("hold") end
 myFights();assert(#S.review.techniques(S.state.reviews[1])>#S.review.techniques(S.state.reviews[1],true))
+''')
+def healed():
+    """Two fights, one struck and one healed, a change of role in between: each keeps what it was, whatever he plays when he reads them again."""
+    for token,strikes,heals,level in (('PALADIN','retribution','holy',60),('PRIEST','shadow','disc',60),('DRUID','balance','restoration',60),('SHAMAN','enhancement','restoration',40)):
+        vm=full(token,strikes,level,True);g=vm.globals();g.strikes,g.heals=strikes,heals
+        vm.execute(r'''
+friend={name="Coéquipière",player=true,friend=true,id=1,level=60,target={level=60,id=11,rank="elite",name="Garde"}}
+S.logbook.set(true);grouped=true
+battle{target={level=60,name="Ogre",id=101,rank="normal"},spells=dealt{[6603]=5900},heals=dealt{[19750]=9000},seconds=20,gap=9,casts={20271},swings={[0]=8}};wait(2)
+S.roles.choose(heals);rest()
+battle{target=friend,spells=dealt{[20271]=70},heals=dealt{[19943]=8000},seconds=20,gap=9,mana=50,casts={19943}};wait(2)
+local list=S.state.reviews;local healed,struck=list[1],list[2]
+assert(#list==2 and healed.heals and healed.dps==400 and healed.label=="Garde" and not struck.heals and struck.dps==295 and struck.label=="Ogre")
+local at60=S.live.level==60
+for _,role in ipairs({heals,strikes,heals,"other",strikes}) do
+ S.roles.choose(role=="other" and (S.class.key=="DRUID" and "bear" or S.class.key=="PRIEST" and "holy" or S.class.key=="PALADIN" and "tank" or "elemental") or role);rest()
+ local side=S.roles.now.side
+ for j,row in ipairs({healed,struck}) do
+  S.review.choose(j);local page=myFights();local mine=(row.heals or false)==(side=="heal")
+  assert(page:find("400 HPS",1,true) and page:find("295 DPS",1,true),"the list does not say which is which: "..page)
+  assert(has(page,"healed.each")==(row.heals or false) and has(page,"healed.only")==(row.heals or false),role.." "..j.." "..page)
+  local had=row.model;S.review.compare();for i=1,20000 do if not S.busy then break end;advance() end
+  assert(mine and (at60 or side=="kill") or row.model==had,"played as somebody else: "..role.." "..j)
+  sight()
+ end
+end
+assert(#S.logbook.levels()==1 and S.logbook.level(S.live.level).total==5900 and S.logbook.level(S.live.level,true).total==8000)
 ''')
 def switch():
     """The switch of the beta is heard by the tooltips and the lists of who holds and of who heals."""
@@ -132,7 +159,7 @@ for pass=1,aim and 2 or 1 do for j=1,#ids,9 do
 end;rest() end
 return n''')
     assert n>250,n;print('%d numbers, no sentence against them OK'%n)
-PARTS=('sum','met','switch','words','undo','older','sides')
+PARTS=('sum','met','healed','switch','words','undo','older','sides')
 if __name__=='__main__':
     parallel.run('turns',[(p,()) for p in PARTS if p in sys.argv or not any(q in sys.argv for q in PARTS)])
     print('What stays when something else changes: nothing that should not OK')

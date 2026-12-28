@@ -18,25 +18,33 @@ function wait(seconds)
  for _,t in ipairs(due) do if t.at<=mockTime then t.fn() else timers[#timers+1]=t end end
 end
 sessions={};calls=0
-Enum.DamageMeterType=Enum.DamageMeterType or {DamageDone=0}
+Enum.DamageMeterType=Enum.DamageMeterType or {DamageDone=0,HealingDone=2}
+-- One session, two readings: what was struck, and what was healed. Nothing in it says what fell on somebody already healed.
+local function part(s,kind) assert(kind==0 or kind==2,kind);return kind==2 and s.heals or kind==0 and s or {spells={},total=0} end
 C_DamageMeter={
  IsDamageMeterAvailable=function() return true,"" end,
  GetAvailableCombatSessions=function() local out={};for _,s in ipairs(sessions) do out[#out+1]={sessionID=s.id,name="x",durationSeconds=s.duration} end;return out end,
- GetCombatSessionFromID=function(id) assert(not mockCombat);calls=calls+1;for _,s in ipairs(sessions) do if s.id==id then return {combatSources=s.sources,durationSeconds=s.duration} end end end,
- GetCombatSessionSourceFromID=function(id) for _,s in ipairs(sessions) do if s.id==id then return {combatSpells=s.spells,totalAmount=s.total} end end end,
+ GetCombatSessionFromID=function(id,kind) assert(not mockCombat);calls=calls+1
+  for _,s in ipairs(sessions) do if s.id==id then
+   return {combatSources={{isLocalPlayer=false,name="Coéquipière",totalAmount=99999},{isLocalPlayer=true,name="Moi",sourceGUID="Mock-1",totalAmount=part(s,kind).total}},durationSeconds=s.duration}
+  end end
+ end,
+ GetCombatSessionSourceFromID=function(id,kind) for _,s in ipairs(sessions) do if s.id==id then return {combatSpells=part(s,kind).spells,totalAmount=part(s,kind).total} end end end,
 }
 -- Who is in front: nobody, a creature, or another player.
 target=nil
-function UnitExists(u) return u=="target" and target~=nil end
-function UnitIsPlayer(u) return u=="target" and target and target.player or false end
-function UnitPlayerControlled(u) return u=="target" and target and (target.player or target.pet) or false end
-function UnitCanAttack(a,u) return target~=nil and not target.friend end
+-- A friend looks at somebody too: target.target.
+local function who(u) if u=="target" then return target elseif u=="targettarget" then return target and target.target end end
+function UnitExists(u) return who(u)~=nil end
+function UnitIsPlayer(u) local w=who(u);return w and w.player or false end
+function UnitPlayerControlled(u) local w=who(u);return w and (w.player or w.pet) or false end
+function UnitCanAttack(a,u) local w=who(u);return w~=nil and not w.friend end
 local level=UnitLevel
-function UnitLevel(u) if u=="target" then return target and target.level end return level(u) end
-function UnitClassification() return target and target.rank or "normal" end
+function UnitLevel(u) local w=who(u);if w or u:find("target") then return w and w.level end return level(u) end
+function UnitClassification(u) local w=who(u);return w and w.rank or "normal" end
 local name,guid=UnitName,UnitGUID
-function UnitName(u) if u=="target" then return target and target.name end return name(u) end
-function UnitGUID(u) if u=="target" then return target and (target.player and "Player-77-0BADF00D" or "Creature-0-1234-0-12-"..target.id.."-"..(target.copy or "000136DF91")) end return guid(u) end
+function UnitName(u) local w=who(u);if w or u:find("target") then return w and w.name end return name(u) end
+function UnitGUID(u) local w=who(u);if w or u:find("target") then return w and (w.player and "Player-77-0BADF00D" or "Creature-0-1234-0-12-"..w.id.."-"..(w.copy or "000136DF91")) end return guid(u) end
 -- The character sheet of the client.
 function UnitStat(_,i) local v=({41,87,52,24,30})[i];return v-5,v,5,0 end
 function UnitAttackPower() return 180,22,-2 end
@@ -50,11 +58,15 @@ function GetSpellHitModifier() return 0 end
 function GetCombatRatingBonus(rating) return rating==6 and 2.5 or 0 end
 function GetExpertise() return 0 end
 function GetSpellBonusDamage(school) return school==3 and 14 or 0 end
+function GetSpellBonusHealing() return 61 end
 function GetSpellCritChance() return 4.5 end
 function UnitDamage() return 31.5,48.25,18,29,0,0,1 end
 function UnitAttackSpeed() return 2.4,1.7 end
 function UnitRangedDamage() return 0,0,0 end
 function UnitPowerMax() return 100 end
+function UnitPower() return mana or 100 end
+function IsInRaid() return raided or false end
+function IsInInstance() return arena~=nil,arena or "none" end
 function GetWeaponEnchantInfo() return true,1000,20,323,false end
 function GetShapeshiftFormID() return shape end
 function IsInGroup() return grouped or false end
@@ -72,10 +84,9 @@ function battle(f)
  for hand,n in pairs(f.swings or {}) do for _=1,n do mockEvent("PLAYER_SWING",2.4,hand) end end
  for _,other in ipairs(f.next or {}) do target=other;mockEvent("PLAYER_TARGET_CHANGED") end
  number=number+1
- local total=0;for _,s in ipairs(f.spells) do total=total+s.totalAmount end
- sessions[#sessions+1]={id=number,duration=f.seconds,total=total,spells=f.spells,sources={
-  {isLocalPlayer=false,name="Coéquipière",totalAmount=99999},{isLocalPlayer=true,name="Moi",sourceGUID="Mock-1",totalAmount=total}}}
- wait(f.seconds)
+ local function sum(list) local total=0;for _,s in ipairs(list or {}) do total=total+s.totalAmount end return {spells=list or {},total=total} end
+ local one=sum(f.spells);one.id,one.duration,one.heals=number,f.seconds,sum(f.heals);sessions[#sessions+1]=one
+ wait(f.seconds);mana=f.mana
  mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");wait(f.quick and .3 or .7)
  target=nil
 end
@@ -262,7 +273,68 @@ Log.KEPT=10;many(23,3,40);assert(Log.count()==10 and #Log.levels()==4 and Log.le
 S.Draw();assert(not S.lastDrawError)''')
     print("Way: a DPS a level and a weapon, the margins again out of the addon, kept when the fights leave OK")
 
-PARTS=("low","book","full","way")
+def healer():
+    """Who heals reads what he healed: of use only, cast by cast, what is left of his mana. Alone, he reads his blows. In the logbook the two never mix."""
+    vm=session("PRIEST",38,"holy")
+    vm.execute('''
+friend={name="Coéquipière",player=true,friend=true,id=1,level=38,target={level=37,id=4287,rank="elite",name="Myrmidon"}}
+real();Log.set(true);grouped=true
+assert(texts():find(T["healed.how"],1,true) and not texts():find("DPS",1,true),texts())
+battle{target=friend,seconds=40,mana=41,casts={6064,6064,2053,6076,1240720},spells=dealt{[585]=90},heals=dealt{[6064]=1300,[2053]=300,[6076]=420,[1240723]=700,[15290]=20}}
+local r=S.state.reviews[1]
+assert(r.heals and r.total==2740 and math.abs(r.dps-68.5)<1e-9 and r.label=="Myrmidon" and r.left==.41 and not r.spells[585] and not r.model and not r.snapshot)
+S.Draw();local by={};for _,v in ipairs(Rv.techniques(r)) do by[v.id]=v end
+assert(by[6064].times==2 and by[6064].each==650 and by[1240723].times==1 and by[1240723].each==700 and not by[15290].times)
+local text=texts()
+for _,word in ipairs({"HPS",T["healed.each"],T["healed.left"]:format(41),T["healed.only"]:sub(1,40)}) do assert(text:find(word,1,true),word.." in "..text) end
+assert(not text:find("DPS",1,true) and not text:find(T["real.compare"],1,true) and not text:find(T["real.type"],1,true),text)
+Rv.compare();assert(not S.busy and not r.model)
+-- Alone against a creature he strikes more than he heals: that is what the fight was.
+grouped=false
+battle{target=boar,seconds=20,mana=80,casts={585},spells=dealt{[585]=600},heals=dealt{[6076]=80}}
+local own=S.state.reviews[1];assert(not own.heals and own.total==600 and not own.left)
+S.Draw();text=texts();assert(text:find("68 HPS",1,true) or text:find("69 HPS",1,true),text);assert(text:find("30 DPS",1,true) and text:find(T["real.low"]:sub(1,40),1,true))
+-- Nothing of him at all.
+battle{target=boar,seconds=20,spells={}};assert(#S.state.reviews==2)
+-- The book: one line for each, the healed one apart, his foe the one that his friend looks at.
+assert(Log.count()==2 and S.state.log.rows[1]:find("^s%d+;37;elite;4287;") and not S.state.log.rows[2]:find("^s"),S.state.log.rows[1])
+local a,b=Log.read(S.state.log.rows[1]),Log.read(S.state.log.rows[2]);assert(a.heals and a.spells[1240723]==700 and a.casts[1240720]==1 and not b.heals)
+assert(S.state.log.sheets[a.sheet]:find("heal=61",1,true))
+assert(Log.level(38,true).total==2740 and Log.level(38,true).heals and #Log.level(38,true).weapons==0 and Log.level(38).total==600)
+for _=1,3 do battle{target=friend,seconds=30,mana=20,casts={6064},spells={},heals=dealt{[6064]=2100}} end
+Rv.whole=true;S.Draw();text=texts();assert(text:find(T["log.level"]:format(38),1,true) and text:find(T["healed.spread"]:sub(1,3),1,true) and text:find("HPS",1,true) and Log.here().fights==4)
+assert(#Log.levels()==1 and Log.levels()[1].total==9040);S.roles.choose("shadow");assert(Log.levels()[1].total==600 and Log.here()==nil);S.roles.choose("holy")
+Rv.whole=nil
+-- Neither an enemy player that a friend looks at, nor a battleground where he looks at friends alone.
+friend.target={level=38,player=true,name="Ennemi"};local n=Log.count();battle{target=friend,seconds=30,casts={6064},spells={},heals=dealt{[6064]=900}};assert(Log.count()==n)
+friend.target=nil;arena="pvp";battle{target=friend,seconds=30,casts={6064},spells={},heals=dealt{[6064]=900}};assert(Log.count()==n);arena=nil
+assert(S.share.fight(r):find("68 de soins par seconde",1,true) or S.share.fight(r):find("69 de soins par seconde",1,true),S.share.fight(r));assert(not S.share.fight(r):find("DPS",1,true))
+S.state.log.rows[#S.state.log.rows+1]="sx;1";S.state.log.rows=M.copy(S.state.log.rows);assert(Log.count()==5)
+out=Log.text()''')
+    got=measures.parse(vm.globals().out)
+    healed=[f for f in got['fights'] if f['heals']]
+    assert len(healed)==4 and len(got['fights'])==5 and healed[0]['total']==2740 and healed[0]['spells'][1240723]==700 and healed[0]['creature']=='4287' and not got['lost'],got
+    drawn(vm,"PRETRE-SOINS-38".lower())
+    # At level 60, what his mana could keep up beside it: two numbers and never a share, a raid beside real healers, and no word of damage.
+    for token,role,cast,heal in (("DRUID","restoration",9841,9841),("PALADIN","holy",20930,25903),("PRIEST","disc",10917,10917),("SHAMAN","restoration",10623,10623)):
+        vm=session(token,60);vm.execute('S.state.talentString=learn("%s",60);dress(60);reread();S.roles.choose("%s");mockDrain(100000);CAST,HEAL=%d,%d'%(role,role,cast,heal))
+        vm.execute('''
+friend={name="Coéquipière",player=true,friend=true,id=1,level=60,target={level=63,id=3344,rank="worldboss",name="Ancient of Decay"}}
+real();grouped,raided=true,true
+local function fight(left) mockEvent("ENCOUNTER_START",3344,"Ancient of Decay",1,20);battle{target=friend,seconds=180,mana=left,casts={CAST,CAST,CAST},spells=dealt{[20271]=500},heals=dealt{[HEAL]=64000,[1328622]=9000}};mockEvent("ENCOUNTER_END",3344,"Ancient of Decay",1,20,1) end
+fight(41)
+local r=S.state.reviews[1];assert(r.heals and r.boss and r.crowd and r.snapshot.sheet.options.group==5 and r.casts[CAST]==3)
+S.Draw();local text=texts();assert(text:find(T["healed.rested"]:format(41),1,true) and text:find(T["real.compare"],1,true) and text:find("?",1,true),text)
+press(T["real.compare"]);mockDrain(200000);S.Draw();assert(not S.busy and r.model and r.model>500 and not next(r.predicted),tostring(r.model))
+text=texts()
+for _,word in ipairs({T["healed.mana"],S.whole(r.dps),S.whole(r.model),T["healed.five"]}) do assert(text:find(word,1,true),word.." in "..text) end
+assert(not text:find("DPS",1,true) and not text:find(T["real.model"],1,true) and (r.bare or text:find(T["beta.folk"]:format(T["folk."..S.class.key]),1,true)),text)
+for _,row in ipairs({{12,"healed.paced"},{3,"healed.spent"}}) do fight(row[1]);S.Draw();assert(texts():find(T[row[2]]:format(row[1]),1,true)) end
+local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best[2]<best[3] and best[3]<best[4] and best[5]<best[6] and not S.beta.raiders(S.sheet))
+''')
+        drawn(vm,"soins-60-%s"%token.lower())
+    print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
+PARTS=("low","book","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

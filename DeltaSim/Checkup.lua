@@ -92,11 +92,11 @@ GetAddOnMemoryUsage GetArmorPenetration GetAverageItemLevel GetBindingFromClick 
 GetCritChanceFromStat GetCursorInfo GetCursorPosition GetExpertise GetHitModifier GetInventoryItemID GetInventoryItemLink GetLocale GetLootRollItemLink
 GetLootRollTimeLeft GetLootSlotLink GetMeleeHaste GetMoney GetNumGroupMembers GetNumLootItems GetNumQuestChoices GetNumQuestRewards
 GetOffhandHitModifier GetProfessionInfo GetProfessions GetQuestID GetQuestItemInfo GetQuestItemInfoLootType GetQuestItemLink GetQuestLogItemLink
-GetRangedCritChance GetRangedHitModifier GetShapeshiftFormID GetSpellBonusDamage GetSpellCritChance GetSpellHitModifier GetSpellInfo GetStatistic
-GetStatisticsCategoryList GetSubZoneText GetTime GetUIPanel HandleModifiedItemClick InCombatLockdown InRepairMode IsInGroup IsModifiedClick
+GetRangedCritChance GetRangedHitModifier GetShapeshiftFormID GetSpellBonusDamage GetSpellBonusHealing GetSpellCritChance GetSpellHitModifier GetSpellInfo GetStatistic
+GetStatisticsCategoryList GetSubZoneText GetTime GetUIPanel HandleModifiedItemClick InCombatLockdown InRepairMode IsInGroup IsInInstance IsInRaid IsModifiedClick
 IsModifierKeyDown IsShiftKeyDown IsSpellKnown SetItemButtonCount UnitAffectingCombat UnitAttackPower UnitAttackSpeed UnitCanAttack UnitCastingInfo
 UnitChannelInfo UnitClass UnitClassification UnitCreatureType UnitDamage UnitExists UnitFactionGroup UnitGUID UnitIsDeadOrGhost UnitIsPlayer UnitLevel
-UnitName UnitPlayerControlled UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
+UnitName UnitPlayerControlled UnitPower UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
 -- Other addons that draw on the same windows, or give prices.
 local others={"Auctionator","Baganator","Bagnon","AdiBags","BetterBags","ArkInventory","ElvUI","Pawn","Zygor","RestedXP","Questie","Leatrix_Plus","DejaCharacterStats","Details","WeakAuras","OPie","ConsolePort"}
 local function sheet(out)
@@ -172,7 +172,7 @@ function K.text()
   local spells,casts,blows=0,0,last.swings or {}
   for _ in pairs(last.spells or {}) do spells=spells+1 end
   for _,n in pairs(last.casts or {}) do casts=casts+n end
-  add("last",("%.0f dps, %.0f s, %d sources, %d casts, blows %s/%s/%s%s%s"):format(last.dps or 0,last.duration or 0,spells,casts,short(blows[0]),short(blows[1]),short(blows[2]),(last.pet and ", pet" or "")..(last.carried and (", carried %d+%d"):format(last.carried[1],last.carried[2]) or last.snapshot and ", carried unknown" or ""),last.model and (", estimate %.0f"):format(last.model) or ""))
+  add("last",("%.0f "..(last.heals and "hps" or "dps")..", %.0f s, %d sources, %d casts, blows %s/%s/%s%s%s"):format(last.dps or 0,last.duration or 0,spells,casts,short(blows[0]),short(blows[1]),short(blows[2]),(last.pet and ", pet" or "")..(last.carried and (", carried %d+%d"):format(last.carried[1],last.carried[2]) or last.snapshot and ", carried unknown" or ""),last.model and (", estimate %.0f"):format(last.model) or "")..(last.left and (", mana %.0f%%"):format(100*last.left) or ""))
  end
  local events={}
  for e,n in pairs(heard) do events[#events+1]=e.." "..n.."("..shape[e]..")" end

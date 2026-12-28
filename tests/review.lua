@@ -56,13 +56,13 @@ C_DamageMeter={
   return out
  end,
  GetCombatSessionFromID=function(id,kind)
-  called();assert(kind==0)
+  called();assert(kind==0 or kind==2)
   if mockCombat then return secret() end
   local s=find(id)
   return {combatSources=s.sources,maxAmount=0,totalAmount=0,durationSeconds=s.duration}
  end,
  GetCombatSessionSourceFromID=function(id,kind,guid,creature)
-  called();assert(kind==0 and guid~=nil)
+  called();assert((kind==0 or kind==2) and guid~=nil)
   if mockCombat then return secret() end
   for _,src in ipairs(find(id).sources) do
    if not secrets[src] and src.guid==guid then return {combatSpells=src.spells,maxAmount=0,totalAmount=src.totalAmount} end

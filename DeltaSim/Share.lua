@@ -108,10 +108,12 @@ function H.outfit(row,place)
 end
 -- A real fight of the player, read by the counter of the game or typed in, or all those of a level.
 function H.fight(r)
- if r.fights then return sign(T("share.level",S.review.digits(r.dps),r.level,r.fights)) end
+ -- What he healed is said with other words.
+ local kind=r.heals and ".healed" or ""
+ if r.fights then return sign(T("share.level"..kind,S.review.digits(r.dps),r.level,r.fights)) end
  local dps,length=S.review.digits(r.dps),T("fight.seconds",math.floor(r.duration+.5))
- local text=r.manual and T("share.typed",dps,length) or r.boss and T("share.boss",short(r.label),dps,length) or T("share.fight",dps,length)
- if r.model and r.model>0 then text=text.." "..T("share.model",S.percent((r.bare and "%d–%d" or "%d"):format(math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/(r.bare or r.model)+.5)))) end
+ local text=r.manual and T("share.typed",dps,length) or r.boss and T("share.boss"..kind,short(r.label),dps,length) or T("share.fight"..kind,dps,length)
+ if r.model and r.model>0 and not r.heals then text=text.." "..T("share.model",S.percent((r.bare and "%d–%d" or "%d"):format(math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/(r.bare or r.model)+.5)))) end
  return sign(text)
 end
 
