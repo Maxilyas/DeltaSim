@@ -327,7 +327,7 @@ local function read(b)
   local steps=slot==18 and S.path.relic(row.id,b.gear[slot])
   row.rank=row.fixed and 0 or r.error and 6 or shield and row.info.hand==4 and 3 or (steps or r.hands or S.path.useful(r,slot)) and 1 or 2
   -- The fights of his level already play the speed and the effect of a weapon (Beta.lua).
-  if not (r.list and r.list.fights) then more=more+S.path.extra(row.id,slot,true)-S.path.extra(b.gear[slot],slot,true) end
+  if not (r.list and r.list.fights and not r.list.fights.side) then more=more+S.path.extra(row.id,slot,true)-S.path.extra(b.gear[slot],slot,true) end
   row.order=steps or r.code=="hands" and S.path.measure(row.id,row.suffix,slot) or up-down+more
   -- Under this level or above it: the next ones are shown, and say so.
   local reach=S.facts.low() and S.path.reach(row.id)

@@ -1037,7 +1037,7 @@ local function prepare(work)
       if r.error or r.errand and G.low and reach>S.live.level then return end
       local up,down,more=W.balance(r.list)
       -- The fights of his level already play the speed and the effect of every weapon (Beta.lua).
-      local played=r.list.fights
+      local played=r.list.fights and not r.list.fights.side
       if not played then more=more+W.extra(row.item.id,slot,true)-W.extra(work.base.gear[slot],slot,true)-(slot==16 and i.hand==4 and W.extra(work.base.gear[17],17) or 0) end
       -- What the second weapon does not say counts too. One that has to be found is a second trip: at equal worth, the
       -- two-handed one comes first.
