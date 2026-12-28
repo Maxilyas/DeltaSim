@@ -26,7 +26,7 @@ Le résumé fait 147 caractères. Un autre projet Forever publié donne 150 comm
 
 ## Les images
 
-Neuf images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l’onglet Images, dans cet ordre : une idée par image, lisible même en vignette. Les quatre premières vendent l’infobulle, les quatre suivantes la fenêtre. Chacune pèse moins de 500 Ko : au-delà de 2 Mo, CurseForge les refuse, d’après un autre projet Forever. Le titre et la légende se copient en anglais.
+Treize images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l’onglet Images : une idée par image, lisible même en vignette. D’abord la première des dessins, puis les quatre captures du jeu, puis les autres dessins, dans l’ordre des tableaux. Parmi les dessins, les quatre premiers vendent l’infobulle, les quatre suivants la fenêtre. Chacune pèse moins de 500 Ko : au-delà de 2 Mo, CurseForge les refuse, d’après un autre projet Forever. Le titre et la légende se copient en anglais.
 
 | Fichier | Title | Description | En français |
 | --- | --- | --- | --- |
@@ -38,11 +38,20 @@ Neuf images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l
 | [6-upgrades.jpg](curseforge/6-upgrades.jpg) | Every upgrade, from easy to hard | Your item is at zero. Higher brings more, further right is harder to get. | Chaque amélioration, du facile au dur. Ta pièce est à zéro. Plus haut rapporte plus, plus à droite est plus dur à obtenir. |
 | [7-map.jpg](curseforge/7-map.jpg) | Know where to go | Quests, dungeons, crafting, raids: the next stop that pays, based on the bosses you already killed. | Sache où aller. Quêtes, donjons, artisanat, raids : l’étape qui rapporte, selon les boss que tu as déjà tués. |
 | [8-talents.jpg](curseforge/8-talents.jpg) | Find your best talents | Tested on your own gear, in simulated fights: the points to remove, the points to add, the gain. | Trouve tes meilleurs talents. Testés sur ta tenue, dans des combats simulés : les points à retirer, ceux à mettre, le gain. |
-| [9-classes.jpg](curseforge/9-classes.jpg) | All nine classes, level 1 to 60 | DPS from level 10, in beta until 60. Tanks and healers read the stats that count for them. | Les neuf classes, du niveau 1 au 60. Un DPS dès le niveau 10, en bêta jusqu’au 60. Tanks et soigneurs lisent les statistiques qui comptent pour eux. |
+| [9-classes.jpg](curseforge/9-classes.jpg) | All nine classes, level 1 to 60 | DPS from level 10, in beta until 60. At 60, tanks see how much longer they live, healers what their mana can heal. | Les neuf classes, du niveau 1 au 60. Un DPS dès le niveau 10, en bêta jusqu’au 60. Au 60, un tank voit combien de temps il tient en plus, un soigneur ce que sa mana peut soigner. |
+
+**Les captures du jeu** viennent de vraies parties, sans aucun nom de joueur. Une capture ajoutée ici doit suivre la même règle.
+
+| Fichier | Title | Description | En français |
+| --- | --- | --- | --- |
+| [game-1.jpg](curseforge/game-1.jpg) | In the game: the answer under the item | Better, uncertain, worth waiting for. Hold Shift to see why. | Dans le jeu : la réponse sous l’objet. Mieux, incertain, à garder pour plus tard. Garde Maj appuyé pour savoir pourquoi. |
+| [game-2.jpg](curseforge/game-2.jpg) | In the game: every upgrade for one slot | A level 60 Rogue looks for a helm. The DPS of each, measured in fights. | Dans le jeu : chaque amélioration d’un emplacement. Un Voleur de niveau 60 cherche un casque. Le DPS de chacun, mesuré en combats. |
+| [game-3.jpg](curseforge/game-3.jpg) | In the game: where your damage comes from | A level 42 Paladin: each ability, and the stat that would help most. | Dans le jeu : d’où viennent tes dégâts. Un Paladin de niveau 42 : chaque technique, et la statistique qui aiderait le plus. |
+| [game-4.jpg](curseforge/game-4.jpg) | In the game: where to go next | Each place, how hard it is, and the slots it improves. | Dans le jeu : où aller ensuite. Chaque lieu, sa difficulté, et les emplacements qu’il améliore. |
 
 **La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche, à mettre en premier.
 
-La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, douze secondes, moins de 2 Mo, quatre images de la galerie, et deux en français dans [docs/curseforge/fr](curseforge/fr). Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`. Une image que la description en ligne montre ne s’efface donc pas du dépôt avant que la suivante soit collée.
+La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, douze secondes, moins de 2 Mo, trois dessins de la galerie, les quatre captures du jeu, et deux en français dans [docs/curseforge/fr](curseforge/fr). Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`. Une image que la description en ligne montre ne s’efface donc pas du dépôt avant que la suivante soit collée.
 
 **Comment elles sont faites.** `python tools/promo/promo.py gallery animation` les refait toutes, `film` fait la vidéo. Les fenêtres, les phrases et les nombres viennent de l’addon : il joue vraiment chaque comparaison montrée. Le personnage est une démonstration. Les icônes sont peintes pour DeltaSim, les lettres remplacent celles du jeu, le sac, la quête et le jet de butin sont des cadres dessinés. Le son de la vidéo est fabriqué par `tools/promo/sound.py`. Rien ne vient de Blizzard. Chaque image le dit : CurseForge demande cette mention dès qu’une image peut tromper sur le contenu.
 
