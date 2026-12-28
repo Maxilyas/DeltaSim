@@ -198,6 +198,8 @@ Tes dégâts par technique, le même personnage en solo, en donjon et en raid, e
 
 ![Ton vrai DPS, technique par technique](media/vrais-combats.jpg)
 
+![Les vrais soins d’un Druide sur un boss de raid, à côté de ce que sa mana permettait](media/vrais-soins.jpg)
+
 **Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS ou tes soins niveau après niveau, dans **Ma progression** :
 
 ![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
@@ -249,7 +251,7 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 
 **Peut-on s’y fier ?** Les règles de combat sont vérifiées contre WoWSims, le simulateur de référence de la communauté : quelques dixièmes de pour cent d’écart en moyenne selon la classe, détaillés dans [VALIDATION.md](../VALIDATION.md). La simulation suppose un joueur qui enchaîne bien ses techniques, toujours au contact, sans déplacement ni mort. Le DPS affiché est donc un maximum raisonnable. L’**écart** entre deux pièces, lui, est ce que DeltaSim mesure le mieux : les deux tenues jouent le même combat.
 
-Ce qui n’est pas compté : ta survie, les soins, les déplacements, les changements d’arme, et quelques effets rares signalés sur chaque pièce concernée.
+Ce qu’un DPS ne compte pas : ta survie et tes soins, qui ont [leur propre mesure](#ta-classe-et-ton-rôle), les déplacements, les changements d’arme, et quelques effets rares signalés sur chaque pièce concernée.
 
 ## Sources, noms et prix
 

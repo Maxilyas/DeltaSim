@@ -200,6 +200,8 @@ Your damage by ability, the same character in solo play, in a dungeon and in a r
 
 ![Your real DPS, ability by ability](media/en/vrais-combats.jpg)
 
+![The real healing of a Druid on a raid boss, beside what his mana allowed](media/en/vrais-soins.jpg)
+
 **The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
@@ -251,7 +253,7 @@ This choice, at the bottom of the window, sets the length of the fight and its t
 
 **Can you trust it?** The rules of combat are checked against WoWSims, the reference simulator of the community: a few tenths of a percent apart on average, depending on the class, with details in [VALIDATION.md](../VALIDATION.md) (in French). The simulation assumes a player who chains abilities well, always in contact, without moving or dying. The displayed DPS is a reasonable maximum. The **gap** between two items is what DeltaSim measures best: both outfits play the same fight.
 
-What is not counted: your survival, healing, movement, weapon swaps, and a few rare effects pointed out on each item concerned.
+What a DPS does not count: your survival and your healing, which have [their own measure](#your-class-and-your-role), movement, weapon swaps, and a few rare effects pointed out on each item concerned.
 
 ## Sources, names and prices
 
