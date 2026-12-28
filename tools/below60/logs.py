@@ -247,15 +247,27 @@ OTHERS={8516,10608,10610,16368,1260198,7294,10298,10299,10300,1075,8914,9756}
 # The strikes of Windfury Totem are his own when a Shaman strikes. What sits on his weapon, by its hits.
 GUSTS={8516,10608,10610}
 IMBUES={'flametongue':(10444,29469,29470),'frostbrand':(8034,8037,10458,16352,16353)}
-# The longest pause between two gestures of who strikes (Beta.lua, B.pause).
-PAUSE=3.5
-def alone(list_):
-    """Stretches of twelve seconds and more on one creature, without a pause of more than three and a half."""
+def pause(swing,least=2):
+    """The longest pause between two gestures of who still fights, as the addon counts it (Beta.lua, B.pause): what his slowest weapon takes from one blow
+    to the next, his haste counted, then a second and a half for a step or a spell. least: 3.5 for a long cast, and for a tank who turns around."""
+    return max(least,swing or 0)+1.5
+def swings(kind,role=None):
+    """A question about his pieces, by their numbers: what each weapon that he strikes with takes, the paw of a cat or of a bear in their place, a bow
+    with the quiver of its Hunter."""
+    import advice
+    ask=advice.session(kind,role,40,'Alliance','').eval('function(id) local i=DeltaSimCatalog.items[id];return i and i.low and i.speed or 0 end')
+    def weapons(p):
+        if role in('cat','bear'):return (1.0 if role=='cat' else 2.5,)
+        gear=[g[0] or 0 for g in p['gear']]+[0]*19
+        return (ask(gear[17])/1.1,) if kind=='HUNTER' else tuple(s for s in (ask(gear[15]),ask(gear[16])) if s)
+    return weapons
+def alone(list_,longest=3.5):
+    """Stretches of twelve seconds and more on one creature, without a pause longer than that."""
     out,cur=[],[]
     def close():
         if len(cur)>=8 and cur[-1]['timestamp']-cur[0]['timestamp']>=12000:out.append(list(cur))
     for e in list_:
-        same=cur and (e['targetID'],e.get('targetInstance'),e['fight'])==(cur[0]['targetID'],cur[0].get('targetInstance'),cur[0]['fight']) and e['timestamp']-cur[-1]['timestamp']<=3500
+        same=cur and (e['targetID'],e.get('targetInstance'),e['fight'])==(cur[0]['targetID'],cur[0].get('targetInstance'),cur[0]['fight']) and e['timestamp']-cur[-1]['timestamp']<=1000*longest
         if not same:close();cur=[]
         cur.append(e)
     close();return out
@@ -310,16 +322,22 @@ def struck(p,runs):
 def dps(a):
     import advice
     names,armor,trees=NAMES[a.kind],{v:i+1 for i,v in enumerate(creatures())},None
-    goes=lasting(a.kind) if a.kind=='HUNTER' else {}
+    goes=lasting(a.kind) if a.kind=='HUNTER' else {};weapons=swings(a.kind,a.role)
     shares=[];told,carried_,beside=collections.Counter(),collections.Counter(),collections.defaultdict(list)
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
         p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS or a.role=='enhancement' and e['abilityGameID'] in GUSTS];pets=[]
-        if a.kind=='HUNTER':his,hers=apart(p,list_);hers_=hers;runs,pets=alone(his),alone(hers)
-        else:runs=alone(list_)
+        his=list_
+        if a.kind=='HUNTER':his,hers=apart(p,list_);hers_=hers;pets=alone(hers)
+        # The pace of his weapon says how long a pause is, and his haste the pace: read once at the pace of the weapon alone, then at his.
+        mine=weapons(p);ranged=a.kind=='HUNTER';slowest=max(mine,default=0)
+        def carried(runs):return world(p,runs,() if ranged else mine)
+        runs=alone(his,pause(slowest))
+        if runs:slowest/=1.15 if sum(n for ids,n in carried(runs)[0] if STORMWIND in ids)>.5 else 1
+        runs=alone(his,pause(slowest))
         if span(runs)<60:continue
-        total=acting(p,runs,PAUSE,goes=goes)
+        total=acting(p,runs,pause(slowest),goes=goes)
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
         role=a.role or {'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
         if not trees:
@@ -353,10 +371,9 @@ def dps(a):
         front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(pets if a.kind=='HUNTER' else runs)
         g.taught=vm.table_from({e['abilityGameID']:True for e in hers}) if a.kind=='HUNTER' else None
         g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
-        both=[];ranged=a.kind=='HUNTER'
+        both=[]
         # A Hunter's quiver quickens his shots as much as the bonus does: his own blows are too few to say it, he has it when he has the other one.
-        speeds=() if ranged else (1.0,) if a.role=='cat' else tuple(s for s in vm.eval('(function() local o={};for _,k in ipairs({16,17}) do local i=DeltaSimCatalog.items[S.live.gear[k]];o[#o+1]=i and i.low and i.speed or 0 end return o[1],o[2] end)()') if s)
-        had,sure=world(p,runs,speeds);told[sure]+=1
+        had,sure=carried(runs);told[sure]+=1
         if a.without:had=[([],1)]
         for ids,part in had:carried_[tuple(ids)]+=part
         for behind,share_ in ((True,1-front),(False,front)):
@@ -370,7 +387,7 @@ def dps(a):
         real=rate(runs,total);more=''
         if hers:
             if span(pets)<45:continue
-            seconds=acting(p,pets,PAUSE,hers_)
+            seconds=acting(p,pets,5,hers_) # by its skills, two or three seconds apart
             pet=rate(pets,seconds);more='   he %.2f, his pet %.2f'%(real/(mine-hers),pet/hers);real+=pet
         shares.append(real/mine);beside[sum(n for ids,n in had if ids)>.5].append(real/mine)
         print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s%s'%(p['level'],g.foe,total,real,mine,real/mine,more,'' if p['sure'] else '   (the level of his talents)'))

@@ -385,9 +385,9 @@ function M.toggleBuff(b,k)
  b.buffs[k]=on or nil
 end
 -- What a buff of the sheet gives. b.buffs[k] is true, or the number of the spell that was read on him (Present.lua): a rank below that of
--- level 60, or a bonus that he went and got in the world. Auras.lua has the numbers of those. A bonus of the world does nothing in a raid
--- instance: the target says it, but for a fight that he really fought (b.lived, Review.lua), which was read where it does something.
-local function void(b,on,target) return DeltaSimAuras.world[on] and not b.lived and target and (target.level or 63)>=63 end
+-- level 60, or a bonus that he went and got in the world. Auras.lua has the numbers of those. Most of these do nothing in a raid instance,
+-- as their text says (outside): the target tells it, but for a fight that he really fought (b.lived, Review.lua), read where it does something.
+local function void(b,on,target) return DeltaSimAuras.outside[on] and not b.lived and target and (target.level or 63)>=63 end
 function M.gives(b,k,target)
  local on=b.buffs and b.buffs[k]
  if not on or on==true then return on and db.buffs[k] or nil end

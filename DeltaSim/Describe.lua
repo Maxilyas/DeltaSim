@@ -218,11 +218,11 @@ function W.worn(kind,id,text,low)
  armor=armor and (DeltaSimAuras.ranks[low or 0] or {}).firm or armor
  return armor and S.count("+"..armor,T("fact.armorValue"))..(text~="" and "   "..text or "") or text
 end
--- What a bonus of the world gives: what it adds, then what it multiplies. Nothing of it works in a raid.
+-- What a bonus of the world gives: what it adds, then what it multiplies. Most of them do nothing in a raid.
 local parts={"quick","swift","hurt","all","str","agi","sta","int","spi","armor"}
 function W.raid() return (S.live and S.live.level or 60)>=60 and (DeltaSimDB.target.level or 63)>=63 end
 function W.world(id)
- if W.raid() then return T("world.raid") end
+ if W.raid() and DeltaSimAuras.outside[id] then return T("world.raid") end
  local text=W.item({stats=DeltaSimAuras.ranks[id] or {}})
  for _,word in ipairs(parts) do
   local n=(DeltaSimAuras.times[id] or {})[word]

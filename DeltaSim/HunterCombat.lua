@@ -402,6 +402,8 @@ function D.fight(c,f,own,k)
    if soon<huge then at("pace",soon,petPace) end
   end
   local swingHit=attack("Pet Attack","pet")
+  c.theirs={["Pet Attack"]=true}
+  for _,a in pairs(class.petSkills) do c.theirs[a.name]=true end
   -- The pet and the hawks inherit their owner's crit chance, which Blackhand's mark (f.marked) is no part of.
   petSwing=function(t)
    if t>=petEnd then petNext=nil;return end
@@ -571,6 +573,7 @@ function D.fight(c,f,own,k)
  if hasHawk then
   -- The dive cannot miss (OutcomeRangedCritOnly). Unleashed Fury and Ferocity add points to its first effect, 3 and 2 a rank,
   -- nothing to its critical chance. Mortal Shots does not name it: its critical strikes do double.
+  c.theirs=c.theirs or {};c.theirs.Hawk=true
   local dive,summonHit,peckHit=record("Summon Hawk"),attack("Summon Hawk","shot",nil,nil,-100),attack("Hawk","pet")
   local points=K.hawk.points+3*(T.unleashedFury or 0)+2*(T.ferocity or 0)
   local scale=2.5/(1.15*1.02)*(1+.03*(T.unleashedFury or 0))*(1+.01*(T.focusedFire or 0))

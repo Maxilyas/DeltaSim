@@ -79,9 +79,10 @@ def world():
     texts={}
     for part in ('tooltips','tooltips_extra'):
         for id,row in json.loads((REF/('assets/database/%s.json'%part)).read_text(encoding='utf8'))['spells'].items():texts.setdefault(int(id),row)
-    names,ranks,times={},{},{}
+    names,ranks,times,outside={},{},{},{}
     for key,ids,adds,more in WORLD:
         for id in ids:
+            if any('No effect while in a raid instance' in x for x in texts[id]['a'] if isinstance(x,str)):outside[id]=True
             said=' '.join(x for x in texts[id]['a'] if isinstance(x,str)).lower();left=re.sub(r'(for|lasts) \d+ (hours?|hrs?)|every \d+ sec|movement speed by \d+%','',said)
             for word,n in [*adds.items(),*more.items()]:
                 ok=re.search(SAYS[word],said) or word in FIVE and 'all attributes' in said
@@ -91,7 +92,7 @@ def world():
             names[id]=key
             if adds:ranks[id]=adds
             if more:times[id]=more
-    return names,ranks,times
+    return names,ranks,times,outside
 def text():
     """The file, and how many of each it holds."""
     rows=spells();by={}
@@ -124,7 +125,7 @@ def text():
                     second=key+'2'
                     buffs[id]=second if second in known and n>top and (not best or n>=best[0]) else key
                 else:weaker[id]=key
-    each=grown();names,ranks,times=world();ripe={}
+    each=grown();names,ranks,times,outside=world();ripe={}
     for id in weaker:
         ranks[id]=given(id,rows)
         if id in each and ranks[id]:ripe[id]=each[id]
@@ -152,10 +153,11 @@ def text():
      '-- buffs: what each one is in the preparation; weaker: a rank below that of level 60; drinks: the item that gave it; meals: the',
      '-- amount of the aura and the dish, for each dish that leaves it; stones: the temporary enchant of a weapon; uses: what is drunk or thrown.',
      '-- ranks: what a lower rank gives, and grown what each level adds, from which one, up to which one; world: the bonuses that a player gets in',
-     '-- the world, in ranks what they add, in times what they multiply, in hundredths (Profiles.lua, M.gives and M.times).',
+     '-- the world, in ranks what they add, in times what they multiply, in hundredths (Profiles.lua, M.gives and M.times); outside: those that',
+     '-- do nothing in a raid instance, as their own text says.',
      'DeltaSimAuras={buffs=%s,'%table(buffs,word),' weaker=%s,'%table(weaker,word),' drinks=%s,'%table(drinks,str),
      ' meals=%s,'%table({k:sorted(set(v)) for k,v in meals.items()},lambda v:'{'+','.join('{%d,%d}'%q for q in v)+'}'),' stones=%s,'%table(temp,str),' uses=%s,'%table(uses,str),
-     ' ranks=%s,'%table({k:v for k,v in ranks.items() if v},pairs),' grown=%s,'%table(ripe,lambda v:'{%g,%d,%d}'%v),' world=%s,'%table(names,word),' times=%s}'%table(times,pairs)]
+     ' ranks=%s,'%table({k:v for k,v in ranks.items() if v},pairs),' grown=%s,'%table(ripe,lambda v:'{%g,%d,%d}'%v),' world=%s,'%table(names,word),' times=%s,'%table(times,pairs),' outside=%s}'%table(outside,lambda v:'true')]
     return '\n'.join(out)+'\n','%d buffs, %d weaker, %d drinks, %d meals, %d stones, %d uses, %d ranks, %d of the world'%tuple(map(len,(buffs,weaker,drinks,meals,temp,uses,ranks,names)))
 def main():
     file,said=text();eol.write('DeltaSim/Auras.lua',file);print(said)

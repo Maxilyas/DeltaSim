@@ -80,7 +80,7 @@ function battle(f)
  mockTime=mockTime+(f.gap or 0)
  mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
  local began,acts=mockTime,{}
- local function put(n,share,from,to) for j=1,n do acts[#acts+1]={from+(to-from)*(j-.5+share)/n,#acts,function() if share==0 then mockEvent("UNIT_SPELLCAST_SUCCEEDED","player","x",f.casts[j]) else mockEvent("PLAYER_SWING",2.4,math.floor(share*10+.5)-1) end end} end end
+ local function put(n,share,from,to) for j=1,n do acts[#acts+1]={from+(to-from)*(j-.5+share)/n,#acts,function() if share==0 then mockEvent("UNIT_SPELLCAST_SUCCEEDED","player","x",f.casts[j]) else mockEvent("PLAYER_SWING",f.speed or 2.4,math.floor(share*10+.5)-1) end end} end end
  local from,to=f.late or 0,f.seconds-(f.early or 0)
  put(#(f.casts or {}),0,from,to)
  for hand,n in pairs(f.swings or {}) do put(n,(hand+1)/10,from,to) end
@@ -98,6 +98,8 @@ function battle(f)
  target=nil
 end
 function dealt(list) local out={};for id,total in pairs(list) do out[#out+1]={spellID=id,totalAmount=total} end;table.sort(out,function(a,b) return a.spellID<b.spellID end);return out end
+-- The language of the window, as the settings change it.
+function speak(key) DeltaSimDB.language=key;S.language.speak();S.language.again();T=S.texts end
 boar={level=22,id=1190,name="Sanglier bleu"}
 function real() SlashCmdList.DELTASIM("bilan");mockDrain(2000);S.Draw();assert(S.essential.page==3 and S.essential.real and not S.lastDrawError,S.lastDrawError) end
 function texts() local t={};for _,c in pairs(S.layout()) do if c.text then t[#t+1]=c.text end;if c.value then t[#t+1]=tostring(c.value) end end;return table.concat(t,"\\n") end
@@ -244,7 +246,17 @@ assert(S.lastDrawError==nil);local text=texts()
 assert(all.advice and all.advice:find("Horion sacré",1,true) and text:find("Jamais lancé ici : Horion sacré",1,true),tostring(all.advice).." in "..text)
 local said=all.advice;all.advice,all.warn,all.duration,all.busy=nil,nil,61,61;S.Draw();assert(texts():find("Cri de ralliement, Puissance",1,true),texts());all.advice,all.duration,all.busy=said,26,26;ALL=all
 -- One that an older version kept does not say whether he had a bonus: the page says that first.
-all.carried[3]=nil;S.Draw();assert(texts():find(T["real.unsaid"]:sub(1,40),1,true));all.carried[3]=2
+for _,language in ipairs({"fr","en"}) do
+ speak(language);real();for j,r in ipairs(S.state.reviews) do if r==all then Rv.choose(j) end end
+ local words=S.language.list[language];all.model,all.advice,all.warn=MODELS[3],nil,nil
+ all.carried[3]=nil;S.Draw();assert(texts():find(words["real.unsaid"],1,true),texts());all.carried[3]=2
+ -- Long names: both of them when they fit in two lines, how many there are otherwise.
+ local short=names[22888];names[22888],names[460939]="Rallying Cry of the Dragonslayer","Might of Stormwind";all.duration,all.busy=61,61;S.Draw()
+ local told=texts();assert(told:find(words["real.with"]:format("Might of Stormwind, Rallying Cry of the Dragonslayer"),1,true) or told:find(words["real.withMany"]:format(2),1,true),told)
+ names[22888]="Sayge’s Dark Fortune of Damage, Rallying Cry of the Dragonslayer and more";S.Draw();assert(texts():find(words["real.withMany"]:format(2),1,true),texts())
+ names[22888],names[460939]=short,"Puissance";all.duration,all.busy=26,26
+end
+speak("fr");real();for j,r in ipairs(S.state.reviews) do if r==all then Rv.choose(j) end end;S.Draw();Rv.compare();mockDrain(400000);S.Draw()
 -- He used it: nothing to say. Neither when nobody knows what he used, nor of one that he has not learned.
 local shock=fight({},{20473,20116,20915});assert(not shock.advice,shock.advice)
 shock.casts=nil;Rv.compare();mockDrain(400000);assert(not shock.advice)
@@ -288,6 +300,17 @@ local A=Rv.acting
 assert(math.abs(A({0,2,4,6,20,22},3.5)-(8+4))<1e-9 and A({},3.5)==nil and A({5},3.5)==1.5)
 assert(math.abs(A({0,2,4.5,7},3.5)-A({0,2,2.01,4.5,4.52,7},3.5))<1e-9,"a shot told twice is one gesture")
 assert(math.abs(A({0,4,8},5)-12)<1e-9 and A({0,4,8},3.5)==4.5)
+-- What his weapon takes is no pause: every weapon of the catalogue, struck without a break, counts for the whole fight, and a step of a second too.
+local speeds={}
+for _,i in pairs(DeltaSimCatalog.items) do if i.low and (i.speed or 0)>0 then speeds[i.speed]=true end end
+local slowest=0
+for speed in pairs(speeds) do
+ slowest=math.max(slowest,speed)
+ local plain,late={},{}
+ for j=0,60 do local t=j*speed;if t<60 then plain[#plain+1]=t;late[#late+1]=t+(j%4==3 and 1 or 0) end end
+ for _,list in ipairs({plain,late}) do assert(A(list,S.beta.pause(speed))>=.95*60,speed.." "..A(list,S.beta.pause(speed))) end
+end
+assert(slowest>=3.8 and S.beta.pause()==3.5 and S.beta.pause(2)==3.5 and math.abs(S.beta.pause(3.8)-5.3)<1e-9)
 -- A poison of fifteen seconds fights for him, up to the end of the beast.
 assert(math.abs(A({0,2},3.5,{{2,15}},100)-(17+17/6))<1e-9 and math.abs(A({0,2},3.5,{{2,15}},9)-(8+8/3))<1e-9)
 S.beta.set(true);mockDrain(60000);Log.set(true)
@@ -300,6 +323,12 @@ assert(r.dps==1700/36 and r.busy>14 and r.busy<=17 and Rv.rate(r)==1700/r.busy,r
 local told=texts()
 assert(told:find(T["beta.acting"]:format(S.whole(1700/r.busy),math.floor(100*1700/r.busy/r.model+.5)),1,true) and told:find(T["real.acting"]:format("36 s",Rv.length(r.busy)),1,true) and told:find(S.whole(r.dps).."–"..S.whole(1700/r.busy),1,true),told)
 drawnBusy=r.busy
+-- What he shares says one thing: the seconds, the DPS and the share of the same time.
+for _,language in ipairs({"fr","en"}) do
+ speak(language);local said=S.share.fight(r);local list=S.language.list[language]
+ assert(said:find(list["share.fight.part"]:format(Rv.digits(1700/r.busy),list["fight.seconds"]:format(math.floor(r.busy+.5))),1,true) and said:find(tostring(math.floor(100*1700/r.busy/(r.model or 1)+.5)),1,true) and not said:find("36",1,true),said)
+end
+speak("fr");real();Rv.choose(1);S.Draw()
 ''')
     drawn(vm,"pauses")
     vm.execute('''
@@ -313,10 +342,24 @@ local sum=Log.level(42);assert(math.abs(sum.busy-(a.busy+20))<1e-9 and math.abs(
 local old=S.state.reviews[1];old.busy,old.duration=nil,90;real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw()
 assert(old.model and Rv.rate(old)==old.dps and not texts():find(T["beta.folk"]:format(T["folk.PALADIN"]),1,true),texts())
 S.state.log.rows[1]=S.state.log.rows[1]:gsub("/[%d%.]+$","");Log.known=nil;assert(not Log.level(42).busy)
+-- Two gestures in thirty seconds compare with nothing: a sentence says so, and no range of numbers.
+battle{target=ogre,seconds=30,late=27,casts={20271},swings={[0]=1},spells=dealt{[6603]=800}}
+local brief=S.state.reviews[1];assert(brief.busy<4 and select(2,Rv.rate(brief))==false);real();Rv.choose(1);S.Draw();press(T["real.compare"]);S.Draw()
+local told=texts();assert(not brief.model and told:find(T["review.brief"]:format(math.floor(brief.busy+.5)),1,true) and not told:find("–"..S.whole(800/brief.busy),1,true),told)
+Rv.error=nil
+-- The longest lines keep what matters: which fight, and how long. The rest is under the mouse.
+local function cut() S.Draw();for _,c in ipairs(S.layout()) do if c.text and c.text:find("…",1,true) and not c.text:find("^%s*…") then return c.text end end end
+local long=S.state.reviews[2];long.duration,long.busy,long.scenario,long.label=674,449,nil,"Tout le niveau 42";long.model=nil;Rv.choose(2)
+assert(not cut(),cut());assert(texts():find(T["real.brief"]:format("Tout le niveau 42",T["real.acting"]:format(Rv.length(674),Rv.length(449))),1,true),texts())
+long.label="Ancient Guardian of the Sunken Temple";long.duration,long.busy=142,71;S.Draw()
+assert(texts():find("Ancient Guardian[^…]*…, "..T["real.acting"]:format(Rv.length(142),Rv.length(71))),texts())
+-- The slow hammer of a Paladin who does nothing else: nothing is cut. With a quick blade, the same blows are far apart.
+battle{target=ogre,seconds=38,speed=3.8,swings={[0]=10},spells=dealt{[6603]=1500}};assert(S.state.reviews[1].busy==38,S.state.reviews[1].busy)
+battle{target=ogre,seconds=38,speed=1.6,swings={[0]=10},spells=dealt{[6603]=1500}};assert(S.state.reviews[1].busy==15,S.state.reviews[1].busy)
 -- At level 60 nothing is timed so: a boss lasts as long as its fight.
 S.beta.set(false);assert(select(2,Rv.rate(whole))==false);S.beta.set(true)
 ''')
-    text=vm.eval("(Log.text())");one=measures.parse(text)["fights"];assert one[1]["busy"]==20 and one[0]["busy"] is None and one[0]["swings"]==[6,0,0],one[0]
+    text=vm.eval("(Log.text())");one=measures.parse(text)["fights"][:2];assert one[1]["busy"]==20 and one[0]["busy"] is None and one[0]["swings"]==[6,0,0],one[0]
     # A pet has a time of its own, by its skills: sent first, it did not make him fight longer.
     vm=session("HUNTER",42)
     vm.execute('''
@@ -331,6 +374,37 @@ for _,v in ipairs(Rv.techniques(r)) do if v.pet and v.id==0 then assert(math.abs
 battle{target={level=42,id=1190,name="Ogre"},seconds=30,casts={75,14284},swings={[2]=9},spells=pet,pet={16828,16828}}
 assert(not S.state.reviews[1].petBusy)''')
     print("A friend first, a pet first, a pause, an end without him: what he did while he fought compares, the number of the meter stays OK")
+def claimed():
+    """An ability is only asked of who learned it, under its own name in both languages, and never one that waits for an enemy whose life is low."""
+    vm=session("WARRIOR",50,"fury")
+    vm.execute('''
+S.beta.set(true);mockDrain(60000)
+local names={[20662]="Execute",[11567]="Heroic Strike",[23894]="Bloodthirst",[1680]="Whirlwind",[12328]="Death Wish"}
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) for own,name in pairs(names) do if own==id then return name end end end
+C_SpellBook=C_SpellBook or {};known={};C_SpellBook.IsSpellKnown=function(id) return known[id]==true end
+for id in pairs(names) do known[id]=true end
+for _,row in ipairs(DeltaSimWarriorRanks.execute or {}) do known[row[1]]=true;names[row[1]]="Execute" end
+local function fight(casts) battle{target={level=50,id=1190,name="Ogre"},seconds=40,casts=casts,swings={[0]=14},spells=dealt{[6603]=2000}};real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();return S.state.reviews[1] end
+local r=fight({6673});local heavy;for _,v in ipairs(Rv.techniques(r)) do if v.id==20662 then heavy=v.model end end
+assert(heavy and heavy>=.08*r.model,"the estimate counts on Execute");assert(r.advice and not r.advice:find("Execute",1,true),r.advice)
+local all={6673};for id in pairs(names) do if id~=20662 and names[id]~="Execute" then all[#all+1]=id end end;assert(not fight(all).advice,S.state.reviews[1].advice)
+''')
+    # The powers of two minutes and more: learned, or not a word. Each of them has its name in both languages when the client gives none.
+    vm=session("HUNTER",25)
+    said=vm.execute('''
+S.beta.set(true);mockDrain(60000);C_SpellBook=C_SpellBook or {};known={}
+C_SpellBook.IsSpellKnown=function(id) return known[id]==true end
+local function fight() battle{target={level=25,id=1190,name="Ogre"},seconds=40,casts={75},swings={[2]=16},spells=dealt{[75]=2000}};real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();return S.state.reviews[1].advice end
+local before=fight();known[3045]=true;return tostring(before)..";"..tostring(fight())''')
+    assert said=="nil;"+vm.eval('T["review.unused"]:format(T["review.spell.3045"])'),said
+    seen=0
+    for token in ("MAGE","PRIEST","WARLOCK","SHAMAN","DRUID","SHAMAN.enhancement","DRUID.cat"):
+        import modules
+        vm=modules.load(token)
+        for q in (vm.eval("DeltaSimClasses.active.combat.cooldowns") or vm.table()).values():
+            for language in ("fr","en"):assert vm.eval("DeltaSim.language.list")[language]["review.spell.%d"%q[1]],(token,q[1],language);seen+=1
+    assert seen>=14,seen
+    print("What is asked of him: learned, named in both languages, never what waits for a low life OK")
 def full():
     """The oldest fights leave, their sheets too; the text holds in a request; a damaged file breaks nothing; one click empties."""
     vm=session("ROGUE",23)
@@ -471,7 +545,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","helped","paused","full","way","healer")
+PARTS=("low","book","helped","paused","claimed","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])
