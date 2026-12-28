@@ -168,7 +168,15 @@ local function whole(on)
  local was,t={},DeltaSimDB.target
  for _,q in ipairs(debuffs) do was[q[1]]=t[q[1]] or false end
  local n=S.past[#S.past]
- if W.change(function(b) M.prepareRaid(b,on,S.state);weaken(t,on) end,T(on and "prep.raidDone" or "prep.noneDone")) and S.past[#S.past]~=n then before[S.past[#S.past]]=was end
+ if not W.change(function(b) M.prepareRaid(b,on,S.state);weaken(t,on) end,T(on and "prep.raidDone" or "prep.noneDone")) then return end
+ -- The sheet was already so, and the enemy was not: that is a step of its own.
+ if S.past[#S.past]==n then
+  local moved
+  for _,q in ipairs(debuffs) do moved=moved or was[q[1]]~=(t[q[1]] or false) end
+  if not moved then return end
+  S.past[#S.past+1]=M.copy(S.sheet)
+ end
+ before[S.past[#S.past]]=was
 end
 function R.back(step)
  local was=before[step]

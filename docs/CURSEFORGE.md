@@ -66,6 +66,9 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Fixed: the Bear at level 60 dealt too much damage alone. A talent counted for enemies that were not bleeding yet. He is now within 0.34% of WoWSims against one enemy, 1.27% before.
 - Fixed: the first estimate of a two-handed weapon forgot the shield that a Protection Paladin puts away.
 - Tanks at level 60 were compared with real raids: thirteen bosses, 41,938 blows, 706 fights. On eleven of them, dodges, parries, blocks and crushing blows are within one point of the table of the addon. My real fights now places a tank among real tanks.
+- Fixed: My real fights could disappear with a Lua error, after a simulation of a whole level (since 0.42.0), or when a fight simulated in one role was read in another. A fight that an older version compared with a full raid asks to be simulated again.
+- Fixed: for a tank or a healer, switching the beta off left its numbers in the tooltips and the lists.
+- Fixed: the sentences of a tank stayed after a change of role.
 - Up to half a megabyte less memory at login.
 - Fixed: below level 60, Mages and Warlocks did not read how many pieces a set needs. A healing Druid with an unnamed Cat outfit was taken for a Bear. "Trade-off, rather for it" no longer stands over a negative number.
 

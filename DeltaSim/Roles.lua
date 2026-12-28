@@ -199,7 +199,10 @@ function R.sync()
  if class.combat and class.combat.turn then class.combat.turn(engine~=nil and role.side=="heal") end
  local measured=S.measure
  local unit=S.measured(engine and not ep and S.mana.measure and S.mana.measure() or nil)
- moved,voice=moved or S.measure~=measured,voice or S.measure~=measured
+ -- A tank who strikes and a Warrior who strikes share an engine, not their sentences; nor do those of level 60 (said, below).
+ local tone=(S.fought and S.fought.side or "")..(S.live and S.live.level<60 and "<" or "")
+ moved,voice=moved or S.measure~=measured,voice or S.measure~=measured or R.tone~=tone
+ R.tone=tone
  S.unit=engine and (ep and "EP" or unit) or ""
  -- Other sentences: the words that some files keep are written again.
  if voice then S.language.again() end

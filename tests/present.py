@@ -189,7 +189,7 @@ local z=DeltaSimEngine.Run(M.build(r.snapshot.sheet,d),r.n,S.seed)
 assert(math.abs(z.dps-r.model)<1e-6,z.dps.." "..r.model)
 local tip;for _,c in ipairs(S.layout()) do tip=tip or type(c.tip)=="string" and c.tip:find("1 du groupe, 1 de tes sacs",1,true) end;assert(tip,"the bars say it")
 r.advice,r.warn=nil,nil;S.Draw();assert(texts():find("1 du groupe, 1 de tes sacs",1,true),"the page says it")
-assert(not r.least and not texts():find(S.text("real.blind"):sub(1,40),1,true),"nothing is unknown here")
+assert(not r.bare and not texts():find(S.text("real.blind"):sub(1,40),1,true),"nothing is unknown here")
 -- He died before the end, and the client hid what he had: nothing on a dead player is no answer.
 C_UnitAuras.GetBuffDataByIndex=function(unit,j) if mockCombat then return j==1 and hiddenValue or nil end end
 local alive=UnitIsDeadOrGhost;function UnitIsDeadOrGhost() return true end
@@ -199,12 +199,12 @@ UnitIsDeadOrGhost,C_UnitAuras.GetBuffDataByIndex=alive,read
 -- What he had is unknown: played with the preparation of the workshop, then with nothing but his poisons. The page gives both, and the reason.
 M.prepareRaid(r.snapshot.sheet,true,S.state);assert(#keys(r.snapshot.sheet.buffs)>40)
 S.review.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);r.advice,r.warn=nil,nil;S.Draw()
-assert(r.model and r.least and r.least<.9*r.model,tostring(r.least).." "..tostring(r.model))
+assert(r.model and r.bare and r.bare<.9*r.model,tostring(r.bare).." "..tostring(r.model))
 local bare=M.copy(r.snapshot.sheet);local coats=bare.poisons;M.prepareRaid(bare,false);bare.poisons=coats;assert(coats.mh and coats.oh)
 local d={duration=r.duration,durationVariation=0,target=M.copy(r.snapshot.target),rates=M.copy(DeltaSimDB.rates)};S.encounter.normalize(d)
-assert(math.abs(DeltaSimEngine.Run(M.build(bare,d),r.n,S.seed).dps-r.least)<1e-6)
+assert(math.abs(DeltaSimEngine.Run(M.build(bare,d),r.n,S.seed).dps-r.bare)<1e-6)
 local shown=texts()
-assert(shown:find(string.format("Entre %d et %d %%",math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/r.least+.5)),1,true),shown)
+assert(shown:find(string.format("Entre %d et %d %%",math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/r.bare+.5)),1,true),shown)
 assert(shown:find("de ce jour-là inconnues",1,true),shown)
 -- A fight kept by the first versions: its white hits stand on one line with those of the simulation.
 r.spells[6603],r.spells[0]=r.spells[0],nil;S.state.reviews=M.copy(S.state.reviews);S.review.choose(1);S.Draw()

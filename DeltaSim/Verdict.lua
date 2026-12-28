@@ -236,11 +236,21 @@ function V.sides(v)
  if v.swap then return T("fact.swap."..v.swap) end
  local job,hold,flow=S.path.sides(v.facts)
  local heals=S.path.job()=="heal"
+ -- "Better for healing" over a number that says less healing would say two things at once: a trade-off, and no more.
+ local fights=v.facts and v.facts.fights
+ local told=fights and ((fights.side or "kill")==S.path.job() and job or fights.side=="hold" and hold)
+ if told=="gain" and fights.delta<0 or told=="loss" and fights.delta>0 then return end
  -- Three points of armor are no reason beside twelve of Intellect: the side that weighs the most gives its name.
  if heals and flow and flow~="both" and job and job~="both" and flow~=job then
   local much={hold=0,mana=0}
   for _,fact in ipairs(v.facts) do local side=S.path.side(fact);if much[side] then much[side]=much[side]+math.abs(fact.weight or 0) end end
   if hold==nil or hold==job or hold=="both" or much.mana>=much.hold then return T(job=="gain" and "fact.healsMore" or "fact.healsLonger") end
+ end
+ -- A side that weighs next to nothing is not one: five points of armor do not help a healer hold.
+ if heals and hold then
+  local weight={}
+  for _,fact in ipairs(v.facts) do local side=S.path.side(fact);weight[side]=(weight[side] or 0)+math.abs(fact.weight or 0) end
+  if (weight.hold or 0)<.1*math.max(weight.heal or 0,weight.mana or 0) then return end
  end
  if job=="gain" and hold=="loss" then return T(heals and "fact.heals" or "fact.kill") end
  if job=="loss" and hold=="gain" then return T(heals and "fact.holds" or "fact.hold") end

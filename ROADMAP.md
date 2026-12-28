@@ -23,7 +23,11 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **Le bouclier retiré se voit tout de suite** : la première estimation d’une arme à deux mains annonçait -1 DPS à un Paladin Protection, au lieu de -80.
 - **Les tanks du niveau 60 sont comparés à de vrais raids** : treize boss, 41 938 coups, 706 combats. Sur onze d’entre eux, esquives, parades, blocages et coups écrasants tombent à un point près de la table de l’addon ; Ancient of Decay est esquivé 2,6 points de moins, sans qu’on sache encore pourquoi. 96 coups encaissés sur cent tombent à moins de 1 % de sa formule. « Mes vrais combats » place maintenant un tank parmi les vrais tanks ([les nombres](docs/MOTEUR.md#de-vrais-raids)).
 - **Moins de mémoire** : jusqu’à un demi-mégaoctet de moins à la connexion, malgré le nouveau rôle.
-- **Et aussi** : un ensemble dit combien de pièces il faut au Mage et au Démoniste avant le niveau 60 ; un Druide soigneur dont la tenue de Chat n’a pas de nom n’est plus pris pour un Ours ; un « compromis plutôt favorable » n’est plus écrit au-dessus d’un nombre négatif.
+- **« Mes vrais combats » ne se perd plus.** Avec le carnet, « Tout le niveau » donnait une erreur Lua après une simulation, dès que la bêta était coupée ou le rôle changé : un défaut de la 0.42. Un combat simulé dans un rôle et relu dans un autre en donnait une aussi, depuis plus longtemps. Un combat comparé à un raid complet par une ancienne version demande à être simulé de nouveau.
+- **L’interrupteur de la bêta s’entend partout** chez un tank et un soigneur : coupée, ses nombres restaient dans les infobulles et les listes.
+- **Les phrases d’un tank partent avec lui** : passer de Protection à Armes gardait « Tu tiens deux élites ».
+- **Relu par quelqu’un d’autre** : ces défauts viennent d’une relecture indépendante, et une nouvelle suite les garde.
+- **Et aussi** : une phrase comme « Mieux pour tenir » n’est plus écrite contre le nombre qu’elle accompagne ; « Tout retirer » deux fois de suite s’annule en deux fois ; un ensemble dit combien de pièces il faut au Mage et au Démoniste avant le niveau 60 ; un Druide soigneur dont la tenue de Chat n’a pas de nom n’est plus pris pour un Ours ; un « compromis plutôt favorable » n’est plus écrit au-dessus d’un nombre négatif.
 
 ### 0.42.0 · 28 décembre 2026 · Tanks et soigneurs dès le niveau 10, et « Sur l’ennemi »
 
