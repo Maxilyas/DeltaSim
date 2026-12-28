@@ -168,7 +168,7 @@ for _,one in ipairs(list) do
   assert(face~="up" or low>=0 and gap>0,one.item.info.name);assert(face~="down" or high<=0 and gap<0,one.item.info.name)
   local fights=row.list.fights
   if fights then
-   assert(fights.margin>=0 and fights.dps>0 and (V.lead(v)==fights or math.abs(fights.delta)<.05),one.item.info.name)
+   assert(fights.margin>=0 and fights.dps>0 and (V.lead(v)==fights or math.abs(fights.delta)<.05 or V.against(v)),one.item.info.name)
    -- When nothing helps to hold on, no answer is on the other side of its own number.
    local hold=false;for _,fact in ipairs(row.list) do if fact.delta and not fact.neutral and W.side(fact)~="kill" then hold=true end end
    if not hold and face=="up" then assert(fights.delta>0,one.item.info.name) elseif not hold and face=="down" then assert(fights.delta<0,one.item.info.name) end
@@ -515,10 +515,19 @@ for _,slot in ipairs(M.slots) do if S.live.gear[slot] then
     against=against+1
     local lead=S.verdict.lead(v);assert(lead~=fights and lead.delta>0,o.item.info.name.." is better for a loss")
    end
+   -- Nor is it better for a number that its margin takes back, where something else weighs more.
+   if v.direction and v.direction~="equal" and math.abs(fights.delta)<=fights.margin then
+    local lead=S.verdict.lead(v);assert(lead==fights or V.shade(v)=="same" and lead.delta*(v.direction=="gain" and 1 or -1)>0,o.item.info.name.." is told by a guess")
+   end
   end
  end
 end end
 assert(slots>20,slots.." pieces")
+-- The boots of a player, 29 December 2026: three points of Strength pay for half a point of critical strikes, and the armor of plate decides.
+r=tell(275003);local fights=r.facts.fights
+assert(r.direction=="gain" and math.abs(fights.delta)<=fights.margin and V.lead(r).key=="armorValue" and V.shade(r)=="same",tostring(V.lead(r).key))
+local item=L.parse("item:275003")
+for _,deep in ipairs({"stats",true}) do assert(table.concat(V.lines(item,V.of(item,L.plan(item)),deep),"\\n"):lower():find(S.text("tip.even",S.facts.within(fights)):lower(),1,true),"what the fights say of them") end
 return string.format("What carries an answer: a guess is told and never advised first, %d pieces with their DPS and then their reason, %d better in spite of it OK",slots,against)'''))
 
 def company():

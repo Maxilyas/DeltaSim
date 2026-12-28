@@ -616,7 +616,7 @@ local T={
  ["dock.worthBeta.dungeon"]="Your DPS as a tank, as DeltaSim estimates it (beta): two elites of a dungeon of your level, without a pause.",["beta.note.dungeon"]="Beta. You hold two elites of a dungeon of your level, behind your shield or in your form.",
  ["beta.limit.dungeon"]="Beta: this DPS comes from fights simulated at your level, against two elites of a dungeon.",
  ["origin.beta.dungeon"]="Beta: your damage as a tank, in fights simulated against two elites of a dungeon of your level, for about twenty seconds. The blows are those of real dungeons. How you play weighs more than the calculation: the margin allows for it.",
- ["fact.fights"]="≈ %s DPS at your level, give or take %s (beta)",["cell.fights"]="≈ %s DPS",["beta.within"]="within %s DPS   ·   beta",["beta.even"]="same DPS, within %s   ·   beta",
+ ["fact.fights"]="≈ %s DPS at your level, give or take %s (beta)",["cell.fights"]="≈ %s DPS",["beta.within"]="within %s DPS   ·   beta",["beta.even"]="same DPS, within %s   ·   beta",["tip.even"]="same DPS, within %s",["tip.even.hold"]="same survival, within %s",["tip.even.heal"]="same healing, within %s",
  ["origin.beta"]="Beta: fights simulated at your level, alone against a creature of that level, for about twenty seconds. Its rules were checked against a thousand real characters. How you play weighs more than the calculation: the margin allows for it.",
  ["fact.gain"]="Higher useful stats",
  ["fact.loss"]="Lower useful stats",

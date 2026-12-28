@@ -62,6 +62,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 ## Changelog · 0.45.1
 
 - A fight against another player is no longer compared to anything: his armor and his health are his own, and he runs away. My real fights calls him "Another player", shows your damage and leaves him out of your total.
+- "Better" gives its real reason. Plate boots said "Better, about +0.1 DPS", give or take 0.2: it is their armor that makes them better. The tooltip now writes "Better, +173 armor", and "same DPS, within 0.2" with Shift.
 - A third less memory left behind during an evening below level 60, and two thirds less while the mouse rests on an item. No number changes.
 - Fixed: the Strength and the Agility of a Paladin at level 43, one point too many.
 

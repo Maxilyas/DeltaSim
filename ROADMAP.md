@@ -17,9 +17,10 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 
 ### 0.45.1 · 29 décembre 2026 · Un joueur n’est pas une créature
 
-Une petite version, née des premiers combats joués avec la 0.45.0.
+Une petite version, née des premières heures de jeu avec la 0.45.0.
 
 - **Un combat contre un autre joueur ne se compare plus à rien** : son armure et sa vie lui sont propres, et il s’enfuit. « Mes vrais combats » l’appelle « Un autre joueur », montre tes dégâts, et le laisse hors de ton total ([comment](docs/CARNET.md#ce-que-voit-le-joueur)). Il était comparé comme un combat contre une créature.
+- **« Mieux » dit sa vraie raison.** Des bottes en plaques donnaient « Mieux, ≈ +0,1 DPS », à 0,2 près : c’est leur armure qui les rend meilleures. L’infobulle écrit maintenant « Mieux, +173 armure », et « même DPS, à 0,2 près » avec Maj ([comment](docs/AVANT-60.md#ce-que-le-joueur-voit)).
 - **Un tiers de mémoire en moins laissée au jeu** pendant une soirée avant le niveau 60, et deux tiers pour une souris qui reste sur une pièce. Aucun nombre ne change ([les mesures](docs/DIAGNOSTIC.md#ce-que-dit-memory)).
 - **Corrigé** : la Force et l’Agilité d’un Paladin au niveau 43, un point de trop.
 

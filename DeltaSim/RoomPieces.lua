@@ -574,7 +574,7 @@ function changes(ui,row,x,y,w)
  -- His DPS at his level first, in the colour of the answer (Beta.lua).
  local fights=r and r.list and r.list.fights
  if fights then
-  F.text(ui,x,y+3,w,20,F.word(S.facts.cell(fights),12,w),r.direction=="gain" and F.tone.up or r.direction=="loss" and F.tone.down or F.tone.same,12,"RIGHT")
+  F.text(ui,x,y+3,w,20,F.word(S.facts.cell(fights),12,w),F.tone[S.verdict.shade({tilt=r.tilt,facts=r.list,direction=r.direction,open=r.open})],12,"RIGHT")
   n=1
  end
  for _,grey in ipairs({false,true}) do
