@@ -442,10 +442,10 @@
   "worn": "2=273088,3=4694,15=1190,5=2864,9=14743,10=5195,6=832,7=7282,8=3302,11=5622,12=284715,16=271216,17=1557,18=3567",
   "slot": 17,
   "must": [
-   271213,
-   13245
+   5443,
+   271213
   ],
-  "why": "Mirror of Rath'mael and Kresh's Back: the best shields under level 21."
+  "why": "Gold-plated Buckler: 5 Stamina are 8 % of his life at this level. Mirror of Rath'mael has the most armor under level 21. Without a healer Kresh's Back, that gives no life, holds less long than both."
  },
  {
   "role": "tank",

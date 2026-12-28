@@ -1,7 +1,7 @@
 """The three tanks from level 10 to 59 (docs/AVANT-60.md, « Les trois tanks »): how much longer they hold, and what they read of it.
 
     python tests/low_tank.py             every check, under a minute
-    python tests/low_tank.py --detail    each outfit beside the reference
+    python tests/low_tank.py --detail    each outfit beside the reference. Add --zip <archive> to test a release
 
 1. What a blow takes on average, how often each thing happens to it, and his life: the same as in a copy of WoWSims that accepts another
    level (tests/low_tank_refs.json, made by tools/below60/tank.py), within half a hundredth.
@@ -98,6 +98,10 @@ function low.pieces(step)
     assert(f and f.side=="hold" and f.margin>=0 and f.delta==f.delta and math.abs(f.delta)<1e3 and not row.delta,ids[j])
     n=n+1
     local face=S.verdict.answer(row)
+    if n%5==0 then local g=F.row(base,before,item,row.slot).list.fights;assert(g and g.delta==f.delta and g.margin==f.margin,"twice the same: "..ids[j]) end
+    -- He strikes a tenth harder with the one, and holds longer with the other.
+    local struck,held=0,db.items[base.gear[16]];for _,fact in ipairs(row.facts) do if fact.key=="dps" and not fact.neutral then struck=struck+fact.delta end end
+    if held and held.low and struck*f.delta<0 and math.abs(struck)>.1*(held.low+held.high)/2/held.speed then weapon=weapon+1;assert(face~="up" and face~="down","a trade-off: "..ids[j]) end
     if f.torn then torn=torn+1;assert(face~="up" and face~="down","a healer turns it round: "..ids[j]) end
     if face=="up" or face=="down" then sure=sure+1 end
     -- What the lines say of it: its number, never a DPS.
@@ -109,7 +113,7 @@ function low.pieces(step)
    end
   end
  end
- return n,sure,torn
+ return n,sure,torn,weapon
 end
 -- One more of something never leaves him weaker; the same outfit is worth nothing more.
 function low.more()
@@ -141,16 +145,17 @@ end
 def answers():
     sys.path.insert(0,'tools');import advice
     advice.SETUP=advice.SETUP.replace(FITS,SHIELD+FITS)
-    n=sure=torn=0
+    n=sure=torn=weapon=0
     for token,role,levels in (('WARRIOR','tank',(10,34,59)),('PALADIN','tank',(16,45)),('DRUID','bear',(10,19,41))):
         for level in levels:
             code=advice.session(token,role,level).execute(TALENTS+'return DeltaSimCharacter.TalentString(talents)')
             for lang in ('fr','en')[:1+(level in (34,45,19))]:
                 vm=advice.session(token,role,level,'Horde' if level%2 else 'Alliance','',level%4+1,lang,code);vm.execute(ANSWER,name='tests/low_tank.py')
                 vm.execute('low.off();low.more()')
-                got=vm.eval('{low.pieces(%d)}'%(9 if lang=='fr' else 31));n+=got[1];sure+=got[2];torn+=got[3]
+                got=vm.eval('{low.pieces(%d)}'%(9 if lang=='fr' else 31));n+=got[1];sure+=got[2];torn+=got[3];weapon+=got[4]
                 assert not vm.eval('S.lastDrawError')
-    print('%d exchanges of a tank from level 10 to 59: %.0f %% told for sure, %.0f %% left to his healer; no DPS written, more never holds less OK'%(n,100*sure/n,100*torn/n))
+    assert weapon>20 and torn>20
+    print('%d exchanges of a tank from level 10 to 59: %.0f %% told for sure, %.0f %% left to his healer, %d weapons against what he holds; no DPS written, more never holds less OK'%(n,100*sure/n,100*torn/n,weapon))
 def nobody():
     """Who strikes, who is too young, who is level 60: none of it."""
     sys.path.insert(0,'tools');import advice
@@ -162,6 +167,6 @@ def nobody():
     print('Nothing of it for who strikes, below level 10, at level 60 or without talents OK')
 if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    args.add_argument('--detail',action='store_true');a=args.parse_args()
+    args.add_argument('--zip');args.add_argument('--detail',action='store_true');a=args.parse_args()
     reference(a.detail)
     if not a.detail:answers();nobody();print('Low tanks OK')
