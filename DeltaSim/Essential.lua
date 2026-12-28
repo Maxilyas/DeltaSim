@@ -672,8 +672,10 @@ local function chart(v,env)
  end
  -- From the statistics, one that is sure goes before one that is not, whatever this one promises.
  local firm=false
- for _,o in ipairs(c.facts and c.options or {}) do firm=firm or pays(o) and o.verdict.direction=="gain" end
- local function first(o) return pays(o) and (not firm or o.verdict.direction=="gain") end
+ -- What a guess carries is not sure either (Beta.lua), as for the advice of the first page (Goals.lua).
+ local function sure(o) return pays(o) and o.verdict.direction=="gain" and not (S.beta.on() and S.beta.guessed(o.item.id)>0) end
+ for _,o in ipairs(c.facts and c.options or {}) do firm=firm or sure(o) end
+ local function first(o) if firm then return sure(o) end return pays(o) end
  local best
  for _,o in ipairs(c.options) do
   o.open=function() E.choice=o.key end

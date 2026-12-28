@@ -433,6 +433,50 @@ E.navigate(3);E.face("real");S.review.choose(1);S.review.compare();settle();pcal
 local r=S.state.reviews[1];assert(r.model and not S.review.error,S.review.error);r.dps=.7*r.model;S.Draw()"""%(seconds,seconds));look('%d s'%seconds)
     print("%s level %d, %s: %d pages, every text whole and in its box%s OK"%(name,level,lang,len(seen),'' if ui.FONTS else ' (without the fonts: only the clicks)'))
 
+def firm():
+    """What a Paladin of level 42 saw in the game: a weapon that a guess carries is told so and is never the first advice; a piece that its
+    statistics make better never shows a loss of DPS as its reason; the first line after the DPS is what weighs the most beside it."""
+    # One point more than his level gives: the heritage of his account.
+    vm=advice.session('PALADIN','retribution',42,'Alliance','1=274959,2=281321,3=4705,15=281305,5=273035,9=6040,10=8139,6=273023,7=7455,8=273042,11=1156,12=273806,13=273298,14=280766,16=13042',talents='50320015202111--05032001')
+    vm.execute(LUA,name='tests/beta.py');vm.execute('B.set(true);assert(B.on());settle()')
+    print(vm.execute('''
+DeltaSimDB.goalsAuto=true;local E,G=S.essential,S.goals
+local function tell(id) lines(id);settle();local item=L.parse("item:"..id);return V.of(item,L.plan(item)).rows[1] end
+-- Ravager stops the blows of who wields it, and nobody played that: counted, and said. Pendulum of Doom is played.
+local r=tell(7717);assert(B.guessed(7717)>0 and r.told==S.text("effect.guessed",S.facts.number(S.facts.effect(7717))),r.told)
+r=tell(9425);assert(B.guessed(9425)==0 and r.told==S.text("effect.played",S.facts.number(S.facts.effect(9425))),r.told)
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end;settle()
+-- The lists come first from the statistics, then once more when the fights have measured each of them.
+local function played() for _,slot in ipairs(M.slots) do for _,one in ipairs(G.list(slot)) do if one.value.facts and not one.value.facts.list.fights then return false end end end return G.ready end
+local function places() for i=1,40 do S.Draw();pcall(mockDrain,4000);mockTime=mockTime+1;if played() then break end end;assert(played(),"pieces without their DPS");S.Draw() end
+E.navigate(1);places()
+local weak=assert(G.weakest());assert(B.guessed(weak.row.item.id)==0 and weak.row.values[weak.slot].facts.direction=="gain",weak.row.item.info.name)
+local slots,against=0,0
+for _,slot in ipairs(M.slots) do if S.live.gear[slot] then
+ E.pickSlot(slot);S.Draw()
+ if slot==1 then places() end
+ local c=S.essentialModel().chart
+ local sure=false
+ for _,o in ipairs(c.options) do if o.verdict and not o.later and not o.luck and o.verdict.direction=="gain" and B.guessed(o.item.id)==0 and not o.verdict.swap then sure=true end end
+ local pick=c.selected
+ if sure and pick and not pick.own then assert(pick.verdict.direction=="gain" and B.guessed(pick.item.id)==0,slot.." "..pick.item.info.name) end
+ for _,o in ipairs(c.options) do local v=o.verdict
+  local fights=v and v.facts and v.facts.fights
+  -- One that moves no DPS is told by what it does move.
+  if fights and math.abs(fights.delta)>=.05 then
+   local cells=v.view.cells
+   assert(cells[1].text==S.facts.cell(fights).text,o.item.info.name)
+   slots=slots+1
+   if v.direction=="gain" and fights.delta<0 then
+    against=against+1
+    local lead=S.verdict.lead(v);assert(lead~=fights and lead.delta>0,o.item.info.name.." is better for a loss")
+   end
+  end
+ end
+end end
+assert(slots>20,slots.." pieces")
+return string.format("What carries an answer: a guess is told and never advised first, %d pieces with their DPS and then their reason, %d better in spite of it OK",slots,against)'''))
+
 def company():
     """Who fights beside him is followed as his equipment is: the demon of a Warlock, the beast of a Hunter. One that is away stays the last
     one known, and a beast chosen on the sheet stays there."""
@@ -705,7 +749,7 @@ return table.concat(out,"\n")""")
     assert a==b,[p for p in zip(a.split("\n"),b.split("\n")) if p[0]!=p[1]][:3]
     print("%s %d: a list read over several images ends like one read at once, %s, %d lines OK"%(name,level,"with its fights" if beta else "statistics",len(a.split("\n"))))
 
-PARTS=("rare","spread","kept","trial","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("rare","spread","kept","trial","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
