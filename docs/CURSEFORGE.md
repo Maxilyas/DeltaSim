@@ -59,6 +59,17 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.44.1
+
+The first real fights that players sent: a Paladin, a Hunter and a tank. They showed what our own tests did not.
+
+- My real fights counts what you really had on you: the bonuses of the world (Rallying Cry, Might of Stormwind, Warchief's Blessing, Songflower and the others) and the exact rank of each buff. The estimate could be a quarter too low, and your percentage too flattering.
+- The comparison only covers the time in which you fight: neither the wait, nor the friend or the pet who goes first.
+- "Never used here: Holy Shock. The estimate gets 33 DPS from it." An ability that you know and did not use is told, when it matters.
+- Real players were measured again below level 60: half of them had one of these bonuses.
+- Workshop, "As I am right now" shows your bonuses of the world and lets you take them off. They do not count against a raid boss, as in the game.
+- Fixed: the ranged attack power of a Hunter below level 60 was 10 points too high. "A problem?" counted the abilities of a Rogue for every class.
+
 ## Changelog · 0.44.0
 
 - My real fights now reads the healing of a healer, at every level: healing per second, each spell with how often and how much per cast, and the mana left at the end. A fight in which you mostly struck still reads as damage.

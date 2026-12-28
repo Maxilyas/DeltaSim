@@ -84,4 +84,4 @@ Un combat reçu deux fois compte une fois : chaque copie contient tout le carnet
 - **Deux combats à moins d’une demi-seconde l’un de l’autre** : le premier manque, parce que le compteur se tait dès que le second commence.
 - **Le client peut cacher les chiffres de la fiche** dans certains combats : ils manquent alors dans la tenue.
 
-Rien de cela n’a encore été vu en jeu. Pour un soigneur, d’abord : un soin lancé sur quelqu’un déjà guéri compte-t-il dans le total ? La documentation du client ne le dit pas, et la barre verte suppose que non.
+**Vu en jeu, le 28 décembre 2026** : la lecture après chaque combat, les coups, les lancers, le texte à copier. Pour un soigneur, un seul essai : un Paladin a lancé au moins 2 317 points de soins sur lui-même, à vie pleine, et le compteur lui en a donné moins de 2 108. Il laisse donc de côté les soins lancés pour rien, au moins en partie, comme la barre verte le suppose. Personne n’a encore vu la page d’un combat soigné.
