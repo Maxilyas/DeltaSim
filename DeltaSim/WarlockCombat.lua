@@ -448,6 +448,7 @@ function D.companion(c,f,own,k,his)
   return S
  end
 
+ c.theirs={["Demon Attack"]=true,Firebolt=true,["Lash of Pain"]=true} -- not what multiplies the damage of its master (Engine.lua, E.Run)
  if model.swing then
   local r=record("Demon Attack")
   local least,span=model.swing[1],model.swing[2]-model.swing[1]

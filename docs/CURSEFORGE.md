@@ -67,8 +67,8 @@ The first real fights that players sent: a Paladin, a Hunter and a tank. They sh
 - The comparison only covers the time in which you fight: neither the wait, nor the friend or the pet who goes first.
 - "Never used here: Holy Shock. The estimate gets 33 DPS from it." An ability that you know and did not use is told, when it matters.
 - Real players were measured again below level 60: half of them had one of these bonuses.
-- Workshop, "As I am right now" shows your bonuses of the world and lets you take them off. They do not count against a raid boss, as in the game.
-- Fixed: the ranged attack power of a Hunter below level 60 was 10 points too high. "A problem?" counted the abilities of a Rogue for every class.
+- Workshop, "As I am right now" shows your bonuses of the world and lets you take them off. Most of them do not count against a raid boss, as their own text says.
+- Fixed: the ranged attack power of a Hunter below level 60 was 10 points too high. "A problem?" counted the abilities of a Rogue for every class. My real fights asked a Hunter too young for it to use Rapid Fire, and named an ability of a Warlock by a code.
 
 ## Changelog · 0.44.0
 

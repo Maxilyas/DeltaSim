@@ -14,8 +14,8 @@ local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters. The estimate counts the bonuses that they got in the world, a half of
 -- them had one, and their time is that of the game: Review.lua, acting.
-B.real={PALADIN={118,.88,.99,1.09},ROGUE={200,.72,.79,.86},WARRIOR={33,.68,.78,.93},MAGE={143,.65,.76,.88},HUNTER={161,.75,.84,.94},
- ["SHAMAN.enhancement"]={43,.64,.74,.83},["DRUID.cat"]={23,.63,.70,.81},["DRUID.bear"]={27,.77,.83,.95},["WARRIOR.tank"]={140,.65,.73,.82},["PALADIN.tank"]={71,.67,.74,.83},PRIEST={23,.69,.72,.84},DRUID={20,.65,.73,.85},WARLOCK={111,.64,.74,.86}}
+B.real={PALADIN={126,.84,.97,1.07},ROGUE={201,.72,.79,.86},WARRIOR={34,.67,.77,.92},MAGE={143,.65,.76,.88},HUNTER={161,.74,.84,.93},
+ ["SHAMAN.enhancement"]={44,.61,.68,.78},["DRUID.cat"]={23,.63,.70,.81},["DRUID.bear"]={27,.77,.83,.95},["WARRIOR.tank"]={140,.65,.73,.82},["PALADIN.tank"]={71,.67,.74,.83},PRIEST={23,.69,.72,.84},DRUID={20,.65,.73,.85},WARLOCK={111,.64,.74,.86}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
 -- (PriestCombat.lua).
 function B.who()
@@ -23,9 +23,14 @@ function B.who()
  return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key..(S.fought and S.fought.side=="hold" and ".tank" or ""))
 end
 function B.among() return B.real[B.who() or ""] end
--- The longest pause between two gestures of who still fights, in seconds, as those players were timed (tools/below60/logs.py, spells.py and
--- tanks.py): a spell is longer than a swing, and a tank turns from one creature to the next.
-function B.pause() return (S.engine=="caster" or S.roles.now and S.roles.now.side=="hold") and 5 or 3.5 end
+-- The longest pause between two gestures of who still fights, in seconds, as those players were timed (tools/below60/logs.py, pause): what his weapon
+-- takes from one blow to the next, then a second and a half for a step or a spell. A long cast takes three seconds and a half, and so does a tank who
+-- turns from one creature to the next. swing: the slowest weapon that struck in this fight, his haste counted.
+local STEP=1.5
+function B.pause(swing)
+ if S.engine=="caster" then return 3.5+STEP end
+ return math.max(S.roles.now and S.roles.now.side=="hold" and 3.5 or 2,swing or 0)+STEP
+end
 -- What goes on by itself once it is cast: {the seconds, by the number of the spell}. Nobody hears a tick in the game: these seconds are fought too.
 local goes,of
 function B.lasting()
@@ -216,6 +221,13 @@ function B.ranks()
  for id in pairs(pet) do list[#list+1]=id end
  table.sort(list);table.sort(never)
  return known,all,list,never
+end
+-- Does he know this spell? Nil when the client does not answer.
+function B.knows(id)
+ local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
+ if type(ask)~="function" then return nil end
+ local ok,has=pcall(ask,id)
+ if ok and plain(has) then return has==true end
 end
 -- The spells of his class that he knows, by their numbers: what he can cast (Review.lua). Empty when the client does not answer.
 function B.learned()

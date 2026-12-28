@@ -31,7 +31,7 @@ local function dish(meals,amount)
  for _,q in ipairs(meals) do if q[1]==amount and db.consumes[q[2]] then return q[2] end end
 end
 -- What these auras are for him: buffs, what he drank, and how many of each. told: those that count, in one word for the logbook (Logbook.lua).
--- raid: there a bonus of the world stays on him and does nothing, as its own text says.
+-- raid: there most bonuses of the world stay on him and do nothing, as their own text says.
 local function sorted(list,raid)
  local own=casts[S.class.key] or {}
  local out={buffs={},consumes={},stones={},help=0,world=0,drunk=0,spells={}}
@@ -42,7 +42,7 @@ local function sorted(list,raid)
   local item=A.drinks[a.spell] or A.meals[a.spell] and dish(A.meals[a.spell],a.amount)
   local far=A.world[a.spell]
   if far then
-   if not raid and not out.buffs[far] then out.buffs[far]=a.spell;out.world=out.world+1;told[#told+1]=a.spell end
+   if not (raid and A.outside[a.spell]) and not out.buffs[far] then out.buffs[far]=a.spell;out.world=out.world+1;told[#told+1]=a.spell end
   elseif key and db.buffs[key] and not (a.own and own[key]) and not out.buffs[key] then
    -- A lower rank keeps its number, which says what it gives (Profiles.lua, M.gives).
    out.buffs[key]=A.weaker[a.spell] and a.spell or true;out.help=out.help+1;told[#told+1]=a.spell
@@ -96,13 +96,15 @@ function N.world(buffs)
  table.sort(names)
  return names[1] and table.concat(names,", ") or nil,#names
 end
--- The sentence that says what was read, and whether there is something to put on the sheet. raid: he prepares a fight where a bonus of the world
--- does nothing.
+-- The sentence that says what was read, and whether there is something to put on the sheet. raid: he prepares a fight where most
+-- bonuses of the world do nothing.
 function N.say(seen,raid)
  if not seen then return T("prep.nowNothing"),false end
  local all=seen.help+seen.drunk+seen.world
  if seen.hidden and all==0 then return T("prep.nowHidden"),false end
  if all==0 then return T("prep.nowBare"),true end
- if seen.world>0 then return T(raid and "prep.nowIdle" or "prep.nowWorld",seen.help,seen.drunk,seen.world),true end
+ local idle=0
+ for _,on in pairs(seen.buffs) do if raid and A.outside[on] then idle=idle+1 end end
+ if seen.world>0 then return T(idle>0 and "prep.nowIdle" or "prep.nowWorld",seen.help,seen.drunk,seen.world,idle),true end
  return T("prep.nowDone",seen.help,seen.drunk),true
 end

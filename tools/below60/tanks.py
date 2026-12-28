@@ -52,17 +52,18 @@ def ask(kind,n,limit):
             p=left[band].pop(len(left[band])//2);n-=1
             for what in ('DamageDone','Casts','Buffs','DamageTaken'):logs.events(p['code'],p['fights'],what,p['who'])
     print(round(logs.spent),'points spent this hour')
-def stretches(blows):
+def stretches(blows,longest=5):
     out=[[]]
     for e in blows:
-        if out[-1] and (e['timestamp']-out[-1][-1]['timestamp']>5000 or e['fight']!=out[-1][-1]['fight']):out.append([])
+        if out[-1] and (e['timestamp']-out[-1][-1]['timestamp']>1000*longest or e['fight']!=out[-1][-1]['fight']):out.append([])
         out[-1].append(e)
     return [q for q in out if len(q)>=8 and q[-1]['timestamp']-q[0]['timestamp']>=10000]
 def seen(kind):
     """Each tank whose pages are kept, his stretches, how long they are, and what he pressed in them."""
+    weapons=logs.swings(kind,'bear' if kind=='DRUID' else 'tank')
     for p in tanks(kind):
         if not logs.kept(p):continue
-        p=logs.level(p);runs=stretches([e for e in logs.blows(p) if e['abilityGameID'] not in logs.OTHERS|THORNS])
+        p=logs.level(p);p['pause']=logs.pause(max(weapons(p),default=0),3.5);runs=stretches([e for e in logs.blows(p) if e['abilityGameID'] not in logs.OTHERS|THORNS],p['pause'])
         seconds=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
         if seconds<60 or not 10<=p['level']<60:continue
         casts=[e for e in logs.events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and any(q[0]['timestamp']<=e['timestamp']<=q[-1]['timestamp'] for q in runs)]
@@ -81,10 +82,10 @@ def crowd(p,runs):
         for t in range(first,last,500):out[max(1,min(5,sum(a-600<=t<=b+600 for a,b in there.values())))]+=1
     return out
 def compare(kind):
-    creature={v:i+1 for i,v in enumerate(logs.creatures())};two,same,beside,told=[],[],collections.defaultdict(list),collections.Counter()
+    weapons=logs.swings(kind,'bear' if kind=='DRUID' else 'tank');creature={v:i+1 for i,v in enumerate(logs.creatures())};two,same,beside,told=[],[],collections.defaultdict(list),collections.Counter()
     print('level  foe  seconds  enemies  real  with two elites  as he was')
     for p,runs,seconds,casts in seen(kind):
-        seconds=logs.acting(p,runs,5) # as the game times it (Review.lua)
+        seconds=logs.acting(p,runs,p['pause']) # as the game times it (Review.lua)
         around=crowd(p,runs);every=sum(around.values());near=logs.foes([e for q in runs for e in q],creature);levels=[near[e['targetID']] for q in runs for e in q if e['targetID'] in near]
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
         vm=advice.session(kind,ROLE[kind][0],p['level'],'Alliance',worn,1,'en',p['code_']);g=vm.globals()
@@ -97,8 +98,7 @@ def compare(kind):
                 low,high,dagger=vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]] or {};return i.low or 1,i.high or 2,i.wt=="Dagger" end)()');more=int(14*(low+high)/2/(1.7 if dagger else 2.4))
             power=st.mean(e['attackPower'] for e in said)-more;sp=st.mean(e['spellPower'] for e in said) if kind=='PALADIN' else None
         ways=vm.table_from({'noConsecration':False,'noCrusader':True} if kind=='PALADIN' else {});hard=vm.eval('DeltaSimFoe.meets')(p['level'])['hard']
-        speeds=(2.5,) if kind=='DRUID' else tuple(s for s in vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]];return {i and i.low and i.speed or 0} end)()').values() if s)
-        had,sure=logs.world(p,runs,speeds);told[sure]+=1
+        had,sure=logs.world(p,runs,weapons(p));told[sure]+=1
         def fought(k):
             out=[(fight(k,hard,ways,power,sp,vm.table_from(ids)),n) for ids,n in had];wrong=[x for x,_ in out if isinstance(x,str)]
             return wrong[0] if wrong else sum(x*n for x,n in out)

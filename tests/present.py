@@ -131,6 +131,7 @@ assert(S.present.world(S.sheet.buffs)=="Rallying Cry of the Dragonslayer, Sayge'
 assert(S.message==S.text("prep.nowWorld",1,0,4) and S.sheet.buffs.rallyingCry==22888 and S.sheet.buffs.warchiefsBlessing==16609,S.message)
 said=S.message
 local bare=M.copy(S.sheet);for _,k in ipairs({"rallyingCry","warchiefsBlessing","sayge","spiritOfZandalar"}) do bare.buffs[k]=nil end
+local zandalar=M.copy(bare);zandalar.buffs.spiritOfZandalar=24425
 local x,y=made(bare),made(S.sheet)
 assert(math.abs(y.hurt-1.1)<1e-12 and not x.hurt and y.spellCrit-x.spellCrit>=10 and ((y.hasteMult or 0)/(x.hasteMult or 1)>1.149 or y.castSpeed/x.castSpeed>1.149),tostring(y.spellCrit-x.spellCrit))
 if y.strength then assert(y.strength>=math.floor(1.14*x.strength)) else assert(y.intellect>=math.floor(1.14*x.intellect)) end
@@ -150,20 +151,53 @@ assert(cry.value and cry.value.delta>0,tostring(cry.error or B.blocked))
 local function made(b) return M.build(b,DeltaSimDB) end
 local function tile(name) for _,row in ipairs(W.rooms.prep.shown) do if row.name==name then return row end end end
 local bare,cry=M.copy(S.sheet),tile("Rallying Cry of the Dragonslayer")
-for _,k in ipairs({"rallyingCry","warchiefsBlessing","sayge","spiritOfZandalar"}) do bare.buffs[k]=nil end
+for _,k in ipairs({"rallyingCry","warchiefsBlessing","sayge"}) do bare.buffs[k]=nil end
 -- It comes off by its tile, and back with what was read.
 W.rooms.prep.toggle(cry);S.Draw();assert(not S.sheet.buffs.rallyingCry and tile("Rallying Cry of the Dragonslayer"));W.rooms.prep.toggle(tile("Rallying Cry of the Dragonslayer"));assert(S.sheet.buffs.rallyingCry==22888)
--- The boss of a raid: the same outfit without them, and the sentence says so. A fight that he fought keeps what worked there.
-DeltaSimDB.target.level=63
-assert(S.same(made(S.sheet).stats,made(bare).stats) and not made(S.sheet).hurt)
-press(S.text("prep.now"));assert(S.message==S.text("prep.nowIdle",1,0,4),S.message);assert(tile("Rallying Cry of the Dragonslayer").text==S.text("world.raid"))
+-- The boss of a raid: the same outfit without those whose text says so, and the tiles say it as soon as the enemy changes. Spirit of Zandalar says
+-- nothing of the kind, and counts there. A fight that he fought keeps what worked there.
+S.fight.lastError=nil;DeltaSimDB.target.level=63;S.changed();S.Draw()
+assert(tile("Rallying Cry of the Dragonslayer").text==S.text("world.raid") and tile("Spirit of Zandalar").text==S.text("world.all",15),tile("Rallying Cry of the Dragonslayer").text)
+assert(S.same(made(S.sheet).stats,made(bare).stats) and not made(S.sheet).hurt and M.times(S.sheet,DeltaSimDB.target).all==1.15 and M.times(S.sheet,DeltaSimDB.target).quick==1)
+DeltaSimDB.target.level=62;S.changed();S.Draw();assert(tile("Rallying Cry of the Dragonslayer").text~=S.text("world.raid"));DeltaSimDB.target.level=63;S.changed();S.Draw()
+press(S.text("prep.now"));assert(S.message==S.text("prep.nowIdle",1,0,4,3),S.message);assert(tile("Rallying Cry of the Dragonslayer").text==S.text("world.raid"))
 local lived=M.copy(S.sheet);lived.lived=true;assert(made(lived).hurt)
 -- Inside a raid nothing of them is read. The whole raid of the workshop, or nothing at all, takes them away.
-local inside=IsInInstance;IsInInstance=function() return true,"raid" end;press(S.text("prep.now"));assert(not S.sheet.buffs.rallyingCry and S.message==S.text("prep.nowDone",1,0),S.message);IsInInstance=inside
-press(S.text("prep.now"));assert(S.sheet.buffs.rallyingCry);press(S.text("prep.none"));assert(not S.sheet.buffs.rallyingCry)
+local inside=IsInInstance;IsInInstance=function() return true,"raid" end;press(S.text("prep.now"));assert(not S.sheet.buffs.rallyingCry and S.sheet.buffs.spiritOfZandalar==24425 and S.message==S.text("prep.nowWorld",1,0,1),S.message);IsInInstance=inside
+press(S.text("prep.now"));assert(S.sheet.buffs.rallyingCry);press(S.text("prep.none"));assert(not S.sheet.buffs.rallyingCry and not tile("Rallying Cry of the Dragonslayer"))
+-- A lower rank says what it gives as long as the reading stands: a whole raid, or its tile taken off then put back, is the one of level 60 again.
+auras={{8907,11}};press(S.text("prep.now"))
+local function mark() for _,row in ipairs(W.rooms.prep.shown) do if row.buff=="markOfTheWild" then return row end end end
+local usual=S.describe.worn("buffs","markOfTheWild",S.describe.item({stats=DeltaSimCatalog.buffs.markOfTheWild}))
+local low=mark();if low then
+ assert(S.sheet.buffs.markOfTheWild==8907 and low.text:find("11",1,true) and low.text~=usual,low.text)
+ press(S.text("prep.raid"));assert(S.sheet.buffs.markOfTheWild==true and mark().text==usual,mark().text)
+ press(S.text("prep.now"));assert(mark().text==low.text);W.rooms.prep.toggle(mark());S.Draw();assert(not S.sheet.buffs.markOfTheWild and mark().text==usual)
+ W.rooms.prep.toggle(mark());S.Draw();assert(S.sheet.buffs.markOfTheWild==true and mark().text==usual)
+end
 assert(not S.lastDrawError,S.lastDrawError)
 ''',name="present world "+token)
     print("Rallying Cry, the Warchief, a fortune, Zandalar: read, named, taken off and back, worth something but against the boss of a raid OK")
+def beside():
+    """A bonus that raises his damage raises his own blows: a pet or a demon has a multiplier of its own."""
+    for token,theirs in (("HUNTER",("Pet Attack","Claw","Bite","Hawk")),("WARLOCK",("Demon Attack","Firebolt","Lash of Pain"))):
+        vm=session(token);vm.globals().list=vm.table_from({n:True for n in theirs})
+        got=vm.execute('''
+local b=M.copy(S.sheet);b.needsTalents=nil;local far={level=60,armor=3000}
+local function run() local p=M.build(b,{duration=60,durationVariation=0,target=far});return not p.error and DeltaSimEngine.Run(p,60,5).abilities or {} end
+local plain
+-- A build where the companion fights: some give it away.
+for _,one in ipairs(S.companion.builds(true)) do
+ if not plain then b.talents,b.options=DeltaSimCharacter.ParseTalentString(one.code),{};local try=run();for name in pairs(try) do if list[name] then plain=try end end end
+end
+assert(plain);b.buffs.sayge=23768;local more=run();local his,hers=0,0
+for name,v in pairs(plain) do if v.dps>0 then
+ local k=more[name].dps/v.dps;assert(math.abs(k-(list[name] and 1 or 1.1))<1e-9,name.." "..k)
+ if list[name] then hers=hers+1 else his=his+1 end
+end end
+return his.." "..hers''')
+        his,hers=map(int,got.split());assert his>0 and hers>0,(token,got)
+    print("A tenth more damage: his own blows, and none of his pet or of his demon OK")
 def others():
     """What a class casts itself is no help from another. A stone, an oil and a scroll go where the class keeps them."""
     for token,own,key,stone,item in (("WARRIOR",11551,"battleShout",2506,18262),("HUNTER",20906,"trueshotAura",1643,12404),("PRIEST",1326168,"darkInspiration",2627,20750),("MAGE",23028,None,2627,20750),("WARLOCK",21850,None,1825,13701)):
@@ -367,5 +401,5 @@ return brief and (all:find(brief,1,true) and "says it" or "leaves it to the tool
     print("A dungeon has no raiders beside it, a short fight no place among them, and a raid says it beside its DPS OK")
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in globals()]
-    for test in [globals()[a] for a in names] or (tables,rogue,world,others,staff,fight,raiders):test()
+    for test in [globals()[a] for a in names] or (tables,rogue,world,beside,others,staff,fight,raiders):test()
     print("As I am right now OK")
