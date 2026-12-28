@@ -59,6 +59,15 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.43.0
+
+- Restoration Druid at level 60: simulated fights at last, for one person or a group. The healing per second that your mana can keep up. WoWSims does not heal with a Druid, so 168 raid fights of 58 real Druids were played again, spell by spell: the one in the middle gives back 99.5% of the real healing. No role is left without fights at level 60.
+- Tanks from level 10 to 59 can ask for their damage. In Settings, My fight, "Your aim" offers Survive or Damage. With Damage, each item shows its DPS against two elites of a dungeon, and Shift tells what it changes in your survival.
+- Fixed: the Bear at level 60 dealt too much damage alone. A talent counted for enemies that were not bleeding yet. He is now within 0.34% of WoWSims against one enemy, 1.27% before.
+- Fixed: the first estimate of a two-handed weapon forgot the shield that a Protection Paladin puts away.
+- Up to half a megabyte less memory at login.
+- Fixed: below level 60, Mages and Warlocks did not read how many pieces a set needs. A healing Druid with an unnamed Cat outfit was taken for a Bear. "Trade-off, rather for it" no longer stands over a negative number.
+
 ## Changelog · 0.42.0
 
 - Tanks have their number from level 10 to 59, as a beta: "about +4% survival", how much longer they would hold without heals. It comes from 110 real dungeons, and WoWSims agrees within 0.2% at worst. When a healer would change the answer, it stays uncertain and says why.
