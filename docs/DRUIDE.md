@@ -1,10 +1,10 @@
-# Le Druide : Équilibre, Chat et Ours
+# Le Druide
 
-Trois de ses quatre rôles se battent au niveau 60, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. [L’Ours](#lours) tient le boss avec sa rage, sur le moteur du Chat, et il est jugé sur ce qu’il encaisse. Restauration soigne et garde ses statistiques ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
+Ses quatre rôles se battent au niveau 60, les trois premiers comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. [L’Ours](#lours) tient le boss avec sa rage, sur le moteur du Chat, et il est jugé sur ce qu’il encaisse. [Restauration](#restauration) soigne avec le moteur d’Équilibre, et il est jugé sur ce que sa mana peut tenir. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
 
 En bref : pour les deux premiers, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et sous 0,4 % pour chacune des trois mesures de l’Ours. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
 
-D’ici aux mesures à faire en jeu, tout parle d’Équilibre. Le Chat a les mêmes parties [plus bas](#le-chat), l’Ours [après lui](#lours).
+D’ici aux mesures à faire en jeu, tout parle d’Équilibre. Le Chat a les mêmes parties [plus bas](#le-chat), l’Ours [après lui](#lours), puis [Restauration](#restauration).
 
 ## Les fichiers
 
@@ -12,7 +12,8 @@ D’ici aux mesures à faire en jeu, tout parle d’Équilibre. Le Chat a les m�
 | --- | --- |
 | `DruidCombat.lua` | tout ce qui n’est qu’à lui : sorts, talents, idoles, ensembles, liste de priorités, habitudes, icônes, ce que sa page boit |
 | `CasterEngine.lua`, `CasterProfiles.lua`, `Casters.lua` | l’horloge, la fiche et les nombres que tous les lanceurs de sorts partagent |
-| `Druid.lua` | écrit par `tools/gear_modules.py` : rôles, talents, tenues, puis `fights` et `engines`, qui disent quels rôles se battent et avec quel moteur |
+| `DruidHeal.lua` | ce qu’il faut pour soigner : ses soins, leurs rangs, sa façon de compter sa mana |
+| `Druid.lua` | écrit par `tools/gear_modules.py` : rôles, talents, tenues, puis `engines`, qui dit avec quel moteur chaque rôle se bat |
 
 `tools/caster_bench.go` produit les références, `tests/casters.py` compare, `tests/druid.py` contrôle les règles et les pages.
 
@@ -212,7 +213,7 @@ De vrais félins en montée de niveau ont déjà répondu : Griffure ignore bien
 
 ## L’Ours
 
-Au niveau 60, l’Ours tient le boss des pages de WoWSims, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien une pièce le ferait tenir plus longtemps sans soins, « +2,3 % survie », et avec Maj ce qu’elle change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
+Au niveau 60, l’Ours tient le boss des pages de WoWSims, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien une pièce le ferait tenir plus longtemps sans soins, « +2,3 % survie », et avec Maj ce qu’elle change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce. Avant le niveau 60, il lit [sa survie](AVANT-60.md#les-trois-tanks), ou [ses dégâts](AVANT-60.md#les-dégâts-dun-tank) contre deux élites d’un donjon s’il choisit ce but.
 
 **Pourquoi le moteur du Chat.** Les deux partagent la patte, ce que fait une arme en forme, Idées claires, le totem Furie-des-vents, Lucioles, les idoles, les ensembles et la fiche, déjà justes chez le Chat. Celui du Guerrier aurait apporté des postures, deux mains et une garde dont un ours n’a que faire. `DruidCatCombat.lua` garde l’horloge et ce qui est commun ; `DruidBear.lua` apporte la rage, ses techniques, sa liste, sa peau et les coups du boss.
 
@@ -224,11 +225,16 @@ En moyenne et au pire, contre 5 000 combats de WoWSims par cas, 12 000 pour les 
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
 | --- | ---: | ---: | ---: | ---: |
-| Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,22 %, 0,57 % | 0,11 %, 0,55 % | 0,12 %, 0,58 % |
-| Les mêmes, durée tirée | 26 | 0,18 %, 0,55 % | 0,11 %, 0,54 % | 0,13 %, 0,63 % |
-| Deux, trois et quatre cibles | 6 | 0,21 %, 0,27 % | 0,06 %, 0,12 % | 0,09 %, 0,12 % |
-| Un talent, une habitude ou un peuple à la fois | 60 | 0,29 %, 0,53 % | 0,08 %, 0,23 % | 0,09 %, 0,24 % |
-| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 164 | 0,24 %, 0,46 % | 0,26 %, 0,38 % | 0,06 %, 0,19 % |
+| Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,11 %, 0,30 % | 0,10 %, 0,42 % | 0,09 %, 0,44 % |
+| Les mêmes, durée tirée | 26 | 0,14 %, 0,66 % | 0,12 %, 0,55 % | 0,11 %, 0,58 % |
+| Deux, trois et quatre cibles | 6 | 0,06 %, 0,09 % | 0,05 %, 0,11 % | 0,07 %, 0,09 % |
+| Personne d’autre ne fait saigner le boss : une à quatre cibles, 15 s, 45 s et 3 min, seul, puis 3 min en raid | 32 | 0,08 %, 0,22 % | 0,09 %, 0,26 % | 0,09 %, 0,27 % |
+| Un talent, une habitude ou un peuple à la fois | 60 | 0,18 %, 0,33 % | 0,06 %, 0,37 % | 0,05 %, 0,30 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 164 | 0,09 %, 0,26 % | 0,14 %, 0,27 % | 0,10 %, 0,35 % |
+
+Le pire de la deuxième ligne, 0,66 %, est la chance de sa référence : rejouée deux fois sur 80 000 combats, elle est à 0,1 % d’ici.
+
+La quatrième ligne manquait : sa page suppose toujours qu’un autre fait saigner le boss, ce qui cachait un Rend and Tear trop généreux, jusqu’à 2,5 % de dégâts et 2,7 % de menace en trop contre trois ennemis. Deux règles plus petites ont été corrigées avec elle : ce qu’il fait en arrivant, et l’ennemi que frappe le totem.
 
 Tout ce qui change quelque chose dans WoWSims le change ici dans le même sens : pièce, talent, habitude ou peuple, à 0,1 point de survie près en moyenne.
 
@@ -257,6 +263,9 @@ Sa forme multiplie le tout par 2,15. Un point de rage que lui rend un talent, un
 - **Enrager** part dix secondes avant le combat : dix points tout de suite, deux par seconde ensuite. Wolfshead Helm en ajoute cinq, Enraged Idol un par seconde. L’armure qu’il enlève est revenue au premier coup. La charge farouche raccourcit la course, contre cinq de rage.
 - **Lacérer** garde ses points jusqu’à sa propre fin, quinze secondes après le dernier, même si son dernier battement est passé. Un point de plus ne change pas le rythme des battements.
 - **Lucioles** n’enlève de l’armure qu’à la première cible.
+- **Rend and Tear se compte ennemi par ennemi.** Le premier Lacérer ne trouve pas encore de saignement. Balayage n’en trouve un que sur l’ennemi qui saigne, sauf quand un autre les fait tous saigner (`sim/druid/feral.go`).
+- **Le coup du totem Furie-des-vents** tombe sur l’ennemi dont le coup l’a appelé, donc parfois sur un ennemi sans Lucioles (`sim/core/buffs/drivers.go`).
+- **Sa patte arrive avant lui** : elle touche à cinq mètres, un mètre avant la fin de sa course, et rien d’autre ne part avant qu’il s’arrête (`sim/core/movement.go`, `sim/druid/feral_charge.go`).
 - **Feralheart à 4 pièces, Wildheart à 5** : un coup reçu sur trente rend dix points de rage.
 - **Idol of the Ursine Twins** : un Lacérer qui touche a une chance sur dix de rendre Primal Bite prêt.
 
@@ -280,11 +289,113 @@ En plus de [ce qui ne l’est pour aucun tank](CLASSES.md#les-coups-du-boss) :
 - Que Lacérer entretenu à cinq points passe bien avant Balayage contre une seule cible.
 - Les noms français de Primal Bite, de Natural Reaction et des autres techniques nouvelles.
 
+## Restauration
+
+Au niveau 60, un Druide qui soigne lit des **HPS** : les soins par seconde que sa mana peut tenir jusqu’à la fin du combat. C’est ce que ses sorts peuvent soigner, pas ce qu’affichera un compteur ([ce que vaut une pièce pour un soigneur](CLASSES.md#les-soins)). Il soigne avec le moteur d’Équilibre : `Healers.lua` pour ce que tous les soigneurs partagent, `DruidHeal.lua` pour lui.
+
+**Aucun simulateur de référence ne le soigne.** WoWSims lui donne une page vide et aucun soin. Sa preuve est donc faite ici, [contre de vrais raids](#ses-soins-à-côté-de-vrais-raids), et le « ? » à côté d’une réponse le dit au joueur.
+
+En HPS, chaque durée à un cinquième près :
+
+| | 15 s | 45 s | 180 s | 300 s |
+| --- | ---: | ---: | ---: | ---: |
+| Une personne, en raid | 1 300 | 1 257 | 937 | 817 |
+| Un groupe, en raid | 1 557 | 1 949 | 1 518 | 1 297 |
+| Une personne, tenue de raid | 1 541 | 1 433 | 1 117 | 966 |
+| Un groupe, tenue de raid | 1 765 | 2 238 | 1 818 | 1 515 |
+
+Seul, sans aucune aide, 1 140 en quarante-cinq secondes sur une personne et 616 en trois minutes. En quinze secondes, ses soins sur la durée n’ont pas fini leur travail : c’est là qu’un groupe lui rapporte le moins.
+
+**Ses tenues et ses talents** sont ceux de vrais Druides : les talents les plus pris et, à chaque emplacement, la pièce la plus portée par 274 d’entre eux (`tools/ours/druid_healer_pre_raid.gear.siml`). La tenue des premiers raids est composée ici, avec ce que vaut un point pour lui (`druid_healer_raid.gear.siml`).
+
+**Ce que vaut un point**, en points de soin. « 1,4 » : un point d’Intelligence soigne autant qu’un point et quatre dixièmes de soin. À 0,05 près au plus pour l’Intelligence et l’Esprit, à 0,1 pour la mana, à un point pour le critique.
+
+| | Durée | Intelligence | Esprit | Mana par 5 s | 1 % de critique |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Une personne | 15 s | 0,2 | 0,1 | 0 | 11 |
+| | 45 s | 0,6 | 0,3 | 0,2 | 11 |
+| | 180 s | 1,4 | 1,5 | 2,5 | 10 |
+| Un groupe | 45 s | 0,6 | 0,4 | 0,2 | 9 |
+| | 180 s | 1,4 | 2,0 | 2,6 | 9 |
+| | 300 s | 2,2 | 3,0 | 4,2 | 11 |
+
+**L’Esprit** compte plus pour lui que pour tout autre soigneur : il rend de la mana, et Floraison en rend la totalité, en vie, à la fin de chaque Récupération et de chaque Rétablissement. DeltaSim ne se sert pas de ces points pour répondre : il joue les combats avec la pièce.
+
+### Comment il compte sa mana, et d’où vient son ordre
+
+Douze soins au choix, rangs bas compris : aucune liste écrite à la main ne convient à toutes les durées. Il donne donc **un prix à sa mana**. À ce prix, un soin vaut ce qu’il rend, moins ce qu’il coûte, divisé par le temps qu’il prend.
+
+- **Prix nul** : les soins les plus rapides. Toucher guérisseur et Rétablissement au dernier rang, Croissance sauvage, Prompte guérison.
+- **Le prix monte** : Récupération rang 8 et Rétablissement rang 6, des Croissance sauvage plus petites, puis Récupération rang 1, qui coûte 25 de mana et dont Floraison fait presque tout.
+- **Au bout**, il attend.
+
+Une centaine de prix, de 5 % en 5 %, sont calculés au premier combat, sur le personnage tel qu’il est habillé. Avant chaque soin, il prend le plus rapide que paient sa mana, ce qui lui reviendra (potion, rune, bijou, Innervation) et le temps qui reste. Entre deux soins qui attendent leur tour, celui qui revient le plus tôt passe d’abord.
+
+- **Innervation** part sous un cinquième de sa mana, sur lui. Donnée à un autre, elle ne lui rend rien.
+- **Rapidité de la nature** sert à Toucher guérisseur.
+- **Tranquillité** ne sert que dans un groupe.
+- **À la fin**, un soin sur la durée ne vaut que ce qu’il a le temps de rendre.
+- **Il attend trois dixièmes de seconde** la fin du soin de quelqu’un plutôt que d’en lancer un moins bon. Sans cela, une hâte infime lui faisait perdre 0,7 % de ses soins : le soin suivant finissait juste avant le dernier battement.
+
+**Ce que vaut cet ordre.** Un calcul sans début, sans fin ni hasard donne ce que la même mana permettrait au mieux. De deux à cinq minutes, il en atteint 98 % au moins. Sur un groupe en quarante-cinq secondes, 90 % : une partie de ses soins n’a pas fini de soigner. Trente-quatre ordres changés au hasard n’ont rien trouvé de meilleur en moyenne. Les huit nombres de cette règle ont été déplacés un par un : aucun ne rapporte 1 % à la fois sur une personne et sur un groupe.
+
+### Ses soins à côté de vrais raids
+
+`tests/heal_druid.py` rejoue 168 combats de raid de 58 Druides Restauration de niveau 60, soit 559 minutes, relevés en décembre 2026. Leurs talents, leur fiche et chacun de leurs soins, au bon rang et au bon moment, sont donnés au moteur, qui compte ce qu’ils rendent. Le total est comparé à celui du journal, excès de soin compris.
+
+| | Ce que rend le moteur, pour 100 réels |
+| --- | ---: |
+| Le combat du milieu | 99,5 |
+| La moitié des combats | 98,2 à 101,0 |
+| Tous ensemble | 100,4 |
+| À moins d’un dixième | 96 combats sur 100 |
+| Récupération, 39 % des soins | 100,3 |
+| Rétablissement, 26 % | 100,7 |
+| Croissance sauvage, 15 % | 99,8 |
+| Floraison, 14 % | 100,4 |
+| Prompte guérison, 5 % | 102,5 |
+| Toucher guérisseur, 1 % | 101,2 |
+
+**Sa mana** au dernier soin est à 6,3 % de la barre sous la vraie, au milieu. L’élixir de mana, qu’un journal ne montre pas, vaut plus que cela : avec lui, 0,6 % au-dessus. Trois Druides sur cinq qui sont morts en combat, et ont perdu toutes leurs aides d’un coup, le portaient.
+
+**Ce que ces 95 000 soins ont mesuré**, et que la référence ne disait pas :
+
+- **Un rang bas** garde (32 + le dernier niveau où ce rang se lance − 60) vingtièmes de sa part de puissance de soin, jamais moins d’un dixième. Trente et un rangs suivent cette règle.
+- **Prompte guérison** rend tout ce que rendrait le plus gros des deux soins, avec toute la puissance de soin, même posé au rang 1. Il reste en place.
+- **Floraison** rend tout l’Esprit, même pour une Récupération rang 1 : 62 fois sur 62.
+- **Croissance sauvage** baisse d’un septième de son nombre à chaque seconde, aux trois rangs.
+- **Idol of Synthesis** rapproche Prompte guérison d’une seconde par soin sur la durée de la cible, Idol of Swiftness de trois.
+
+**Et les vrais Druides ?** Celui du milieu rend 856 HPS bruts, soit 62 % de ce que DeltaSim lui annonce pour un groupe ; un sur dix dépasse 85 %. Ils lancent dix-huit soins par minute, notre ordre près de trente : personne n’a toujours quelqu’un à soigner. C’est pourquoi l’écran dit « ce que tu peux soigner, pas ce qu’affichera un compteur ».
+
+`tools/heal_raids.py` lit ces combats. Ce qui est lu reste hors du dépôt, qui ne garde que [ce que dit la comparaison](../tests/heal_druid_results.json) : ni nom, ni code de rapport, ni combat. Sans eux, la suite contrôle ce résultat, et les empreintes du moteur disent s’il a bougé depuis.
+
+### Ses règles à ne pas reperdre pour les soins
+
+`tests/druid_heal.py` les vérifie sur des combats lus événement par événement.
+
+- **Un seul Récupération et un seul Rétablissement par personne**, quel que soit le rang. Un soin sur la durée renouvelé trop tôt perd sa Floraison.
+- **Un battement lit la puissance de soin au moment où il arrive**, pas quand le soin est lancé.
+- **Idées claires** vient deux fois par minute de temps d’incantation, une fois toutes les dix secondes au plus. Croissance sauvage tente sa chance pour chacun des cinq (`EV-0020`).
+- **Don de la nature** ne touche ni Prompte guérison ni Tranquillité, ce que ses lignes de sorts feraient croire (`EV-0274`).
+- **`DruidHeal.lua` change le moteur d’Équilibre** : il se retire avant que celui du Chat prenne la place (`Roles.lua`, [les deux côtés d’un moteur](CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape)).
+
+Un combat de trois minutes coûte deux fois celui d’un Prêtre : 1,5 ms pour une personne, 2 ms pour un groupe, où dix soins battent à la fois.
+
+### Ce qui n’est pas compté pour lui
+
+- **Dreamwalker à 2 pièces**, qui rend de la mana à un autre, et à 6, qui donne de la vie ; **Teachings of the Furbolgs à 2**, une chance de gagner de l’Intelligence : ils sont dits « à vérifier », comme [ce que rien ne mesure chez les soigneurs](PRETRE.md#ce-qui-nest-pas-compté).
+- **L’excès de soin**, les blessés, les déplacements, la mort, et les coups qui retardent une incantation.
+- **Onze pièces** portent « Un effet n’est pas compté ».
+
+**À mesurer en jeu.** Tranquillité est-elle critique aussi souvent que ses autres soins ? Les huit pièces du Dreamwalker rendent-elles bien 30 % du prix d’un Toucher guérisseur critique ? Aucun des 58 Druides ne les portait. Et combien soigne-t-il seul dans un donjon, où personne n’a encore été relevé ?
+
 ## Avant le niveau 60
 
 **Avec la bêta** ([AVANT-60.md](AVANT-60.md)), chaque sort prend le dernier rang appris :
 
 - **Équilibre** : Éclat lunaire, Essaim d’insectes, puis Feu stellaire dès le niveau 20. Avec Éclipse, Colère la déclenche et Feu stellaire en profite. Sans elle, Feu stellaire tout le temps : une créature prend 6 à 10 % de temps en moins qu’avec Colère.
+- **Ours**, quand son but est les dégâts : Mutiler, Balayage, Lacérer dès le niveau 25, Primal Bite au 40, et Lucioles.
 - **Chat**, dès le niveau 20 qui lui apprend sa forme : Griffe, Griffure, Déchirure, Morsure féroce, Shifting Power, et Lucioles au niveau 30. Lambeau demande le dos de la créature : seul, il ne l’a pas.
 
 Ses quatre rôles ont chacun leur ligne dans `Path.lua` (`DRUID.cat`, `DRUID.bear`, `DRUID.balance`, `DRUID.restoration`). Les nombres viennent des rangs de sorts de la référence à chaque niveau et de ses mesures en jeu, avec une tenue de quêtes et de donjons. Ils trient les pièces et ne s’affichent jamais.

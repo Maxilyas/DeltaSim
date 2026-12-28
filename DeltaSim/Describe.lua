@@ -106,7 +106,7 @@ function W.sets(counts,id)
  local worn=counts[sid] or 0
  local lines={S.engine and T(worn==1 and "bonus.worn" or "bonus.worns",S.names.set(sid),worn) or T(worn>1 and "sets.counts" or "sets.count",S.names.set(sid),worn)}
  for n=1,9 do
-  local label=(S.engine or not (named() and class.fights)) and counted(sid,n) or not S.engine and steps[sid][n]
+  local label=(S.engine or not named()) and counted(sid,n) or not S.engine and steps[sid][n]
   if label then
    lines[#lines+1]=(worn>=n and "|cff00ff00" or "|cff9cb2ca")..(S.engine and T("bonus.line",T(worn>=n and "bonus.on" or "bonus.off"),n,label) or label).."|r"
   end

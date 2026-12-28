@@ -141,7 +141,7 @@ def build(key,c):
 SPECS=repo/'ui/specs'
 def read(path):
     """A file of the reference. The Smite Priest left it on 26 November 2026, the Warlock's SM/Ruin on 21 December: tools/kept has them.
-    What it never had is ours, in tools/ours: the outfits of a Shaman who heals."""
+    What it never had is ours, in tools/ours: the outfits of a Shaman and of a Druid who heal."""
     p=SPECS/path
     return next(q for q in (p,root/'tools/kept'/p.name,root/'tools/ours'/p.name) if q.exists()).read_text(encoding='utf8')
 # The numbers of the reference in the words of Gear.lua. A role also reads the percentages that a rating gives: the
@@ -267,14 +267,14 @@ def code(path,marker=None):
 # turns its Intelligence into attack power with a talent that everybody takes: it counts among what kills (Roles.lua).
 # `also` names what counts beside the epStats: a Paladin who heals still kills with his seals and his judgements, a Druid
 # with Wrath and Moonfire, and the reference weighs that damage by the power of their spells (dpsRefStat).
-# A class that receives an engine says so here: engine="...", and fights=("arms","fury") when it leaves some roles out.
+# A class says its engine here: engine="...".
 # engines=dict(elemental='caster',enhancement='mana') when it has two of them, engine being that of its first role (Stage.lua).
 # `styles` names the priority list of the builds that it fights (WarriorProfiles.lua, PaladinCombat.lua), `sets` the plain
 # statistics of the sets that the class can wear, `number` the class in the lists of consumables. `pet` goes with the
 # styles: the saved sheets of a Paladin have always said that he has none.
 W,P,D,S='warrior','priest','druid','shaman'
 PLAIN={
- 'Warrior':dict(color='D9B48A',first='arms',engine='rage',fights=('arms','fury','tank'),number=1,sets='tests/warrior_sets.json',
+ 'Warrior':dict(color='D9B48A',first='arms',engine='rage',number=1,sets='tests/warrior_sets.json',
   styles=dict(arms='arms',fury='fury',fury2h='fury_2h',balanced='tank',threat='tank'),roles=[
   dict(key='arms',spec='warrior/dps',tree=1,two=True,weights=[('arms','warrior/dps/presets.ts','PreBiSArmsEpWeights')],
    builds=[('arms',('warrior/dps/presets.ts','ArmsTalents'),dict(pre='warrior/dps/gear_sets/prebis_arms.gear.json',bis='warrior/dps/gear_sets/bis_arms.gear.json'))]),
@@ -298,7 +298,7 @@ PLAIN={
    'twohandedWeaponSpecialization=3 impale=2')]),
  # The four outfits of the first role are those of the fights stored with the tests (tests/combat_refs.json). They stay
  # first and in this order: ManaProfiles.lua finds his two rotations by their place.
- 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',engines=dict(retribution='mana',holy='caster',tank='mana'),fights=('retribution','holy','tank'),styles=dict(retribution='unsealed_wrath',shock='holy_shock',tank='tank',threat='tank'),pet='PetNone',roles=[
+ 'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',engines=dict(retribution='mana',holy='caster',tank='mana'),styles=dict(retribution='unsealed_wrath',shock='holy_shock',tank='tank',threat='tank'),pet='PetNone',roles=[
   dict(key='retribution',spec='paladin/retribution',tree=3,two=True,weights=[('UnsealedWrath','paladin/retribution/presets.ts','UnsealedWrathEpWeights'),('HolyShock','paladin/retribution/presets.ts','HolyShockEpWeights')],
    builds=[('retribution',('paladin/retribution/builds/unsealed_wrath.siml',),dict(pre='paladin/retribution/gear_sets/default.gear.siml',bis='paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml')),
     ('shock',('paladin/retribution/builds/holy_shock.siml',),dict(pre='paladin/retribution/gear_sets/holy_shock.gear.siml',bis='paladin/retribution/gear_sets/p1_holy_shock.gear.siml'))]),
@@ -316,7 +316,7 @@ PLAIN={
    # before them: Healing Light waited for level 20 instead of 15, Illumination ended at 31 instead of 24.
    ('holyRoad','holy','spiritualFocus=5 healingLight=3 reverence=2 illumination=5 divineFavor=1 infusionOfLight=2 oathOfLight=1 divinePrecision=1 holyShock=1 boundlessLight=2 divinePrecision=2 '
    'divineStrength=1 holyPower=5 lightsVigil=1 divineIntellect=5 divineStrength=5 precision=3 sacredDuty=2 toughness=5 anticipation=1')]),
- 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow','smite','disc','holy'),roles=[
+ 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',roles=[
   # The cap of a Priest is that of a school. Shadow Focus helps his Shadow spells; Holy Precision already leaves nothing to
   # miss to a Holy one, and the weights of Smite are those of who has it.
   dict(key='shadow',spec='priest/dps',tree=3,aim='shadowFocus',schools=['shadow'],weights=[('shadow','priest/dps/presets.ts','ShadowEpWeights')],
@@ -335,7 +335,7 @@ PLAIN={
    ('smiteRoad','smite','powerInLight=5 twinDisciplines=5 wandSpecialization=2 holyPrecision=3 mentalStrength=5 penance=1 holySpecialization=5 divineFury=5 meditation=3 mentalAgility=3 '
    'innerFocus=1 powerInfusion=1 twilightFocus=3 holyNova=1 spellWarding=1 searingLight=2 shadowFocus=3 silentResolve=2')]),
  # Both sets of talents of his page wear the same outfits.
- 'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana',restoration='caster'),fights=('elemental','enhancement','restoration'),roles=[
+ 'Shaman':dict(color='5B86FF',first='enhancement',engine='mana',engines=dict(elemental='caster',enhancement='mana',restoration='caster'),roles=[
   dict(key='elemental',spec='shaman/elemental',tree=1,weights=[('elemental','shaman/elemental/presets.ts','DefaultEpWeights')],
    builds=[('elemental',('shaman/elemental/defaults.siml',),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml')),
     ('focus',('shaman/elemental/presets.ts','ShamanisticFocusTalents'),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml'))]),
@@ -389,14 +389,15 @@ PLAIN={
    'cataclysm=3 suppression=5 improvedCorruption=5 improvedLifeTap=2 improvedBaneOfAgony=2 pandemic=3 amplifyCurse=1')]),
  # The Balance Druid fights with spells (DruidCombat.lua), the cat and the bear with an engine of their own (DruidCat.lua, DruidBear.lua).
  # The healer keeps statistics.
- 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana',bear='mana'),fights=('balance','cat','bear'),styles=dict(cat='cat',hybrid='hybrid',bear='bear'),roles=[
+ 'Druid':dict(color='FF9B4A',first='cat',engine='mana',engines=dict(balance='caster',cat='mana',bear='mana',restoration='caster'),styles=dict(cat='cat',hybrid='hybrid',bear='bear'),roles=[
   dict(key='balance',spec='druid/balance',tree=1,weights=[('balance','druid/balance/presets.ts','DefaultEpWeights')],
    builds=[('balance',('druid/balance/defaults.siml',),dict(pre='druid/balance/gear_sets/pre_raid.gear.siml',bis='druid/balance/defaults.siml'))]),
   dict(key='cat',spec='druid/feralcat',tree=2,weights=[('cat','druid/feral_ep.ts','CatEp')],forms=True,
    builds=[('cat',('druid/feralcat/presets.ts','CatTalents'),dict(bis='druid/feralcat/gear_sets/cat.gear.siml')),('hybrid',('druid/feralcat/presets.ts','HybridTalents'),dict(bis='druid/feralcat/gear_sets/hybrid.gear.siml'))]),
   dict(key='bear',spec='druid/feralbear',tree=2,weights=[('bear','druid/feralbear/ep.ts','BearEp')],forms=True,
    builds=[('bear',('druid/feralbear/presets.ts','BearTalents'),dict(bis='druid/feralbear/gear_sets/bear.gear.siml'))]),
-  dict(key='restoration',spec='druid/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[])],
+  dict(key='restoration',spec='druid/restoration',tree=3,also=['SpellDamage'],weights=[],
+   builds=[('restoration',('druid_healer_pre_raid.gear.siml',),dict(pre='druid_healer_pre_raid.gear.siml',bis='druid_healer_raid.gear.siml'))])],
   # The three raid builds, in a measured order (docs/DRUIDE.md). Balance: Nature's Reach and Insect Swarm before five points of
   # Genesis, Eclipse before Nature's Grace, Moonkin Form still at 40. The cat, from level 20: Sharpened Claws and Savage Fury
   # before Shredding Attacks.
@@ -467,7 +468,7 @@ def roads(key,c):
     talent up to this rank, in this order (Companion.lua). The code of the whole comes from the order."""
     trees=json.loads((repo/'ui/sim/talents/trees'/(key.lower()+'.json')).read_text(encoding='utf-8'))
     most={t['fieldName']:t['maxPoints'] for tree in trees for t in tree['talents']}
-    out=[];strikes={r['key'] for r in c.get('roles',()) if spec(r['spec'])[1]=='kill' and r['key'] in c.get('fights',(r['key'],))}
+    out=[];strikes={r['key'] for r in c.get('roles',()) if spec(r['spec'])[1]=='kill'}
     for name,role,order in c.get('roads',()):
         ranks={}
         for step in order.split():
@@ -507,7 +508,7 @@ def plain(key,c):
             if not outfits:models.append(dict(name=token+'.'+name,role=r['key'],code=talents_,style=style))
     clean=lambda rows:[{k:v for k,v in x.items() if v is not None and v is not False} for x in rows]
     write(key,['-- Generated by tools/gear_modules.py from WoWSims Forever '+revision+' (MIT)',
-        'local module=DeltaSimClasses.register("'+token+'",'+table(mode='equipment',color=c['color'],first=c['first'],dual=ABLE[token]['dual'],engine=c.get('engine'),engines=c.get('engines'),fights={k:True for k in c.get('fights',())} or None)+')',
+        'local module=DeltaSimClasses.register("'+token+'",'+table(mode='equipment',color=c['color'],first=c['first'],dual=ABLE[token]['dual'],engine=c.get('engine'),engines=c.get('engines'))+')',
         'if not module then return end','module.roles='+lua(clean(roles)),'module.profiles='+lua(clean(profiles)),*talents(key),'module.builds='+lua(clean(models)),*roads(key,c),
         *(['module.consumes='+lua(stones(9))] if key=='Warlock' else []),
         *(['module.consumes='+lua({id:x for id,x in drinks(11).items() if x['stats']}),*cat_rows.lines(lua)] if key=='Druid' else []),

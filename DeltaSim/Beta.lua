@@ -14,12 +14,12 @@ local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
 B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
- ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
+ ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},["DRUID.bear"]={27,.93,.99,1.15},["WARRIOR.tank"]={140,.71,.81,.91},["PALADIN.tank"]={71,.70,.79,.88},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
 -- (PriestCombat.lua).
 function B.who()
  local D=S.class and S.class.combat
- return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key)
+ return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key..(S.fought and S.fought.side=="hold" and ".tank" or ""))
 end
 function B.among() return B.real[B.who() or ""] end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
@@ -29,25 +29,28 @@ function B.place(ratio,r)
  if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
 end
 -- The same at level 60, on a boss of a raid who stands alone (docs/MOTEUR.md), by the tree that holds most of the talents: how many
--- raiders, the three shares of the fight simulated with what they had on them, then those of the whole preparation of a raid.
-B.raid={DRUID={[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
+-- raiders, the three shares of the fight simulated with what they had on them, then those of the whole preparation of a raid. hold: the tanks
+-- who held that boss from one end to the other (tools/raid_tanks.py).
+B.raid={DRUID={hold={29,.56,.64,.72,.43,.51,.61},[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
  HUNTER={[1]={51,.73,.81,.86,.63,.73,.8},[2]={52,.78,.85,.9,.68,.75,.81},[3]={27,.63,.79,.88,.53,.68,.75}},
  MAGE={[1]={86,.68,.78,.88,.54,.65,.71},[2]={50,.7,.77,.81,.61,.68,.73},[3]={26,.54,.61,.67,.48,.53,.64}},
- PALADIN={[3]={89,.71,.8,.9,.56,.63,.71}},
+ PALADIN={hold={48,.7,.73,.84,.54,.6,.66},[3]={89,.71,.8,.9,.56,.63,.71}},
  PRIEST={[3]={58,.71,.8,.88,.63,.71,.83}},
  ROGUE={[1]={48,.69,.79,.87,.56,.66,.74},[2]={51,.63,.76,.83,.51,.62,.69},[3]={86,.72,.79,.89,.6,.64,.76}},
  SHAMAN={[1]={50,.7,.78,.85,.63,.71,.81},[2]={81,.66,.78,.89,.49,.61,.69}},
  WARLOCK={[1]={87,.76,.86,.93,.71,.78,.87}},
- WARRIOR={[1]={54,.58,.67,.83,.51,.58,.72},[2]={89,.58,.66,.75,.46,.53,.62}}}
+ WARRIOR={hold={96,.59,.67,.76,.49,.56,.63},[1]={54,.58,.67,.83,.51,.58,.72},[2]={89,.58,.66,.75,.46,.53,.62}}}
+for key in pairs(B.raid) do if not S.class or key~=S.class.key then B.raid[key]=nil end end
 -- The bosses where they were read: Ancient of Decay and Chillhowl. The Well of Sorrow hurries who fights it, twice the strikes of
 -- anywhere else: 78 raiders in 100 pass the simulation there, 4 in 100 on the two others. The end of the number that names a boss.
 local LONE={[3344]=true,[3491]=true}
 function B.lone(boss) return boss and LONE[boss%10000] or false end
--- Nothing for who holds or heals: these raiders struck.
+-- Nothing for who heals.
 function B.raiders(b)
  local role=S.roles.now
- local list=S.class and (not role or role.side=="kill") and B.raid[S.class.key]
+ local list=S.class and not(role and role.side=="heal") and B.raid[S.class.key]
  if not list or not b or b.at or not b.talents or B.on() then return nil end
+ if role and role.side=="hold" then return list.hold end
  local best,most
  for j,tree in ipairs(DeltaSimData.talentTrees or {}) do
   local n=0
@@ -60,7 +63,7 @@ end
 function B.crowd(dps,brief)
  local on=B.on()
  local fight=not on and S.sheet and S.sheet.autoRaid and S.context.current()
- local r=on and B.among() or fight and fight.key=="raid" and B.raiders(S.sheet)
+ local r=on and B.among() or fight and fight.key=="raid" and not S.measure and B.raiders(S.sheet) -- a tank reads it beside his damage alone
  if not r or not dps then return nil end
  return S.text(on and "beta.real" or brief and "raid.brief" or "raid.real",S.text("folk."..B.who()),S.whole(dps*r[on and 2 or 5]),S.whole(dps*r[on and 4 or 7]))
 end
@@ -75,6 +78,9 @@ local DOUBT,ARMED=.15,.005
 -- How much of his spells is Shadow, or Fire: what separates this from 304 real players, told twice (docs/AVANT-60.md). The first number is
 -- for who mixes two schools, the second for who casts one alone. Nobody has a doubt there but a Druid: without Eclipse, some cast Wrath.
 local SCHOOL,OTHERS,ONLY={WARLOCK={.1,0},DRUID={.1,.9}},{.17,0},.97
+-- The spells of a tank Paladin strike as many creatures as there are: from one alone to three, a point of spell damage is worth so much less
+-- or more than with two.
+local MANY=.45
 local magic={["arcane+"]=true,["fire+"]=true,["frost+"]=true,["holy+"]=true,["nature+"]=true,["shadow+"]=true}
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -83,10 +89,13 @@ local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 
 -- Can he fight at his level? Then: does his role? One of them can need more levels than the other: a cat has no form before level 20
 -- (DruidCat.lua).
-local function first() return math.max(FROM,S.class.combat and S.class.combat.first or 0) end
-local function reached()
+local function first(role)
+ role=role or S.roles.now
+ return math.max(FROM,(not role or role.side~="hold") and S.class.combat and S.class.combat.first or 0)
+end
+local function reached(role)
  local level=S.live and S.live.level
- return level~=nil and S.class~=nil and S.class.engine~=nil and level>=first() and level<60 or false
+ return level~=nil and S.class~=nil and S.class.engine~=nil and level>=first(role) and level<60 or false
 end
 local function kills() return not S.roles.now or S.roles.early() end
 function B.possible() return reached() and kills() or false end
@@ -96,14 +105,15 @@ function B.on() return wanted() and B.possible() end
 -- false: no DPS stands anywhere. The fact that it gives says its side: it takes the place of what this side counts (Path.lua), as the fights
 -- take that of all that kills.
 B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts,heal=DeltaSimDungeon and DeltaSimDungeon.answer}
-function B.answers()
+-- Not when he asked what he strikes for: his fights say it (Roles.lua, R.aim). either: whatever he asked.
+function B.answers(either)
  local level=S.live and S.live.level
- return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil
+ return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil and (either or S.fought~=S.roles.now)
 end
 -- Its side, unless the player turned the beta off.
 function B.answer() return B.answers() and wanted() and S.roles.now.side or nil end
 -- Before the role of the character is known (Roles.lua).
-function B.level() return wanted() and reached() end
+function B.level(role) return wanted() and reached(role) end
 -- Why no DPS stands there, in one sentence: it waits for a click, or for a level. Nothing for a role that does not kill, nor once it is on.
 function B.hint()
  local level=S.live and S.live.level
@@ -116,18 +126,21 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 -- ---- what fights
 -- Ranks that this level allows and that the client does not know. It is believed only where it knows another rank of the same
 -- technique: a client that answers no to everything says nothing.
-local ladders={}
 local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or DeltaSimHunterRanks or {}
-for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
--- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
-for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
- if type(rows)=="table" and type(rows[1])=="table" then
-  -- Every Paladin is born with the first rank of this one, under another number.
-  local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
-  for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
-  ladders[#ladders+1]=ladder
- end
-end end
+local function ladders()
+ local out={}
+ for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do out[#out+1]=ladder end
+ -- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
+ for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
+  if type(rows)=="table" and type(rows[1])=="table" then
+   -- Every Paladin is born with the first rank of this one, under another number.
+   local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
+   for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
+   out[#out+1]=ladder
+  end
+ end end
+ return out
+end
 -- What the pet of a Hunter has learned, asked of its own book. Its master teaches it each skill, often late: a real pet is one or two
 -- ranks behind. As soon as it knows one skill of its class, those that it does not know are missing.
 local function untaught(ask,missing)
@@ -146,7 +159,7 @@ local function unlearned()
  missing,seen={},S.version
  local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
  if type(ask)~="function" then return missing end
- for _,ladder in pairs(ladders) do
+ for _,ladder in ipairs(ladders()) do
   local none,any={},false
   for i,id in ipairs(ladder.ids or {}) do
    if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
@@ -164,7 +177,7 @@ function B.ranks()
  local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
  local known,all,list=0,0,{}
  if not S.live or type(ask)~="function" then return known,all,list end
- for _,ladder in pairs(ladders) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
+ for _,ladder in ipairs(ladders()) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
   all=all+1
   local ok,has=pcall(ask,id)
   if ok and plain(has) and has==true then known=known+1 end
@@ -199,9 +212,11 @@ function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,
 -- The creature in front of him: it parries, it blocks and it strikes back.
 local function creature(level) return {level=level,armor=G.creature(level),front=true} end
 local fight={}
+-- A tank is judged where he holds the others' place: in a dungeon, two at once (Foe.lua, F.meets).
+local function holds() return S.fought~=nil and S.fought.side=="hold" end
 function B.settings()
- local level=S.live.level
- if fight.level~=level then fight={level=level,duration=LONG,durationVariation=AROUND,target=creature(level)} end
+ local level,role=S.live.level,holds()
+ if fight.level~=level or fight.holds~=role then fight={level=level,holds=role,duration=LONG,durationVariation=AROUND,target=role and DeltaSimFoe.meets(level) or creature(level)} end
  fight.rates=DeltaSimDB.rates
  return fight
 end
@@ -231,7 +246,8 @@ DeltaSimStage.over(M,"build",function(build) return function(b,settings)
  -- role: the spells of a Mage follow the page that he reads, not only his talents.
  b.lack,b.unlearned,b.shots,b.role=lacking(b),unlearned(),carried(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
- for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] then p.options[key]=true end end
+ -- A Consecration is for several: a tank meets two at once.
+ for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] and not (holds() and key=="noConsecration") then p.options[key]=true end end
  return p
 end end)
 -- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
@@ -246,7 +262,9 @@ function B.foe()
  local level=ask(UnitExists,"target") and not ask(UnitIsPlayer,"target") and ask(UnitCanAttack,"player","target")~=false and ask(UnitLevel,"target") or nil
  local met=type(level)=="number" and level>0
  level=met and math.min(63,level) or own
- return creature(level),met
+ local one=creature(level)
+ if holds() and ask(IsInGroup) then local usual=DeltaSimFoe.meets(own);one.count,one.hard=usual.count,usual.hard end
+ return one,met
 end
 -- A power that comes back in two minutes or more is not played (ManaEngine.lua, Abilities.lua, CasterProfiles.lua): what the piece says so
 -- of itself. In minutes.
@@ -259,7 +277,7 @@ end
 -- The same words as for a fight of level 60 (Modes.lua).
 function B.context()
  local f=B.settings()
- return {key="beta",duration=f.duration,variation=f.durationVariation,level=f.target.level,armor=f.target.armor,targets=1,warnings={},raidBuffs=false,raidDebuffs=false}
+ return {key="beta",duration=f.duration,variation=f.durationVariation,level=f.target.level,armor=f.target.armor,targets=f.target.count or 1,warnings={},raidBuffs=false,raidDebuffs=false}
 end
 
 -- ---- the worth of each statistic, around what the character wears
@@ -301,7 +319,9 @@ local function changed(terms,point)
  local size,spell,school=0,0,0
  for _,t in ipairs(terms) do
   local v,word=t.times*t.step.mean,t.step.name
-  if word=="sp+" then spell=spell+v
+  if word=="sp+" then
+   spell=spell+v
+   if holds() then school=school+MANY*math.abs(v) end
   elseif magic[word] then
    spell=spell+v
    if point then school=school+(SCHOOL[S.class.key] or OTHERS)[math.abs(t.step.mean)<ONLY*60*point and 1 or 2]*math.abs(v) end
@@ -320,7 +340,7 @@ local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.
 -- before and after: the totals of both, that the comparison has already (Facts.lua).
 function B.tell(sheet,trial,slot,near,before,after)
  if B.answers() then return after and B.answer() and B.sides[S.roles.now.side](sheet,trial,slot,before,after) or nil end
- if B.quiet==GetTime() or not B.on() then return end
+ if B.quiet==GetTime() or not B.on() or S.fought and S.fought~=S.roles.now then return end
  local m=around(sheet)
  if not m then return end
  local key=near and sign(trial)
@@ -370,6 +390,11 @@ function B.tell(sheet,trial,slot,near,before,after)
   out.delta,out.margin=out.delta+swings,out.margin+math.abs(swings)
  end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
+ -- A tank who asked for his damage reads what it costs him to hold (Verdict.lua, V.measures).
+ if holds() and after then
+  local one=DeltaSimFoe.outlasts(sheet,trial,slot,before,after)
+  out.holds,out.beside=one,one and {{word="hold",delta=one.delta,margin=math.max(one.margin,one.torn or 0),share=one.delta}}
+ end
  return out
 end
 -- What the worn equipment does in this fight, from the fights that measured the rest: {dps,n}.

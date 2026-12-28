@@ -89,7 +89,7 @@ local basis={
  ["DRUID.balance"]={sp=1,arcane=.4,nature=.6,int=.4,spi=.2,rates={cr=.5,hr=.5,haste=.5}},
  -- Spirit brings mana back, and as much healing as points each time that a Rejuvenation ends, for who has Bloom. He kills with his
  -- spells too.
- ["DRUID.restoration"]={heal=1,int=.55,spi=1.2,mp5=3.1,sp=.25,talents={bloom={spi=.9}},{30,int=.65,spi=1.6,mp5=3.7},{60,int=2.6,spi=1,mp5=3,talents={}}},
+ ["DRUID.restoration"]={heal=1,int=.55,spi=1.2,mp5=3.1,sp=.25,talents={bloom={spi=.9}},{30,int=.65,spi=1.6,mp5=3.7},{60,int=1.4,spi=2,mp5=2.6,talents={}}},
  -- docs/CLASSES.md, « Le Chaman avant le niveau 60 »: where each number comes from. He strikes with one weapon. Talents
  -- that everybody takes change what a point brings: at level 17 one of Intellect is one of attack power (Mental
  -- Dexterity), at 35 some spell damage too (Mental Quickness), and Flurry makes a critical strike worth more. His shocks
@@ -180,7 +180,9 @@ function W.weights()
  local learned=S.live and not S.live.fallback and not S.live.unreadable and S.live.talents or {}
  -- Asked for each statistic of each piece: the same row, the same level and the same talents give the same weights.
  local way=role or W.strikes()
- if known and known.row==row and known.way==way and known.level==level then
+ -- A tank who asks what he deals looks for it first (Roles.lua, R.aim).
+ local bold=role~=nil and kind=="hold" and level<60 and S.fought==role
+ if known and known.row==row and known.way==way and known.level==level and known.bold==bold then
   local new
   for word,n in pairs(known.ranks) do if (learned[word] or 0)~=n then new=true;break end end
   if not new then return scale,first end
@@ -198,6 +200,8 @@ function W.weights()
  mere={int=w.int,spi=w.spi,mp5=w.mp5,mana=w.mana}
  for _,step in ipairs(row) do if level>=step[1] then lay(step) end end
  for talent,adds in pairs(mark.talents) do for word,v in pairs(adds) do w[word]=(w[word] or 0)+v*(learned[talent] or 0) end end
+ -- What helps to hold then weighs what it does for who strikes: Strength is worth twice Stamina to a Warrior who kills, half of it to one who holds.
+ if bold then for _,word in ipairs({"sta","hp","hp5","armorValue","def","dodge","parry","block","blockv"}) do if w[word] then w[word]=.25*w[word] end end end
  -- A wand is a weapon until the last level, like in Roles.lua.
  if role and level>=60 then w.bow=nil end
  if role and kind=="cast" then for _,word in ipairs({"arcane","fire","frost","holy","nature","shadow"}) do if role.count[word] then w[word]=w[word] or .8 end end end
@@ -210,7 +214,7 @@ function W.weights()
  for _,v in pairs({w.str or 0,w.agi or 0,w.sp or 0,w.heal or 0,w.sta or 0}) do main=math.max(main,v) end
  for word,share in pairs({sta=.27,hp=.027,int=.1,spi=.1,mp5=.6,hp5=.4,mana=.005}) do w[word]=w[word] or share*main end
  for word,rating in pairs(percent) do w[word]=w[word] or (w[rating] or 0)*(rated[rating] or 12)*(mark.rates[word] or 1) end
- known,scale,first={row=row,way=way,level=level,ranks=ranks},w,main
+ known,scale,first={row=row,way=way,level=level,bold=bold,ranks=ranks},w,main
  return w,main
 end
 -- Does this class look at a number that its role does not count?
@@ -353,6 +357,7 @@ function W.tilt(row,id,base)
  local fights=row.list.fights
  local said=fights and (fights.side or "kill") -- the side that it answers for, whose weights it replaces
  local kills=said=="kill"
+ local held=fights and fights.holds -- how long a tank would hold, when it is his damage that he asked for (Beta.lua)
  local function put(word,delta,side,none)
   -- The fights counted already what Intellect gives to the blows and to the spells: it is mana that is left.
   local v=delta*(kills and side=="mana" and mere[word] or w[word] or none or .1*one)/one
@@ -366,7 +371,7 @@ function W.tilt(row,id,base)
   if fact.delta and fact.key=="unskilled" then
    -- An hour of practice: the whole cost today, nothing once it is over.
    less=less-fact.delta*((w.hit or 0)+(w.crit or 0))/one
-  elseif row.open=="guard" and fact.key=="armorValue" and said~="hold" then
+  elseif row.open=="guard" and fact.key=="armorValue" and said~="hold" and not held then
    -- Alone between two white pieces, armor decides.
    fact.weight=put("armorValue",fact.delta,"hold",.04*one);signs[fact.delta>0 and "up" or "down"]=true
   elseif fact.delta and fact.neutral then
@@ -374,7 +379,8 @@ function W.tilt(row,id,base)
    if fact.key=="dps" and fact.slot~=18 and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then aside(fact.delta*(w[hands[fact.slot]] or 0)/one) end
   elseif fact.delta then
    local side,v=W.side(fact),0
-   if answers(said,side) then
+   if held and side=="hold" then v=fact.delta*(w[fact.key] or 0)/one -- only to tell which one says the most
+   elseif answers(said,side) then
     if side=="hold" and fact.key=="agi" then put("crit",fact.delta*DeltaSimGrowth.agility(S.live.level),"kill",0) end
    elseif fact.force then for _,q in ipairs(fact.parts) do v=v+put(q[1],q[2],side) end
    elseif fact.both then v=put(fact.key,fact.delta,side,0)+put(fact.both,fact.delta,side,0)
@@ -390,6 +396,12 @@ function W.tilt(row,id,base)
   -- torn: how far a healer takes it, on the other side (Foe.lua), or the other end of his own dungeon (Dungeon.lua).
   local v=fights.delta/fights.rate
   gap=gap+v;rest=rest+math.max(0,fights.margin-.003*fights.dps,fights.torn or 0)/fights.rate;fights.weight=v
+  signs[v>0 and "up" or v<0 and "down" or "none"]=true
+ end
+ -- It tempers the number that he asked for, and never turns it round either.
+ if held then
+  local v=held.delta/held.rate
+  gap,stats,flow=gap+v,stats+v,flow+v
   signs[v>0 and "up" or v<0 and "down" or "none"]=true
  end
  local new,old=db.items[id],db.items[row.old]
@@ -506,9 +518,10 @@ function W.sides(list)
  end
  -- More armor and less life: one number says what they make together.
  local fights=list and list.fights
- if fights and fights.side and (out[fights.side] or fights.side=="heal" and out.mana) and math.abs(fights.delta)>fights.margin and not fights.torn then
-  out[fights.side]=fights.delta>0 and "gain" or "loss"
-  if fights.side=="heal" then out.mana=nil end
+ local one=fights and (fights.side and fights or fights.holds)
+ if one and (out[one.side] or one.side=="heal" and out.mana) and math.abs(one.delta)>one.margin and not one.torn then
+  out[one.side]=one.delta>0 and "gain" or "loss"
+  if one.side=="heal" then out.mana=nil end
  end
  return out[W.job()],out.hold,out.mana
 end

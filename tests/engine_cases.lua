@@ -8,9 +8,9 @@ local known=#presets
 -- One who heals beside one who hurts: the side that is in place, both of its roles (DeltaSim/Healers.lua).
 local healer=class.combat and class.combat.heals
 if class.key=="PALADIN" and way=="" then while presets[known].role~="retribution" do known=known-1 end end
--- A class that casts with some of its roles only: their builds are the first ones too.
-local function plays(b) return class.fights[b.role] and (DeltaSim.roles.find(b.role).side=="heal")==(healer==true) end
-if DeltaSimCasters and class.fights and not class.engines then while not plays(presets[known]) do known=known-1 end end
+-- A class that casts and heals: the builds of the side in place are the first ones too.
+local function plays(b) return (DeltaSim.roles.find(b.role).side=="heal")==(healer==true) end
+if DeltaSimCasters and class.roles and not class.engines then while not plays(presets[known]) do known=known-1 end end
 -- One engine of two only plays the builds of its own roles, wherever they are in the list (DeltaSim/Stage.lua).
 local own={}
 -- The role that the tests put in place (tests/modules.py, way: the word after the class) only plays its own builds, and wears what answers a blow.
@@ -189,6 +189,7 @@ function C.random(k)
   local books={};for name in pairs(class.combat.books) do books[#books+1]=name end;table.sort(books)
   for _,name in ipairs(books) do if maybe(.3) then o[name]=true end end
   if class.key=="SHAMAN" and maybe(.3) then o.waterTotem="stream" end
+  if class.key=="DRUID" and maybe(.3) then o.innervate="gift" end
   b.loose=true
   for _=1,range(0,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="PRIEST" then

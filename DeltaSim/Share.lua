@@ -111,7 +111,7 @@ function H.fight(r)
  if r.fights then return sign(T("share.level",S.review.digits(r.dps),r.level,r.fights)) end
  local dps,length=S.review.digits(r.dps),T("fight.seconds",math.floor(r.duration+.5))
  local text=r.manual and T("share.typed",dps,length) or r.boss and T("share.boss",short(r.label),dps,length) or T("share.fight",dps,length)
- if r.model and r.model>0 then text=text.." "..T("share.model",S.percent((r.least and "%d–%d" or "%d"):format(math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/(r.least or r.model)+.5)))) end
+ if r.model and r.model>0 then text=text.." "..T("share.model",S.percent((r.bare and "%d–%d" or "%d"):format(math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/(r.bare or r.model)+.5)))) end
  return sign(text)
 end
 

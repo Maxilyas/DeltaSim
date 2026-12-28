@@ -60,7 +60,8 @@ Reference $sha ready under .ref/forever.
     RS_TRIALS=4000 ../bin/caster_bench druid                  -> tests/druid_refs.json, with RS_WAYS too for talents and habits, one by one
     RS_TRIALS=4000 ../bin/cat_bench                           -> tests/cat_refs.json, with RS_TARGETS, RS_VARIATION, RS_HABITS or RS_TALENTS
     RS_TRIALS=5000 ../bin/tank_bench warrior                  -> tests/warrior_tank_refs.json, with RS_TARGETS or RS_VARIATION as above
-      (_multi, _varied), RS_WAYS=1 for a talent, a habit or a people at a time (_ways). The same for paladin and bear
+      (_multi, _varied), RS_WAYS=1 for a talent, a habit or a people at a time (_ways). The same for paladin and bear.
+      RS_OWN=1 RS_TRIALS=10000 ../bin/tank_bench bear for a boss that nobody else makes bleed (_own)
     python3 tools/tank_wear.py WARRIOR, from the root          -> tests/warrior_tank_wear_refs.json, one change of gear at a time
     python3 tests/heal_check.py cases .ref/heal.cases.json, from the root, then ../bin/heal_bench ../heal.cases.json ../../tests/heal_refs.json
       -> the healers, with the list of priorities that DeltaSim plays (HEAL_N fights a case, 3000)

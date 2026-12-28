@@ -266,7 +266,7 @@ end''')
 
 def ranks(vm):
     g=vm.globals();table={w:[tuple(q.values()) for q in v.values()] for w,v in g.DeltaSimStrikeRanks.items() if w not in('paws','weaker')}
-    assert set(table)=={'form','claw','shred','ravage','rake','rip','bite','faerie','innervate','omen','poised'}
+    assert set(table)=={'form','claw','shred','ravage','rake','rip','bite','faerie','innervate','omen','poised','bear','maul','gore','swipe','lacerate'}
     for level in range(1,61):
         want=' '.join(sorted('%s:%d'%(w,[q[0] for q in l if q[1]<=level][-1]) for w,l in table.items() if any(q[1]<=level for q in l)))
         assert g.low.techniques(level)==want,(level,g.low.techniques(level),want)

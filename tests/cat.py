@@ -473,10 +473,10 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(c:find("poison") or not line:find(word),c..": "..line) end end
 end
--- The healer keeps his statistics, the bear and the Balance have fights of their own, and the same number is there when he comes back.
+-- The healer, the bear and the Balance have fights of their own, and the same number is there when he comes back.
 S.auto.set(false);S.seed=234;S.stop();S.simulate(false,true);mockDrain(200000);local dps=S.results.dps
 R.choose("restoration");mockDrain(100000)
-assert(not S.engine and not S.mana and not S.ep and S.unit=="" and not S.sheet.engine)
+assert(S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS" and S.sheet.engine=="caster")
 for page=1,5 do
  E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
  for _,c in ipairs(S.layout()) do for _,word in ipairs({c.text or "",c.tip or ""}) do assert(not word:find("DPS",1,true) or word:find("Équilibre",1,true) or word:find("Chat",1,true),page.." "..word) end end
@@ -513,7 +513,7 @@ def arrival():
     vm=classes.session("DRUID",59)
     vm.execute("""
 start();S.state.talentString=learn("cat",59);dress(59);reread();open()
-assert(S.roles.now.key=="cat" and not S.engine and not S.mana and S.facts.available() and S.unit=="" and S.roles.fights())
+assert(S.roles.now.key=="cat" and not S.engine and not S.mana and S.facts.available() and S.unit=="")
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 local mine;for _,b in ipairs(H.builds()) do if b.role=="cat" then mine=mine or b end end
 H.choose(mine);settle();assert(H.applies() and H.now and H.now.ref and not H.now.ref.error and H.now.ref.mh.type=="Paw",tostring(H.lastError))

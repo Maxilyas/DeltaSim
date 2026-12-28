@@ -129,10 +129,10 @@ local function named(name)
 end
 -- Another role speaks for a moment. No fight of his level starts meanwhile: they are those of what he wears.
 local function under(role,run,...)
- local now,quiet=S.roles.now,S.beta.quiet
+ local now,quiet,fought=S.roles.now,S.beta.quiet,S.fought
  S.roles.now,S.beta.quiet=role,GetTime()
  local ok,a=pcall(run,...)
- S.roles.now,S.beta.quiet=now,quiet
+ S.roles.now,S.beta.quiet,S.fought=now,quiet,fought
  if not ok then error(a,0) end
  return a
 end
@@ -148,6 +148,7 @@ local function weigh(list)
  for _,role in ipairs(roles or {false}) do
   local sums,top=under(role or nil,function()
    local sums={}
+   S.fought=nil -- what an outfit is there for does not depend on what its tank asks today (Roles.lua, R.aim)
    for j,o in ipairs(all) do
     sums[j]=0
     for slot,id in pairs(o.gear) do if not o.same[slot] and slot<=18 then sums[j]=sums[j]+S.path.measure(id,o.suffix[slot],slot) end end
@@ -170,8 +171,10 @@ local function rarest(o,list,worn,best,first,base)
  local top,much,second
  for side,v in pairs(best) do
   if best[first]-v<=CLEAR then
-   local sum=0
-   for _,p in ipairs(rest) do local most=0;for role,w in pairs(p.likes) do if role.side==side then most=math.max(most,w) end end;sum=sum+most end
+   -- The role that likes it so much, not another one of its side: the clothes of a healer please a Balance Druid, never a Cat.
+   local sum,who=0
+   for role,w in pairs(o.likes) do if role.side==side and w==v then who=role end end
+   for _,p in ipairs(rest) do sum=sum+(p.likes[who] or 0) end
    local apart=v-sum/#rest
    if not much or apart>much then top,much,second=side,apart,much elseif not second or apart>second then second=apart end
   end

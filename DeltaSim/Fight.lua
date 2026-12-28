@@ -547,19 +547,6 @@ local function played(m,p)
  end
  local go=ways()
  local items,places,road=go.items,go.places,go.road
- if S.ep and not p.error then
-  local active=S.ep.profile()
-  for _,t in ipairs(m.contexts) do if t.on then t.value=p.score end end
-  m.unit=T("points.unit")
-  m.blocked={code="score"}
-  m.from,m.note,m.total=T("fight.scoreFrom"),T("fight.scoreNote"),p.score
-  local list,best=worths(p,active.name)
-  m.bars=lines(list,p.score)
-  m.weights={title=T("fight.scoreGains"),rows=best}
-  for _,q in ipairs(R.variants() or {}) do m.rules[#m.rules+1]=q end
-  if #m.rules>0 then m.rulesTitle=T("set.weights") else m.rules={road,places} end
-  return
- end
  local known={title=T("role.counts",now.name),groups={},text={},actions={items,places,road,go.dps}}
  for _,side in ipairs(now.ways) do
   if side~="rest" then
@@ -569,7 +556,7 @@ local function played(m,p)
  end
  advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
- known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or S.beta.answer() and T("role.noFight."..S.beta.answer()) or T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or S.beta.answer() and T("role.noFight."..S.beta.answer()) or T("role.noFight"),T("role.fightsLater")}
  m.known=known
 end
 function F.model()

@@ -49,12 +49,6 @@ function M.live(state)
    end
   end
  end
- if not class.engine then
-  if b.race=="Scourge" then b.race="Undead" end
-  local talents=C.Talents(state)
-  b.bare=not talents and (b.level or 60)<60 and C.untouched(b.level) or nil
-  b.talents,b.unreadable=talents or {},not talents and not b.bare or nil
- end
  return b
 end
 local fits,canEquip=M.fits,M.canEquip
@@ -83,18 +77,6 @@ function M.equip(b,slot,id)
  b.gear[slot]=id;b.suffix[slot]=nil
  M.follow(b,slot)
  return true
-end
--- A class without an engine only has the tables of the Rogue: no oil goes on a staff there, and the two mana oils say nothing.
--- The files of the engines say both for the other classes (ManaProfiles.lua, CasterProfiles.lua).
-if not class.engine then
- function M.stoneFits(i,stone)
-  if not i or not i.speed or not stone or stone.kind~=6 then return false end
-  local k=({Axe=i.hand==4 and 1 or 0,Mace=i.hand==4 and 5 or 4,Sword=i.hand==4 and 8 or 7,Polearm=6,Staff=10,Fist=13,Dagger=15})[i.wt]
-  return k and (not stone.mask or math.floor(stone.mask/2^k)%2==1)
- end
- for id,n in pairs({[20745]=5,[20747]=10}) do db.consumes[id].stats.mp5=n end
- -- What the class makes for its own weapon: the stones of the Warlock.
- for id,stone in pairs(class.consumes or {}) do db.consumes[id]=stone end
 end
 function M.rateKey() return nil end
 function M.partialItem(id) local i=db.items[id];return i and (i.effects or i.ranged==7) end
@@ -224,7 +206,6 @@ function M.build(b,_,fought)
  if class.roles then
   -- Printed armor is a number like the others for a tank.
   for _,slot in ipairs(M.slots) do t.armorValue=(t.armorValue or 0)+(DeltaSimArmor[b.gear[slot]] or 0) end
-  if not S.ep and not class.engine then p.error=T("reason.level") end
  end
  p.granted=granted(b,profile)
  if profile then p.score=points(t,profile,p.granted) end

@@ -75,12 +75,8 @@ end
 -- ---- which build
 -- "MAGE.arcaneFire" plays the list "arcaneFire".
 local function style(build) return build.name:match("%.(%w+)$") or build.name end
--- A class can leave some of its roles aside (class.fights), or have another engine for them (class.engines): their builds are
--- none of these.
-local function fights(role)
- if class.engines then return class.engines[role]=="caster" end
- return not class.fights or class.fights[role]==true
-end
+-- A class can have another engine for some of its roles (class.engines): their builds are none of these.
+local function fights(role) return not class.engines or class.engines[role]=="caster" end
 -- The known build that shares the most points with these talents. Who heals is compared with who heals (Healers.lua), and who hurts with
 -- the others.
 local sides={}
@@ -148,12 +144,10 @@ function M.live(state,found)
  b.bare=not talents and (b.level or 60)<60 and C.untouched(b.level) or nil
  b.talents,b.unreadable=talents or {},not talents and not b.bare or nil
  b.dpsVersion=1
- -- The mark of the stand-in that ManaProfiles.lua just put says nothing of a role without a fight.
- if class.fights then b.fallback=nil end
+ b.fallback=nil -- the mark of the stand-in that ManaProfiles.lua just put says nothing of who casts
  if b.bare or next(b.talents) and M.validTalents(b.talents) then D.auto(b)
  elseif b.level==60 then
-  -- Talents that nobody could read: a known build stands in, of the role that the player chose, else of the usual one. A role
-  -- without a fight has none.
+  -- Talents that nobody could read: a known build stands in, of the role that the player chose, else of the usual one.
   local role=state and state.role or found or class.first
   if fights(role) then
    local first=1

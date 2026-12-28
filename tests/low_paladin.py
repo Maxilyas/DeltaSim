@@ -216,7 +216,7 @@ def storm(vm,each=16):
 
 def ranks(vm):
     g=vm.globals();table={w:[tuple(q.values()) for q in v.values()] for w,v in g.DeltaSimPaladinRanks.items() if w not in ('born','judgement','favor')}
-    assert set(table)=={'righteous','command','crusader','strike','ground','exorcism','hammer','shock'}
+    assert set(table)=={'righteous','command','crusader','strike','ground','exorcism','hammer','shock','fury','shield','aura'}
     for level in range(1,61):
         want=' '.join(sorted('%s:%d'%(w,[q[0] for q in l if q[1]<=level][-1]) for w,l in table.items() if any(q[1]<=level for q in l)))
         assert g.low.spells(level)==want,(level,g.low.spells(level),want)

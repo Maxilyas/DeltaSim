@@ -36,6 +36,14 @@ fury={{18499,30}},
 reckless={{1719,50}},
 -- Berserker Stance
 berserker={{2458,30}},
+-- Shield Slam: the least that it deals beside twice the block value, then how much further its roll goes
+bash={{23922,40,420.6521739,18.6956522},{23923,48,493.7777778,22.4444444},{23924,54,566.9032258,26.1935484},{23925,60,640.0285714,29.9428571}},
+-- Revenge: the same, beside a quarter of the attack power
+revenge={{6572,14,20.3076923,3.3846154},{6574,24,30.6,6.8},{7379,34,42.8571429,10.2857143},{11600,44,73.4583333,17.0833333},{11601,54,109.0704225,23.8591549}},
+-- Thunder Clap: its damage beside .07 of the attack power, then how long it slows
+clap={{6343,6,10,10},{8198,18,23,14},{8204,28,37,18},{8205,38,55,22},{11580,48,82,26},{11581,58,103,30}},
+-- Shield Block
+guard={{2565,16}},
 -- Tactical Mastery: the rage that a change of stance leaves
 tactics={{1310185,14,10}},
 }

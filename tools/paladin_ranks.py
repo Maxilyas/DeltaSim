@@ -62,12 +62,24 @@ def ground(i):
 shocks={row(i)['level']:i for i in ladder('HolyShockTriggered') if any(e['kind']=='E_SCHOOL_DAMAGE' for e in row(i)['effects'].values())}
 def shock(i):return roll(school(shocks[row(i)['level']]))
 def plain(i):return roll(school(i))
+def fury(i):
+    # The seal names its judgement, which can grow from another level than its own, and the spell of its swings (seal_of_fury.go).
+    q=row(i);judged=row(int(q['effects'][2]['points']));e,hit=judged['effects'][0],row(trigger(i))['effects'][0]
+    assert (e['share'],hit['share'],hit['width'])==(.352,.082,0),i
+    return hit['points'],e['points'],e['gain'],round(e['width'],7),judged['level'],judged['last']
+def trigger(i):return int(re.search(r'RefIDs: \[\]int32\{(\d+)',data[slice(*place[i])])[1])
+def shield(i):
+    e=row(i)['effects'];assert (e[0]['points'],e[1]['share'])==(30,.065),i;return e[1]['points'],
+def aura(i):return row(i)['effects'][0]['points'],
 SPELLS=[('righteous','SealOfRighteousness',righteous,'Seal of Righteousness: its judgement, then a swing in hundredths a second of the weapon and what a level adds'),
  ('command','SealOfCommand',command,'Seal of Command: its judgement on a stunned target, twice the usual one'),
  ('crusader','SealOfTheCrusader',crusader,'Seal of the Crusader: the Holy damage that its judgement adds, the attack power of the seal, what a level adds to it, the haste'),
  ('strike','HolyStrike',strike,'Holy Strike: then its share of the weapon, in per cent'),
  ('ground','Consecration',ground,'Consecration, a second: on the first four enemies, on the others'),
- ('exorcism','Exorcism',plain,'Exorcism'),('hammer','HammerOfWrath',plain,'Hammer of Wrath'),('shock','HolyShock',shock,'Holy Shock')]
+ ('exorcism','Exorcism',plain,'Exorcism'),('hammer','HammerOfWrath',plain,'Hammer of Wrath'),('shock','HolyShock',shock,'Holy Shock'),
+ # What only a tank casts (PaladinTank.lua).
+ ('fury','SealOfFury',fury,'Seal of Fury: a swing, then its judgement: its points, what a level adds, how far it rolls, the level that it grows from and the last one that counts'),
+ ('shield','HolyShield',shield,'Holy Shield: each blow that it blocks'),('aura','RetributionAura',aura,'Retribution Aura')]
 def text():
     sha=subprocess.run(['git','rev-parse','HEAD'],cwd=ref,capture_output=True,text=True,check=True).stdout.strip()
     judgement,favor=row(int(ladders['Judgement'])),row(int(ladders['DivineFavor']))
@@ -83,7 +95,7 @@ def text():
     for word,name,numbers,what in SPELLS:
         rows=[]
         for i in ladder(name):
-            r=row(i);rows.append('{'+','.join('%d'%v if v==int(v) else ('%.4f'%v).strip('0') for v in (i,r['level'],r['mana'],r['last'],*numbers(i)))+'}')
+            r=row(i);rows.append('{'+','.join('%d'%v if v==int(v) else ('%.7f'%v).strip('0') for v in (i,r['level'],r['mana'],r['last'],*numbers(i)))+'}')
         assert [int(x.split(',')[1]) for x in rows]==sorted(int(x.split(',')[1]) for x in rows),(name,'ranks out of order')
         lines+=['-- '+what,word+'={'+','.join(rows)+'},']
     return '\n'.join(lines)+'\n}\n'

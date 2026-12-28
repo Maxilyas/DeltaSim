@@ -78,6 +78,12 @@ local function effectOf(p,slot)
  local read=S.mana and S.mana.read
  return (M.itemEffect(id,p.target)~=nil or guards("pieces",id) or S.engine=="mana" and slot==18 and id==LIBRAM or less or read and read[id]) and id or nil
 end
+-- The shield of a tank, whatever it does by itself: he blocks with it, and some of his techniques need one.
+local function guarded(p,slot)
+ if slot~=17 or not (DeltaSimFoe and DeltaSimFoe.on()) or not S.roles.shield(S.roles.now) then return end
+ local id=p.equipment[17]
+ return id and (DeltaSimCatalog.items[id] or {}).wt=="Shield" and id or nil
+end
 -- Does this enchant fight? Its statistics are in the profile already.
 local function charm(id) return id and ((S.engine=="caster" and DeltaSimCasters or I).enchants[id]~=nil or guards("enchants",id)) or false end
 -- The bonuses that fight, for so many pieces of a set.
@@ -127,7 +133,7 @@ end
 function Q.read(m,p)
  local ref,terms,blind=m.ref,{},nil
  local quiet=S.mana and S.mana.silent or silent -- a field that a class counts in others
- local reads=DeltaSimFoe and DeltaSimFoe.on() and DeltaSimFoe.reads or {} -- what only the blows that strike him read
+ local reads=DeltaSimFoe and DeltaSimFoe.on() and DeltaSimFoe.read() or {} -- what only the blows that strike him read
  local function dark(why) blind=blind or {};blind[#blind+1]=why end
  -- Only a weapon that strikes or shoots in the fight changes its rhythm: the blade of who shoots is read by his hawk, and by nothing else.
  local fights=S.class and S.class.combat
@@ -152,7 +158,8 @@ function Q.read(m,p)
  for k,v in pairs(p) do
   local old=ref[k]
   if both~=0 and (k=="crit" or k=="rangedCrit") then old=old+both end
-  if reads[k] and k~="stats" and old and old~=v then add(terms,step(m,k.."+",shift(k,reads[k])),(v-old)/reads[k])
+  if reads[k]==false then
+  elseif reads[k] and k~="stats" and old and old~=v then add(terms,step(m,k.."+",shift(k,reads[k])),(v-old)/reads[k])
   elseif apart[k] or silent[k] or quiet[k] or old==v or both~=0 and (k=="crit" or k=="rangedCrit") and abs(v-old)<1e-9 then
   elseif schools[k] and p.power and old then
    -- The engine of the spells reads its schools in a table of their own.
@@ -229,6 +236,8 @@ function Q.read(m,p)
  for _,slot in ipairs(M.slots) do
   if ref.equipment[slot]~=p.equipment[slot] and not (slot==17 and empty) then
    local worn,new=effectOf(ref,slot),effectOf(p,slot)
+   local had,has=guarded(ref,slot),guarded(p,slot)
+   if (had==nil)~=(has==nil) and not held then worn,new=worn or had,new or has end
    -- The statistics are summed already: without its name the worn piece only loses its effect.
    local function without(at) return step(m,"without "..at,function(q) q.equipment[at]=nil end) end
    if new then

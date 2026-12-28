@@ -464,7 +464,6 @@ local FRESH=2000003 -- beyond every seed the addon draws
 RS.fresh=FRESH
 RS.pairedDiff=pairedDiff
 function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
- assert(RS.engine or RS.roles.now and RS.roles.fights(),"Nothing fights for this character")
  fresh=fresh and true or nil
  RS.seed=RS.seed or math.floor((time() or 1)%100000)+1
  local seed=RS.seed+(fresh and FRESH or 0)

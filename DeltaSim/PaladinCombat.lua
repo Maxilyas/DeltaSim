@@ -15,7 +15,7 @@ for id in ("7712 7714 9057 9796 13519 13527 13897 13907 16400 16614 16898 18077 
 -- call unknown (PaladinRanks.lua), nothing when there is none. A level above the one that teaches it adds its points to both ends of the
 -- roll, until the last level that counts (sim/core/spelldata/effect.go). A talent teaches the first rank of its own spell whatever the
 -- level: one player in three has his points up to five levels early, from the Legacy of his account (docs/AVANT-60.md).
-local ladders,taught=DeltaSimPaladinRanks,{command="sealOfCommand",shock="holyShock"}
+local ladders,taught=DeltaSimPaladinRanks,{command="sealOfCommand",shock="holyShock",shield="holyShield"}
 function D.known(p)
  local level,missing,taken,out=p.level,p.unlearned or {},p.talents or {},{}
  for word,list in pairs(ladders) do for j=type(list)=="table" and #list or 0,1,-1 do
@@ -29,7 +29,12 @@ function D.known(p)
    -- Half of what a stunned target takes: 339 to 373 at level 60 (seal_of_command.go).
    elseif word=="command" then out[word].low,out[word].width=out[word].low/2,q[6]/2
    -- What its judgement adds never grows, the attack power of the seal does (seal_of_the_crusader.go).
-   elseif word=="crusader" then out[word].low,out[word].ap=q[5],floor(q[6]+more*q[7]) end
+   elseif word=="crusader" then out[word].low,out[word].ap=q[5],floor(q[6]+more*q[7])
+   -- To a hundredth of a point, as the fights of level 60 have it: 125.32 to 136.80.
+   elseif word=="fury" then
+    local whole=q[6]+max(0,min(level,q[10])-q[9])*q[7]
+    out[word].hit,out[word].low,out[word].width=q[5],floor(100*whole*(1-q[8]/2)+.5)/100,floor(100*whole*q[8]+.5)/100
+   elseif word=="shield" or word=="aura" then out[word].low=q[5] end
    break
   end
  end end

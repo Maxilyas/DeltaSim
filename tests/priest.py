@@ -691,7 +691,7 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(not line:find(word),c..": "..line) end end
 end
 -- Those who smite and those who heal have their own side (tests/smite.py, tests/heals.py).
-for _,name in ipairs({"disc","holy"}) do R.choose(name);mockDrain(100000);assert(R.now.key==name and S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS" and R.fights(),name) end
+for _,name in ipairs({"disc","holy"}) do R.choose(name);mockDrain(100000);assert(R.now.key==name and S.engine=="caster" and S.mana.heals and not S.ep and S.unit=="HPS",name) end
 R.choose("shadow");mockDrain(100000);assert(S.engine=="caster" and S.unit=="DPS" and not S.mana.heals)
 mockEvent("PLAYER_LOGOUT")
 '''
@@ -711,7 +711,7 @@ def arrival():
     vm.execute('''
 local token,level="PRIEST",59
 start();S.state.talentString=learn("shadow",59);dress(59);reread();open()
-assert(not S.engine and not S.mana and S.facts.available() and S.unit=="" and S.roles.fights())
+assert(not S.engine and not S.mana and S.facts.available() and S.unit=="")
 -- What a piece will be worth at level 60, with the talents of the destination: a number and its margin.
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 local way;for _,b in ipairs(H.builds()) do if b.role=="shadow" and not way then way=b end end

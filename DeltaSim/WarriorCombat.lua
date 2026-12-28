@@ -22,7 +22,7 @@ D.usual={overpower=true,rend=true,hamstring=true,dance=true,recklessness=false,t
 -- For each technique the last rank that this level can learn and that the client does not call unknown (WarriorRanks.lua), nothing
 -- when there is none. A technique keeps the number of its last rank everywhere, whatever the one that he plays. A talent teaches the first
 -- rank of its own technique whatever the level: one player in three has his points up to five levels early (docs/AVANT-60.md).
-local ladders,taught=DeltaSimWarriorRanks,{mortal="mortalStrike",thirst="bloodthirst"}
+local ladders,taught=DeltaSimWarriorRanks,{mortal="mortalStrike",thirst="bloodthirst",bash="shieldSlam"}
 function D.known(p)
  local level,missing,taken,out=p.level or 60,p.unlearned or {},p.talents or {},{}
  for word,list in pairs(ladders) do for j=#list,1,-1 do
@@ -179,7 +179,7 @@ function E.Prepare(p)
  end
  -- Bloodrage comes back once a minute: a fight of twenty seconds finds it ready one time in three.
  c.bloodShare=min(1,(p.duration or 180)/60)
- if tank then D.guard(c,p,foe) elseif tgt.front and tgt.strikes~=false then c.creature=foe(p,{}) end
+ if tank then D.guard(c,p,foe,ranks) elseif tgt.front and tgt.strikes~=false then c.creature=foe(p,{}) end
  c.angry=t"angerManagement">0
  E.resolveItems(p,c,tank and DeltaSimFoe)
  if not c.long then for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end end
@@ -1778,10 +1778,12 @@ function E.NewFight(c)
  end
  -- A tank: Bloodrage at -6 s, Battle Shout at -5, Retaliation at -1.5 in Battle Stance, then his own (his list's prepull).
  local function clearGuard()
-  rage=K.pull()
+  local low=c.level<60
+  rage=low and 0 or K.pull()
   btAt=c.slams and 0 or huge -- as above: with the talent and no shield, it is always ready and never goes
   wwAt,opAt,slamAt,spearAt,stanceAt,wishAt,reckAt,sweepAt,potAt,zerkAt=0,0,0,0,0,0,0,0,0,0
   bloodAt,bloodNext,bloodLeft=c.bloodCD-6,0,5
+  if low then bloodAt,bloodNext,bloodLeft=roll("bloodrage")<c.bloodShare and 0 or huge,huge,0 end -- one fight after the other, as above
   swingsAt,charges,chargesUntil=0,0,0
   shoutUntil=c.raidShout and 0 or 175
   if not c.raidShout then buffAP=buffAP+c.shout end

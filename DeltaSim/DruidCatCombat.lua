@@ -137,7 +137,7 @@ function E.Prepare(p)
  -- What comes back in two minutes or more: who fights one creature after the other seldom has it. options.cooldowns says whether it is
  -- played, as for the Rogue (Abilities.lua).
  c.long=O.cooldowns
- if c.long==nil then c.long=not (low and O.place=="front") end
+ if c.long==nil then c.long=not (low and (O.place=="front" or bear)) end
  -- Below level 30 one Cat in six gives the global cooldown to Faerie Fire, from there on more than half of them do (docs/AVANT-60.md).
  -- An option that says yes or no comes first.
  c.noFaerie=O.noFaerie
@@ -486,7 +486,7 @@ function E.NewFight(c)
   if kind~=4 then
    if wind then
     local s=R.wind*MUL%MOD;R.wind=s
-    if s/MOD<.20 and t>=rare.windReady then rare.windReady=snap(t+.1);follow("wind",s/MOD/.20) end
+    if s/MOD<.20 and t>=rare.windReady then rare.windReady=snap(t+.1);rare.blown=K and K.aimed or 1;follow("wind",s/MOD/.20) end
    end
    omen(speed)
   end
@@ -547,13 +547,17 @@ function E.NewFight(c)
   local r,outcome=record("Windfury Totem"),special(0,nil,nil,nil,true)
   windfury=function(u)
    r.casts=r.casts+1
+   -- On the enemy whose blow called it (drivers.go).
+   local on=rare.blown
+   if K then K.aimed=on end
    local result=outcome(u)
+   if K then K.aimed=1 end
    r[result]=r[result]+1
    if result=="miss" or result=="dodge" then return end
    local s=R["wind damage"]*MUL%MOD;R["wind damage"]=s
    local dmg=low+s/MOD*span+(baseAP+buffAP+246)/14*speed
     if t>=armorUntil then setArmor() end
-   dmg=((dmg+phys)*might+thorn)*armor
+   dmg=((dmg+phys)*might+thorn)*(on>1 and rare.others or armor)
    if result=="crits" then dmg=dmg*2 end
    r.dmg=r.dmg+dmg
    if K then K.struck(result=="crits") end

@@ -5,6 +5,8 @@
 //	RS_TRIALS=5000 RS_VARIATION=5 tank_bench warrior     -> tests/warrior_tank_varied_refs.json
 //	RS_TRIALS=5000 RS_TARGETS=2,3,4 tank_bench   warrior -> tests/warrior_tank_multi_refs.json
 //	RS_TRIALS=5000 RS_WAYS=1 tank_bench warrior          -> tests/warrior_tank_ways_refs.json, one talent, one habit, one race at a time
+//	RS_TRIALS=5000 RS_OWN=1 tank_bench bear              -> tests/druid_tank_own_refs.json, nobody else makes the boss bleed: his page says that
+//	                                                        somebody does, which hides when he does it himself
 //	RS_TRIALS=5000 RS_WEAR=<file> tank_bench warrior     -> tests/warrior_tank_wear_refs.json, one change of gear a line
 //
 // "paladin" and "bear" in the place of "warrior". RS_ONLY=balanced keeps one build, RS_CASE="raid 180" the cases that hold these
@@ -513,6 +515,14 @@ func main() {
 		}
 		filename = strings.Replace(filename, "_refs", "_ways_refs", 1)
 	}
+	if os.Getenv("RS_OWN") != "" {
+		counts, list = []int{1, 2, 3, 4}, nil
+		for _, d := range []float64{15, 45, 180} {
+			list = append(list, scenario{name: "page", state: "solo", duration: d, habits: []string{"noBleed"}})
+		}
+		list = append(list, scenario{name: "page", state: "raid", duration: 180, habits: []string{"noBleed"}})
+		filename = strings.Replace(filename, "_refs", "_own_refs", 1)
+	}
 	if s := os.Getenv("RS_WEAR"); s != "" {
 		raw, err := os.ReadFile(s)
 		if err != nil {
@@ -603,6 +613,8 @@ func main() {
 					debuffs.ExposeArmor = false
 				case "weak":
 					debuffs.CurseOfWeakness, debuffs.Vindication, debuffs.InsectSwarm = false, false, false
+				case "noBleed":
+					p.GetFeralBearDruid().Options.AssumeBleedActive = false
 				case "noWisdom":
 					debuffs.JudgementOfWisdom = false
 				case "righteous": // his page has the line of this seal, put aside

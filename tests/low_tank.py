@@ -17,7 +17,7 @@ LUA=r'''
 S,F,C,M,db=DeltaSim,DeltaSimFoe,DeltaSimCharacter,DeltaSimProfiles,DeltaSimCatalog
 mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain();S.read(true)
 low={}
-local own={}
+local own={};low.own=own
 local function look(f) for i=1,40 do local name,v=debug.getupvalue(f,i);if name then own[name]=v end end end
 look(F.outlasts);look(own.longer)
 function low.sheet(race,talents,gear)
@@ -156,6 +156,14 @@ def answers():
                 assert not vm.eval('S.lastDrawError')
     assert weapon>20 and torn>20
     print('%d exchanges of a tank from level 10 to 59: %.0f %% told for sure, %.0f %% left to his healer, %d weapons against what he holds; no DPS written, more never holds less OK'%(n,100*sure/n,100*torn/n,weapon))
+def elites():
+    """The elites that his survival is worked out with and those of his fights are the same, and it is their own level that makes them strong."""
+    vm=lua('DRUID',41) # no shield: what a blow takes goes as its strength
+    for level in range(10,60):
+        met,strong=vm.execute('''local b=low.sheet("Tauren","",{});local x,level=low.own.outfit(S.facts.total(b),b),%d;x.level=level
+local m=F.meets(level);return m,low.own.takes(x,{-3,1,0,1,0})/low.own.takes(x,{-3,false,0,1,0})'''%level)
+        assert met.level==level-3 and met.hard==(1.5 if level-3<40 else 2.3) and abs(strong-met.hard)<1e-9,(level,met.level,met.hard,strong)
+    print('The elites of a dungeon strike as hard in his survival as in his fights, from level 10 to 59 OK')
 def nobody():
     """Who strikes, who is too young, who is level 60: none of it."""
     sys.path.insert(0,'tools');import advice
@@ -169,4 +177,4 @@ if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument('--zip');args.add_argument('--detail',action='store_true');a=args.parse_args()
     reference(a.detail)
-    if not a.detail:answers();nobody();print('Low tanks OK')
+    if not a.detail:elites();answers();nobody();print('Low tanks OK')
