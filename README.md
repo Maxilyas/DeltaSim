@@ -8,7 +8,7 @@
 
 - **Au survol d’un objet**, deux lignes : mieux ou moins bien, de combien de DPS, et une barre de couleur. Dans tes sacs, sur un butin, devant une récompense de quête. **Tu n’as rien d’autre à faire.** Le nombre vient de combats simulés dans le jeu, à ton niveau, [dès le niveau 10](docs/GUIDE.md#un-dps-à-ton-niveau-en-bêta) et pour tous les rôles qui font des dégâts. Un Guerrier ou un Paladin Protection et un Druide Ours de niveau 60 lisent combien de temps ils tiennent sans soins, leur menace et leur DPS. Un Prêtre Discipline ou Sacré, un Paladin Sacré, un Chaman et un Druide Restauration de niveau 60 lisent les soins par seconde que leur mana peut tenir. Avant, une bêta leur dit [de combien ils tiendraient ou soigneraient de plus](docs/GUIDE.md#un-dps-à-ton-niveau-en-bêta).
 - **Rien ne s’ouvre tout seul.** Une flèche marque la récompense à prendre et ce qui est mieux dans tes sacs. Tu préfères être accompagné ? [Un seul bouton](docs/GUIDE.md#être-accompagné) ouvre une fenêtre devant une quête, un jet de butin et à chaque niveau.
-- **Dans tes vrais combats**, ton DPS lu dans le compteur du jeu, à tous les niveaux : technique par technique, arme par arme, niveau après niveau.
+- **Dans tes vrais combats**, ton DPS ou tes soins lus dans le compteur du jeu, à tous les niveaux : technique par technique, arme par arme, niveau après niveau.
 - **Sur la carte des objectifs**, les lieux du plus facile au plus dur, selon ce que tu as déjà vaincu. Et la meilleure tenue de tout le jeu pour ton personnage.
 - **Dans l’Atelier**, tout ce que tu veux essayer : pièces, enchantements, talents, potions, adversaire, lieu. Chaque choix montre ce qu’il rapporte avant le clic.
 

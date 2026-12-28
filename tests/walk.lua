@@ -198,13 +198,26 @@ local function dealt(level)
  E.navigate(3);E.face("real");main("real of "..level)
  S.state.reviews={{at=1,label="Vieux sanglier",dps=36.4,total=728,duration=20,source="1/20/728",spells={[0]=400,[1752]=212.5,[99999999]=20},swings={[0]=8,[1]=11,[2]=0},casts={[1752]=3},pet={[0]=70,[17253]=25.5},petCasts={[17253]=2}}}
  R.choose(1);main("real one fight")
+ -- One that he healed beside it, whatever he plays today; then, for who heals at level 60, with his mana and real healers.
+ local copy=DeltaSimProfiles.copy
+ local sheet=S.sheet and S.engine and copy(S.sheet)
+ local function healed(left) return {at=1,label="Ancient of Decay of the old forest",dps=1476.4,total=1476.4*214,duration=214,heals=true,boss=true,crowd=true,left=left,carried={12,10},snapshot=sheet and {sheet=sheet,target=copy(DeltaSimDB.target)} or nil,
+  spells={[9841]=90000,[25903]=66000,[1313381]=99,[99999999]=20},casts={[9841]=31,[20930]=17,[1240827]=1}} end
+ for _,left in ipairs({1,.12,.03,false}) do
+  table.insert(S.state.reviews,1,healed(left or nil));R.choose(1);main("real healed, left "..tostring(left))
+  if left==1 then R.compare();settle();main("real healed, compared") end
+ end
+ lines("real sentences of who heals",{S.share.fight(S.state.reviews[1]),S.share.fight({dps=402,duration=94,label="?",heals=true})})
+ while #S.state.reviews>1 do table.remove(S.state.reviews,1) end;R.choose(1)
  L.set(true);main("log on")
  local rows,levels={},{}
  for j=1,14 do rows[j]=(j%2+1)..";"..level..";elite;1190;1;1;"..(12+j)..";"..(300+20*j)..";0="..(150+j)..",1752=90/2,p0=40,p17253=30/2;6/8/0" end
  for _,at in ipairs({math.max(1,level-2),math.max(1,level-1),level}) do levels[at]={12,240,at*300,5000,at*at*8000,at*6200,at,at*2} end
- S.state.log={on=true,last=2,rows=rows,levels=levels,sheets={level..";;16=2140;;;ap=90",level..";;16=10823;;;ap=99"}}
+ -- The same fights, healed, for who heals.
+ if R.heals() then for j=1,#rows do rows[j]="s"..rows[j] end end
+ S.state.log={on=true,last=2,rows=rows,levels=levels,heals=levels,sheets={level..";;16=2140;;;ap=90",level..";;16=10823;;;ap=99"}}
  L.known=nil;R.whole=true;main("log level")
- lines("real sentences of "..level,{S.share.fight(L.level(level)),S.share.fight(S.state.reviews[1])})
+ lines("real sentences of "..level,{S.share.fight(L.level(level,R.heals())),S.share.fight(S.state.reviews[1])})
  E.navigate(1);settle();main("gear with a measured DPS");E.navigate(3);E.face("real")
  R.copy=true;main("log copy");R.confirm="book";main("log clear");R.copy,R.confirm=nil,nil
  if H.kind() then

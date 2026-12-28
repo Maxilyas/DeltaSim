@@ -194,11 +194,11 @@ Les lieux vont du plus facile au plus dur, selon ce que tu as déjà vaincu. Le 
 
 Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. Quand ton mana est presque vide avant la fin, la page dit vers quel moment : quelques points de mana comptent alors autant que des dégâts. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet, avec les améliorations que tu avais vraiment sur toi.
 
-**À tous les niveaux et pour tous les rôles**, le même bouton montre ton vrai DPS, lu dans le compteur du jeu : chaque technique, combien de fois elle a servi, et combien elle a fait par coup.
+**À tous les niveaux et pour tous les rôles**, le même bouton montre ton vrai DPS, lu dans le compteur du jeu : chaque technique, combien de fois elle a servi, et combien elle a fait par coup. Un soigneur y lit ses soins, sort par sort, et ce qu’il lui restait de mana. Au niveau 60, un clic met à côté ce que sa mana permettait : ce n’est pas une note, personne n’a toujours quelqu’un à soigner ([ce que ça dit, et ce que ça ne dit pas](CARNET.md#le-combat-dun-soigneur)).
 
 ![Ton vrai DPS, technique par technique](media/vrais-combats.jpg)
 
-**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS niveau après niveau, dans **Ma progression** :
+**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS ou tes soins niveau après niveau, dans **Ma progression** :
 
 ![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
 

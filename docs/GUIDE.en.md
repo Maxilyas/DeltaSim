@@ -196,11 +196,11 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. When your mana is almost empty before the end, the page says around what moment: a little mana then counts as much as damage. **My real fights** compares what you do in the game with what your gear allows, with the buffs that you really had on you.
 
-**At every level and for every role**, the same button shows your real DPS, read from the game’s own meter: each ability, how often you used it, and what one use dealt.
+**At every level and for every role**, the same button shows your real DPS, read from the game’s own meter: each ability, how often you used it, and what one use dealt. A healer reads his healing there, spell by spell, and how much mana he had left. At level 60, one click puts beside it what his mana allowed: it is no grade, nobody always has somebody to heal ([what it tells, and what it does not](CARNET.md#le-combat-dun-soigneur)).
 
 ![Your real DPS, ability by ability](media/en/vrais-combats.jpg)
 
-**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS level after level, in **My progress**:
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
 

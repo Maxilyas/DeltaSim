@@ -1,6 +1,6 @@
 # Le carnet de combats
 
-`Review.lua` lit le compteur de dégâts du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Ces mesures aident à vérifier [le DPS bêta](AVANT-60.md) d’avant le niveau 60.
+`Review.lua` lit le compteur du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Ces mesures aident à vérifier [le DPS bêta](AVANT-60.md) d’avant le niveau 60.
 
 ## Ce que voit le joueur
 
@@ -10,7 +10,21 @@ La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour to
 - au niveau 60, pour les rôles qui ont des combats simulés, le même combat rejoué par la simulation, à côté, avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
 
+Un soigneur y lit [ses soins](#le-combat-dun-soigneur) à la place.
+
 Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ». Quand [la bêta](AVANT-60.md) est allumée, l’estimation du même combat se place à côté : même créature, même durée, mêmes pièces, et les techniques que le joueur y a vraiment lancées. Une barre verte y montre où se situe la moitié du milieu des vrais joueurs de sa classe. Le total de tout un niveau l’y situe mieux qu’un seul combat. Au niveau 60, la même barre apparaît pour [deux boss de raid](MOTEUR.md#de-vrais-raids), les seuls où de vrais joueurs ont été rejoués.
+
+## Le combat d’un soigneur
+
+Qui soigne lit ses soins par seconde, sort par sort : combien de fois, et combien par lancer. Seul contre une créature, il frappe plus qu’il ne soigne : ce combat-là se lit en dégâts. Un combat garde ce qu’il était, même relu après un changement de rôle, et une liste mêlée écrit « HPS » ou « DPS » à côté de chaque nombre (`r.heals`).
+
+- **Ce qu’il lui restait de mana** quand le combat s’arrête, quand le client le dit : « Il te restait 41 % de mana : tu pouvais lancer plus de soins. »
+- **Au niveau 60, ce que sa mana permettait** dans ce combat, avec ce qu’il avait sur lui : deux nombres côte à côte, jamais un pourcentage. La simulation suppose qu’il y a toujours quelqu’un à soigner. Un vrai combat décide combien il y a à soigner : l’écart n’est pas une faute, et l’écran le dit. Dans un raid, elle suppose un groupe de cinq.
+- **Sur un boss de raid**, une barre verte montre où se tient la moitié des vrais soigneurs du même rôle, et une phrase dit combien de leurs soins tombe d’ordinaire sur quelqu’un déjà guéri ([d’où viennent ces nombres](MOTEUR.md#les-soigneurs)). Aucune ne dit « mieux » : soigner davantage que les autres peut vouloir dire qu’on a soigné à leur place.
+
+**Le jeu ne compte pas les soins en trop.** `C_DamageMeter` du client 1.60.1 donne un total par sort (`HealingDone`, boucliers compris), sans un mot pour ce qui dépasse, et le journal de combat est fermé aux addons. Une estimation a été essayée : ce qu’un lancer rend au mieux, multiplié par les lancers, moins ce que le jeu a compté. À côté de 686 combats de vrais raids, elle tombe presque toujours à moins de dix points chez un Druide et un Prêtre, mais six à côté en moyenne chez un Chaman et dix-sept chez un Paladin, dont les bénédictions renforcent un soin sans que rien ne le dise. Avant le niveau 60, un combat ne compte que quelques soins : elle n’y vaut rien. L’addon ne l’affiche donc pas.
+
+## Le carnet
 
 **Le carnet est éteint au départ.** Allumé, il garde les 400 derniers combats du personnage, d’au moins quatre secondes, dans les fichiers du joueur (`WTF/Account/…/SavedVariables/DeltaSim.lua`). **Copier mes mesures** ouvre une case où le texte se copie, et donne l’adresse d’une [demande GitHub](https://github.com/Maxilyas/DeltaSim/issues/new?template=mesures.yml). L’addon n’envoie rien : le jeu ne donne aucun accès à Internet.
 
@@ -18,13 +32,14 @@ Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux »
 
 | Pour la tenue | Pour chaque combat |
 | --- | --- |
-| Le niveau, le rôle, les talents | La créature : son niveau, son rang, son numéro |
+| Le niveau, le rôle, les talents | La créature : son niveau, son rang, son numéro. Pour un soigneur, celle que regarde l’ami qu’il a pour cible |
 | Les pièces, leurs enchantements, leurs suffixes | Combien d’adversaires visés, combien dans le groupe |
 | Le poison, la pierre ou l’huile de chaque arme | La durée et le total |
-| Les chiffres de la fiche : attributs, puissance d’attaque, critique, toucher, dégâts des sorts, armes, mana, posture ou forme | Chaque technique : ses dégâts, combien de fois elle a servi |
+| Les chiffres de la fiche : attributs, puissance d’attaque, critique, toucher, dégâts des sorts, soins, armes, mana, posture ou forme | Chaque technique : ses dégâts, combien de fois elle a servi |
 | | Les coups de chaque main, et les tirs |
+| | Si c’étaient des soins : les deux ne s’additionnent jamais |
 
-**Jamais** : un nom, un royaume, un identifiant, un lieu, une date. Un combat contre un joueur, ou contre son familier, n’est pas gardé. Le nom de la créature reste dans la liste des dix derniers, sur l’ordinateur du joueur. `tests/logbook.py` relit tout ce qui est écrit et refuse chacun de ces mots.
+**Jamais** : un nom, un royaume, un identifiant, un lieu, une date. Un combat contre un joueur, contre son familier, dans un champ de bataille ou une arène n’est pas gardé. Le nom de la créature reste dans la liste des dix derniers, sur l’ordinateur du joueur. `tests/logbook.py` relit tout ce qui est écrit et refuse chacun de ces mots.
 
 ## Le texte copié
 
@@ -37,6 +52,7 @@ DeltaSim-carnet-1;0.30.0;ROGUE;NightElf;2 T1;23;;16=2140,17=…;talents;323/;str
 - **L’en-tête** : la version du format, celle de l’addon, la classe, le peuple, le nombre de combats.
 - **`T` et son numéro** : une tenue. Niveau ; rôle ; pièces ; talents ; revêtements ; chiffres de la fiche. Une tenue n’est écrite qu’une fois.
 - **`C` et le numéro de sa tenue** : un combat. Niveau, rang et numéro de la créature ; adversaires ; groupe ; secondes ; total ; `sort=dégâts/fois` ; coups de la main droite, de la gauche, tirs. Le sort 0 est celui des coups simples.
+- **`S` à la place de `C`** : la même ligne pour un combat soigné, en soins. Dans le fichier du jeu, un `s` devant le numéro de la tenue. Une version d’avant la 0.44 ne sait pas la lire et la laisse de côté.
 
 Le texte s’arrête à 60 000 lettres, ce qu’accepte une demande GitHub : au-delà, les combats les plus récents.
 
@@ -52,6 +68,7 @@ Un combat reçu deux fois compte une fois : chaque copie contient tout le carnet
 
 ## Ce que ces mesures ne disent pas
 
+- **Ni les soins en trop**, [pour un soigneur](#le-combat-dun-soigneur).
 - **Ni les ratés, ni les critiques.** Le compteur donne des totaux. La moyenne par coup les contient tous les deux, et c’est elle qu’un calcul doit retrouver.
 - **Le dernier sort lancé** peut partir sans toucher, quand la créature meurt avant. Le premier, lancé avant que le combat ne commence, est compté s’il est parti moins de trois secondes plus tôt.
 - **Ce qui part tout seul** (un poison, un effet d’arme, un sceau) n’a pas de nombre d’emplois.
@@ -59,4 +76,4 @@ Un combat reçu deux fois compte une fois : chaque copie contient tout le carnet
 - **Deux combats à moins d’une demi-seconde l’un de l’autre** : le premier manque, parce que le compteur se tait dès que le second commence.
 - **Le client peut cacher les chiffres de la fiche** dans certains combats : ils manquent alors dans la tenue.
 
-Rien de cela n’a encore été vu en jeu.
+Rien de cela n’a encore été vu en jeu. Pour un soigneur, d’abord : un soin lancé sur quelqu’un déjà guéri compte-t-il dans le total ? La documentation du client ne le dit pas, et la barre verte suppose que non.

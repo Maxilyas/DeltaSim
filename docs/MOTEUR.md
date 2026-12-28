@@ -290,6 +290,20 @@ Un tank est jugé sur ce qu’il encaisse. C’est donc ce qui a été relu, cou
 
 Deux boss sont à part. L’un fait rater un coup sur cinq à tout le monde. **Ancient of Decay** se fait esquiver 2,6 points de moins que prévu et parer 1,6 de moins, sur 4 785 coups. Un point vient du totem de Grâce aérienne : l’armure du tank montre qu’il en sort souvent. Le reste n’est pas expliqué. C’est à peu près ce qui sépare les Guerriers de nos combats, et la moitié de ce qui en sépare les Paladins : leur Bouclier sacré est levé pour 76 coups sur cent, contre 92 ici. Aucun nombre du moteur n’a été changé pour ce boss.
 
+### Les soigneurs
+
+Un soigneur ne décide pas de ce qu’il y a à soigner. Ce qui a été relu est donc ce que compterait le jeu, soins en trop exclus, à côté de ce que sa mana permettait dans le même combat, avec ce qu’il avait sur lui et un groupe de cinq : 736 combats de décembre 2026, un à sept minutes, dix personnes au moins (`tools/heal_raids.py more`, puis `stand`).
+
+| | Joueurs | Combats | La moitié du milieu, sur ce que la mana permet | Leurs soins tombés sur quelqu’un déjà guéri |
+| --- | ---: | ---: | ---: | ---: |
+| Druide Restauration | 60 | 176 | 28 à 46 % | 36 à 55 % |
+| Chaman Restauration | 67 | 213 | 29 à 47 % | 20 à 40 % |
+| Prêtre Sacré | 50 | 144 | 40 à 62 % | 21 à 41 % |
+| Prêtre Discipline | 20 | 60 | 42 à 68 % | 15 à 30 % |
+| Paladin Sacré | 50 | 143 | 37 à 55 % | 17 à 37 % |
+
+Celui du milieu finit avec un quart de sa mana. L’addon montre les deux colonnes sur un boss de raid (`B.raid`, `heal` ou l’arbre d’un Prêtre), sans jamais classer : [le combat d’un soigneur](CARNET.md#le-combat-dun-soigneur).
+
 ### Ce qu’ils ne disent pas
 
 Un rapport tait le plat mangé, le peuple et les totems des voisins. L’outil les déduit des statistiques du joueur. Et ceux qui publient leurs combats jouent peut-être mieux que les autres.
