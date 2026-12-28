@@ -12,9 +12,10 @@ S.beta=B
 -- The first level where the fights of the nine classes were checked.
 local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
--- quarter of them does not reach, half of them, three quarters. The estimate counts the bonuses that they got in the world: a half of them had one.
-B.real={PALADIN={118,.83,.97,1.08},ROGUE={200,.71,.78,.85},WARRIOR={33,.66,.77,.92},MAGE={143,.61,.69,.80},HUNTER={161,.73,.81,.89},
- ["SHAMAN.enhancement"]={43,.59,.70,.76},["DRUID.cat"]={23,.60,.66,.78},["DRUID.bear"]={27,.78,.85,1},["WARRIOR.tank"]={140,.66,.75,.82},["PALADIN.tank"]={71,.67,.74,.84},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
+-- quarter of them does not reach, half of them, three quarters. The estimate counts the bonuses that they got in the world, a half of
+-- them had one, and their time is that of the game: Review.lua, acting.
+B.real={PALADIN={118,.88,.99,1.09},ROGUE={200,.72,.79,.86},WARRIOR={33,.68,.78,.93},MAGE={143,.65,.76,.88},HUNTER={161,.75,.84,.94},
+ ["SHAMAN.enhancement"]={43,.64,.74,.83},["DRUID.cat"]={23,.63,.70,.81},["DRUID.bear"]={27,.77,.83,.95},["WARRIOR.tank"]={140,.65,.73,.82},["PALADIN.tank"]={71,.67,.74,.83},PRIEST={23,.69,.72,.84},DRUID={20,.65,.73,.85},WARLOCK={111,.64,.74,.86}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
 -- (PriestCombat.lua).
 function B.who()
@@ -25,6 +26,21 @@ function B.among() return B.real[B.who() or ""] end
 -- The longest pause between two gestures of who still fights, in seconds, as those players were timed (tools/below60/logs.py, spells.py and
 -- tanks.py): a spell is longer than a swing, and a tank turns from one creature to the next.
 function B.pause() return (S.engine=="caster" or S.roles.now and S.roles.now.side=="hold") and 5 or 3.5 end
+-- What goes on by itself once it is cast: {the seconds, by the number of the spell}. Nobody hears a tick in the game: these seconds are fought too.
+local goes,of
+function B.lasting()
+ local D=S.class and S.class.combat or {}
+ if goes and of==D then return goes end
+ goes,of={},D
+ local rows=DeltaSimCasters and DeltaSimCasters["class"] and DeltaSimCasters["class"].spells or {}
+ for word,list in pairs(D.ranks or {}) do for _,q in ipairs(type(list)=="table" and type(list[1])=="table" and list or {}) do
+  local row=rows[word]
+  local n=row and (row.dot and (q[12] or row.dot.count) and (q[12] or row.dot.count)*(row.dot.period or 0) or row.every and row.dur)
+  if n and n>0 then goes[q[1]]=n end
+ end end
+ for word,n in pairs({sting=15,volley=6,immolation=15,explosive=20}) do for _,q in ipairs((DeltaSimHunterRanks or {})[word] or {}) do goes[q[1]]=n end end
+ return goes
+end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
 -- seven of them were read, which is no crowd.
 function B.place(ratio,r)

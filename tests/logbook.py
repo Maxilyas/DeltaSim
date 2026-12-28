@@ -288,6 +288,8 @@ local A=Rv.acting
 assert(math.abs(A({0,2,4,6,20,22},3.5)-(8+4))<1e-9 and A({},3.5)==nil and A({5},3.5)==1.5)
 assert(math.abs(A({0,2,4.5,7},3.5)-A({0,2,2.01,4.5,4.52,7},3.5))<1e-9,"a shot told twice is one gesture")
 assert(math.abs(A({0,4,8},5)-12)<1e-9 and A({0,4,8},3.5)==4.5)
+-- A poison of fifteen seconds fights for him, up to the end of the beast.
+assert(math.abs(A({0,2},3.5,{{2,15}},100)-(17+17/6))<1e-9 and math.abs(A({0,2},3.5,{{2,15}},9)-(8+8/3))<1e-9)
 S.beta.set(true);mockDrain(60000);Log.set(true)
 ogre={level=42,id=1190,name="Ogre"}
 local function fight(f) f.target=ogre;battle(f);local r=S.state.reviews[1];real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();assert(not S.busy and r.model and not S.lastDrawError,S.lastDrawError);return r end
@@ -319,6 +321,7 @@ S.beta.set(false);assert(select(2,Rv.rate(whole))==false);S.beta.set(true)
     vm=session("HUNTER",42)
     vm.execute('''
 S.beta.set(true);mockDrain(60000)
+assert(S.beta.lasting()[13552]==15 and not S.beta.lasting()[14283] and S.beta.pause()==3.5)
 local pet={{spellID=75,totalAmount=900},{spellID=6603,totalAmount=800,creatureName="Mina"},{spellID=16828,totalAmount=100,creatureName="Mina"}}
 battle{target={level=42,id=1190,name="Ogre"},seconds=30,late=14,casts={75,75,14284,13552},swings={[2]=5},spells=pet,pet={16828,16828,16828,16828,16828,16828,16828,16828}}
 local r=S.state.reviews[1];assert(r.busy>12 and r.busy<19 and r.petBusy==30 and math.abs(Rv.rate(r)-(900/r.busy+900/30))<1e-9,r.busy.." "..tostring(r.petBusy))

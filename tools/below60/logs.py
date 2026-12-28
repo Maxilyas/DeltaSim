@@ -262,13 +262,20 @@ def alone(list_):
 def span(runs):
     """The seconds of these stretches. The first blow opens one: half a pause between two blows stands on each side."""
     return sum((q[-1]['timestamp']-q[0]['timestamp'])*(1+1/(len(q)-1)) for q in runs)/1000
-def acting(p,runs,pause,pet=()):
+def lasting(kind,role=None):
+    """What goes on by itself once it is cast, in seconds, by the number of the spell: the addon holds it (Beta.lua, B.lasting)."""
+    import advice
+    role=role or dict(DRUID='balance',SHAMAN='elemental').get(kind)
+    return dict(advice.session(kind,role,40,'Alliance','').eval('S.beta.lasting()').items())
+def acting(p,runs,pause,pet=(),goes={}):
     """The seconds of these stretches as the game can time them (Review.lua): it tells when he casts and when his weapons strike, never when a poison
-    ticks. From his first gesture to his last one, without the pauses that are longer than this; half a pause between two of them on each side. The
+    ticks. From his first gesture to his last one, without the pauses that are longer than this; half a pause between two of them on each side. goes:
+    the spells that go on by themselves count as long as they do. The
     skills of a pet are its gestures, when it has one in eight seconds; without them its blows time it."""
     if pet:made=[e['timestamp']/1000 for e in pet if e['abilityGameID']!=1 and not e.get('tick')]
     else:
-        made=[e['timestamp']/1000 for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('sourceID')==p['who'] and e['abilityGameID'] not in(1,75)]
+        cast=[e for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('sourceID')==p['who'] and e['abilityGameID'] not in(1,75)]
+        made=[e['timestamp']/1000+k for e in cast for k in range(0,int(goes.get(e['abilityGameID'],0))+1,3)]
         made+=[e['timestamp']/1000 for q in runs for e in q if e['abilityGameID'] in(1,75) and e['sourceID']==p['who'] and not e.get('tick')]
     made.sort();long=span(runs);out=n=0
     for q in runs:
@@ -303,6 +310,7 @@ def struck(p,runs):
 def dps(a):
     import advice
     names,armor,trees=NAMES[a.kind],{v:i+1 for i,v in enumerate(creatures())},None
+    goes=lasting(a.kind) if a.kind=='HUNTER' else {}
     shares=[];told,carried_,beside=collections.Counter(),collections.Counter(),collections.defaultdict(list)
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
@@ -311,7 +319,7 @@ def dps(a):
         if a.kind=='HUNTER':his,hers=apart(p,list_);hers_=hers;runs,pets=alone(his),alone(hers)
         else:runs=alone(list_)
         if span(runs)<60:continue
-        total=acting(p,runs,PAUSE)
+        total=acting(p,runs,PAUSE,goes=goes)
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
         role=a.role or {'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
         if not trees:

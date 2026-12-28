@@ -114,30 +114,32 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 
 **Le DPS entier.** Chaque personnage est rejoué par la bêta avec ses pièces, ses talents et sa puissance d’attaque, puis comparé à ce qu’il a fait contre une seule créature, pendant douze secondes ou plus. En groupe, il n’est de face qu’une partie du temps : ses propres coups parés ou bloqués disent laquelle.
 
+**Le temps se mesure comme dans le jeu** : du premier au dernier de ses sorts et de ses coups, sans les longues pauses (`acting`, dans `logs.py` et dans `Review.lua`). Un journal date aussi chaque tic d’un poison, que le jeu tait à un addon : ce qui agit seul compte donc aussi longtemps qu’il agit. Les deux mesures d’un même combat s’accordent à 0 à 4 % près selon la classe, 8 % pour un Mage, et les parts ci-dessous sont celles de la mesure du jeu.
+
 **Son niveau n’est pas dans un journal.** Il se déduit de ses points de talents, mais un joueur sur trois en a de un à cinq d’avance : l’Héritage de son compte les lui donne plus tôt (« Talented »). Ce que l’armure retient à ses coups blancs et à ses tirs dit alors le vrai ; pour un lanceur de sorts, les rangs qu’il lance et ce que ses pièces exigent (`logs.level`, `spells.py`). C’est le seul talent d’Héritage qui touche au combat.
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin Vindicte | 118 | 0,97 fois l’estimation | de 0,83 à 1,08 |
-| Chasseur | 161 | 0,81 fois | de 0,73 à 0,89 |
-| Voleur | 200 | 0,78 fois | de 0,71 à 0,85 |
-| Guerrier qui tue | 33 | 0,77 fois | de 0,66 à 0,92 |
-| Démoniste | 111 | 0,71 fois | de 0,62 à 0,84 |
-| Prêtre Ombre | 23 | 0,71 fois | de 0,66 à 0,83 |
-| Chaman Amélioration | 43 | 0,70 fois | de 0,59 à 0,76 |
-| Druide Équilibre | 20 | 0,70 fois | de 0,62 à 0,81 |
-| Mage | 143 | 0,69 fois | de 0,61 à 0,80 |
-| Druide Chat | 23 | 0,66 fois | de 0,60 à 0,78 |
+| Paladin Vindicte | 118 | 0,99 fois l’estimation | de 0,88 à 1,09 |
+| Chasseur | 161 | 0,84 fois | de 0,75 à 0,94 |
+| Voleur | 200 | 0,79 fois | de 0,72 à 0,86 |
+| Guerrier qui tue | 33 | 0,78 fois | de 0,68 à 0,93 |
+| Mage | 143 | 0,76 fois | de 0,65 à 0,88 |
+| Démoniste | 111 | 0,74 fois | de 0,64 à 0,86 |
+| Chaman Amélioration | 43 | 0,74 fois | de 0,64 à 0,83 |
+| Druide Équilibre | 20 | 0,73 fois | de 0,65 à 0,85 |
+| Prêtre Ombre | 23 | 0,72 fois | de 0,69 à 0,84 |
+| Druide Chat | 23 | 0,70 fois | de 0,63 à 0,81 |
 | Chaman Élémentaire | 7 | 0,67 fois | trop peu pour le dire |
 
-- **Un joueur sur deux se battait avec un bonus du monde** : Rallying Cry sur 33 à 42 % des coups selon la classe, Might of Stormwind ou Warchief’s Blessing sur 33 à 53 %. La puissance d’attaque d’un journal les compte déjà ; le critique et la hâte n’y sont écrits nulle part, et l’estimation les ignorait jusqu’à la 0.44.0. Elle était trop basse, et ces parts trop hautes de 0,02 à 0,14. Rallying Cry se lit sur chaque coup. La hâte se lit à la cadence des coups blancs : deux coups de la même main tombent à la vitesse de l’arme, ou 1,15 fois plus près, et presque jamais entre les deux. Ce qui le confirme : une fois ces bonus comptés, ceux qui les ont et ceux qui n’en ont pas sont à la même part de leur estimation, 0,79 et 0,77 chez le Voleur, 0,78 et 0,76 chez le Guerrier, 0,82 et 0,81 chez le Chasseur, 0,93 et 1,00 chez le Paladin. Les lanceurs de sorts étaient déjà rejoués avec leur critique et leur vitesse : leurs parts ne bougent pas.
-- **Un Paladin fait presque ce que dit l’estimation**, à tous les niveaux : 0,91, 0,96, 0,98, 0,97 et 1,04 fois, par tranche de dix.
+- **Un joueur sur deux se battait avec un bonus du monde** : Rallying Cry sur 33 à 42 % des coups selon la classe, Might of Stormwind ou Warchief’s Blessing sur 33 à 53 %. La puissance d’attaque d’un journal les compte déjà ; le critique et la hâte n’y sont écrits nulle part, et l’estimation les ignorait jusqu’à la 0.44.0. Elle était trop basse, et les parts de ceux qui frappent trop hautes de 0,02 à 0,14. Rallying Cry se lit sur chaque coup. La hâte se lit à la cadence des coups blancs : deux coups de la même main tombent à la vitesse de l’arme, ou 1,15 fois plus près, et presque jamais entre les deux. Ce qui le confirme : une fois ces bonus comptés, ceux qui les ont et ceux qui n’en ont pas sont à la même part de leur estimation, 0,80 et 0,78 chez le Voleur, 0,78 et 0,80 chez le Guerrier, 0,85 et 0,84 chez le Chasseur, 0,95 et 1,01 chez le Paladin. Les lanceurs de sorts étaient déjà rejoués avec leur critique et leur vitesse.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 0,92, 0,99, 1,02, 0,97 et 1,03 fois, par tranche de dix.
 - **Un Voleur fait un cinquième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Un Guerrier un peu plus.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
-- **Un Mage fait près d’un tiers de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est près de 0,9 fois. Ses sorts, eux, frappent comme le calcul.
-- **Un Chasseur fait un cinquième de moins.** Son familier fait presque ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
-- **Un Chaman Amélioration et un félin font un tiers de moins**, à tous les niveaux. Leurs coups frappent comme le calcul : c’est leur rythme qui est plus lent.
-- **Les autres lanceurs de sorts font, comme le Mage, près d’un tiers de moins.** Leurs sorts frappent comme le calcul : ce qui manque, c’est surtout le temps où ils ne lancent rien, 11 à 61 % selon la classe et le niveau. Rejoués à leur façon, ils sont à 0,72 à 0,77 fois l’estimation.
+- **Un Mage fait un quart de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est près de 0,9 fois. Ses sorts, eux, frappent comme le calcul.
+- **Un Chasseur fait un sixième de moins**, un quart avant le niveau 20, un vingtième après le 50. Son familier fait presque ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
+- **Un Chaman Amélioration et un félin font un quart à un tiers de moins**, à tous les niveaux. Leurs coups frappent comme le calcul : c’est leur rythme qui est plus lent.
+- **Les autres lanceurs de sorts font, comme le Mage, un quart de moins.** Leurs sorts frappent comme le calcul : ce qui manque, c’est surtout le temps où ils ne lancent rien, 11 à 61 % selon la classe et le niveau. Rejoués à leur façon, ils sont à 0,74 à 0,80 fois l’estimation.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
 ## Ce qui reste incertain
@@ -214,9 +216,9 @@ L’ordre vient de la page de chaque tank dans WoWSims, aux rangs de son niveau.
 
 | | Vrais tanks | Un quart fait moins que | La moitié | Trois quarts |
 | --- | ---: | ---: | ---: | ---: |
-| Guerrier Protection | 140 | 0,66 fois | 0,75 fois | 0,82 fois |
-| Paladin Protection | 71 | 0,67 fois | 0,74 fois | 0,84 fois |
-| Druide Ours | 27 | 0,78 fois | 0,85 fois | 1,00 fois |
+| Guerrier Protection | 140 | 0,65 fois | 0,73 fois | 0,82 fois |
+| Paladin Protection | 71 | 0,67 fois | 0,74 fois | 0,83 fois |
+| Druide Ours | 27 | 0,77 fois | 0,83 fois | 0,95 fois |
 
 Ce sont les écarts des autres classes : un vrai joueur marche, attend, et change de cible. Un Paladin met 15 à 21 % de ses dégâts dans la Consécration, l’estimation 22 % ; ses coups simples, 24 à 56 %, l’estimation 29 %. « Mes vrais combats » le place donc parmi eux.
 
@@ -296,7 +298,7 @@ Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau
 
 Ce que chaque classe a, et ce qu’il faudrait à un rôle de plus :
 
-1. **Le personnage nu** à chaque niveau : `Growth.lua` l’a déjà pour les neuf classes, avec le critique d’un point d’Agilité et d’Intelligence.
+1. **Le personnage nu** à chaque niveau : `Growth.lua` l’a déjà pour les neuf classes, avec le critique d’un point d’Agilité et d’Intelligence. Entre deux niveaux connus, c’est une ligne droite : là où la fiche d’un joueur, lue en jeu, s’en écarte d’un point ou plus, la fiche gagne (`seen`). La puissance d’attaque à distance d’un Chasseur vaut 2 × niveau − 20, plus deux par point d’Agilité : sa fiche le dit aux niveaux 42 et 43, et huit vrais Chasseurs dont toutes les améliorations sont connues, au point près ; aucun ne dit − 10, ce qu’écrit WoWSims au niveau 60, où l’addon le suit.
 2. **Ses rangs**, écrits par un outil depuis la référence, comme `tools/paladin_ranks.py` et `tools/rogue_ranks.py` : le niveau qui les apprend, le coût, ce qu’un niveau y ajoute.
 3. **Au niveau 60, rien ne bouge** : `tests/engine.py` au dernier chiffre près.
 4. **L’écart avec WoWSims** aux niveaux 10 à 50, dans une copie qui accepte ces niveaux (`tools/below60/reference.py`), et une suite `tests/low_….py`.

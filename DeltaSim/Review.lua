@@ -68,8 +68,15 @@ local pending,serial,prior,latest=nil,0,{},nil
 -- ---- the time when he fights. The meter of the game counts from the first blow of anybody to the end of the last creature: a friend or a pet that
 -- goes first, a walk, a beast that dies to somebody else. The real players of the beta were timed on what they did (tools/below60/logs.py, acting):
 -- from his first gesture to his last one, a cast or a swing, without the pauses that are longer than this, half a pause between two of them on each side.
-local function acting(times,pause)
+-- lasting: {when, how long} of what he left burning, up to the end of the fight: it fights for him.
+local function acting(times,pause,lasting,finish)
  local all,from,last,n=0,nil,nil,0
+ if lasting and lasting[1] then
+  local list={}
+  for j,t in ipairs(times) do list[j]=t end
+  for _,q in ipairs(lasting) do for t=q[1]+3,q[1]+q[2],3 do if t<=finish then list[#list+1]=t end end end
+  table.sort(list);times=list
+ end
  for _,t in ipairs(times) do
   if last and t-last>pause then all,from,n=all+(n>1 and (last-from)*(1+1/(n-1)) or 1.5),nil,0 end
   -- A shot is told as a cast and as a swing: one gesture.
@@ -201,7 +208,7 @@ local function readMeter(manual)
    r.casts,r.swings,r.petCasts=ctx and ctx.casts or nil,ctx and ctx.swings or nil,ctx and ctx.petCasts or nil
    r.outcome=ctx and ctx.outcome or nil
    if ctx and not r.heals then
-    local mine,hers=acting(ctx.acts,S.beta.pause()),#ctx.petActs>=r.duration/8 and acting(ctx.petActs,5) or nil
+    local mine,hers=acting(ctx.acts,S.beta.pause(),ctx.lasting,ctx.started+ctx.elapsed),#ctx.petActs>=r.duration/8 and acting(ctx.petActs,5) or nil
     -- Nearly the whole fight is the whole fight.
     local function within(n) return n and (n>=.95*r.duration and r.duration or math.floor(n*10+.5)/10) or nil end
     r.busy,r.petBusy=within(mine),within(hers)
@@ -352,6 +359,8 @@ pcall(function() frame:RegisterUnitEvent("UNIT_TARGET","target") end) -- the fri
 local boss,lone
 local book=function() return S.logbook end -- it comes after this file
 local OPENING=3
+-- A spell that goes on by itself fights for him as long.
+local function lasts(q,spell,t) local n=S.beta.lasting()[spell];if n then q.lasting[#q.lasting+1]={t,n} end end
 -- What he carries as the fight begins. The client can hide it while he fights: it is read again at the end then.
 local function carried(q)
  -- Nothing stays on who died: that is not what he fought with.
@@ -389,8 +398,8 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  if not S.state or S.state.noReview and not book().on() then return end
  if event=="PLAYER_REGEN_DISABLED" then
   serial=serial+1
-  pending={started=GetTime(),casts={},petCasts={},acts={},petActs={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing(),heal=heals(),crowd=query(IsInRaid) or nil}
-  for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1;pending.acts[#pending.acts+1]=q[2] end end
+  pending={started=GetTime(),casts={},petCasts={},acts={},petActs={},lasting={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing(),heal=heals(),crowd=query(IsInRaid) or nil}
+  for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1;pending.acts[#pending.acts+1]=q[2];lasts(pending,q[1],q[2]) end end
   before={}
   carried(pending);against(pending)
   book().open(pending)
@@ -413,6 +422,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
     list[spell]=(list[spell] or 0)+1
     local acts=who=="pet" and pending.petActs or pending.acts
     acts[#acts+1]=GetTime()
+    if who~="pet" then lasts(pending,spell,GetTime()) end
    end
    -- A friend turns to another one without a word to who heals him.
    if pending.heal and who=="player" then look(pending) end
