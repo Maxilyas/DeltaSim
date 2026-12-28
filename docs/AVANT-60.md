@@ -218,7 +218,7 @@ Quand quelqu’un tombe sous un quart de sa vie, le soigneur ne peut plus payer 
 
 **L’Intelligence comptait deux à quatre fois trop.** DeltaSim lui donnait 1 à 2,6 points de soin, le milieu entre un combat de 90 secondes sans manque et le même à sec. Dans un vrai donjon, elle en vaut 0,5 à 0,75. Le bilan de la mana dit pourquoi : ce qu’il a en entrant fait 2 à 3 % de ce qu’il dépense, son Esprit un peu moins de la moitié, et le reste vient de ce qu’il boit et de ce que lui rendent ses sorts, ses talents et son groupe. Quinze points de mana de plus dans la barre ne servent qu’à l’entrée, et à chaque pause où il la remplit.
 
-**Deux preuves, qui ne se doivent rien.** Le *rejeu* reprend chaque donjon sort par sort : ce qu’un point de plus aurait laissé quand la mana manquait, et épargné des pauses. Le *bilan* additionne tout ce qu’il a payé, et d’où c’est venu. En points de soin, au milieu des quatre classes :
+**Compté deux fois, de deux façons qui ne se doivent rien**, sur les mêmes donjons. Le *rejeu* reprend chaque donjon sort par sort : ce qu’un point de plus aurait laissé quand la mana manquait, et épargné des pauses. Le *bilan* additionne tout ce qu’il a payé, et d’où c’est venu. En points de soin, au milieu des quatre classes :
 
 | Un point de… | | Le rejeu | Le bilan | DeltaSim |
 | --- | --- | ---: | ---: | ---: |

@@ -665,7 +665,7 @@ R.choose("cat");r=row(plain[#plain],5);assert(fact(r,"armorValue").neutral and r
 local list=S.facts.diff({stats={ap=12},weapons={}},{stats={feral=30},weapons={}});assert(#list==1 and list[1].key=="feral" and list[1].delta==18 and #list[1].parts==2)
 -- One point of Strength is two of attack power: a loss of one and a gain of the other are one number, both are told.
 list=S.facts.diff({stats={ap=12},weapons={}},{stats={str=11},weapons={}});assert(#list==1 and list[1].key=="ap" and list[1].delta==10)
-assert(S.facts.text(list[1])=="+10 puissance d’attaque   (+11 Force, -12 PA)",S.facts.text(list[1]))
+assert(S.facts.text(list[1])=="+10 puissance d’attaque   (+11 For., -12 PA)",S.facts.text(list[1]))
 list=S.facts.diff({stats={str=11},weapons={}},{stats={ap=12,feral=20},weapons={}});assert(#list==1 and list[1].delta==10 and #list[1].parts==3,serialize(list))
 list=S.facts.diff({stats={str=6},weapons={}},{stats={ap=12},weapons={}});assert(#list==0)
 list=S.facts.diff({stats={str=6},weapons={}},{stats={str=8,ap=12},weapons={}});assert(#list==2 and list[1].key=="str")

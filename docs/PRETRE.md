@@ -321,4 +321,4 @@ Sans la bêta, la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md
 | Châtiment | les mêmes, et l’Ombre pour moitié : Attaque mentale |
 | Discipline, Sacré | Intelligence 0,55, puis 0,65 au niveau 30, Esprit 1,1, puis 1,4, mana par 5 s 3,3, puis 3,7 ([le calcul](PROGRESSION.md#ce-que-vaut-la-mana-dun-soigneur)), 1 dégât/s de la baguette 5, puis 3 au niveau 40 |
 
-Un combat dure vingt secondes, dont quinze à la baguette : c’est l’arme principale jusqu’à la Forme d’Ombre. Spirit Tap double l’Esprit après chaque mort : un point y épargne plus de boisson qu’un point d’Intelligence. `tests/experts/PRIEST.json` garde 35 choix attendus, des niveaux 13 à 58.
+Un combat dure vingt secondes, dont quinze à la baguette : c’est l’arme principale jusqu’à la Forme d’Ombre. Spirit Tap double l’Esprit après chaque mort : un point y épargne plus de boisson qu’un point d’Intelligence. `tests/experts/PRIEST.json` garde 36 choix attendus, des niveaux 13 à 58.
