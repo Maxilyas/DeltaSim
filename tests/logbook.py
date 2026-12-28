@@ -345,7 +345,7 @@ S.state.log.rows[1]=S.state.log.rows[1]:gsub("/[%d%.]+$","");Log.known=nil;asser
 -- Two gestures in thirty seconds compare with nothing: a sentence says so, and no range of numbers.
 battle{target=ogre,seconds=30,late=27,casts={20271},swings={[0]=1},spells=dealt{[6603]=800}}
 local brief=S.state.reviews[1];assert(brief.busy<4 and select(2,Rv.rate(brief))==false);real();Rv.choose(1);S.Draw();press(T["real.compare"]);S.Draw()
-local told=texts();assert(not brief.model and told:find(T["review.brief"]:format(math.floor(brief.busy+.5)),1,true) and not told:find("–"..S.whole(800/brief.busy),1,true),told)
+local told=texts();assert(not brief.model and told:find(T["review.brief"]:format(math.floor(brief.busy+.5)),1,true) and not told:find("–"..S.whole(800/brief.busy),1,true) and not told:find(T["real.with"]:match("^%S+"),1,true),told)
 Rv.error=nil
 -- The longest lines keep what matters: which fight, and how long. The rest is under the mouse.
 local function cut() S.Draw();for _,c in ipairs(S.layout()) do if c.text and c.text:find("…",1,true) and not c.text:find("^%s*…") then return c.text end end end

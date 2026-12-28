@@ -23,8 +23,8 @@ Les premiers vrais combats envoyés par des joueurs : un Paladin, un Chasseur et
 - **La comparaison ne porte que sur le temps où tu te bats** : ni l’attente, ni le camarade ou le familier qui part devant ([le détail](docs/CARNET.md#ce-que-voit-le-joueur)).
 - **« Jamais lancé ici : Holy Shock. L’estimation en tire 33 DPS. »** Une technique que tu connais et que tu n’as pas utilisée est dite, quand elle compte.
 - **Les vrais joueurs sont mesurés à nouveau** avant le niveau 60 : la moitié d’entre eux avait un de ces bonus ([les nombres](docs/AVANT-60.md#ce-qui-le-prouve)).
-- **Atelier, « Comme en ce moment »** montre tes bonus du monde et permet de les retirer. Ils ne comptent pas contre un boss de raid, comme dans le jeu.
-- **Corrigé** : la puissance d’attaque à distance d’un Chasseur avant le niveau 60, 10 points de trop. « Un souci ? » comptait les techniques du Voleur pour toutes les classes.
+- **Atelier, « Comme en ce moment »** montre tes bonus du monde et permet de les retirer. La plupart ne comptent pas contre un boss de raid : leur texte le dit.
+- **Corrigé** : la puissance d’attaque à distance d’un Chasseur avant le niveau 60, 10 points de trop. « Un souci ? » comptait les techniques du Voleur pour toutes les classes. « Mes vrais combats » réclamait Tir rapide à un Chasseur trop jeune pour l’avoir, et à un Démoniste une technique sans son nom.
 
 ### 0.44.0 · 28 décembre 2026 · Les vrais combats d’un soigneur
 

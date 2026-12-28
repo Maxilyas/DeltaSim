@@ -728,7 +728,8 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- local brief,unsaid,fewer=held(r,true)
+ local brief,unsaid,fewer
+ if r.model then brief,unsaid,fewer=held(r,true) end -- before that, nothing was simulated with it
  F.text(ui,X+20,Y+h-78,w-240,40,F.lay(unsaid and brief or r.advice or r.warn or r.bare and T("real.blind") or place and not sure and T("beta.short") or brief and room(F,brief,w-244,fewer) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "real.compareTip" or "real.compareNow"),14)
 end

@@ -114,31 +114,31 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 
 **Le DPS entier.** Chaque personnage est rejoué par la bêta avec ses pièces, ses talents et sa puissance d’attaque, puis comparé à ce qu’il a fait contre une seule créature, pendant douze secondes ou plus. En groupe, il n’est de face qu’une partie du temps : ses propres coups parés ou bloqués disent laquelle.
 
-**Le temps se mesure comme dans le jeu** : du premier au dernier de ses sorts et de ses coups, sans les longues pauses (`acting`, dans `logs.py` et dans `Review.lua`). Un journal date aussi chaque tic d’un poison, que le jeu tait à un addon : ce qui agit seul compte donc aussi longtemps qu’il agit. Les deux mesures d’un même combat s’accordent à 0 à 4 % près selon la classe, 8 % pour un Mage, et les parts ci-dessous sont celles de la mesure du jeu.
+**Le temps se mesure comme dans le jeu** : du premier au dernier de ses sorts et de ses coups, sans les longues pauses (`acting`, dans `logs.py` et dans `Review.lua`) : celles qui dépassent un coup de son arme la plus lente, plus une seconde et demie ([le détail](CARNET.md#ce-que-voit-le-joueur)). Un journal date aussi chaque tic d’un poison, que le jeu tait à un addon : ce qui agit seul compte donc aussi longtemps qu’il agit. Les deux mesures d’un même combat s’accordent à 0 à 4 % près selon la classe, 8 % pour un Mage, et les parts ci-dessous sont celles de la mesure du jeu.
 
 **Son niveau n’est pas dans un journal.** Il se déduit de ses points de talents, mais un joueur sur trois en a de un à cinq d’avance : l’Héritage de son compte les lui donne plus tôt (« Talented »). Ce que l’armure retient à ses coups blancs et à ses tirs dit alors le vrai ; pour un lanceur de sorts, les rangs qu’il lance et ce que ses pièces exigent (`logs.level`, `spells.py`). C’est le seul talent d’Héritage qui touche au combat.
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin Vindicte | 118 | 0,99 fois l’estimation | de 0,88 à 1,09 |
-| Chasseur | 161 | 0,84 fois | de 0,75 à 0,94 |
-| Voleur | 200 | 0,79 fois | de 0,72 à 0,86 |
-| Guerrier qui tue | 33 | 0,78 fois | de 0,68 à 0,93 |
+| Paladin Vindicte | 126 | 0,97 fois l’estimation | de 0,84 à 1,07 |
+| Chasseur | 161 | 0,84 fois | de 0,74 à 0,93 |
+| Voleur | 201 | 0,79 fois | de 0,72 à 0,86 |
+| Guerrier qui tue | 34 | 0,77 fois | de 0,67 à 0,92 |
 | Mage | 143 | 0,76 fois | de 0,65 à 0,88 |
 | Démoniste | 111 | 0,74 fois | de 0,64 à 0,86 |
-| Chaman Amélioration | 43 | 0,74 fois | de 0,64 à 0,83 |
 | Druide Équilibre | 20 | 0,73 fois | de 0,65 à 0,85 |
 | Prêtre Ombre | 23 | 0,72 fois | de 0,69 à 0,84 |
 | Druide Chat | 23 | 0,70 fois | de 0,63 à 0,81 |
+| Chaman Amélioration | 44 | 0,68 fois | de 0,61 à 0,78 |
 | Chaman Élémentaire | 7 | 0,67 fois | trop peu pour le dire |
 
-- **Un joueur sur deux se battait avec un bonus du monde** : Rallying Cry sur 33 à 42 % des coups selon la classe, Might of Stormwind ou Warchief’s Blessing sur 33 à 53 %. La puissance d’attaque d’un journal les compte déjà ; le critique et la hâte n’y sont écrits nulle part, et l’estimation les ignorait jusqu’à la 0.44.0. Elle était trop basse, et les parts de ceux qui frappent trop hautes de 0,02 à 0,14. Rallying Cry se lit sur chaque coup. La hâte se lit à la cadence des coups blancs : deux coups de la même main tombent à la vitesse de l’arme, ou 1,15 fois plus près, et presque jamais entre les deux. Ce qui le confirme : une fois ces bonus comptés, ceux qui les ont et ceux qui n’en ont pas sont à la même part de leur estimation, 0,80 et 0,78 chez le Voleur, 0,78 et 0,80 chez le Guerrier, 0,85 et 0,84 chez le Chasseur, 0,95 et 1,01 chez le Paladin. Les lanceurs de sorts étaient déjà rejoués avec leur critique et leur vitesse.
-- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 0,92, 0,99, 1,02, 0,97 et 1,03 fois, par tranche de dix.
+- **Un joueur sur deux se battait avec un bonus du monde** : Rallying Cry sur 33 à 41 % des coups selon la classe, Might of Stormwind ou Warchief’s Blessing sur 33 à 53 %. La puissance d’attaque d’un journal les compte déjà ; le critique et la hâte n’y sont écrits nulle part, et l’estimation les ignorait jusqu’à la 0.44.0. Elle était trop basse, et les parts de ceux qui frappent trop hautes de 0,02 à 0,14. Rallying Cry se lit sur chaque coup. La hâte se lit à la cadence des coups blancs : deux coups de la même main tombent à la vitesse de l’arme, ou 1,15 fois plus près, et presque jamais entre les deux. Ce qui le confirme : une fois ces bonus comptés, ceux qui les ont et ceux qui n’en ont pas sont à peu près à la même part de leur estimation, 0,79 et 0,78 chez le Voleur, 0,85 et 0,84 chez le Chasseur, 0,94 et 0,99 chez le Paladin, 0,80 et 0,75 chez les 34 Guerriers. Les lanceurs de sorts étaient déjà rejoués avec leur critique et leur vitesse.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 0,93, 0,98, 1,02, 0,96 et 0,95 fois, par tranche de dix.
 - **Un Voleur fait un cinquième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Un Guerrier un peu plus.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
 - **Un Mage fait un quart de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est près de 0,9 fois. Ses sorts, eux, frappent comme le calcul.
 - **Un Chasseur fait un sixième de moins**, un quart avant le niveau 20, un vingtième après le 50. Son familier fait presque ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
-- **Un Chaman Amélioration et un félin font un quart à un tiers de moins**, à tous les niveaux. Leurs coups frappent comme le calcul : c’est leur rythme qui est plus lent.
+- **Un félin et un Chaman Amélioration font un tiers de moins**, à tous les niveaux. Leurs coups frappent comme le calcul : c’est leur rythme qui est plus lent.
 - **Les autres lanceurs de sorts font, comme le Mage, un quart de moins.** Leurs sorts frappent comme le calcul : ce qui manque, c’est surtout le temps où ils ne lancent rien, 11 à 61 % selon la classe et le niveau. Rejoués à leur façon, ils sont à 0,74 à 0,80 fois l’estimation.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
