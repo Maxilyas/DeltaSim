@@ -323,8 +323,9 @@ local function worth(c)
  return S.beta.tell(b,z,c.hand or 16,"coat/"..c.id)
 end
 K.worth=worth
-function K.refused(id) return S.state and S.state.refused and S.state.refused["coat/"..id] or false end
-function K.refuse(id) if S.state then S.state.refused=S.state.refused or {};S.state.refused["coat/"..id]=true end end
+-- kind: "rank" for a technique, an oil, a stone or a poison without it.
+function K.refused(id,kind) return S.state and S.state.refused and S.state.refused[(kind or "coat").."/"..id] or false end
+function K.refuse(id,kind) if S.state then S.state.refused=S.state.refused or {};S.state.refused[(kind or "coat").."/"..id]=true end end
 local function coat(own)
  local c=K.coat(nil,own)
  if not c or K.refused(c.id) then return end
@@ -354,13 +355,52 @@ local function turned()
  e.now={{id=b.gear[16]},{id=b.gear[17]}};e.after={e.now[2],e.now[1]}
  return e
 end
+-- ---- a rank that waits for him, or for his pet: his level opens it, the client says that it is not learned, and the fights of his level say
+-- what it brings. One of his own and one of his pet, the best of each: a list would be read by nobody. Nothing is told while others are
+-- still to be measured, nor what the card of a level names on the screen right now (Companion.lua).
+local function carded(id) local R,told=S.reminders,S.companion.told;return R and R.active and told and told[id] end
+-- A pet learns for points of its own, that the client counts (PetInfoDocumentation.lua): without one left, it learns nothing.
+local function spent()
+ local ok,all,used=pcall(C_PetInfo and C_PetInfo.GetPetTrainingPoints or function() end)
+ return ok and type(all)=="number" and type(used)=="number" and not (issecretvalue and (issecretvalue(all) or issecretvalue(used))) and all>0 and all<=used
+end
+local function ranks(out)
+ if not S.beta.on() then return end
+ local b=L.baseline()
+ local pet=S.live.beast and S.live.beast==b.options.pet and not spent() and S.class.families[S.live.beast]
+ local plays={}
+ for _,word in ipairs(pet and pet.skills or {}) do plays[word]=true end
+ local best,wait={},false
+ for _,one in ipairs(S.beta.waiting()) do
+  if (not one.pet or plays[one.pet]) and not K.refused(one.id,"rank") and not carded(one.id) and S.names.spell(one.id) then
+   local function put(z) z.taught=one.ids end
+   local z=M.copy(b);put(z)
+   local r=S.beta.tell(b,z,16,"rank/"..one.id)
+   local whose=one.pet and "pet" or "own"
+   if not r then wait=true
+   elseif r.delta>r.margin and r.delta>=K.least and (not best[whose] or r.delta>best[whose].worth.delta) then best[whose]={id=one.id,worth=r,put=put} end
+  end
+ end
+ if wait and S.beta.awake then return end
+ local T=S.text
+ local order=best.own and best.pet and best.pet.worth.delta>best.own.worth.delta and {"pet","own"} or {"own","pet"}
+ for _,whose in ipairs(order) do
+  local one=best[whose]
+  if one then
+   local rank=S.names.rank(one.id)
+   out[#out+1]={free=true,key="tip/rank/"..whose,rows={},name=S.names.spell(one.id)..(rank and " ("..rank..")" or ""),caption=T("rank."..whose),
+    note=T("rank."..whose.."Why",S.names.spell(5149) or T("rank.training")),enchant={apply=one.id},worth=one.worth,put=one.put,
+    go=function() K.refuse(one.id,"rank");S.essential.tip=nil end,label=T("coat.hush"),quiet=true}
+  end
+ end
+end
 function K.rows()
  local out={}
  if not S.live or not S.sheet or S.stale then return out end
  if S.live.level<60 then
   -- A Rogue thinks of his poisons first, the others of what a craftsman sells.
   local first=S.class.key=="ROGUE"
-  out[1]=coat(first);out[#out+1]=turned();out[#out+1]=coat(not first)
+  out[1]=coat(first);out[#out+1]=turned();out[#out+1]=coat(not first);ranks(out)
   return out
  end
  local T=S.text

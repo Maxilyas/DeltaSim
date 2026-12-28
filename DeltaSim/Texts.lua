@@ -177,6 +177,7 @@ local T={
  ["review.wrong"]="Un DPS positif, une durée de 10 à 1 200 s.",["review.none"]="Importe un combat ou saisis un DPS.",["review.length"]="Durée hors simulation (%d à 1 200 s).",["review.brief"]="Tu ne t’es battu que %d s : trop peu pour comparer.",
  ["review.stale"]="Relis ton équipement.",["review.sheet"]="Vérifie le niveau et les talents.",["review.fallback"]="Talents de secours",
  ["review.then"]="Équipement au départ",["review.now"]="Équipement actuel",["review.swings"]="Attaques",["review.spell"]="Sort #%d",
+ ["review.off"]="Sans %s : l’estimation en tire %s DPS.",["review.offIn"]="Sans %s dans %d de tes %d combats : l’estimation en tire %s DPS.",
  ["review.never"]="Jamais lancé ici : %s. L’estimation en tire %s DPS.",
  ["review.unused"]="Aucune utilisation observée · %s. Vérifie sa disponibilité.",
  ["review.spell.13750"]="Poussée d’adrénaline",["review.spell.13877"]="Déluge de lames",["review.spell.3045"]="Tir rapide",["review.spell.19574"]="Courroux bestial",["review.spell.20216"]="Faveur divine",
@@ -897,6 +898,7 @@ local T={
  -- The poisons of a Rogue, below level 60 too.
  ["coat.poisons"]="Empoisonne tes deux armes",["coat.IP"]="%d dégâts, un coup sur cinq",["coat.DP"]="%d dégâts toutes les 3 s",
  ["coat.dry"]="Tes deux armes n’ont pas de poison.",["coat.dryRight"]="Ton arme de main droite n’a pas de poison.",["coat.dryLeft"]="Ton arme de main gauche n’a pas de poison.",
+ ["rank.own"]="Un rang t’attend",["rank.ownWhy"]="Ton niveau ouvre ce rang, et tu ne le connais pas encore. L’entraîneur de ta classe l’enseigne.",["rank.pet"]="Un rang pour ton familier",["rank.petWhy"]="Ton familier a le niveau de ce rang, et ne le connaît pas encore. %s le lui apprend contre des points d’entraînement, si tu sais l’enseigner.",["rank.training"]="Le dressage",
  ["coat.rogue"]="Tu prépares tes poisons toi-même, une fois faite la quête de l’entraîneur.",["coat.beside"]="Une pierre peut s’y ajouter.",["coat.hush"]="Ne plus le proposer",
  ["tips.charm"]="%d enchantement",["tips.charms"]="%d enchantements",["tips.bareTip"]="Clique pour voir tous les enchantements de cet emplacement.",["tips.bareWhy"]="L’Atelier classe les enchantements de ces pièces, du plus gros gain au plus petit, avec leur prix quand il est connu.",["tips.go"]="Voir",["tips.today"]="Aujourd’hui",["tips.better"]="Ce serait mieux",["tips.tryTip"]="Le met sur ton personnage d’essai. Rien ne change en jeu.",
  ["poison.charges"]="Charges de Poison mortel en moyenne : %s, puis %s, sur %d au plus.",["poison.shared"]="Les deux mains remplissent les mêmes cinq charges.",

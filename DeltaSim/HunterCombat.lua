@@ -18,7 +18,7 @@ local ladders=DeltaSimHunterRanks
 local gifts={hawk="summonHawk",sniper="sniperShot",kick="striderKick",trueshot="trueshotAura"}
 local function last(list,level,missing,first)
  for j=#list,1,-1 do if list[j][2]<=level and not missing[list[j][1]] then return list[j] end end
- return first and list[1] or nil
+ return first and missing[list[1][1]]~="off" and list[1] or nil
 end
 function D.known(p)
  local level,missing,out=p.level,p.unlearned or {},{pet={}}

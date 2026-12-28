@@ -66,6 +66,11 @@ function N.read()
   if x and x.kind==6 then out.stones[slot]=item;out.drunk=out.drunk+1
   elseif x and x.kind==13 and S.class.key~="ROGUE" then out.consumes[item]=true;out.drunk=out.drunk+1 end
  end
+ -- Nothing of his own on the weapon of his right hand: an answer, and no silence. What he puts there himself is named before a stone
+ -- (PaperDollInfoDocumentation.lua).
+ local look=C_PaperDollInfo and C_PaperDollInfo.GetTemporaryEnchantmentInfo
+ local told,sits=pcall(look or function() error() end,16)
+ out.bare=told and (sits==nil or plain(mh) and A.stones[mh]~=nil) or nil
  return out
 end
 -- The same from the word of the logbook.
