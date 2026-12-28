@@ -59,6 +59,12 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.45.1
+
+- A fight against another player is no longer compared to anything: his armor and his health are his own, and he runs away. My real fights calls him "Another player", shows your damage and leaves him out of your total.
+- A third less memory left behind during an evening below level 60, and two thirds less while the mouse rests on an item. No number changes.
+- Fixed: the Strength and the Agility of a Paladin at level 43, one point too many.
+
 ## Changelog · 0.45.0
 
 - "A rank waits for you": below level 60, the Gear page names the ability whose better rank your trainer can teach you, and the DPS that it brings. Only one, the most useful. It leaves as soon as you have learned it.
