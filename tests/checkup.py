@@ -72,6 +72,11 @@ C_SpellBook.IsSpellKnown=function(id) asked=asked or {};asked[id]=true;return ow
     assert re.search(r'\bap:\d+/200\b',said['sheet']) and 'rap:' not in said['sheet'],said['sheet']
     assert said['wear']=='yes, heaviest yes' and said['auras'].endswith('spells 20217 999001'),(said['wear'],said['auras'])
     assert vm.eval('DeltaSimHeavyArmor[wearing[#wearing]]==4 and DeltaSimLevels[wearing[#wearing]]<=42')
+    # Who heals at that level has no fight there: his sheet is that of his level all the same, and not that of level 60.
+    vm=session('PALADIN','holy',42);vm.execute('S.roles.choose("holy");mockDrain(60000)');said=read(vm.eval('S.checkup.text()'))
+    mine=dict(q.split(':') for q in said['sheet'].split())
+    young,old=vm.execute('local b=M.copy(S.sheet);local old=M.build(b,DeltaSimDB).spirit;b.at=42;return M.build(b,DeltaSimDB).spirit,old')
+    assert said['role'].startswith('holy, engine -') and int(mine['spi'].split('/')[0])==young<old,(said['role'],said['sheet'],young,old)
     vm=session('ROGUE',None,60)
     vm.execute('''
 local nodes,by,want={},{},nil

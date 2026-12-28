@@ -168,6 +168,39 @@ def rules(a):
         n=sum(table[gap].values())
         if n>=100:print('%+8d %7d  '%(gap,n)+'  '.join('%6.1f'%(100*table[gap][w]/n) for w in HIT.values()))
 
+# ---- the bonuses that he got in the world
+# The attack power of a log counts Rallying Cry already; its critical strikes and the haste of the other two stand nowhere. A blow says what lies
+# on who strikes, but for Might of Stormwind: the site never writes its number there. The pace of his white blows tells it: two of one hand fall
+# as far apart as his weapon is slow, or 1.15 times closer, and nearly nothing between the two.
+RALLY,WARCHIEF,STORMWIND='22888','16609',460939
+QUICK={'5171','6774','13877','20554','6150','3045','2825','7396','13494','12966','12967','12968','12969','12970','16257','16277','16278','16279','16280'} # what quickens for a while
+def carries(e,id):return id in (e.get('buffs') or '').split('.')
+def paced(times,speeds,by):
+    """How many pairs of white blows stand as far apart as one of these weapons says, quickened so much."""
+    n=0
+    for l in times:
+        for i,t in enumerate(l):
+            for u in l[i+1:i+6]:n+=any(abs(u-t-s/by)<.04 for s in speeds)
+    return n
+def world(p,runs,speeds,white=1):
+    """What he carried in these stretches: [the spells of the sheet, the share of his blows], and whether his pace said it."""
+    own=[e for q in runs for e in q if e['sourceID']==p['who']]
+    turns=sorted((e['timestamp'],e['type']) for e in events(p['code'],p['fights'],'Buffs',p['who']) if e.get('abilityGameID')==STORMWIND and e.get('targetID')==p['who'] and e['type'] in('applybuff','removebuff'))
+    calm=[e for e in own if e['abilityGameID']==white and not any(carries(e,i) for i in QUICK)]
+    def rate(part):
+        times=[[e['timestamp']/1000 for e in part if q[0]['timestamp']<=e['timestamp']<=q[-1]['timestamp']] for q in runs]
+        plain,fast=(max(paced(times,speeds,k+d) for d in (-.01,0,.01)) for k in (1,1.15))
+        return None if plain+fast<4 or max(plain,fast)<1.5*min(plain,fast) else fast>plain
+    said=rate([e for e in calm if not carries(e,WARCHIEF)]) if not turns and speeds else None
+    def quick(e):
+        if carries(e,WARCHIEF):return True
+        if turns:
+            before=[w for t,w in turns if t<=e['timestamp']]
+            return before[-1]=='applybuff' if before else turns[0][1]=='removebuff'
+        # Without a pace, as most do: who has one of them has the other.
+        return said if said is not None else carries(e,RALLY)
+    by=collections.Counter((carries(e,RALLY),quick(e)) for e in own)
+    return [([int(RALLY)]*a+[STORMWIND]*b,n/len(own)) for (a,b),n in sorted(by.items())],said is not None or bool(turns) or all(carries(e,WARCHIEF) for e in own)
 # ---- the DPS
 FIGHT='''
 -- The skills that the pet of a Hunter used, at the rank where they were seen; no pet at all when none struck.
@@ -181,6 +214,9 @@ if imbue then S.sheet.options=S.sheet.options or {};S.sheet.options.imbue=imbue 
 -- Those who level keep to Claw, from behind as well.
 if clawed and behind then S.sheet.options=S.sheet.options or {};S.sheet.options.place="side" end
 for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
+S.sheet.buffs=S.sheet.buffs or {};S.sheet.lived=true
+for id,k in pairs(DeltaSimAuras.world) do S.sheet.buffs[k]=nil end
+for _,id in pairs(far) do S.sheet.buffs[DeltaSimAuras.world[id]]=id end
 local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind,block=1}})
 if p.error then return p.error end
 -- The attack power that a Hunter's log gives is the one of his bow, his aspect counted.
@@ -246,7 +282,7 @@ def struck(p,runs):
 def dps(a):
     import advice
     names,armor,trees=NAMES[a.kind],{v:i+1 for i,v in enumerate(creatures())},None
-    shares=[]
+    shares=[];told,carried_,beside=collections.Counter(),collections.Counter(),collections.defaultdict(list)
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
@@ -288,9 +324,15 @@ def dps(a):
         front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(pets if a.kind=='HUNTER' else runs)
         g.taught=vm.table_from({e['abilityGameID']:True for e in hers}) if a.kind=='HUNTER' else None
         g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
-        both=[]
+        both=[];ranged=a.kind=='HUNTER'
+        # A Hunter's quiver quickens his shots as much as the bonus does: his own blows are too few to say it, he has it when he has the other one.
+        speeds=() if ranged else (1.0,) if a.role=='cat' else tuple(s for s in vm.eval('(function() local o={};for _,k in ipairs({16,17}) do local i=DeltaSimCatalog.items[S.live.gear[k]];o[#o+1]=i and i.low and i.speed or 0 end return o[1],o[2] end)()') if s)
+        had,sure=world(p,runs,speeds);told[sure]+=1
+        if a.without:had=[([],1)]
+        for ids,part in had:carried_[tuple(ids)]+=part
         for behind,share_ in ((True,1-front),(False,front)):
-            if share_>0:g.behind=behind;both.append((vm.execute(FIGHT),share_))
+            for ids,part in had:
+                if share_*part>0:g.behind=behind;g.far=vm.table_from(ids);both.append((vm.execute(FIGHT),share_*part))
         both=[(x if isinstance(x,str) else (x if isinstance(x,tuple) else (x,0)),y) for x,y in both]
         wrong=[x for x,_ in both if isinstance(x,str)]
         if wrong:print('%5d  %s'%(p['level'],wrong[0]));continue
@@ -301,14 +343,16 @@ def dps(a):
             seconds=span(pets)
             if seconds<45:continue
             pet=rate(pets,seconds);more='   he %.2f, his pet %.2f'%(real/(mine-hers),pet/hers);real+=pet
-        shares.append(real/mine)
+        shares.append(real/mine);beside[sum(n for ids,n in had if ids)>.5].append(real/mine)
         print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s%s'%(p['level'],g.foe,total,real,mine,real/mine,more,'' if p['sure'] else '   (the level of his talents)'))
+    n=sum(carried_.values())
+    if n:print('From the world: '+', '.join('%s %.0f%%'%({():'nothing',(22888,):'Rallying Cry',(460939,):'the haste'}.get(k,'both'),100*v/n) for k,v in sorted(carried_.items()))+'; his pace or a pose says it for %d in %d'%(told[True],sum(told.values()))+''.join('; %d who carry %s most of the time: %.2f in the middle'%(len(beside[k]),w,st.median(beside[k])) for k,w in ((False,'nothing'),(True,'one of them')) if len(beside[k])>3))
     if len(shares)>3:q=st.quantiles(shares,n=4);print('%d characters, %.2f in the middle, half of them between %.2f and %.2f'%(len(shares),st.median(shares),q[0],q[2]))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
     f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1);f.add_argument('--zone',type=int)
     for w in ('read','rules','dps','schools'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=['DRUID','MAGE','PRIEST','SHAMAN','WARLOCK'] if w=='schools' else sorted([*(NAMES if w=='dps' else SPEC),*(STRIKERS if w=='dps' else ())]))
-    for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing');q.add_argument('--spells',action='store_true',help='the Shamans and the Druids who cast, instead of those who strike')
+    for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--without',action='store_true',help='leaves the bonuses of the world out of the estimate, as before 0.44.1');q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing');q.add_argument('--spells',action='store_true',help='the Shamans and the Druids who cast, instead of those who strike')
     a=ap.parse_args();do={'find':find,'read':read,'rules':rules,'dps':dps};a.role=None
     if a.what=='dps' and a.kind in STRIKERS:a.kind,a.role=STRIKERS[a.kind]
     # A class that casts has its own questions: no armor, no white blow, a wand.

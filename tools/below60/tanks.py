@@ -16,8 +16,9 @@ THORNS={467,782,1075,8914,9756,9910} # what a Druid does besides, and that our f
 FIRST=1764892800000 # 5 December 2026: before it another version of the game, whose numbers are not those of today
 FIGHT='''
 S.beta.set(true);S.state.aim="damage";S.roles.sync();S.read(true);assert(DeltaSimFoe.on())
-return function(count,hard,ways,power,sp)
+return function(count,hard,ways,power,sp,far)
  local b=M.copy(S.loot.baseline());b.at=S.live.level;for k,v in pairs(ways) do b.options[k]=v end
+ b.lived=true;b.buffs=M.copy(b.buffs or {});for _,id in pairs(far) do b.buffs[DeltaSimAuras.world[id]]=id end -- what he got in the world (logs.py, world)
  local p=M.build(b,{duration=seconds,durationVariation=seconds*.3,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=true,hard=hard,count=count>1 and count or nil}})
  if p.error then return p.error end
  if power then p.ap=power;if S.class.key=="WARRIOR" then p.buffs=p.buffs or {};p.buffs.battleShout=true end end -- his shout is in it already
@@ -80,7 +81,7 @@ def crowd(p,runs):
         for t in range(first,last,500):out[max(1,min(5,sum(a-600<=t<=b+600 for a,b in there.values())))]+=1
     return out
 def compare(kind):
-    creature={v:i+1 for i,v in enumerate(logs.creatures())};two,same=[],[]
+    creature={v:i+1 for i,v in enumerate(logs.creatures())};two,same,beside,told=[],[],collections.defaultdict(list),collections.Counter()
     print('level  foe  seconds  enemies  real  with two elites  as he was')
     for p,runs,seconds,casts in seen(kind):
         around=crowd(p,runs);every=sum(around.values());near=logs.foes([e for q in runs for e in q],creature);levels=[near[e['targetID']] for q in runs for e in q if e['targetID'] in near]
@@ -95,11 +96,19 @@ def compare(kind):
                 low,high,dagger=vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]] or {};return i.low or 1,i.high or 2,i.wt=="Dagger" end)()');more=int(14*(low+high)/2/(1.7 if dagger else 2.4))
             power=st.mean(e['attackPower'] for e in said)-more;sp=st.mean(e['spellPower'] for e in said) if kind=='PALADIN' else None
         ways=vm.table_from({'noConsecration':False,'noCrusader':True} if kind=='PALADIN' else {});hard=vm.eval('DeltaSimFoe.meets')(p['level'])['hard']
-        got=[fight(k,hard,ways,power,sp) for k in (2,*around)]
+        speeds=(2.5,) if kind=='DRUID' else tuple(s for s in vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]];return {i and i.low and i.speed or 0} end)()').values() if s)
+        had,sure=logs.world(p,runs,speeds);told[sure]+=1
+        def fought(k):
+            out=[(fight(k,hard,ways,power,sp,vm.table_from(ids)),n) for ids,n in had];wrong=[x for x,_ in out if isinstance(x,str)]
+            return wrong[0] if wrong else sum(x*n for x,n in out)
+        got=[fought(k) for k in (2,*around)]
         if any(isinstance(x,str) for x in got):print('%5d  %s'%(p['level'],[x for x in got if isinstance(x,str)][0]));continue
         real=sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/seconds;mine=sum(x*n for x,n in zip(got[1:],around.values()))/every
-        two.append(real/got[0]);same.append(real/mine)
+        two.append(real/got[0]);same.append(real/mine);beside[sum(n for ids,n in had if ids)>.5].append(real/got[0])
         print('%5d %4d %8.0f %8.1f %5.0f %16.2f %10.2f'%(p['level'],g.foe,seconds,sum(k*n for k,n in around.items())/every,real,two[-1],same[-1]),flush=True)
+    for k,w in ((False,'nothing from the world'),(True,'a bonus of the world')):
+        if len(beside[k])>3:print('%d with %s most of the time: %.2f in the middle'%(len(beside[k]),w,st.median(beside[k])))
+    print('his pace or a pose says it for %d in %d'%(told[True],sum(told.values())))
     if len(two)>3:print('%d tanks, a quarter, half and three quarters below: %s of our two elites, %s of the same crowd'%(len(two),*(', '.join('%.2f'%x for x in st.quantiles(l,n=4)) for l in (two,same))))
 def habits(kind):
     by={}

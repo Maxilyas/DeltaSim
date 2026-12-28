@@ -1317,7 +1317,7 @@ local T={
 ["real.clear"]="Clear the list",["real.sure"]="Sure? Click again",["real.clearTip"]="Clears these fights in DeltaSim. The game’s meter does not change.",
 ["real.title"]="You against the simulation",
 ["real.how1"]="DeltaSim plays your fight again, with your gear and what you had on you.",
-["real.carried"]="Simulated with what you had on you: %d from the group, %d from your bags.",["real.world"]="And from the world: %s.",["real.carriedAll"]="Simulated with what you had on you in these fights.",
+["real.carried"]="Simulated with what you had on you: %d from the group, %d from your bags.",["real.world"]="And from the world: %s.",["real.with"]="Simulated with what you had, such as: %s.",["real.carriedAll"]="Simulated with what you had on you in these fights.",
 ["real.unsaid"]="Before 0.44.1 a world bonus was not noted: if you had one, this estimate is too low.",["real.carriedTip"]="The debuffs on the enemy are those of your preparation.",
 ["real.how2"]="You then see how much of your gear you really use.",
 ["real.how1Low"]="Fight as usual. At the end, DeltaSim reads the game’s own meter.",

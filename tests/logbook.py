@@ -198,6 +198,77 @@ table.remove(S.state.log.rows);Log.known=nil
     assert abs(table[1752]["each"]-(212.5+61+130)/6)<1e-6 and table[1752]["casts"]==6 and table[0]["casts"]==19+10+12,table
     print("Logbook: one line a fight, the opener, the sum of a level, no player, no name, the same numbers out of the game OK")
 
+def helped():
+    """What he carried in a real fight counts in its estimate: a blessing of his level, two bonuses that he got in the world. The first real return of this
+    page: 26 seconds on a murloc five levels under him, 94 % of an estimate that left those two out."""
+    vm=session("PALADIN",42,"retribution")
+    vm.execute('S.state.talentString="05305210220001--05033001";S.read();mockDrain(60000)')
+    vm.execute('''
+S.beta.set(true);mockDrain(60000)
+-- The client of that day: what lies on him, what he knows, and the names of all of it.
+auras={}
+C_UnitAuras={GetBuffDataByIndex=function(_,j) local id=auras[j];return id and {spellId=id,points={},sourceUnit="party1"} or nil end}
+local names={[20473]="Horion sacré",[25902]="Horion sacré",[20116]="Consécration",[1280349]="Consécration",[22888]="Cri de ralliement",[460939]="Puissance",[10329]="Frappe sacrée",[20424]="Sceau",[20915]="Sceau"}
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) return names[id] end
+C_SpellBook=C_SpellBook or {};C_SpellBook.IsSpellKnown=function(id) return id==20473 or id==20116 or id==20915 end
+murloc={level=37,id=1190,name="Murloc"}
+Log.set(true)
+function fight(list,casts)
+ auras=list
+ battle{target=murloc,seconds=26,casts=casts or {20116,20271,20271,20915,20116},swings={[0]=9},spells=dealt{[6603]=1900,[20424]=600,[1280349]=700,[20467]=620}}
+ local r=S.state.reviews[1]
+ real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();assert(not S.busy and r.model and not S.lastDrawError,S.lastDrawError)
+ return r
+end
+local bare=fight({})
+assert(bare.carried[1]==0 and bare.carried[3]==0 and not S.present.world(bare.snapshot.sheet.buffs))
+local might=fight({19837,1032,2383})
+local all=fight({19837,1032,2383,22888,460939})
+MODELS={bare.model,might.model,all.model}
+local b=all.snapshot.sheet
+assert(all.carried[1]==2 and all.carried[3]==2 and b.buffs.greaterBlessingOfMight==19837 and b.buffs.devotionAura==1032 and b.buffs.rallyingCry==22888 and b.buffs.mightOfStormwind==460939 and b.lived)
+-- 83 points of attack power at that rank, 140 more from the cry, a tenth of critical strikes, fifteen hundredths of haste, 300 points of health.
+local function p(r) return M.build(r.snapshot.sheet,{duration=26,durationVariation=0,target=r.snapshot.target,rates={}}) end
+local one,two,three=p(bare),p(might),p(all)
+assert(two.ap-one.ap==83 and three.ap-two.ap==140 and math.abs(three.crit-one.crit-10)<1e-9 and math.abs(three.spellCrit-one.spellCrit-10)<1e-9 and three.sp-one.sp==80)
+assert(two.hasteMult==one.hasteMult and math.abs(three.hasteMult/one.hasteMult-1.15)<1e-12 and math.abs(three.castHaste/one.castHaste-1.15)<1e-12)
+-- The page names both, and the technique that he never used: a fact, with the name that the game gives it.
+assert(S.lastDrawError==nil);local text=texts()
+assert(all.advice and all.advice:find("Horion sacré",1,true) and text:find("Jamais lancé ici : Horion sacré",1,true),tostring(all.advice).." in "..text)
+local said=all.advice;all.advice,all.warn,all.duration=nil,nil,61;S.Draw();assert(texts():find("Cri de ralliement, Puissance",1,true),texts());all.advice,all.duration=said,26;ALL=all
+-- He used it: nothing to say. Neither when nobody knows what he used, nor of one that he has not learned.
+local shock=fight({},{20473,20116,20915});assert(not shock.advice,shock.advice)
+shock.casts=nil;Rv.compare();mockDrain(400000);assert(not shock.advice)
+local known=C_SpellBook.IsSpellKnown;C_SpellBook.IsSpellKnown=function(id) return id==20116 end;assert(not fight({}).advice);C_SpellBook.IsSpellKnown=known
+''')
+    bare,might,every=vm.globals().MODELS.values()
+    assert might>1.02*bare and every>1.3*might,(bare,might,every)
+    vm.execute('for j,r in ipairs(S.state.reviews) do if r==ALL then Rv.choose(j) end end;S.Draw()');drawn(vm,"bonus")
+    # In a raid these bonuses do nothing. A whole level is played with what each of its fights had: between the two.
+    vm.execute('''
+arena="raid";local r=fight({19837,22888,460939});arena=nil
+assert(r.carried[1]==1 and r.carried[3]==0 and not r.snapshot.sheet.buffs.rallyingCry)
+Log.clear();S.state.reviews={}
+for _=1,2 do battle{target=murloc,seconds=26,casts={20116,20271,20915},swings={[0]=9},spells=dealt{[6603]=1900,[1280349]=700}} end
+auras={19837,1032,22888,460939}
+for _=1,2 do battle{target=murloc,seconds=26,casts={20116,20271,20915},swings={[0]=9},spells=dealt{[6603]=1900,[1280349]=700}} end
+local sum=Log.level(42);assert(#sum.had==2 and sum.had[1][2]==52 and (sum.had[1][1]=="19837/1032/22888/460939" or sum.had[2][1]=="19837/1032/22888/460939"),sum.had[1][1])
+real();Rv.whole=true;S.Draw();Rv.compare();mockDrain(800000);S.Draw();sum=Log.level(42)
+assert(sum.model>1.1*MODELS[1] and sum.model<.95*MODELS[3],sum.model.." "..MODELS[1].." "..MODELS[3]);assert(not S.lastDrawError,S.lastDrawError)
+-- A line of an older version does not say what he had: the page says so, and he fights as his preparation says.
+for id,text in pairs(S.state.log.sheets) do S.state.log.sheets[id]=text:gsub(",on=[%d/:%-]+","") end;Log.known=nil
+sum=Log.level(42);assert(#sum.had==1 and sum.had[1][1]=="");Rv.compare();mockDrain(800000);S.Draw();assert(Log.level(42).model and not S.lastDrawError)
+Rv.whole=nil
+-- The diagnosis tells how far the sheet of the client was from ours as the fight began: a blessing that nobody read shows there.
+local base=M.build(r.snapshot.sheet,{duration=26,durationVariation=0,target=r.snapshot.target,rates={}})
+UnitAttackPower=function() return base.ap+83,0,0 end;GetCritChance=function() return base.crit end;GetSpellCritChance=function() return base.spellCrit end
+GetSpellBonusDamage=function() return base.sp end;UnitPowerMax=function() return base.mana end;UnitAttackSpeed=function() return base.mh.speed end
+UnitStat=function(_,j) return 0,({base.strength,base.agility,0,base.intellect,base.spirit})[j] end
+S.state.reviews={};auras={19837};battle{target=murloc,seconds=26,casts={20116},swings={[0]=9},spells=dealt{[6603]=1900}}
+assert(S.checkup.text():find("carried 1+1+0",1,true) and S.checkup.text():find("gap ap:+83",1,true) and not S.checkup.text():find("gap ap:+83 ",1,true),S.checkup.text():match("last=[^;]+"))
+''')
+    print("What he carried: %.0f DPS with nothing, %.0f with a blessing of his level, %.0f with two bonuses of the world; never used, a whole level, a raid, the gap told OK"%(bare,might,every))
+
 def full():
     """The oldest fights leave, their sheets too; the text holds in a request; a damaged file breaks nothing; one click empties."""
     vm=session("ROGUE",23)
@@ -293,6 +364,8 @@ Rv.compare();assert(not S.busy and not r.model)
 grouped=false
 battle{target=boar,seconds=20,mana=80,casts={585},spells=dealt{[585]=600},heals=dealt{[6076]=80}}
 local own=S.state.reviews[1];assert(not own.heals and own.total==600 and not own.left)
+-- What the meter gave of his heals is told by the diagnosis, even when the fight is read by its blows; and that it gave nothing.
+assert(own.healed[1]==80 and S.checkup.text():find("healed 80 over 0",1,true),S.checkup.text():match("last=[^;]+"))
 S.Draw();text=texts();assert(text:find("68 HPS",1,true) or text:find("69 HPS",1,true),text);assert(text:find("30 DPS",1,true) and text:find(T["real.low"]:sub(1,40),1,true))
 -- Nothing of him at all.
 battle{target=boar,seconds=20,spells={}};assert(#S.state.reviews==2)
@@ -336,7 +409,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","full","way","healer")
+PARTS=("low","book","helped","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])
