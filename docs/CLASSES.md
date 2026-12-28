@@ -95,6 +95,7 @@ Trois exemples, et plus aucun tank à ajouter au niveau 60 : ces pages servent �
 bash tools/setup_reference.sh                                   # construit .ref/bin/tank_bench
 cd .ref/forever && RS_TRIALS=5000 ../bin/tank_bench bear         # tests/<classe>_tank_refs.json, ou warrior, paladin
 RS_TARGETS=2,3,4 …   RS_VARIATION=5 …   RS_WAYS=1 …              # plusieurs cibles, durée variable, un talent ou une habitude à la fois
+RS_OWN=1 …                                                      # l’Ours, quand personne d’autre ne fait saigner le boss
 RS_TRACE=1 RS_ONLY=balanced RS_CASE="page raid 180" ../bin/tank_bench paladin   # un combat, ligne à ligne : la réponse à presque toutes les questions
 python tools/tank_wear.py PALADIN 0 40                          # une pièce à la fois, par parts, après avoir rempli BUILD, PLAIN et SETS
 python tests/tank_check.py PALADIN refs 2000 --case="page raid 180" --detail    # chaque technique : lancers, dégâts, menace

@@ -8,13 +8,13 @@
     python tests/tank_check.py refs multi 3000 --save    writes the results that tools/proof.py reads
 
 "refs" holds the cases of the page of the reference, "varied" fights whose length moves, "multi" several targets, "ways" one talent,
-one habit or one people at a time. What the reference makes him do to himself is left out of what he takes, and the threat
+one habit or one people at a time, "own" a Bear whose boss bleeds by him alone, one to four of them. What the reference makes him do to himself is left out of what he takes, and the threat
 of the heals of a weapon (1248759) out of his: a heal is loud for what it gives back alone, so it depends on the healer of the bench."""
 import json,re,statistics,sys
 from pathlib import Path
 from check import luck
 import modules
-FILES=("refs","varied","multi","ways","wear")
+FILES=("refs","varied","multi","ways","own","wear")
 TANKS=("WARRIOR","PALADIN","DRUID")
 # What the bench took out of the list of the reference or off the boss, by its name there.
 HABITS={"-11581":dict(thunder=False),"-11556":dict(demo=False),"-11574":dict(rend=False),"-11597":dict(sunder="none"),
@@ -54,7 +54,7 @@ def dressed(vm,x,token):
     if "noWisdom" in (x.get("Habits") or ()):b.buffs.judgementOfWisdom=None
     for habit in x.get("Habits") or ():
         for k,v in HABITS.get(habit,{}).items():b.options[k]=v
-    if token=="DRUID":b.options.bleeding=True # his page counts on the bleed of somebody else (presets.ts), a choice of the player here
+    if token=="DRUID":b.options.bleeding="noBleed" not in (x.get("Habits") or ()) # his page counts on the bleed of somebody else (presets.ts), a choice of the player here
     return b
 def profile(vm,x,token,variation=0):
     target=dict(level=63,armor=3731)
@@ -152,5 +152,6 @@ if __name__=="__main__":
     count=next((int(a) for a in words if a.isdigit()),300)
     for token in [a for a in words if a in TANKS] or TANKS:
         for name in [a for a in words if a in FILES] or FILES:
+            if name=="own" and token!="DRUID":continue
             if name=="wear":wear(token,count,options.get("case",""))
             else:compare(token,name,count,options.get("only"),options.get("case",""),"--detail" in sys.argv)

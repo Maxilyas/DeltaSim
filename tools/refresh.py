@@ -113,9 +113,9 @@ def build(sha):
     bench=ref/'bin/tank_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/tank_bench.go',cwd=src)
     env['TANK_BENCH']=str(bench)
-    for name in ('warrior',):
-        for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='2,3,4'),dict(RS_WAYS='1')):run(str(bench),name,cwd=src,RS_TRIALS='5000',**settings)
-        phase('tools/tank_wear.py',name.upper())
+    for name,token in (('warrior','WARRIOR'),('paladin','PALADIN'),('bear','DRUID')):
+        for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='2,3,4'),dict(RS_WAYS='1'),*([dict(RS_OWN='1',RS_TRIALS='10000')] if name=='bear' else [])):run(str(bench),name,cwd=src,**{'RS_TRIALS':'5000',**settings})
+        phase('tools/tank_wear.py',token)
     # The healers: the list that DeltaSim plays, written for the reference, then its fights.
     bench=ref/'bin/heal_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/heal_bench.go',cwd=src)

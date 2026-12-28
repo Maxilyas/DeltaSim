@@ -224,11 +224,16 @@ En moyenne et au pire, contre 5 000 combats de WoWSims par cas, 12 000 pour les 
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
 | --- | ---: | ---: | ---: | ---: |
-| Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,22 %, 0,57 % | 0,11 %, 0,55 % | 0,12 %, 0,58 % |
-| Les mêmes, durée tirée | 26 | 0,18 %, 0,55 % | 0,11 %, 0,54 % | 0,13 %, 0,63 % |
-| Deux, trois et quatre cibles | 6 | 0,21 %, 0,27 % | 0,06 %, 0,12 % | 0,09 %, 0,12 % |
-| Un talent, une habitude ou un peuple à la fois | 60 | 0,29 %, 0,53 % | 0,08 %, 0,23 % | 0,09 %, 0,24 % |
-| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 164 | 0,24 %, 0,46 % | 0,26 %, 0,38 % | 0,06 %, 0,19 % |
+| Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,11 %, 0,30 % | 0,10 %, 0,42 % | 0,09 %, 0,44 % |
+| Les mêmes, durée tirée | 26 | 0,14 %, 0,66 % | 0,12 %, 0,55 % | 0,11 %, 0,58 % |
+| Deux, trois et quatre cibles | 6 | 0,06 %, 0,09 % | 0,05 %, 0,11 % | 0,07 %, 0,09 % |
+| Personne d’autre ne fait saigner le boss : une à quatre cibles, 15 s, 45 s et 3 min, seul, puis 3 min en raid | 32 | 0,08 %, 0,22 % | 0,09 %, 0,26 % | 0,09 %, 0,27 % |
+| Un talent, une habitude ou un peuple à la fois | 60 | 0,18 %, 0,33 % | 0,06 %, 0,37 % | 0,05 %, 0,30 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 164 | 0,09 %, 0,26 % | 0,14 %, 0,27 % | 0,10 %, 0,35 % |
+
+Le pire de la deuxième ligne, 0,66 %, est la chance de sa référence : rejouée deux fois sur 80 000 combats, elle est à 0,1 % d’ici.
+
+La quatrième ligne manquait : sa page suppose toujours qu’un autre fait saigner le boss, ce qui cachait un Rend and Tear trop généreux, jusqu’à 2,5 % de dégâts et 2,7 % de menace en trop contre trois ennemis. Deux règles plus petites ont été corrigées avec elle : ce qu’il fait en arrivant, et l’ennemi que frappe le totem.
 
 Tout ce qui change quelque chose dans WoWSims le change ici dans le même sens : pièce, talent, habitude ou peuple, à 0,1 point de survie près en moyenne.
 
@@ -257,6 +262,9 @@ Sa forme multiplie le tout par 2,15. Un point de rage que lui rend un talent, un
 - **Enrager** part dix secondes avant le combat : dix points tout de suite, deux par seconde ensuite. Wolfshead Helm en ajoute cinq, Enraged Idol un par seconde. L’armure qu’il enlève est revenue au premier coup. La charge farouche raccourcit la course, contre cinq de rage.
 - **Lacérer** garde ses points jusqu’à sa propre fin, quinze secondes après le dernier, même si son dernier battement est passé. Un point de plus ne change pas le rythme des battements.
 - **Lucioles** n’enlève de l’armure qu’à la première cible.
+- **Rend and Tear se compte ennemi par ennemi.** Le premier Lacérer ne trouve pas encore de saignement. Balayage n’en trouve un que sur l’ennemi qui saigne, sauf quand un autre les fait tous saigner (`sim/druid/feral.go`).
+- **Le coup du totem Furie-des-vents** tombe sur l’ennemi dont le coup l’a appelé, donc parfois sur un ennemi sans Lucioles (`sim/core/buffs/drivers.go`).
+- **Sa patte arrive avant lui** : elle touche à cinq mètres, un mètre avant la fin de sa course, et rien d’autre ne part avant qu’il s’arrête (`sim/core/movement.go`, `sim/druid/feral_charge.go`).
 - **Feralheart à 4 pièces, Wildheart à 5** : un coup reçu sur trente rend dix points de rage.
 - **Idol of the Ursine Twins** : un Lacérer qui touche a une chance sur dix de rendre Primal Bite prêt.
 

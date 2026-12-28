@@ -64,11 +64,21 @@ def techniques():
     swings=len(f.times("Maul"))+f["Paw"].casts;assert swings==23,(swings,"Maul takes the place of a swing")
     # Lacerate: a fifth of a blow for each stack, five at most, then fifteen for each one every three seconds.
     f=Fight(dict(lacerate=1));tears=f.times("Lacerate");assert f.costs("Lacerate")=={15}
-    assert f["Lacerate"].ticks==int((60-tears[0])/3-1e-9),(f["Lacerate"].ticks,tears)
+    assert f["Lacerate"].ticks==int((60-tears[0])/3+1e-9),(f["Lacerate"].ticks,tears)
     near(f.total("Lacerate"),PAW*.2*sum(min(5,k) for k in range(1,len(tears)+1))+f.torn(),"Lacerate: its stacks and its ticks")
     # Three enemies: Swipe reaches them, and he only bleeds the first one until five stacks lie on it.
     f=Fight(dict(lacerate=1),target=dict(count=3));assert f["Swipe"].hits==3*f["Swipe"].casts>30,f["Swipe"].hits
     assert len(f.times("Lacerate"))<len(tears)
+    # Rend and Tear, enemy by enemy: the first Lacerate finds no bleed, and Swipe finds one on the first enemy alone, unless somebody else bleeds them
+    # (feral.go, targetIsBleeding).
+    open_=dict(lacerate=1,rendAndTear=5);f=Fight(open_);n=len(f.times("Lacerate"))
+    near(f.total("Lacerate"),PAW*.2*(1+1.15*sum(min(5,k) for k in range(2,n+1)))+1.15*f.torn(),"the first Lacerate opens the bleed")
+    for options,most in ((dict(),3.15),(dict(bleeding=True),3.45)):
+        f=Fight(open_,options=options,target=dict(count=3));near(f.total("Swipe"),f["Swipe"].casts*most*(83+.03*AP),options)
+    # Windfury Totem strikes the enemy whose blow called it, and his Faerie Fire is on the first one alone (drivers.go).
+    far=dict(rolls={"mh hit":.001,"Maul hit":.001,"wind":.15},options=dict(noFaerie=False),buffs=("windfuryTotem",),seconds=30)
+    first,second=(Fight(rolls=dict(far["rolls"],**{"Swipe hit":u}),target=dict(count=n,armor=2000),**{k:v for k,v in far.items() if k!="rolls"}).hit("Windfury Totem") for u,n in ((.9,1),(.001,3)))
+    near(second/first,(5500+2000-505)/(5500+2000),"the strike of the totem on the second enemy")
     # A target that cannot bleed, and a habit.
     for options in (dict(bloodless=True),dict(noLacerate=True)):
         dry=Fight(dict(lacerate=1),options=options);assert not dry.times("Lacerate") and dry.times("Swipe"),options

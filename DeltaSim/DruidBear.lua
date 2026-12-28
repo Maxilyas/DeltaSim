@@ -165,9 +165,10 @@ function D.guard(c,p)
  c.lateRage=p.options.noEnrage and 0 or idol==272428 and 3 or 2
  c.charges=t"feralCharge">0 and c.early+c.lateRage>=CHARGE
  c.arrival=floor(20/((p.run or 7)*(c.charges and 3 or 1))*1000)/1000
+ c.still=1.05*c.arrival -- his paw reaches the boss a yard before he stops, and nothing else goes until then (movement.go)
  -- Who fights one creature after the other lets Enrage, that a minute brings back, to who pulls, and weakens nobody: one roar in a minute is
  -- what real bears do of it (docs/AVANT-60.md). The creature comes to him.
- if level<60 then c.early,c.lateRage,c.charges,c.arrival=0,0,false,0 end
+ if level<60 then c.early,c.lateRage,c.charges,c.arrival,c.still=0,0,false,0,0 end
  c.maul,c.gore,c.swipe,c.tick=known.maul and known.maul[3],T.primalBite and known.gore and known.gore[3],known.swipe and known.swipe[3],T.lacerate and known.lacerate and known.lacerate[3]
  F.judge(c,p.options.aim or "hold",p.maxHealth)
 end
@@ -268,8 +269,8 @@ function D.stand(c,K,f)
   if not free then f.gcd(snap(now()+1.5)) end
   return n
  end
- -- Rend and Tear, enemy by enemy (feral.go). At level 60 those beside the first one bleed as it does: the others of the raid see to it.
- local bleeds,apart={},c.level<60 and not O.bleeding
+ -- Rend and Tear, enemy by enemy (feral.go, targetIsBleeding): his own Lacerate opens one at a time, the bleed of somebody else all of them.
+ local bleeds,apart={},not O.bleeding
  for j=1,min(2,f.crowd) do bleeds[j]={j=j} end
  local function rend(j)
   if apart and j and j>1 then return bleeds[j] and bleeds[j].untilT>now() and c.rend or 1 end
@@ -282,7 +283,9 @@ function D.stand(c,K,f)
   r.dmg=r.dmg+dmg
   over=over+(loud-1)*dmg
   if crit then critical() end
+  K.aimed=j or 1
   f.landed(2,hears.mhSpecial)
+  K.aimed=1
  end
  -- One blow of his paw. Four fifths of the price come back when it does not land (feral.go, refundOnMiss).
  local function strike(name,points,mult,loud)
@@ -330,7 +333,7 @@ function D.stand(c,K,f)
   K.aimed=1
   if result~="hits" then torn[result]=torn[result]+1;gain(.8*n);return end
   -- The first one finds no bleed (lacerate.go): in a short fight, one Lacerate in five.
-  local bled=c.level<60 and rend(one.j) or nil
+  local bled=rend(one.j)
   local ended=now()>=one.untilT
   one.stacks=ended and 1 or min(5,one.stacks+1)
   one.untilT=snap(now()+15)
@@ -484,7 +487,7 @@ function D.stand(c,K,f)
   rage=c.early
   pressed=rage>=price.maul and 0 or nil -- pressed a moment before the pull
   over,flat,fed=0,0,0
-  biteAt,glowAt,roarUntil,potionAt,looking,arrived=0,0,0,0,false,c.arrival
+  biteAt,glowAt,roarUntil,potionAt,looking,arrived=0,0,0,0,false,c.still
   K.aimed=1
   for _,one in ipairs(bleeds) do one.stacks,one.untilT,one.ev=0,0,nil end
   for _,d in ipairs(K.wounds) do d.ev=nil end
