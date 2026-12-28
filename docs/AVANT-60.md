@@ -188,7 +188,7 @@ Et jamais moins que l’écart avec **qui monte seul** : une créature simple, u
 - **L’esquive par point d’Agilité** est celle de la règle : la pente mesurée chez 49 tanks vaut 1,00 fois la sienne. Le total, lui, est plus bas : 6,5 % d’esquives au lieu de 7,4, et 4,7 % de parades au lieu de 6,0. Une part vient sans doute des coups reçus de dos. La marge le compte.
 - **Ce que les techniques ajoutent au bouclier** : 13 points de blocage à un Guerrier (30 tanks) ; à un Paladin 13 avec Redoute (17 tanks), 23 avec Bouclier sacré en plus (13), rien sans (6).
 
-**Ce que cela change.** Sur 4 959 échanges de vraies pièces, des niveaux 12 à 59, chacun a son nombre. La réponse ne va jamais contre lui. Les poids des statistiques, qui rangent encore les listes, viennent du même calcul : au-delà de la marge, ils mettaient deux pièces dans le mauvais ordre 6,2, 7,3 et 4,4 fois sur cent (Guerrier, Paladin, Ours), et 0,9, 1,5 et 0,5 fois depuis.
+**Ce que cela change.** Sur 4 959 échanges de vraies pièces, des niveaux 12 à 59, chacun a son nombre. La réponse ne va jamais contre lui. Les poids des statistiques, qui rangent encore les listes, viennent du même calcul : au-delà de la marge, ils mettaient deux pièces dans le mauvais ordre 6,2, 7,3 et 4,4 fois sur cent (Guerrier, Paladin, Ours), et 0,9, 1,5 et 1,1 fois depuis.
 
 **Ce qui n’y est pas** : les dégâts et la menace du tank à ces niveaux, les soins qu’il se donne, une potion ou Régénération frénétique, et les étourdissements.
 

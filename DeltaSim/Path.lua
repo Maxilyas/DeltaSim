@@ -81,8 +81,8 @@ local basis={
  ["DRUID.cat"]={str=2,agi=.6,ap=1,feral=1,mh=14,phys=9,{20,str=2.1,agi=1.6,mh=10.5}},
  -- Measured as `shield` was. A point of defense is three points of armor too with Thick Hide, that nobody has whole before level 17.
  -- The form multiplies the armor of the pieces, and that one, by 2.8, by 4.6 from level 40.
- ["DRUID.bear"]={sta=1,str=.45,agi=.09,ap=.22,feral=.22,armorValue=.036,def=.04,dodge=.025,hp=.067,hp5=.35,mh=3,phys=1,{20,agi=.19,armorValue=.06,def=.31,dodge=.085,hp5=.55},
-  {30,agi=.25,armorValue=.075,def=.43,dodge=.135},{40,agi=.29,armorValue=.117,def=.65,dodge=.19,hp5=.43},{50,agi=.34,armorValue=.121,def=.76,dodge=.26},{60,agi=.4,armorValue=.18,def=1,dodge=.25,hp5=.4}},
+ ["DRUID.bear"]={sta=1,str=.45,agi=.09,ap=.22,feral=.22,armorValue=.034,def=.04,dodge=.025,hp=.067,hp5=.3,mh=3,phys=1,{20,agi=.19,armorValue=.067,def=.33,dodge=.09,hp5=.52},
+  {30,agi=.25,armorValue=.082,def=.46,dodge=.135},{40,agi=.29,armorValue=.126,def=.67,dodge=.19,hp5=.43},{50,agi=.34,armorValue=.127,def=.79,dodge=.27},{60,agi=.4,armorValue=.18,def=1,dodge=.25,hp5=.4}},
  -- Wrath is of Nature, Starfire and Moonfire of the Arcane: what helps one school helps a part of the spells.
  -- rates: against the usual spell below. A point of spell damage adds more to Wrath, for its size, than to a Fireball: one
  -- more hit in a hundred is worth half as many points.
