@@ -33,6 +33,7 @@ function methods:SetSize(w,h)
 end
 function methods:SetScript(event,fn) self.scripts[event]=fn end
 function methods:RegisterEvent(e) self.events[e]=true end
+function methods:RegisterUnitEvent(e) self.events[e]=true end
 function methods:UnregisterEvent(e) self.events[e]=nil end
 function methods:CreateTexture()return CreateFrame("Texture")end
 function methods:CreateFontString()return CreateFrame("FontString")end

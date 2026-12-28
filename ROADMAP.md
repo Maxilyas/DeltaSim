@@ -20,9 +20,9 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **« Mes vrais combats » lit les soins de qui soigne**, à tous les niveaux : ses soins par seconde, chaque sort avec combien de fois et combien par lancer, et la mana qu’il lui restait à la fin. Un combat où il a surtout frappé se lit en dégâts, comme avant.
 - **Au niveau 60, un clic montre ce que sa mana permettait** dans ce combat, avec ce qu’il avait sur lui. Ce n’est jamais un pourcentage : la simulation suppose toujours quelqu’un à soigner, un vrai combat non, et l’écran le dit.
 - **Sur un boss de raid, une barre verte montre de vrais soigneurs du même rôle** : 736 combats de 247 joueurs. Elle dit ce que ces combats demandaient, pas qui soigne le mieux ([les nombres](docs/MOTEUR.md#les-soigneurs)).
-- **Le jeu ne compte pas les soins en trop**, et l’addon ne les invente pas : une estimation a été essayée à côté de 686 vrais combats, elle se trompait trop pour deux classes sur quatre ([pourquoi](docs/CARNET.md#le-combat-dun-soigneur)).
+- **Le jeu ne dit pas les soins en trop**, et l’addon ne les invente pas : une estimation a été essayée à côté de 686 vrais combats, elle se trompait trop pour deux classes sur quatre ([pourquoi](docs/CARNET.md#le-combat-dun-soigneur)).
 - **Le carnet, Ma progression, le partage et le diagnostic** suivent. Les soins ne s’ajoutent jamais aux dégâts.
-- **Corrigé** : le carnet laissait de côté tout combat où l’on avait un ami pour cible, donc presque tous ceux d’un soigneur.
+- **Corrigé** : le carnet laissait de côté tout combat où l’on avait un ami pour cible, donc presque tous ceux d’un soigneur. Hors d’un donjon ou d’un raid, il n’en garde un qu’une fois une créature vue.
 
 ### 0.43.0 · 28 décembre 2026 · Le Druide Restauration, et les dégâts des tanks avant le niveau 60
 

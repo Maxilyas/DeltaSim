@@ -1,7 +1,7 @@
 """What stays when something else changes: a role, what a tank asks for, the switch of the beta, a level, a step back, a version. Each case was a
 page lost or a sentence of somebody else (0.43.0).
 
-    python tests/turns.py          all of them, half a minute. Add --zip <archive> to test a release, or some of: sum met healed switch words undo older sides"""
+    python tests/turns.py          all of them, half a minute. Add --zip <archive> to test a release, or some of: sum met healed friends mana switch words undo older sides"""
 import sys
 from pathlib import Path
 import parallel
@@ -87,6 +87,71 @@ for _,role in ipairs({heals,strikes,heals,"other",strikes}) do
 end
 assert(#S.logbook.levels()==1 and S.logbook.level(S.live.level).total==5900 and S.logbook.level(S.live.level,true).total==8000)
 ''')
+def friends():
+    """Who heals looks at a friend: no fight against a player is ever kept, and one healed fight does not take away the way of his blows."""
+    for token,heals,level in (('PRIEST','holy',38),('PALADIN','retribution',60)):
+        vm=full(token,heals,level,True)
+        vm.execute(r'''
+local L=S.logbook;L.set(true)
+local boar,foe={level=60,id=5,name="Sanglier"},{level=60,id=2,name="Ennemi",player=true}
+local me,friend={level=60,id=9,name="Moi",player=true,friend=true},{level=60,id=1,name="Ami",player=true,friend=true}
+me.target=me
+local function kept(who,change)
+ local n,old=L.count(),wait
+ wait=function(s) if change then local f=change;change=nil;f() end;old(s) end
+ battle{target=who,spells=dealt{[585]=300},heals=dealt{[6064]=4000},seconds=30,gap=9,casts={6064}};wait=old;wait(2)
+ return L.count()>n
+end
+assert(not kept(foe),"an enemy player")
+assert(not kept(me),"himself, struck by nobody knows who")
+friend.target=nil;assert(not kept(friend),"a friend who looks at nobody")
+assert(kept(friend,function() friend.target=boar;mockEvent("UNIT_TARGET","target") end) and S.state.reviews[1].label=="Sanglier","a friend who finds a creature")
+assert(not kept(friend,function() friend.target=foe;mockEvent("UNIT_TARGET","target") end),"a friend who turns to a player")
+assert(not kept(friend),"a friend who looks at a player")
+friend.target=nil
+for place,want in pairs({party=true,raid=true,pvp=false,arena=false}) do arena=place;assert(kept(friend)==want and kept(me)==want,place);arena=nil end
+''')
+    vm=full('DRUID','restoration',45,True)
+    vm.execute(r'''
+local L=S.logbook;L.set(true);local b=S.state.log
+for l=37,45 do b.levels[l]={12,240,240*l,5000,240*l*l*20,240*l*20,l-5,l+5} end
+b.sheets={[1]="45;;;;;"};b.last=1;for j=1,3 do b.rows[j]="1;45;normal;9;1;1;30;900;5176=900/1;0/0/0" end;L.known=nil
+local boar={level=45,id=5,name="Sanglier"}
+local friend={level=60,id=1,name="Ami",player=true,friend=true,target=boar}
+local function heal() battle{target=friend,heals=dealt{[8936]=4000},seconds=30,gap=9,casts={8936}};wait(2) end
+local function way() S.open();S.history.real=true;S.essential.navigate(3);S.essential.face("past");return has(sight(),"history.dpsUnit") and "blows" or has(sight(),"history.hpsUnit") and "heals" end
+assert(way()=="blows" and L.here().fights==3)
+heal();assert(way()=="blows" and #L.levels()==9 and not L.here().heals,"one healed fight")
+heal();heal();assert(way()=="blows" and L.here().heals and L.here().fights==3,"three of them tell this level")
+b.heals[44]={3,60,6000,1200,1.2e7,1.2e5,90,110};assert(way()=="heals" and #L.levels()==2,"two levels of heals")
+''')
+def mana():
+    """What is said of the mana left: that he could heal more once it is known, never after a short fight without a pause, and nothing of who died."""
+    for token,role,spell in (('PRIEST','holy',10917),('DRUID','restoration',9841),('PALADIN','holy',19943),('SHAMAN','restoration',10623)):
+        import classes,logbook
+        vm=classes.session(token,60)
+        vm.execute(logbook.CLIENT,name='tests/logbook.py')
+        vm.execute('start();S.state.talentString=learn("%s",60);dress(60);reread();S.roles.choose("%s");mockDrain(100000)'%(role,role))
+        vm.execute(HELP,name='tests/turns.py');vm.globals().spell=spell
+        vm.execute(r'''
+local friend={level=60,id=1,name="Ami",player=true,friend=true,target={level=60,id=5,name="Ogre"}}
+local function said(seconds,left)
+ battle{target=friend,heals=dealt{[spell]=20000},seconds=seconds,gap=9,casts={spell,spell},mana=left};wait(2)
+ S.review.choose(1);local before=myFights()
+ S.review.compare();for i=1,20000 do if not S.busy then break end;advance() end
+ return before,sight(),S.state.reviews[1]
+end
+local before,after,r=said(214,41)
+assert(has(before,"healed.what")==false and before:find(T("healed.left",41),1,true) and not before:find(T("healed.rested",41),1,true),before)
+assert(r.rest and after:find(T("healed.rested",41),1,true),tostring(r.rest).." "..after)
+-- He never waited: what he has left is what the simulation leaves to him.
+for _,seconds in ipairs({12,20}) do
+ local _,_,r=said(seconds,99);local rest=math.floor(100*r.rest)
+ local _,after=said(seconds,rest);assert(not after:find(T("healed.rested",rest),1,true),seconds.." s, "..rest.." %: "..after)
+end
+function UnitIsDeadOrGhost() return true end
+local before,_,r=said(60,0);assert(not r.left and has(before,"healed.what"),before)
+''')
 def switch():
     """The switch of the beta is heard by the tooltips and the lists of who holds and of who heals."""
     for token,role in (('PRIEST','holy'),('WARRIOR','tank')):
@@ -159,7 +224,7 @@ for pass=1,aim and 2 or 1 do for j=1,#ids,9 do
 end;rest() end
 return n''')
     assert n>250,n;print('%d numbers, no sentence against them OK'%n)
-PARTS=('sum','met','healed','switch','words','undo','older','sides')
+PARTS=('sum','met','healed','friends','mana','switch','words','undo','older','sides')
 if __name__=='__main__':
     parallel.run('turns',[(p,()) for p in PARTS if p in sys.argv or not any(q in sys.argv for q in PARTS)])
     print('What stays when something else changes: nothing that should not OK')

@@ -326,8 +326,8 @@ real();grouped,raided=true,true
 local function fight(left) mockEvent("ENCOUNTER_START",3344,"Ancient of Decay",1,20);battle{target=friend,seconds=180,mana=left,casts={CAST,CAST,CAST},spells=dealt{[20271]=500},heals=dealt{[HEAL]=64000,[1328622]=9000}};mockEvent("ENCOUNTER_END",3344,"Ancient of Decay",1,20,1) end
 fight(41)
 local r=S.state.reviews[1];assert(r.heals and r.boss and r.crowd and r.snapshot.sheet.options.group==5 and r.casts[CAST]==3)
-S.Draw();local text=texts();assert(text:find(T["healed.rested"]:format(41),1,true) and text:find(T["real.compare"],1,true) and text:find("?",1,true),text)
-press(T["real.compare"]);mockDrain(200000);S.Draw();assert(not S.busy and r.model and r.model>500 and not next(r.predicted),tostring(r.model))
+S.Draw();local text=texts();assert(text:find(T["healed.left"]:format(41),1,true) and text:find(T["real.compare"],1,true) and text:find("?",1,true),text)
+press(T["real.compare"]);mockDrain(200000);S.Draw();assert(not S.busy and r.model and r.model>500 and not next(r.predicted) and r.rest<.2 and texts():find(T["healed.rested"]:format(41),1,true),tostring(r.model))
 text=texts()
 for _,word in ipairs({T["healed.mana"],S.whole(r.dps),S.whole(r.model),T["healed.five"]}) do assert(text:find(word,1,true),word.." in "..text) end
 assert(not text:find("DPS",1,true) and not text:find(T["real.model"],1,true) and (r.bare or text:find(T["beta.folk"]:format(T["folk."..S.class.key]),1,true)),text)

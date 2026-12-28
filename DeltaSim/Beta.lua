@@ -30,7 +30,7 @@ function B.place(ratio,r)
 end
 -- The same at level 60, on a boss of a raid who stands alone (docs/MOTEUR.md), by the tree that holds most of the talents: how many
 -- raiders, the three shares of the fight simulated with what they had on them, then those of the whole preparation of a raid. hold: the tanks
--- who held that boss from one end to the other (tools/raid_tanks.py). heal, or the tree of a Priest: those who healed a raid of twenty, whatever the
+-- who held that boss from one end to the other (tools/raid_tanks.py). heal, or the tree of a Priest: those who healed a raid, whatever the
 -- boss, by what the meter counts of them; then the half in the middle of what fell on somebody already healed (tools/heal_raids.py).
 B.raid={DRUID={heal={176,.28,.37,.46,.36,.55},hold={29,.56,.64,.72,.43,.51,.61},[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
  HUNTER={[1]={51,.73,.81,.86,.63,.73,.8},[2]={52,.78,.85,.9,.68,.75,.81},[3]={27,.63,.79,.88,.53,.68,.75}},

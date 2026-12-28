@@ -18,11 +18,11 @@ Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux »
 
 Qui soigne lit ses soins par seconde, sort par sort : combien de fois, et combien par lancer. Seul contre une créature, il frappe plus qu’il ne soigne : ce combat-là se lit en dégâts. Un combat garde ce qu’il était, même relu après un changement de rôle, et une liste mêlée écrit « HPS » ou « DPS » à côté de chaque nombre (`r.heals`).
 
-- **Ce qu’il lui restait de mana** quand le combat s’arrête, quand le client le dit : « Il te restait 41 % de mana : tu pouvais lancer plus de soins. »
+- **Ce qu’il lui restait de mana** quand le combat s’arrête, quand le client le dit : « Il te restait 41 % de mana à la fin. » Une fois le combat simulé, l’addon sait ce qu’il lui serait resté sans une pause (`r.rest`). S’il lui en restait bien plus, il ajoute : « tu pouvais soigner davantage ». Un combat court laisse beaucoup de mana même à qui n’a jamais attendu. D’un mort, rien n’est dit.
 - **Au niveau 60, ce que sa mana permettait** dans ce combat, avec ce qu’il avait sur lui : deux nombres côte à côte, jamais un pourcentage. La simulation suppose qu’il y a toujours quelqu’un à soigner. Un vrai combat décide combien il y a à soigner : l’écart n’est pas une faute, et l’écran le dit. Dans un raid, elle suppose un groupe de cinq.
 - **Sur un boss de raid**, une barre verte montre où se tient la moitié des vrais soigneurs du même rôle, et une phrase dit combien de leurs soins tombe d’ordinaire sur quelqu’un déjà guéri ([d’où viennent ces nombres](MOTEUR.md#les-soigneurs)). Aucune ne dit « mieux » : soigner davantage que les autres peut vouloir dire qu’on a soigné à leur place.
 
-**Le jeu ne compte pas les soins en trop.** `C_DamageMeter` du client 1.60.1 donne un total par sort (`HealingDone`, boucliers compris), sans un mot pour ce qui dépasse, et le journal de combat est fermé aux addons. Une estimation a été essayée : ce qu’un lancer rend au mieux, multiplié par les lancers, moins ce que le jeu a compté. À côté de 686 combats de vrais raids, elle tombe presque toujours à moins de dix points chez un Druide et un Prêtre, mais six à côté en moyenne chez un Chaman et dix-sept chez un Paladin, dont les bénédictions renforcent un soin sans que rien ne le dise. Avant le niveau 60, un combat ne compte que quelques soins : elle n’y vaut rien. L’addon ne l’affiche donc pas.
+**Le jeu ne dit pas les soins en trop.** `C_DamageMeter` du client 1.60.1 donne un total par sort (`HealingDone`, boucliers compris), sans un mot pour ce qui dépasse. Il a un champ pour les coups qui dépassent, `overkillAmount` : personne ne sait encore ce qu’il vaut pour un soin, et [le diagnostic](DIAGNOSTIC.md) le relève (`over`). Le journal de combat est fermé aux addons. Une estimation a été essayée : ce qu’un lancer rend au mieux, multiplié par les lancers, moins ce que le jeu a compté. À côté de 686 combats de vrais raids, elle tombe presque toujours à moins de dix points chez un Druide et un Prêtre, mais six à côté en moyenne chez un Chaman et dix-sept chez un Paladin, dont les bénédictions renforcent un soin sans que rien ne le dise. Avant le niveau 60, un combat ne compte que quelques soins : elle n’y vaut rien. L’addon ne l’affiche donc pas.
 
 ## Le carnet
 
@@ -39,7 +39,7 @@ Qui soigne lit ses soins par seconde, sort par sort : combien de fois, et combie
 | | Les coups de chaque main, et les tirs |
 | | Si c’étaient des soins : les deux ne s’additionnent jamais |
 
-**Jamais** : un nom, un royaume, un identifiant, un lieu, une date. Un combat contre un joueur, contre son familier, dans un champ de bataille ou une arène n’est pas gardé. Le nom de la créature reste dans la liste des dix derniers, sur l’ordinateur du joueur. `tests/logbook.py` relit tout ce qui est écrit et refuse chacun de ces mots.
+**Jamais** : un nom, un royaume, un identifiant, un lieu, une date. Un combat contre un joueur, contre son familier, dans un champ de bataille ou une arène n’est pas gardé. Hors d’un donjon ou d’un raid, il ne l’est qu’une fois une créature vue, devant le joueur ou devant l’ami qu’il a pour cible. Le nom de la créature reste dans la liste des dix derniers, sur l’ordinateur du joueur. `tests/logbook.py` relit tout ce qui est écrit et refuse chacun de ces mots.
 
 ## Le texte copié
 
@@ -52,7 +52,7 @@ DeltaSim-carnet-1;0.30.0;ROGUE;NightElf;2 T1;23;;16=2140,17=…;talents;323/;str
 - **L’en-tête** : la version du format, celle de l’addon, la classe, le peuple, le nombre de combats.
 - **`T` et son numéro** : une tenue. Niveau ; rôle ; pièces ; talents ; revêtements ; chiffres de la fiche. Une tenue n’est écrite qu’une fois.
 - **`C` et le numéro de sa tenue** : un combat. Niveau, rang et numéro de la créature ; adversaires ; groupe ; secondes ; total ; `sort=dégâts/fois` ; coups de la main droite, de la gauche, tirs. Le sort 0 est celui des coups simples.
-- **`S` à la place de `C`** : la même ligne pour un combat soigné, en soins. Dans le fichier du jeu, un `s` devant le numéro de la tenue. Une version d’avant la 0.44 ne sait pas la lire et la laisse de côté.
+- **`S` à la place de `C`** : la même ligne pour un combat soigné, en soins. Dans le fichier du jeu, un `s` devant le numéro de la tenue. Une version d’avant la 0.44 ne sait pas la lire et l’efface de son fichier, sans toucher au reste.
 
 Le texte s’arrête à 60 000 lettres, ce qu’accepte une demande GitHub : au-delà, les combats les plus récents.
 

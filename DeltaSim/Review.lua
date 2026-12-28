@@ -84,6 +84,7 @@ local function collect(source,details,seconds)
    local list=row.spells
    if type(creature)=="string" and creature~="" then row.pet=row.pet or {};list=row.pet end
    if id and total and total>0 then list[id]=(list[id] or 0)+total end
+   row.over=(row.over or 0)+(number(s.overkillAmount) or 0)
   end
  end
  return row
@@ -102,11 +103,13 @@ local function fetch(id,seconds,heal)
   end
  end
 end
--- Who heals reads his healing, unless he struck more than he healed: alone against a creature, he fights like anybody. The meter counts neither
--- what fell on somebody already healed, nor anything of it: DamageMeterDocumentation.lua has no word for it.
+-- Who heals reads his healing, unless he struck more than he healed: alone against a creature, he fights like anybody. The meter has no word for
+-- what fell on somebody already healed (DamageMeterDocumentation.lua). The one that it has for blows, overkillAmount, is only told by the
+-- diagnosis: nobody knows yet what it says of a heal.
 local function read(id,seconds,heal)
  local dealt,healed=fetch(id,seconds),heal and fetch(id,seconds,true) or nil
  if healed and not (dealt and dealt.total>healed.total) then healed.heals=true;return healed end
+ if dealt then dealt.over=nil end
  return dealt
 end
 -- The meter of the game is an option that the player can turn off: it is there, and may have nothing to say (Blizzard_DamageMeter).
@@ -117,6 +120,9 @@ function R.off()
  local where=type(OPTIONS)=="string" and OPTIONS or T("review.options")
  return type(ADVANCED_OPTIONS_LABEL)=="string" and where..", "..ADVANCED_OPTIONS_LABEL or where
 end
+-- Can he type a number of his own? Damage, where something is simulated beside it.
+local function types() return simulated() and not heals() end
+local function unreadable() return T("review.unreadable")..(types() and " "..T("review.typeIt") or "") end
 local function readMeter(manual)
  local api=C_DamageMeter
  if not api or query(api.IsDamageMeterAvailable)==false then return nil,T("review.noMeter") end
@@ -130,8 +136,8 @@ local function readMeter(manual)
    candidates[#candidates+1]={id=id,seconds=number(s.durationSeconds)}
   else
    -- Unknown ordering. Never pair an older session with the latest pull automatically.
-   if not manual then return nil,T("review.unreadable") end
-   hidden=T("review.unreadable")
+   if not manual then return nil,unreadable() end
+   hidden=unreadable()
   end
  end
  table.sort(candidates,function(a,b)return a.id>b.id end)
@@ -143,8 +149,8 @@ local function readMeter(manual)
   local r=read(id,entry.seconds,heal)
   if not r then
    -- An older session never stands in for a fight whose figures are protected or missing.
-   if not manual then return nil,T("review.unreadable") end
-   hidden=T("review.unreadable")
+   if not manual then return nil,unreadable() end
+   hidden=unreadable()
   else
    local signature=id.."/"..r.duration.."/"..r.total
    local known=prior[signature]
@@ -251,6 +257,10 @@ function R.compare()
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
   -- False once it was asked: nothing on him that day would have changed it.
   r.bare=least and least.dps<.98*z.dps and least.dps or false
+  -- What he would have had left without a pause: the seconds that the simulation gives to his mana, beside those of this fight.
+  local long=0
+  for _,one in ipairs(r.heals and results or {}) do long=max(long,one.beside and one.beside.lasts and one.beside.lasts.mean or 0) end
+  r.rest=long>0 and max(0,1-seconds/long) or nil
   r.reference=T(r.snapshot and "review.then" or "review.now")
   r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or r.heals and T((p.options.group or 1)>1 and "healed.five" or "healed.one") or S.encounter.label(p.target)
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
@@ -265,6 +275,7 @@ function R.compare()
 end
 local frame=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_SUCCEEDED","PLAYER_SWING","PLAYER_TARGET_CHANGED","DAMAGE_METER_RESET"}) do pcall(frame.RegisterEvent,frame,e) end
+pcall(function() frame:RegisterUnitEvent("UNIT_TARGET","target") end) -- the friend that he heals turns to another creature
 local boss,lone
 local book=function() return S.logbook end -- it comes after this file
 local OPENING=3
@@ -291,8 +302,11 @@ local function facing()
   end
  end
 end
--- What is left of his mana, as a share. The client can hide it while he fights.
+-- What stands before him, or before the friend that he heals.
+local function look(q) q.name=q.name or facing();against(q);book().target(q) end
+-- What is left of his mana, as a share. The client can hide it while he fights, and nothing says what it answers for who died.
 local function left()
+ if query(UnitIsDeadOrGhost,"player") then return end
  local now,most=number(query(UnitPower,"player",0)),number(query(UnitPowerMax,"player",0))
  return now and most and most>0 and min(1,now/most) or nil
 end
@@ -309,8 +323,8 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  elseif event=="PLAYER_SWING" then
   local hand=safe(b)
   if pending and not pending.elapsed and pending.swings[hand] then pending.swings[hand]=pending.swings[hand]+1 end
- elseif event=="PLAYER_TARGET_CHANGED" then
-  if pending and not pending.elapsed then pending.name=pending.name or facing();against(pending);book().target(pending) end
+ elseif event=="PLAYER_TARGET_CHANGED" or event=="UNIT_TARGET" then
+  if pending and not pending.elapsed then look(pending) end
  elseif event=="ENCOUNTER_START" then
   boss,lone=safe(b),S.beta.lone(number(a)) or nil
   if pending then pending.boss,pending.lone=boss,lone end
@@ -322,6 +336,8 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   if pending and not pending.elapsed and (who=="player" or who=="pet") then
    local spell,list=number(c),who=="pet" and pending.petCasts or pending.casts
    if spell then list[spell]=(list[spell] or 0)+1 end
+   -- A friend turns to another one without a word to who heals him.
+   if pending.heal and who=="player" then look(pending) end
   elseif who=="player" and number(c) then
    -- The fight before may still wait for its meter.
    before[#before+1]={number(c),GetTime()}
@@ -410,9 +426,8 @@ end
 R.techniques=techniques
 -- The fights kept at this level, as one row: the logbook adds them up.
 level=function()
- local at=S.live and S.live.level
- local sum=at and (heals() and S.logbook.level(at,true) or S.logbook.level(at))
- if sum then sum.label=T("log.level",at) end
+ local sum=S.logbook.today()
+ if sum then sum.label=T("log.level",S.live.level) end
  return sum
 end
 local BOOK,TOOLS=98,72
@@ -453,9 +468,9 @@ local function recent(ui,F,T,X,Y,h)
   F.button(ui,X+10,y+60,LEFT-20,28,T("log.copy"),function() R.copy=not R.copy or nil;R.form,R.confirm=nil end,R.copy and "red" or "dark",T("log.copyTip"),13)
  else F.text(ui,X+14,y+34,LEFT-28,56,T(book.on() and "log.none" or "log.off"),F.dim,12,nil,3) end
  y=y+BOOK+8
- F.button(ui,X,y,LEFT,34,T("real.read"),function() R.form,R.copy,R.whole=nil;R.import(true) end,"red",T("real.readTip"),14)
+ F.button(ui,X,y,LEFT,34,T("real.read"),function() R.form,R.copy,R.whole=nil;R.import(true) end,"red",T(heals() and "healed.readTip" or "real.readTip"),14)
  local half=math.floor(LEFT/2)-3
- if simulated() and not heals() then F.button(ui,X,y+40,half,30,T("real.type"),function() R.form=not R.form or nil;R.copy,R.error=nil;R.seconds=tostring(DeltaSimDB.duration) end,"dark",T("real.typeTip"),12)
+ if types() then F.button(ui,X,y+40,half,30,T("real.type"),function() R.form=not R.form or nil;R.copy,R.error=nil;R.seconds=tostring(DeltaSimDB.duration) end,"dark",T("real.typeTip"),12)
  else half=LEFT end
  F.button(ui,X+LEFT-half,y+40,half,30,T(R.confirm=="list" and "real.sure" or "real.clear"),function()
   if R.confirm~="list" then R.confirm="list";return end
@@ -557,7 +572,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
  F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.bare and T("real.blind") or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
- F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("real.compareTip"),14)
+ F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "real.compareTip" or "real.compareNow"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.
 local function digits(v) return v<9.95 and S.comma(fmt("%.1f",v)) or whole(v) end
@@ -623,11 +638,12 @@ local function counted(ui,F,T,r,X,Y,w,h)
 end
 -- What he healed at level 60. What his mana could keep up stands beside it once he asks, never as a share of it: that is worked out as if
 -- somebody was always hurt, and a fight decides how much there is to heal. Real healers give a third or a half of it (docs/MOTEUR.md).
+-- That he could heal more is only said once it is known: a short fight leaves a lot of mana to who never waited (rest).
 local function mended(ui,F,T,r,X,Y,w,h)
  F.well(ui,X,Y,w,h)
  local real=r.crowd and r.model and not r.bare and r.snapshot and S.beta.raiders(r.snapshot.sheet,true) or nil
  local part=r.left and math.floor(100*r.left+.5)
- local line,size=F.snug(part and T(part>=30 and "healed.rested" or part>=10 and "healed.paced" or "healed.spent",part) or T("healed.what"),16,w-40,13)
+ local line,size=F.snug(part and T(part>=30 and (r.rest and r.left-r.rest>=.15 and "healed.rested" or "healed.left") or part>=10 and "healed.paced" or "healed.spent",part) or T("healed.what"),16,w-40,13)
  F.text(ui,X+20,Y+10,w-40,28,line,F.gold,size)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("healed.counted")),12,w-126),F.dim,12)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
@@ -639,8 +655,10 @@ local function mended(ui,F,T,r,X,Y,w,h)
  local y=Y+130+(real and 26 or 0)
  columns(ui,F,T,r,X,y,w)
  lines(ui,F,T,r,techniques(r,true),X,y+24,w,math.floor((h-268-(real and 26 or 0))/30))
- F.text(ui,X+20,Y+h-104,w-40,40,F.lay(r.warn or T("healed.only")..(real and " "..T("healed.excess",folk,math.floor(100*real[5]+.5),math.floor(100*real[6]+.5)) or ""),12,w-44,2),F.dim,12,nil,2)
- F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("healed.compareTip"),14)
+ local why=r.warn or r.bare and T("real.blind")
+ if why and not why:find("%.$") then why=why.."." end
+ F.text(ui,X+20,Y+h-106,w-40,50,F.lay((why and why.." " or "")..T("healed.only")..(real and not why and " "..T("healed.excess",folk,math.floor(100*real[5]+.5),math.floor(100*real[6]+.5)) or ""),12,w-44,3),F.dim,12,nil,3)
+ F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "healed.compareTip" or "healed.compareNow"),14)
 end
 -- The measures as text. The client lets a player copy out of a box, and nothing leaves by itself.
 local function copying(ui,F,T,X,Y,w,h)

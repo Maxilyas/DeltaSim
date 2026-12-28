@@ -129,13 +129,15 @@ end
 
 -- ---- during a fight. Review.lua opens it, tells the casts and closes it: one listener for both.
 -- The target, by its level, its rank and its number: a player is never written down, and neither is the fight.
--- Who heals looks at a friend: his foe is then the one that this friend looks at.
+-- Who heals looks at a friend: his foe is then the one that this friend looks at. Out of a dungeon or a raid, a fight is only kept once a creature
+-- was seen: nothing else tells that he did not fight a player.
 function L.target(ctx)
  if not ctx.foes then return end
  local unit="target"
  if ask(UnitExists,unit) and ask(UnitCanAttack,"player",unit)==false then unit="targettarget" end
  if not ask(UnitExists,unit) or ask(UnitCanAttack,"player",unit)==false then return end
  if ask(UnitIsPlayer,unit) or ask(UnitPlayerControlled,unit) then ctx.player=true;return end
+ ctx.creature=true
  local id=ask(UnitGUID,unit)
  if type(id)=="string" and not ctx.foes[id] then ctx.foes[id]=true;ctx.count=ctx.count+1 end
  if ctx.foe then return end
@@ -151,6 +153,7 @@ function L.open(ctx)
  -- Where players fight each other, he may look at his friends alone.
  local _,place=ask(IsInInstance)
  ctx.player=(place=="pvp" or place=="arena") or nil
+ ctx.creature=(place=="party" or place=="raid") or nil
  L.target(ctx)
 end
 -- The fight is over and the meter was read: r is the row that Review.lua made of it.
@@ -172,7 +175,7 @@ local function average(q)
 end
 local function write(r,ctx)
  local b=book()
- if not b or not b.on or not ctx or not ctx.foes or ctx.player or r.manual or r.duration<L.SHORT or not S.live then return end
+ if not b or not b.on or not ctx or not ctx.foes or ctx.player or not ctx.creature or r.manual or r.duration<L.SHORT or not S.live then return end
  local spells={}
  for id in pairs(r.spells) do spells[#spells+1]=id end
  table.sort(spells)
@@ -268,8 +271,9 @@ function L.level(level,healed)
  L.known[key]=sum
  return sum
 end
--- Which of the two ways is told: what he heals, once he heals and some of it was kept. Who grows up alone heals nobody.
-function L.heals() local b=book();return b and S.review.heals() and next(b.heals)~=nil or false end
+-- Which of the two ways is told: what he heals, once two levels of it make a way, or when his blows make none either. Who grows up alone heals nobody.
+local function two(levels) local first=next(levels);return first~=nil and next(levels,first)~=nil end
+function L.heals() local b=book();return b and S.review.heals() and (two(b.heals) or next(b.heals)~=nil and not two(b.levels)) or false end
 -- The way of the character by its real fights: one average for each level where it kept some.
 function L.levels()
  local b,list=book(),{}
@@ -278,12 +282,14 @@ function L.levels()
  return list
 end
 
--- The level of today, once three fights tell something.
-function L.here()
+-- The level of today: what he heals for who heals, once three fights tell something or when he struck in none.
+function L.today()
  local level=S.live and S.live.level
- local sum=level and (S.review.heals() and L.level(level,true) or L.level(level))
- return sum and sum.fights>2 and sum or nil
+ if not level then return end
+ local healed,struck=S.review.heals() and L.level(level,true) or nil,L.level(level)
+ return healed and (healed.fights>2 or not struck) and healed or struck
 end
+function L.here() local sum=L.today();return sum and sum.fights>2 and sum or nil end
 
 -- ---- the text to copy
 -- As many fights as a request on GitHub holds, the last ones. One line without a space inside its parts: a box of the
