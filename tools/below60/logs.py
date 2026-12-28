@@ -247,6 +247,7 @@ OTHERS={8516,10608,10610,16368,1260198,7294,10298,10299,10300,1075,8914,9756}
 # The strikes of Windfury Totem are his own when a Shaman strikes. What sits on his weapon, by its hits.
 GUSTS={8516,10608,10610}
 IMBUES={'flametongue':(10444,29469,29470),'frostbrand':(8034,8037,10458,16352,16353)}
+PET=5 # a pet: by its skills, two or three seconds apart
 def pause(swing,least=2):
     """The longest pause between two gestures of who still fights, as the addon counts it (Beta.lua, B.pause): what his slowest weapon takes from one blow
     to the next, his haste counted, then a second and a half for a step or a spell. least: 3.5 for a long cast, and for a tank who turns around."""
@@ -329,7 +330,7 @@ def dps(a):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
         p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS or a.role=='enhancement' and e['abilityGameID'] in GUSTS];pets=[]
         his=list_
-        if a.kind=='HUNTER':his,hers=apart(p,list_);hers_=hers;pets=alone(hers)
+        if a.kind=='HUNTER':his,hers=apart(p,list_);hers_=hers;pets=alone(hers,PET)
         # The pace of his weapon says how long a pause is, and his haste the pace: read once at the pace of the weapon alone, then at his.
         mine=weapons(p);ranged=a.kind=='HUNTER';slowest=max(mine,default=0)
         def carried(runs):return world(p,runs,() if ranged else mine)
@@ -387,7 +388,7 @@ def dps(a):
         real=rate(runs,total);more=''
         if hers:
             if span(pets)<45:continue
-            seconds=acting(p,pets,5,hers_) # by its skills, two or three seconds apart
+            seconds=acting(p,pets,PET,hers_)
             pet=rate(pets,seconds);more='   he %.2f, his pet %.2f'%(real/(mine-hers),pet/hers);real+=pet
         shares.append(real/mine);beside[sum(n for ids,n in had if ids)>.5].append(real/mine)
         print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s%s'%(p['level'],g.foe,total,real,mine,real/mine,more,'' if p['sure'] else '   (the level of his talents)'))
