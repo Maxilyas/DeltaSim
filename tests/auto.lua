@@ -84,31 +84,33 @@ do
   error("Missing label "..part.." in "..color)
  end
  local function number(text,face) return "|cff"..tone[face]..text.." DPS|r" end
+ -- The answer is written by hand here, without a word to its tooltip: its sentences hold for a second (Auto.lua).
+ local function again() mockTime=mockTime+1;tip:hover(weapon) end
  r.rows=DeltaSimProfiles.copy(rows)
  local up,down=r.rows[1],r.rows[2]
  up.delta,up.margin,up.percent=3.5,5,0.35
  down.delta,down.margin,down.percent=-8,2,-0.8
  r.best,r.notes,r.preview,r.n=up,{},false,60
- tip:hover(weapon)
+ again()
  -- A gain that its margin can cancel is amber, a loss outside its margin is red. Neither is green.
  assert(has(number("+3,5","same")) and has(number("-8,0","down")) and has("Trop proche") and has("Moins bien") and has("± 5 DPS") and has("± 2 DPS") and not has(number("+3,5","up")),tip:body())
  local roll=S.rollLayout({item=L.bags[1],seconds=25})
  label(roll,"+3,5",tone.same);label(roll,"Trop proche",tone.same);label(roll,"Écart incertain, à 5 DPS près",S.native.dim)
  label(roll,"+3,5 ± 5 DPS",tone.same);label(roll,"-8 ± 2 DPS",tone.down)
  r.preview=true
- tip:hover(weapon)
+ again()
  assert(has("Estimation en cours") and has(number("+3,5","same")) and has(number("-8,0","down")),tip:body())
  r.preview=false
  r.notes={"Limite"}
- tip:hover(weapon)
+ again()
  -- An answer with a limit is never a yes or a no, whatever the size of its number.
  assert(has("À vérifier") and has("Limite") and has(number("+3,5","same")) and has(number("-8,0","same")) and not has("Mieux") and not has("Moins bien"),tip:body())
  r.notes={}
  up.delta,up.margin,down.delta=0,0,-0.01
- tip:hover(weapon)
+ again()
  assert(has("Pareil") and has("Aucun écart de DPS") and has(number("0,0","same")),tip:body())
  r.rows,r.best,r.preview,r.notes,r.n=rows,best,preview,notes,fought
- tip:hover(weapon)
+ again()
  assert(tip:body()==predicted)
 end
 local _,prepared=L.plan(L.bags[1])

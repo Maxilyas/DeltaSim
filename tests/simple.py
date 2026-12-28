@@ -286,7 +286,7 @@ assert(shift==15 and window==15,shift.." "..window)
 -- Shift teaches the first one, the second one follows at once.
 DeltaSimDB.hinted=nil;read(720,true);assert(read(720):find("/dsim : objectifs",1,true))
 -- The window was seen: nothing more to learn.
-SlashCmdList.DELTASIM("");settle();assert(S.tour.step==1);S.tour.stop();S.frame:Hide();settle();assert(not read(720):find("/dsim",1,true),read(720))
+SlashCmdList.DELTASIM("");settle();assert(S.tour.step==1);S.tour.stop();S.frame:Hide();settle();mockTime=mockTime+1;assert(not read(720):find("/dsim",1,true),read(720))
 return "A new player: told once in the chat, then under the tooltips until the window opens OK"
 '''))
     vm=character("ROGUE",27,saved="{version=1,window=24,simple=1,characters={}}")

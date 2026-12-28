@@ -125,7 +125,7 @@ for _,case in ipairs({
  assert(I.summary(partial,row)==label and select(2,V.answer(v.rows[v.best]))==answer,label)
  assert(has(S.rollLayout(roll),label),label)
  L.pick=hat;assert(has(S.layout(),answer),answer)
- tip:hover(hat.link)
+ mockTime=mockTime+1;tip:hover(hat.link) -- its sentences hold for a second (Auto.lua)
  assert(tip:body():find((V.phrase(v.rows[v.best],nil,true)),1,true) and (tip:body():find("Mieux",1,true)~=nil)==(label=="Gain probable"),tip:body())
  tip:Hide()
 end
