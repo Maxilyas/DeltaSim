@@ -88,6 +88,16 @@ def bite(q,_):
 def faerie(q,_):
     assert q['lasts']==40,q['id'];return 99,-only(q,'E_APPLY_AURA','A_MOD_ARMOR_NO_MODS')['points'],q['mana']
 def taught(q,_):return 99,
+# ---- the techniques of a bear (DruidBear.lua), who pays them with rage.
+def maul(rage,wait):
+    def read(q,_):
+        assert (q['mana'],q['wait'])==(10*rage,wait),q['id'];return 99,steady(only(q,'E_WEAPON_DAMAGE'))['points']
+    return read
+def wide(q,_):
+    e=steady(hurts(q));assert (q['mana'],e['power'],e['width'])==(200,.03,0),q['id'];return 99,e['points']
+def lacerate(q,_):
+    # The blow is a fifth of the paw for each stack, whatever the rank (lacerate.go).
+    e=steady(only(q,'E_APPLY_AURA','A_PERIODIC_DAMAGE'));assert (q['mana'],q['lasts'],e['every'],only(q,'E_DUMMY')['points'])==(150,15,3,20),q['id'];return 99,e['points']
 def shared(percent):
     """What costs a share of the mana that his level gives."""
     def read(q,_):assert q['percent']==percent,q['id'];return 99,
@@ -113,10 +123,12 @@ SHAMAN=[('bolt','LightningBolt',lambda q,j:(*blow(q),q['cast']),BLOW+', then the
 CAT=[('form','CatForm',shared(55),'his form'),('claw','Claw',swipe(140,45),'Claw: its points'),('shred','Shred',swipe(200,60),'Shred: its points'),('ravage','Ravage',swipe(435,60),'Ravage: its points'),
  ('rake','Rake',rake,'Rake: its points, those of a tick'),('rip','Rip',rip,'Rip: the points of a tick, what each combo point adds'),
  ('bite','FerociousBite',bite,'Ferocious Bite: its points, how far they roll, what each combo point adds, what each point of energy that is left adds'),
- ('faerie','FaerieFire',faerie,'Faerie Fire: the armor that it takes away, its mana out of his form'),('innervate','Innervate',shared(5),'Innervate'),('omen','16864',taught,'Omen of Clarity'),('poised','1328829',taught,'Poised')]
+ ('faerie','FaerieFire',faerie,'Faerie Fire: the armor that it takes away, its mana out of his form'),('innervate','Innervate',shared(5),'Innervate'),
+ ('bear','BearForm',shared(55),'the form of a bear'),('maul','Maul',maul(15,0),'Maul: its points'),('gore','PrimalBite',maul(20,6),'Primal Bite: its points'),
+ ('swipe','Swipe',wide,'Swipe: its points'),('lacerate','Lacerate',lacerate,'Lacerate: a tick of one stack'),('omen','16864',taught,'Omen of Clarity'),('poised','1328829',taught,'Poised')]
 # The class, the file, the folder of the reference, what the file says of itself, the spells.
 FILES=[('SHAMAN','ShamanStrikeRanks.lua','sim/shaman','the spells of the Shaman who strikes, the first one first. A rank: its spell, the level that teaches it, its mana, the\n-- last level that adds to it, then its numbers.',SHAMAN),
- ('DRUID','CatRanks.lua','sim/druid','the techniques of the cat, the first one first. A rank: its spell, the level that teaches it, then its numbers.',CAT)]
+ ('DRUID','CatRanks.lua','sim/druid','the techniques of the cat and of the bear, the first one first. A rank: its spell, the level that teaches it, then its numbers.',CAT)]
 ladders={}
 def ladder(name):
     if name.isdigit():return [int(name)]
@@ -138,10 +150,11 @@ def paws():
         row=i['scalingOptions']['0']
         for to,one in ((out,row),(weaker,row.get('reducedCasterWeaponDamage') or {})):
             if not one.get('unroundedDps') or not one.get('weaponDamageMin'):continue
-            mean=(one['weaponDamageMin']+one['weaponDamageMax'])/2/i['weaponSpeed'];low,high=cat_rows.paw(one['unroundedDps'])
-            if (low,high)!=(max(1,math.floor(mean*.8)),max(1,math.floor(mean*1.2+.5))):to[id]=low*1000+high
+            mean=(one['weaponDamageMin']+one['weaponDamageMax'])/2/i['weaponSpeed']
+            cat,bear=(cat_rows.paw(one['unroundedDps'],pace) for pace in (1,2.5))
+            if any(p!=(max(1,math.floor(mean*pace*.8)),max(1,math.floor(mean*pace*1.2+.5))) for p,pace in ((cat,1),(bear,2.5))):to[id]=bear[0]*10**9+bear[1]*10**6+cat[0]*1000+cat[1]
     def rows_(t):return ','.join('[%d]=%d'%q for q in t.items())
-    return '-- the paw of the weapons whose tooltip does not tell it to the point, then with a suffix for casters: its lowest blow times a\n-- thousand, and its highest\npaws={'+rows_(out)+'},\nweaker={'+rows_(weaker)+'},'
+    return '-- the paw of the weapons whose tooltip does not tell it to the point, then with a suffix for casters: its lowest blow times a\n-- thousand, and its highest; before them, times a million, the same for a bear, whose blow is that of two seconds and a half\npaws={'+rows_(out)+'},\nweaker={'+rows_(weaker)+'},'
 def text(key,folder,about,spells):
     ladders.clear();ladders.update(re.findall(r'^\t(\w+):\s+spelldata\.Ranked\(([\d, ]+)\)',(ref/folder/'spell_data_auto_gen.go').read_text(encoding='utf8'),re.M))
     sha=subprocess.run(['git','rev-parse','HEAD'],cwd=ref,capture_output=True,text=True,check=True).stdout.strip()

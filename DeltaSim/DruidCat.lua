@@ -123,11 +123,11 @@ function D.raw(p)
  return {str=65+r[1]+(t.str or 0),agi=60+r[2]+(t.agi or 0),int=100+r[4]+(t.int or 0)}
 end
 -- What his form adds: Heart of the Wild to the Strength of a cat, attack power and critical strikes (forms.go, talents_restoration.go). Two
--- points of attack power for each level, 180 at once for a bear, half a point more for each rank of Predatory Strikes.
+-- points of attack power for each level, three for a bear, half a point more for each rank of Predatory Strikes.
 function D.shape(p)
  local has,t=p.talents,p.stats
  local level,bear=p.level or 60,D.bears(p)
- return bear and 1 or 1+.02*(has.heartOfTheWild or 0),(bear and 180 or 2*level)+.5*level*(has.predatoryStrikes or 0)+(t.feral or 0),3*(has.sharpenedClaws or 0)
+ return bear and 1 or 1+.02*(has.heartOfTheWild or 0),(bear and 3 or 2)*level+.5*level*(has.predatoryStrikes or 0)+(t.feral or 0),3*(has.sharpenedClaws or 0)
 end
 function D.bears(p) return (p.options or {}).style=="bear" end
 -- What several buffs give alike, and the strongest alone counts: his own aura is one of them.
@@ -145,7 +145,7 @@ function D.sheet(p,b)
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  -- Before level 20 he has no form of a cat: nothing here says what he does there.
  local G,low=p.level<60 and DeltaSimGrowth,bare(p)
- if G and not D.known(p).form then p.error=T("error.level") end
+ if G and not D.known(p)[bear and "bear" or "form"] then p.error=T("error.level") end
  local r=low and {0,0,0,0,0} or races[p.race] or races.Tauren
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult=mult
@@ -154,7 +154,7 @@ function D.sheet(p,b)
  p.strength,p.agility,p.stamina=whole(raw.str,wild),whole(raw.agi),whole((low and low.sta or 70)+r[3]+(t.sta or 0),bear and 1+.04*rank"heartOfTheWild")
  p.intellect=whole(raw.int,1+.02*rank"heartOfTheWild")
  p.spirit=whole((low and low.spi or 110)+r[5]+(t.spi or 0),(1+.05*rank"livingSpirit")*(b.gear[18]==249396 and 1.05 or 1))
- p.maxHealth=((low and low.hp or 1483)+20+(p.stamina-20)*15+(t.hp or 0)+(bear and D.thick or 0))*(b.race=="Tauren" and 1.05 or 1)
+ p.maxHealth=((low and low.hp or 1483)+20+(p.stamina-20)*15+(t.hp or 0)+(bear and D.thick(p.level) or 0))*(b.race=="Tauren" and 1.05 or 1)
  p.baseMana=low and low.mana or 1244 -- what the level gives alone: his form costs a share of it
  p.mana=p.baseMana+20+(p.intellect-20)*15+(t.mana or 0)
  p.mp5=t.mp5 or 0

@@ -47,11 +47,12 @@ end
 -- Before level 60 (Foe.lua, F.outlasts). Shield Block comes at level 16: with it, thirty real Warriors block thirteen blows in a hundred
 -- more than their shields say (docs/AVANT-60.md).
 function DeltaSimFoe.brings(p) return (D.facing(p,{taken=D.STANCE.taken,raised=p.level>=16 and .13 or 0})) end
-function D.guard(c,p,foe)
+-- ranks: those of his level (WarriorRanks.lua).
+function D.guard(c,p,foe,ranks)
  local T,known,price=c.talents,c.known,c.price
  local function t(name) return T[name] or 0 end
  local shield=(DeltaSimCatalog.items[(p.equipment or {})[17]] or {}).wt=="Shield"
- c.tank,c.shielded,c.slams=true,shield,t"shieldSlam">0
+ c.tank,c.shielded,c.slams=true,shield,ranks.bash~=nil and t"shieldSlam">0
  c.creature=foe(p,{taken=D.STANCE.taken,life=p.maxHealth,weakens=205,slows=1+.2*(1+DeltaSimFoe.set(p,"clap")/100)})
  local boss=c.creature.boss
  c.bastion=shield and 1+.02*t"bastion" or 1
@@ -59,9 +60,12 @@ function D.guard(c,p,foe)
  for id,n in pairs(COST) do price[id]=n-(id==2565 and 0 or t"focusedRage") end
  price[11581]=price[11581]-2*t"improvedThunderClap"
  price[11556]=price[11556]*(1-.05*t"boomingVoice")
+ -- Before level 60 he fights for his damage: five Sunder Armors would outlast a creature, and real tanks land one in fifteen seconds; a
+ -- Thunder Clap costs more than it deals to a single one (docs/AVANT-60.md).
  -- What this stance does not allow, what his shield does, and what he leaves to another of his group. Nobody knows what the shout takes from a creature: he keeps it for a boss.
- for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield,[11556]=boss and c.habits.demo,[11581]=c.habits.thunder,[11574]=c.habits.rend,[11597]=c.habits.sunder,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
+ for id,yes in pairs({[23925]=shield and c.slams,[2565]=shield and ranks.guard~=nil,[11556]=boss and c.habits.demo,[11581]=c.habits.thunder and ranks.clap~=nil,[11574]=c.habits.rend and ranks.rend~=nil,[11597]=c.habits.sunder and ranks.sunder~=nil and (c.level==60 or p.options.sunder~=nil),[11601]=ranks.revenge~=nil,[11585]=false,[20662]=false,[7373]=false,[1310222]=false,[12723]=false,[18499]=false,[1719]=false}) do known[id]=yes end
  c.revenge,c.revengeFlat,c.clap=1+.2*t"improvedRevenge",DeltaSimFoe.set(p,"revenge"),1+DeltaSimFoe.set(p,"clap")/100
+ c.bash,c.answer,c.thunder=ranks.bash or {0,0,0,0},ranks.revenge or {0,0,0,0},ranks.clap or {0,0,0,0}
  c.counters=boss -- Retaliation, once in a quarter of an hour
  DeltaSimFoe.judge(c,p.options.aim or "hold",c.creature.life)
 end
@@ -70,6 +74,7 @@ end
 function D.stand(c,K,f)
  local now,rage,roll,gain,record,schedule,targets=f.now,f.rage,f.roll,f.gain,f.record,f.schedule,f.targets
  local known,price,cost,foe=c.known,c.price,c.costs,K.foe
+ local bash,parry,thunder=c.bash,c.answer,c.thunder
  local shield,maxRage,more=c.shielded,c.maxRage,c.vsMob and 1.05 or 1
  local revAt,clapAt,blockAt,clapUntil,shoutUntil,opUntil,blocks,counters
  local flat,fed -- the threat of what lands, and of the rage that he is given
@@ -110,9 +115,9 @@ function D.stand(c,K,f)
  K.cleave=CLEAVE
 
  -- ---- his techniques
- K.strike(23925,"Shield Slam",f.slam,1.5,0,nil,function() return 640.0285714+29.9428571*roll("slam damage")+2*foe.value() end,nil,function() f.slam(snap(now()+6)) end,true,9)
+ K.strike(23925,"Shield Slam",f.slam,1.5,0,nil,function() return bash[3]+bash[4]*roll("slam damage")+2*foe.value() end,nil,function() f.slam(snap(now()+6)) end,true,9)
  K.strike(11601,"Revenge",function() return revAt end,1.5,0,function() return opUntil>now() end,function()
-  return (109.0704225+c.revengeFlat+23.8591549*roll("revenge damage")+.25*f.power()+f.flat())*c.revenge-f.flat()
+  return (parry[3]+c.revengeFlat+parry[4]*roll("revenge damage")+.25*f.power()+f.flat())*c.revenge-f.flat()
  end,nil,function() revAt,opUntil=snap(now()+5),now() end,true)
  local revenge,slams=record("Revenge"),record("Shield Slam")
  local slammed=slams.hits+slams.crits -- those of the fights before
@@ -121,9 +126,9 @@ function D.stand(c,K,f)
  K.spellbook(11581,function() return clapAt end,1.5,nil,function()
   clapAt=snap(now()+6);clap.casts=clap.casts+1
   for j=1,min(4,targets(now())) do
-   if f.spell(clap,(103+.07*f.power())*c.clap,roll(j==1 and "clap" or "clap others"),false,false,true) then
-    foe.slow(j,30)
-    if j==1 then clapUntil=snap(now()+30) end
+   if f.spell(clap,(thunder[3]+.07*f.power())*c.clap,roll(j==1 and "clap" or "clap others"),false,false,true) then
+    foe.slow(j,thunder[4])
+    if j==1 then clapUntil=snap(now()+thunder[4]) end
    end
   end
  end)
@@ -151,10 +156,11 @@ function D.stand(c,K,f)
  -- ---- his list (ui/specs/warrior/protection/apls/default.apl.json), read as those of WarriorRotation.lua are. 0 stands for worn
  -- pieces, racials and explosives, -1 for the potion. What waits for a low life (Last Stand, Shield Wall) never goes: he is healed.
  do
+  local young=c.level<60
   local dual,exposed,own,plain,strong=c.dw,c.exposed,not c.raidShout,c.plainPotion and known[-1],c.ragePotion and known[-1]
   -- He raises his shield with rage to spare, or when Revenge will soon need the block. The list asks whether Revenge is open
   -- already, of an aura that is not there: the reference drops the question.
-  local function guards(t,soon,rage_) return shield and blockAt<=soon and rage_>=cost[2565] and (rage_>=40 or revAt-t<=1.5) end
+  local function guards(t,soon,rage_) return known[2565] and blockAt<=soon and rage_>=cost[2565] and (rage_>=40 or revAt-t<=1.5) end
   local function free(t,soon,gcd,rage_,left,_,foes,_,_,_,_,react,slamAt,_,_,_,_,_,_,wishAt,_,_,bloodAt,_,swingsAt,cdsAt,potAt,ownUntil,_,_,rendUntil,seen,sunderUntil,press)
    local delay=slamAt-t>=1.5 -- there is room before the next Shield Slam
    if cdsAt<=t and gcd<=t then return 0 end
@@ -165,28 +171,28 @@ function D.stand(c,K,f)
    if guards(t,soon,rage_) then return 2565 end
    local clap_=known[11581] and clapAt<=soon and rage_>=cost[11581]
    if foes>2 and clap_ then return 11581 end
-   if opUntil>t and revAt<=soon and rage_>=cost[11601] then return 11601 end
+   if known[11601] and opUntil>t and revAt<=soon and rage_>=cost[11601] then return 11601 end
    if known[23925] and slamAt<=soon and rage_>=cost[23925] then return 23925 end
    if known[23894] and slamAt<=soon and rage_>=cost[23894] then return 23894 end
    if known[21553] and slamAt<=soon and rage_>=cost[21553] then return 21553 end
    -- Alone, not over the slow of Thunderfury: the only piece that the list asks about.
-   if clap_ and (foes>1 or clapUntil-t<=6 and foe.chilled(27648)<=t) then return 11581 end
+   if clap_ and (foes>1 or not young and clapUntil-t<=6 and foe.chilled(27648)<=t) then return 11581 end
    local bare=known[11597] and not exposed and rage_>=cost[11597]
    if bare and f.sunders()<5 then return 11597 end
    if known[11556] and shoutUntil-t<=6 and rage_>=cost[11556] then return 11556 end
-   if own and ownUntil-t<=3 and rage_>=cost[11551] then return 11551 end
+   if own and known[11551]~=false and ownUntil-t<=3 and rage_>=cost[11551] then return 11551 end
    if known[11574] and rendUntil+react<=t and (delay or dual) and rage_>=cost[11574] then return 11574 end
    if bare and (seen<5 or delay and sunderUntil-t<=10) then return 11597 end
    if press and foes==1 and rage_>=max(20,cost[11567]) then return 11567 end
-   if press and foes>1 and rage_>=max(40,cost[20569]) then return 20569 end
-   if rage_<90 and gcd<=t and bloodAt<=soon then return 2687 end
+   if press and foes>1 and known[20569]~=false and rage_>=max(40,cost[20569]) then return 20569 end
+   if rage_<90 and gcd<=t and bloodAt<=soon and known[2687]~=false then return 2687 end
    if known[11597] and (delay or dual) and rage_>=cost[11597] then return 11597 end
   end
   -- What goes beside the global cooldown.
   local function locked(t,soon,_,rage_,_,_,foes,_,_,_,_,react,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,press)
    if guards(t,soon,rage_) then return 2565 end
    if press and foes==1 and rage_>=max(20,cost[11567]) then return 11567 end
-   if press and foes>1 and rage_>=max(40,cost[20569]) then return 20569 end
+   if press and foes>1 and known[20569]~=false and rage_>=max(40,cost[20569]) then return 20569 end
   end
   local function may(rage_,press,_,_,foes)
    local t=now()

@@ -352,6 +352,7 @@ function W.tilt(row,id,base)
  local fights=row.list.fights
  local said=fights and (fights.side or "kill") -- the side that it answers for, whose weights it replaces
  local kills=said=="kill"
+ local held=fights and fights.holds -- how long a tank would hold, when it is his damage that he asked for (Beta.lua)
  local function put(word,delta,side,none)
   -- The fights counted already what Intellect gives to the blows and to the spells: it is mana that is left.
   local v=delta*(kills and side=="mana" and mere[word] or w[word] or none or .1*one)/one
@@ -365,7 +366,7 @@ function W.tilt(row,id,base)
   if fact.delta and fact.key=="unskilled" then
    -- An hour of practice: the whole cost today, nothing once it is over.
    less=less-fact.delta*((w.hit or 0)+(w.crit or 0))/one
-  elseif row.open=="guard" and fact.key=="armorValue" and said~="hold" then
+  elseif row.open=="guard" and fact.key=="armorValue" and said~="hold" and not held then
    -- Alone between two white pieces, armor decides.
    fact.weight=put("armorValue",fact.delta,"hold",.04*one);signs[fact.delta>0 and "up" or "down"]=true
   elseif fact.delta and fact.neutral then
@@ -373,7 +374,8 @@ function W.tilt(row,id,base)
    if fact.key=="dps" and fact.slot~=18 and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then aside(fact.delta*(w[hands[fact.slot]] or 0)/one) end
   elseif fact.delta then
    local side,v=W.side(fact),0
-   if answers(said,side) then
+   if held and side=="hold" then v=fact.delta*(w[fact.key] or 0)/one -- only to tell which one says the most
+   elseif answers(said,side) then
     if side=="hold" and fact.key=="agi" then put("crit",fact.delta*DeltaSimGrowth.agility(S.live.level),"kill",0) end
    elseif fact.force then for _,q in ipairs(fact.parts) do v=v+put(q[1],q[2],side) end
    elseif fact.both then v=put(fact.key,fact.delta,side,0)+put(fact.both,fact.delta,side,0)
@@ -389,6 +391,12 @@ function W.tilt(row,id,base)
   -- torn: how far a healer takes it, on the other side (Foe.lua).
   local v=fights.delta/fights.rate
   gap=gap+v;rest=rest+math.max(0,fights.margin-.003*fights.dps,fights.torn or 0)/fights.rate;fights.weight=v
+  signs[v>0 and "up" or v<0 and "down" or "none"]=true
+ end
+ -- It tempers the number that he asked for, and never turns it round either.
+ if held then
+  local v=held.delta/held.rate
+  gap,stats,flow=gap+v,stats+v,flow+v
   signs[v>0 and "up" or v<0 and "down" or "none"]=true
  end
  local new,old=db.items[id],db.items[row.old]
@@ -418,8 +426,8 @@ function W.tilt(row,id,base)
  local low,high=gap-open-rest-less,gap+open+rest+more
  -- A weapon that strikes a twentieth harder and leaves a tank weaker, or the other way round: he chooses. So does his healer.
  if said=="hold" then
-  local held=db.items[base.gear[16]] or {}
-  if fights.torn or struck*fights.delta<0 and math.abs(struck)>.05*((held.low or 0)+(held.high or 0))/2/math.max(.1,held.speed or 1) then low,high=math.min(low,-1e-6),math.max(high,1e-6) end
+  local worn=db.items[base.gear[16]] or {}
+  if fights.torn or struck*fights.delta<0 and math.abs(struck)>.05*((worn.low or 0)+(worn.high or 0))/2/math.max(.1,worn.speed or 1) then low,high=math.min(low,-1e-6),math.max(high,1e-6) end
  end
  local function side() return low>1e-9 and "gain" or high<-1e-9 and "loss" or nil end
  local told=side()
@@ -505,7 +513,8 @@ function W.sides(list)
  end
  -- More armor and less life: one number says what they make together.
  local fights=list and list.fights
- if fights and fights.side and out[fights.side] and math.abs(fights.delta)>fights.margin and not fights.torn then out[fights.side]=fights.delta>0 and "gain" or "loss" end
+ local one=fights and (fights.side and fights or fights.holds)
+ if one and out[one.side] and math.abs(one.delta)>one.margin and not one.torn then out[one.side]=one.delta>0 and "gain" or "loss" end
  return out[W.job()],out.hold,out.mana
 end
 -- The facts of a trade-off that has both sides, what the player is there for first. Nil otherwise.

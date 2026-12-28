@@ -19,7 +19,7 @@ B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,
 -- (PriestCombat.lua).
 function B.who()
  local D=S.class and S.class.combat
- return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key)
+ return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key..(S.fought and S.fought.side=="hold" and ".tank" or ""))
 end
 function B.among() return B.real[B.who() or ""] end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
@@ -75,6 +75,9 @@ local DOUBT,ARMED=.15,.005
 -- How much of his spells is Shadow, or Fire: what separates this from 304 real players, told twice (docs/AVANT-60.md). The first number is
 -- for who mixes two schools, the second for who casts one alone. Nobody has a doubt there but a Druid: without Eclipse, some cast Wrath.
 local SCHOOL,OTHERS,ONLY={WARLOCK={.1,0},DRUID={.1,.9}},{.17,0},.97
+-- The spells of a tank Paladin strike as many creatures as there are: from one alone to three, a point of spell damage is worth so much less
+-- or more than with two.
+local MANY=.45
 local magic={["arcane+"]=true,["fire+"]=true,["frost+"]=true,["holy+"]=true,["nature+"]=true,["shadow+"]=true}
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -83,10 +86,13 @@ local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 
 -- Can he fight at his level? Then: does his role? One of them can need more levels than the other: a cat has no form before level 20
 -- (DruidCat.lua).
-local function first() return math.max(FROM,S.class.combat and S.class.combat.first or 0) end
-local function reached()
+local function first(role)
+ role=role or S.roles.now
+ return math.max(FROM,(not role or role.side~="hold") and S.class.combat and S.class.combat.first or 0)
+end
+local function reached(role)
  local level=S.live and S.live.level
- return level~=nil and S.class~=nil and S.class.engine~=nil and level>=first() and level<60 or false
+ return level~=nil and S.class~=nil and S.class.engine~=nil and level>=first(role) and level<60 or false
 end
 local function kills() return not S.roles.now or S.roles.early() end
 function B.possible() return reached() and kills() or false end
@@ -96,14 +102,15 @@ function B.on() return wanted() and B.possible() end
 -- false: no DPS stands anywhere. The fact that it gives says its side: it takes the place of what this side counts (Path.lua), as the fights
 -- take that of all that kills.
 B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts}
-function B.answers()
+-- Not when he asked what he strikes for: his fights say it (Roles.lua, R.aim). either: whatever he asked.
+function B.answers(either)
  local level=S.live and S.live.level
- return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil
+ return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil and (either or S.fought~=S.roles.now)
 end
 -- Its side, unless the player turned the beta off.
 function B.answer() return B.answers() and wanted() and S.roles.now.side or nil end
 -- Before the role of the character is known (Roles.lua).
-function B.level() return wanted() and reached() end
+function B.level(role) return wanted() and reached(role) end
 -- Why no DPS stands there, in one sentence: it waits for a click, or for a level. Nothing for a role that does not kill, nor once it is on.
 function B.hint()
  local level=S.live and S.live.level
@@ -199,9 +206,11 @@ function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,
 -- The creature in front of him: it parries, it blocks and it strikes back.
 local function creature(level) return {level=level,armor=G.creature(level),front=true} end
 local fight={}
+-- A tank is judged where he holds the others' place: in a dungeon, two at once (Foe.lua, F.meets).
+local function holds() return S.fought~=nil and S.fought.side=="hold" end
 function B.settings()
- local level=S.live.level
- if fight.level~=level then fight={level=level,duration=LONG,durationVariation=AROUND,target=creature(level)} end
+ local level,role=S.live.level,holds()
+ if fight.level~=level or fight.holds~=role then fight={level=level,holds=role,duration=LONG,durationVariation=AROUND,target=role and DeltaSimFoe.meets(level) or creature(level)} end
  fight.rates=DeltaSimDB.rates
  return fight
 end
@@ -231,7 +240,8 @@ DeltaSimStage.over(M,"build",function(build) return function(b,settings)
  -- role: the spells of a Mage follow the page that he reads, not only his talents.
  b.lack,b.unlearned,b.shots,b.role=lacking(b),unlearned(),carried(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
- for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] then p.options[key]=true end end
+ -- A Consecration is for several: a tank meets two at once.
+ for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] and not (holds() and key=="noConsecration") then p.options[key]=true end end
  return p
 end end)
 -- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
@@ -259,7 +269,7 @@ end
 -- The same words as for a fight of level 60 (Modes.lua).
 function B.context()
  local f=B.settings()
- return {key="beta",duration=f.duration,variation=f.durationVariation,level=f.target.level,armor=f.target.armor,targets=1,warnings={},raidBuffs=false,raidDebuffs=false}
+ return {key="beta",duration=f.duration,variation=f.durationVariation,level=f.target.level,armor=f.target.armor,targets=f.target.count or 1,warnings={},raidBuffs=false,raidDebuffs=false}
 end
 
 -- ---- the worth of each statistic, around what the character wears
@@ -301,7 +311,9 @@ local function changed(terms,point)
  local size,spell,school=0,0,0
  for _,t in ipairs(terms) do
   local v,word=t.times*t.step.mean,t.step.name
-  if word=="sp+" then spell=spell+v
+  if word=="sp+" then
+   spell=spell+v
+   if holds() then school=school+MANY*math.abs(v) end
   elseif magic[word] then
    spell=spell+v
    if point then school=school+(SCHOOL[S.class.key] or OTHERS)[math.abs(t.step.mean)<ONLY*60*point and 1 or 2]*math.abs(v) end
@@ -319,7 +331,7 @@ local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.
 -- before and after: the totals of both, that the comparison has already (Facts.lua).
 function B.tell(sheet,trial,slot,near,before,after)
  if B.answers() then return after and B.answer() and B.sides[S.roles.now.side](sheet,trial,slot,before,after) or nil end
- if B.quiet==GetTime() or not B.on() then return end
+ if B.quiet==GetTime() or not B.on() or S.fought and S.fought~=S.roles.now then return end
  local m=around(sheet)
  if not m then return end
  local key=near and sign(trial)
@@ -369,6 +381,11 @@ function B.tell(sheet,trial,slot,near,before,after)
   out.delta,out.margin=out.delta+swings,out.margin+math.abs(swings)
  end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
+ -- A tank who asked for his damage reads what it costs him to hold (Verdict.lua, V.measures).
+ if holds() and after then
+  local one=DeltaSimFoe.outlasts(sheet,trial,slot,before,after)
+  out.holds,out.beside=one,one and {{word="hold",delta=one.delta,margin=math.max(one.margin,one.torn or 0),share=one.delta}}
+ end
  return out
 end
 -- Do the fights of this level play what these two weapons do, or is there nothing to play?
