@@ -8,6 +8,7 @@ Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaq
 
 - **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier, et le conseil qui s’affiche quand les sacs n’ont rien de mieux. L’infobulle s’arrête à la barre, qui montre la marge ; avec Maj, la marge a son nombre et la bêta est nommée.
 - **Avec ce que tu portes déjà, il ne se tait pas non plus** : l’huile, la pierre ou les poisons qui manquent à son arme, et deux armes dans la mauvaise main, disent ce qu’ils rapporteraient ([lesquels](PROGRESSION.md)). Un Voleur de niveau 40 aux lames nues y gagne 17 DPS sur 132.
+- **Un rang qui l’attend** s’y ajoute : [une technique qu’il connaît, dont un meilleur rang est ouvert à son niveau](#un-rang-qui-attend).
 - **Son prochain point de talent** : dans les arbres, chaque talent où un point peut aller aujourd’hui dit ce que ce point ajouterait, sur sa route ou non (`R.worth`, `RoomTalents.lua`). Un talent qui ne rapporte rien dans ce combat ne porte aucun nombre : il peut servir ailleurs.
 - **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).
 - **Son total est en bas de la fenêtre**, « ≈ 93 DPS à ton niveau (bêta) », et la page Combat le détaille technique par technique.
@@ -141,6 +142,18 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 - **Un félin et un Chaman Amélioration font un tiers de moins**, à tous les niveaux. Leurs coups frappent comme le calcul : c’est leur rythme qui est plus lent.
 - **Les autres lanceurs de sorts font, comme le Mage, un quart de moins.** Leurs sorts frappent comme le calcul : ce qui manque, c’est surtout le temps où ils ne lancent rien, 11 à 61 % selon la classe et le niveau. Rejoués à leur façon, ils sont à 0,74 à 0,80 fois l’estimation.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
+
+## Un rang qui attend
+
+« Claw (Rank 6). Un rang pour ton familier. ≈ +8,1 DPS. » Le jeu ne prévient pas quand une technique a un meilleur rang. La page Équipement le dit, sous « Avec ce que tu portes déjà » (`ranks`, `Tips.lua`) :
+
+- **Une technique, la plus forte**, et une pour le familier d’un Chasseur. Jamais une liste.
+- **Le nombre vient des combats de son niveau**, la même fiche avec ce rang et sans lui (`b.taught`). Il n’est dit qu’au-delà de sa marge, et d’un demi-DPS.
+- **Le client doit dire non, et oui à un rang plus bas** (`B.waiting`, `Beta.lua`). Un client qui répond non à tout ne dit rien, et une technique dont le joueur ne connaît aucun rang est un choix. Un clic l’écarte : ce rang n’est plus proposé.
+- **Dès qu’il l’apprend**, le client le dit, l’estimation change et le conseil s’en va. Tant que la carte de niveau nomme cette technique à l’écran, la page se tait.
+- **Pour le familier**, seul compte ce qui est prouvé : son niveau à lui, les techniques de sa famille, et les points d’entraînement qui lui restent (`C_PetInfo.GetPetTrainingPoints`). La fenêtre de l’entraîneur du client montre ce prix, et le texte de Beast Training dit qu’il faut d’abord savoir enseigner ce rang. Où l’apprendre n’est écrit nulle part pour WoW Forever : l’addon ne le dit pas.
+
+**C’est fréquent.** Dans les journaux publics, 16 à 48 % des joueurs lancent une technique à un rang dépassé, selon la classe, parfois par choix : un petit rang coûte moins de mana. Le client, lui, dit ce qui n’est pas appris. Les familiers sont plus en retard : entre les niveaux 34 et 41, 25 sur 29 n’ont pas le rang de Griffe que leur maître pourrait leur apprendre. Pour qui aurait un rang de retard partout au niveau 43, le plus utile vaut 2 DPS à un Paladin et 23 à un Chaman Amélioration.
 
 ## Ce qui reste incertain
 
@@ -293,6 +306,7 @@ Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau
 - `b.at` : le niveau où se jouent les combats. Absent, c’est 60. Jamais `b.level` : un personnage de niveau 52 lit aussi ce que sa pièce vaudra au niveau 60 ;
 - `b.lack` : `{[16]=n,[17]=n}`, les points de compétence qui manquent à chaque main ;
 - `b.unlearned` : `{[sort]=true}`, les rangs que le client dit inconnus ;
+- `b.taught` : `{[sort]=true ou false}`, ce qu’une question donne ou retire au joueur, à côté de ce que dit le client ;
 - `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face. Elle pare, bloque un point et frappe alors toutes les deux secondes. Pour jouer le combat de WoWSims, qui ne frappe pas : `strikes=false`, et `block`, 54 pour un boss ;
 - `b.shots` : `{ammo=dégâts par seconde, quiver=pour cent}`, ce qu’un Chasseur porte pour son arc. Absents, ce que vendent les marchands de son niveau, et un carquois de 10 %, 12 % au niveau 30, 13 % au niveau 40.
 
