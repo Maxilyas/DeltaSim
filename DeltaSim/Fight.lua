@@ -92,6 +92,9 @@ local opened,awake,fresh,job,tried,sheet,failed,asked
 local lacking
 local function rest() awake,lacking=nil,nil;worker:SetScript("OnUpdate",nil) end
 function F.hungry() return opened and awake and lacking or false end
+-- A series of this page is under way: the fights of the beta wait for its end (Beta.lua). One after the other in each image, they would throw
+-- away what the other had begun, and a slow computer would never end a single fight.
+function F.holds() return awake and job~=nil end
 local function ready()
  if S.ep or not S.engine or not S.live or not S.sheet or S.stale or not S.beta.plays() then return end
  local p=S.profile()

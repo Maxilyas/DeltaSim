@@ -157,6 +157,23 @@ assert(S.workshop.change(function(z) local ok,why=M.equip(z,16,find("Mace"));if 
 lacks[55]=0;mockEvent("SKILL_LINES_CHANGED");rest();whole(16,"a point of weapon skill")''')
     print("What the lists keep falls with the talents learned, where they go, a second weapon, plate and a point of weapon skill OK")
 
+def paired(name):
+    """A piece changed with the page Combat open: that page and the pieces under the mouse both ask for fights. One waits for the other, and
+    both end: in turns, each would throw away what the other began, image after image."""
+    vm=session(name,40)
+    print(vm.execute('''
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.navigate(3);S.Draw();settle()
+local other;for _,one in ipairs(pieces(400,3)) do if one.item.info.low and one.slot==16 then other=one.item.id;break end end
+worn39[16]=other;if db.items[other].hand==4 then worn39[17]=nil end
+mockEvent("PLAYER_EQUIPMENT_CHANGED",16);for i=1,3 do advance() end;S.Draw()
+for _,one in ipairs(pieces(60,7)) do lines(one.item.id) end
+assert(B.awake and S.fight.hungry())
+local turns,images=B.turns,0
+while B.awake or S.fight.hungry() do images=images+1;assert(images<1500,"each throws away what the other began");advance() end
+assert(B.turns>turns)
+return string.format("%s 40: the page Combat and the pieces under the mouse end their fights in %d images OK",B.who(),images)'''))
+
 def switch(name,level):
     """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
     vm=session(name,level,False)
@@ -935,12 +952,13 @@ return table.concat(out,"\n")""")
     assert a==b,[p for p in zip(a.split("\n"),b.split("\n")) if p[0]!=p[1]][:3]
     print("%s %d: a list read over several images ends like one read at once, %s, %d lines OK"%(name,level,"with its fights" if beta else "statistics",len(a.split("\n"))))
 
-PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","waiting","beast","hunter","spared","stale")
+PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","waiting","beast","hunter","spared","stale","paired")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
     each=dict(waiting=[('WARRIOR',40,(20660,),(8380,)),('MAGE',40,(8408,),()),('ROGUE',40,(8621,),(1767,)),('DRUID.cat',40,(5201,),()),('PALADIN',40,(20918,),(20306,)),('SHAMAN.enhancement',40,(10412,),())],tree=[(name,) for name in ROLE if name not in HOLD],kept=[(name,) for name in ROLE if name not in ('ROGUE','WARRIOR',*HOLD)],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
      rare=[(name,42) for name in ROLE],spared=[(name,40) for name in ('PALADIN','ROGUE','WARLOCK','PALADIN.tank')],
+     paired=[('PALADIN',),('ROGUE',),('WARRIOR',)],
      spread=[(name,level,beta) for name,level in (('PALADIN',38),('ROGUE',30)) for beta in (False,True)],hands=[('ROGUE',),('WARRIOR',)],blows=[(20,),(40,)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

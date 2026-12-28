@@ -627,7 +627,7 @@ end
 local function tick()
  if combat() or not B.on() or not S.supported() then rest();return end
  if not S.live or S.stale then rest();return end
- if S.engaged() or S.planner.running or held(S.goals) or held(S.bench) or held(S.worth) or not S.auto.idle() then running,B.holding=nil,nil;return end
+ if S.engaged() or S.planner.running or held(S.goals) or held(S.bench) or held(S.worth) or S.fight and S.fight.holds() or not S.auto.idle() then running,B.holding=nil,nil;return end
  -- Another calculation played between two frames: the series that it cut starts again from the fights that it kept.
  if running and running.turn~=S.turn then running=nil end
  if not running then
