@@ -30,14 +30,15 @@ function B.place(ratio,r)
 end
 -- The same at level 60, on a boss of a raid who stands alone (docs/MOTEUR.md), by the tree that holds most of the talents: how many
 -- raiders, the three shares of the fight simulated with what they had on them, then those of the whole preparation of a raid. hold: the tanks
--- who held that boss from one end to the other (tools/raid_tanks.py).
-B.raid={DRUID={hold={29,.56,.64,.72,.43,.51,.61},[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
+-- who held that boss from one end to the other (tools/raid_tanks.py). heal, or the tree of a Priest: those who healed a raid, whatever the
+-- boss, by what the meter counts of them; then the half in the middle of what fell on somebody already healed (tools/heal_raids.py).
+B.raid={DRUID={heal={176,.28,.37,.46,.36,.55},hold={29,.56,.64,.72,.43,.51,.61},[1]={57,.65,.74,.83,.53,.67,.76},[2]={74,.54,.69,.82,.42,.55,.65}},
  HUNTER={[1]={51,.73,.81,.86,.63,.73,.8},[2]={52,.78,.85,.9,.68,.75,.81},[3]={27,.63,.79,.88,.53,.68,.75}},
  MAGE={[1]={86,.68,.78,.88,.54,.65,.71},[2]={50,.7,.77,.81,.61,.68,.73},[3]={26,.54,.61,.67,.48,.53,.64}},
- PALADIN={hold={48,.7,.73,.84,.54,.6,.66},[3]={89,.71,.8,.9,.56,.63,.71}},
- PRIEST={[3]={58,.71,.8,.88,.63,.71,.83}},
+ PALADIN={heal={143,.37,.45,.55,.17,.37},hold={48,.7,.73,.84,.54,.6,.66},[3]={89,.71,.8,.9,.56,.63,.71}},
+ PRIEST={[1]={60,.42,.54,.68,.15,.3},[2]={144,.4,.52,.62,.21,.41},[3]={58,.71,.8,.88,.63,.71,.83}},
  ROGUE={[1]={48,.69,.79,.87,.56,.66,.74},[2]={51,.63,.76,.83,.51,.62,.69},[3]={86,.72,.79,.89,.6,.64,.76}},
- SHAMAN={[1]={50,.7,.78,.85,.63,.71,.81},[2]={81,.66,.78,.89,.49,.61,.69}},
+ SHAMAN={heal={213,.29,.36,.47,.2,.4},[1]={50,.7,.78,.85,.63,.71,.81},[2]={81,.66,.78,.89,.49,.61,.69}},
  WARLOCK={[1]={87,.76,.86,.93,.71,.78,.87}},
  WARRIOR={hold={96,.59,.67,.76,.49,.56,.63},[1]={54,.58,.67,.83,.51,.58,.72},[2]={89,.58,.66,.75,.46,.53,.62}}}
 for key in pairs(B.raid) do if not S.class or key~=S.class.key then B.raid[key]=nil end end
@@ -45,19 +46,20 @@ for key in pairs(B.raid) do if not S.class or key~=S.class.key then B.raid[key]=
 -- anywhere else: 78 raiders in 100 pass the simulation there, 4 in 100 on the two others. The end of the number that names a boss.
 local LONE={[3344]=true,[3491]=true}
 function B.lone(boss) return boss and LONE[boss%10000] or false end
--- Nothing for who heals.
-function B.raiders(b)
- local role=S.roles.now
- local list=S.class and not(role and role.side=="heal") and B.raid[S.class.key]
+-- healed: of those who heal, for a page that asks.
+function B.raiders(b,healed)
+ local side=S.roles.now and S.roles.now.side
+ local list=S.class and (side=="heal")==(healed or false) and B.raid[S.class.key]
  if not list or not b or b.at or not b.talents or B.on() then return nil end
- if role and role.side=="hold" then return list.hold end
+ if side=="hold" then return list.hold elseif healed and list.heal then return list.heal end
  local best,most
  for j,tree in ipairs(DeltaSimData.talentTrees or {}) do
   local n=0
   for _,v in ipairs(tree.talents) do n=n+(tonumber(b.talents[v.key]) or 0) end
   if not most or n>most then best,most=j,n end
  end
- return list[best]
+ local row=list[best]
+ return row and (#row==6)==(healed or false) and row or nil
 end
 -- What the half in the middle would do in the place of the player, whose number is given: one sentence for every place that shows it.
 function B.crowd(dps,brief)

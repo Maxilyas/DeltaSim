@@ -1,4 +1,4 @@
-# DeltaSim 0.43.0 • Player guide
+# DeltaSim 0.44.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -196,11 +196,13 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. When your mana is almost empty before the end, the page says around what moment: a little mana then counts as much as damage. **My real fights** compares what you do in the game with what your gear allows, with the buffs that you really had on you.
 
-**At every level and for every role**, the same button shows your real DPS, read from the game’s own meter: each ability, how often you used it, and what one use dealt.
+**At every level and for every role**, the same button shows your real DPS, read from the game’s own meter: each ability, how often you used it, and what one use dealt. A healer reads his healing there, spell by spell, and how much mana he had left. At level 60, one click puts beside it what his mana allowed: it is no grade, nobody always has somebody to heal ([what it tells, and what it does not](CARNET.md#le-combat-dun-soigneur)).
 
 ![Your real DPS, ability by ability](media/en/vrais-combats.jpg)
 
-**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS level after level, in **My progress**:
+![The real healing of a Druid on a raid boss, beside what his mana allowed](media/en/vrais-soins.jpg)
+
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
 
@@ -251,7 +253,7 @@ This choice, at the bottom of the window, sets the length of the fight and its t
 
 **Can you trust it?** The rules of combat are checked against WoWSims, the reference simulator of the community: a few tenths of a percent apart on average, depending on the class, with details in [VALIDATION.md](../VALIDATION.md) (in French). The simulation assumes a player who chains abilities well, always in contact, without moving or dying. The displayed DPS is a reasonable maximum. The **gap** between two items is what DeltaSim measures best: both outfits play the same fight.
 
-What is not counted: your survival, healing, movement, weapon swaps, and a few rare effects pointed out on each item concerned.
+What a DPS does not count: your survival and your healing, which have [their own measure](#your-class-and-your-role), movement, weapon swaps, and a few rare effects pointed out on each item concerned.
 
 ## Sources, names and prices
 

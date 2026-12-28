@@ -1,4 +1,4 @@
-# DeltaSim 0.43.0 • Guide de jeu
+# DeltaSim 0.44.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -194,11 +194,13 @@ Les lieux vont du plus facile au plus dur, selon ce que tu as déjà vaincu. Le 
 
 Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. Quand ton mana est presque vide avant la fin, la page dit vers quel moment : quelques points de mana comptent alors autant que des dégâts. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet, avec les améliorations que tu avais vraiment sur toi.
 
-**À tous les niveaux et pour tous les rôles**, le même bouton montre ton vrai DPS, lu dans le compteur du jeu : chaque technique, combien de fois elle a servi, et combien elle a fait par coup.
+**À tous les niveaux et pour tous les rôles**, le même bouton montre ton vrai DPS, lu dans le compteur du jeu : chaque technique, combien de fois elle a servi, et combien elle a fait par coup. Un soigneur y lit ses soins, sort par sort, et ce qu’il lui restait de mana. Au niveau 60, un clic met à côté ce que sa mana permettait : ce n’est pas une note, personne n’a toujours quelqu’un à soigner ([ce que ça dit, et ce que ça ne dit pas](CARNET.md#le-combat-dun-soigneur)).
 
 ![Ton vrai DPS, technique par technique](media/vrais-combats.jpg)
 
-**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS niveau après niveau, dans **Ma progression** :
+![Les vrais soins d’un Druide sur un boss de raid, à côté de ce que sa mana permettait](media/vrais-soins.jpg)
+
+**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS ou tes soins niveau après niveau, dans **Ma progression** :
 
 ![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
 
@@ -249,7 +251,7 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 
 **Peut-on s’y fier ?** Les règles de combat sont vérifiées contre WoWSims, le simulateur de référence de la communauté : quelques dixièmes de pour cent d’écart en moyenne selon la classe, détaillés dans [VALIDATION.md](../VALIDATION.md). La simulation suppose un joueur qui enchaîne bien ses techniques, toujours au contact, sans déplacement ni mort. Le DPS affiché est donc un maximum raisonnable. L’**écart** entre deux pièces, lui, est ce que DeltaSim mesure le mieux : les deux tenues jouent le même combat.
 
-Ce qui n’est pas compté : ta survie, les soins, les déplacements, les changements d’arme, et quelques effets rares signalés sur chaque pièce concernée.
+Ce qu’un DPS ne compte pas : ta survie et tes soins, qui ont [leur propre mesure](#ta-classe-et-ton-rôle), les déplacements, les changements d’arme, et quelques effets rares signalés sur chaque pièce concernée.
 
 ## Sources, noms et prix
 

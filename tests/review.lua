@@ -56,13 +56,13 @@ C_DamageMeter={
   return out
  end,
  GetCombatSessionFromID=function(id,kind)
-  called();assert(kind==0)
+  called();assert(kind==0 or kind==2)
   if mockCombat then return secret() end
   local s=find(id)
   return {combatSources=s.sources,maxAmount=0,totalAmount=0,durationSeconds=s.duration}
  end,
  GetCombatSessionSourceFromID=function(id,kind,guid,creature)
-  called();assert(kind==0 and guid~=nil)
+  called();assert((kind==0 or kind==2) and guid~=nil)
   if mockCombat then return secret() end
   for _,src in ipairs(find(id).sources) do
    if not secrets[src] and src.guid==guid then return {combatSpells=src.spells,maxAmount=0,totalAmount=src.totalAmount} end
@@ -114,7 +114,7 @@ meter.available=false
 assert(not R.import(true) and R.error=="Compteur Blizzard indisponible.")
 draw();assert(texts():find("indisponible",1,true))
 meter.available=true
-assert(not R.import(true) and R.error:find("Aucun dégât personnel lisible",1,true))
+assert(not R.import(true) and R.error:find("Rien de toi dans la dernière session",1,true))
 assert(#(S.state.reviews or {})==0)
 
 -- A fight. Nothing is read from the meter until combat has ended.

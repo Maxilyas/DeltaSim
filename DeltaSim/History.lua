@@ -24,8 +24,10 @@ end
 -- Two lines can tell the levels: the pieces, and the DPS of the real fights. The one on the page.
 local levels
 local function second() local n=#S.logbook.levels();return n>1 and (H.real or #levels()<2) end
+-- Who heals reads what he heals: the same keys, HPS for DPS.
+local function word(key,...) return T(S.logbook.heals() and (key:gsub("([dD])ps",{d="hps",D="Hps"})) or key,...) end
 -- The line under the title of the page.
-function H.sub() return T((H.kind()=="level" or H.before) and (second() and "history.subDps" or "history.subLevel") or "history.sub") end
+function H.sub() return word((H.kind()=="level" or H.before) and (second() and "history.subDps" or "history.subLevel") or "history.sub") end
 
 -- ---- what is kept
 -- The saved lists, without what a damaged file could hold. Reading them writes nothing.
@@ -356,22 +358,22 @@ local function dealt(ui,X,Y,w,h,list,worn,other)
  for j,p in ipairs(list) do
   local before=list[j-1]
   steps[j]=before and at[before.level] and at[p.level] and changes(at[before.level],at[p.level]) or nil
-  p.text=T("history.dpsLine",p.margin and T("log.near",digits(p.dps),digits(math.max(.1,p.margin))) or digits(p.dps).." DPS",p.fights,digits(p.least),digits(p.most))
+  p.text=T("history.dpsLine",p.margin and T(S.logbook.heals() and "log.nearHeal" or "log.near",digits(p.dps),digits(math.max(.1,p.margin))) or digits(p.dps)..(S.logbook.heals() and " HPS" or " DPS"),p.fights,digits(p.least),digits(p.most))
   -- A step is only written when it is beyond both margins: two or three fights say nothing.
   local up=before and p.margin and before.margin and p.dps-before.dps
   local clear=up and math.abs(up)>math.sqrt(p.margin^2+before.margin^2)
   points[j]={value=p.dps,label=tostring(p.level),tip=T("history.level",p.level)..T("history.colon")..p.text,note=clear and (up>0 and "+" or "-")..digits(math.abs(up)) or nil,face=clear and (up>0 and "up" or "down") or nil,
    weight=clear and math.abs(up) or 0,run=choose(p)}
  end
- head(ui,X,Y,w,digits(list[n].dps),F.ink,T("history.dpsNow",list[n].level),T("history.dpsThen",digits(list[1].dps),list[1].level),T("history.howDps"),other)
- stairs(ui,X,Y+HEAD+GAP,w,CHART,points,picked,T("history.dpsUnit"),T("history.levelFoot"))
+ head(ui,X,Y,w,digits(list[n].dps),F.ink,word("history.dpsNow",list[n].level),T("history.dpsThen",digits(list[1].dps),list[1].level),word("history.howDps"),other)
+ stairs(ui,X,Y+HEAD+GAP,w,CHART,points,picked,word("history.dpsUnit"),T("history.levelFoot"))
  local y=HEAD+CHART+2*GAP
  chosen(ui,X,Y+y,w,h-y,list[picked],steps[picked],list[picked].text,F.ink)
 end
 local function levelling(ui,X,Y,w,h)
  local list,real=levels(),S.logbook.levels()
  local n=#list
- local other=n>1 and #real>1 and {label=T(H.real and "history.itemView" or "history.dpsView"),run=function() H.real,H.key,H.line=not H.real or nil,nil,1 end} or nil
+ local other=n>1 and #real>1 and {label=word(H.real and "history.itemView" or "history.dpsView"),run=function() H.real,H.key,H.line=not H.real or nil,nil,1 end} or nil
  if second() then dealt(ui,X,Y,w,h,real,list,other);return end
  if n<2 then alone(ui,X,Y,w,h,T(n==1 and "history.oneLevel" or "history.noLevel",n==1 and list[1].value),T("history.oneLevelText"));return end
  local picked=pick(list)

@@ -2,8 +2,11 @@
 
     python tools/heal_raids.py read 60      sixty of those that the pages of tools/raids.py hold, three bosses each: casts, heals, mana, buffs
     python tools/heal_raids.py save         their fights without anything that says who they are, in .ref/logs/heal_druid.json
+    python tools/heal_raids.py more 50      the casts and the heals of fifty others of each role that heals, three bosses each
+    python tools/heal_raids.py stand        what the meter of the game would count of them all, beside what their mana could keep up in the same
+                                            fight with what they had on them: the healers of B.raid (DeltaSim/Beta.lua)
 
-The key and the limits are those of tools/below60/logs.py: four points for a player. What is read stays in .ref/logs, out of the repository. No name
+The key and the limits are those of tools/below60/logs.py: four points for a player, two for one of more. What is read stays in .ref/logs, out of the repository. No name
 is ever asked for. His sheet is the one that DeltaSim makes of what he wore. A log hides three things that his own heals give away, and the ones that
 bring his sheet closest to them are kept: the elixir that raises his heals, the tea, and the Spirit that a Shadow Priest gives his raid."""
 import argparse,collections,json,random,statistics as st,sys
@@ -18,12 +21,12 @@ BLOOM,INNERVATE,INSIGHT,SERENITY,TEA=1328622,29166,1299796,1291103,1249927
 FAMILIES={'Rejuvenation':(774,1058,1430,2090,2091,3627,8910,9839,9840,9841,25299),'Regrowth':(8936,8938,8939,8940,8941,9750,9856,9857,9858),'Healing Touch':(5185,5186,5187,5188,5189,6778,8903,9758,9888,9889,25297),
     'Wild Growth':(408120,1238214,1238215),'Swiftmend':(18562,),'Tranquility':(740,8918,9862,9863)}
 NAME={i:name for name,ids in FAMILIES.items() for i in ids}
-def healers(shape):
-    """One character of each report whose points are in the third tree; the same talents and nearly the same pieces are the same person."""
+def healers(shape,kind='DRUID',tree=3):
+    """One character of each report whose points are in that tree; the same talents and nearly the same pieces are the same person."""
     seen,out=collections.defaultdict(list),[]
     for code,x in sorted(logs.load('raids60.json').items(),key=lambda x:x[1]['at'] if x[1] else 0):
         for q in x['who'] if x else ():
-            if q['spec']!=logs.SPEC['DRUID'] or raids.code('DRUID',q,shape)[1]!=3:continue
+            if q['spec']!=logs.SPEC[kind] or raids.code(kind,q,shape)[1]!=tree:continue
             pieces={g[0] for g in q['gear'] if g[0]};key=str(sorted(q['talents']))
             if any(len(pieces&o)>=13 for o in seen[key]):continue
             seen[key].append(pieces)
@@ -39,6 +42,50 @@ def read(most):
         n=[len(logs.events(r['code'],r['fights'],w,r['who'])) for w in KINDS]
         if n[0]>=40 and n[1]>=100:kept.append(r);logs.save('healers60.json',kept)
         print(len(kept),'Druids,',round(logs.spent),'points spent',flush=True)
+# The trees that heal. Prayer of Mending, Light's Vigil and the others need no name here: the meter counts whatever a healer gives.
+ROLES={('DRUID',3):'restoration',('SHAMAN',3):'restoration',('PRIEST',1):'disc',('PRIEST',2):'holy',('PALADIN',1):'holy'}
+def more(most):
+    kept=logs.load('healers60_all.json') or []
+    for (kind,tree),role in ROLES.items():
+        have=[r for r in kept if (r['kind'],r['tree'])==(kind,tree)]
+        for r in healers(raids.trees(advice.session(kind,role,60)),kind,tree):
+            if len(have)>=most or logs.spent>930:break
+            if any(k['code']==r['code'] for k in have):continue
+            n=[len(logs.events(r['code'],r['fights'],w,r['who'])) for w in KINDS[:2]]
+            if n[0]>=30 and n[1]>=60:have.append(dict(r,kind=kind,tree=tree));kept.append(have[-1]);logs.save('healers60_all.json',kept)
+        print(kind,role,len(have),'players,',round(logs.spent),'points spent',flush=True)
+HOLD=raids.PLAY+r'''
+function hold(seconds,used)
+ local b=M.copy(B);b.options=b.options or {};b.options.group=5
+ for item in pairs(used) do b.consumes[item]=true end
+ local p=M.build(b,{duration=seconds,durationVariation=0})
+ if p.error then return p.error end
+ p.durationVariation=0
+ return DeltaSimEngine.Run(p,60,5).dps
+end'''
+def stand():
+    """Who was there from one end to the other, on a boss of one to seven minutes with ten people at least."""
+    raid=logs.load('raids60.json')
+    for (kind,tree),role in ROLES.items():
+        vm=advice.session(kind,role,60,'Alliance','16=17182');vm.execute(HOLD);g,table=vm.globals(),vm.table_from;shape=raids.trees(vm);uses=g.DeltaSimAuras.uses;rows=[];who=set()
+        for r in logs.load('healers60_all.json'):
+            if (r['kind'],r['tree'])!=(kind,tree):continue
+            q=next(x for x in raid[r['code']]['who'] if x['who']==r['who']);code=raids.code(kind,q,shape)[0]
+            if not code:continue
+            gear=[(i+1,x) for i,x in enumerate(q['gear']) if x[0] and i not in (3,18)];auras={a for a,_ in q['auras']}
+            g.wear(code,table({i:x[0] for i,x in gear}),table({i:x[1] for i,x in gear if x[1]}),table({a:True for a in auras}))
+            if g.closest(table(raids.RACES),table(q['stats'][:5])):continue
+            g.ready(table({i:x[2] for i,x in gear if x[2]}),table({}),table({}),False,raids.DISH in auras)
+            C,H=(logs.events(r['code'],r['fights'],w,r['who']) for w in KINDS[:2])
+            for f in r['fights']:
+                k=next(x for x in raid[r['code']]['kills'] if x['id']==f);seconds=(k['endTime']-k['startTime'])/1000
+                cast=[e for e in C if e['fight']==f and e['type']=='cast' and e['sourceID']==r['who']];heal=[e for e in H if e['fight']==f and e['sourceID']==r['who'] and 'amount' in e]
+                if not cast or not heal or cast[-1]['timestamp']-cast[0]['timestamp']<800*seconds:continue
+                top=g.hold(seconds,table({uses[e['abilityGameID']]:True for e in cast if uses[e['abilityGameID']]}))
+                if isinstance(top,str):continue
+                useful,over=sum(e['amount'] for e in heal),sum(e.get('overheal') or 0 for e in heal);rows.append((useful/seconds/top,over/(useful+over)));who.add((r['code'],r['who']))
+        a,b=(st.quantiles([x[i] for x in rows],n=4) for i in (0,1))
+        print('%s %s: {%s}'%(kind,role,','.join([str(len(rows))]+[('%.2f'%v).lstrip('0').rstrip('0') for v in (*a,b[0],b[2])])),len(who),'players')
 SHEET=raids.PLAY+r'''
 function sheet(power,spirit,tea)
  if tea then for _,q in ipairs(A.meals[%d]) do B.consumes[q[2] ]=nil end;B.consumes[249870]=true end
@@ -122,5 +169,6 @@ def save():
     print(len(out),'fights of',len({x['who'] for x in out}),'Druids; left out',dict(aside))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
-    sub.add_parser('read').add_argument('most',type=int);sub.add_parser('save');a=ap.parse_args()
-    read(a.most) if a.what=='read' else save()
+    for name in ('read','more'):sub.add_parser(name).add_argument('most',type=int)
+    sub.add_parser('save');sub.add_parser('stand');a=ap.parse_args()
+    {'read':lambda:read(a.most),'more':lambda:more(a.most),'save':save,'stand':stand}[a.what]()

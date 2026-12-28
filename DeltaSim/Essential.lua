@@ -340,7 +340,7 @@ local function result(v,profile,blocked)
   -- No fight is simulated there. What the player really did, when he keeps his fights, is no simulation.
   local real=S.logbook.here()
   local hint=S.beta.hint()
-  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T(S.beta.answer() and "bar.facts."..S.beta.answer() or "bar.facts")
+  v.value=nil;v.subtitle=real and T(real.heals and "bar.measuredHeal" or "bar.measured",S.review.digits(real.dps),real.fights) or T(S.beta.answer() and "bar.facts."..S.beta.answer() or "bar.facts")
   v.summaryTip=T("essential.levelTip")..(hint and "\n"..hint or "");return
  end
  if blocked or profile.error then

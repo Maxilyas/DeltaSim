@@ -20,7 +20,9 @@ def sheet(text):
         k,v=one.split('=',1)
         numbers[k]=[float(x) if re.fullmatch(r'-?[\d.]+',x) else x for x in re.split(r'[/]',v)] if '/' in v else float(v)
     return dict(level=int(q[0]),role=q[1],gear={int(a):b for a,b in re.findall(r'(\d+)=([^,]+)',q[2])},talents=q[3],coats=q[4],numbers=numbers)
-def fight(text,sheets):
+def fight(text,sheets,heals=False):
+    """heals: what he healed, not what he struck. The saved file says it with an s."""
+    if text[:1]=='s':text,heals=text[1:],True
     q=text.split(';')
     if len(q)!=10 or not q[0].isdigit() or int(q[0]) not in sheets:return None
     spells,casts={},{}
@@ -30,11 +32,11 @@ def fight(text,sheets):
         if times:casts[id]=int(times)
     swings=[int(x or 0) for x in q[9].split('/')]
     number=lambda x:float(x) if x else None
-    return dict(sheet=sheets[int(q[0])],level=number(q[1]),rank=q[2],creature=q[3],count=int(float(q[4] or 0)),group=int(float(q[5] or 1)),
+    return dict(sheet=sheets[int(q[0])],heals=heals,level=number(q[1]),rank=q[2],creature=q[3],count=int(float(q[4] or 0)),group=int(float(q[5] or 1)),
         duration=float(q[6]),total=float(q[7]),spells=spells,casts=casts,swings=swings)
 def parse(text):
     """The text of the button. What cannot be read is counted, never guessed."""
-    m=re.search(r'DeltaSim-carnet-(\d+);([\d.]+);([A-Z]+);(\w*);(\d+)((?: [TC]\S+)*)',text)
+    m=re.search(r'DeltaSim-carnet-(\d+);([\d.]+);([A-Z]+);(\w*);(\d+)((?: [TCS]\S+)*)',text)
     if not m:raise ValueError('Aucune mesure DeltaSim dans ce texte.')
     if int(m[1])!=VERSION:raise ValueError('Mesures d’un autre format : %s.'%m[1])
     sheets,fights,lost={},[],0
@@ -42,7 +44,7 @@ def parse(text):
         if part[0]=='T':
             id,rest=part[1:].split(';',1);sheets[int(id)]=sheet(rest)
         else:
-            one=fight(part[1:],sheets)
+            one=fight(part[1:],sheets,part[0]=='S')
             if one and one['sheet']:fights.append(one)
             else:lost+=1
     return {'class':m[3],'race':m[4],'build':m[2],'fights':fights,'lost':lost+max(0,int(m[5])-len(fights)-lost)}
@@ -102,13 +104,13 @@ def main():
             key=(b['class'],repr(f));again+=key in seen
             if key in seen:continue
             seen.add(key)
-            if low<=f['sheet']['level']<=high and (not a.token or b['class']==a.token.upper()):groups.setdefault((b['class'],f['sheet']['role'],f['sheet']['level']),[]).append(f)
+            if low<=f['sheet']['level']<=high and (not a.token or b['class']==a.token.upper()):groups.setdefault((b['class'],f['sheet']['role'],f['sheet']['level'],f['heals']),[]).append(f)
     if again:print('%d combats déjà lus, comptés une fois'%again,file=sys.stderr)
-    for (token,role,level),fights in sorted(groups.items()):
+    for (token,role,level,heals),fights in sorted(groups.items()):
         seconds=sum(f['duration'] for f in fights);total=sum(f['total'] for f in fights)
-        print('\n%s %s niveau %d : %d combats, %.0f s, %.1f DPS'%(token,role,level,len(fights),seconds,total/seconds))
+        print('\n%s %s niveau %d : %d combats, %.0f s, %.1f %s'%(token,role,level,len(fights),seconds,total/seconds,'HPS' if heals else 'DPS'))
         for id,q in sorted(spells(fights).items(),key=lambda x:-x[1]['total']):
             pet=isinstance(id,str);n=int(id[1:]) if pet else id
             print('  %7d %-28s %5.1f %%  %5s fois  %s'%(n,(('coups des armes' if n==0 else named.get(n,'')[:18])+(' (familier)' if pet else ''))[:28],100*q['total']/total,q['casts'] or '–',
-                '–' if not q['each'] else '%.1f par coup'%q['each']+(' ± %.1f'%q['margin'] if q['margin'] else '')))
+                '–' if not q['each'] else '%.1f par %s'%(q['each'],'lancer' if heals else 'coup')+(' ± %.1f'%q['margin'] if q['margin'] else '')))
 if __name__=='__main__':main()

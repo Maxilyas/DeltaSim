@@ -34,7 +34,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `scenarios` | Ce que l’addon ne fait jamais, puis la recherche d’une tenue, les cibles multiples et les vrais combats |
 | `stage` | Une classe à deux moteurs : un seul en place à la fois, chacun comme s’il était seul, et le rôle qui appelle le bon |
 | `present` | « Comme en ce moment » : les auras du joueur deviennent sa préparation, celles que le jeu cache aussi, et un vrai combat se compare avec ce qu’il portait. Au niveau 60, la place parmi de vrais raids, sur deux boss seulement |
-| `logbook` | Le vrai DPS à tous les niveaux, le carnet de combats : rien sans l’avoir demandé, aucun nom, les mêmes nombres relus par `tools/measures.py` |
+| `logbook` | Le vrai DPS à tous les niveaux, les soins de qui soigne, le carnet de combats : rien sans l’avoir demandé, aucun nom, les mêmes nombres relus par `tools/measures.py` |
 | `checkup` | Le diagnostic : le texte à copier dit tout ce qu’il doit dire et ne nomme personne, même quand le client n’a rien, cache tout ou refuse tout. La liste des fonctions demandées au client est entière. `--draw` dessine la page |
 | **La progression** | |
 | `progression` | Les écarts de statistiques des niveaux 1 à 59, le passage au niveau 60, aucun combat simulé avant |
@@ -73,7 +73,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `low_tank` | Les trois tanks avant le niveau 60 : ce qu’un coup leur prend et leur vie, chez 72 personnages des niveaux 12 à 50, contre WoWSims. Puis leurs réponses du niveau 10 au niveau 59 : jamais un DPS, plus de défense ne dit jamais moins de survie, rien de sûr quand un soigneur retourne la réponse |
 | `low_healer` | Les quatre soigneurs avant le niveau 60 : le calcul contre la même formule écrite à part, puis contre 189 donjons entiers de vrais joueurs, à un tiers près ; les poids des listes en sont le milieu, ceux du niveau 60 n’ont pas bougé. Puis leurs réponses : rien de sûr quand un groupe en danger et un donjon calme ne sont pas d’accord, jamais contre le nombre, aucun DPS |
 | `low_tank_dps` | Leurs dégâts, s’ils les demandent : 210 combats des niveaux 10 à 58 contre WoWSims, technique par technique, des tanks de tous talents sans une erreur, puis « Ton but » : deux réponses, aucune menace, et rien ne change pour qui veut tenir. `beta` leur pose les mêmes questions qu’à ceux qui frappent |
-| `turns` | Ce qui reste quand autre chose change : un rôle, le but d’un tank, l’interrupteur de la bêta, un retour en arrière, une ancienne version. Aucune page perdue, aucune phrase d’un autre rôle, aucune phrase contre le nombre qu’elle accompagne |
+| `turns` | Ce qui reste quand autre chose change : un rôle, le but d’un tank, l’interrupteur de la bêta, un retour en arrière, une ancienne version. Un combat frappé et un combat soigné gardent chacun leur lecture. Un soigneur qui regarde un ami n’écrit jamais un combat contre un joueur, et rien n’est dit de sa mana qui ne soit su. Aucune page perdue, aucune phrase d’un autre rôle, aucune phrase contre le nombre qu’elle accompagne |
 | `short` | Les combats des boutons Solo et Donjon, et l’ouverture d’un raid : chaque build publié de chaque classe contre 20 000 combats de WoWSims. `--refs` les refait, `--detail` montre chaque ligne |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
@@ -150,6 +150,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/rogue_ranks.py` | `RogueRanks.lua` : ce que les premiers rangs du Voleur ont de plus que `Data.lua`, qu’il vérifie en passant. `--check` ne fait que le dire |
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
 | `tools/raids.py`, `tools/raid_tanks.py` | Rien : le premier rejoue de vrais raids et donne la table `B.raid`, à recopier dans `Beta.lua`. Le second fait de même pour les tanks, et compare chaque coup reçu à la table de `Foe.lua`. Ils demandent une clé Warcraft Logs |
+| `tools/heal_raids.py` | Rien : `save` écrit les combats que rejoue `heal_druid`, `stand` donne les soigneurs de la table `B.raid`, à recopier dans `Beta.lua`. Les pages lues restent dans `.ref/logs` |
 | `tools/roads.py` | Rien : il mesure l’ordre des talents d’une voie et cherche mieux. L’ordre s’écrit ensuite dans `gear_modules.py` ou `generate.py` |
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |

@@ -353,6 +353,42 @@ function calm() S.Draw();mockDrain(400000);S.Draw() end;calm()'''%(way,",".join(
 def paladin():held((("PALADIN","tank",(18168,275981,12640)),("PALADIN","holy",(19382,16727,13102))),"tenir-soigner-paladin","paladin-")
 def bear():held((("DRUID","bear",(13046,275981,8345)),),"tenir-ours","druid-")
 def totems():held((("SHAMAN","restoration",(22466,19382,13102)),),"soigner-chaman","shaman-")
+def healed():
+    """The real fights of who heals: a raid at level 60, before and after his mana was put beside it, the same list seen by the caster that he was the
+    day before, then a dungeon at level 38. The numbers are an example, the sums are made by the addon."""
+    import classes
+    words=[said(a,b) for a,b in (("Le chef de guerre","The warchief"),("La matriarche","The matriarch"),("Ogre du Pic","Spire ogre"),("Myrmidon","Myrmidon"),("Gardien du temple","Temple guardian"))]
+    vm=classes.session("DRUID",60)
+    vm.execute(client()+'''
+start();S.state.talentString=learn("restoration",60);dress(60);reread();open()
+S.context.write(DeltaSimDB,"raid");S.changed();DeltaSimDB.iterations=200
+local named={[9841]="%s",[9858]="%s",[1238215]="%s",[1328622]="%s",[18562]="%s",[9889]="%s",[9912]="%s",[9876]="%s"}
+local old=C_Spell and C_Spell.GetSpellName
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) return named[id] or old and old(id) end
+local raid=DeltaSimProfiles.copy(S.sheet);raid.options.group=5
+local function row(label,dps,seconds,parts,casts,more)
+ local r={at=1,label=label,dps=dps,total=dps*seconds,duration=seconds,spells={},casts=casts}
+ for id,part in pairs(parts) do r.spells[id]=dps*seconds*part end
+ for k,v in pairs(more) do r[k]=v end
+ return r
+end
+S.state.reviews={
+ row("%s",476,214,{[9841]=.36,[9858]=.28,[1238215]=.17,[1328622]=.1,[18562]=.07,[9889]=.02},{[9841]=31,[9858]=13,[1238215]=5,[18562]=6,[9889]=1},{heals=true,boss=true,crowd=true,left=.41,carried={5,3},snapshot={sheet=raid,target=DeltaSimProfiles.copy(DeltaSimDB.target)}}),
+ row("%s",388,158,{[9841]=.5,[9858]=.5},{},{heals=true,boss=true,left=.12}),
+ row("%s",512,63,{[9912]=.7,[9876]=.3},{[9912]=22,[9876]=6},{})}
+S.review.choose(1);E.navigate(3);E.face("real");S.Draw()'''%(*[said(a,b) for a,b in (("Récupération","Rejuvenation"),("Rétablissement","Regrowth"),("Croissance sauvage","Wild Growth"),("Floraison","Bloom"),("Prompte guérison","Swiftmend"),("Toucher guérisseur","Healing Touch"),("Colère","Wrath"),("Feu stellaire","Starfire"))],*words[:3]))
+    show(vm,"soins-60-avant")
+    vm.execute("S.review.compare();mockDrain(400000);S.Draw()");show(vm,"soins-60")
+    vm.execute("S.roles.choose('balance');mockDrain(100000);E.navigate(3);E.face('real');S.Draw()");show(vm,"soins-60-autre-role")
+    vm=classes.session("PRIEST",38)
+    vm.execute(client()+'''
+start();S.state.talentString=learn("holy",38);dress(38);reread();open();S.roles.choose("holy");mockDrain(100000)
+local named={[6064]="%s",[2053]="%s",[6076]="%s",[1240723]="%s"}
+C_Spell=C_Spell or {};local old=C_Spell.GetSpellName;C_Spell.GetSpellName=function(id) return named[id] or old and old(id) end
+S.state.reviews={{at=1,label="%s",dps=94,total=94*52,duration=52,heals=true,left=.63,spells={[6064]=94*52*.42,[6076]=94*52*.24,[1240723]=94*52*.2,[2053]=94*52*.14},casts={[6064]=3,[6076]=4,[1240720]=2,[2053]=2}},
+ {at=1,label="%s",dps=71,total=71*38,duration=38,heals=true,spells={}}}
+E.navigate(3);E.face("real");S.Draw()'''%(*[said(a,b) for a,b in (("Soins","Heal"),("Soins inférieurs","Lesser Heal"),("Rénovation","Renew"),("Pénitence","Penance"))],*words[3:]))
+    show(vm,"soins-38")
 def mage():caster("MAGE",("frost","fire","arcane"))
 def priest():caster("PRIEST",("shadow","holy"))
 def shaman():caster("SHAMAN",("elemental","enhancement","restoration"))
@@ -400,7 +436,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","held","paladin","bear","totems","mage","priest","shaman","druid","warlock")
+PARTS=("sixty","others","low","tour","small","world","bar","beta","outfits","role","held","paladin","bear","totems","healed","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
@@ -415,7 +451,7 @@ def run(names=()):
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"niveau-27-vrais-combats":("vrais-combats.jpg",1260),"niveau-27-vrai-dps":("vrai-dps.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
- "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"infobulles-detail":("infobulles-detail.png",None),"barre":("barre-38.png",None),"tenir-soigner":("tenir-soigner.png",None),"beta-infobulles":("beta-infobulles.png",None),"tenues":("tenues.png",None),"reglages-tenues":("tenues-reglages.jpg",1260),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"role":("role.jpg",1260)}
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"infobulles-detail":("infobulles-detail.png",None),"barre":("barre-38.png",None),"tenir-soigner":("tenir-soigner.png",None),"beta-infobulles":("beta-infobulles.png",None),"tenues":("tenues.png",None),"reglages-tenues":("tenues-reglages.jpg",1260),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"soins-60":("vrais-soins.jpg",1260),"role":("role.jpg",1260)}
 def publish(start):
     """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no
     page shows stays in apercus."""

@@ -303,7 +303,7 @@ Chacune vient du code Go ou de ses traces, et `tests/heals.py` en vérifie dix s
 
 ### À mesurer en jeu pour le soigneur
 
-Le compteur du jeu sait aussi compter les soins (`Enum.DamageMeterType.HealingDone`, `Hps`, `Absorbs`) : « Mes vrais combats » pourrait un jour comparer un soigneur, comme les autres. En attendant : Renewed Hope donne-t-il bien dix points ? Combien de soins renforce Eye of the Dead ? Prière de guérison saute-t-elle toutes les 1,55 s ?
+« Mes vrais combats » lit [ses soins](CARNET.md#le-combat-dun-soigneur), sort par sort. Renewed Hope donne-t-il bien dix points ? Combien de soins renforce Eye of the Dead ? Prière de guérison saute-t-elle toutes les 1,55 s ?
 
 ## Avant le niveau 60
 

@@ -48,10 +48,13 @@ end
 function R.choose(index)
  R.row=history()[index];R.error=nil;R.page=1;R.confirm=nil
 end
+-- Does he heal today? A fight that he healed (row.heals) holds healing per second under dps, whatever he plays when he reads it again.
+local function heals() return S.roles.now~=nil and S.roles.now.side=="heal" end
+R.heals=heals
 -- Can this character fight in the simulation? Without it, a fight is shown for what it was.
--- The game measured damage: it says nothing of a healer's fight.
-local function simulated() return S.measure~="heal" and S.engine and not S.ep and S.beta.plays() or false end
-R.simulated=simulated
+local function simulated() return S.engine and not S.ep and S.beta.plays() or false end
+-- Damage says nothing of a healer's fights, and healing nothing of those of who strikes.
+local function plays(r) return simulated() and (r.heals or false)==(S.measure=="heal") end
 local function copyBase()
  if not S.live or not S.state or not S.sheet or S.stale or not simulated() then return end
  local b=S.loot.baseline()
@@ -81,13 +84,15 @@ local function collect(source,details,seconds)
    local list=row.spells
    if type(creature)=="string" and creature~="" then row.pet=row.pet or {};list=row.pet end
    if id and total and total>0 then list[id]=(list[id] or 0)+total end
+   row.over=(row.over or 0)+(number(s.overkillAmount) or 0)
   end
  end
  return row
 end
-local function fetch(id,seconds)
+local function fetch(id,seconds,heal)
  local api=C_DamageMeter
- local kind=Enum and Enum.DamageMeterType and Enum.DamageMeterType.DamageDone or 0
+ local kinds=Enum and Enum.DamageMeterType or {}
+ local kind=heal and (kinds.HealingDone or 2) or kinds.DamageDone or 0
  local session=query(api.GetCombatSessionFromID,id,kind)
  if not session then return end
  for _,src in ipairs(safe(session.combatSources) or {}) do
@@ -98,6 +103,15 @@ local function fetch(id,seconds)
   end
  end
 end
+-- Who heals reads his healing, unless he struck more than he healed: alone against a creature, he fights like anybody. The meter has no word for
+-- what fell on somebody already healed (DamageMeterDocumentation.lua). The one that it has for blows, overkillAmount, is only told by the
+-- diagnosis: nobody knows yet what it says of a heal.
+local function read(id,seconds,heal)
+ local dealt,healed=fetch(id,seconds),heal and fetch(id,seconds,true) or nil
+ if healed and not (dealt and dealt.total>healed.total) then healed.heals=true;return healed end
+ if dealt then dealt.over=nil end
+ return dealt
+end
 -- The meter of the game is an option that the player can turn off: it is there, and may have nothing to say (Blizzard_DamageMeter).
 function R.off()
  local ok,on=pcall(C_CVar and C_CVar.GetCVarBool or function() end,"damageMeterEnabled")
@@ -106,20 +120,24 @@ function R.off()
  local where=type(OPTIONS)=="string" and OPTIONS or T("review.options")
  return type(ADVANCED_OPTIONS_LABEL)=="string" and where..", "..ADVANCED_OPTIONS_LABEL or where
 end
+-- Can he type a number of his own? Damage, where something is simulated beside it.
+local function types() return simulated() and not heals() end
+local function unreadable() return T("review.unreadable")..(types() and " "..T("review.typeIt") or "") end
 local function readMeter(manual)
  local api=C_DamageMeter
  if not api or query(api.IsDamageMeterAvailable)==false then return nil,T("review.noMeter") end
  local sessions=query(api.GetAvailableCombatSessions)
  if not sessions then return nil,R.off() and T("review.meterOff",R.off()) or T("review.noSession") end
  local candidates,hidden={}
+ local heal=manual and heals() or not manual and pending and pending.heal
  for _,s in ipairs(sessions) do
   local id=safe(s) and number(s.sessionID)
   if id then
    candidates[#candidates+1]={id=id,seconds=number(s.durationSeconds)}
   else
    -- Unknown ordering. Never pair an older session with the latest pull automatically.
-   if not manual then return nil,T("review.unreadable") end
-   hidden=T("review.unreadable")
+   if not manual then return nil,unreadable() end
+   hidden=unreadable()
   end
  end
  table.sort(candidates,function(a,b)return a.id>b.id end)
@@ -128,11 +146,11 @@ local function readMeter(manual)
  for _,old in ipairs(history()) do if old.source then prior[old.source]=old end end
  for _,entry in ipairs(candidates) do
   local id=entry.id
-  local r=fetch(id,entry.seconds)
+  local r=read(id,entry.seconds,heal)
   if not r then
    -- An older session never stands in for a fight whose figures are protected or missing.
-   if not manual then return nil,T("review.unreadable") end
-   hidden=T("review.unreadable")
+   if not manual then return nil,unreadable() end
+   hidden=unreadable()
   else
    local signature=id.."/"..r.duration.."/"..r.total
    local known=prior[signature]
@@ -156,6 +174,11 @@ local function readMeter(manual)
    r.outcome=ctx and ctx.outcome or nil
    r.boss=ctx and ctx.boss and true or nil
    r.raid=r.boss and ctx.lone or nil
+   if r.heals and ctx then
+    r.left,r.crowd=ctx.left,r.boss and ctx.crowd or nil
+    -- In a raid he heals a whole group.
+    if ctx.crowd and r.snapshot then r.snapshot.sheet.options.group=5 end
+   end
    r.source=signature
    latest=max(latest or 0,id)
    if manual or not S.state.noReview then store(r) end
@@ -207,6 +230,7 @@ function R.compare()
  if not r then R.error=T("review.none");return end
  local seconds=r.fights and r.duration/r.fights or r.duration
  if seconds<(low and 4 or 10) or seconds>1200 then R.error=T("review.length");return end
+ if not plays(r) then return end
  local snap=r.snapshot or copyBase()
  if not snap then R.error=T("review.stale");return end
  local d={duration=seconds,durationVariation=r.fights and min(5,seconds/3) or 0,target=M.copy(snap.target),rates=M.copy(DeltaSimDB.rates)}
@@ -233,19 +257,26 @@ function R.compare()
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
   -- False once it was asked: nothing on him that day would have changed it.
   r.bare=least and least.dps<.98*z.dps and least.dps or false
+  -- What he would have had left without a pause: the seconds that the simulation gives to his mana, beside those of this fight. They leave out the
+  -- potions and what a Druid gives, which can last to the end of a fight of less than a minute: nothing is known of these.
+  local long=0
+  for _,one in ipairs(r.heals and results or {}) do long=max(long,one.beside and one.beside.lasts and one.beside.lasts.mean or 0) end
+  r.rest=seconds>=60 and long>0 and max(0,1-seconds/long) or nil
   r.reference=T(r.snapshot and "review.then" or "review.now")
-  r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or S.encounter.label(p.target)
+  r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or r.heals and T((p.options.group or 1)>1 and "healed.five" or "healed.one") or S.encounter.label(p.target)
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
-  for name,v in pairs(z.abilities) do
+  -- Another order of heals is no mistake: only the whole is put side by side.
+  for name,v in pairs(r.heals and {} or z.abilities) do
    local icon=icons(name)
    local id=S.mana and S.mana.meter and S.mana.meter(name,snap.sheet) or aliases[name] or icon.spell
    if id and v.dps>0 then r.predicted[id]=(r.predicted[id] or 0)+v.dps end
   end
-  r.advice=advice(r,p)
+  r.advice=not r.heals and advice(r,p) or nil
  end)
 end
 local frame=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_SUCCEEDED","PLAYER_SWING","PLAYER_TARGET_CHANGED","DAMAGE_METER_RESET"}) do pcall(frame.RegisterEvent,frame,e) end
+pcall(function() frame:RegisterUnitEvent("UNIT_TARGET","target") end) -- the friend that he heals turns to another creature
 local boss,lone
 local book=function() return S.logbook end -- it comes after this file
 local OPENING=3
@@ -263,18 +294,29 @@ local function against(q)
  if met then q.met,q.snapshot.target=true,foe end
 end
 -- What the player looks at, by its name in the list: a creature, never another player.
+-- Who heals looks at a friend: the creature is then the one that this friend looks at.
 local function facing()
- if query(UnitExists,"target") and not query(UnitIsPlayer,"target") and query(UnitCanAttack,"player","target")~=false then
-  local name=query(UnitName,"target")
-  return type(name)=="string" and name~="" and name or nil
+ for _,unit in ipairs({"target","targettarget"}) do
+  if query(UnitExists,unit) and query(UnitCanAttack,"player",unit)~=false then
+   local name=not query(UnitIsPlayer,unit) and query(UnitName,unit)
+   return type(name)=="string" and name~="" and name or nil
+  end
  end
+end
+-- What stands before him, or before the friend that he heals.
+local function look(q) q.name=q.name or facing();against(q);book().target(q) end
+-- What is left of his mana, as a share. The client can hide it while he fights, and nothing says what it answers for who died.
+local function left()
+ if query(UnitIsDeadOrGhost,"player") then return end
+ local now,most=number(query(UnitPower,"player",0)),number(query(UnitPowerMax,"player",0))
+ return now and most and most>0 and min(1,now/most) or nil
 end
 frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  if event=="DAMAGE_METER_RESET" then latest=nil;return end
  if not S.state or S.state.noReview and not book().on() then return end
  if event=="PLAYER_REGEN_DISABLED" then
   serial=serial+1
-  pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing()}
+  pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing(),heal=heals(),crowd=query(IsInRaid) or nil}
   for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1 end end
   before={}
   carried(pending);against(pending)
@@ -282,8 +324,8 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  elseif event=="PLAYER_SWING" then
   local hand=safe(b)
   if pending and not pending.elapsed and pending.swings[hand] then pending.swings[hand]=pending.swings[hand]+1 end
- elseif event=="PLAYER_TARGET_CHANGED" then
-  if pending and not pending.elapsed then pending.name=pending.name or facing();against(pending);book().target(pending) end
+ elseif event=="PLAYER_TARGET_CHANGED" or event=="UNIT_TARGET" then
+  if pending and not pending.elapsed then look(pending) end
  elseif event=="ENCOUNTER_START" then
   boss,lone=safe(b),S.beta.lone(number(a)) or nil
   if pending then pending.boss,pending.lone=boss,lone end
@@ -295,6 +337,8 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   if pending and not pending.elapsed and (who=="player" or who=="pet") then
    local spell,list=number(c),who=="pet" and pending.petCasts or pending.casts
    if spell then list[spell]=(list[spell] or 0)+1 end
+   -- A friend turns to another one without a word to who heals him.
+   if pending.heal and who=="player" then look(pending) end
   elseif who=="player" and number(c) then
    -- The fight before may still wait for its meter.
    before[#before+1]={number(c),GetTime()}
@@ -302,6 +346,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   end
  elseif event=="PLAYER_REGEN_ENABLED" and pending then
   pending.elapsed=GetTime()-pending.started
+  pending.left=pending.heal and left() or nil
   carried(pending)
   before={}
   local id=serial
@@ -334,9 +379,13 @@ local function length(v)
 end
 -- How often a spell was used, as far as the client tells: the blows of both hands for the white hits, and nothing for what
 -- goes off by itself.
+-- A heal that has another number than the spell that gives it: Holy Shock, Light's Vigil, Prayer of Mending, Penance, Holy Nova, the totem.
+local gives={[1311605]=1311606,[25914]=20473,[25913]=20929,[25903]=20930,[1310912]=1310911,[1311591]=1311590,[1311596]=1311595,
+ [401863]=401859,[1313379]=1240826,[1313381]=1240827,[402289]=402174,[1240723]=1240720,[1240724]=1240721,[1316991]=1316995,
+ [23455]=15237,[23458]=15430,[23459]=15431,[27803]=27799,[27804]=27800,[27805]=27801,[5672]=5394,[6371]=6375,[6372]=6377,[10460]=10462,[10461]=10463}
 local function times(r,id)
  local swings,casts=r.swings or {},r.casts or {}
- local n=id==0 and (swings[0] or 0)+(swings[1] or 0) or casts[id] or id==75 and swings[2]
+ local n=id==0 and (swings[0] or 0)+(swings[1] or 0) or casts[gives[id]] or casts[id] or id==75 and swings[2]
  return n and n>0 and n or nil
 end
 -- The white hits have no spell to give them a picture: theirs is the weapon that he held. What an enchant sends has the one of the enchant.
@@ -378,9 +427,8 @@ end
 R.techniques=techniques
 -- The fights kept at this level, as one row: the logbook adds them up.
 level=function()
- local at=S.live and S.live.level
- local sum=at and S.logbook.level(at)
- if sum then sum.label=T("log.level",at) end
+ local sum=S.logbook.today()
+ if sum then sum.label=T("log.level",S.live.level) end
  return sum
 end
 local BOOK,TOOLS=98,72
@@ -394,7 +442,10 @@ local function recent(ui,F,T,X,Y,h)
  local list,rows=history(),{}
  local sum=level()
  if sum then rows[1]={row=sum,on=R.whole,run=function() R.whole,R.form,R.copy,R.page=true,nil,nil,1 end,tip=T("real.fights",sum.fights,length(sum.duration))} end
- for j,z in ipairs(list) do rows[#rows+1]={row=z,on=not R.whole and z==current(),run=function() R.choose(j);R.whole,R.form,R.copy=nil end,tip=T("real.line",whole(z.dps),length(z.duration))} end
+ for j,z in ipairs(list) do rows[#rows+1]={row=z,on=not R.whole and z==current(),run=function() R.choose(j);R.whole,R.form,R.copy=nil end,tip=T(z.heals and "healed.line" or "real.line",whole(z.dps),length(z.duration))} end
+ -- Damage and healing in one list: each number says which one it is.
+ local mixed=false
+ for _,one in ipairs(rows) do mixed=mixed or (one.row.heals or false)~=(rows[1].row.heals or false) end
  if #rows==0 then F.text(ui,X+18,Y+60,LEFT-36,80,T("real.empty"),F.dim,13,"CENTER",4) end
  for j=1,min(#rows,math.floor((tall-52)/32)) do
   local one=rows[j]
@@ -402,7 +453,7 @@ local function recent(ui,F,T,X,Y,h)
   local on=one.on and not R.form and not R.copy
   if on then F.well(ui,X+8,y,LEFT-16,30,true) end
   F.text(ui,X+18,y,LEFT-100,30,F.fit(z.label or "",13,LEFT-102),(on or z.fights) and F.gold or F.ink,13)
-  F.text(ui,X+LEFT-84,y,66,30,whole(z.dps),F.ink,14,"RIGHT")
+  F.text(ui,X+LEFT-84,y,66,30,whole(z.dps)..(mixed and (z.heals and " HPS" or " DPS") or ""),F.ink,mixed and 12 or 14,"RIGHT")
   ui.hit(X+8,y,LEFT-16,30,one.run,(z.label or "").."\n"..one.tip)
  end
  -- The logbook keeps what this list forgets.
@@ -418,9 +469,9 @@ local function recent(ui,F,T,X,Y,h)
   F.button(ui,X+10,y+60,LEFT-20,28,T("log.copy"),function() R.copy=not R.copy or nil;R.form,R.confirm=nil end,R.copy and "red" or "dark",T("log.copyTip"),13)
  else F.text(ui,X+14,y+34,LEFT-28,56,T(book.on() and "log.none" or "log.off"),F.dim,12,nil,3) end
  y=y+BOOK+8
- F.button(ui,X,y,LEFT,34,T("real.read"),function() R.form,R.copy,R.whole=nil;R.import(true) end,"red",T("real.readTip"),14)
+ F.button(ui,X,y,LEFT,34,T("real.read"),function() R.form,R.copy,R.whole=nil;R.import(true) end,"red",T(heals() and "healed.readTip" or "real.readTip"),14)
  local half=math.floor(LEFT/2)-3
- if simulated() then F.button(ui,X,y+40,half,30,T("real.type"),function() R.form=not R.form or nil;R.copy,R.error=nil;R.seconds=tostring(DeltaSimDB.duration) end,"dark",T("real.typeTip"),12)
+ if types() then F.button(ui,X,y+40,half,30,T("real.type"),function() R.form=not R.form or nil;R.copy,R.error=nil;R.seconds=tostring(DeltaSimDB.duration) end,"dark",T("real.typeTip"),12)
  else half=LEFT end
  F.button(ui,X+LEFT-half,y+40,half,30,T(R.confirm=="list" and "real.sure" or "real.clear"),function()
   if R.confirm~="list" then R.confirm="list";return end
@@ -430,9 +481,9 @@ end
 local function form(ui,F,T,X,Y,w,h)
  F.well(ui,X,Y,w,h)
  -- Nothing to compare with: the meter alone, and no number to type.
- local low=not simulated()
+ local low=not simulated() or heals()
  F.text(ui,X+20,Y+14,w-40,28,T(low and "real.view.real" or "real.title"),F.gold,18)
- for j=1,3 do F.text(ui,X+20,Y+50+(j-1)*26,w-40,24,T("real.how"..j..(low and j<3 and "Low" or "")),F.dim,13) end
+ for j=1,3 do F.text(ui,X+20,Y+50+(j-1)*26,w-40,24,T(j==2 and heals() and "healed.how" or "real.how"..j..(low and j<3 and "Low" or "")),F.dim,13) end
  if low then return end
  F.text(ui,X+20,Y+150,200,22,T("real.dps"),F.ink,14)
  F.input(ui,X+20,Y+176,200,32,"realDps",R.dps or "",function(text) R.dps=text end,function(text) R.dps=text end)
@@ -442,6 +493,29 @@ local function form(ui,F,T,X,Y,w,h)
 end
 -- A technique that does next to nothing still does something.
 local function little(v) return not v and "–" or v>0 and v<.5 and "< 1" or whole(v) end
+-- A bar for each number, all of them over the same length. Unknown between two ends: dark there, like the margin of every other bar.
+local function bars(ui,F,X,Y,w,list,top)
+ local wide=w-250
+ for j,v in ipairs(list) do
+  local y,from=Y+(j-1)*26,v[2] and v[4]
+  F.text(ui,X+20,y,120,22,v[1],F.ink,13)
+  F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
+  if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,from and "43607A" or v[3]) end
+  if from then F.fill(ui,X+141,y+5,(wide-2)*from/top,12,v[3]) end
+  F.text(ui,X+w-110,y,90,22,from and whole(from).."–"..whole(v[2]) or v[2] and whole(v[2]) or "?",F.ink,from and 13 or 15,"RIGHT")
+ end
+end
+-- real: how many players, then the shares of the model where the half in the middle of them begins, is cut in two and ends.
+local function zone(ui,F,X,Y,w,name,real,model,top,tip)
+ local wide=w-250
+ local function at(j) return (wide-2)*real[j]*model/top end
+ F.text(ui,X+20,Y,120,22,F.fit(name,13,118),F.dim,13)
+ F.nine(ui,"skin4","bar",X+140,Y+4,wide,14,{4,4},1)
+ F.fill(ui,X+141+at(2),Y+5,at(4)-at(2),12,"5FA86B")
+ F.fill(ui,X+140+at(3),Y+5,2,12,"FFFFFF")
+ F.text(ui,X+w-110,Y,90,22,whole(real[2]*model).."–"..whole(real[4]*model),F.dim,13,"RIGHT")
+ ui.hit(X+16,Y,w-36,24,nil,name.."\n"..tip)
+end
 local function report(ui,F,T,r,X,Y,w,h)
  F.well(ui,X,Y,w,h)
  local ratio=r.model and r.model>0 and r.dps/r.model
@@ -466,28 +540,12 @@ local function report(ui,F,T,r,X,Y,w,h)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
  local top=max(r.dps,r.model or 0,place and real[4]*r.model or 0,1)
- local wide=w-250
- for j,v in ipairs({{T("real.you"),r.dps,"FFD94F"},{T(S.beta.on() and "beta.model" or "real.model"),r.model,"8FC7FF"}}) do
-  local y=Y+66+(j-1)*26
-  F.text(ui,X+20,y,120,22,v[1],F.ink,13)
-  F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
-  -- Unknown between the two ends: dark there, like the margin of every other bar.
-  local from=j==2 and v[2] and r.bare
-  if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,from and "43607A" or v[3]) end
-  if from then F.fill(ui,X+141,y+5,(wide-2)*from/top,12,v[3]) end
-  F.text(ui,X+w-110,y,90,22,from and whole(from).."–"..whole(v[2]) or v[2] and whole(v[2]) or "?",F.ink,from and 13 or 15,"RIGHT")
- end
+ bars(ui,F,X,Y+66,w,{{T("real.you"),r.dps,"FFD94F"},{T(S.beta.on() and "beta.model" or "real.model"),r.model,"8FC7FF",r.bare}},top)
  -- Where the half in the middle of the real players of his class stands, beside the same estimate.
  local lower=place and 26 or 0
  if place then
-  local y,crowd=Y+118,T("beta.folk",T("folk."..(holds and "hold" or S.class.key)))
-  local function at(j) return (wide-2)*real[j]*r.model/top end
-  F.text(ui,X+20,y,120,22,F.fit(crowd,13,118),F.dim,13)
-  F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
-  F.fill(ui,X+141+at(2),y+5,at(4)-at(2),12,"5FA86B")
-  F.fill(ui,X+140+at(3),y+5,2,12,"FFFFFF")
-  F.text(ui,X+w-110,y,90,22,whole(real[2]*r.model).."–"..whole(real[4]*r.model),F.dim,13,"RIGHT")
-  ui.hit(X+16,y,w-36,24,nil,crowd.."\n"..T(beta and "beta.among" or holds and "raid.amongHold" or "raid.among",real[1],T("folk."..((beta or holds) and S.beta.who() or S.class.key))))
+  local crowd=T("beta.folk",T("folk."..(holds and "hold" or S.class.key)))
+  zone(ui,F,X,Y+118,w,crowd,real,r.model,top,T(beta and "beta.among" or holds and "raid.amongHold" or "raid.among",real[1],T("folk."..((beta or holds) and S.beta.who() or S.class.key))))
  end
  if r.bare then ui.hit(X+16,Y+62,w-36,54,nil,T("real.blind"))
  elseif r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end
@@ -515,7 +573,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
  F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.bare and T("real.blind") or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
- F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("real.compareTip"),14)
+ F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "real.compareTip" or "real.compareNow"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.
 local function digits(v) return v<9.95 and S.comma(fmt("%.1f",v)) or whole(v) end
@@ -533,26 +591,12 @@ local function weapons(ui,F,T,list,X,Y,w)
   ui.hit(X+16,y-1,w-32,28,nil,T("log.weaponTip"),q.id)
  end
 end
-local function counted(ui,F,T,r,X,Y,w,h)
- F.well(ui,X,Y,w,h)
- local number=digits(r.dps)
- local wide=math.ceil(F.width(number,32))+12
- F.text(ui,X+20,Y+12,wide,46,number,F.gold,32)
- F.text(ui,X+20+wide,Y+30,50,20,T("real.dpsHead"),F.dim,13)
- local x=X+20+wide+56
- F.text(ui,x,Y+12,w-(x-X)-104,24,F.fit(r.label or "",15,w-(x-X)-108),F.ink,15)
- F.text(ui,x,Y+34,w-(x-X)-20,20,F.fit(r.fights and T("real.fights",r.fights,length(r.duration)) or length(r.duration),12,w-(x-X)-24),F.dim,12)
- if r.fights and r.fights>1 then F.text(ui,X+20,Y+60,w-40,20,(r.margin and T("log.nearly",digits(max(.1,r.margin))).." " or "")..T("real.spread",digits(r.least),digits(r.most)),F.dim,12) end
- S.share.button(ui,X+w-94,Y+12,function() return S.share.fight(r) end)
- local rows=techniques(r,true)
- local y=Y+88
- F.text(ui,X+20,y,w-250,20,T("real.byAll"),F.gold,14)
- for j,key in ipairs({"dpsHead","times","each"}) do F.text(ui,X+w-222+(j-1)*68,y,66,20,T("real."..key),F.dim,12,"RIGHT") end
- ui.hit(X+w-156,y-2,140,24,nil,T("real.eachTip"))
- y=y+24
- local arms=r.weapons and #r.weapons>1 and r.weapons
- local block=arms and 32+30*min(3,#arms) or 0
- local shown=math.floor((h-176-block)/30)
+local function columns(ui,F,T,r,X,y,w)
+ F.text(ui,X+20,y,w-250,20,T(r.heals and "healed.by" or "real.byAll"),F.gold,14)
+ for j,word in ipairs({r.heals and "HPS" or "DPS",T("real.times"),T(r.heals and "healed.each" or "real.each")}) do F.text(ui,X+w-222+(j-1)*68,y,66,20,word,F.dim,12,"RIGHT") end
+ ui.hit(X+w-156,y-2,140,24,nil,T(r.heals and "healed.eachTip" or "real.eachTip"))
+end
+local function lines(ui,F,T,r,rows,X,y,w,shown)
  R.page=max(1,min(R.page or 1,max(1,#rows-shown+1)))
  for j=0,shown-1 do
   local v=rows[R.page+j]
@@ -565,13 +609,58 @@ local function counted(ui,F,T,r,X,Y,w,h)
   F.text(ui,X+w-222,at,66,27,digits(v.real),F.ink,14,"RIGHT")
   F.text(ui,X+w-154,at,66,27,v.times and whole(v.times) or "–",F.dim,14,"RIGHT")
   F.text(ui,X+w-86,at,66,27,v.each and digits(v.each) or "–",F.ink,14,"RIGHT")
-  ui.hit(X+16,at,w-36,28,nil,T("real.eachTip"),nil,nil,v.id)
+  ui.hit(X+16,at,w-36,28,nil,T(r.heals and "healed.eachTip" or "real.eachTip"),nil,nil,v.id)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
+end
+local function counted(ui,F,T,r,X,Y,w,h)
+ F.well(ui,X,Y,w,h)
+ local number=digits(r.dps)
+ local wide=math.ceil(F.width(number,32))+12
+ F.text(ui,X+20,Y+12,wide,46,number,F.gold,32)
+ F.text(ui,X+20+wide,Y+30,50,20,r.heals and "HPS" or "DPS",F.dim,13)
+ local x=X+20+wide+56
+ F.text(ui,x,Y+12,w-(x-X)-104,24,F.fit(r.label or "",15,w-(x-X)-108),F.ink,15)
+ F.text(ui,x,Y+34,w-(x-X)-20,20,F.fit(r.fights and T("real.fights",r.fights,length(r.duration)) or length(r.duration),12,w-(x-X)-24),F.dim,12)
+ if r.fights and r.fights>1 then F.text(ui,X+20,Y+60,w-40,20,(r.margin and T("log.nearly",digits(max(.1,r.margin))).." " or "")..T(r.heals and "healed.spread" or "real.spread",digits(r.least),digits(r.most)),F.dim,12)
+ elseif r.left then F.text(ui,X+20,Y+60,w-40,20,T("healed.left",math.floor(100*r.left+.5)),F.dim,12) end
+ S.share.button(ui,X+w-94,Y+12,function() return S.share.fight(r) end)
+ local rows=techniques(r,true)
+ local y=Y+88
+ columns(ui,F,T,r,X,y,w)
+ y=y+24
+ local arms=r.weapons and #r.weapons>1 and r.weapons
+ local block=arms and 32+30*min(3,#arms) or 0
+ lines(ui,F,T,r,rows,X,y,w,math.floor((h-176-block)/30))
  if arms then weapons(ui,F,T,arms,X,Y+h-60-block,w) end
  local hint=S.beta.hint()
- F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(S.live.level<60 and "real.low" or "real.only")..(hint and " "..hint or ""),12,w-44,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(r.heals and "healed.only" or S.live.level<60 and "real.low" or "real.only")..(hint and " "..hint or ""),12,w-44,2),F.dim,12,nil,2)
+end
+-- What he healed at level 60. What his mana could keep up stands beside it once he asks, never as a share of it: that is worked out as if
+-- somebody was always hurt, and a fight decides how much there is to heal. Real healers give a third or a half of it (docs/MOTEUR.md).
+-- That he could heal more is only said once it is known: a short fight leaves a lot of mana to who never waited (rest).
+local function mended(ui,F,T,r,X,Y,w,h)
+ F.well(ui,X,Y,w,h)
+ local real=r.crowd and r.model and not r.bare and r.snapshot and S.beta.raiders(r.snapshot.sheet,true) or nil
+ local part=r.left and math.floor(100*r.left+.5)
+ local line,size=F.snug(part and T(part>=30 and (r.rest and r.left-r.rest>=.15 and "healed.rested" or "healed.left") or part>=10 and "healed.paced" or "healed.spent",part) or T("healed.what"),16,w-40,13)
+ F.text(ui,X+20,Y+10,w-40,28,line,F.gold,size)
+ F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("healed.counted")),12,w-126),F.dim,12)
+ S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
+ local top=max(r.dps,r.model or 0,1)
+ bars(ui,F,X,Y+66,w,{{T("real.you"),r.dps,"FFD94F"},{T("healed.mana"),r.model,"8FC7FF",r.bare}},top)
+ ui.hit(X+16,Y+62,w-36,54,nil,T("healed.manaTip")..(r.bare and "\n"..T("real.blind") or r.carried and "\n"..T("real.carried",r.carried[1],r.carried[2]) or ""))
+ local folk=T("folk."..S.class.key)
+ if real then zone(ui,F,X,Y+118,w,T("beta.folk",folk),real,r.model,top,T("healed.among",real[1],folk)) end
+ local y=Y+130+(real and 26 or 0)
+ columns(ui,F,T,r,X,y,w)
+ lines(ui,F,T,r,techniques(r,true),X,y+24,w,math.floor((h-268-(real and 26 or 0))/30))
+ -- Two numbers instead of one ask for their reason first.
+ local why,blind=r.warn,r.bare and T("real.blind")
+ if why and not why:find("%.$") then why=why.."." end
+ F.text(ui,X+20,Y+h-106,w-40,50,F.lay((blind and blind.." " or "")..(why and why.." " or "")..(blind and why and "" or T("healed.only"))..(real and not why and " "..T("healed.excess",folk,math.floor(100*real[5]+.5),math.floor(100*real[6]+.5)) or ""),12,w-44,3),F.dim,12,nil,3)
+ F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "healed.compareTip" or "healed.compareNow"),14)
 end
 -- The measures as text. The client lets a player copy out of a box, and nothing leaves by itself.
 local function copying(ui,F,T,X,Y,w,h)
@@ -599,7 +688,8 @@ function R.draw(ui,X,Y,w,h)
  local x,wide=X+LEFT+8,w-LEFT-8
  if R.copy then copying(ui,F,T,x,Y,wide,h)
  elseif R.form or not r then form(ui,F,T,x,Y,wide,h)
- elseif simulated() and (not r.fights or S.beta.on()) then report(ui,F,T,r,x,Y,wide,h)
+ elseif plays(r) and r.heals and not r.fights then mended(ui,F,T,r,x,Y,wide,h)
+ elseif plays(r) and (not r.fights or S.beta.on()) then report(ui,F,T,r,x,Y,wide,h)
  else counted(ui,F,T,r,x,Y,wide,h) end
  if R.error then F.text(ui,x+20,Y+h-42,wide-240,34,F.lay(R.error,12,wide-244,2),F.tone.down,12,nil,2);ui.hit(x+20,Y+h-42,wide-240,34,nil,R.error) end
 end
