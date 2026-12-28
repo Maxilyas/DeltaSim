@@ -1006,7 +1006,7 @@ local T={
 ["prep.nowTip"]="Lit les améliorations, l’élixir, le repas et la pierre que tu as sur toi maintenant, et les met à la place de la préparation. Une potion ou un explosif ne laisse pas de trace : ajoute-les toi-même. L’ennemi garde ce que tu as choisi.",
 ["prep.nowDone"]="Lu sur toi : %d du groupe, %d de tes sacs.",
 ["prep.nowBare"]="Tu ne portes aucune amélioration en ce moment.",
-["prep.nowWorld"]="Du monde : %s.",["prep.nowIdle"]="Sans effet dans un raid, donc pas compté : %s.",["prep.world"]="Bonus du monde",
+["prep.nowWorld"]="Lu sur toi : %d du groupe, %d de tes sacs, %d du monde.",["prep.nowIdle"]="Lu sur toi : %d du groupe, %d de tes sacs, et %d du monde, sans effet dans un raid.",["prep.world"]="Bonus du monde",
 ["world.raid"]="Sans effet dans un raid.",["world.quick"]="+%d %% de hâte, sorts compris",["world.swift"]="+%d %% de vitesse d’attaque",["world.hurt"]="+%d %% de dégâts",["world.all"]="+%d %% aux attributs",["world.one"]="+%d %% · %s",
 ["prep.nowHidden"]="Le jeu cache tes améliorations pour l’instant. Réessaie après le combat.",
 ["prep.nowNothing"]="Le jeu ne donne pas tes améliorations.",

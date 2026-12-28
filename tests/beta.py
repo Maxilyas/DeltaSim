@@ -196,7 +196,7 @@ return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
 local B,out,crowd=DeltaSim.beta,{},0
 for key,r in pairs(B.real) do assert(DeltaSim.texts["folk."..key],key);assert(r[1]>=20 and r[2]<r[3] and r[3]<r[4],key);out[#out+1]=key;crowd=crowd+r[1] end
 DeltaSim.class={key="PALADIN"}
-for ratio,word in pairs({[1.3]="top",[1.1]="high",[.95]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
+for ratio,word in pairs({[1.3]="top",[1]="high",[.95]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
 DeltaSim.class={key="SHAMAN",combat={key="SHAMAN.enhancement"}};assert(B.who()=="SHAMAN.enhancement" and B.place(.9)=="top")
 DeltaSim.class={key="SHAMAN",combat={}};assert(B.who()=="SHAMAN" and B.place(.9)==nil)
 table.sort(out);assert(#out==13);return table.concat(out,", ")..", "..crowd.." outfits"''')

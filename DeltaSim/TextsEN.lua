@@ -1074,7 +1074,7 @@ local T={
 ["prep.nowTip"]="Reads the buffs, the elixir, the meal and the stone that you have on you now, and puts them in place of the preparation. A potion or an explosive leaves no trace: add them yourself. The enemy keeps what you chose.",
 ["prep.nowDone"]="Read on you: %d from the group, %d from your bags.",
 ["prep.nowBare"]="You carry no buff right now.",
-["prep.nowWorld"]="From the world: %s.",["prep.nowIdle"]="No effect in a raid, so not counted: %s.",["prep.world"]="World bonus",
+["prep.nowWorld"]="Read on you: %d from the group, %d from your bags, %d from the world.",["prep.nowIdle"]="Read on you: %d from the group, %d from your bags, and %d from the world, with no effect in a raid.",["prep.world"]="World bonus",
 ["world.raid"]="No effect in a raid.",["world.quick"]="+%d%% haste, spells too",["world.swift"]="+%d%% attack speed",["world.hurt"]="+%d%% damage",["world.all"]="+%d%% to all stats",["world.one"]="+%d%% · %s",
 ["prep.nowHidden"]="The game hides your buffs for now. Try again after the fight.",
 ["prep.nowNothing"]="The game does not give your buffs.",

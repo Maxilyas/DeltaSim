@@ -100,9 +100,9 @@ end
 -- does nothing.
 function N.say(seen,raid)
  if not seen then return T("prep.nowNothing"),false end
- local world=N.world(seen.buffs)
- if seen.hidden and seen.help+seen.drunk==0 and not world then return T("prep.nowHidden"),false end
- local words={seen.help+seen.drunk==0 and (world and "" or T("prep.nowBare")) or T("prep.nowDone",seen.help,seen.drunk)}
- if world then words[2]=T(raid and "prep.nowIdle" or "prep.nowWorld",world) end
- return (table.concat(words," "):gsub("^ ","")),true
+ local all=seen.help+seen.drunk+seen.world
+ if seen.hidden and all==0 then return T("prep.nowHidden"),false end
+ if all==0 then return T("prep.nowBare"),true end
+ if seen.world>0 then return T(raid and "prep.nowIdle" or "prep.nowWorld",seen.help,seen.drunk,seen.world),true end
+ return T("prep.nowDone",seen.help,seen.drunk),true
 end

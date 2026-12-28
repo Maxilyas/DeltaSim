@@ -7,12 +7,15 @@
 La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour tous les rôles (`/dsim bilan`) :
 
 - son vrai DPS, technique par technique : combien de fois, et combien par coup, ratés compris ;
-- au niveau 60, pour les rôles qui ont des combats simulés, le même combat rejoué par la simulation, à côté, avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) ;
+- là où ses combats sont simulés, au niveau 60 et dans la bêta, le même combat rejoué à côté avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) : le rang exact de chaque amélioration et les bonus du monde. L’infobulle des barres les nomme ;
+- la technique qui manque le plus, quand le joueur la connaît, qu’elle pèse au moins 8 % de l’estimation et qu’il ne l’a jamais lancée : « Jamais lancé ici : Horion sacré. L’estimation en tire 33 DPS. » C’est un constat. Rien n’est dit d’un sceau, d’un poison, d’un totem ou d’une aura, qui peuvent être là avant le combat, ni quand le jeu ne dit pas ce qui a été lancé ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
 
 Un soigneur y lit [ses soins](#le-combat-dun-soigneur) à la place.
 
 Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ». Quand [la bêta](AVANT-60.md) est allumée, l’estimation du même combat se place à côté : même créature, même durée, mêmes pièces, et les techniques que le joueur y a vraiment lancées. Une barre verte y montre où se situe la moitié du milieu des vrais joueurs de sa classe. Le total de tout un niveau l’y situe mieux qu’un seul combat. Au niveau 60, la même barre apparaît pour [deux boss de raid](MOTEUR.md#de-vrais-raids), les seuls où de vrais joueurs ont été rejoués.
+
+**Tout un niveau** se rejoue avec ce que chaque combat avait : le carnet note ce que le joueur portait, chaque sorte de combat est jouée, les quatre qui ont duré le plus longtemps, et compte pour ses secondes (`sum.had`). Un combat gardé avant la 0.44.1 ne le dit pas : la page prévient que son estimation est trop basse si le joueur avait un bonus du monde.
 
 ## Le combat d’un soigneur
 
@@ -36,6 +39,7 @@ Qui soigne lit ses soins par seconde, sort par sort : combien de fois, et combie
 | Les pièces, leurs enchantements, leurs suffixes | Combien d’adversaires visés, combien dans le groupe |
 | Le poison, la pierre ou l’huile de chaque arme | La durée et le total |
 | Les chiffres de la fiche : attributs, puissance d’attaque, critique, toucher, dégâts des sorts, soins, armes, mana, posture ou forme | Chaque technique : ses dégâts, combien de fois elle a servi |
+| Ce que le joueur portait au début du combat et que la simulation compte : le numéro du sort de chaque amélioration, bonus, élixir ou repas | |
 | | Les coups de chaque main, et les tirs |
 | | Si c’étaient des soins : les deux ne s’additionnent jamais |
 
@@ -52,6 +56,7 @@ DeltaSim-carnet-1;0.30.0;ROGUE;NightElf;2 T1;23;;16=2140,17=…;talents;323/;str
 - **L’en-tête** : la version du format, celle de l’addon, la classe, le peuple, le nombre de combats.
 - **`T` et son numéro** : une tenue. Niveau ; rôle ; pièces ; talents ; revêtements ; chiffres de la fiche. Une tenue n’est écrite qu’une fois.
 - **`C` et le numéro de sa tenue** : un combat. Niveau, rang et numéro de la créature ; adversaires ; groupe ; secondes ; total ; `sort=dégâts/fois` ; coups de la main droite, de la gauche, tirs. Le sort 0 est celui des coups simples.
+- **`on=` dans les chiffres de la fiche** : ce qu’il portait, `on=19837/22888/460939`, avec sa valeur pour un repas (`1248420:20`), ou `on=-` pour rien. Absent quand le jeu l’a caché, et avant la 0.44.1.
 - **`S` à la place de `C`** : la même ligne pour un combat soigné, en soins. Dans le fichier du jeu, un `s` devant le numéro de la tenue. Une version d’avant la 0.44 ne sait pas la lire et l’efface de son fichier, sans toucher au reste.
 
 Le texte s’arrête à 60 000 lettres, ce qu’accepte une demande GitHub : au-delà, les combats les plus récents.

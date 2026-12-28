@@ -12,9 +12,9 @@ S.beta=B
 -- The first level where the fights of the nine classes were checked.
 local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
--- quarter of them does not reach, half of them, three quarters.
-B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
- ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},["DRUID.bear"]={27,.93,.99,1.15},["WARRIOR.tank"]={140,.71,.81,.91},["PALADIN.tank"]={71,.70,.79,.88},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
+-- quarter of them does not reach, half of them, three quarters. The estimate counts the bonuses that they got in the world: a half of them had one.
+B.real={PALADIN={118,.83,.97,1.08},ROGUE={200,.71,.78,.85},WARRIOR={33,.66,.77,.92},MAGE={143,.61,.69,.80},HUNTER={161,.73,.81,.89},
+ ["SHAMAN.enhancement"]={43,.59,.70,.76},["DRUID.cat"]={23,.60,.66,.78},["DRUID.bear"]={27,.78,.85,1},["WARRIOR.tank"]={140,.66,.75,.82},["PALADIN.tank"]={71,.67,.74,.84},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
 -- (PriestCombat.lua).
 function B.who()
