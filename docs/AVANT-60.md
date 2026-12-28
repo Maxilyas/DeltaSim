@@ -164,7 +164,7 @@ Un Guerrier ou un Paladin Protection et un Druide Ours lisent « ≈ +4 % survie
 | Le temps que durerait sa vie, au milieu | 44 s | 52 s | 53 s | 54 s | 66 s |
 | Combats où il meurt | 1,2 % | 1,0 % | 1,6 % | 2,2 % | 0,9 % |
 
-Le calcul prend deux créatures trois niveaux sous lui, un coup toutes les deux secondes. Une élite frappe 1,5 fois comme la table des créatures simples, 2,3 fois à partir du niveau 40. Un sixième de ce qu’il prend est un sort, que l’armure n’arrête pas (11 à 22 % en vrai).
+Le calcul prend deux créatures trois niveaux sous lui, un coup toutes les deux secondes. Une élite frappe 1,5 fois comme la table des créatures simples, 2,3 fois quand elle a elle-même le niveau 40 : de 37 à 39, elle frappe 1,52 fois plus fort sur un tank de 40 à 42 (4 989 coups). Un sixième de ce qu’il prend est un sort, que l’armure n’arrête pas (11 à 22 % en vrai).
 
 **La marge est ce que personne ne sait du prochain combat**, une chose à la fois, puis ensemble comme des erreurs indépendantes :
 
@@ -213,9 +213,9 @@ L’ordre vient de la page de chaque tank dans WoWSims, aux rangs de son niveau.
 
 | | Vrais tanks | Un quart fait moins que | La moitié | Trois quarts |
 | --- | ---: | ---: | ---: | ---: |
-| Guerrier Protection | 140 | 0,70 fois | 0,80 fois | 0,91 fois |
+| Guerrier Protection | 140 | 0,71 fois | 0,81 fois | 0,91 fois |
 | Paladin Protection | 71 | 0,70 fois | 0,79 fois | 0,88 fois |
-| Druide Ours | 27 | 0,91 fois | 0,99 fois | 1,12 fois |
+| Druide Ours | 27 | 0,93 fois | 0,99 fois | 1,15 fois |
 
 Ce sont les écarts des autres classes : un vrai joueur marche, attend, et change de cible. Un Paladin met 15 à 21 % de ses dégâts dans la Consécration, l’estimation 22 % ; ses coups simples, 24 à 56 %, l’estimation 29 %. « Mes vrais combats » le place donc parmi eux.
 

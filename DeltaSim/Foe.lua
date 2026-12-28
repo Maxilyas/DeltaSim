@@ -230,7 +230,7 @@ local function shielded(strength,value) return floor(max(0,.05*strength-1)+value
 
 -- ---- before level 60: how long he would hold without a healer, worked out without a fight (docs/AVANT-60.md, « Les trois tanks »).
 -- What strikes a tank in the dungeons of his level was read in 110 of them: creatures three levels under him, whose blow is one and a
--- half times that of the table, more than twice from level 40 on, and spells, a sixth of what he takes, that no armor stops. What nobody
+-- half times that of the table, more than twice once they are level 40 themselves, and spells, a sixth of what he takes, that no armor stops. What nobody
 -- knows of the next fight is asked again one thing at a time. A row: the levels between the creature and him, how hard it strikes
 -- beside the usual one (false: a creature of the table), the share of the spells, what is left of his dodges and of his parries, then of
 -- what his shield does more often with his techniques than without them (raised, in F.brings of each class).
@@ -240,10 +240,12 @@ local OTHERWISE={{1,{-6,1}},{2,{false,1.2}},{3,{.05,.3}},{4,{.8}},{5,{.5,1.6}}}
 local ALONE={1,false,.05,1,1}
 -- He pulls two of them at once. Life every five seconds is a share of what they take together.
 local CROWD=2
+-- How many times the blow of the table an elite of this level strikes.
+local function strong(level) return HARD[level<40 and 1 or 2] end
 -- The same two elites, for a tank who asks what he deals (Beta.lua).
 function F.meets(level)
  level=level+USUAL[1]
- return {level=level,armor=G.creature(level),front=true,count=CROWD,hard=HARD[level-USUAL[1]<40 and 1 or 2]}
+ return {level=level,armor=G.creature(level),front=true,count=CROWD,hard=strong(level)}
 end
 local function outfit(total,b)
  local level,t=DeltaSim.live.level,total.stats
@@ -262,7 +264,7 @@ end
 -- as in F.sheet, and its critical strikes come more often above his own level only.
 local function takes(x,row)
  local level,less=x.level+row[1],.002*(row[1]-USUAL[1])
- local blow=(row[2] and HARD[level<40 and 1 or 2]*row[2] or 1)*2*G.blows(level)
+ local blow=(row[2] and strong(level)*row[2] or 1)*2*G.blows(level)
  local blocked,whole=chances(x.miss-less,(x.dodge-less)*row[4],x.parries and max(0,x.parry-less)*row[4] or 0,x.shield and max(0,x.block-less+x.raised*row[5]) or 0,x.crit+.002*max(0,row[1]),0)
  return average(blocked,whole,through(x.worn,G.armor(level))*x.taken,x.value,.8*blow,.4*blow)/x.every
 end

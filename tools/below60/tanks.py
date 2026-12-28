@@ -94,7 +94,7 @@ def compare(kind):
             else:
                 low,high,dagger=vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]] or {};return i.low or 1,i.high or 2,i.wt=="Dagger" end)()');more=int(14*(low+high)/2/(1.7 if dagger else 2.4))
             power=st.mean(e['attackPower'] for e in said)-more;sp=st.mean(e['spellPower'] for e in said) if kind=='PALADIN' else None
-        ways=vm.table_from({'noConsecration':False,'noCrusader':True} if kind=='PALADIN' else {});hard=1.5 if p['level']<40 else 2.3
+        ways=vm.table_from({'noConsecration':False,'noCrusader':True} if kind=='PALADIN' else {});hard=vm.eval('DeltaSimFoe.meets')(p['level'])['hard']
         got=[fight(k,hard,ways,power,sp) for k in (2,*around)]
         if any(isinstance(x,str) for x in got):print('%5d  %s'%(p['level'],[x for x in got if isinstance(x,str)][0]));continue
         real=sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/seconds;mine=sum(x*n for x,n in zip(got[1:],around.values()))/every
