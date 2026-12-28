@@ -4,17 +4,25 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.42 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.43 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
-4. **Le Druide Restauration** au niveau 60, le dernier rôle sans combats. Les trois tanks et les trois autres soigneurs ont ouvert la voie ([tanks](docs/CLASSES.md#les-coups-du-boss), [soigneurs](docs/CLASSES.md#les-soins)). WoWSims ne joue aucun soin du Druide : il se contrôlera contre des mesures faites en jeu.
-5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.43.0 · 28 décembre 2026 · Le Druide Restauration, et les dégâts des tanks avant le niveau 60
+
+- **Le Druide Restauration a ses combats au niveau 60**, pour une personne ou un groupe : les soins par seconde que sa mana peut tenir. C’était le dernier rôle sans combat. WoWSims ne soigne pas avec un Druide : la preuve vient de 168 combats de raid de 58 vrais Druides, rejoués sort par sort. Celui du milieu rend 99,5 % des soins réels ([comment](docs/DRUIDE.md#restauration)).
+- **Un tank peut demander ses dégâts du niveau 10 au 59.** Dans **Réglages › Mon combat**, **Ton but** propose **Tenir** ou **Dégâts**. Avec Dégâts, chaque pièce porte son DPS contre deux élites d’un donjon, et Maj dit ce qu’elle change à sa survie. 210 combats s’écartent de WoWSims de 0,2 % au plus en moyenne, 0,6 % au pire, et 238 vrais tanks le confirment ([les preuves](docs/AVANT-60.md#les-dégâts-dun-tank)).
+- **L’Ours du niveau 60 frappait trop fort en Solo** : un talent comptait pour des ennemis qui ne saignaient pas encore. Ses dégâts sont maintenant à 0,34 % de WoWSims au pire contre un ennemi, au lieu de 1,27 % ([les écarts](docs/DRUIDE.md#lours)).
+- **Le bouclier retiré se voit tout de suite** : la première estimation d’une arme à deux mains annonçait -1 DPS à un Paladin Protection, au lieu de -80.
+- **Moins de mémoire** : jusqu’à un demi-mégaoctet de moins à la connexion, malgré le nouveau rôle.
+- **Et aussi** : un ensemble dit combien de pièces il faut au Mage et au Démoniste avant le niveau 60 ; un Druide soigneur dont la tenue de Chat n’a pas de nom n’est plus pris pour un Ours ; un « compromis plutôt favorable » n’est plus écrit au-dessus d’un nombre négatif.
 
 ### 0.42.0 · 28 décembre 2026 · Tanks et soigneurs dès le niveau 10, et « Sur l’ennemi »
 

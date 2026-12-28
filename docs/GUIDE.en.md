@@ -1,4 +1,4 @@
-# DeltaSim 0.42.0 • Player guide
+# DeltaSim 0.43.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -131,17 +131,17 @@ In the Workshop, under **Talents**, choose **the build you want**. The trees sho
 
 ![The Role page of a level 27 Druid](media/en/role.jpg)
 
-At level 60, DeltaSim simulates the fights of all nine classes, in every role but one: for a Restoration **Druid**, it compares items by their stats. It says so and gives no DPS.
+At level 60, DeltaSim simulates the fights of all nine classes, in every role.
 
 ![A Warrior who holds, a Priest who heals: the same tooltip, their own measure](media/en/tenir-soigner.png)
 
 **A Protection Warrior or Paladin, a Bear Druid** of level 60 reads whether he would hold better: “+4% survival” means that without heals, he would stay up 4% longer with this item. A better item that costs a lot elsewhere says so: “But -12% threat”. With Shift, he reads what it changes to his threat (TPS, threat per second) and to his DPS. Would you rather keep the enemy on you, or hit harder while tanking? **Settings**, **My fight**, then **Your aim**: that measure then judges every item. Alone in front of a creature, it is your damage.
 
-**A Discipline or Holy Priest, a Holy Paladin or a Restoration Shaman** of level 60 reads HPS: the healing per second that his mana can keep up until the end of the fight. So the length of the fight decides what mana is worth: choose yours at the bottom of the **Combat** page. In fifteen seconds only strength counts; in three minutes, Intellect, Spirit and mana weigh as much as healing. A click on **Workshop**, then **Target**, says whether you heal one person or a group of five. A Shaman chooses his water totem there too. It is what you can heal, not what a meter will show: the addon does not know who will be hurt.
+**A Discipline or Holy Priest, a Holy Paladin, a Restoration Shaman or Druid** of level 60 reads HPS: the healing per second that his mana can keep up until the end of the fight. So the length of the fight decides what mana is worth: choose yours at the bottom of the **Combat** page. In fifteen seconds only strength counts; in three minutes, Intellect, Spirit and mana weigh as much as healing. A click on **Workshop**, then **Target**, says whether you heal one person or a group of five. A Shaman chooses his water totem there too, a Druid who gets his Innervate. It is what you can heal, not what a meter will show: the addon does not know who will be hurt. For a Druid, no simulator serves as a reference: his fights are checked against those of [58 real Druids](DRUIDE.md#ses-soins-à-côté-de-vrais-raids).
 
 A Druid who tanks and strikes often has the same talents as a bear and as a cat: click **Bear** in the settings then, or wear a saved outfit whose name says it.
 
-Without simulated fights, a **Role** page takes the place of **Combat**. A Druid can be a cat, a bear, a caster or a healer, a Paladin can kill, heal or tank, and each of them looks at other stats.
+As long as your role has no fight at your level, a **Role** page takes the place of **Combat**. A Druid can be a cat, a bear, a caster or a healer, a Paladin can kill, heal or tank, and each of them looks at other stats.
 
 - **Your role** follows the build you aim for, or else the talents you learned. Click another role to choose for yourself, on this page or in the bar at the bottom. At level 60, if your role has its fights, a click on its name in the bar opens the choice. In the settings, **Auto** goes back to your talents.
 - **Green and red** show what counts for your role. Grey shows what does not.
@@ -149,7 +149,7 @@ Without simulated fights, a **Role** page takes the place of **Combat**. A Druid
 - **At level 60, with points**, the page tells how far you are from the cap: “7 / 8%” next to hit. Past it, one more point is worth less, or nothing.
 - **An uncertain answer** sorts its differences into **To kill**, **To survive** and **To heal**.
 - **A set bonus** made of stats is counted with them. **A special effect** is not: when it could change the answer, the item is marked “Check it”.
-- **The Workshop** keeps the rooms **Items** and **Talents**, and **Outfits** when your role has points.
+- **The Workshop** keeps the rooms **Items** and **Talents**.
 
 **Points at level 60.** WoWSims publishes the weight of each stat for some roles: the Protection Warrior, every role of the Priest, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
 

@@ -97,7 +97,7 @@ USUAL={'PRIEST':((25,(8,18,65,0),dict(meditation=1,mentalStrength=2)),(35,(25,34
  'DRUID':((25,(4,9,42,0),dict(reflection=2,heartOfTheWild=3)),(35,(30,28,153,5),dict(reflection=2,heartOfTheWild=4,livingSpirit=1)),(45,(42,45,195,5),dict(reflection=3,heartOfTheWild=4,livingSpirit=2))),
  'SHAMAN':((25,(8,11,26,5),dict(mindfulness=3)),(35,(37,81,105,2),dict(mindfulness=3)),(45,(40,54,134,4),dict(mindfulness=3))),
  'PALADIN':((25,(0,0,8,0),dict(reverence=1,divineIntellect=1,illumination=2)),(35,(13,11,69,2),dict(reverence=1,illumination=3)),(45,(26,37,91,3),dict(reverence=2,divineIntellect=1,illumination=5,holyPower=2)))}
-SIXTY={'PRIEST':(2.6,1,3),'DRUID':(2.6,1,3),'SHAMAN':(1.8,1,2.1),'PALADIN':(2,.8,2.3)}
+SIXTY={'PRIEST':(2.6,1,3),'DRUID':(1.4,2,2.6),'SHAMAN':(1.8,1,2.1),'PALADIN':(2,.8,2.3)}
 def weights():
     for kind,rows in USUAL.items():
         for role in ROLES[kind]:

@@ -9,10 +9,9 @@ S.facts=F
 -- level-60 lists, searches and simulations never see them. Statistics can read them at any level.
 function F.sync(level)
  if not S.class then return end
- -- A role that the engine leaves out reads them at level 60 too. True when they have just joined.
- local both=S.class.fights~=nil
- if level and level>0 and (level<60 or not S.class.engine or both and S.roles.now and not S.roles.fights()) then return DeltaSimArmory.extend(both)
- elseif level and level>=60 and DeltaSimArmory.shrink(both) then
+ -- True when they have just joined.
+ if level and level>0 and level<60 then return DeltaSimArmory.extend()
+ elseif level and level>=60 and DeltaSimArmory.shrink() then
   -- Listed bags and loot can hold one of these items. They leave with their catalog row.
   local L=S.loot
   for _,name in ipairs({"bags","bank","recent"}) do

@@ -276,7 +276,7 @@ for token in ("ROGUE","WARRIOR","HUNTER","PALADIN","MAGE","WARLOCK","SHAMAN","SH
     vm.execute("""
 local M,db=DeltaSimProfiles,DeltaSimCatalog
 local class=DeltaSimClasses.active;local builds=class.builds or DeltaSimPresets
-local index;for j,x in ipairs(builds) do if not class.engines and (not class.fights or not x.role or class.fights[x.role]) or class.engines and class.engines[x.role]==class.engine then index=j break end end
+local index;for j,x in ipairs(builds) do if not class.engines or class.engines[x.role]==class.engine then index=j break end end
 local function stats(mob,ench,legs)
  local b=M.preset(index,false,({DRUID="Tauren",SHAMAN="Orc",HUNTER="Orc",WARLOCK="Orc"})[class.key] or "Human")
  for _,s in ipairs({16,17}) do b.ench[s]=b.gear[s] and ench or nil end

@@ -165,7 +165,7 @@ Deux soigneurs habillés pareil n’en font pas la même chose. Quand le groupe 
 
 L’Intelligence d’un soigneur reste rangée sous « Pour la mana », et non sous « Pour soigner ».
 
-**Au niveau 60**, rien de cela ne sert : [les combats](CLASSES.md#les-soins) comptent la mana, et la durée choisie dit ce qu’elle vaut. Le Druide Restauration, le dernier sans combats, garde les siens : 2,6 pour l’Intelligence, 1 pour l’Esprit, 3 pour la mana par 5 s, à 80 % près.
+**Au niveau 60**, rien de cela ne sert : [les combats](CLASSES.md#les-soins) comptent la mana, et la durée choisie dit ce qu’elle vaut.
 
 ## Pour tuer, pour tenir
 

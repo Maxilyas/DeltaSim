@@ -612,7 +612,7 @@ def arrival():
     vm.execute('''
 local token,level="WARLOCK",59
 start();S.state.talentString=learn("destruction",59);dress(59);reread();open()
-assert(not S.engine and not S.mana and S.facts.available() and S.unit=="" and S.roles.fights())
+assert(not S.engine and not S.mana and S.facts.available() and S.unit=="")
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 H.choose(H.builds()[3]);settle();assert(H.applies() and H.now and H.now.ref and not H.now.ref.error and H.now.ref.sp,tostring(H.lastError))
 local later=0;for _,item in ipairs(S.loot.bags) do local v=S.verdict.current(item);assert(v.method=="facts" and not v.delta);if v.ahead then later=later+1;assert(v.ahead.row.unit=="DPS" and v.ahead.row.margin) end end

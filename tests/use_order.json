@@ -5587,5 +5587,98 @@
     ]
    }
   }
+ ],
+ "DRUID.heal": [
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": 1.99,
+   "margin": 0.19,
+   "kept": 2.0,
+   "builds": {
+    "DRUID.restoration": [
+     2.1,
+     0.27
+    ]
+   }
+  },
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": 1.24,
+   "margin": 0.28,
+   "kept": 1.2,
+   "builds": {
+    "DRUID.restoration": [
+     2.16,
+     0.38
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": 1.07,
+   "margin": 0.1,
+   "kept": 1.1,
+   "builds": {
+    "DRUID.restoration": [
+     0.98,
+     0.14
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": 0.8,
+   "margin": 0.14,
+   "kept": 0.8,
+   "builds": {
+    "DRUID.restoration": [
+     1.06,
+     0.22
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": -0.57,
+   "margin": 0.19,
+   "kept": -0.6,
+   "builds": {
+    "DRUID.restoration": [
+     -0.68,
+     0.16
+    ]
+   }
+  },
+  {
+   "id": 272439,
+   "name": "Serenity Field",
+   "cost": -1.72,
+   "margin": 0.41,
+   "kept": -1.7,
+   "builds": {
+    "DRUID.restoration": [
+     -1.37,
+     0.62
+    ]
+   }
+  },
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": -2.05,
+   "margin": 0.58,
+   "kept": -2.1,
+   "builds": {
+    "DRUID.restoration": [
+     -2.04,
+     0.93
+    ]
+   }
+  }
  ]
 }

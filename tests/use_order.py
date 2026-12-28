@@ -112,6 +112,6 @@ if __name__=="__main__":
     import parallel
     # The classes that cast wear two trinkets of one cooldown in the presets of WoWSims, or in some changes of gear: their
     # references are compared in the order of the slots (tests/casters.py).
-    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",(t,)) for t in ("MAGE","PRIEST","SHAMAN","DRUID","DRUID.cat","WARLOCK","SHAMAN.enhancement","PRIEST.disc","PALADIN.holy","SHAMAN.restoration")]
+    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",(t,)) for t in ("MAGE","PRIEST","SHAMAN","DRUID","DRUID.cat","WARLOCK","SHAMAN.enhancement","PRIEST.disc","PALADIN.holy","SHAMAN.restoration","DRUID.restoration")]
         +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180,1200),("MAGE",1,18820,13968),("SHAMAN",1,22678,13968),("SHAMAN.enhancement",5,23570,13968,1200),("DRUID",1,22678,19950),("DRUID.cat",3,13171,23570,1200),("WARLOCK",3,22678,18820))])
     print("Shared trinket cooldown OK")

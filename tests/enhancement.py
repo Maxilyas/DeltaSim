@@ -706,7 +706,7 @@ def arrival():
     vm.execute('''
 local token,level="SHAMAN",59
 start();S.state.talentString=learn("enhancement",59);dress(59);reread();open()
-assert(not S.engine and not S.mana and S.facts.available() and S.unit=="" and S.roles.now.key=="enhancement" and S.roles.fights())
+assert(not S.engine and not S.mana and S.facts.available() and S.unit=="" and S.roles.now.key=="enhancement")
 -- What a piece will be worth at level 60, with the talents of the destination: a number and its margin.
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 for _,b in ipairs(H.builds()) do if b.role=="enhancement" then H.choose(b);break end end

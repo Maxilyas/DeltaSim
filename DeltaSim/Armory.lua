@@ -71,25 +71,23 @@ end
 if kept then fit(db.items,kept) end
 -- Starting gear, white pieces and random greens. They join the catalogue when the character needs them (Facts.lua).
 DeltaSimLeveling=waiting
--- both: the engine of the class leaves a role out, which still reads them at level 60. Their texts stay for it.
 local early
-function A.extend(both)
+function A.extend()
  if early or not DeltaSimLeveling then return end
  early={}
  for _,text in ipairs(DeltaSimLeveling) do if not compile(early,text) then break end end
  if low then fit(early,low,true) end
  for id,i in pairs(early) do db.items[id]=i end
- if not both then DeltaSimLeveling,gear=nil,nil end
+ DeltaSimLeveling,gear=nil,nil
  return true
 end
 -- What had joined leaves again: true when something did. The texts go too: nobody comes back from level 60.
-function A.shrink(both)
+function A.shrink()
  local joined=early~=nil
  for id in pairs(early or {}) do
   db.items[id],sources.items[id],DeltaSimLevels[id],DeltaSimHeavyArmor[id],DeltaSimArmor[id]=nil,nil,nil,nil,nil
  end
- early=nil
- if not both then DeltaSimLeveling,gear=nil,nil end
+ early,DeltaSimLeveling,gear=nil,nil,nil
  return joined
 end
 

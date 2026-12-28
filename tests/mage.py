@@ -819,7 +819,7 @@ def arrival():
     vm.execute('''
 local token,level="MAGE",59
 start();S.state.talentString=learn("fire",59);dress(59);reread();open()
-assert(not S.engine and not S.mana and S.facts.available() and S.unit=="" and S.roles.fights())
+assert(not S.engine and not S.mana and S.facts.available() and S.unit=="")
 -- What a piece will be worth at level 60, with the talents of the destination: a number and its margin.
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 H.choose(H.builds()[3]);settle();assert(H.applies() and H.now and H.now.ref and not H.now.ref.error and H.now.ref.sp,tostring(H.lastError))

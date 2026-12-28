@@ -39,6 +39,9 @@ def text():
         heal=load(name+'_results.json')
         a,b=([abs(x['error']) for x in heal if (x['group']>1)==many] for many in (False,True))
         out.append(' ["%s"]={cases=%d,gap=%.2f,worst=%.2f,several=%d,severalGap=%.2f},'%(heal[0]['token'],len(a),mean(a),max(a),len(b),mean(b)))
+    # The Druid who heals has no reference: the raids of real ones stand in its place (tests/heal_druid.py), and one gap for one person or a group.
+    real=load('heal_druid_results.json');gap='%.2f'%abs(real['middle'])
+    out.append(' ["%s"]={cases=%d,gap=%s,worst=%.2f,several=%d,severalGap=%s},'%(real['token'],real['fights'],gap,max(abs(real['low']),abs(real['high'])),real['fights'],gap))
     return '\n'.join(out+['}',''])
 FILE=ROOT/'DeltaSim'/'Proof.lua'
 def fresh():return FILE.exists() and eol.read(str(FILE))==text()

@@ -116,15 +116,15 @@ for id,i in pairs(uses or DeltaSimItems.items) do
  if c and use and use.category==1141 and id~=13966 and (not use.minRange or token=="HUNTER") then out[#out+1]=string.format("[%d,%q]",id,c.name or c.n) end
 end
 table.sort(out);return "["..table.concat(out,",").."]"'''))
-    # The builds of the reference, in their pre-raid equipment. A role that the engine leaves out has no fight.
+    # The builds of the reference, in their pre-raid equipment.
     builds=json.loads(vm.execute('''
 local out={}
 local class=DeltaSimClasses.active
 local side=class.combat and class.combat.heals and "heal" or "kill"
 local function plays(role)
  if class.engines and class.engines[role]~=class.engine then return false end
- if not class.fights then return true end
- for _,r in ipairs(class.roles) do if r.key==role then return class.fights[role] and r.side==side end end
+ if not class.combat or not class.combat.healer then return true end
+ for _,r in ipairs(class.roles) do if r.key==role then return r.side==side end end
 end
 for i,p in ipairs(DeltaSimPresets) do out[i]=string.format("%q",plays(p.role) and p.name or "") end
 return "["..table.concat(out,",").."]"'''))

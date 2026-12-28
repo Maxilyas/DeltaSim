@@ -268,7 +268,19 @@ Avec la tenue de raid, l’avance sur un groupe est de 15, 11, 10 et 18 %. En tr
 
 ### Les rangs qu’il ne lance pas
 
-Un soin d’un rang bas garde moins de sa puissance de soin : la référence l’a mesuré en jeu sur le Prêtre (`EV-0243`, 727 soins de 28 rangs), et le même calcul donne Rétablissement du Druide. Elle ne l’applique pas au Chaman : ses petits rangs y soigneraient presque autant que les grands, pour le quart du prix. DeltaSim ne se sert donc que des rangs qui gardent tout : Vague de soins 8 et 9, et le 10 du livre, Vague de soins inférieurs 6, Salve de guérison 2 et 3, Remous 1 à 3. Personne n’a encore mesuré un rang bas d’un Chaman.
+Un soin d’un rang bas garde moins de sa puissance de soin. La référence l’a mesuré en jeu sur le Prêtre (`EV-0243`, 727 soins de 28 rangs) mais ne l’applique pas au Chaman : ses petits rangs y soigneraient presque autant que les grands, pour le quart du prix.
+
+La règle vaut pour lui aussi. Les soins de 24 vrais Chamans de niveau 60, relevés en raid en décembre 2026, le disent :
+
+| | Soins relus | Part gardée | La règle |
+| --- | ---: | ---: | ---: |
+| Salve de guérison 1 | 276 | 0,849 | 0,85 |
+| Salve de guérison 2 | 113 | 0,993 | 1 |
+| Salve de guérison 3 | 2 903 | 0,999 | 1 |
+
+Vague de soins 6 et 7, 130 soins, suivent la même règle à 2 % près.
+
+**Il n’y gagne rien.** À la place du rang économe qu’il lance déjà, Vague de soins 7 lui fait perdre 2 % sur une personne en trois minutes, le rang 6 et le rang 1 0,7 %, 4 % avec une tenue de raid. Salve de guérison 1 lui en fait perdre 6 % sur un groupe. Un rang plus bas coûte moins, mais ne rend pas plus pour sa mana. Il garde donc ses rangs : Vague de soins 8 et 9, et le 10 du livre, Vague de soins inférieurs 6, Salve de guérison 2 et 3, Remous 1 à 3. Un Druide, lui, [y gagne beaucoup](DRUIDE.md#comment-il-compte-sa-mana-et-doù-vient-son-ordre) : Floraison ne dépend pas du rang.
 
 ### Ce qui est simulé pour lui
 
@@ -309,7 +321,7 @@ Ce qu’un changement rapporte, en pour cent du total : à 0,07 point près en m
 - **Ancestral Healing**, qui donne de l’armure à qui reçoit un soin critique, et les coups qui retardent une incantation.
 - **L’excès de soin**, les blessés, les déplacements, la mort.
 
-**À mesurer en jeu.** Combien soigne un rang bas de Vague de soins, à deux puissances de soin éloignées ? Salve de guérison gagne-t-elle encore avec deux Remous sur la même personne ? Totem of Life ajoute-t-il 80 points, ou seulement la part que ce sort garde ? Et quand un vrai Chaman pose-t-il Vague de mana ?
+**À mesurer en jeu.** Salve de guérison gagne-t-elle encore avec deux Remous sur la même personne ? Totem of Life ajoute-t-il 80 points, ou seulement la part que ce sort garde ? Et quand un vrai Chaman pose-t-il Vague de mana ?
 
 ## Avant le niveau 60
 
