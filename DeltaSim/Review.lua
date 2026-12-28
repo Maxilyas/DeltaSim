@@ -257,10 +257,11 @@ function R.compare()
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
   -- False once it was asked: nothing on him that day would have changed it.
   r.bare=least and least.dps<.98*z.dps and least.dps or false
-  -- What he would have had left without a pause: the seconds that the simulation gives to his mana, beside those of this fight.
+  -- What he would have had left without a pause: the seconds that the simulation gives to his mana, beside those of this fight. They leave out the
+  -- potions and what a Druid gives, which can last to the end of a fight of less than a minute: nothing is known of these.
   local long=0
   for _,one in ipairs(r.heals and results or {}) do long=max(long,one.beside and one.beside.lasts and one.beside.lasts.mean or 0) end
-  r.rest=long>0 and max(0,1-seconds/long) or nil
+  r.rest=seconds>=60 and long>0 and max(0,1-seconds/long) or nil
   r.reference=T(r.snapshot and "review.then" or "review.now")
   r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or r.heals and T((p.options.group or 1)>1 and "healed.five" or "healed.one") or S.encounter.label(p.target)
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
@@ -655,9 +656,10 @@ local function mended(ui,F,T,r,X,Y,w,h)
  local y=Y+130+(real and 26 or 0)
  columns(ui,F,T,r,X,y,w)
  lines(ui,F,T,r,techniques(r,true),X,y+24,w,math.floor((h-268-(real and 26 or 0))/30))
- local why=r.warn or r.bare and T("real.blind")
+ -- Two numbers instead of one ask for their reason first.
+ local why,blind=r.warn,r.bare and T("real.blind")
  if why and not why:find("%.$") then why=why.."." end
- F.text(ui,X+20,Y+h-106,w-40,50,F.lay((why and why.." " or "")..T("healed.only")..(real and not why and " "..T("healed.excess",folk,math.floor(100*real[5]+.5),math.floor(100*real[6]+.5)) or ""),12,w-44,3),F.dim,12,nil,3)
+ F.text(ui,X+20,Y+h-106,w-40,50,F.lay((blind and blind.." " or "")..(why and why.." " or "")..(blind and why and "" or T("healed.only"))..(real and not why and " "..T("healed.excess",folk,math.floor(100*real[5]+.5),math.floor(100*real[6]+.5)) or ""),12,w-44,3),F.dim,12,nil,3)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T(r.snapshot and "healed.compareTip" or "healed.compareNow"),14)
 end
 -- The measures as text. The client lets a player copy out of a box, and nothing leaves by itself.

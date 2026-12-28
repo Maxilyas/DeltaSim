@@ -145,10 +145,12 @@ local before,after,r=said(214,41)
 assert(has(before,"healed.what")==false and before:find(T("healed.left",41),1,true) and not before:find(T("healed.rested",41),1,true),before)
 assert(r.rest and after:find(T("healed.rested",41),1,true),tostring(r.rest).." "..after)
 -- He never waited: what he has left is what the simulation leaves to him.
-for _,seconds in ipairs({12,20}) do
- local _,_,r=said(seconds,99);local rest=math.floor(100*r.rest)
- local _,after=said(seconds,rest);assert(not after:find(T("healed.rested",rest),1,true),seconds.." s, "..rest.." %: "..after)
+for _,row in ipairs({{12,90},{30,81},{45,34},{60,14}}) do
+ local _,after,r=said(row[1],row[2]);assert(not after:find(T("healed.rested",row[2]),1,true) and (r.rest~=nil)==(row[1]>=60),row[1].." s, "..row[2].." %: "..after)
 end
+-- What he had on him is not known, and a piece is not counted: both are read.
+local r=S.state.reviews[1];r.bare,r.warn=r.model/2,"Bijou 1";local page=sight();assert(has(page,"real.blind") and page:find("Bijou 1.",1,true) and not has(page,"healed.only"),page)
+r.warn=nil;page=sight();assert(has(page,"real.blind") and has(page,"healed.only"),page)
 function UnitIsDeadOrGhost() return true end
 local before,_,r=said(60,0);assert(not r.left and has(before,"healed.what"),before)
 ''')
