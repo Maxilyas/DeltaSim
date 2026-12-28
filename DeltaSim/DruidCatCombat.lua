@@ -113,7 +113,7 @@ function E.Prepare(p)
  local buffs=p.buffs or {}
  -- What a totem or a blessing gives by itself, that Innervate leaves alone (mana.go, multipliedManaRegen).
  c.given=0
- for _,name in ipairs({"manaSpringTotem","greaterBlessingOfWisdom"}) do if buffs[name] then c.given=c.given+(DeltaSimCatalog.buffs[name].mp5 or 0)/5 end end
+ for _,name in ipairs({"manaSpringTotem","greaterBlessingOfWisdom"}) do if buffs[name] then c.given=c.given+DeltaSimProfiles.part(p,name,"mp5",DeltaSimCatalog.buffs[name].mp5 or 0)/5 end end
  -- Out of his form: no Agility nor anything of the form in his attack power, his Strength without Heart of the Wild.
  c.raw=D.raw(p)
  local wild,power,claws=D.shape(p)
@@ -127,6 +127,7 @@ function E.Prepare(p)
  c.arrival=floor(20/((p.run or 7)*1.6)*1000)/1000
  if low then c.arrival=0 end -- alone, the creature is on him
  c.wind=buffs.windfuryTotem
+ c.gust=c.wind and DeltaSimProfiles.part(p,"windfuryTotem","gust",246) -- the attack power of the blow that it adds
  c.wisdom=not bear and buffs.judgementOfWisdom -- a bear pays with nothing but his rage: his mana stays whole
  c.chili=p.consumes and p.consumes[12217]
  c.potion=DeltaSimCatalog.consumes[p.rush]
@@ -555,7 +556,7 @@ function E.NewFight(c)
    r[result]=r[result]+1
    if result=="miss" or result=="dodge" then return end
    local s=R["wind damage"]*MUL%MOD;R["wind damage"]=s
-   local dmg=low+s/MOD*span+(baseAP+buffAP+246)/14*speed
+   local dmg=low+s/MOD*span+(baseAP+buffAP+c.gust)/14*speed
     if t>=armorUntil then setArmor() end
    dmg=((dmg+phys)*might+thorn)*(on>1 and rare.others or armor)
    if result=="crits" then dmg=dmg*2 end

@@ -64,10 +64,19 @@ function UnitAttackPower() return 180,22,-2 end
 wearing={};C_PlayerInfo={CanUseItem=function(id) wearing[#wearing+1]=id;return true end}
 C_UnitAuras={GetBuffDataByIndex=function(_,j) return ({{spellId=20217,points={}},{spellId=999001,points={}}})[j] end}
 ''')
+    # A client that knows most of his strokes, the last rank of an aura without the lower ones, one rank of a seal and nothing of a third.
+    vm.execute('''C_SpellBook=C_SpellBook or {};local own={[679]=1,[678]=1,[1866]=1,[680]=1,[2495]=1,[10299]=1,[1311649]=1,[21084]=1,[20287]=1,[20288]=1,[20289]=1,[20290]=1}
+C_SpellBook.IsSpellKnown=function(id) asked=asked or {};asked[id]=true;return own[id]~=nil end''')
     said=read(vm.eval('S.checkup.text()'))
+    assert re.match(r'15/\d\d missing 20163 20291 20419 20421 1311656 never .*\b26573\b',said['ranks']) and not vm.eval('asked[1752] or asked[2098]'),said['ranks']
     assert re.search(r'\bap:\d+/200\b',said['sheet']) and 'rap:' not in said['sheet'],said['sheet']
     assert said['wear']=='yes, heaviest yes' and said['auras'].endswith('spells 20217 999001'),(said['wear'],said['auras'])
     assert vm.eval('DeltaSimHeavyArmor[wearing[#wearing]]==4 and DeltaSimLevels[wearing[#wearing]]<=42')
+    # Who heals at that level has no fight there: his sheet is that of his level all the same, and not that of level 60.
+    vm=session('PALADIN','holy',42);vm.execute('S.roles.choose("holy");mockDrain(60000)');said=read(vm.eval('S.checkup.text()'))
+    mine=dict(q.split(':') for q in said['sheet'].split())
+    young,old=vm.execute('local b=M.copy(S.sheet);local old=M.build(b,DeltaSimDB).spirit;b.at=42;return M.build(b,DeltaSimDB).spirit,old')
+    assert said['role'].startswith('holy, engine -') and int(mine['spi'].split('/')[0])==young<old,(said['role'],said['sheet'],young,old)
     vm=session('ROGUE',None,60)
     vm.execute('''
 local nodes,by,want={},{},nil

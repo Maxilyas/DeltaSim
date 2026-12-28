@@ -36,14 +36,18 @@ Un bouton de la salle Préparation, au niveau 60 : la fiche prend les améliorat
 
 - **Ce qui est lu** : les auras du joueur (`C_UnitAuras.GetBuffDataByIndex`) et l’enchantement temporaire de chaque arme. `Auras.lua` dit à quoi correspond chaque numéro. `tools/auras.py` l’écrit d’après WoWSims, tous les rangs compris, et `tests/data_check.py` vérifie qu’il est à jour.
 - **Un repas** laisse la même aura pour vingt plats : c’est le nombre qu’elle donne qui dit lequel. Sans ce nombre, aucun plat n’est supposé.
-- **Un rang plus faible** que celui du niveau 60 compte comme lui, et la page le dit.
+- **Un rang plus faible** que celui du niveau 60 compte pour ce qu’il donne : 83 de puissance d’attaque pour la Bénédiction de puissance du niveau 42, 112 pour celle du niveau 52. La fiche garde le numéro de son sort (`b.buffs`), et `M.gives` (`Profiles.lua`) lit ses nombres.
+- **Les bonus que l’on va chercher dans le monde** : Rallying Cry of the Dragonslayer, Might of Stormwind, Warchief’s Blessing, Songflower Serenade, Spirit of Zandalar, ceux d’Hache-tripes (Fengus, Mol’dar, Slip’kik), les bonnes aventures de Sayge et Traces of Silithyst. Hâte et pourcentages compris (`M.times`). WoWSims ne les joue pas, et l’export vers son site les laisse de côté : leurs nombres viennent des textes de la référence, et `tools/auras.py` refuse d’écrire un nombre qui n’y est pas. Chacun a sa tuile, sous le nom que le jeu lui donne ; un clic le retire, un autre le remet.
+- **Dans un raid, la plupart de ces bonus ne font rien** : leur texte le dit (`outside`, `Auras.lua`). Contre un boss de raid, ceux-là restent sur la fiche, la tuile l’écrit et ils ne comptent pas. Lus dans une instance de raid, ils sont laissés de côté. Spirit of Zandalar et Traces of Silithyst n’en disent rien : ils comptent partout.
+- **Un bonus de dégâts de Sayge ou de Silithyst** porte sur les coups du joueur, pas sur ceux de son familier ou de son démon, qui ont leur propre multiplicateur dans WoWSims. Les faucons d’un Chasseur, eux, prennent le sien.
+- **Un rang lu ne vaut que tant que la lecture tient** : « Raid complet », ou un clic qui retire la tuile puis la remet, rendent le rang du niveau 60, et la tuile dit toujours ce que la fiche compte.
 - **Ce que la classe lance elle-même** dans ses combats simulés, le Cri de guerre d’un Guerrier ou les totems d’un Chaman, n’est pas pris pour l’aide d’un autre. L’aura dit qui l’a donnée.
 - **Une potion, une rune ou un explosif** ne laissent pas d’aura : le bouton les retire, le joueur les remet s’il compte s’en servir.
 - **Le jeu peut cacher une aura**, en combat surtout (`UnitAuraDocumentation.lua`). Cachée parmi d’autres, elle manque ; si tout est caché, rien ne change et une phrase le dit.
 
-**Mes vrais combats** s’en sert aussi : ce que le joueur portait se lit au début du combat, ou à sa fin quand le jeu l’a caché, et les potions dans les sorts lancés. La simulation à côté joue alors avec cela, pas avec la préparation de l’Atelier. Les affaiblissements de l’ennemi, eux, restent ceux de la préparation : personne ne peut les lire pendant le combat.
+**Mes vrais combats** s’en sert aussi : ce que le joueur portait se lit au début du combat, ou à sa fin quand le jeu l’a caché, et les potions dans les sorts lancés. La simulation à côté joue alors avec cela, pas avec la préparation de l’Atelier : le rang exact et les bonus du monde comptent aussi avant le niveau 60. Les affaiblissements de l’ennemi, eux, restent ceux de la préparation : personne ne peut les lire pendant le combat.
 
-`tests/present.py` joue tout cela dans un client simulé. Rien n’a encore été vu en jeu.
+`tests/present.py` joue tout cela dans un client simulé. En jeu, un Paladin de niveau 42 l’a confirmé pour Rallying Cry (+140 de puissance d’attaque, +10 % de critique, +80 dégâts des sorts), Might of Stormwind (une arme de 3,3 s frappe toutes les 2,87 s) et la Bénédiction de puissance de son niveau (+83).
 
 ## D’où viennent les nombres d’une liste
 

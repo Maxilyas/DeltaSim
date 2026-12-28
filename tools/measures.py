@@ -18,6 +18,7 @@ def sheet(text):
     numbers={}
     for one in filter(None,q[5].split(',')):
         k,v=one.split('=',1)
+        if k=='on':numbers[k]=v;continue # what he carried: the numbers of these spells, some with an amount, or "-" for nothing
         numbers[k]=[float(x) if re.fullmatch(r'-?[\d.]+',x) else x for x in re.split(r'[/]',v)] if '/' in v else float(v)
     return dict(level=int(q[0]),role=q[1],gear={int(a):b for a,b in re.findall(r'(\d+)=([^,]+)',q[2])},talents=q[3],coats=q[4],numbers=numbers)
 def fight(text,sheets,heals=False):
@@ -30,10 +31,10 @@ def fight(text,sheets,heals=False):
         id='p'+id if pet else int(id)
         spells[id]=float(total)
         if times:casts[id]=int(times)
-    swings=[int(x or 0) for x in q[9].split('/')]
+    last=q[9].split('/');swings=[int(x or 0) for x in last[:3]] # then how long he fought, and his pet, since 0.44.1
     number=lambda x:float(x) if x else None
     return dict(sheet=sheets[int(q[0])],heals=heals,level=number(q[1]),rank=q[2],creature=q[3],count=int(float(q[4] or 0)),group=int(float(q[5] or 1)),
-        duration=float(q[6]),total=float(q[7]),spells=spells,casts=casts,swings=swings)
+        duration=float(q[6]),total=float(q[7]),spells=spells,casts=casts,swings=swings,busy=number(last[3]) if len(last)>3 else None,petBusy=number(last[4]) if len(last)>4 else None)
 def parse(text):
     """The text of the button. What cannot be read is counted, never guessed."""
     m=re.search(r'DeltaSim-carnet-(\d+);([\d.]+);([A-Z]+);(\w*);(\d+)((?: [TCS]\S+)*)',text)

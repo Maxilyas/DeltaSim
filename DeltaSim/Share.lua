@@ -112,8 +112,12 @@ function H.fight(r)
  local kind=r.heals and ".healed" or ""
  if r.fights then return sign(T("share.level"..kind,S.review.digits(r.dps),r.level,r.fights)) end
  local dps,length=S.review.digits(r.dps),T("fight.seconds",math.floor(r.duration+.5))
- local text=r.manual and T("share.typed",dps,length) or r.boss and T("share.boss"..kind,short(r.label),dps,length) or T("share.fight"..kind,dps,length)
- if r.model and r.model>0 and not r.heals then text=text.." "..T("share.model",S.percent((r.bare and "%d–%d" or "%d"):format(math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/(r.bare or r.model)+.5)))) end
+ -- A share of the estimate goes with what it compares: what he did while he fought, when that was a part of the fight (Review.lua, R.rate).
+ local rate,known=S.review.rate(r)
+ local part=known and r.model and r.model>0 and r.busy<r.duration
+ if part then dps,length=S.review.digits(rate),T("fight.seconds",math.floor(r.busy+.5)) end
+ local text=part and (r.boss and T("share.boss.part",short(r.label),dps,length) or T("share.fight.part",dps,length)) or r.manual and T("share.typed",dps,length) or r.boss and T("share.boss"..kind,short(r.label),dps,length) or T("share.fight"..kind,dps,length)
+ if r.model and r.model>0 and not r.heals then text=text.." "..T("share.model",S.percent((r.bare and "%d–%d" or "%d"):format(math.floor(100*rate/r.model+.5),math.floor(100*r.dps/(r.bare or r.model)+.5)))) end
  return sign(text)
 end
 

@@ -15,18 +15,32 @@ DeltaSimSpellIcons[1311680]=DeltaSimSpellIcons[1311680] or "warlock_curse_shadow
 local function weapon(slot) local i=db.items[S.sheet.gear[slot]];return i and i.low and i.kind==13 end
 
 -- ---- the choices
+-- What was read on him (« Comme en ce moment ») keeps the number of its spell on the sheet, and its tile says what that one gives. Once taken off, a
+-- buff of the group is again the one of level 60. A bonus of the world has no other: its tile stays to put it back (read), until everything changes.
+local read={}
 local function groupRows()
  local rows={}
+ for k,on in pairs(S.sheet.buffs) do if DeltaSimAuras.world[on] then read[k]=on end end
  for _,q in ipairs(D.buffs) do
   local k=q[1]
-  local text=S.mana and S.mana.help and not S.mana.help(k) and "" or D.buffTips[k] or D.worn("buffs",k,D.item({stats=db.buffs[k] or {}}))
+  local held=S.sheet.buffs[k] or true -- true, or the number of a lower rank
+  local text=S.mana and S.mana.help and not S.mana.help(k) and "" or D.buffTips[k] or D.worn("buffs",k,D.item({stats=M.gives({buffs={[k]=held},at=S.sheet.at},k) or {}}),held~=true and held or nil)
   -- One that changes nothing in this simulation only shows while an older sheet still holds it.
   if text~="" or S.sheet.buffs[k] then rows[#rows+1]={key="b"..k,buff=k,name=q[2],text=text,idle=text=="",
    base=function(b)
     if b.buffs[k] then M.toggleBuff(b,k) else M.toggleBuff(b,k);b.buffs[k]=nil end
    end,
-   apply=function(b) b.buffs[k]=true end,
+   apply=function(b) b.buffs[k]=held end,
    run=function(b) M.toggleBuff(b,k) end} end
+ end
+ -- The bonuses of the world that he carries: only those that were read on him have a tile, nobody chooses them from here.
+ local far={}
+ for k,on in pairs(read) do far[#far+1]={k,on,S.names.spell(on) or T("prep.world")} end
+ table.sort(far,function(x,y) return x[3]..x[1]<y[3]..y[1] end)
+ for _,q in ipairs(far) do
+  local k,on=q[1],q[2]
+  rows[#rows+1]={key="b"..k..on,buff=k,spell=on,name=q[3],text=D.world(on),base=function(b) b.buffs[k]=nil end,apply=function(b) b.buffs[k]=on end,
+   run=function(b) b.buffs[k]=not b.buffs[k] and on or nil end}
  end
  return rows
 end
@@ -129,10 +143,20 @@ local function sorted(rows)
  end)
  return rows
 end
+-- What the tiles of the group say hangs on the sheet, for a rank or a bonus that was read, and on the enemy, for what does nothing in a raid.
+local function facts()
+ if R.part~="group" then return "" end
+ local out={D.raid() and "raid" or ""}
+ for k,on in pairs(S.sheet.buffs) do if on and on~=true then out[#out+1]=k..on end end
+ table.sort(out)
+ return table.concat(out," ")
+end
 local function list()
  local id="prep|"..R.part.."|"..(R.part=="drink" and R.kind.."|"..R.query or "")
- if R.id~=id then R.id,R.rows=id,(R.part=="group" and groupRows or R.part=="drink" and drinkRows or enemyRows)() end
- if not B.current(id) then
+ local now=facts()
+ local fresh=R.id~=id or R.told~=now
+ if fresh then R.id,R.told,R.rows=id,now,(R.part=="group" and groupRows or R.part=="drink" and drinkRows or enemyRows)() end
+ if fresh or not B.current(id) then
   B.show(id,R.rows);R.by={}
   for _,row in ipairs(R.rows) do R.by[row.key]=row end
   for _,row in ipairs(R.rows) do row.out=replaced(row) end
@@ -168,6 +192,7 @@ local function whole(on)
  local was,t={},DeltaSimDB.target
  for _,q in ipairs(debuffs) do was[q[1]]=t[q[1]] or false end
  local n=S.past[#S.past]
+ read,R.id={},nil
  if not W.change(function(b) M.prepareRaid(b,on,S.state);weaken(t,on) end,T(on and "prep.raidDone" or "prep.noneDone")) then return end
  -- The sheet was already so, and the enemy was not: that is a step of its own.
  if S.past[#S.past]==n then
@@ -290,8 +315,8 @@ end
 local function now()
  if InCombatLockdown and InCombatLockdown() then S.message=T("prep.nowFight");return end
  local seen=S.present.read()
- local text,wears=S.present.say(seen)
- if wears then W.change(function(b) S.present.wear(b,seen) end,text) else S.message=text end
+ local text,wears=S.present.say(seen,D.raid())
+ if wears then read,R.id={},nil;W.change(function(b) S.present.wear(b,seen) end,text) else S.message=text end
 end
 function R.draw(ui,X,Y,w,h)
  for j,key in ipairs(parts) do

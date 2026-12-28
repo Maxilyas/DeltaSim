@@ -42,11 +42,11 @@ local STAMINA={Human=100,Dwarf=103,Undead=101} -- base_stats_auto_gen.go
 function D.armed(p,b)
  local t,has=p.stats,p.talents
  local bare=p.level<60 and DeltaSimGrowth.bare(b.race,p.level)
- p.stamina=floor(((bare and bare.sta or STAMINA[b.race] or 100)+(t.sta or 0))*p.primaryMult+1e-8)
+ p.stamina=floor(((bare and bare.sta or STAMINA[b.race] or 100)+(t.sta or 0))*p.primaryMult*M.times(b,p.target).sta+1e-8)
  p.maxHealth=(bare and bare.hp or 1381)+20+(p.stamina-20)*15+(t.hp or 0)
  t.armorValue=(t.armorValue or 0)*(1+.02*(has.toughness or 0))
  -- The blessing of his page is without its talent: 36 mana every five seconds.
- if b.buffs.greaterBlessingOfWisdom then p.mp5=p.mp5-4 end
+ if b.buffs.greaterBlessingOfWisdom==true then p.mp5=p.mp5-4 end
  p.enchants.chest,p.enchants.hands,p.enchants.back=b.ench[5],b.ench[10],b.ench[15] -- some absorb a blow, or change his threat
  for id,rune in pairs(RUNES) do if b.consumes[id] then p.rune=rune end end
  p.options.aim=p.options.aim or F.aim(p.target)
@@ -235,9 +235,10 @@ function D.stand(c,f,own,k,K,s)
  local struck,blocked=k.answers("struck",x.every),k.answers("blocked",x.every)
  -- What answers a blow rolls like a spell, is never critical and wakes nothing (buffs/retribution_aura.go, buffs/thorns.go).
  local aura,thorns=attack("Retribution Aura","pulse","Holy"),p.buffs.thorns and attack("Thorns","pulse","Nature")
+ local spikes=DeltaSimProfiles.part(p,"thorns","back",18)
  local function answer()
   if spines then aura(spines.low+.06*f.sp,-200) end
-  if thorns then thorns(18,-200) end
+  if thorns then thorns(spikes,-200) end
  end
  local raised=6*rank"redoubt"
  local function guard()

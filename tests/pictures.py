@@ -252,7 +252,7 @@ def bar():
 LEVEL40='''
 math.randomseed(40)
 local L=S.logbook
-local log={on=true,last=1,rows={},levels={},sheets={"40;;16=13042;;;ap=276"}}
+local log={on=true,last=1,rows={},levels={},sheets={"40;;16=13042;;;ap=276,on=-"}}
 local q={0,0,0,0,0,0,1e9,0};log.levels[40]=q
 for _=1,19 do
  local seconds=12+math.random(0,13);local total=math.floor(seconds*94*(.8+.4*math.random()))
@@ -260,7 +260,7 @@ for _=1,19 do
  q[7],q[8]=math.min(q[7],total/seconds),math.max(q[8],total/seconds)
  local judged,struck=math.floor(seconds/9)+1,math.floor(seconds/8)
  local seal,judgement,strike=math.floor(total*.22),math.floor(total*.2),math.floor(total*.14)
- log.rows[#log.rows+1]=table.concat({1,40,"normal",1890,1,1,seconds,total,"0="..(total-seal-judgement-strike)..",20424="..seal..",20467="..judgement.."/"..judged..",2495="..strike.."/"..struck,math.floor(seconds/3.4).."/0/0"},";")
+ log.rows[#log.rows+1]=table.concat({1,40,"normal",1890,1,1,seconds,total,"0="..(total-seal-judgement-strike)..",20424="..seal..",20467="..judgement.."/"..judged..",2495="..strike.."/"..struck,math.floor(seconds/3.4).."/0/0/"..seconds},";")
 end
 S.state.log=log;L.known=nil
 S.state.reviews={}

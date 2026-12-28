@@ -288,7 +288,7 @@ def dps(a,each=None):
     K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
     K.quicker={w:[t for t in (dict(row.talents.cast.items()) if row.talents and row.talents.cast else {})] for w,row in K.vm.globals().DeltaSimCasters['class'].spells.items()}
     if not each:print('level  foe  seconds   wand  nothing   real   beta  his way   real/beta  real/his way')
-    out=[];bare=nurses=0
+    out=[];bare=nurses=0;goes=logs.lasting(a.kind)
     for n,p in people(a,K):
         if heals(a.kind,casts(p)):nurses+=1;continue
         both=[e for e in logs.blows(p) if e['abilityGameID'] not in logs.OTHERS];list_=[e for e in both if e['sourceID']==p['who']];runs=alone(list_)
@@ -297,7 +297,7 @@ def dps(a,each=None):
         if a.kind in DEMON and not demon:bare+=1;continue
         total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
         if total<45:continue
-        total+=sum((q[-1]['timestamp']-q[0]['timestamp'])/(len(q)-1) for q in runs)/1000 # half a pause on each side
+        total=logs.acting(p,runs,5,goes=goes) # as the game times it (Review.lua)
         C=casts(p);L=[e for e in C if e['type']=='cast' and e.get('resourceActor')==1 and e.get('classResources')];T=[e['timestamp'] for e in L]
         power,mana,first,used,crit=[],[],[],collections.Counter(),[]
         for r in runs:

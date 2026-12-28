@@ -276,7 +276,7 @@ function H.fight(c,f,own,k)
   -- The mana that comes back each second while he casts, and what an Innervate brings: his Spirit five times, whatever he casts, but not his blessings.
   local spirit,given=min(k.spirit(),50)/4+max(0,k.spirit()-50)/8,0
   local income=p.mp5/5+min(1,p.castingRegen)*spirit
-  for name in pairs(p.buffs) do if D.energizes[name] and p.buffs[name] then given=given+(DeltaSimCatalog.buffs[name].mp5 or 0) end end
+  for name in pairs(p.buffs) do if D.energizes[name] and p.buffs[name] then given=given+DeltaSimProfiles.part(p,name,"mp5",DeltaSimCatalog.buffs[name].mp5 or 0) end end
   return {paces=paces,options=options,income=income,flood=20*((5-min(1,p.castingRegen))*spirit+4*(p.mp5-given)/5),heal=k.expect(touch),lasts=min(600,k.left()/max(1e-6,paces[1].burn-income))}
  end
  -- The mana of what he can still use before the last seconds, each as often as it comes back.

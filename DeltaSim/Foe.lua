@@ -186,12 +186,15 @@ function F.sheet(p,own)
  -- His armor, by who strikes. firm: the part that Inspiration leaves alone.
  local plain=own.hide and p.sets and granted(p) or 0
  x.worn,x.constant,x.firm=((s.armorValue or 0)-plain)*x.hide+plain+def*x.tough+(own.skin or 0)+2*agi,G.armor(level),0
- for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+n end end
+ local part=DeltaSimProfiles.part
+ for word,n in pairs(F.firm.buffs) do if (p.buffs or {})[word] then x.firm=x.firm+part(p,word,"firm",n) end end
  for id,n in pairs(F.firm.consumes) do if (p.consumes or {})[id] then x.firm=x.firm+n end end
+ local tenth=DeltaSimProfiles.times(p,tgt).armor -- the fortune of Sayge multiplies all of it
+ if tenth~=1 then x.worn,x.firm=x.worn*tenth,x.firm*tenth end
  x.strength,x.blockValue=p.strength or 0,s.blockv or 0
  if boss then
   if tgt.insectSwarm then x.swarm=100*SWARM;x.miss=x.miss+SWARM end
-  local flat=-(tgt.curseOfWeakness and WEAKNESS or 0)-((p.buffs or {}).stoneskinTotem and F.stoneskin or 0)
+  local flat=-(tgt.curseOfWeakness and WEAKNESS or 0)-((p.buffs or {}).stoneskinTotem and part(p,"stoneskinTotem","skin",F.stoneskin) or 0)
   -- Only the strongest of what takes attack power counts.
   local function low(gone) return BOSS.base*(1+max(0,BOSS.ap-gone)*BOSS.each)+flat end
   local others=tgt.shout and SHOUT or tgt.vindication and VINDICATION or 0

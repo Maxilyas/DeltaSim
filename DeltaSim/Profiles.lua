@@ -384,6 +384,45 @@ function M.toggleBuff(b,k)
  end
  b.buffs[k]=on or nil
 end
+-- What a buff of the sheet gives. b.buffs[k] is true, or the number of the spell that was read on him (Present.lua): a rank below that of
+-- level 60, or a bonus that he went and got in the world. Auras.lua has the numbers of those. Most of these do nothing in a raid instance,
+-- as their text says (outside): the target tells it, but for a fight that he really fought (b.lived, Review.lua), read where it does something.
+local function void(b,on,target) return DeltaSimAuras.outside[on] and not b.lived and target and (target.level or 63)>=63 end
+function M.gives(b,k,target)
+ local on=b.buffs and b.buffs[k]
+ if not on or on==true then return on and db.buffs[k] or nil end
+ local A=DeltaSimAuras
+ local row,more=A.ranks[on],A.grown[on]
+ if void(b,on,target) then return nil end
+ if not more then return row or not A.world[on] and db.buffs[k] or nil end
+ -- Who cast it is taken for as old as he is.
+ local out,level={},b.at or b.level or 60
+ for word,n in pairs(row) do out[word]=math.floor(n+more[1]*math.max(0,math.min(level,more[3])-more[2])+1e-8) end
+ return out
+end
+-- One number of a buff that an engine plays by itself, a totem or thorns: usual, but for a lower rank.
+function M.part(p,k,word,usual)
+ local on=p.buffs and p.buffs[k]
+ local row=on and on~=true and DeltaSimAuras.ranks[on]
+ return row and row[word] or usual
+end
+-- What they multiply: the five attributes (all) or one of them, the pace of everything (quick) or that of the blows (swift), the damage (hurt),
+-- the armor. Every word answers 1 without any of them.
+local once=setmetatable({},{__index=function() return 1 end})
+function M.times(b,target)
+ local whole,parts
+ for _,on in pairs(b.buffs or {}) do
+  local row=on~=true and on and DeltaSimAuras.times[on]
+  -- Whole numbers until the end: the order of the buffs changes no digit.
+  if row and not void(b,on,target) then
+   whole,parts=whole or {},parts or {}
+   for word,n in pairs(row) do whole[word],parts[word]=(whole[word] or 1)*(100+n),(parts[word] or 1)*100 end
+  end
+ end
+ if not whole then return once end
+ for word,n in pairs(whole) do whole[word]=n/parts[word] end
+ return setmetatable(whole,getmetatable(once))
+end
 -- What cannot stay beside this consumable.
 function M.rivals(b,id)
  local c=db.consumes[id]
@@ -504,7 +543,8 @@ function M.build(b,settings)
  -- Aggression or a better technique: 2 to 12 % more damage on average in this engine, from level 5 to level 50.
  if p.options.backstab==nil then p.options.backstab=not p.target.front and not t.Mutilate and not t.Hemorrhage and (t.PuncturingWounds or bare and not t.Aggression) and p.mh and p.mh.type=="Dagger" or false end
  if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error=T("error.dagger") end
- for k,on in pairs(b.buffs) do if on then add(db.buffs[k]) end end
+ for k,on in pairs(b.buffs) do if on then add(M.gives(b,k,p.target)) end end
+ local times=M.times(b,p.target)
  add(M.brews(b))
  for id in pairs(b.consumes) do
   local x=db.consumes[id]
@@ -522,11 +562,11 @@ function M.build(b,settings)
    end
   end
  end
- p.primaryMult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
- p.strength=math.floor(s.str*p.primaryMult+1e-8);p.agility=math.floor(s.agi*p.primaryMult+1e-8)
+ p.primaryMult=(b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1)*times.all
+ p.strength=math.floor(s.str*p.primaryMult*times.str+1e-8);p.agility=math.floor(s.agi*p.primaryMult*times.agi+1e-8)
  p.ap=s.ap+p.strength+p.agility
  if b.race=="Undead" then
-  p.maxHealth=(bare and bare.hp or 1523)+20+(math.floor(((bare and bare.sta or 76)+(s.sta or 0))*p.primaryMult+1e-8)-20)*15+(s.hp or 0)
+  p.maxHealth=(bare and bare.hp or 1523)+20+(math.floor(((bare and bare.sta or 76)+(s.sta or 0))*p.primaryMult*times.sta+1e-8)-20)*15+(s.hp or 0)
  end
  local racial=b.race=="Human" and 1 or 0
  local crit=(s.cr or 0)/14+(t.Malice or 0)+racial
@@ -536,7 +576,8 @@ function M.build(b,settings)
  p.hit=hit+(s.hit or 0);p.spellHit=hit+(s.sh or 0)
  if p.equipment[10]==278264 then p.ohHit=p.hit+2 end
  p.expertise=(s.er or 0)/10+(t.WeaponExpertise or 0)+(s.exp or 0)
- p.hasteMult=(1+(s.haste or 0)/1000+(s.speed or 0)/100)*(b.race:find("Skyborne") and 1.02 or 1)
+ p.hasteMult=(1+(s.haste or 0)/1000+(s.speed or 0)/100)*(b.race:find("Skyborne") and 1.02 or 1)*times.quick*times.swift
+ if times.hurt~=1 then p.hurt=times.hurt end -- all that he deals (Engine.lua, E.Run)
  p.armorPen=s.arp or 0;p.flatPhysicalDamage=s.phys or 0
  if p.error then table.insert(p.warnings,1,p.error) end
  return p

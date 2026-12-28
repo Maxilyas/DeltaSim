@@ -99,31 +99,54 @@ UnitChannelInfo UnitClass UnitClassification UnitCreatureType UnitDamage UnitExi
 UnitName UnitPlayerControlled UnitPower UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
 -- Other addons that draw on the same windows, or give prices.
 local others={"Auctionator","Baganator","Bagnon","AdiBags","BetterBags","ArkInventory","ElvUI","Pawn","Zygor","RestedXP","Questie","Leatrix_Plus","DejaCharacterStats","Details","WeakAuras","OPie","ConsolePort"}
+-- Each number: its name, how DeltaSim finds it in a profile, the function of the client and which value answers, or "sum" for a power that comes
+-- in three parts, what he is, what helps him, what weakens him. Then what is a rounding between the two, false for a number that the client gives in two parts.
+local faces={{"agi",function(p) return p.agility end,"UnitStat",2,1,"player",2},{"str",function(p) return p.strength end,"UnitStat",2,1,"player",1},
+ {"int",function(p) return p.intellect end,"UnitStat",2,1,"player",4},{"spi",function(p) return p.spirit end,"UnitStat",2,1,"player",5},
+ {"ap",function(p) return p.ap end,"UnitAttackPower","sum",2,"player"},{"rap",function(p) return S.class.key=="HUNTER" and p.rap or nil end,"UnitRangedAttackPower","sum",2,"player"},
+ {"crit",function(p) return p.crit end,"GetCritChance",1,.3},{"spellcrit",function(p) return p.spellCrit end,"GetSpellCritChance",1,.3,6},
+ {"sp",function(p) return p.sp and p.sp+(p.shadow or 0) end,"GetSpellBonusDamage",1,1,6},{"hit",function(p) return p.hit end,"GetHitModifier",1,false},
+ {"mana",function(p) return p.mana end,"UnitPowerMax",1,15,"player",0},{"pace",function(p) return p.mh and p.mh.speed/(p.hasteMult or 1) end,"UnitAttackSpeed",1,.02,"player"}}
+local function face(q)
+ local f=find(q[3])
+ if type(f)~="function" then return end
+ local got,index={pcall(f,q[6],q[7])},q[4]
+ local v=got[1] and got[index=="sum" and 2 or index+1]
+ for j=3,index=="sum" and got[1] and 4 or 0 do if not hidden(v) and not hidden(got[j]) and type(v)=="number" and type(got[j])=="number" then v=v+got[j] end end
+ return v,true
+end
+-- The character that DeltaSim builds from his level, his people and his pieces, beside the one of the client. Help on him explains a gap.
+-- Before level 60 at the level that he has, whatever his role: who heals or holds has no fight there, and his sheet would be one of level 60.
 local function sheet(out)
- local p=S.profile and S.profile() or {}
- local t=p.stats or {}
- -- The character that DeltaSim builds from his level, his people and his pieces, beside the one of the client. Help on him explains a gap.
- -- index: which value answers, or "sum" for a power that comes in three parts, what he is, what helps him, what weakens him.
- local function pair(name,own,path,index,...)
-  local f=find(path)
-  if not own or type(f)~="function" then return end
-  local got={pcall(f,...)}
-  local v=got[1] and got[index=="sum" and 2 or index+1]
-  for j=3,index=="sum" and got[1] and 4 or 0 do if not hidden(v) and not hidden(got[j]) and type(v)=="number" and type(got[j])=="number" then v=v+got[j] end end
-  out[#out+1]=name..":"..short(own).."/"..short(v)
+ local b=S.sheet and M.copy(S.sheet) or nil
+ if b and S.live and (S.live.level or 60)<60 then b.at=S.live.level end
+ local ok,p=pcall(M.build,b,DeltaSimDB)
+ if not b or not ok or type(p)~="table" then return end
+ for _,q in ipairs(faces) do
+  local own,v,there=q[2](p),face(q)
+  if own and there and q[1]~="pace" then out[#out+1]=q[1]..":"..short(own).."/"..short(v) end
  end
- pair("agi",p.agility,"UnitStat",2,"player",2)
- pair("str",p.strength,"UnitStat",2,"player",1)
- pair("int",p.intellect,"UnitStat",2,"player",4)
- pair("spi",p.spirit,"UnitStat",2,"player",5)
- pair("ap",p.ap,"UnitAttackPower","sum","player")
- pair("rap",S.class.key=="HUNTER" and p.rap or nil,"UnitRangedAttackPower","sum","player")
- pair("crit",p.crit,"GetCritChance",1)
- pair("spellcrit",p.spellCrit,"GetSpellCritChance",1,6)
- pair("sp",p.sp and p.sp+(p.shadow or 0),"GetSpellBonusDamage",1,6)
- pair("hit",p.hit,"GetHitModifier",1)
- pair("mana",p.mana,"UnitPowerMax",1,"player",0)
- return p,t
+end
+-- The numbers of the client as a fight begins (Review.lua), then how far they are from those of the same fight played again. What he gives himself,
+-- a seal, a cry, a stance, stays a gap: the screen says nothing of it.
+function K.gauge()
+ local out={}
+ for _,q in ipairs(faces) do
+  local v=face(q)
+  if not hidden(v) and type(v)=="number" then out[q[1]]=math.floor(v*100+.5)/100 end
+ end
+ return next(out) and out or nil
+end
+local function gap(r)
+ if not r.gauge or not r.snapshot or not r.snapshot.sheet then return "" end
+ local ok,p=pcall(M.build,r.snapshot.sheet,{duration=r.duration,target=r.snapshot.target,rates={}})
+ if not ok or not p or p.error then return ", gap unknown" end
+ local out={}
+ for _,q in ipairs(faces) do
+  local own,v=q[2](p),r.gauge[q[1]]
+  if own and v and q[5] and math.abs(v-own)>=q[5] then out[#out+1]=q[1]..":"..(v>own and "+" or "")..(q[5]<1 and ("%.2f"):format(v-own) or ("%.0f"):format(v-own)) end
+ end
+ return ", gap "..(#out>0 and table.concat(out," ") or "none")
 end
 -- The heaviest armor of his class asks for a level, and so does each piece: one that he could wear today, nil before level 40.
 local function plate()
@@ -151,8 +174,8 @@ function K.text()
  add("gear",table.concat(gear," ")..(late>0 and " waiting "..late or ""))
  add("talents",C.TalentString(live.talents or {}).." ("..M.points(live.talents or {})..(live.unreadable and ", unreadable" or live.fallback and ", supposed" or "")..(C.bought and C.bought~=M.points(live.talents or {}) and ", bought "..C.bought or "")..", free "..tostring(C.unspent())..")")
  add("skills",S.facts.skills())
- local known,all,missing=S.beta.ranks()
- add("ranks",known.."/"..all..(#missing>0 and " missing "..table.concat(missing," ",1,min(12,#missing)) or ""))
+ local known,all,missing,never=S.beta.ranks()
+ add("ranks",known.."/"..all..(#missing>0 and " missing "..table.concat(missing," ",1,min(12,#missing)) or "")..(#never>0 and " never "..table.concat(never," ",1,min(12,#never)) or ""))
  if class.ammo then local mine=C.Shots();add("shots",short(mine.ammo)..","..short(mine.bag)..","..short(mine.quiver)) end
  if class.key=="HUNTER" or class.key=="WARLOCK" then
   add("pet",ask("UnitGUID","pet")..", family "..ask("UnitCreatureFamily","pet")..", speed "..ask("UnitAttackSpeed","pet")..", read "..tostring(S.mana and S.mana.beside and S.mana.beside() or "-"))
@@ -172,7 +195,7 @@ function K.text()
   local spells,casts,blows=0,0,last.swings or {}
   for _ in pairs(last.spells or {}) do spells=spells+1 end
   for _,n in pairs(last.casts or {}) do casts=casts+n end
-  add("last",("%.0f "..(last.heals and "hps" or "dps")..", %.0f s, %d sources, %d casts, blows %s/%s/%s%s%s"):format(last.dps or 0,last.duration or 0,spells,casts,short(blows[0]),short(blows[1]),short(blows[2]),(last.pet and ", pet" or "")..(last.carried and (", carried %d+%d"):format(last.carried[1],last.carried[2]) or last.snapshot and ", carried unknown" or ""),last.model and (", estimate %.0f"):format(last.model) or "")..(last.left and (", mana %.0f%%"):format(100*last.left) or "")..(last.over and (", over %.0f"):format(last.over) or ""))
+  add("last",("%.0f "..(last.heals and "hps" or "dps")..", %.0f s, %d sources, %d casts, blows %s/%s/%s%s%s"):format(last.dps or 0,last.duration or 0,spells,casts,short(blows[0]),short(blows[1]),short(blows[2]),(last.pet and ", pet" or "")..(last.busy and (", acting %.0f s"):format(last.busy)..(last.petBusy and (" and %.0f"):format(last.petBusy) or "") or "")..(last.carried and (", carried %d+%d+%s"):format(last.carried[1],last.carried[2],tostring(last.carried[3] or "?")) or last.snapshot and ", carried unknown" or ""),last.model and (", estimate %.0f"):format(last.model) or "")..(last.left and (", mana %.0f%%"):format(100*last.left) or "")..(last.over and (", over %.0f"):format(last.over) or "")..(last.healed and (", healed %s over %.0f"):format(last.healed[1] and ("%.0f"):format(last.healed[1]) or "none",last.healed[2] or 0) or "")..gap(last))
  end
  local events={}
  for e,n in pairs(heard) do events[#events+1]=e.." "..n.."("..shape[e]..")" end

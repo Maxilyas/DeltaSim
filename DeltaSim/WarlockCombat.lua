@@ -347,7 +347,7 @@ function D.finish(p,b)
  -- quickens spells leaves its blows alone (core/pet.go, dynamicMeleeSpeedInheritance). A rating of haste goes whole to both
  -- (warlock/pets.go, petStatInheritance; EV-0302).
  local out=p.demon and C.demons[p.demon]
- p.hasteMult=out and out.swing and (p.race:find("Skyborne") and 1.02 or 1)*1.01^(p.stats.speed or 0)*(1+(p.stats.haste or 0)/1000) or nil
+ p.hasteMult=out and out.swing and (p.race:find("Skyborne") and 1.02 or 1)*1.01^(p.stats.speed or 0)*(1+(p.stats.haste or 0)/1000)*(p.quick or 1) or nil
  -- His own curse takes the place of the one that the raid would keep (warlock.go, NewWarlock). Nobody curses one creature of his level.
  p.hexes=not p.options.noCurse and p.level>=60
  if p.hexes then p.target.curseOfElements=nil end
@@ -448,6 +448,7 @@ function D.companion(c,f,own,k,his)
   return S
  end
 
+ c.theirs={["Demon Attack"]=true,Firebolt=true,["Lash of Pain"]=true,["Demonic Brand"]=true} -- not what multiplies the damage of its master (Engine.lua, E.Run)
  if model.swing then
   local r=record("Demon Attack")
   local least,span=model.swing[1],model.swing[2]-model.swing[1]

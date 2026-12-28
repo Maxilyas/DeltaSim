@@ -72,16 +72,23 @@ function GetShapeshiftFormID() return shape end
 function IsInGroup() return grouped or false end
 function GetNumGroupMembers() return 5 end
 number=0
--- One fight: who is there, how long, what the meter says, what was used and how the weapons struck.
+-- One fight: who is there, how long, what the meter says, what was used and how the weapons struck. What he does goes from one end of the fight to the
+-- other; late: how long somebody else fought before him, early: how long the fight went on without him.
 function battle(f)
  target=f.target
  for _,id in ipairs(f.opener or {}) do mockEvent("UNIT_SPELLCAST_SUCCEEDED","player","x",id) end
  mockTime=mockTime+(f.gap or 0)
  mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
- for _,id in ipairs(f.casts or {}) do mockEvent("UNIT_SPELLCAST_SUCCEEDED","player","x",id) end
- for _,id in ipairs(f.pet or {}) do mockEvent("UNIT_SPELLCAST_SUCCEEDED","pet","x",id) end
+ local began,acts=mockTime,{}
+ local function put(n,share,from,to) for j=1,n do acts[#acts+1]={from+(to-from)*(j-.5+share)/n,#acts,function() if share==0 then mockEvent("UNIT_SPELLCAST_SUCCEEDED","player","x",f.casts[j]) else mockEvent("PLAYER_SWING",f.speed or 2.4,math.floor(share*10+.5)-1) end end} end end
+ local from,to=f.late or 0,f.seconds-(f.early or 0)
+ put(#(f.casts or {}),0,from,to)
+ for hand,n in pairs(f.swings or {}) do put(n,(hand+1)/10,from,to) end
+ for j,id in ipairs(f.pet or {}) do acts[#acts+1]={f.seconds*(j-.5)/#f.pet,#acts,function() mockEvent("UNIT_SPELLCAST_SUCCEEDED","pet","x",id) end} end
+ table.sort(acts,function(a,b) if a[1]~=b[1] then return a[1]<b[1] end return a[2]<b[2] end)
+ for _,one in ipairs(acts) do mockTime=began+math.min(one[1],f.seconds);one[3]() end
+ mockTime=began
  mockEvent("UNIT_SPELLCAST_SUCCEEDED","party1","x",116)
- for hand,n in pairs(f.swings or {}) do for _=1,n do mockEvent("PLAYER_SWING",2.4,hand) end end
  for _,other in ipairs(f.next or {}) do target=other;mockEvent("PLAYER_TARGET_CHANGED") end
  number=number+1
  local function sum(list) local total=0;for _,s in ipairs(list or {}) do total=total+s.totalAmount end return {spells=list or {},total=total} end
@@ -91,6 +98,8 @@ function battle(f)
  target=nil
 end
 function dealt(list) local out={};for id,total in pairs(list) do out[#out+1]={spellID=id,totalAmount=total} end;table.sort(out,function(a,b) return a.spellID<b.spellID end);return out end
+-- The language of the window, as the settings change it.
+function speak(key) DeltaSimDB.language=key;S.language.speak();S.language.again();T=S.texts end
 boar={level=22,id=1190,name="Sanglier bleu"}
 function real() SlashCmdList.DELTASIM("bilan");mockDrain(2000);S.Draw();assert(S.essential.page==3 and S.essential.real and not S.lastDrawError,S.lastDrawError) end
 function texts() local t={};for _,c in pairs(S.layout()) do if c.text then t[#t+1]=c.text end;if c.value then t[#t+1]=tostring(c.value) end end;return table.concat(t,"\\n") end
@@ -198,6 +207,211 @@ table.remove(S.state.log.rows);Log.known=nil
     assert abs(table[1752]["each"]-(212.5+61+130)/6)<1e-6 and table[1752]["casts"]==6 and table[0]["casts"]==19+10+12,table
     print("Logbook: one line a fight, the opener, the sum of a level, no player, no name, the same numbers out of the game OK")
 
+def helped():
+    """What he carried in a real fight counts in its estimate: a blessing of his level, two bonuses that he got in the world. The first real return of this
+    page: 26 seconds on a murloc five levels under him, 94 % of an estimate that left those two out."""
+    vm=session("PALADIN",42,"retribution")
+    vm.execute('S.state.talentString="05305210220001--05033001";S.read();mockDrain(60000)')
+    vm.execute('''
+S.beta.set(true);mockDrain(60000)
+-- The client of that day: what lies on him, what he knows, and the names of all of it.
+auras={}
+C_UnitAuras={GetBuffDataByIndex=function(_,j) local id=auras[j];return id and {spellId=id,points={},sourceUnit="party1"} or nil end}
+local names={[20473]="Horion sacré",[25902]="Horion sacré",[20116]="Consécration",[1280349]="Consécration",[22888]="Cri de ralliement",[460939]="Puissance",[10329]="Frappe sacrée",[20424]="Sceau",[20915]="Sceau"}
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) return names[id] end
+C_SpellBook=C_SpellBook or {};C_SpellBook.IsSpellKnown=function(id) return id==20473 or id==20116 or id==20915 end
+murloc={level=37,id=1190,name="Murloc"}
+Log.set(true)
+function fight(list,casts)
+ auras=list
+ battle{target=murloc,seconds=26,casts=casts or {20116,20271,20271,20915,20116},swings={[0]=9},spells=dealt{[6603]=1900,[20424]=600,[1280349]=700,[20467]=620}}
+ local r=S.state.reviews[1]
+ real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();assert(not S.busy and r.model and not S.lastDrawError,S.lastDrawError)
+ return r
+end
+local bare=fight({})
+assert(bare.carried[1]==0 and bare.carried[3]==0 and not S.present.world(bare.snapshot.sheet.buffs))
+local might=fight({19837,1032,2383})
+local all=fight({19837,1032,2383,22888,460939})
+MODELS={bare.model,might.model,all.model}
+local b=all.snapshot.sheet
+assert(all.carried[1]==2 and all.carried[3]==2 and b.buffs.greaterBlessingOfMight==19837 and b.buffs.devotionAura==1032 and b.buffs.rallyingCry==22888 and b.buffs.mightOfStormwind==460939 and b.lived)
+-- 83 points of attack power at that rank, 140 more from the cry, a tenth of critical strikes, fifteen hundredths of haste, 300 points of health.
+local function p(r) return M.build(r.snapshot.sheet,{duration=26,durationVariation=0,target=r.snapshot.target,rates={}}) end
+local one,two,three=p(bare),p(might),p(all)
+assert(two.ap-one.ap==83 and three.ap-two.ap==140 and math.abs(three.crit-one.crit-10)<1e-9 and math.abs(three.spellCrit-one.spellCrit-10)<1e-9 and three.sp-one.sp==80)
+assert(two.hasteMult==one.hasteMult and math.abs(three.hasteMult/one.hasteMult-1.15)<1e-12 and math.abs(three.castHaste/one.castHaste-1.15)<1e-12)
+-- The page names both, and the technique that he never used: a fact, with the name that the game gives it.
+assert(S.lastDrawError==nil);local text=texts()
+assert(all.advice and all.advice:find("Horion sacré",1,true) and text:find("Jamais lancé ici : Horion sacré",1,true),tostring(all.advice).." in "..text)
+local said=all.advice;all.advice,all.warn,all.duration,all.busy=nil,nil,61,61;S.Draw();assert(texts():find("Cri de ralliement, Puissance",1,true),texts());all.advice,all.duration,all.busy=said,26,26;ALL=all
+-- One that an older version kept does not say whether he had a bonus: the page says that first.
+for _,language in ipairs({"fr","en"}) do
+ speak(language);real();for j,r in ipairs(S.state.reviews) do if r==all then Rv.choose(j) end end
+ local words=S.language.list[language];all.model,all.advice,all.warn=MODELS[3],nil,nil
+ all.carried[3]=nil;S.Draw();assert(texts():find(words["real.unsaid"],1,true),texts());all.carried[3]=2
+ -- Long names: both of them when they fit in two lines, how many there are otherwise.
+ local short=names[22888];names[22888],names[460939]="Rallying Cry of the Dragonslayer","Might of Stormwind";all.duration,all.busy=61,61;S.Draw()
+ local told=texts();assert(told:find(words["real.with"]:format("Might of Stormwind, Rallying Cry of the Dragonslayer"),1,true) or told:find(words["real.withMany"]:format(2),1,true),told)
+ names[22888]="Sayge’s Dark Fortune of Damage, Rallying Cry of the Dragonslayer and more";S.Draw();assert(texts():find(words["real.withMany"]:format(2),1,true),texts())
+ names[22888],names[460939]=short,"Puissance";all.duration,all.busy=26,26
+end
+speak("fr");real();for j,r in ipairs(S.state.reviews) do if r==all then Rv.choose(j) end end;S.Draw();Rv.compare();mockDrain(400000);S.Draw()
+-- He used it: nothing to say. Neither when nobody knows what he used, nor of one that he has not learned.
+local shock=fight({},{20473,20116,20915});assert(not shock.advice,shock.advice)
+shock.casts=nil;Rv.compare();mockDrain(400000);assert(not shock.advice)
+local known=C_SpellBook.IsSpellKnown;C_SpellBook.IsSpellKnown=function(id) return id==20116 end;assert(not fight({}).advice);C_SpellBook.IsSpellKnown=known
+''')
+    bare,might,every=vm.globals().MODELS.values()
+    assert might>1.02*bare and every>1.3*might,(bare,might,every)
+    vm.execute('for j,r in ipairs(S.state.reviews) do if r==ALL then Rv.choose(j) end end;S.Draw()');drawn(vm,"bonus")
+    # In a raid these bonuses do nothing. A whole level is played with what each of its fights had: between the two.
+    vm.execute('''
+arena="raid";local r=fight({19837,22888,460939});arena=nil
+assert(r.carried[1]==1 and r.carried[3]==0 and not r.snapshot.sheet.buffs.rallyingCry)
+Log.clear();S.state.reviews={}
+for _=1,2 do battle{target=murloc,seconds=26,casts={20116,20271,20915},swings={[0]=9},spells=dealt{[6603]=1900,[1280349]=700}} end
+auras={19837,1032,22888,460939}
+for _=1,2 do battle{target=murloc,seconds=26,casts={20116,20271,20915},swings={[0]=9},spells=dealt{[6603]=1900,[1280349]=700}} end
+local sum=Log.level(42);assert(#sum.had==2 and sum.had[1][2]==52 and (sum.had[1][1]=="19837/1032/22888/460939" or sum.had[2][1]=="19837/1032/22888/460939"),sum.had[1][1])
+real();Rv.whole=true;S.Draw();Rv.compare();mockDrain(800000);S.Draw();sum=Log.level(42)
+assert(sum.model>1.1*MODELS[1] and sum.model<.95*MODELS[3],sum.model.." "..MODELS[1].." "..MODELS[3]);assert(not S.lastDrawError,S.lastDrawError)
+-- A line of an older version does not say what he had: the page says so, and he fights as his preparation says.
+for id,text in pairs(S.state.log.sheets) do S.state.log.sheets[id]=text:gsub(",on=[%d/:%-]+","") end;Log.known=nil
+sum=Log.level(42);assert(#sum.had==1 and sum.had[1][1]=="");Rv.compare();mockDrain(800000);S.Draw();assert(Log.level(42).model and not S.lastDrawError)
+Rv.whole=nil
+-- The diagnosis tells how far the sheet of the client was from ours as the fight began: a blessing that nobody read shows there.
+local base=M.build(r.snapshot.sheet,{duration=26,durationVariation=0,target=r.snapshot.target,rates={}})
+UnitAttackPower=function() return base.ap+83,0,0 end;GetCritChance=function() return base.crit end;GetSpellCritChance=function() return base.spellCrit end
+GetSpellBonusDamage=function() return base.sp end;UnitPowerMax=function() return base.mana end;UnitAttackSpeed=function() return base.mh.speed end
+UnitStat=function(_,j) return 0,({base.strength,base.agility,0,base.intellect,base.spirit})[j] end
+S.state.reviews={};auras={19837};battle{target=murloc,seconds=26,casts={20116},swings={[0]=9},spells=dealt{[6603]=1900}}
+assert(S.checkup.text():find("carried 1+1+0",1,true) and S.checkup.text():find("gap ap:+83",1,true) and not S.checkup.text():find("gap ap:+83 ",1,true),S.checkup.text():match("last=[^;]+"))
+''')
+    print("What he carried: %.0f DPS with nothing, %.0f with a blessing of his level, %.0f with two bonuses of the world; never used, a whole level, a raid, the gap told OK"%(bare,might,every))
+
+def paused():
+    """The meter counts the whole fight, from the first blow of a friend or of a pet to the end of the last creature. What compares, with the estimate and with
+    real players, is what he did while he fought: from his first gesture to his last one, without the long pauses. The number of the meter stays."""
+    vm=session("PALADIN",42,"retribution")
+    vm.execute('''
+-- Four gestures two seconds apart, a pause, two more: 6 seconds and half a pause on each side, then 2 and 2.
+local A=Rv.acting
+assert(math.abs(A({0,2,4,6,20,22},3.5)-(8+4))<1e-9 and A({},3.5)==nil and A({5},3.5)==1.5)
+assert(math.abs(A({0,2,4.5,7},3.5)-A({0,2,2.01,4.5,4.52,7},3.5))<1e-9,"a shot told twice is one gesture")
+assert(math.abs(A({0,4,8},5)-12)<1e-9 and A({0,4,8},3.5)==4.5)
+-- What his weapon takes is no pause: every weapon of the catalogue, struck without a break, counts for the whole fight, and a step of a second too.
+local speeds={}
+for _,i in pairs(DeltaSimCatalog.items) do if i.low and (i.speed or 0)>0 then speeds[i.speed]=true end end
+local slowest=0
+for speed in pairs(speeds) do
+ slowest=math.max(slowest,speed)
+ local plain,late={},{}
+ for j=0,60 do local t=j*speed;if t<60 then plain[#plain+1]=t;late[#late+1]=t+(j%4==3 and 1 or 0) end end
+ for _,list in ipairs({plain,late}) do assert(A(list,S.beta.pause(speed))>=.95*60,speed.." "..A(list,S.beta.pause(speed))) end
+end
+assert(slowest>=3.8 and S.beta.pause()==3.5 and S.beta.pause(2)==3.5 and math.abs(S.beta.pause(3.8)-5.3)<1e-9)
+-- A poison of fifteen seconds fights for him, up to the end of the beast.
+assert(math.abs(A({0,2},3.5,{{2,15}},100)-(17+17/6))<1e-9 and math.abs(A({0,2},3.5,{{2,15}},9)-(8+8/3))<1e-9)
+S.beta.set(true);mockDrain(60000);Log.set(true)
+ogre={level=42,id=1190,name="Ogre"}
+local function fight(f) f.target=ogre;battle(f);local r=S.state.reviews[1];real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();assert(not S.busy and r.model and not S.lastDrawError,S.lastDrawError);return r end
+local spells={[6603]=1000,[20424]=400,[20467]=300}
+-- A friend began twelve seconds before him, and finished the beast alone.
+local r=fight{seconds=36,late=12,early=8,casts={20271,20271},swings={[0]=6},spells=dealt(spells)}
+assert(r.dps==1700/36 and r.busy>14 and r.busy<=17 and Rv.rate(r)==1700/r.busy,r.busy)
+local told=texts()
+assert(told:find(T["beta.acting"]:format(S.whole(1700/r.busy),math.floor(100*1700/r.busy/r.model+.5)),1,true) and told:find(T["real.acting"]:format("36 s",Rv.length(r.busy)),1,true) and told:find(S.whole(r.dps).."–"..S.whole(1700/r.busy),1,true),told)
+drawnBusy=r.busy
+-- What he shares says one thing: the seconds, the DPS and the share of the same time.
+for _,language in ipairs({"fr","en"}) do
+ speak(language);local said=S.share.fight(r);local list=S.language.list[language]
+ assert(said:find(list["share.fight.part"]:format(Rv.digits(1700/r.busy),list["fight.seconds"]:format(math.floor(r.busy+.5))),1,true) and said:find(tostring(math.floor(100*1700/r.busy/(r.model or 1)+.5)),1,true) and not said:find("36",1,true),said)
+end
+speak("fr");real();Rv.choose(1);S.Draw()
+''')
+    drawn(vm,"pauses")
+    vm.execute('''
+-- He fought from one end to the other: one number, as before.
+local whole=(function() battle{target=ogre,seconds=20,casts={20271,20271},swings={[0]=8},spells=dealt{[6603]=1500}};return S.state.reviews[1] end)()
+assert(whole.busy==20 and Rv.rate(whole)==whole.dps)
+-- The logbook keeps it after the blows, and the sum of a level is made of it.
+local a=Log.read(S.state.log.rows[1]);assert(a.busy==math.floor(drawnBusy*100+.5)/100 and a.swings[0]==6 and a.swings[2]==0 and not a.swings[3],S.state.log.rows[1])
+local sum=Log.level(42);assert(math.abs(sum.busy-(a.busy+20))<1e-9 and math.abs(Rv.rate(sum)-(1700+1500)/(a.busy+20))<1e-9)
+-- A fight that says nothing of it (typed, or of an older version) has a share of the estimate, and no place among real players.
+local old=S.state.reviews[1];old.busy,old.duration=nil,90;real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw()
+assert(old.model and Rv.rate(old)==old.dps and not texts():find(T["beta.folk"]:format(T["folk.PALADIN"]),1,true),texts())
+S.state.log.rows[1]=S.state.log.rows[1]:gsub("/[%d%.]+$","");Log.known=nil;assert(not Log.level(42).busy)
+-- Two gestures in thirty seconds compare with nothing: a sentence says so, and no range of numbers.
+battle{target=ogre,seconds=30,late=27,casts={20271},swings={[0]=1},spells=dealt{[6603]=800}}
+local brief=S.state.reviews[1];assert(brief.busy<4 and select(2,Rv.rate(brief))==false);real();Rv.choose(1);S.Draw();press(T["real.compare"]);S.Draw()
+local told=texts();assert(not brief.model and told:find(T["review.brief"]:format(math.floor(brief.busy+.5)),1,true) and not told:find("–"..S.whole(800/brief.busy),1,true) and not told:find(T["real.with"]:match("^%S+"),1,true),told)
+Rv.error=nil
+-- The longest lines keep what matters: which fight, and how long. The rest is under the mouse.
+local function cut() S.Draw();for _,c in ipairs(S.layout()) do if c.text and c.text:find("…",1,true) and not c.text:find("^%s*…") then return c.text end end end
+local long=S.state.reviews[2];long.duration,long.busy,long.scenario,long.label=674,449,nil,"Tout le niveau 42";long.model=nil;Rv.choose(2)
+assert(not cut(),cut());assert(texts():find(T["real.brief"]:format("Tout le niveau 42",T["real.acting"]:format(Rv.length(674),Rv.length(449))),1,true),texts())
+long.label="Ancient Guardian of the Sunken Temple";long.duration,long.busy=142,71;S.Draw()
+assert(texts():find("Ancient Guardian[^…]*…, "..T["real.acting"]:format(Rv.length(142),Rv.length(71))),texts())
+-- The slow hammer of a Paladin who does nothing else: nothing is cut. With a quick blade, the same blows are far apart.
+battle{target=ogre,seconds=38,speed=3.8,swings={[0]=10},spells=dealt{[6603]=1500}};assert(S.state.reviews[1].busy==38,S.state.reviews[1].busy)
+battle{target=ogre,seconds=38,speed=1.6,swings={[0]=10},spells=dealt{[6603]=1500}};assert(S.state.reviews[1].busy==15,S.state.reviews[1].busy)
+-- At level 60 nothing is timed so: a boss lasts as long as its fight.
+S.beta.set(false);assert(select(2,Rv.rate(whole))==false);S.beta.set(true)
+''')
+    text=vm.eval("(Log.text())");one=measures.parse(text)["fights"][:2];assert one[1]["busy"]==20 and one[0]["busy"] is None and one[0]["swings"]==[6,0,0],one[0]
+    # A whole level of such fights says that it is an average.
+    vm=session("PALADIN",42,"retribution")
+    vm.execute('''
+S.beta.set(true);mockDrain(60000);Log.set(true)
+for _=1,3 do battle{target={level=42,id=1190,name="Ogre"},seconds=30,late=27,casts={20271},swings={[0]=1},spells=dealt{[6603]=800}} end
+local sum=Log.level(42);assert(sum.fights==3 and sum.busy<12);real();Rv.whole=true;S.Draw();Rv.compare();S.Draw()
+assert(not sum.model and texts():find(T["review.briefAll"]:format(math.floor(sum.busy/3+.5)),1,true),texts())''')
+    # A pet has a time of its own, by its skills: sent first, it did not make him fight longer.
+    vm=session("HUNTER",42)
+    vm.execute('''
+S.beta.set(true);mockDrain(60000)
+assert(S.beta.lasting()[13552]==15 and not S.beta.lasting()[14283] and S.beta.pause()==3.5)
+local pet={{spellID=75,totalAmount=900},{spellID=6603,totalAmount=800,creatureName="Mina"},{spellID=16828,totalAmount=100,creatureName="Mina"}}
+battle{target={level=42,id=1190,name="Ogre"},seconds=30,late=14,casts={75,75,14284,13552},swings={[2]=5},spells=pet,pet={16828,16828,16828,16828,16828,16828,16828,16828}}
+local r=S.state.reviews[1];assert(r.busy>12 and r.busy<19 and r.petBusy==30 and math.abs(Rv.rate(r)-(900/r.busy+900/30))<1e-9,r.busy.." "..tostring(r.petBusy))
+real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();assert(r.model and not S.lastDrawError,S.lastDrawError)
+for _,v in ipairs(Rv.techniques(r)) do if v.pet and v.id==0 then assert(math.abs(v.real-800/30)<1e-9) elseif v.id==75 then assert(math.abs(v.real-900/r.busy)<1e-9) end end
+-- Two skills in thirty seconds time nothing: the whole fight does.
+battle{target={level=42,id=1190,name="Ogre"},seconds=30,casts={75,14284},swings={[2]=9},spells=pet,pet={16828,16828}}
+assert(not S.state.reviews[1].petBusy)''')
+    print("A friend first, a pet first, a pause, an end without him: what he did while he fought compares, the number of the meter stays OK")
+def claimed():
+    """An ability is only asked of who learned it, under its own name in both languages, and never one that waits for an enemy whose life is low."""
+    vm=session("WARRIOR",50,"fury")
+    vm.execute('''
+S.beta.set(true);mockDrain(60000)
+local names={[20662]="Execute",[11567]="Heroic Strike",[23894]="Bloodthirst",[1680]="Whirlwind",[12328]="Death Wish"}
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) for own,name in pairs(names) do if own==id then return name end end end
+C_SpellBook=C_SpellBook or {};known={};C_SpellBook.IsSpellKnown=function(id) return known[id]==true end
+for id in pairs(names) do known[id]=true end
+for _,row in ipairs(DeltaSimWarriorRanks.execute or {}) do known[row[1]]=true;names[row[1]]="Execute" end
+local function fight(casts) battle{target={level=50,id=1190,name="Ogre"},seconds=40,casts=casts,swings={[0]=14},spells=dealt{[6603]=2000}};real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();return S.state.reviews[1] end
+local r=fight({6673});local heavy;for _,v in ipairs(Rv.techniques(r)) do if v.id==20662 then heavy=v.model end end
+assert(heavy and heavy>=.08*r.model,"the estimate counts on Execute");assert(r.advice and not r.advice:find("Execute",1,true),r.advice)
+local all={6673};for id in pairs(names) do if id~=20662 and names[id]~="Execute" then all[#all+1]=id end end;assert(not fight(all).advice,S.state.reviews[1].advice)
+''')
+    # The powers of two minutes and more: learned, or not a word. Each of them has its name in both languages when the client gives none.
+    vm=session("HUNTER",25)
+    said=vm.execute('''
+S.beta.set(true);mockDrain(60000);C_SpellBook=C_SpellBook or {};known={}
+C_SpellBook.IsSpellKnown=function(id) return known[id]==true end
+local function fight() battle{target={level=25,id=1190,name="Ogre"},seconds=40,casts={75},swings={[2]=16},spells=dealt{[75]=2000}};real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();return S.state.reviews[1].advice end
+local before=fight();known[3045]=true;return tostring(before)..";"..tostring(fight())''')
+    assert said=="nil;"+vm.eval('T["review.unused"]:format(T["review.spell.3045"])'),said
+    seen=0
+    for token in ("MAGE","PRIEST","WARLOCK","SHAMAN","DRUID","SHAMAN.enhancement","DRUID.cat"):
+        import modules
+        vm=modules.load(token)
+        for q in (vm.eval("DeltaSimClasses.active.combat.cooldowns") or vm.table()).values():
+            for language in ("fr","en"):assert vm.eval("DeltaSim.language.list")[language]["review.spell.%d"%q[1]],(token,q[1],language);seen+=1
+    assert seen>=14,seen
+    print("What is asked of him: learned, named in both languages, never what waits for a low life OK")
 def full():
     """The oldest fights leave, their sheets too; the text holds in a request; a damaged file breaks nothing; one click empties."""
     vm=session("ROGUE",23)
@@ -293,6 +507,8 @@ Rv.compare();assert(not S.busy and not r.model)
 grouped=false
 battle{target=boar,seconds=20,mana=80,casts={585},spells=dealt{[585]=600},heals=dealt{[6076]=80}}
 local own=S.state.reviews[1];assert(not own.heals and own.total==600 and not own.left)
+-- What the meter gave of his heals is told by the diagnosis, even when the fight is read by its blows; and that it gave nothing.
+assert(own.healed[1]==80 and S.checkup.text():find("healed 80 over 0",1,true),S.checkup.text():match("last=[^;]+"))
 S.Draw();text=texts();assert(text:find("68 HPS",1,true) or text:find("69 HPS",1,true),text);assert(text:find("30 DPS",1,true) and text:find(T["real.low"]:sub(1,40),1,true))
 -- Nothing of him at all.
 battle{target=boar,seconds=20,spells={}};assert(#S.state.reviews==2)
@@ -336,7 +552,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","full","way","healer")
+PARTS=("low","book","helped","paused","claimed","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

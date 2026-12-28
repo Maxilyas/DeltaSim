@@ -7,12 +7,17 @@
 La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour tous les rôles (`/dsim bilan`) :
 
 - son vrai DPS, technique par technique : combien de fois, et combien par coup, ratés compris ;
-- au niveau 60, pour les rôles qui ont des combats simulés, le même combat rejoué par la simulation, à côté, avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) ;
+- là où ses combats sont simulés, au niveau 60 et dans la bêta, le même combat rejoué à côté avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) : le rang exact de chaque amélioration et les bonus du monde. L’infobulle des barres les nomme ;
+- la technique qui manque le plus, quand le joueur la connaît, qu’elle pèse au moins 8 % de l’estimation et qu’il ne l’a jamais lancée : « Jamais lancé ici : Horion sacré. L’estimation en tire 33 DPS. » C’est un constat. Rien n’est dit d’un sceau, d’un poison, d’un totem ou d’une aura, qui peuvent être là avant le combat, ni quand le jeu ne dit pas ce qui a été lancé ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
 
 Un soigneur y lit [ses soins](#le-combat-dun-soigneur) à la place.
 
 Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ». Quand [la bêta](AVANT-60.md) est allumée, l’estimation du même combat se place à côté : même créature, même durée, mêmes pièces, et les techniques que le joueur y a vraiment lancées. Une barre verte y montre où se situe la moitié du milieu des vrais joueurs de sa classe. Le total de tout un niveau l’y situe mieux qu’un seul combat. Au niveau 60, la même barre apparaît pour [deux boss de raid](MOTEUR.md#de-vrais-raids), les seuls où de vrais joueurs ont été rejoués.
+
+**La comparaison ne porte que sur le temps où il se bat.** Le compteur du jeu commence au premier coup d’un camarade ou du familier, et finit à la mort de la dernière créature. Les vrais joueurs de la bêta, eux, ont été mesurés sur ce qu’ils faisaient. L’addon note donc l’heure de chaque sort et de chaque coup (`UNIT_SPELLCAST_SUCCEEDED`, `PLAYER_SWING`), et compte du premier geste au dernier, sans les longues pauses (`acting`, `Review.lua`). Une pause est longue quand elle dépasse ce que prend un coup de son arme la plus lente, sa hâte comprise, plus une seconde et demie pour un pas ou un sort (`S.beta.pause`) : 5,3 secondes avec une masse de 3,8. Jamais moins de 3,5, ni de 5 pour qui lance des sorts ou tient. Un sort qui agit seul, une morsure, une brûlure, compte aussi longtemps qu’il agit. Le familier a son propre temps, celui de ses techniques. Le DPS du compteur reste écrit : « 47–112 », avec « 36 s, dont 15 s à te battre », et c’est 112 qui se compare à l’estimation, aux techniques et aux vrais joueurs. Au niveau 60, rien ne change : un boss dure ce que dure son combat. Un combat sans ces heures, saisi à la main ou d’avant la 0.44.1, a sa part de l’estimation, mais aucune place parmi les vrais joueurs. Moins de quatre secondes à se battre ne se comparent à rien, et la page le dit. La phrase à partager donne le DPS, la durée et la part de ce même temps.
+
+**Tout un niveau** se rejoue avec ce que chaque combat avait : le carnet note ce que le joueur portait, chaque sorte de combat est jouée, les quatre qui ont duré le plus longtemps, et compte pour ses secondes (`sum.had`). Un combat gardé avant la 0.44.1 ne le dit pas : la page prévient que son estimation est trop basse si le joueur avait un bonus du monde.
 
 ## Le combat d’un soigneur
 
@@ -34,8 +39,9 @@ Qui soigne lit ses soins par seconde, sort par sort : combien de fois, et combie
 | --- | --- |
 | Le niveau, le rôle, les talents | La créature : son niveau, son rang, son numéro. Pour un soigneur, celle que regarde l’ami qu’il a pour cible |
 | Les pièces, leurs enchantements, leurs suffixes | Combien d’adversaires visés, combien dans le groupe |
-| Le poison, la pierre ou l’huile de chaque arme | La durée et le total |
+| Le poison, la pierre ou l’huile de chaque arme | La durée, le temps où il s’est battu, et le total |
 | Les chiffres de la fiche : attributs, puissance d’attaque, critique, toucher, dégâts des sorts, soins, armes, mana, posture ou forme | Chaque technique : ses dégâts, combien de fois elle a servi |
+| Ce que le joueur portait au début du combat et que la simulation compte : le numéro du sort de chaque amélioration, bonus, élixir ou repas | |
 | | Les coups de chaque main, et les tirs |
 | | Si c’étaient des soins : les deux ne s’additionnent jamais |
 
@@ -52,6 +58,8 @@ DeltaSim-carnet-1;0.30.0;ROGUE;NightElf;2 T1;23;;16=2140,17=…;talents;323/;str
 - **L’en-tête** : la version du format, celle de l’addon, la classe, le peuple, le nombre de combats.
 - **`T` et son numéro** : une tenue. Niveau ; rôle ; pièces ; talents ; revêtements ; chiffres de la fiche. Une tenue n’est écrite qu’une fois.
 - **`C` et le numéro de sa tenue** : un combat. Niveau, rang et numéro de la créature ; adversaires ; groupe ; secondes ; total ; `sort=dégâts/fois` ; coups de la main droite, de la gauche, tirs. Le sort 0 est celui des coups simples.
+- **`on=` dans les chiffres de la fiche** : ce qu’il portait, `on=19837/22888/460939`, avec sa valeur pour un repas (`1248420:20`), ou `on=-` pour rien. Absent quand le jeu l’a caché, et avant la 0.44.1.
+- **Après les tirs, `8/11/0/15.2/30`** : les secondes où il s’est battu, puis celles de son familier. Absentes d’un combat soigné, et avant la 0.44.1.
 - **`S` à la place de `C`** : la même ligne pour un combat soigné, en soins. Dans le fichier du jeu, un `s` devant le numéro de la tenue. Une version d’avant la 0.44 ne sait pas la lire et l’efface de son fichier, sans toucher au reste.
 
 Le texte s’arrête à 60 000 lettres, ce qu’accepte une demande GitHub : au-delà, les combats les plus récents.
@@ -76,4 +84,4 @@ Un combat reçu deux fois compte une fois : chaque copie contient tout le carnet
 - **Deux combats à moins d’une demi-seconde l’un de l’autre** : le premier manque, parce que le compteur se tait dès que le second commence.
 - **Le client peut cacher les chiffres de la fiche** dans certains combats : ils manquent alors dans la tenue.
 
-Rien de cela n’a encore été vu en jeu. Pour un soigneur, d’abord : un soin lancé sur quelqu’un déjà guéri compte-t-il dans le total ? La documentation du client ne le dit pas, et la barre verte suppose que non.
+**Vu en jeu, le 28 décembre 2026** : la lecture après chaque combat, les coups, les lancers, le texte à copier. Pour un soigneur, un seul essai : un Paladin a lancé au moins 2 317 points de soins sur lui-même, à vie pleine, et le compteur lui en a donné moins de 2 108. Il laisse donc de côté les soins lancés pour rien, au moins en partie, comme la barre verte le suppose. Personne n’a encore vu la page d’un combat soigné.

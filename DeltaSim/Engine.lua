@@ -737,7 +737,11 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local total, sq, totalDur = acc.total or 0, acc.sq or 0, acc.duration or 0
 	local samples = acc.samples or {}
 	local baseSeed = seed or 1
-	local more = c.vsMob and 1.05 or 1
+	-- hurt: a bonus of the world that multiplies what he deals (Profiles.lua, M.times). A heal is no damage. c.theirs: the names of what a pet or a
+	-- demon deals. It has a multiplier of its own, and takes none of those of its master (hunter/pets_test.go).
+	-- The hawks of a Hunter take his (hunter/summon_hawk.go): they are not among them.
+	local plain, hurt = c.vsMob and 1.05 or 1, not profile.heals and profile.hurt or 1
+	local more = plain * hurt
 	-- c.dry: when the mana was first nearly gone, for the engines that pay with it.
 	local dried, dryAt = acc.dried or 0, acc.dryAt or 0
 	local worth, aside = c.worth, acc.aside or {}
@@ -747,11 +751,12 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 		c.rng = E.Streams(baseSeed * 7919 + i, c.rng)
 		local d = E.RunIteration(c)
 		local sum = 0
+		local theirs = hurt ~= 1 and c.theirs or nil
 		for j = 1, #log do
 			local r = log[j]
 			local dmg = r.dmg
 			if dmg ~= 0 then
-				dmg = dmg * more
+				dmg = dmg * (theirs and theirs[r.name] and plain or more)
 				sum = sum + dmg
 				r.total = r.total + dmg
 				r.dmg = 0

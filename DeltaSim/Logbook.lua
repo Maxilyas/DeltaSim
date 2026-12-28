@@ -62,8 +62,9 @@ function L.count() local b=book();return b and #b.rows or 0 end
 function L.clear() local b=book();if b then b.sheets,b.rows,b.levels,b.heals,b.last={},{},{},{},nil;checked[b]=b.rows;L.known=nil end end
 
 -- ---- what the client says of the character
--- The numbers of its own sheet, buffs included. The client hides them in some fights: what it hides is left out.
-local function numbers()
+-- The numbers of its own sheet, buffs included. The client hides them in some fights: what it hides is left out. seen: what he carried as the
+-- fight began (Present.lua), by the numbers of the spells that the simulation counts, "-" for nothing.
+local function numbers(seen)
  local out={}
  local function add(key,text) if text and text~="0" then out[#out+1]=key.."="..text end end
  for i,key in ipairs({"str","agi","sta","int","spi"}) do add(key,short((select(2,ask(UnitStat,"player",i))))) end
@@ -101,6 +102,7 @@ local function numbers()
  add("mana",short((ask(UnitPowerMax,"player",0))))
  -- The stance of a Warrior, the form of a Druid or of a Priest: the numbers above are those of it.
  add("form",short((ask(GetShapeshiftFormID))))
+ add("on",seen and (seen.told~="" and seen.told or "-"))
  return table.concat(out,",")
 end
 -- What it wore, read from the client itself: the window may not have looked since a piece was changed.
@@ -120,11 +122,11 @@ local function coats()
  local a,b=one(main),one(off)
  return (a..b=="") and "" or a.."/"..b
 end
-local function sheet()
+local function sheet(ctx)
  local live=S.live
  local talents=live.talents and next(live.talents) and C.TalentString(live.talents) or ""
  local way=S.roles.now and S.roles.now.key or S.mana and S.sheet and S.sheet.options and S.sheet.options.style or ""
- return table.concat({live.level or 0,way,worn(),talents,coats(),numbers()},";")
+ return table.concat({live.level or 0,way,worn(),talents,coats(),numbers(ctx.seen)},";")
 end
 
 -- ---- during a fight. Review.lua opens it, tells the casts and closes it: one listener for both.
@@ -193,13 +195,13 @@ local function write(r,ctx)
  for id,total in pairs(r.pet or {}) do local times=ctx.petCasts[id];others[#others+1]="p"..id.."="..short(total)..(times and "/"..times or "") end
  table.sort(others)
  for _,text in ipairs(others) do spells[#spells+1]=text end
- local now=sheet()
+ local now=sheet(ctx)
  local at
  for id,text in pairs(b.sheets) do if text==now then at=id;break end end
  if not at then at=(b.last or 0)+1;b.last=at;b.sheets[at]=now end
  local group=ask(IsInGroup) and (ask(GetNumGroupMembers) or 2) or 1
  b.rows[#b.rows+1]=(r.heals and "s" or "")..table.concat({at,ctx.foe or ";;",ctx.count,group,short(r.duration),short(r.total),table.concat(spells,","),
-  ctx.swings[0].."/"..ctx.swings[1].."/"..ctx.swings[2]},";")
+  ctx.swings[0].."/"..ctx.swings[1].."/"..ctx.swings[2]..(r.busy and "/"..short(r.busy)..(r.petBusy and "/"..short(r.petBusy) or "") or "")},";")
  local level,sums=S.live.level,r.heals and b.heals or b.levels
  if level then sums[level]=tally(sums[level],r.duration,r.total) end
  if #b.rows>L.KEPT then
@@ -231,7 +233,10 @@ function L.read(text)
   if id and pet=="p" then r.pet[id],r.petCasts[id]=tonumber(total),tonumber(times)
   elseif id then r.spells[id],r.casts[id]=tonumber(total),tonumber(times) end
  end
- for j,n in ipairs(split(q[10],"/")) do r.swings[j-1]=tonumber(n) or 0 end
+ -- The blows of both hands, the shots, then how long he fought and how long his pet did (Review.lua, acting), when it is known.
+ local last=split(q[10],"/")
+ for j=1,3 do if last[j] then r.swings[j-1]=tonumber(last[j]) or 0 end end
+ r.busy,r.petBusy=tonumber(last[4]),tonumber(last[5])
  return r
 end
 -- What the fights of one level come to: a row like those of Review.lua, made of all those that are kept, and what each
@@ -242,20 +247,24 @@ function L.level(level,healed)
  L.known=L.known or {}
  local key=healed and -level or level
  if L.known[key]~=nil then return L.known[key] or nil end
- local at,blade={},{}
+ local at,blade,on={},{},{}
  for id,text in pairs(b.sheets) do
   local q=split(text,";")
+  on[id]=(","..(q[6] or "")):match(",on=([%d/:%-]+)") or ""
   at[id],blade[id]=tonumber(q[1]),tonumber((","..(q[3] or "")):match(",16=(%d+)"))
  end
  local all
  local sum={heals=healed or nil,spells={},casts={},pet={},petCasts={},swings={[0]=0,[1]=0,[2]=0},weapons={}}
- local by={}
+ local by,had={},{}
+ local timed,busy,pets=0,0,0
  for _,text in ipairs(b.rows) do
   local r=L.read(text)
   if r and at[r.sheet]==level and r.heals==(healed or nil) then
    all=tally(all,r.duration,r.total)
    local id=not healed and blade[r.sheet]
    if id then by[id]=tally(by[id],r.duration,r.total) end
+   had[on[r.sheet]]=(had[on[r.sheet]] or 0)+r.duration
+   if r.busy then timed,busy,pets=timed+r.duration,busy+r.busy,pets+(r.petBusy or r.duration) end
    for _,part in ipairs({"spells","casts","pet","petCasts"}) do
     for spell,n in pairs(r[part]) do sum[part][spell]=(sum[part][spell] or 0)+n end
    end
@@ -265,6 +274,12 @@ function L.level(level,healed)
  if not all then L.known[key]=false;return end
  for key,v in pairs(average(all)) do sum[key]=v end
  sum.level=level
+ -- How long he fought in all, once nine tenths of these seconds say it: the others are taken for alike.
+ if timed>=.9*sum.duration then sum.busy,sum.petBusy=busy*sum.duration/timed,pets*sum.duration/timed end
+ -- What he carried in them, and for how many seconds: {what, seconds}, the longest first. "" for a fight of before 0.44.1, which does not say.
+ sum.had={}
+ for what,seconds in pairs(had) do sum.had[#sum.had+1]={what,seconds} end
+ table.sort(sum.had,function(a,c) if a[2]~=c[2] then return a[2]>c[2] end return a[1]<c[1] end)
  -- Five fights at least: one of them can be anything.
  for id,q in pairs(by) do if q[1]>=5 then local one=average(q);one.id=id;sum.weapons[#sum.weapons+1]=one end end
  table.sort(sum.weapons,function(a,c) if a.dps~=c.dps then return a.dps>c.dps end return a.id<c.id end)

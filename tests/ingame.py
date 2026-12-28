@@ -375,6 +375,9 @@ mockEvent("PLAYER_ENTERING_WORLD")
 openOther();assert(not lit() and engineCalls==0)
 mockDrain(60000);fine();assert(agree()==7 and row(0)=="up - same check" and row(1)=="- - up",row(0).." | "..row(1))
 assert(S.bags.told()=="slots 0+7, signs 4",S.bags.told())
+-- The buttons of the bag bar count their free slots with the same function: they are no slots.
+local bar={IsBackpack=function() return false end,GetBagID=function() return 0 end,GetID=function() return 1 end,IsVisible=function() return true end,IsShown=function() return true end};SetItemButtonCount(bar,12)
+S.bags.refresh();for i=1,3 do advance() end;assert(S.bags.told()=="slots 0+7, signs 4",S.bags.told())
 local ears0=0;for _ in pairs(ears) do ears0=ears0+1 end
 -- Closed then opened again with nothing moved: lit in the image after, with no fight simulated for it.
 local calls=engineCalls

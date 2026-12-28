@@ -764,7 +764,7 @@ function E.NewFight(c)
   local flame=p.buffs.flametongueTotem and hand=="mh" and white and attack("Flametongue Totem","spell","Fire")
   local breath=melee and p.consumes[12217] and not weaponOnly and attack("Dragonbreath Chili","spell","Fire")
   local chili=breath and record("Dragonbreath Chili")
-  local wind=hand=="mh" and not weaponOnly and own.extra and p.buffs.windfuryTotem and own.extra("Windfury",246)
+  local wind=hand=="mh" and not weaponOnly and own.extra and p.buffs.windfuryTotem and own.extra("Windfury",DeltaSimProfiles.part(p,"windfuryTotem","gust",246))
   local blow=hand~="spell" and hand~="tick" and not weaponOnly
   local counts=blow and "badge "..hand
   return function(now,chain)

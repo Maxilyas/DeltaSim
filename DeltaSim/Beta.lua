@@ -12,9 +12,10 @@ S.beta=B
 -- The first level where the fights of the nine classes were checked.
 local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
--- quarter of them does not reach, half of them, three quarters.
-B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
- ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},["DRUID.bear"]={27,.93,.99,1.15},["WARRIOR.tank"]={140,.71,.81,.91},["PALADIN.tank"]={71,.70,.79,.88},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
+-- quarter of them does not reach, half of them, three quarters. The estimate counts the bonuses that they got in the world, a half of
+-- them had one, and their time is that of the game: Review.lua, acting.
+B.real={PALADIN={126,.84,.97,1.07},ROGUE={201,.72,.79,.86},WARRIOR={34,.67,.77,.92},MAGE={143,.65,.76,.88},HUNTER={161,.74,.84,.93},
+ ["SHAMAN.enhancement"]={44,.61,.68,.78},["DRUID.cat"]={23,.63,.70,.81},["DRUID.bear"]={27,.77,.83,.95},["WARRIOR.tank"]={140,.65,.73,.82},["PALADIN.tank"]={71,.67,.74,.83},PRIEST={23,.69,.72,.84},DRUID={20,.65,.73,.85},WARLOCK={111,.64,.74,.86}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines. A role that was read apart has its own too
 -- (PriestCombat.lua).
 function B.who()
@@ -22,6 +23,29 @@ function B.who()
  return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key..(S.fought and S.fought.side=="hold" and ".tank" or ""))
 end
 function B.among() return B.real[B.who() or ""] end
+-- The longest pause between two gestures of who still fights, in seconds, as those players were timed (tools/below60/logs.py, pause): what his weapon
+-- takes from one blow to the next, then a second and a half for a step or a spell. A long cast takes three seconds and a half, and so does a tank who
+-- turns from one creature to the next. swing: the slowest weapon that struck in this fight, his haste counted.
+local STEP=1.5
+function B.pause(swing)
+ if S.engine=="caster" then return 3.5+STEP end
+ return math.max(S.roles.now and S.roles.now.side=="hold" and 3.5 or 2,swing or 0)+STEP
+end
+-- What goes on by itself once it is cast: {the seconds, by the number of the spell}. Nobody hears a tick in the game: these seconds are fought too.
+local goes,of
+function B.lasting()
+ local D=S.class and S.class.combat or {}
+ if goes and of==D then return goes end
+ goes,of={},D
+ local rows=DeltaSimCasters and DeltaSimCasters["class"] and DeltaSimCasters["class"].spells or {}
+ for word,list in pairs(D.ranks or {}) do for _,q in ipairs(type(list)=="table" and type(list[1])=="table" and list or {}) do
+  local row=rows[word]
+  local n=row and (row.dot and (q[12] or row.dot.count) and (q[12] or row.dot.count)*(row.dot.period or 0) or row.every and row.dur)
+  if n and n>0 then goes[q[1]]=n end
+ end end
+ for word,n in pairs({sting=15,volley=6,immolation=15,explosive=20}) do for _,q in ipairs((DeltaSimHunterRanks or {})[word] or {}) do goes[q[1]]=n end end
+ return goes
+end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
 -- seven of them were read, which is no crowd.
 function B.place(ratio,r)
@@ -131,7 +155,8 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or DeltaSimHunterRanks or {}
 local function ladders()
  local out={}
- for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do out[#out+1]=ladder end
+ -- Those of a Rogue are in the data that every class reads.
+ for _,ladder in pairs(S.class and S.class.key=="ROGUE" and DeltaSimData and DeltaSimData.ranks or {}) do out[#out+1]=ladder end
  -- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
  for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
   if type(rows)=="table" and type(rows[1])=="table" then
@@ -174,19 +199,44 @@ local function unlearned()
  untaught(ask,missing)
  return missing
 end
--- For the diagnostic (Checkup.lua): how many ranks of this level the client says known, out of how many, and those that are not played.
+-- For the diagnostic (Checkup.lua): how many ranks of this level he has learned, out of how many, those above the last one that he knows and
+-- what his pet lacks, and the first one of each technique of which he knows none. The client
+-- forgets the lower ranks of an aura.
 function B.ranks()
  local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
- local known,all,list=0,0,{}
- if not S.live or type(ask)~="function" then return known,all,list end
- for _,ladder in ipairs(ladders()) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
-  all=all+1
+ local known,all,list,never=0,0,{},{}
+ if not S.live or type(ask)~="function" then return known,all,list,never end
+ for _,ladder in ipairs(ladders()) do
+  local open,last={},0
+  for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
+   open[#open+1]=id
+   local ok,has=pcall(ask,id)
+   if ok and plain(has) and has==true then last=#open end
+  end end
+  known,all=known+last,all+#open
+  if last==0 then never[#never+1]=open[1] else for i=last+1,#open do list[#list+1]=open[i] end end
+ end
+ local pet={}
+ untaught(ask,pet)
+ for id in pairs(pet) do list[#list+1]=id end
+ table.sort(list);table.sort(never)
+ return known,all,list,never
+end
+-- Does he know this spell? Nil when the client does not answer.
+function B.knows(id)
+ local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
+ if type(ask)~="function" then return nil end
+ local ok,has=pcall(ask,id)
+ if ok and plain(has) then return has==true end
+end
+-- The spells of his class that he knows, by their numbers: what he can cast (Review.lua). Empty when the client does not answer.
+function B.learned()
+ local ask,out=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown,{}
+ for _,ladder in ipairs(type(ask)=="function" and ladders() or {}) do for _,id in ipairs(ladder.ids or {}) do
   local ok,has=pcall(ask,id)
-  if ok and plain(has) and has==true then known=known+1 end
- end end end
- for id in pairs(unlearned()) do list[#list+1]=id end
- table.sort(list)
- return known,all,list
+  if ok and plain(has) and has==true then out[#out+1]=id end
+ end end
+ return out
 end
 -- What a Hunter carries for his bow (Character.lua): the damage a second of his arrows, the haste of his quiver. What the client does not
 -- say stays open: the engine then takes what most have at his level (D.supplies, HunterCombat.lua).

@@ -388,7 +388,7 @@ function M.build(b,settings)
  -- wearer what it gives the group.
  if b.gear[16]==13937 and not p.buffs.headmastersCharge then add(X.buffs.headmastersCharge) end
  if b.gear[16]==22589 then add({sc=2}) end
- for name,on in pairs(p.buffs) do if on then add(low and D.gives and D.gives(p,name) or db.buffs[name]) end end
+ for name,on in pairs(p.buffs) do if on then add(low and on==true and D.gives and D.gives(p,name) or M.gives(b,name,p.target)) end end
  add(M.brews(p))
  if D.brings then add(D.brings(p)) end -- the companion of the character
  for id in pairs(p.consumes) do
@@ -413,14 +413,16 @@ function M.build(b,settings)
 
  -- One floor at the end: the multipliers of a statistic act on what is not rounded yet.
  local race=races[b.race] or races.Human
- local kings=p.buffs.greaterBlessingOfKings and 1.10 or p.buffs.campFishBowl and 1.08 or 1
+ local times=M.times(b,p.target)
+ local kings=(p.buffs.greaterBlessingOfKings and 1.10 or p.buffs.campFishBowl and 1.08 or 1)*times.all
+ if times.hurt~=1 then p.hurt=times.hurt end -- all that he deals (Engine.lua, E.Run)
  local v=D.value(V,b,p)
- p.intMult=kings*(1+(v.int or 0)/100)
- p.spiMult=kings*(1+(v.spi or 0)/100)*(b.race=="Human" and 1.1 or 1)*(p.buffs.darkInspiration and 1.15 or 1)
+ p.intMult=kings*(1+(v.int or 0)/100)*times.int
+ p.spiMult=kings*(1+(v.spi or 0)/100)*(b.race=="Human" and 1.1 or 1)*(p.buffs.darkInspiration and 1.15 or 1)*times.spi
  local function stat(base,word,mult) return floor((base+(t[word] or 0))*mult+1e-8) end
  p.intellect=stat(low and low.int or bare[1]+race[1],"int",p.intMult) -- a bare character already has what his people adds
  p.spirit=stat(low and low.spi or bare[2]+race[2],"spi",p.spiMult)
- p.stamina=stat(low and low.sta or bare[3]+race[3],"sta",kings*(1+(v.sta or 0)/100))
+ p.stamina=stat(low and low.sta or bare[3]+race[3],"sta",kings*(1+(v.sta or 0)/100)*times.sta)
  p.manaMult=(b.race=="Gnome" and (class.key=="MAGE" or class.key=="PRIEST" or class.key=="WARLOCK") and 1.05 or 1)*(1+(v.mana or 0)/100)
  p.baseMana=low and low.mana or bare[4]
  p.mana=(p.baseMana+20+(p.intellect-20)*15+(t.mana or 0))*p.manaMult
@@ -434,8 +436,9 @@ function M.build(b,settings)
  p.critPerInt=low and DeltaSimGrowth.intellect(max(10,level)) or bare[7] -- the line of Growth.lua means nothing for a caster below level 10
  p.baseSpellCrit=bare[6]
  p.spellCrit=bare[6]+p.intellect*p.critPerInt+(t.cr or 0)/14+(t.sc or 0)+(v.crit or 0)+(b.race=="Human" and 1 or 0)
- p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*(b.race:find("Skyborne") and 1.02 or 1)
+ p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*(b.race:find("Skyborne") and 1.02 or 1)*times.quick
  p.cast=100*(p.castSpeed-1)
+ if times.quick*times.swift~=1 then p.quick=times.quick*times.swift end -- the blows of a demon too (WarlockCombat.lua)
  p.castingRegen=v.casting or 0
  -- The wand: its shots miss as those of a bow do, hit of spells aside (core/spell_outcome.go, OutcomeRangedHitAndMagicCrit). At level 60
  -- no list of the reference takes it in hand.

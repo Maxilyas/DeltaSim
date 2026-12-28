@@ -41,7 +41,7 @@ Quand seules des pièces sont nouvelles, elle s’appelle « À porter maintenan
 
 ## La réponse du client
 
-`C_PlayerInfo.CanUseItem` existe dans le code d’interface de Forever 1.60.1. Blizzard l’utilise pour proposer des pièces rangées dans les sacs. Sa documentation ne dit pas ce que couvre un refus : niveau, apprentissage ou objet pas encore chargé.
+`C_PlayerInfo.CanUseItem` existe dans le code d’interface de Forever 1.60.1. Blizzard l’utilise pour proposer des pièces rangées dans les sacs. Sa documentation ne dit pas ce que couvre un refus : niveau, apprentissage ou objet pas encore chargé. Un refus peut être faux : un Paladin de niveau 59, en plaques de la tête aux pieds, en a reçu un le 28 décembre 2026 pour une pièce en plaques de niveau 40.
 
 - Un **oui** confirme le type d’armure. « Armure à vérifier » disparaît alors, aussi sur l’infobulle et dans la fenêtre.
 - Un **non** ne suffit jamais à déclarer une pièce inutilisable. Il empêche seulement un rappel, sauf si une pièce portée du même type prouve l’apprentissage.

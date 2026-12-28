@@ -295,7 +295,7 @@ function M.build(b,settings)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.talents=M.share(b.talents);p.options=M.copy(b.options)
  if class.key=="PALADIN" then p.options.style=tank and "tank" or p.options.style~="tank" and p.options.style or nil end
- p.buffs=M.share(b.buffs);p.consumes=M.share(b.consumes)
+ p.buffs=M.share(b.buffs);p.lived=b.lived;p.consumes=M.share(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench)
  -- A Night Elf runs a fiftieth faster (core/racials.go).
@@ -366,7 +366,7 @@ function M.build(b,settings)
  if (p.sets[2106] or 0)>=4 and p.target.mob==8 then add({ap=36});p.slays=hunter and 36 or nil end
  if (p.sets[261] or 0)>=2 and p.target.mob==6 then both({ap=30}) end
  for k,on in pairs(b.buffs) do if on then
-  local a=db.buffs[k];if k~="trueshotAura" or not has.trueshotAura then add(a) end
+  local a=M.gives(b,k,p.target);if k~="trueshotAura" or not has.trueshotAura then add(a) end
   if a and a.crit then add({rcrit=a.crit}) end
  end end
  give(M.brews(b))
@@ -407,10 +407,12 @@ function M.build(b,settings)
  if hunter and style~="sv_melee" and not p.bow then p.error=T("error.ranged") end
  if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=T("error.mainHand") end
  local r=bare and {0,0,0,0} or races[b.race] or races.Human -- a bare character already has what his people adds
- local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
+ local times=M.times(b,p.target)
+ local mult=(b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1)*times.all
  p.primaryMult=mult
+ if times.hurt~=1 then p.hurt=times.hurt end -- all that he deals (Engine.lua, E.Run)
  local function stat(base,index,key,bonus)
-  return math.floor((base+r[index]+(t[key] or 0))*mult*(1+bonus)+1e-8)
+  return math.floor((base+r[index]+(t[key] or 0))*mult*(1+bonus)*times[key]+1e-8)
  end
  p.strength=stat(bare and bare.str or hunter and 55 or 105,1,"str",.02*(has.divineStrength or 0))
  p.agility=stat(bare and bare.agi or hunter and 125 or 65,2,"agi",.03*(has.lightningReflexes or 0))
@@ -421,7 +423,7 @@ function M.build(b,settings)
  p.baseMana=bare and bare.mana or hunter and 1720 or 1512
  p.mana=p.baseMana+20+(p.intellect-20)*15+(t.mana or 0)
  -- His health, for what an Undead takes from it (ManaEngine.lua).
- if b.race=="Undead" then p.maxHealth=(bare and bare.hp or 1381)+20+(math.floor(((bare and bare.sta or 101)+(t.sta or 0))*mult+1e-8)-20)*15+vigor end
+ if b.race=="Undead" then p.maxHealth=(bare and bare.hp or 1381)+20+(math.floor(((bare and bare.sta or 101)+(t.sta or 0))*mult*times.sta+1e-8)-20)*15+vigor end
  p.mp5=t.mp5 or 0
  local aim=.20*(has.carefulAim or 0)*p.intellect
  p.ap=(t.ap or 0)+(hunter and ((bare and bare.ap or 100)+p.strength+p.agility+aim) or ((bare and bare.ap or 160)+2*p.strength))
@@ -448,9 +450,12 @@ function M.build(b,settings)
  -- Each piece quickens by one per cent, the counterweight of a two-handed weapon by three at once.
  p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)*(b.ench[16]==34 and 1.03/1.01^3 or 1)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end
+ p.hasteMult=p.hasteMult*times.quick
  -- The same pieces shorten the global cooldown of his spells. The counterweight only quickens the weapon.
  p.castHaste=p.hasteMult/(b.ench[16]==34 and 1.03 or 1)
- p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(hunter and bare and 1+select(2,D.supplies(p))/100 or p.options.noQuiver and 1 or 1.15)
+ p.hasteMult=p.hasteMult*times.swift
+ p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(hunter and bare and 1+select(2,D.supplies(p))/100 or p.options.noQuiver and 1 or 1.15)*times.quick
+ if times.quick~=1 then p.quick=times.quick end -- his hawks too (HunterCombat.lua)
  if tank then D.armed(p,b) end
  return p
 end
