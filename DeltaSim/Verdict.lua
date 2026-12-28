@@ -107,7 +107,7 @@ local function factual(item,plan,required)
    local worth=not row.swap and S.facts.effect(item.id)
    v.told,v.craft=row.told or row.beyond,row.craft
    v.trait=row.swap and T("cell.swap."..row.swap) or worth and T("cell.effectOf",S.facts.number(worth)) or item.info.low and S.roles.silent and S.roles.silent(item.id) and T("cell.effect") or row.craft and T("cell.craft") or nil
-   v.traitBrief=worth and T("brief.effectOf",S.facts.number(worth)) or nil
+   v.traitBrief,v.traitShort=worth and T("brief.effectOf",S.facts.number(worth)) or nil,worth and T("short.effectOf",S.facts.number(worth)) or nil
    v.enchant,v.enchantId,v.lost,v.sets,v.mobs=clean(row.enchantName),row.ench,clean(row.enchantLost),row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
@@ -312,7 +312,7 @@ local function source(name)
 end
 -- The picture of a technique or of a piece, a name of file or a number. Nil when nothing tells it.
 local function face(v)
- local tex=v.icon
+ local tex=v.picture or v.icon
  if not tex and v.spell and C_Spell and C_Spell.GetSpellTexture then tex=C_Spell.GetSpellTexture(v.spell) end
  if not tex and v.id and C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(v.id) end
  return tex~=0 and tex or nil
@@ -356,6 +356,10 @@ function V.price(v)
  -- Nothing threatens him with either piece: that is why both are worth the same (Foe.lua, SAFE).
  if S.measure=="hold" and v.margin and v.base and v.value and math.min(v.base,v.value)>=DeltaSimFoe.SAFE then return T("safe.hold") end
  if V.answer(v)~="up" then return end
+ if V.against(v) then
+  local fights=v.facts.fights
+  return -fights.delta>fights.margin and T("price.fights",S.facts.cell(fights).text) or nil
+ end
  local worst,threat
  for _,one in ipairs(v.beside or {}) do
   if -one.delta>one.margin and one.share<=-DEAR then
@@ -401,11 +405,17 @@ function V.bar(ui,x,y,w,h,v,kind,full)
 end
 -- A piece that moves no DPS below level 60 is told by what it does move.
 local function still(fights) return math.abs(fights.delta)<.05 end
+-- A sure answer that its statistics carry against its fights: "better, -0.3 DPS" would say two things at once. What carries it stands first,
+-- and what it costs is told under it, unless it is within its margin.
+function V.against(v)
+ local fights=v.tilt and v.facts and v.facts.fights
+ return fights~=nil and (v.direction=="gain" and fights.delta<0 or v.direction=="loss" and fights.delta>0) or false
+end
 -- The number that weighs the most on the side of an answer without a fight: it stands where the DPS would.
 -- any: an uncertain answer has one too, on whichever side.
 function V.lead(v,any)
  local fights=v.tilt and v.facts and v.facts.fights
- if fights and not still(fights) then return fights end
+ if fights and not still(fights) and not V.against(v) then return fights end
  local way=v.tilt and v.facts and (v.direction=="gain" and 1 or v.direction=="loss" and -1 or any and v.open=="mixed" and 0)
  local best,most=nil,0
  for _,fact in ipairs(way and v.facts or {}) do

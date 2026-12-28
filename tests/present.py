@@ -189,9 +189,29 @@ local z=DeltaSimEngine.Run(M.build(r.snapshot.sheet,d),r.n,S.seed)
 assert(math.abs(z.dps-r.model)<1e-6,z.dps.." "..r.model)
 local tip;for _,c in ipairs(S.layout()) do tip=tip or type(c.tip)=="string" and c.tip:find("1 du groupe, 1 de tes sacs",1,true) end;assert(tip,"the bars say it")
 r.advice,r.warn=nil,nil;S.Draw();assert(texts():find("1 du groupe, 1 de tes sacs",1,true),"the page says it")
+assert(not r.least and not texts():find(S.text("real.blind"):sub(1,40),1,true),"nothing is unknown here")
+-- He died before the end, and the client hid what he had: nothing on a dead player is no answer.
+C_UnitAuras.GetBuffDataByIndex=function(unit,j) if mockCombat then return j==1 and hiddenValue or nil end end
+local alive=UnitIsDeadOrGhost;function UnitIsDeadOrGhost() return true end
+battle{target=boss,seconds=64,casts={1752},swings={[0]=20,[1]=20},spells=dealt{[6603]=20000,[1752]=9000}}
+r=last();assert(r.duration==64 and not r.carried,"a dead player had nothing on him")
+UnitIsDeadOrGhost,C_UnitAuras.GetBuffDataByIndex=alive,read
+-- What he had is unknown: played with the preparation of the workshop, then with nothing but his poisons. The page gives both, and the reason.
+M.prepareRaid(r.snapshot.sheet,true,S.state);assert(#keys(r.snapshot.sheet.buffs)>40)
+S.review.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);r.advice,r.warn=nil,nil;S.Draw()
+assert(r.model and r.least and r.least<.9*r.model,tostring(r.least).." "..tostring(r.model))
+local bare=M.copy(r.snapshot.sheet);local coats=bare.poisons;M.prepareRaid(bare,false);bare.poisons=coats;assert(coats.mh and coats.oh)
+local d={duration=r.duration,durationVariation=0,target=M.copy(r.snapshot.target),rates=M.copy(DeltaSimDB.rates)};S.encounter.normalize(d)
+assert(math.abs(DeltaSimEngine.Run(M.build(bare,d),r.n,S.seed).dps-r.least)<1e-6)
+local shown=texts()
+assert(shown:find(string.format("Entre %d et %d %%",math.floor(100*r.dps/r.model+.5),math.floor(100*r.dps/r.least+.5)),1,true),shown)
+assert(shown:find("de ce jour-là inconnues",1,true),shown)
+-- A fight kept by the first versions: its white hits stand on one line with those of the simulation.
+r.spells[6603],r.spells[0]=r.spells[0],nil;S.state.reviews=M.copy(S.state.reviews);S.review.choose(1);S.Draw()
+local white=0;for _,row in ipairs(S.review.techniques(S.state.reviews[1])) do assert(row.id~=6603);if row.id==0 then white=white+1;assert(row.real>0 and row.model>0) end end;assert(white==1,white)
 ''',name="present fight")
     logbook.drawn(vm,"en-ce-moment")
-    print("A real fight: what he carried at its start, or at its end when it was hidden, what he drank, the same number as by hand OK")
+    print("A real fight: what he carried at its start, or at its end when it was hidden, what he drank, the same number as by hand, and both ends when nobody knows OK")
 def raiders():
     """At level 60, a boss of a raid places the player among real raiders of his talents; a dungeon, or a short fight, does not."""
     vm=logbook.session("ROGUE",60)

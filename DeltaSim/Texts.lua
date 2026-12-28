@@ -558,12 +558,13 @@ local T={
  ["fact.freeHand"]="main gauche libre pour un bouclier",["cell.freeHand"]="+ bouclier",["fact.oneHand"]="demande une arme à une main",["cell.oneHand"]="+ arme à une main",["fact.spareHand"]="main gauche libre pour un objet",["fact.bothHands"]="prend tes deux mains",["cell.spareHand"]="+ objet en main gauche",
  ["fact.hands"]="Libère une main pour un bouclier",["fact.unshielded"]="Sans bouclier avec elle",["fact.handsObject"]="Libère ta main gauche pour un objet",
  -- What the effect of a weapon is worth, beside the numbers that do not hold it.
- ["cell.effect"]="+ un effet",["cell.effectOf"]="effet ≈ %s dég./s",["brief.effectOf"]="effet %s dég./s",
+ ["cell.effect"]="+ un effet",["cell.effectOf"]="effet ≈ %s dég./s",["brief.effectOf"]="effet %s dég./s",["short.effectOf"]="effet %s",["price.fights"]="Mais %s",
  -- The name of a talent, then what it gives in percent (Path.lua, craft).
  ["craft.Mace"]="%s : une masse ignore %d %% de l’armure de l’ennemi.",["craft.Sword"]="%s : %d %% de tes coups d’épée frappent une fois de plus.",
  ["craft.Axe"]="%s : %d %% de tes coups de hache frappent une fois de plus.",["craft.Dagger"]="%s : %d %% de critique en plus avec une dague.",
  ["craft.Fist"]="%s : %d %% de critique en plus avec une arme de pugilat.",["cell.craft"]="talent",
  ["effect.played"]="Son effet : environ %s dégâts/s, comptés",
+ ["effect.guessed"]="Son effet : environ %s dégâts/s, comptés sans être simulés",["effect.mineGuessed"]="Effet de ton arme : environ %s dégâts/s, comptés sans être simulés",
  ["effect.only"]="Son effet : environ %s dégâts/s, pas comptés",["effect.mine"]="Effet de ton arme : environ %s dégâts/s, pas comptés",
  ["effect.both"]="Effets non comptés ici : environ %s dégâts/s, contre %s pour ton arme.",
  ["effect.new"]="Son effet ajoute environ %s dégâts/s, pas comptés ici. Celui de ton arme non plus.",["effect.old"]="L’effet de ton arme ajoute environ %s dégâts/s, pas comptés ici. Celui-ci en a un aussi.",
@@ -1240,6 +1241,7 @@ local T={
 ["real.how2Low"]="Tu vois alors ton vrai DPS, et ce que rapporte chaque coup.",
 ["real.how3"]="Rien n’est envoyé nulle part.",
 ["real.dps"]="Ton DPS",["real.seconds"]="Durée en secondes",["real.save"]="Enregistrer",
+["real.between"]="Entre %d et %d %% de ce que ta tenue permet dans ce combat.",["real.blind"]="Améliorations de ce jour-là inconnues : joué sans rien, puis avec ta préparation.",
 ["real.above"]="Tu dépasses la simulation : %d %% de ce qu’elle attend.",
 ["real.even"]="Tu joues ta tenue à fond : %d %% de la simulation.",
 ["real.part"]="Tu tires %d %% de ce que ta tenue permet dans ce combat.",
@@ -1834,7 +1836,7 @@ local T={
  ["fact.hp5"]="vie / 5 s",["fact.mana"]="points de mana",
  ["fact.resArcane"]="résistance aux Arcanes",["fact.resFire"]="résistance au Feu",["fact.resFrost"]="résistance au Givre",["fact.resNature"]="résistance à la Nature",["fact.resShadow"]="résistance à l’Ombre",
  -- For the narrow columns, when the whole word does not fit.
- ["brief.int"]="Int.",["brief.sta"]="End.",["brief.agi"]="Agi.",["brief.sp"]="sorts",["brief.mp5"]="mana/5 s",["brief.hr"]="score touch.",["brief.cr"]="score crit.",["brief.hp5"]="PV/5 s",["brief.pierce"]="pén.",["brief.armorValue"]="arm.",["brief.arp"]="pén.",["brief.blockv"]="val. bloc.",["brief.rap"]="PA dist.",["brief.offHand"]="2 mains",["brief.bothHands"]="deux mains",["brief.mate"]="2 pièces",
+ ["brief.int"]="Int.",["brief.str"]="For.",["brief.er"]="expert.",["brief.spi"]="Esp.",["brief.sta"]="End.",["brief.agi"]="Agi.",["brief.sp"]="sorts",["brief.mp5"]="mana/5 s",["brief.hr"]="score touch.",["brief.cr"]="score crit.",["brief.hp5"]="PV/5 s",["brief.pierce"]="pén.",["brief.armorValue"]="arm.",["brief.arp"]="pén.",["brief.blockv"]="val. bloc.",["brief.rap"]="PA dist.",["brief.offHand"]="2 mains",["brief.bothHands"]="deux mains",["brief.mate"]="2 pièces",
  ["brief.arcane"]="Arcanes",["brief.fire"]="Feu",["brief.frost"]="Givre",["brief.holy"]="Sacré",["brief.nature"]="Nature",["brief.shadow"]="Ombre",
  ["cell.feral"]="PA en forme",["cell.sh"]="% toucher sorts",["cell.cast"]="% hâte sorts",["cell.def"]="défense",["cell.dodge"]="esquive",["cell.parry"]="parade",["cell.block"]="blocage",["cell.blockv"]="val. de blocage",["cell.mana"]="mana",
  ["cell.resArcane"]="rés. Arcanes",["cell.resFire"]="rés. Feu",["cell.resFrost"]="rés. Givre",["cell.resNature"]="rés. Nature",["cell.resShadow"]="rés. Ombre",

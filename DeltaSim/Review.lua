@@ -18,9 +18,19 @@ local function query(fn,...)
  if ok then return safe(v) end
 end
 local function blocked()return InCombatLockdown() or UnitAffectingCombat("player") end
+-- The first versions kept the white hits under the number that the meter gives them: they stand under ours like the others.
+local mended
 local function history()
- S.state.reviews=S.state.reviews or {}
- return S.state.reviews
+ local list=S.state.reviews or {}
+ S.state.reviews=list
+ if mended~=list then
+  mended=list
+  for _,r in ipairs(list) do
+   local white=r.spells and r.spells[6603]
+   if white then r.spells[0]=(r.spells[0] or 0)+white;r.spells[6603]=nil end
+  end
+ end
+ return list
 end
 local function store(row)
  local h=history()
@@ -203,11 +213,21 @@ function R.compare()
  R.error=nil
  -- The game measured damage, whatever a tank asks of his pieces.
  if S.mana and S.mana.aims then p.options.aim="damage" end
+ -- What he had on him that day is not known: a fight of before 0.31, one read by hand, or one where the client hid it. The truth lies between
+ -- the preparation of the workshop and nothing at all but his poisons: both are played.
+ local jobs={p}
+ if not low and not r.carried then
+  local bare=M.copy(snap.sheet)
+  M.prepareRaid(bare,false);bare.poisons=M.copy(snap.sheet.poisons or {})
+  jobs[2]=M.build(bare,d)
+  if jobs[2].error then jobs[2]=nil elseif S.mana and S.mana.aims then jobs[2].options.aim="damage" end
+ end
  local n=DeltaSimDB.iterations
  local icons=S.damageIcons(snap.sheet)
- S.runSeries({p},n,nil,nil,function(results)
-  local z=results[1]
+ S.runSeries(jobs,n,nil,nil,function(results)
+  local z,least=results[1],results[2]
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
+  r.least=least and least.dps<.98*z.dps and least.dps or nil
   r.reference=T(r.snapshot and "review.then" or "review.now")
   r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or S.encounter.label(p.target)
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
@@ -226,7 +246,8 @@ local book=function() return S.logbook end -- it comes after this file
 local OPENING=3
 -- What he carries as the fight begins. The client can hide it while he fights: it is read again at the end then.
 local function carried(q)
- if not q.snapshot or q.seen then return end
+ -- Nothing stays on who died: that is not what he fought with.
+ if not q.snapshot or q.seen or query(UnitIsDeadOrGhost,"player") then return end
  local seen=S.present.read()
  if seen and not seen.hidden then q.seen=seen end
 end
@@ -312,6 +333,16 @@ local function times(r,id)
  local swings,casts=r.swings or {},r.casts or {}
  local n=id==0 and (swings[0] or 0)+(swings[1] or 0) or casts[id] or id==75 and swings[2]
  return n and n>0 and n or nil
+end
+-- The white hits have no spell to give them a picture: theirs is the weapon that he held. What an enchant sends has the one of the enchant.
+function S.meterIcon(ui,x,y,size,r,v)
+ local b=r.snapshot and r.snapshot.sheet or S.live
+ local item=v.id==0 and not v.pet and b and b.gear and b.gear[16]
+ for slot=16,17 do
+  local e=not item and b and b.gear and b.gear[slot] and b.ench and M.enchant(b,slot)
+  for _,one in ipairs(e and (DeltaSimItems.enchants[e.id] or {}).procs or {}) do if one.spell==v.id and e.icon then return ui.icon(x,y,size,{icon=e.icon}) end end
+ end
+ return ui.icon(x,y,size,item and {id=item,icon=(DeltaSimCatalog.items[item] or {}).icon} or nil,not item and v.id or nil)
 end
 -- One line per technique of either side: what was measured, what the simulation expects.
 local function techniques(r)
@@ -416,11 +447,11 @@ local function report(ui,F,T,r,X,Y,w,h)
  local snap=r.raid and r.snapshot
  local foe=snap and snap.target
  if ratio and beta then place,real=S.beta.place(ratio)
- elseif ratio and foe and foe.level==63 and (foe.count or 1)==1 and not foe.front then place,real=S.beta.place(ratio,S.beta.raiders(snap.sheet) or false) end
+ elseif ratio and not r.least and foe and foe.level==63 and (foe.count or 1)==1 and not foe.front then place,real=S.beta.place(ratio,S.beta.raiders(snap.sheet) or false) end
  -- One short fight is luck for a good part: he has his place among them once a minute was counted.
  local sure=place and r.duration>=60
  local function hundred(v) return math.floor(v*100+.5) end
- local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,T("folk."..(beta and S.beta.who() or S.class.key)),hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,T("folk."..(beta and S.beta.who() or S.class.key)),hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and r.least and T("real.between",hundred(ratio),hundred(r.dps/r.least)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  local line,size=F.snug(text,16,w-40,13)
  F.text(ui,X+20,Y+10,w-40,28,line,ratio and F.gold or F.ink,size)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
@@ -431,8 +462,11 @@ local function report(ui,F,T,r,X,Y,w,h)
   local y=Y+66+(j-1)*26
   F.text(ui,X+20,y,120,22,v[1],F.ink,13)
   F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
-  if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,v[3]) end
-  F.text(ui,X+w-100,y,80,22,v[2] and whole(v[2]) or "?",F.ink,15,"RIGHT")
+  -- Unknown between the two ends: dark there, like the margin of every other bar.
+  local from=j==2 and v[2] and r.least
+  if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,from and "43607A" or v[3]) end
+  if from then F.fill(ui,X+141,y+5,(wide-2)*from/top,12,v[3]) end
+  F.text(ui,X+w-110,y,90,22,from and whole(from).."–"..whole(v[2]) or v[2] and whole(v[2]) or "?",F.ink,from and 13 or 15,"RIGHT")
  end
  -- Where the half in the middle of the real players of his class stands, beside the same estimate.
  local lower=place and 26 or 0
@@ -459,7 +493,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   if not v then break end
   local at=y+j*30
   local limit=rows[1].top
-  ui.icon(X+20,at+2,24,nil,v.id)
+  S.meterIcon(ui,X+20,at+2,24,r,v)
   local name,size=F.snug(called(v),13,158,10)
   F.text(ui,X+52,at,160,27,name,F.ink,size)
   if v.real then F.fill(ui,X+216,at+5,max(1,(w-420)*v.real/limit),8,"FFD94F") end
@@ -470,7 +504,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.least and T("real.blind") or r.advice or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("real.compareTip"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.
@@ -514,7 +548,7 @@ local function counted(ui,F,T,r,X,Y,w,h)
   local v=rows[R.page+j]
   if not v then break end
   local at=y+j*30
-  ui.icon(X+20,at+2,24,nil,v.id)
+  S.meterIcon(ui,X+20,at+2,24,r,v)
   local name,size=F.snug(called(v),13,158,10)
   F.text(ui,X+52,at,160,27,name,F.ink,size)
   F.fill(ui,X+216,at+9,max(1,(w-450)*v.real/rows[1].top),9,"FFD94F")

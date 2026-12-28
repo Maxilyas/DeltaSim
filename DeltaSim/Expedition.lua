@@ -798,7 +798,7 @@ local function column(ui,v,o,cx,Y,w)
   F.text(ui,cx-w/2+2,Y+top+(j-1)*19,w-4,19,fit(more and T("view.more",#list-most+1) or F.word(list[j],size,w-4),size,w-4),more and dim or shade(list[j]),size,"CENTER")
  end
  local trait=o.verdict.trait
- if trait and o.verdict.traitBrief and F.width(trait,size)>w-4 then trait=o.verdict.traitBrief end
+ for _,less in ipairs({"traitBrief","traitShort"}) do if trait and o.verdict[less] and F.width(trait,size)>w-4 then trait=o.verdict[less] end end
  if trait and #list<most then F.text(ui,cx-w/2+2,Y+top+#list*19,w-4,19,fit(trait,size,w-4),dim,size,"CENTER") end
  hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict),o.verdict,o.from).slot=o.slot
 end
