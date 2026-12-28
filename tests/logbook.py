@@ -296,6 +296,8 @@ local own=S.state.reviews[1];assert(not own.heals and own.total==600 and not own
 S.Draw();text=texts();assert(text:find("68 HPS",1,true) or text:find("69 HPS",1,true),text);assert(text:find("30 DPS",1,true) and text:find(T["real.low"]:sub(1,40),1,true))
 -- Nothing of him at all.
 battle{target=boar,seconds=20,spells={}};assert(#S.state.reviews==2)
+-- A book of blows alone tells his blows, even when he heals.
+local heals=S.state.log.heals;S.state.log.heals={};assert(Log.levels()[1].total==600 and not Log.heals());S.state.log.heals=heals;assert(Log.levels()[1].total==2740 and Log.heals())
 -- The book: one line for each, the healed one apart, his foe the one that his friend looks at.
 assert(Log.count()==2 and S.state.log.rows[1]:find("^s%d+;37;elite;4287;") and not S.state.log.rows[2]:find("^s"),S.state.log.rows[1])
 local a,b=Log.read(S.state.log.rows[1]),Log.read(S.state.log.rows[2]);assert(a.heals and a.spells[1240723]==700 and a.casts[1240720]==1 and not b.heals)

@@ -25,7 +25,7 @@ end
 local levels
 local function second() local n=#S.logbook.levels();return n>1 and (H.real or #levels()<2) end
 -- Who heals reads what he heals: the same keys, HPS for DPS.
-local function word(key,...) return T(S.review.heals() and (key:gsub("([dD])ps",{d="hps",D="Hps"})) or key,...) end
+local function word(key,...) return T(S.logbook.heals() and (key:gsub("([dD])ps",{d="hps",D="Hps"})) or key,...) end
 -- The line under the title of the page.
 function H.sub() return word((H.kind()=="level" or H.before) and (second() and "history.subDps" or "history.subLevel") or "history.sub") end
 
@@ -358,7 +358,7 @@ local function dealt(ui,X,Y,w,h,list,worn,other)
  for j,p in ipairs(list) do
   local before=list[j-1]
   steps[j]=before and at[before.level] and at[p.level] and changes(at[before.level],at[p.level]) or nil
-  p.text=T("history.dpsLine",p.margin and T(S.review.heals() and "log.nearHeal" or "log.near",digits(p.dps),digits(math.max(.1,p.margin))) or digits(p.dps)..(S.review.heals() and " HPS" or " DPS"),p.fights,digits(p.least),digits(p.most))
+  p.text=T("history.dpsLine",p.margin and T(S.logbook.heals() and "log.nearHeal" or "log.near",digits(p.dps),digits(math.max(.1,p.margin))) or digits(p.dps)..(S.logbook.heals() and " HPS" or " DPS"),p.fights,digits(p.least),digits(p.most))
   -- A step is only written when it is beyond both margins: two or three fights say nothing.
   local up=before and p.margin and before.margin and p.dps-before.dps
   local clear=up and math.abs(up)>math.sqrt(p.margin^2+before.margin^2)

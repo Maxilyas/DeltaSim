@@ -268,17 +268,20 @@ function L.level(level,healed)
  L.known[key]=sum
  return sum
 end
--- The way of the character by its real fights: one average for each level where it kept some. What he heals with, when he heals.
+-- Which of the two ways is told: what he heals, once he heals and some of it was kept. Who grows up alone heals nobody.
+function L.heals() local b=book();return b and S.review.heals() and next(b.heals)~=nil or false end
+-- The way of the character by its real fights: one average for each level where it kept some.
 function L.levels()
  local b,list=book(),{}
- for level,q in pairs(b and b[S.review.heals() and "heals" or "levels"] or {}) do local one=average(q);one.level=level;list[#list+1]=one end
+ for level,q in pairs(b and b[L.heals() and "heals" or "levels"] or {}) do local one=average(q);one.level=level;list[#list+1]=one end
  table.sort(list,function(x,y) return x.level<y.level end)
  return list
 end
 
 -- The level of today, once three fights tell something.
 function L.here()
- local sum=S.live and S.live.level and L.level(S.live.level,S.review.heals())
+ local level=S.live and S.live.level
+ local sum=level and (S.review.heals() and L.level(level,true) or L.level(level))
  return sum and sum.fights>2 and sum or nil
 end
 
