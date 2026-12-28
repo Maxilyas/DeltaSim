@@ -176,7 +176,7 @@ The row at the top shows each item you wear and, below it, what you can gain the
 
 Below, the best of what you own, in your bags, your recent loot and your open bank.
 
-**With what you already wear.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, the best enchant for each item that has none, with its gain and its price, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item. With **My DPS (beta)**, each one says how much DPS it brings, and DeltaSim warns you when your two weapons are in the wrong hands.
+**With what you already wear.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, the best enchant for each item that has none, with its gain and its price, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item. With **My DPS (beta)**, each one says how much DPS it brings, and DeltaSim warns you when your two weapons are in the wrong hands, or when a better rank of an ability waits at your trainer, with what it brings.
 
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 

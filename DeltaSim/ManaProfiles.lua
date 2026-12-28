@@ -427,8 +427,9 @@ function M.build(b,settings)
  p.mp5=t.mp5 or 0
  local aim=.20*(has.carefulAim or 0)*p.intellect
  p.ap=(t.ap or 0)+(hunter and ((bare and bare.ap or 100)+p.strength+p.agility+aim) or ((bare and bare.ap or 160)+2*p.strength))
- -- Trueshot Aura, at the rank of his level (HunterCombat.lua).
- local aura=has.trueshotAura and (hunter and bare and D.known(p).trueshot.points or 90) or 0
+ -- Trueshot Aura, at the rank of his level (HunterCombat.lua): none in a fight that is played without it (Beta.lua, B.without).
+ local shot=has.trueshotAura and hunter and bare and D.known(p)
+ local aura=shot and (shot.trueshot and shot.trueshot.points or 0) or has.trueshotAura and 90 or 0
  p.rap=(t.rap or 0)+(hunter and ((bare and bare.rap or 110)+2*p.agility+aim+aura) or 0)
  p.sp=(t.sp or 0)+.12*(has.championOfTheLight or 0)*p.intellect
  p.holy=t.holy or 0

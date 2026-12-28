@@ -81,10 +81,10 @@ C_DamageMeter.GetCombatSessionSourceFromID C_DamageMeter.IsDamageMeterAvailable 
 C_EquipmentSet.GetIgnoredSlots C_EquipmentSet.GetItemIDs C_EquipmentSet.GetItemLocations C_EventUtils.IsEventValid C_Item.GetItemIconByID
 C_Item.GetItemInfo C_Item.GetItemInfoInstant C_Item.GetItemLinkByGUID C_Item.GetItemNameByID C_Item.GetItemQualityColor C_Item.GetItemSetInfo
 C_Item.GetItemUniquenessByID C_Item.IsItemDataCachedByID C_Item.RequestLoadItemDataByID C_Map.GetAreaInfo C_PaperDollInfo.GetTemporaryEnchantmentInfo
-C_PlayerInfo.CanUseItem C_QuestLog.GetQuestTagInfo C_QuestLog.GetTitleForQuestID C_QuestLog.IsOnQuest C_QuestLog.RequestLoadQuestByID
-C_QuestLog.ShouldShowQuestRewards C_Reputation.GetFactionDataByID C_SkillInfo.GetSkillLineInfoByID C_SpecializationInfo.GetActiveSpecGroup
-C_SpecializationInfo.GetCombatConfigIDForSpecGroup C_SpecializationInfo.GetTalentInfo C_Spell.GetSpellName C_Spell.GetSpellSubtext
-C_Spell.GetSpellTexture C_SpellBook.GetCurrentLevelSpells C_SpellBook.IsSpellKnown C_Timer.After C_TooltipInfo.GetHyperlink
+C_PetInfo.GetPetTrainingPoints C_PlayerInfo.CanUseItem C_QuestLog.GetQuestTagInfo C_QuestLog.GetTitleForQuestID C_QuestLog.IsOnQuest
+C_QuestLog.RequestLoadQuestByID C_QuestLog.ShouldShowQuestRewards C_Reputation.GetFactionDataByID C_SkillInfo.GetSkillLineInfoByID
+C_SpecializationInfo.GetActiveSpecGroup C_SpecializationInfo.GetCombatConfigIDForSpecGroup C_SpecializationInfo.GetTalentInfo C_Spell.GetSpellName
+C_Spell.GetSpellSubtext C_Spell.GetSpellTexture C_SpellBook.GetCurrentLevelSpells C_SpellBook.IsSpellKnown C_Timer.After C_TooltipInfo.GetHyperlink
 C_TooltipInfo.GetInventoryItem C_TradeSkillUI.GetRecipeSchematic C_Traits.GetConfigIDBySystemID C_Traits.GetConfigIDByTreeID C_Traits.GetConfigInfo
 C_Traits.GetDefinitionInfo C_Traits.GetEntryInfo C_Traits.GetNodeInfo C_Traits.GetTreeNodes C_UnitAuras.GetAuraDataByIndex
 C_UnitAuras.GetBuffDataByIndex C_UnitAuras.GetPlayerAuraBySpellID CanDualWield CanInspect CreateFrame GetAchievementInfo GetActiveLootRollIDs
@@ -92,11 +92,12 @@ GetAddOnMemoryUsage GetArmorPenetration GetAverageItemLevel GetBindingFromClick 
 GetCritChanceFromStat GetCursorInfo GetCursorPosition GetExpertise GetHitModifier GetInventoryItemID GetInventoryItemLink GetLocale GetLootRollItemLink
 GetLootRollTimeLeft GetLootSlotLink GetMeleeHaste GetMoney GetNumGroupMembers GetNumLootItems GetNumQuestChoices GetNumQuestRewards
 GetOffhandHitModifier GetProfessionInfo GetProfessions GetQuestID GetQuestItemInfo GetQuestItemInfoLootType GetQuestItemLink GetQuestLogItemLink
-GetRangedCritChance GetRangedHitModifier GetShapeshiftFormID GetSpellBonusDamage GetSpellBonusHealing GetSpellCritChance GetSpellHitModifier GetSpellInfo GetStatistic
-GetStatisticsCategoryList GetSubZoneText GetTime GetUIPanel HandleModifiedItemClick InCombatLockdown InRepairMode IsInGroup IsInInstance IsInRaid IsModifiedClick
-IsModifierKeyDown IsShiftKeyDown IsSpellKnown SetItemButtonCount UnitAffectingCombat UnitAttackPower UnitAttackSpeed UnitCanAttack UnitCastingInfo
-UnitChannelInfo UnitClass UnitClassification UnitCreatureType UnitDamage UnitExists UnitFactionGroup UnitGUID UnitIsDeadOrGhost UnitIsPlayer UnitLevel
-UnitName UnitPlayerControlled UnitPower UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage UnitStat UnitTokenFromGUID]]
+GetRangedCritChance GetRangedHitModifier GetShapeshiftFormID GetSpellBonusDamage GetSpellBonusHealing GetSpellCritChance GetSpellHitModifier
+GetSpellInfo GetStatistic GetStatisticsCategoryList GetSubZoneText GetTime GetUIPanel HandleModifiedItemClick InCombatLockdown InRepairMode IsInGroup
+IsInInstance IsInRaid IsModifiedClick IsModifierKeyDown IsShiftKeyDown IsSpellKnown SetItemButtonCount UnitAffectingCombat UnitAttackPower
+UnitAttackSpeed UnitCanAttack UnitCastingInfo UnitChannelInfo UnitClass UnitClassification UnitCreatureType UnitDamage UnitExists UnitFactionGroup
+UnitGUID UnitIsDeadOrGhost UnitIsPlayer UnitLevel UnitName UnitPlayerControlled UnitPower UnitPowerMax UnitRace UnitRangedAttackPower UnitRangedDamage
+UnitStat UnitTokenFromGUID]]
 -- Other addons that draw on the same windows, or give prices.
 local others={"Auctionator","Baganator","Bagnon","AdiBags","BetterBags","ArkInventory","ElvUI","Pawn","Zygor","RestedXP","Questie","Leatrix_Plus","DejaCharacterStats","Details","WeakAuras","OPie","ConsolePort"}
 -- Each number: its name, how DeltaSim finds it in a profile, the function of the client and which value answers, or "sum" for a power that comes
@@ -195,7 +196,7 @@ function K.text()
   local spells,casts,blows=0,0,last.swings or {}
   for _ in pairs(last.spells or {}) do spells=spells+1 end
   for _,n in pairs(last.casts or {}) do casts=casts+n end
-  add("last",("%.0f "..(last.heals and "hps" or "dps")..", %.0f s, %d sources, %d casts, blows %s/%s/%s%s%s"):format(last.dps or 0,last.duration or 0,spells,casts,short(blows[0]),short(blows[1]),short(blows[2]),(last.pet and ", pet" or "")..(last.busy and (", acting %.0f s"):format(last.busy)..(last.petBusy and (" and %.0f"):format(last.petBusy) or "") or "")..(last.carried and (", carried %d+%d+%s"):format(last.carried[1],last.carried[2],tostring(last.carried[3] or "?")) or last.snapshot and ", carried unknown" or ""),last.model and (", estimate %.0f"):format(last.model) or "")..(last.left and (", mana %.0f%%"):format(100*last.left) or "")..(last.over and (", over %.0f"):format(last.over) or "")..(last.healed and (", healed %s over %.0f"):format(last.healed[1] and ("%.0f"):format(last.healed[1]) or "none",last.healed[2] or 0) or "")..gap(last))
+  add("last",("%.0f "..(last.heals and "hps" or "dps")..", %.0f s, %d sources, %d casts, blows %s/%s/%s%s%s"):format(last.dps or 0,last.duration or 0,spells,casts,short(blows[0]),short(blows[1]),short(blows[2]),(last.pet and ", pet" or "")..(last.busy and (", acting %.0f s"):format(last.busy)..(last.petBusy and (" and %.0f"):format(last.petBusy) or "") or "")..(last.carried and (", carried %d+%d+%s"):format(last.carried[1],last.carried[2],tostring(last.carried[3] or "?"))..(last.off and ", off "..(last.off[1] and table.concat(last.off,"/") or "nothing") or "") or last.snapshot and ", carried unknown" or ""),last.model and (", estimate %.0f"):format(last.model) or "")..(last.left and (", mana %.0f%%"):format(100*last.left) or "")..(last.over and (", over %.0f"):format(last.over) or "")..(last.healed and (", healed %s over %.0f"):format(last.healed[1] and ("%.0f"):format(last.healed[1]) or "none",last.healed[2] or 0) or "")..gap(last))
  end
  local events={}
  for e,n in pairs(heard) do events[#events+1]=e.." "..n.."("..shape[e]..")" end
