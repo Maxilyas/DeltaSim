@@ -208,7 +208,7 @@ L’ordre vient de la page de chaque tank dans WoWSims, aux rangs de son niveau.
 
 **Ce qui le prouve.**
 
-- **WoWSims.** 210 combats aux niveaux 10 à 58 : trois tenues, des talents au hasard, une créature plus forte ou plus faible, un à trois ennemis, quarante secondes, une habitude à la fois, sans bouclier (`tests/low_tank_dps.py`). L’écart moyen est de 0,13 % (Guerrier), 0,12 % (Paladin) et 0,18 % (Ours), au pire de 0,6, 0,3 et 0,5 %, hasard compris. Ce contrôle a trouvé trois erreurs : Maîtrise du blocage partait avant d’être apprise ; un Ours elfe de la nuit lançait Elune’s Light, qui ne revient qu’en trois minutes, 8 % de trop ; et Rend and Tear comptait pour des ennemis qui ne saignaient pas encore.
+- **WoWSims.** 210 combats aux niveaux 10 à 58 : trois tenues, des talents au hasard, une créature plus forte ou plus faible, un à trois ennemis, quarante secondes, une habitude à la fois, sans bouclier (`tests/low_tank_dps.py`). L’écart moyen est de 0,13 % (Guerrier), 0,12 % (Paladin) et 0,18 % (Ours), au pire de 0,6, 0,3 et 0,5 %, hasard compris : rejoués 80 000 fois, les cinq plus grands restent sous 0,35 %. Ce contrôle a trouvé trois erreurs : Maîtrise du blocage partait avant d’être apprise ; un Ours elfe de la nuit lançait Elune’s Light, qui ne revient qu’en trois minutes, 8 % de trop ; et Rend and Tear comptait pour des ennemis qui ne saignaient pas encore.
 - **De vrais tanks.** 238 personnages depuis le 5 décembre 2026, à côté de l’estimation des mêmes pièces, avec la puissance d’attaque qu’ils avaient (`tools/below60/tanks.py`) :
 
 | | Vrais tanks | Un quart fait moins que | La moitié | Trois quarts |
