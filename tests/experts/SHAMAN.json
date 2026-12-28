@@ -217,10 +217,11 @@
   "worn": "16=6689",
   "slot": 16,
   "must": [
+   9457,
    280605
   ],
-  "top": 1,
-  "why": "Tidebringer's Claw, the class quest of level 30: 86 healing in one hand."
+  "top": 2,
+  "why": "Royal Diplomatic Scepter and Tidebringer's Claw, the class quest of level 30: 75 healing and 7 Spirit, or 86 healing. With the same orb in the other hand both give back 2.9 % more over a dungeon, and with the talents that keep the Spirit in combat 2.7 % and 1.4 %."
  },
  {
   "role": "restoration",
