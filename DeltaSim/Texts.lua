@@ -1251,7 +1251,7 @@ local T={
 ["real.title"]="Toi contre la simulation",
 ["real.how1"]="DeltaSim refait ton combat avec ta tenue et ce que tu avais sur toi.",
 ["real.carried"]="Simulé avec ce que tu avais sur toi : %d du groupe, %d de tes sacs.",["real.world"]="Et du monde : %s.",["real.with"]="Simulé avec ce que tu avais, dont : %s.",["real.carriedAll"]="Simulé avec ce que tu avais sur toi dans ces combats.",
-["real.unsaid"]="Avant la 0.44.1, un bonus du monde n’était pas noté : si tu en avais un, cette estimation est trop basse.",["real.carriedTip"]="Les affaiblissements de l’ennemi sont ceux de ta préparation.",
+["real.unsaid"]="Avant la 0.44.1, un bonus du monde n’est pas compté : l’estimation peut être trop basse.",["real.withMany"]="Simulé avec ce que tu avais, dont %d bonus du monde.",["real.carriedTip"]="Les affaiblissements de l’ennemi sont ceux de ta préparation.",
 ["real.how2"]="Tu vois alors quelle part de ta tenue tu utilises vraiment.",
 ["real.how1Low"]="Bats-toi comme d’habitude. À la fin, DeltaSim lit le compteur du jeu.",
 ["real.how2Low"]="Tu vois alors ton vrai DPS, et ce que rapporte chaque coup.",

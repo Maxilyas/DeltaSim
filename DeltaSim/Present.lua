@@ -89,12 +89,12 @@ function N.used(b,casts)
   if item and db.consumes[item] then b.consumes[item]=true end
  end
 end
--- The bonuses of the world that a sheet or a reading holds, by the names that the game gives them, in the order of the alphabet. Nil without any.
+-- The bonuses of the world that a sheet or a reading holds, by the names that the game gives them, in the order of the alphabet, then how many. Nil without any.
 function N.world(buffs)
  local names={}
  for _,on in pairs(buffs or {}) do if A.world[on] then names[#names+1]=S.names.spell(on) or T("prep.world") end end
  table.sort(names)
- return names[1] and table.concat(names,", ") or nil
+ return names[1] and table.concat(names,", ") or nil,#names
 end
 -- The sentence that says what was read, and whether there is something to put on the sheet. raid: he prepares a fight where a bonus of the world
 -- does nothing.

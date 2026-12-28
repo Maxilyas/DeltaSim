@@ -630,8 +630,9 @@ local function held(r,brief)
  if not r.carried then return end
  if not r.carried[3] then return T("real.unsaid"),true end
  local b=r.snapshot and r.snapshot.sheet
- local world=b and S.present.world(b.buffs)
- if brief and world then return T("real.with",world) end
+ local world,many
+ if b then world,many=S.present.world(b.buffs) end
+ if brief and world then return many>2 and T("real.withMany",many) or T("real.with",world) end
  return T("real.carried",r.carried[1],r.carried[2])..(world and " "..T("real.world",world) or "")
 end
 local function report(ui,F,T,r,X,Y,w,h)

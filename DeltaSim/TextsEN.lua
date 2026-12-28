@@ -1318,7 +1318,7 @@ local T={
 ["real.title"]="You against the simulation",
 ["real.how1"]="DeltaSim plays your fight again, with your gear and what you had on you.",
 ["real.carried"]="Simulated with what you had on you: %d from the group, %d from your bags.",["real.world"]="And from the world: %s.",["real.with"]="Simulated with what you had, such as: %s.",["real.carriedAll"]="Simulated with what you had on you in these fights.",
-["real.unsaid"]="Before 0.44.1 a world bonus was not noted: if you had one, this estimate is too low.",["real.carriedTip"]="The debuffs on the enemy are those of your preparation.",
+["real.unsaid"]="Before 0.44.1 a world bonus is not counted: the estimate may be too low.",["real.withMany"]="Simulated with what you had, %d world bonuses among it.",["real.carriedTip"]="The debuffs on the enemy are those of your preparation.",
 ["real.how2"]="You then see how much of your gear you really use.",
 ["real.how1Low"]="Fight as usual. At the end, DeltaSim reads the game’s own meter.",
 ["real.how2Low"]="You then see your real DPS, and what each blow is worth.",
