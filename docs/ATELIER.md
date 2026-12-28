@@ -65,6 +65,8 @@ La même ligne, le total de la barre et la comparaison d’un sac donnent le mê
 
 Avant le niveau 60, la liste d’une main a six cents pièces, chacune lue en un cinquième de milliseconde. Lues ensemble, elles retenaient une image 116 ms dans le client simulé, et un joueur a eu deux images de plus de 100 ms. `read` (`RoomPieces.lua`) lit d’abord ce qui est à l’écran, 12 ms, puis le reste, 8 ms par image, et redessine à la fin. Une ligne pas encore lue a son nom, sans nombre. La liste finie est la même, ligne pour ligne : `tests/beta.py spread` la compare à une lecture d’un seul coup. Revenir sur cette page ne relit rien, tant que la fiche, les réglages et les combats de la bêta sont les mêmes (`R.known`).
 
+La liste elle-même se fait en une image. Un objet vert y est lu une fois pour ses vingt suffixes (`W.finest`, `Path.lua`), et l’ordre de lecture est le niveau d’objet, pour un tank comme pour les autres. La première image d’un Paladin Protection de niveau 59 est ainsi passée de 87 à 57 ms pour les torses, de 57 à 41 ms pour les armes. Un Paladin de niveau 42 attend 36 ms.
+
 ### Un seul calcul à la fois
 
 Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. Si elle se ferme au milieu d’un combat, sa série est perdue. En combat, tout s’arrête.

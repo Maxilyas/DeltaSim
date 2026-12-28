@@ -1430,6 +1430,12 @@ for _,row in ipairs(p.rows) do
  end
 end
 assert(count>=5,count)
+-- The workshop reads each green once for its twenty suffixes: the one it keeps is the first of those with the best measure.
+for id,i in pairs(db.items) do if i.suffix then
+ local best,top
+ for _,n in ipairs(i.suffix) do if db.suffixes[n] then local v=W.measure(id,n);if not top or v>top then best,top=n,v end end end
+ assert(W.finest(id)==best,i.name)
+end end
 -- Never where to start, never the weak point, never the piece chosen for the player.
 assert(G.recommended~="auction");local weak=G.weakest();assert(not weak or weak.place.key~="auction")
 for _,slot in ipairs({1,3,7,8,10}) do
