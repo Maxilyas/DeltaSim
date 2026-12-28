@@ -43,17 +43,19 @@ Ce que laisse chaque geste, en Mo, dans le client simulé et sans les combats, d
 
 | | Voleur, niveau 60 | Paladin, niveau 42 |
 | --- | ---: | ---: |
-| Gardée après la connexion | 15,8 → 12,3 | 16,6 → 14,9 |
-| Gardée après tous ces gestes | 25,2 → 16,4 | 25,9 → 23,8 |
+| Gardée après la connexion | 15,8 → 12,5 | 16,6 → 15,1 |
+| Gardée après tous ces gestes | 25,2 → 16,5 | 25,9 → 24,6 |
 | Survoler vingt pièces | 0,2 | 0,3 |
+| Une souris posée une minute sur une pièce | 3,4 → 1,2 | 4,0 → 1,1 |
 | Ouvrir la fenêtre | 1,4 → 0,4 | 1,4 → 0,3 |
 | Tourner les cinq pages | 4,4 → 1,2 | 13,0 → 0,7 |
-| Changer une pièce, les recherches comprises | 47 → 23 | 122 → 56 |
-| Un DPS complet, les recherches comprises | 47 → 23 | 122 → 56 |
+| Changer une pièce, les recherches comprises | 47 → 23 | 122 → 37 |
+| Un DPS complet, les recherches comprises | 47 → 23 | 122 → 37 |
 
-- **Ce qui est gardé** : 4 Mo de code et 6 à 8 de données au chargement, puis les réponses des sacs, des listes et des objectifs, que le joueur retrouve sans attendre. Au niveau 59 les listes sont plus longues : 25 Mo pour un Paladin qui frappe, 27 au plus pour un tank. La langue n’y change rien, vingt combats réels ajoutent 0,02 Mo, et une soirée simulée de quatorze pièces changées cesse de grandir à 20 Mo.
-- **Un tank en montre plus sans en garder plus** : la première fois qu’il change [son but](AVANT-60.md#les-dégâts-dun-tank), les recherches repartent et laissent 80 Mo, combats compris. Une fois les deux buts connus, refaire tous ces gestes n’en laisse que 7. Seul avec son ramasseur, le client simulé affiche jusqu’à 74 Mo pour 22 gardés.
-- **Avant le niveau 60, une pièce changée laisse plus** : les objectifs sont cherchés deux fois, tout de suite par les statistiques, puis avec les combats de ce niveau.
+- **Ce qui est gardé** : 4 Mo de code et 6 à 8 de données au chargement, puis les réponses des sacs, des listes et des objectifs, que le joueur retrouve sans attendre. Au niveau 59 les listes sont plus longues : 25 Mo pour un Paladin qui frappe, 28 au plus pour un tank. La langue n’y change rien, vingt combats réels ajoutent 0,02 Mo, et une soirée simulée de quatorze pièces changées cesse de grandir à 20 Mo.
+- **Un tank en montre plus sans en garder plus** : la première fois qu’il change [son but](AVANT-60.md#les-dégâts-dun-tank), les recherches repartent et laissent 74 Mo, combats compris. Une fois les deux buts connus, refaire tous ces gestes n’en laisse que 7.
+- **Avec de gros addons à côté, le client ramasse rarement**, et tout ce qui est laissé s’additionne. Un Paladin de niveau 43 a lu 134 Mo avec la 0.45.0. Sa soirée, rejouée dans le client simulé, laisse 123 Mo à côté des 24 gardés : ouvrir deux fois la fenêtre et ses cinq pages, 58 ; monter d’un niveau puis la rouvrir, 49 ; huit combats réels, 12. Les objectifs et la liste de l’Atelier n’y sont plus relus quand rien de ce qu’ils disent n’a changé : la même soirée en laisse maintenant 82.
+- **Avant le niveau 60, une pièce changée laisse plus** : les objectifs sont cherchés deux fois, tout de suite par les statistiques, puis avec les combats de ce niveau. Une recherche laisse 7 à 13 Mo, préparer les combats de ce niveau 5 à 7.
 - **DeltaSim ne demande jamais au client de ramasser.** Pour sa seule mémoire, cela arrête le jeu 30 à 45 ms, deux ou trois images, et le client ramasserait en même temps celle de tous les autres addons.
 
 ## Règles

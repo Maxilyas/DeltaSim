@@ -198,9 +198,16 @@ L.mobNotes=mobNotes
 -- Build exactly one replacement from worn gear. Also used by the single-item
 -- planner, including when a filter only shows one of two possible slots.
 -- The sheet with this one piece replaced, before any profile is built. Only what a piece can move is its own, the rest is that of b:
--- a search builds a thousand of them.
+-- a search builds a thousand of them. brief: this sheet is only read, before the next one is asked for. The same tables are written over each time:
+-- the client keeps what they weigh until it collects it.
 local moved={"gear","ench","suffix","poisons","stones"}
-function L.trial(b,item,slot)
+local draft,parts={},{gear={},ench={},suffix={},poisons={},stones={}}
+local function over(to,from)
+ for k in pairs(to) do if from[k]==nil then to[k]=nil end end
+ for k,v in pairs(from) do to[k]=v end
+ return to
+end
+function L.trial(b,item,slot,brief)
  local old=b.gear[slot]
  local worn=db.items[old]
  local enchant=old and b.ench[slot]
@@ -208,9 +215,8 @@ function L.trial(b,item,slot)
  if worn and worn.suffix and not b.suffix[slot] then return nil,T("error.wornSuffix"),"worn_suffix" end
  if b.pendingLinks and b.pendingLinks[slot] then return nil,T("error.enchantWait"),"enchant_pending" end
  if enchant and not M.enchant(b,slot) then return nil,T("part.enchant"),"enchant_unknown" end
- local z={}
- for k,v in pairs(b) do z[k]=v end
- for _,k in ipairs(moved) do z[k]=M.copy(b[k]) end
+ local z=over(brief and draft or {},b)
+ for _,k in ipairs(moved) do z[k]=brief and b[k] and over(parts[k],b[k]) or M.copy(b[k]) end
  local keep,lost=L.enchant(b,item,slot)
  local err,code=swap(z,item,slot,keep)
  if err then return nil,err,code end
