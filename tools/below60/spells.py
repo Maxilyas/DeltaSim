@@ -297,7 +297,7 @@ def dps(a,each=None):
         if a.kind in DEMON and not demon:bare+=1;continue
         total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
         if total<45:continue
-        total+=sum((q[-1]['timestamp']-q[0]['timestamp'])/(len(q)-1) for q in runs)/1000 # half a pause on each side
+        total=logs.acting(p,runs,5) # as the game times it: his casts and his wand, not what goes on ticking
         C=casts(p);L=[e for e in C if e['type']=='cast' and e.get('resourceActor')==1 and e.get('classResources')];T=[e['timestamp'] for e in L]
         power,mana,first,used,crit=[],[],[],collections.Counter(),[]
         for r in runs:

@@ -1262,7 +1262,7 @@ local T={
 ["real.even"]="Tu joues ta tenue à fond : %d %% de la simulation.",
 ["real.part"]="Tu tires %d %% de ce que ta tenue permet dans ce combat.",
 ["real.ask"]="Compare ce combat à ce que ta tenue peut faire.",
-["real.where"]="%s, %s   ·   %s",["real.sheet"]="ta cible et ta préparation actuelles",
+["real.where"]="%s, %s   ·   %s",["beta.acting"]="Quand tu te bats, %s DPS : %d %% de l’estimation (bêta).",["real.acting"]="%s, dont %s à te battre",["real.actingTip"]="%s DPS sur tout le combat, %s pendant que tu te battais : de ton premier à ton dernier coup, sans les longues pauses. C’est ce second nombre qui se compare. Les vrais joueurs sont mesurés ainsi.",["real.sheet"]="ta cible et ta préparation actuelles",
 ["real.you"]="Toi",["real.model"]="Simulation",["real.by"]="Technique par technique, en DPS",
 ["real.match"]="Les techniques sont associées par leur numéro de sort. Un tiret : rien de ce côté.",
 ["real.noDetail"]="Le compteur n’a pas donné le détail par technique pour ce combat.",

@@ -22,6 +22,9 @@ function B.who()
  return S.class and (D and (D.key or D.who and D.who(S.sheet)) or S.class.key..(S.fought and S.fought.side=="hold" and ".tank" or ""))
 end
 function B.among() return B.real[B.who() or ""] end
+-- The longest pause between two gestures of who still fights, in seconds, as those players were timed (tools/below60/logs.py, spells.py and
+-- tanks.py): a spell is longer than a swing, and a tank turns from one creature to the next.
+function B.pause() return (S.engine=="caster" or S.roles.now and S.roles.now.side=="hold") and 5 or 3.5 end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
 -- seven of them were read, which is no crowd.
 function B.place(ratio,r)

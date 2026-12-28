@@ -247,6 +247,8 @@ OTHERS={8516,10608,10610,16368,1260198,7294,10298,10299,10300,1075,8914,9756}
 # The strikes of Windfury Totem are his own when a Shaman strikes. What sits on his weapon, by its hits.
 GUSTS={8516,10608,10610}
 IMBUES={'flametongue':(10444,29469,29470),'frostbrand':(8034,8037,10458,16352,16353)}
+# The longest pause between two gestures of who strikes (Beta.lua, B.pause).
+PAUSE=3.5
 def alone(list_):
     """Stretches of twelve seconds and more on one creature, without a pause of more than three and a half."""
     out,cur=[],[]
@@ -260,6 +262,25 @@ def alone(list_):
 def span(runs):
     """The seconds of these stretches. The first blow opens one: half a pause between two blows stands on each side."""
     return sum((q[-1]['timestamp']-q[0]['timestamp'])*(1+1/(len(q)-1)) for q in runs)/1000
+def acting(p,runs,pause,pet=()):
+    """The seconds of these stretches as the game can time them (Review.lua): it tells when he casts and when his weapons strike, never when a poison
+    ticks. From his first gesture to his last one, without the pauses that are longer than this; half a pause between two of them on each side. The
+    skills of a pet are its gestures, when it has one in eight seconds; without them its blows time it."""
+    if pet:made=[e['timestamp']/1000 for e in pet if e['abilityGameID']!=1 and not e.get('tick')]
+    else:
+        made=[e['timestamp']/1000 for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('sourceID')==p['who'] and e['abilityGameID'] not in(1,75)]
+        made+=[e['timestamp']/1000 for q in runs for e in q if e['abilityGameID'] in(1,75) and e['sourceID']==p['who'] and not e.get('tick')]
+    made.sort();long=span(runs);out=n=0
+    for q in runs:
+        near=made[bisect.bisect_left(made,q[0]['timestamp']/1000-.3):bisect.bisect_right(made,q[-1]['timestamp']/1000+.3)];n+=len(near)
+        for own in split(near,pause):out+=(own[-1]-own[0])*(1+1/(len(own)-1)) if len(own)>1 else 1.5
+    return long if not out or pet and n<long/8 else out
+def split(times,pause):
+    out=[]
+    for t in times:
+        if not out or t-out[-1][-1]>pause:out.append([])
+        out[-1].append(t)
+    return out
 def apart(p,list_):
     """The blows of a Hunter, his hawks' among them, and those of his pet: of all that strikes white blows for him, the one that has a skill
     too, or strikes most. A trap has a number of its own as well. He seldom starts and stops with his pet: each is measured on its own
@@ -287,10 +308,10 @@ def dps(a):
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
         p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS or a.role=='enhancement' and e['abilityGameID'] in GUSTS];pets=[]
-        if a.kind=='HUNTER':his,hers=apart(p,list_);runs,pets=alone(his),alone(hers)
+        if a.kind=='HUNTER':his,hers=apart(p,list_);hers_=hers;runs,pets=alone(his),alone(hers)
         else:runs=alone(list_)
-        total=span(runs)
-        if total<60:continue
+        if span(runs)<60:continue
+        total=acting(p,runs,PAUSE)
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
         role=a.role or {'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
         if not trees:
@@ -340,8 +361,8 @@ def dps(a):
         def rate(runs,seconds):return sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/seconds
         real=rate(runs,total);more=''
         if hers:
-            seconds=span(pets)
-            if seconds<45:continue
+            if span(pets)<45:continue
+            seconds=acting(p,pets,PAUSE,hers_)
             pet=rate(pets,seconds);more='   he %.2f, his pet %.2f'%(real/(mine-hers),pet/hers);real+=pet
         shares.append(real/mine);beside[sum(n for ids,n in had if ids)>.5].append(real/mine)
         print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s%s'%(p['level'],g.foe,total,real,mine,real/mine,more,'' if p['sure'] else '   (the level of his talents)'))

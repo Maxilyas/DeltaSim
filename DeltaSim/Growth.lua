@@ -21,8 +21,9 @@ local rows=({
  WARLOCK={{1,20,20,21,22,22,43,90},{25,28,30,35,50,52,279,498,.0909,.0429},{40,34,37,46,72,75,634,923,.0698,.0262},{50,39,43,55,90,94,979,1163,.0588,.0204},{60,45,50,65,110,115,1414,1373,.05,.0165}},
  DRUID={{1,21,20,20,22,22,44,60},{25,35,33,36,47,50,318,479,.1025,.0427},{40,46,43,49,67,72,683,854,.0719,.0260},{50,55,51,59,82,90,1038,1064,.0594,.0205},{60,65,60,70,100,110,1483,1244,.05,.0167}},
 })[class.key]
--- Attack power that a level gives, before any Strength: so many for each, less the start. rap: the shots of a Hunter.
-local power=({WARRIOR={3,20},PALADIN={3,20},HUNTER={2,20,10},ROGUE={2,20},SHAMAN={2,20},DRUID={0,20}})[class.key] or {0,10}
+-- Attack power that a level gives, before any Strength: so many for each, less the start. rap: the shots of a Hunter. The sheet of one at levels 42
+-- and 43, and the shots of thirty others from level 19 to level 50, all take 20 away; the reference takes 10 at level 60.
+local power=({WARRIOR={3,20},PALADIN={3,20},HUNTER={2,20,20},ROGUE={2,20},SHAMAN={2,20},DRUID={0,20}})[class.key] or {0,10}
 -- What a people adds to the Human of the same class, at every level: Strength, Agility, Stamina, Intellect, Spirit.
 local peoples={Human={0,0,0,0,0},Dwarf={2,-4,3,-1,-1},NightElf={-3,5,-1,0,0},Gnome={-5,3,-1,3,0},Orc={3,-3,2,-3,3},Undead={-1,-2,1,-2,5},Tauren={5,-5,2,-5,2},Troll={1,2,1,-4,1},
  HighOrderSkyborne={-3,4,-1,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
@@ -30,6 +31,8 @@ local words={"str","agi","sta","int","spi","hp","mana"}
 -- The mana of a Hunter from level 13 to level 24, as real ones pay it: an Arcane Shot costs 11 % of it, a Multi-Shot 13.9 % (docs/AVANT-60.md).
 -- The straight line from level 1 to level 25 gives him 5 to 15 % too much there, and is right from there on, to a point in a hundred.
 local early=class.key=="HUNTER" and {[13]=264,[14]=300,[15]=318,[16]=346,[17]=374,[18]=391,[19]=427,[20]=454,[21]=473,[22]=518,[23]=542,[24]=566} or {}
+-- What the sheet of the game says where the straight line is off by a point or more: characters read in the game, their pieces taken off.
+local seen=({PALADIN={[42]={agi=47}},HUNTER={[42]={agi=83,int=46,mana=1180},[43]={agi=85,int=46,mana=1210}}})[class.key] or {}
 local function around(level,k)
  local a,b=rows[1],rows[2]
  for i=2,#rows do a,b=rows[i-1],rows[i];if level<=b[1] then break end end
@@ -42,7 +45,7 @@ function G.bare(race,level)
  if naked and who==race and when==level then return naked end
  local a,b,x=around(level)
  local people,t=peoples[race] or peoples.Human,{}
- for i,word in ipairs(words) do t[word]=floor(a[i+1]+(b[i+1]-a[i+1])*x+.5)+(people[i] or 0) end
+ for i,word in ipairs(words) do t[word]=(seen[level] and seen[level][word] or floor(a[i+1]+(b[i+1]-a[i+1])*x+.5))+(people[i] or 0) end
  if early[13] and level<25 then t.mana=early[level] or floor(65+(early[13]-65)*(level-1)/12+.5) end
  t.ap=power[1]*level-power[2]
  t.rap=power[3] and power[1]*level-power[3] or 0

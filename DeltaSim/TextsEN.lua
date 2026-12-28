@@ -1329,7 +1329,7 @@ local T={
 ["real.even"]="You play your gear to the fullest: %d%% of the simulation.",
 ["real.part"]="You get %d%% of what your gear allows in this fight.",
 ["real.ask"]="Compare this fight with what your gear can do.",
-["real.where"]="%s, %s   ·   %s",["real.sheet"]="your current target and preparation",
+["real.where"]="%s, %s   ·   %s",["beta.acting"]="While you fight, %s DPS: %d%% of the estimate (beta).",["real.acting"]="%s, %s of it fighting",["real.actingTip"]="%s DPS over the whole fight, %s while you were fighting: from your first blow to your last one, without the long pauses. The second number is the one that compares. The real players are measured so.",["real.sheet"]="your current target and preparation",
 ["real.you"]="You",["real.model"]="Simulation",["real.by"]="Ability by ability, in DPS",
 ["real.match"]="Abilities are matched by their spell number. A dash: nothing on this side.",
 ["real.noDetail"]="The meter gave no detail by ability for this fight.",

@@ -65,6 +65,27 @@ local function copyBase()
  return {sheet=b,target=S.beta.on() and S.beta.foe() or M.copy(DeltaSimDB.target)}
 end
 local pending,serial,prior,latest=nil,0,{},nil
+-- ---- the time when he fights. The meter of the game counts from the first blow of anybody to the end of the last creature: a friend or a pet that
+-- goes first, a walk, a beast that dies to somebody else. The real players of the beta were timed on what they did (tools/below60/logs.py, acting):
+-- from his first gesture to his last one, a cast or a swing, without the pauses that are longer than this, half a pause between two of them on each side.
+local function acting(times,pause)
+ local all,from,last,n=0,nil,nil,0
+ for _,t in ipairs(times) do
+  if last and t-last>pause then all,from,n=all+(n>1 and (last-from)*(1+1/(n-1)) or 1.5),nil,0 end
+  -- A shot is told as a cast and as a swing: one gesture.
+  if n==0 or t-last>.05 then from,n,last=from or t,n+1,t end
+ end
+ return n>0 and all+(n>1 and (last-from)*(1+1/(n-1)) or 1.5) or nil
+end
+R.acting=acting
+-- What he did a second while he fought, for the comparisons before level 60 alone, and whether it is known. A pet has a time of its own: that of its
+-- skills, or the whole fight when it has too few of them.
+function R.rate(r)
+ if not r.busy or r.heals or not S.beta.on() then return r.dps,false end
+ local pet=0
+ for _,n in pairs(r.pet or {}) do pet=pet+n end
+ return (r.total-pet)/r.busy+pet/(r.petBusy or r.duration),true
+end
 -- The last spells used out of combat: the one that opens a fight leaves before it.
 local before={}
 local function makeRow(total,duration,label,manual)
@@ -179,6 +200,12 @@ local function readMeter(manual)
    end
    r.casts,r.swings,r.petCasts=ctx and ctx.casts or nil,ctx and ctx.swings or nil,ctx and ctx.petCasts or nil
    r.outcome=ctx and ctx.outcome or nil
+   if ctx and not r.heals then
+    local mine,hers=acting(ctx.acts,S.beta.pause()),#ctx.petActs>=r.duration/8 and acting(ctx.petActs,5) or nil
+    -- Nearly the whole fight is the whole fight.
+    local function within(n) return n and (n>=.95*r.duration and r.duration or math.floor(n*10+.5)/10) or nil end
+    r.busy,r.petBusy=within(mine),within(hers)
+   end
    r.boss=ctx and ctx.boss and true or nil
    r.raid=r.boss and ctx.lone or nil
    if r.heals and ctx then
@@ -255,7 +282,7 @@ function R.compare()
  local low=S.beta.on()
  local r=low and R.whole and level() or current()
  if not r then R.error=T("review.none");return end
- local seconds=r.fights and r.duration/r.fights or r.duration
+ local seconds=(low and r.busy or r.duration)/(r.fights or 1)
  if seconds<(low and 4 or 10) or seconds>1200 then R.error=T("review.length");return end
  if not plays(r) then return end
  local snap=r.snapshot or copyBase()
@@ -362,14 +389,14 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  if not S.state or S.state.noReview and not book().on() then return end
  if event=="PLAYER_REGEN_DISABLED" then
   serial=serial+1
-  pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing(),heal=heals(),crowd=query(IsInRaid) or nil}
-  for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1 end end
+  pending={started=GetTime(),casts={},petCasts={},acts={},petActs={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing(),heal=heals(),crowd=query(IsInRaid) or nil}
+  for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1;pending.acts[#pending.acts+1]=q[2] end end
   before={}
   carried(pending);against(pending)
   book().open(pending)
  elseif event=="PLAYER_SWING" then
   local hand=safe(b)
-  if pending and not pending.elapsed and pending.swings[hand] then pending.swings[hand]=pending.swings[hand]+1 end
+  if pending and not pending.elapsed and pending.swings[hand] then pending.swings[hand]=pending.swings[hand]+1;pending.acts[#pending.acts+1]=GetTime() end
  elseif event=="PLAYER_TARGET_CHANGED" or event=="UNIT_TARGET" then
   if pending and not pending.elapsed then look(pending) end
  elseif event=="ENCOUNTER_START" then
@@ -382,7 +409,11 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   local who=safe(a)
   if pending and not pending.elapsed and (who=="player" or who=="pet") then
    local spell,list=number(c),who=="pet" and pending.petCasts or pending.casts
-   if spell then list[spell]=(list[spell] or 0)+1 end
+   if spell then
+    list[spell]=(list[spell] or 0)+1
+    local acts=who=="pet" and pending.petActs or pending.acts
+    acts[#acts+1]=GetTime()
+   end
    -- A friend turns to another one without a word to who heals him.
    if pending.heal and who=="player" then look(pending) end
   elseif who=="player" and number(c) then
@@ -448,14 +479,17 @@ end
 -- has no simulation to show, even when the fight was simulated as another role.
 local function techniques(r,met)
  local by,rows={},{}
+ -- Beside an estimate, what each one did a second is that of the time when he fought, as the whole.
+ local known=not met and select(2,R.rate(r))
+ local his,hers=known and r.busy or r.duration,known and r.petBusy or r.duration
  for id,total in pairs(r.spells or {}) do
   local n=times(r,id)
-  if total>0 then by[id]={id=id,real=total/r.duration,times=n,each=n and total/n} end
+  if total>0 then by[id]={id=id,real=total/his,times=n,each=n and total/n} end
  end
  -- A pet has its own lines: its plain blows, "p0", are none of those of its master.
  for id,total in pairs(r.pet or {}) do
   local n=r.petCasts and r.petCasts[id]
-  by["p"..id]={id=id,pet=true,real=total/r.duration,times=n,each=n and total/n}
+  by["p"..id]={id=id,pet=true,real=total/hers,times=n,each=n and total/n}
  end
  for id,dps in pairs(not met and r.predicted or {}) do
   local key=id~="p0" and not by[id] and by["p"..id] and "p"..id or id
@@ -559,7 +593,7 @@ local function bars(ui,F,X,Y,w,list,top)
   local y,from=Y+(j-1)*26,v[2] and v[4]
   F.text(ui,X+20,y,120,22,v[1],F.ink,13)
   F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
-  if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,from and "43607A" or v[3]) end
+  if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,from and (v[5] or "43607A") or v[3]) end
   if from then F.fill(ui,X+141,y+5,(wide-2)*from/top,12,v[3]) end
   F.text(ui,X+w-110,y,90,22,from and whole(from).."–"..whole(v[2]) or v[2] and whole(v[2]) or "?",F.ink,from and 13 or 15,"RIGHT")
  end
@@ -592,7 +626,9 @@ local function held(r,brief)
 end
 local function report(ui,F,T,r,X,Y,w,h)
  F.well(ui,X,Y,w,h)
- local ratio=r.model and r.model>0 and r.dps/r.model
+ local rate,known=R.rate(r)
+ local ratio=r.model and r.model>0 and rate/r.model
+ local paused=whole(rate)~=whole(r.dps) and rate>r.dps
  -- The sentence first, then the two numbers behind it.
  -- Before level 60 the estimate is on trial as much as the player.
  local place,real
@@ -600,21 +636,23 @@ local function report(ui,F,T,r,X,Y,w,h)
  local beta=S.beta.on()
  local snap=r.raid and r.snapshot
  local foe=snap and snap.target
- if ratio and beta then place,real=S.beta.place(ratio)
+ -- Without the time when he fought, nothing says where he stands among those who were timed so.
+ if ratio and beta then if known then place,real=S.beta.place(ratio) end
  elseif ratio and not r.bare and foe and foe.level==63 and (foe.count or 1)==1 and not foe.front then place,real=S.beta.place(ratio,S.beta.raiders(snap.sheet) or false) end
  -- One short fight is luck for a good part: he has his place among them once a minute was counted.
- local sure=place and r.duration>=60
+ local sure=place and (known and r.busy or r.duration)>=60
  local function hundred(v) return math.floor(v*100+.5) end
  -- A tank stands among tanks: their whole name would not fit in the sentence.
  local holds=S.roles.now and S.roles.now.side=="hold"
  local folk=T("folk."..(holds and "hold" or beta and S.beta.who() or S.class.key))
- local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,folk,hundred(ratio)) or ratio and beta and T("beta.ratio",hundred(ratio)) or ratio and r.bare and T("real.between",hundred(ratio),hundred(r.dps/r.bare)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,folk,hundred(ratio)) or ratio and beta and (paused and T("beta.acting",whole(rate),hundred(ratio)) or T("beta.ratio",hundred(ratio))) or ratio and r.bare and T("real.between",hundred(ratio),hundred(r.dps/r.bare)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  local line,size=F.snug(text,16,w-40,13)
  F.text(ui,X+20,Y+10,w-40,28,line,ratio and F.gold or F.ink,size)
- F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
+ F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",known and r.busy<r.duration and T("real.acting",length(r.duration),length(r.busy)) or length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
- local top=max(r.dps,r.model or 0,place and real[4]*r.model or 0,1)
- bars(ui,F,X,Y+66,w,{{T("real.you"),r.dps,"FFD94F"},{T(S.beta.on() and "beta.model" or "real.model"),r.model,"8FC7FF",r.bare}},top)
+ local top=max(rate,r.model or 0,place and real[4]*r.model or 0,1)
+ -- His number is the one of the meter. When he fought for a part of the fight only, his bar goes on to what he did meanwhile, which is what compares.
+ bars(ui,F,X,Y+66,w,{{T("real.you"),rate,"FFD94F",paused and r.dps or nil,"8A7430"},{T(S.beta.on() and "beta.model" or "real.model"),r.model,"8FC7FF",r.bare}},top)
  -- Where the half in the middle of the real players of his class stands, beside the same estimate.
  local lower=place and 26 or 0
  if place then
@@ -622,7 +660,11 @@ local function report(ui,F,T,r,X,Y,w,h)
   zone(ui,F,X,Y+118,w,crowd,real,r.model,top,T(beta and "beta.among" or holds and "raid.amongHold" or "raid.among",real[1],T("folk."..((beta or holds) and S.beta.who() or S.class.key))))
  end
  if r.bare then ui.hit(X+16,Y+62,w-36,54,nil,T("real.blind"))
- elseif held(r) then ui.hit(X+16,Y+62,w-36,54,nil,held(r).."\n"..T("real.carriedTip")..(r.advice and r.warn and "\n"..r.warn or "")) end
+ elseif held(r) or paused then
+  local told={paused and T("real.actingTip",whole(r.dps),whole(rate)) or false,held(r) or false,held(r) and T("real.carriedTip") or false,r.advice and r.warn or false}
+  local words={};for _,one in ipairs(told) do if one then words[#words+1]=one end end
+  ui.hit(X+16,Y+62,w-36,54,nil,table.concat(words,"\n"))
+ end
  local rows=techniques(r)
  local y=Y+130+lower
  F.text(ui,X+20,y,w-220,20,T("real.by"),F.gold,14)

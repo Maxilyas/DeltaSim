@@ -1,5 +1,5 @@
 -- What the player carries right now, for « Comme en ce moment » (RoomPrep.lua) and for his real fights (Review.lua): the buffs of his group, the
--- bonuses that he got in the world, what he drank and ate, the stone, the oil or the poison on each weapon. Read when he asks for it, never kept. Auras.lua gives the numbers of the
+-- bonuses that he got in the world, what he drank and ate, the stone, the oil or the poison on each weapon. Auras.lua gives the numbers of the
 -- spells, UnitAuraDocumentation.lua what the client answers: an aura can be hidden from an addon, during a fight above all.
 local S,M,db,C=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimCharacter
 local A,T=DeltaSimAuras,S.text

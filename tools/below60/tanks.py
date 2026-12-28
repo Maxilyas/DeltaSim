@@ -84,6 +84,7 @@ def compare(kind):
     creature={v:i+1 for i,v in enumerate(logs.creatures())};two,same,beside,told=[],[],collections.defaultdict(list),collections.Counter()
     print('level  foe  seconds  enemies  real  with two elites  as he was')
     for p,runs,seconds,casts in seen(kind):
+        seconds=logs.acting(p,runs,5) # as the game times it (Review.lua)
         around=crowd(p,runs);every=sum(around.values());near=logs.foes([e for q in runs for e in q],creature);levels=[near[e['targetID']] for q in runs for e in q if e['targetID'] in near]
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
         vm=advice.session(kind,ROLE[kind][0],p['level'],'Alliance',worn,1,'en',p['code_']);g=vm.globals()

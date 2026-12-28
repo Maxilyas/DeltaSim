@@ -201,7 +201,7 @@ local function write(r,ctx)
  if not at then at=(b.last or 0)+1;b.last=at;b.sheets[at]=now end
  local group=ask(IsInGroup) and (ask(GetNumGroupMembers) or 2) or 1
  b.rows[#b.rows+1]=(r.heals and "s" or "")..table.concat({at,ctx.foe or ";;",ctx.count,group,short(r.duration),short(r.total),table.concat(spells,","),
-  ctx.swings[0].."/"..ctx.swings[1].."/"..ctx.swings[2]},";")
+  ctx.swings[0].."/"..ctx.swings[1].."/"..ctx.swings[2]..(r.busy and "/"..short(r.busy)..(r.petBusy and "/"..short(r.petBusy) or "") or "")},";")
  local level,sums=S.live.level,r.heals and b.heals or b.levels
  if level then sums[level]=tally(sums[level],r.duration,r.total) end
  if #b.rows>L.KEPT then
@@ -233,7 +233,10 @@ function L.read(text)
   if id and pet=="p" then r.pet[id],r.petCasts[id]=tonumber(total),tonumber(times)
   elseif id then r.spells[id],r.casts[id]=tonumber(total),tonumber(times) end
  end
- for j,n in ipairs(split(q[10],"/")) do r.swings[j-1]=tonumber(n) or 0 end
+ -- The blows of both hands, the shots, then how long he fought and how long his pet did (Review.lua, acting), when it is known.
+ local last=split(q[10],"/")
+ for j=1,3 do if last[j] then r.swings[j-1]=tonumber(last[j]) or 0 end end
+ r.busy,r.petBusy=tonumber(last[4]),tonumber(last[5])
  return r
 end
 -- What the fights of one level come to: a row like those of Review.lua, made of all those that are kept, and what each
@@ -253,6 +256,7 @@ function L.level(level,healed)
  local all
  local sum={heals=healed or nil,spells={},casts={},pet={},petCasts={},swings={[0]=0,[1]=0,[2]=0},weapons={}}
  local by,had={},{}
+ local timed,busy,pets=0,0,0
  for _,text in ipairs(b.rows) do
   local r=L.read(text)
   if r and at[r.sheet]==level and r.heals==(healed or nil) then
@@ -260,6 +264,7 @@ function L.level(level,healed)
    local id=not healed and blade[r.sheet]
    if id then by[id]=tally(by[id],r.duration,r.total) end
    had[on[r.sheet]]=(had[on[r.sheet]] or 0)+r.duration
+   if r.busy then timed,busy,pets=timed+r.duration,busy+r.busy,pets+(r.petBusy or r.duration) end
    for _,part in ipairs({"spells","casts","pet","petCasts"}) do
     for spell,n in pairs(r[part]) do sum[part][spell]=(sum[part][spell] or 0)+n end
    end
@@ -269,6 +274,8 @@ function L.level(level,healed)
  if not all then L.known[key]=false;return end
  for key,v in pairs(average(all)) do sum[key]=v end
  sum.level=level
+ -- How long he fought in all, once nine tenths of these seconds say it: the others are taken for alike.
+ if timed>=.9*sum.duration then sum.busy,sum.petBusy=busy*sum.duration/timed,pets*sum.duration/timed end
  -- What he carried in them, and for how many seconds: {what, seconds}, the longest first. "" for a fight of before 0.44.1, which does not say.
  sum.had={}
  for what,seconds in pairs(had) do sum.had[#sum.had+1]={what,seconds} end
