@@ -251,7 +251,11 @@ screen=texts()
 local whole=tostring(math.floor(r.model+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")
 assert(screen:find(T["real.model"],1,true) and screen:find(whole,1,true) and screen:find(T["real.again"],1,true))
 local ratio=r.dps/r.model
-assert(screen:find(string.format(T[ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part"],math.floor(ratio*100+.5)),1,true),screen)
+-- Nobody knows what he had on him that day: played with nothing, then with his preparation, and both ends are told.
+assert(not r.carried and r.least and r.least<r.model and screen:find(string.format(T["real.between"],math.floor(ratio*100+.5),math.floor(r.dps/r.least*100+.5)),1,true) and screen:find(T["real.blind"]:sub(1,30),1,true),screen)
+local bare=r.least
+r.least=nil;draw();assert(texts():find(string.format(T[ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part"],math.floor(ratio*100+.5)),1,true),texts())
+r.least=bare;draw()
 -- The duration of the simulation is the measured one, not the sheet's.
 assert(d.duration==60)
 -- Out-of-range durations are refused rather than clamped silently.

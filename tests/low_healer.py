@@ -200,6 +200,6 @@ def nobody():
     print('Nothing of it for who strikes, below level 10, at level 60 or without talents OK')
 if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    args.add_argument('--detail',action='store_true');a=args.parse_args()
+    args.add_argument('--zip');args.add_argument('--detail',action='store_true');a=args.parse_args()
     real(a.detail)
     if not a.detail:formula();weights();answers();nobody();print('Low healers OK')
