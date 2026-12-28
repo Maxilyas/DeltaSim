@@ -110,10 +110,11 @@ All nine classes have a DPS from level 10 on, in every role that deals damage. O
 
 #### How long you would hold
 
-A Protection Warrior or Paladin and a Bear Druid read “≈ +4% survival” from level 10 on: without heals, in a dungeon of your level, you would stay up 4% longer with this item. The same bar, the same beta, no DPS.
+A Protection Warrior or Paladin and a Bear Druid read “≈ +4% survival” from level 10 on: without heals, in a dungeon of your level, you would stay up 4% longer with this item. The same bar, the same beta.
 
 - **You level alone?** The answer holds for you too: the margin counts it. And the weapon, Strength, all that helps you kill stays in the answer. A weapon that hits harder and holds less is a trade-off: that one is yours to make.
 - **“Uncertain” between health and armor** often means that it depends on your healer: the more he heals you, the more armor counts. Shift says so.
+- **You want to hit harder while tanking?** **Settings**, **My fight**, then **Your aim**: **Damage**. Every item then has your DPS as a tank, against two elites of a dungeon of your level. With Shift, you also read what it changes to your survival.
 
 #### How much life you would give back
 

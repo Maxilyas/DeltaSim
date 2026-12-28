@@ -10,7 +10,9 @@ import advice
 WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,11=2933"}
 # One name for each engine: its class, then its role when the class has two. The role is the page that the player reads.
 ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury','MAGE':'frost','HUNTER':None,'PRIEST':'shadow','WARLOCK':'affliction',
- 'SHAMAN':'elemental','SHAMAN.enhancement':'enhancement','DRUID':'balance','DRUID.cat':'cat','PRIEST.smite':'smite'}
+ 'SHAMAN':'elemental','SHAMAN.enhancement':'enhancement','DRUID':'balance','DRUID.cat':'cat','PRIEST.smite':'smite',
+ 'WARRIOR.tank':'tank','PALADIN.tank':'tank','DRUID.bear':'bear'}
+HOLD=('WARRIOR.tank','PALADIN.tank','DRUID.bear') # those who hold, when they ask for their damage
 # The points of the way that the addon advises, in its order: the offline client gives no talents.
 LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
  'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'},
@@ -19,6 +21,8 @@ LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051
  'PRIEST':{20:'02--00522',30:'02--005520012013',40:'02--5055210120130004'},'WARLOCK':{20:'155',30:'25500303000201',40:'25500313000201351'},
  'SHAMAN':{20:'2500301',30:'3500331023001',40:'3500331023101351'},'DRUID':{20:'551',30:'553222011',40:'5532220115001301'},
  'SHAMAN.enhancement':{20:'-0520301',30:'-0530303100312',40:'-05303031003121225'},'DRUID.cat':{20:'-50230001',30:'-502300021230021',40:'-50230002123112125001'},
+ 'WARRIOR.tank':{20:'--05051',30:'--050530120301001',40:'--050530120301021341'},'PALADIN.tank':{20:'-053021',30:'-05302102313001',40:'-05302102313501401',50:'-05302102313501531-501'},
+ 'DRUID.bear':{20:'-502301',30:'-502303321000101',40:'-5023033212311012101'},
  'PRIEST.smite':{20:'515',30:'525035000000001',40:'525035000000001-00505'},
  'MAGE':{20:'2300002--04',30:'2300002--0520300301',40:'2300002--0532300301013012'}}
 LUA='''
@@ -46,6 +50,8 @@ def session(name,level,beta=True,worn=None,lang='fr'):
     vm=advice.session(name.split('.')[0],ROLE[name],level,'Alliance',worn or WORN.get((name,level),''),lang=lang,talents=LEARNED.get(name,{}).get(level,''))
     vm.execute(LUA,name='tests/beta.py')
     if level in LEARNED.get(name,{}):vm.execute('assert(not S.live.unreadable and M.points(S.live.talents)==level-9,"these talents are not those of this level")')
+    # A tank has fights when it is his damage that he asks for (tests/low_tank_dps.py).
+    if name in HOLD:vm.execute('S.roles.aim("damage")')
     if beta:vm.execute('B.set(true);assert(B.on());settle()')
     return vm
 
@@ -74,7 +80,7 @@ def honest(name,level):
     vm=session(name,level)
     print(vm.execute('''
 local base=L.baseline()
-local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==level and ref.target.front,tostring(ref.error))
+local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==(ref.options.aim and level-3 or level) and ref.target.front,tostring(ref.error)) -- a tank meets two elites, a little lower
 local list=pieces(26,11)
 -- Asked once from far, then as the piece that the player looks at.
 for near=1,2 do
@@ -155,7 +161,7 @@ assert(S.live.level==60 and not B.on() and not B.possible() and S.sheet.at==nil 
 return "Level 60: "..some.." answers for later are the same to the last digit with the beta, and nothing of it is left at level 60 OK"'''))
 
 def roles():
-    """A Paladin who heals or tanks has no fights: nothing of the beta is his. Neither is it of a character who is not there yet."""
+    """A Paladin who heals, or who tanks to hold, has no fights: nothing of the beta is his. Neither is it of a character who is not there yet."""
     vm=session('PALADIN',38,False)
     print(vm.execute('''
 -- Off, one button of the page offers it, and the page of the role says that it exists. A click, and the number is there.
@@ -193,7 +199,7 @@ DeltaSim.class={key="PALADIN"}
 for ratio,word in pairs({[1.3]="top",[1.1]="high",[.95]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
 DeltaSim.class={key="SHAMAN",combat={key="SHAMAN.enhancement"}};assert(B.who()=="SHAMAN.enhancement" and B.place(.9)=="top")
 DeltaSim.class={key="SHAMAN",combat={}};assert(B.who()=="SHAMAN" and B.place(.9)==nil)
-table.sort(out);assert(#out==10);return table.concat(out,", ")..", "..crowd.." outfits"''')
+table.sort(out);assert(#out==13);return table.concat(out,", ")..", "..crowd.." outfits"''')
     print("Where a real fight stands among real players: %s OK"%said)
 
 def coats(name,level):
@@ -753,7 +759,7 @@ PARTS=("rare","spread","kept","trial","tree","pole","switch","honest","coats","h
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(tree=[(name,) for name in ROLE],kept=[(name,) for name in ROLE if name!='ROGUE' and name!='WARRIOR'],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
+    each=dict(tree=[(name,) for name in ROLE if name not in HOLD],kept=[(name,) for name in ROLE if name not in ('ROGUE','WARRIOR',*HOLD)],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
      rare=[(name,42) for name in ROLE],
      spread=[(name,level,beta) for name,level in (('PALADIN',38),('ROGUE',30)) for beta in (False,True)],hands=[('ROGUE',),('WARRIOR',)],blows=[(20,),(40,)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])

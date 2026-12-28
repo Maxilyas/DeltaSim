@@ -137,7 +137,7 @@ function E.Prepare(p)
  -- What comes back in two minutes or more: who fights one creature after the other seldom has it. options.cooldowns says whether it is
  -- played, as for the Rogue (Abilities.lua).
  c.long=O.cooldowns
- if c.long==nil then c.long=not (low and O.place=="front") end
+ if c.long==nil then c.long=not (low and (O.place=="front" or bear)) end
  -- Below level 30 one Cat in six gives the global cooldown to Faerie Fire, from there on more than half of them do (docs/AVANT-60.md).
  -- An option that says yes or no comes first.
  c.noFaerie=O.noFaerie

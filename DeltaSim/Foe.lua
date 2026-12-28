@@ -132,6 +132,8 @@ end
 -- A spell of a piece whose threat is not its damage: the share of it that counts, and what it adds on each of so many foes.
 F.odd={[21992]={share=.5,adds=63,most=5}} -- Thunderfury (sim/common/classic/items_weapons.go)
 function F.judge(c,aim,life)
+ -- Below level 60 a fight only says his damage: the threat of those ranks was not checked, and how long he holds needs no fight (F.outlasts).
+ if (c.profile.level or 60)<60 then c.called,c.lent={},function() return 0 end;return end
  -- In the order they were called: a sum taken in another one differs by its last digit.
  local beside,order={},{}
  local called=setmetatable({},{__newindex=function(t,r,share) order[#order+1]=r;rawset(t,r,share) end})
@@ -163,6 +165,10 @@ end
 -- What it reads there and that the fights of the others leave aside, with the step that measures each one (Estimate.lua).
 F.reads={maxHealth=500,strength=40,agility=40}
 F.reads.stats={armorValue=500,def=10,dodge=12,dodgep=1,parry=15,parryp=1,block=10,blockp=2,blockv=30,hp5=20}
+-- Before level 60 these fights only say his damage: his health, his armor and what mends him change nothing of it.
+local strikes={maxHealth=false,strength=40,agility=40,stats={}}
+for word,by in pairs(F.reads.stats) do if word~="armorValue" and word~="hp5" then strikes.stats[word]=by end end
+function F.read() return DeltaSim.live and (DeltaSim.live.level or 60)<60 and strikes or F.reads end
 function F.sheet(p,own)
  local s,tgt=p.stats or {},p.target or {}
  local level=tgt.level or 63
@@ -191,7 +197,7 @@ function F.sheet(p,own)
   local others=tgt.shout and SHOUT or tgt.vindication and VINDICATION or 0
   x.every,x.low,x.weak,x.span=BOSS.every,low(others),low(max(others,own.weakens or 0)),BOSS.base*BOSS.spread
  else
-  local mean=2*G.blows(level)
+  local mean=2*G.blows(level)*(tgt.hard or 1) -- hard: an elite of a dungeon (F.crowd)
   x.every,x.low,x.weak,x.span=2,.8*mean,.8*mean,.4*mean
  end
  x.inspired=boss and tgt.inspired or 0
@@ -234,6 +240,11 @@ local OTHERWISE={{1,{-6,1}},{2,{false,1.2}},{3,{.05,.3}},{4,{.8}},{5,{.5,1.6}}}
 local ALONE={1,false,.05,1,1}
 -- He pulls two of them at once. Life every five seconds is a share of what they take together.
 local CROWD=2
+-- The same two elites, for a tank who asks what he deals (Beta.lua).
+function F.meets(level)
+ level=level+USUAL[1]
+ return {level=level,armor=G.creature(level),front=true,count=CROWD,hard=HARD[level-USUAL[1]<40 and 1 or 2]}
+end
 local function outfit(total,b)
  local level,t=DeltaSim.live.level,total.stats
  local bare=G.bare(b.race,level)
@@ -353,11 +364,12 @@ function F.calls(p)
   if F.called(id) then p.warnings[#p.warnings+1]=T("warn.about",DeltaSimCatalog.items[id].name,T("warn.creature")) end
  end
 end
--- ---- what a class exposes once a tank of it fights (docs/CLASSES.md). Only at level 60 for now: below it nothing fights for him (Roles.lua, R.early).
+-- ---- what a class exposes once a tank of it fights (docs/CLASSES.md). Below level 60 he fights for his damage alone, when he chose it
+-- (Roles.lua, R.early): S.fought is then his role.
 function F.on()
  local S=DeltaSim
  local now=S.roles and S.roles.now
- return now~=nil and now.side=="hold" and not (S.live and (S.live.level or 60)<60)
+ return now~=nil and now.side=="hold" and (not S.live or (S.live.level or 60)>=60 or S.fought==now)
 end
 -- held: what the page of the reference drinks for a tank of this class, and what his group gives him. To call once the tables of the class are read.
 function F.join(D,held)

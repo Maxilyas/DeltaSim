@@ -382,7 +382,8 @@ local function under(p,v,o)
   for _,one in ipairs(measures) do
    spell=spell or one.word=="spell"
    local tone=one.delta>0 and F.tone.up or F.tone.down
-   local seen=one.word=="hold" and "hold" or one.word=="lasts" and "mana"
+   -- Below level 60 the pictures stand before the statistics of each side: here the word says it.
+   local seen=not v.facts and (one.word=="hold" and "hold" or one.word=="lasts" and "mana")
    local side=one.delta>0 and won or lost
    side[#side+1]=seen and picture(S.emblem.sides[seen],16)..ink(one.text,tone) or cell(T("beside."..one.word,one.text),tone)
   end

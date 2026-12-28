@@ -161,6 +161,8 @@ Un point d’Endurance vaut 1,0 % de la vie d’un tank habillé pour son niveau
 
 Au niveau 60, il se bat contre le boss des pages de WoWSims, qui le frappe toutes les trois secondes : [les coups du boss](CLASSES.md#les-coups-du-boss) disent comment, et ce que vaut un combat. Il lit de combien il tiendrait plus longtemps sans soins, « +4,1 % survie », et avec Maj ce que la pièce change à sa menace et à son DPS. **Ton but**, dans les Réglages, dit laquelle des trois mesures juge une pièce.
 
+Avant le niveau 60, il lit [sa survie](AVANT-60.md#les-trois-tanks), ou [ses dégâts](AVANT-60.md#les-dégâts-dun-tank) contre deux élites d’un donjon s’il choisit ce but.
+
 **Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`) :
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
@@ -224,6 +226,7 @@ python tests/warrior_check.py --strict         # habitudes, ensembles, talents, 
 python tests/warrior_check.py refs 5000 --only=arms --case="bis raid 45" --detail
 python tests/combat_check.py                   # une cible, toutes les classes sauf le Voleur
 python tests/low_warrior.py                    # avant le niveau 60, contre WoWSims
+python tests/low_tank_dps.py                   # les dégâts de Protection avant le niveau 60, avec ceux du Paladin et de l’Ours
 python tests/tank.py                           # Protection : chaque règle contre son nombre, chaque pièce, ses pages
 python tests/tank_check.py WARRIOR refs 2000   # ses trois mesures contre WoWSims ; varied, multi, ways, wear
 ```
@@ -233,5 +236,5 @@ Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/set
 ## Ce qui reste
 
 - Les mesures en jeu ci-dessus.
-- Protection avant le niveau 60 : il garde ses statistiques.
+- La menace de Protection avant le niveau 60.
 - Des rapports de Guerriers Armes entre les niveaux 24 et 50, et de n’importe quel Guerrier aux niveaux 58 et 59 : aucun n’a été lu.

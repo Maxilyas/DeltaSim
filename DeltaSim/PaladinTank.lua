@@ -41,8 +41,9 @@ local STAMINA={Human=100,Dwarf=103,Undead=101} -- base_stats_auto_gen.go
 -- What is left to read once ManaProfiles.lua has built his sheet.
 function D.armed(p,b)
  local t,has=p.stats,p.talents
- p.stamina=floor(((STAMINA[b.race] or 100)+(t.sta or 0))*p.primaryMult+1e-8)
- p.maxHealth=1381+20+(p.stamina-20)*15+(t.hp or 0)
+ local bare=p.level<60 and DeltaSimGrowth.bare(b.race,p.level)
+ p.stamina=floor(((bare and bare.sta or STAMINA[b.race] or 100)+(t.sta or 0))*p.primaryMult+1e-8)
+ p.maxHealth=(bare and bare.hp or 1381)+20+(p.stamina-20)*15+(t.hp or 0)
  t.armorValue=(t.armorValue or 0)*(1+.02*(has.toughness or 0))
  -- The blessing of his page is without its talent: 36 mana every five seconds.
  if b.buffs.greaterBlessingOfWisdom then p.mp5=p.mp5-4 end
@@ -112,8 +113,9 @@ end
 ------------------------------------------------------------------------------
 -- The fight
 ------------------------------------------------------------------------------
--- Mana before the talents: Righteous Fury, Holy Shield, Seal of Fury, Templar's Bulwark (spell_data_auto_gen.go).
-local COST={fury=454,shield=240,seal=200,bulwark=110}
+-- Mana before the talents: Righteous Fury, Templar's Bulwark (spell_data_auto_gen.go). Those of his ranks: PaladinRanks.lua.
+local COST={fury=454,bulwark=110}
+local none={mana=huge,low=0,width=0,hit=0}
 -- A press is remembered during the last 0.4 s of a cooldown (spell_queueing.go). A trigger acts 10 ms later (aura_helpers.go).
 local QUEUE,LATER,STRIKE=.4,.01,.010001
 local SCROLLS=19343
@@ -124,10 +126,12 @@ function D.stand(c,f,own,k,K,s)
  local roll,record,attack,weapon,at,now,spend,gain,fill,holy=k.roll,k.record,k.attack,k.weapon,k.at,k.now,k.spend,k.gain,k.fill,s.holy
  local function rank(name) return T[name] or 0 end
  local w,shield,costs=s.w,c.shielded,s.costs
- local mine=O.seal=="righteous" and "righteous" or "fury"
- local sealCost={fury=COST.seal*s.thrift,righteous=huge,crusader=s.crusader and s.crusader.mana*s.thrift or huge}
- do local known=D.known(p);if known.righteous then sealCost.righteous=known.righteous.mana*s.thrift end end
- local shieldCost,bulwarkCost,furyCost=COST.shield*s.cost,COST.bulwark*s.cost,COST.fury*s.cost
+ local known,young=D.known(p),p.level<60
+ local holds,furious,spines=known.shield or none,known.fury or none,known.aura
+ local mine=(O.seal=="righteous" or not known.fury) and "righteous" or "fury"
+ local sealCost={fury=furious.mana*s.thrift,righteous=known.righteous and known.righteous.mana*s.thrift or huge,crusader=s.crusader and s.crusader.mana*s.thrift or huge}
+ local shieldCost,bulwarkCost,furyCost=holds.mana*s.cost,young and huge or COST.bulwark*s.cost, -- once in five minutes: for a boss
+  COST.fury*s.cost
  local sworn=T.shieldsworn and shield
  local steadfast=(F.pieces[p.equipment[18] or 0] or {}).shieldValue or 1
  local eternal=F.set(p,"eternal")
@@ -177,7 +181,7 @@ function D.stand(c,f,own,k,K,s)
   pending=0
   for _=1,n do
    if seal=="fury" then
-    local dealt=furyHit(t,(29+.082*f.sp)*s.improved)
+    local dealt=furyHit(t,(furious.hit+.082*f.sp)*s.improved)
     if shield and dealt>0 then bubble.absorb=dealt;own.foe.use(bubble,.5) end
     s.mhSeal(t,true)
    elseif seal=="righteous" then s.sealHit(t,"righteous",false,nil) end
@@ -232,7 +236,7 @@ function D.stand(c,f,own,k,K,s)
  -- What answers a blow rolls like a spell, is never critical and wakes nothing (buffs/retribution_aura.go, buffs/thorns.go).
  local aura,thorns=attack("Retribution Aura","pulse","Holy"),p.buffs.thorns and attack("Thorns","pulse","Nature")
  local function answer()
-  aura(20+.06*f.sp,-200)
+  if spines then aura(spines.low+.06*f.sp,-200) end
   if thorns then thorns(18,-200) end
  end
  local raised=6*rank"redoubt"
@@ -263,7 +267,7 @@ function D.stand(c,f,own,k,K,s)
   if what=="block" then
    if redoubt>0 then redoubt=redoubt-1;if redoubt==0 then guard() end end
    if charges>0 then
-    if j==1 then shieldHit(t,181+.065*f.sp,-200) else shieldOther(181+.065*f.sp,-200) end
+    if j==1 then shieldHit(t,holds.low+.065*f.sp,-200) else shieldOther(holds.low+.065*f.sp,-200) end
     charges=charges-1
     if charges==0 then guard() end
    end
@@ -297,7 +301,7 @@ function D.stand(c,f,own,k,K,s)
   if roll("sanctified")<s.often then gain(sealCost[seal]*s.refund) end
   if eternal>0 and not swift and roll("eternal")<.2 then fill(eternal) end -- item_sets.go
   if seal=="fury" then
-   if furyJudge(t,(125.32+11.48*roll("Judgement damage")+.352*f.sp)*s.improved*s.law,s.sure(t) and 100 or s.conviction)>0 then wise() end
+   if furyJudge(t,(furious.low+furious.width*roll("Judgement damage")+.352*f.sp)*s.improved*s.law,s.sure(t) and 100 or s.conviction)>0 then wise() end
   elseif seal=="righteous" then if s.judged(t)>0 then wise() end end
   if swift then swiftReady=t+s.swiftCD else judgeReady=t+s.judgementCD end
   if s.wild then strikeReady=strikeReady-1 end
@@ -360,7 +364,7 @@ function D.stand(c,f,own,k,K,s)
    if T.sacredArbiter then s.struck(t) end
    if sworn then
     rested(true)
-    if charges>0 and shieldUntil>t then swornHit(t,181+.065*f.sp) end
+    if charges>0 and shieldUntil>t then swornHit(t,holds.low+.065*f.sp) end
    end
    wise()
    if wears and roll("vindication")<vindicated and roll("vindication hit")>=resisted() then own.foe.weaken(1,30) end
@@ -462,8 +466,10 @@ function D.stand(c,f,own,k,K,s)
   gcd,judgeReady,swiftReady,strikeReady,shieldReady,bulwarkReady,blastReady,exorcismReady,opened=0,0,0,0,0,0,0,(p.target.mob==8 or p.target.mob==2) and costs.exorcism<huge and 0 or huge,nil
   queued,queuedAt,castUntil,shieldUntil,charges,redoubt,stored,owed,pending,restReady,storeReady=nil,0,0,0,0,0,0,0,0,0,0
   flat,fed=0,0
-  local mana=early
+  local mana=young and p.mana or early
   seal,sealUntil=nil,0
+  -- One fight after the other, his aura and Righteous Fury never went down: his seal alone is new.
+  if young and sealCost[mine]<huge then mana=mana-sealCost[mine];seal,sealUntil=mine,28.5 end
   if s.crusader then mana=mana-sealCost.crusader;seal,sealUntil="crusader",28.5 end
   f.mana=min(p.mana,mana+1.5*(p.mp5/5+min(1,f.castingRegen)*spirit))
   hands,quickCast=p.hasteMult*f.speed,usual

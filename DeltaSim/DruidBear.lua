@@ -99,9 +99,10 @@ local strikes={{label="Force",unit="For",delta=50,change=strong},{label="Agilit√
  {label="Critique",unit="%",delta=2,change=function(p) p.crit,p.spellCrit=p.crit+2,p.spellCrit+2 end},{label="Toucher",unit="%",delta=2,change=function(p) p.hit,p.spellHit=p.hit+2,p.spellHit+2 end},
  {label="Expertise",unit="%",delta=2,change=function(p) p.expertise=p.expertise+2 end},{label="H√¢te",unit="%",delta=3,change=function(p) p.hasteMult=p.hasteMult*1.03 end}}
 function D.counts() return F.on() and (F.aim()=="hold" and lasts or strikes) or nil end
--- The health that Dire Bear Form gives, and what it multiplies the armor of the pieces by (forms.go, spell 9634's passive).
-D.thick=1240
-local HIDE=4.6
+-- The health that his form gives, and what it multiplies the armor of the pieces by: Bear Form from level 10, Dire Bear Form from level 40
+-- (forms.go, spells 1178 and 9635).
+function D.thick(level) return level<40 and 20+18*(level-10) or 600+32*(level-40) end
+local function hide(level) return level<40 and 2.8 or 4.6 end
 -- What is left to read once DruidCat.lua has built his sheet.
 function D.armed(p,b)
  p.enchants.chest,p.enchants.hands,p.enchants.back=b.ench[5],b.ench[10],b.ench[15] -- some absorb a blow, or change his threat
@@ -116,9 +117,9 @@ end
 -- Rage before the talents: Maul, Swipe, Primal Bite, Lacerate, Demoralizing Roar, Feral Charge (spells_auto_gen.go).
 local COST={maul=15,swipe=20,bite=20,lacerate=15,roar=10}
 local CHARGE=5
--- What the last rank of each one deals: points over a blow of the paw, or alone with a share of the attack power; a stack of Lacerate, in
--- shares of a blow, then what a tick of it deals (maul.go, primal_bite.go, swipe.go, lacerate.go).
-local MAUL,BITE,SWIPE,REACH,STACK,TICK=128,77,83,.03,.2,15
+-- What each one deals beside the points of its rank (CatRanks.lua): the attack power that Swipe counts, and the share of a blow of each stack
+-- of Lacerate (swipe.go, lacerate.go).
+local REACH,STACK=.03,.2
 -- What multiplies the threat of their damage over that of the form, then the threat of what deals none.
 local LOUD={maul=1.2,bite=2.1,swipe=1.75,lacerate=1.5,tick=2.3}
 local GLOW,ROAR=120,48
@@ -132,12 +133,11 @@ local QUEUE,PRESS=.4,.05
 local function brings(t,hide,level)
  return {dodge=.9+2*t"feralSwiftness"+2*t"naturalReaction",hide=hide,tough=hide*t"thickHide",skin=level*hide*t"thickHide"}
 end
--- Before level 60 (Foe.lua, F.outlasts). Bear Form comes at level 10 and Dire Bear Form at level 40: each has its armor, and its life by
--- level (spells 1178 and 9635).
+-- Before level 60 (Foe.lua, F.outlasts).
 function F.brings(p)
  local level=p.level
- local own=brings(function(name) return p.talents[name] or 0 end,level<40 and 2.8 or HIDE,level)
- own.hearty,own.grown=1+.04*(p.talents.heartOfTheWild or 0),level<40 and 20+18*(level-10) or 600+32*(level-40)
+ local own=brings(function(name) return p.talents[name] or 0 end,hide(level),level)
+ own.hearty,own.grown=1+.04*(p.talents.heartOfTheWild or 0),D.thick(level)
  return own
 end
 function D.guard(c,p)
@@ -145,7 +145,8 @@ function D.guard(c,p)
  local function t(name) return T[name] or 0 end
  local idol=gear[18]
  c.tank=true
- local own=brings(t,HIDE,60)
+ local level,known=c.level,c.known
+ local own=brings(t,hide(level),level)
  own.life,own.weakens=p.maxHealth,205
  c.creature=F.sheet(p,own)
  c.menace=FORM*F.arm(c,c.creature)
@@ -164,6 +165,10 @@ function D.guard(c,p)
  c.lateRage=p.options.noEnrage and 0 or idol==272428 and 3 or 2
  c.charges=t"feralCharge">0 and c.early+c.lateRage>=CHARGE
  c.arrival=floor(20/((p.run or 7)*(c.charges and 3 or 1))*1000)/1000
+ -- Who fights one creature after the other lets Enrage, that a minute brings back, to who pulls, and weakens nobody: one roar in a minute is
+ -- what real bears do of it (docs/AVANT-60.md). The creature comes to him.
+ if level<60 then c.early,c.lateRage,c.charges,c.arrival=0,0,false,0 end
+ c.maul,c.gore,c.swipe,c.tick=known.maul and known.maul[3],T.primalBite and known.gore and known.gore[3],known.swipe and known.swipe[3],T.lacerate and known.lacerate and known.lacerate[3]
  F.judge(c,p.options.aim or "hold",p.maxHealth)
 end
 
@@ -263,10 +268,16 @@ function D.stand(c,K,f)
   if not free then f.gcd(snap(now()+1.5)) end
   return n
  end
- local function rend() return f.open() and c.rend or 1 end
- -- What a landed technique deals: its points, what multiplies it, how loud it is, the enemy that it reaches.
- local function deals(r,crit,dmg,mult,loud,j)
-  dmg=((dmg*rend()+f.flat())*mult+f.thorn())*f.armor(j or 1)
+ -- Rend and Tear, enemy by enemy (feral.go). At level 60 those beside the first one bleed as it does: the others of the raid see to it.
+ local bleeds,apart={},c.level<60 and not O.bleeding
+ for j=1,min(2,f.crowd) do bleeds[j]={j=j} end
+ local function rend(j)
+  if apart and j and j>1 then return bleeds[j] and bleeds[j].untilT>now() and c.rend or 1 end
+  return f.open() and c.rend or 1
+ end
+ -- What a landed technique deals: its points, what multiplies it, how loud it is, the enemy that it reaches, whether that one bled before.
+ local function deals(r,crit,dmg,mult,loud,j,bled)
+  dmg=((dmg*(bled or rend(j))+f.flat())*mult+f.thorn())*f.armor(j or 1)
   if crit then dmg=dmg*c.critMult end
   r.dmg=r.dmg+dmg
   over=over+(loud-1)*dmg
@@ -285,8 +296,8 @@ function D.stand(c,K,f)
    deals(r,result=="crits",f.paw(damageRoll)+points,mult,loud)
   end
  end
- local bitten=T.primalBite
- local mauls,bites=strike("Maul",MAUL,c.fury,LOUD.maul),strike("Primal Bite",BITE,c.might,LOUD.bite)
+ local bitten,broad=c.gore,c.swipe
+ local mauls,bites=strike("Maul",c.maul or 0,c.fury,LOUD.maul),strike("Primal Bite",bitten or 0,c.might,LOUD.bite)
  local function bite()
   local n=spend(price.bite)
   if not n then return false end
@@ -295,8 +306,6 @@ function D.stand(c,K,f)
  end
  -- Lacerate: what is cast can miss, then a share of a blow for each stack, this one too, that no more than a critical strike can change.
  -- The bleed keeps its rhythm when another stack comes (lacerate.go).
- local bleeds={}
- for j=1,min(2,f.crowd) do bleeds[j]={j=j} end
  local torn,outcome=record("Lacerate"),f.special(0,false)
  local mult=c.might*c.genesis
  local function tick(ev)
@@ -304,7 +313,7 @@ function D.stand(c,K,f)
   -- It ends at its own time, that its rhythm may not meet: until then another stack still finds the others.
   if now()>one.untilT+1e-9 then ev.t=huge;one.ev,one.stacks=nil,0;return end
   if targets(now())>=one.j then
-   local dmg=TICK*one.stacks*rend()*mult
+   local dmg=c.tick*one.stacks*rend(one.j)*mult
    if roll("Lacerate tick")<f.critical() then dmg=dmg*c.critMult end
    torn.ticks=torn.ticks+1;torn.dmg=torn.dmg+dmg
    over=over+(LOUD.tick-1)*dmg
@@ -320,6 +329,8 @@ function D.stand(c,K,f)
   local result=outcome(roll("Lacerate hit"))
   K.aimed=1
   if result~="hits" then torn[result]=torn[result]+1;gain(.8*n);return end
+  -- The first one finds no bleed (lacerate.go): in a short fight, one Lacerate in five.
+  local bled=c.level<60 and rend(one.j) or nil
   local ended=now()>=one.untilT
   one.stacks=ended and 1 or min(5,one.stacks+1)
   one.untilT=snap(now()+15)
@@ -327,7 +338,7 @@ function D.stand(c,K,f)
   local crit=roll("Lacerate crit")<f.critical()
   local word=crit and "crits" or "hits"
   torn[word]=torn[word]+1
-  deals(torn,crit,f.paw("Lacerate damage")*STACK*one.stacks,c.might,LOUD.lacerate,one.j)
+  deals(torn,crit,f.paw("Lacerate damage")*STACK*one.stacks,c.might,LOUD.lacerate,one.j,bled)
   if bitten and c.twins>0 and roll("twins")<c.twins then biteAt=0 end
   if not one.ev then one.ev=schedule(now()+3,tick,one) elseif ended then one.ev.t=snap(now()+3);f.moved() end
  end
@@ -338,7 +349,7 @@ function D.stand(c,K,f)
  local function swipe()
   if not spend(price.swipe) then return false end
   swept.casts=swept.casts+1
-  local dmg=SWIPE+REACH*f.power()
+  local dmg=broad+REACH*f.power()
   for j=1,min(3,targets(now())) do
    K.aimed=j
    local result=sweeping(roll(j==1 and "Swipe hit" or "Swipe others"))
@@ -395,11 +406,12 @@ function D.stand(c,K,f)
 
  -- ---- his list (ui/specs/druid/feralbear/apls/adaptive.apl.siml). What waits for a low life never goes: he is healed.
  local target=c.encounter
- local tears=T.lacerate and not O.noLacerate
+ local tears=c.tick and not O.noLacerate
  local dry=O.bloodless
- local glows=c.minorArmor==0 and not O.noFaerie
+ local young=c.level<60
+ local glows=c.minorArmor==0 and c.glow>0 and not (young and c.noFaerie or O.noFaerie)
  -- He leaves the boss as weak as another one of his group makes it.
- local roars=not O.noRoar and not (target.vindication or target.shout)
+ local roars=not young and not O.noRoar and not (target.vindication or target.shout)
  local potion=c.potion
  local firm=potion and F.potions[p.rush]
  local drunk=potion and record(potion.name)
@@ -424,7 +436,7 @@ function D.stand(c,K,f)
    if roars and roarUntil<=t and rage>=cost(price.roar) then return f.go(roar,0) end
    if bitten and biteAt<=soon and rage>=cost(price.bite) then return f.go(bite,biteAt) end
    local n=targets(t)
-   local tear,wide=tears and not dry and rage>=cost(price.lacerate),rage>=cost(price.swipe)
+   local tear,wide=tears and not dry and rage>=cost(price.lacerate),broad and rage>=cost(price.swipe)
    if tear and n>=2 then
     if wanes(t,bleeds[1]) then return f.go(first,0) end
     if n==2 and wanes(t,bleeds[2]) then return f.go(second,0) end
@@ -434,7 +446,7 @@ function D.stand(c,K,f)
    if wide and (not tears or dry and rage>=30) then return f.go(swipe,0) end
   end
   -- Maul goes when Primal Bite is far, or with rage enough for both.
-  if not pressed then
+  if not pressed and c.maul then
    local n=cost(price.maul)
    if rage>=n and (not bitten or biteAt-t>1.5 or rage-n>=cost(price.bite)) then pressed=snap(t+PRESS) end
   end

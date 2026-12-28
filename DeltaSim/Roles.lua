@@ -174,9 +174,12 @@ R.least=1
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
 -- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
 function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
--- Does it play this role before level 60 too? Not a tank yet: nothing says what strikes him there (Foe.lua). Nor a healer: his spells of these
--- levels are not written yet (PriestHeal.lua).
-function R.early(role) return R.fights(role) and (role or R.now).side=="kill" end
+-- Does it play this role before level 60 too? A tank only when it is his damage that he wants to know: how long he holds needs no fight
+-- (Foe.lua, F.outlasts). Not a healer: his spells of these levels are not written yet (PriestHeal.lua).
+function R.early(role)
+ role=role or R.now
+ return R.fights(role) and (role.side=="kill" or role.side=="hold" and S.state~=nil and S.state.aim=="damage")
+end
 -- Is it the engine in place that plays it? A class with two engines only fights with one of them at a time (Stage.lua).
 -- Those that strike, that hold and that heal are not measured by the same number: when his own role has fights, he sees those of its kind.
 function R.plays(role)
@@ -190,7 +193,8 @@ function R.sync()
  -- The healer's side leaves before his engine does: the stage keeps an engine as its files left it (Stage.lua).
  if role.side~="heal" and class.combat and class.combat.turn then class.combat.turn(false) end
  local turned=DeltaSimStage.play(role.key)
- local engine=S.live and (S.live.level==60 and R.fights(role) or S.beta.level() and R.early(role)) and class.engine or nil
+ local engine=S.live and (S.live.level==60 and R.fights(role) or S.beta.level(role) and R.early(role)) and class.engine or nil
+ S.fought=engine and role or nil -- whose fights it plays: another role can be asked about for a moment (R.other)
  -- Points are a choice beside a fight, and the first answer without one.
  local ep=R.scored(role) and (engine and state.useEP or not engine and not state.plain) and class.ep or nil
  local moved,voice=turned or R.now~=role or S.ep~=ep or S.engine~=engine,turned or S.engine~=engine or R.now==nil or R.fights(R.now)~=R.fights(role)
@@ -213,6 +217,8 @@ end
 -- its table the sentences that it borrows from the caster (says).
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 local function said(key)
+ -- A tank who asks what he deals before level 60 meets two elites of a dungeon, where the others are alone in front of one creature.
+ if S.fought and S.fought.side=="hold" and S.live.level<60 and S.texts[key..".dungeon"] then return S.texts[key..".dungeon"] end
  -- What measures something else than damage says so, or does not name it (S.measure).
  -- A healer keeps his own words with points too: they never speak of damage. Those that are true of his class alone end with his name, SHAMAN.heal.
  local other=S.mana and S.mana.heals and S.texts[key.."."..S.mana.key] or (S.measure or S.mana and S.mana.heals) and S.texts[key.."."..(S.measure or "heal")] or (S.measure or S.ep and S.mana and S.mana.measure and S.mana.measure()) and S.texts[key..".measure"]
@@ -250,11 +256,18 @@ function R.follow(new)
  if new and S.state then S.state.role=nil end
  if R.sync() then renew() end
 end
+-- What a tank can be judged on: the three measures of a fight at level 60, before it how long he holds or his damage. Nil where nothing answers.
+function R.aims()
+ if R.now.side~="hold" or S.ep or not S.live then return end
+ if S.live.level==60 then return S.mana and S.mana.aims end
+ return S.beta.answers(true) and DeltaSimDB.beta~=false and R.fights() and {"hold","damage"} or nil
+end
+function R.aimed() return S.live.level==60 and S.mana.aim() or S.fought and "damage" or "hold" end
 -- What the fights of a tank measure (Foe.lua, F.aim).
 function R.aim(word)
  if InCombatLockdown() or not S.state then return end
  S.state.aim=word
- if R.sync() then renew(T("aim."..S.mana.aim()..".now")) end
+ if R.sync() then renew(T("aim."..R.aimed()..".now")) end
 end
 -- Points or statistics alone.
 function R.method(plain)
@@ -290,10 +303,11 @@ function R.settings(rows)
  rows[1]={kind="choice",key="role",options=options,fit=true}
  local weights=R.variants()
  if weights then rows[2]={kind="choice",key="weights",options=weights,fit=true} end
- if S.mana and S.mana.aims and R.now.side=="hold" and not S.ep then
+ local words=R.aims()
+ if words then
   local aims={}
-  for j,word in ipairs(S.mana.aims) do aims[j]={label=T("aim."..word),tip=T("aim."..word..".tip"),on=S.mana.aim()==word,run=function() R.aim(word) end} end
-  rows[#rows+1]={kind="choice",key="aim",options=aims,fit=true}
+  for j,word in ipairs(words) do aims[j]={label=T("aim."..word),tip=T("aim."..word..".tip"),on=R.aimed()==word,run=function() R.aim(word) end} end
+  rows[#rows+1]={kind="choice",key="aim",options=aims,fit=true,text=#words==2 and T("set.aimYoung") or nil}
  end
 end
 function R.variants()
