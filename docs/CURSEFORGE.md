@@ -59,6 +59,17 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.42.0
+
+- Tanks have their number from level 10 to 59, as a beta: "about +4% survival", how much longer they would hold without heals. It comes from 110 real dungeons, and WoWSims agrees within 0.2% at worst. When a healer would change the answer, it stays uncertain and says why.
+- Healers too: "about +3.4% healing", measured on 189 real dungeons. Intellect counted two to four times too much: one point is worth between half and three quarters of a point of healing.
+- The page On the enemy is new. Debuffs stand by family with what they do: of the two that cut the armor, only one counts, and a click replaces the other. The page tells you whether this is still the usual raid, and one button puts it back.
+- Fixed: Remove all left the debuffs of a whole raid on the enemy while it said that you fight without any help. It removes everything, and Full raid puts everything back.
+- My real fights: a fight whose buffs are unknown is no longer compared with a full raid. It is played twice, with nothing and with your preparation, and the page gives both ends.
+- Below level 60, an effect that counts says so. A weapon that rests on such a guess is no longer the first advice.
+- An item that is better in spite of its DPS tells why, first. Lists show what weighs the most right after the DPS.
+- Fixed: a question mark instead of your weapon in front of the auto attacks, cut words on the page of weapons, and an empty Bank tab once the bank is closed.
+
 ## Changelog · 0.41.0
 
 - Protection Paladins and Bear Druids fight at level 60, as Protection Warriors do since 0.40: how much longer you hold without heals, then your threat and your damage with Shift. Choose what decides in the settings.

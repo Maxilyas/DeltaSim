@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.41.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts. Le Druide Restauration se compare par ses statistiques, comme tout le monde avant le niveau 60. Le [Guerrier](docs/GUERRIER.md#protection), le [Paladin Protection](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-protection) et le [Druide Ours](docs/DRUIDE.md#lours) se battent : le temps qu’ils tiennent, leur menace, leurs dégâts. Le [Prêtre Discipline ou Sacré](docs/PRETRE.md#discipline-et-sacré) le [Paladin Sacré](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-sacré) et le [Chaman Restauration](docs/CHAMAN.md#le-chaman-restauration) aussi : les soins par seconde que leur mana peut tenir. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta, et les trois tanks [leur survie](docs/AVANT-60.md#les-trois-tanks). Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.42.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts. Le Druide Restauration s’y compare encore par ses statistiques. Le [Guerrier](docs/GUERRIER.md#protection), le [Paladin Protection](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-protection) et le [Druide Ours](docs/DRUIDE.md#lours) se battent : le temps qu’ils tiennent, leur menace, leurs dégâts. Le [Prêtre Discipline ou Sacré](docs/PRETRE.md#discipline-et-sacré) le [Paladin Sacré](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-sacré) et le [Chaman Restauration](docs/CHAMAN.md#le-chaman-restauration) aussi : les soins par seconde que leur mana peut tenir. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta, les trois tanks [leur survie](docs/AVANT-60.md#les-trois-tanks), et les quatre soigneurs [leurs soins](docs/AVANT-60.md#les-quatre-soigneurs). Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -34,13 +34,14 @@ Chaque cas est dans [VALIDATION.md](VALIDATION.md). Ceux des soigneurs, en soins
 
 ## Vu en jeu
 
-Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des captures et des vidéos du 21 au 27 décembre 2026 ont montré, toutes en anglais :
+Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des captures et des vidéos du 21 au 28 décembre 2026 ont montré, toutes en anglais :
 
 - **un Voleur de niveau 60** : la fenêtre accrochée, ses cinq pages, les infobulles, un essai depuis un emplacement, la fenêtre de quête, les listes et les tenues de l’Atelier. Sa tenue vaut 1 024 DPS à l’écran et 1 021,7 hors jeu, et chaque technique tombe à 1 ou 2 DPS près ;
 - **un Paladin des niveaux 38 à 41**, avec la 0.30 : l’infobulle, la page d’un emplacement, l’Atelier, les récompenses d’une quête proposée puis d’une quête à rendre, la carte du niveau 40 et les trois pages où elle mène ;
 - **le même au niveau 42, avec la 0.38.2** : la bêta allumée, 105,4 ± 1,1 DPS, l’infobulle avec une ligne pour chacune de ses deux tenues, une pièce déjà dans une tenue, un bouclier refusé à côté d’une arme à deux mains, un talent retiré pour voir. Et trois diagnostics, avec la 0.38.2 puis la 0.38.3 : aucune erreur, aucun appel refusé, et deux images de plus de 100 ms sur le deuxième ([d’où elles viennent](docs/ATELIER.md#la-longue-liste-se-lit-en-plusieurs-images)) ;
 - **le même, filmé avec la 0.38.3** : ses sacs et sa banque dans Bagnon, Maj, les cinq pages, les arbres de talents, le passage à son rôle de soigneur. C’est ce film qui a montré [la tenue rangée à la banque](docs/TENUES.md#une-tenue-rangée-à-la-banque) prise pour perdue ;
 - **le Voleur de niveau 60, filmé deux fois avec la 0.38.3** : Maj dans les sacs, les cinq pages et leurs infobulles, les tenues de l’Atelier, les quatre combats du bas. Ces films ont montré ce que nos dessins cachaient : des paragraphes plus serrés, une infobulle transparente posée sur ce qu’on lit. [La 0.39.0 y répond](docs/FENETRE.md#une-seule-infobulle), et n’a encore été vue par personne.
+- **le Paladin de niveau 42 et le Voleur de niveau 60, avec la 0.41.0**, le 28 décembre : les cinq pages, les sacs et la banque, l’Atelier en entier, sans une erreur ni une image au-dessus de 50 ms. Ces films ont montré ce que [la 0.42.0](ROADMAP.md#historique) corrige : un effet dit « non compté » qui l’était, une flèche verte à côté d’une perte de DPS, une page « Sur l’ennemi » que personne ne pouvait remettre comme avant.
 
 La bêta des autres classes n’a encore été vue par personne.
 

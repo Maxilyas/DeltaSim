@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.41 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.42 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
 4. **Le Druide Restauration** au niveau 60, le dernier rôle sans combats, puis les dégâts des tanks avant. Les trois tanks et les trois autres soigneurs ont ouvert la voie ([tanks](docs/CLASSES.md#les-coups-du-boss), [soigneurs](docs/CLASSES.md#les-soins)). WoWSims ne joue aucun soin du Druide : il se contrôlera contre des mesures faites en jeu.
@@ -15,6 +15,16 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.42.0 · 28 décembre 2026 · Tanks et soigneurs dès le niveau 10, et « Sur l’ennemi »
+
+- **Les trois tanks ont leur nombre du niveau 10 au 59**, en bêta : « ≈ +4 % survie », de combien ils tiendraient de plus sans soins. Le calcul vient de 110 vrais donjons, et WoWSims dit la même chose à 0,2 % près au pire. Quand un soigneur changerait la réponse, elle reste « Incertain » et dit pourquoi ([comment](docs/AVANT-60.md#les-trois-tanks)).
+- **Les quatre soigneurs aussi** : « ≈ +3,4 % de soins », mesuré sur 189 vrais donjons. **L’Intelligence comptait deux à quatre fois trop**, et c’était pire depuis la 0.38.3 : un point d’Intelligence vaut entre un demi et trois quarts de point de soins, pas deux ou trois ([d’où cela vient](docs/AVANT-60.md#les-quatre-soigneurs)).
+- **« Sur l’ennemi » est refaite.** Les affaiblissements sont rangés par famille, avec leur effet : dans les deux qui baissent l’armure, un seul compte, et un clic remplace l’autre. La page dit si c’est encore le raid habituel, et un bouton le remet sans toucher au reste. **Tout retirer** laissait un raid entier sur l’ennemi en disant « Tu te bats sans aucune aide » : il retire tout, et **Raid complet** remet tout.
+- **Mes vrais combats** : un combat dont les améliorations sont inconnues n’est plus comparé à un raid complet. Il est joué deux fois, sans rien puis avec ta préparation, et la page donne les deux bouts.
+- **Avant le niveau 60, un effet compté le dit.** Ravager annonçait « effet non compté » à côté d’un DPS qui le comptait. Une arme qui repose sur une telle supposition n’est plus le premier conseil, ni choisie d’office.
+- **Une pièce meilleure malgré son DPS dit pourquoi** : ce qui la rend meilleure vient en premier, au lieu de « Mieux · -0,3 DPS ». Dans les listes, ce qui pèse le plus à côté du DPS le suit.
+- **Et aussi** : l’arme à la place du « ? » devant les coups blancs, qui tiennent sur une seule ligne ; des mots coupés dans la page des armes ; l’onglet Banque qui restait ouvert, vide, une fois la banque fermée.
 
 ### 0.41.0 · 27 décembre 2026 · Les trois tanks, deux soigneurs de plus, et les combats courts
 
