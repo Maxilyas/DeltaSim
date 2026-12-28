@@ -121,7 +121,7 @@ Page Combat, ou Rôle pour une classe sans moteur, **Ma progression**. Elle ne s
 
 ## La barre du verdict
 
-Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infobulle, la page Équipement, celle d’un emplacement, les quêtes et les jets de butin. Vert à droite, rouge à gauche, ambre quand DeltaSim ne peut pas trancher. À la place du DPS se lit l’écart qui pèse le plus, « -16,9 dégâts/s ». Aucun nombre ne résume la pièce, et aucun DPS n’est inventé. Avec [la bêta](AVANT-60.md), le DPS estimé prend la place de cet écart, et le poids de tout ce qui sert à tuer.
+Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infobulle, la page Équipement, celle d’un emplacement, les quêtes et les jets de butin. Vert à droite, rouge à gauche, ambre quand DeltaSim ne peut pas trancher. À la place du DPS se lit l’écart qui pèse le plus, « -16,9 dégâts/s ». Aucun nombre ne résume la pièce, et aucun DPS n’est inventé. Avec [la bêta](AVANT-60.md), le DPS estimé prend la place de cet écart, et le poids de tout ce qui sert à tuer. Pour un tank, c’est sa survie, et tout ce qui sert à tenir.
 
 ![Moins bien, mieux, incertain](media/barre-38.png)
 
@@ -136,7 +136,8 @@ Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infob
 | Les mêmes pour un soigneur, comptés ensemble | [80 %](#ce-que-vaut-la-mana-dun-soigneur) |
 | Toucher, qui ne sert plus passé un plafond | 80 % |
 | Endurance et armure de qui est là pour tuer : c’est à lui de dire ce qu’elles valent | 100 % |
-| Un tank, dont aucun combat ne mesure les poids | 40 % pour tenir, 60 % pour le reste |
+| Un tank sans son nombre, avant le niveau 10 ou la bêta éteinte | 40 % pour tenir, 60 % pour le reste |
+| Un tank qui lit [sa survie](AVANT-60.md#les-trois-tanks) | celle de son nombre pour tenir, 100 % pour le reste |
 
 - **Les marges s’ajoutent** comme des erreurs indépendantes, et le total est élargi d’un quart, sauf la mana d’un soigneur. Quand tous les écarts vont dans le même sens, le poids de chacun ne change pas la réponse.
 - **Ce qu’aucune statistique ne dit** a sa propre marge : la vitesse de l’arme, un effet compté pour une partie, et tout ce que rapporterait un effet que personne ne lit.
@@ -146,7 +147,7 @@ Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infob
 - **Une pièce pour plus tard** garde sa couleur : la jeter ou la garder se lit tout de suite.
 - **Plusieurs récompenses supérieures** : l’une est « Meilleur choix » quand elle apporte au moins plus que les autres au mieux, quel que soit leur emplacement.
 
-**Mesuré.** `tools/tilt.py` habille des personnages de niveau 59 au hasard, change une pièce, et rejoue l’échange dans les combats du niveau 60, seul contre une cible. Sur 3 908 échanges et dix-huit façons de se battre, la réponse est nette 56 fois sur cent, et les combats la contredisent 1,6 fois sur cent, de plus de 0,3 % du DPS. La plupart du temps, le personnage manque de mana à la fin d’un combat de quarante secondes. En vingt secondes, plus près d’une vraie montée de niveau, c’est 0,9 fois sur cent, sur 2 601 échanges. Rien de tel n’a été mesuré pour les tanks ni les soigneurs : leur marge est plus large.
+**Mesuré.** `tools/tilt.py` habille des personnages de niveau 59 au hasard, change une pièce, et rejoue l’échange dans les combats du niveau 60, seul contre une cible. Sur 3 908 échanges et dix-huit façons de se battre, la réponse est nette 56 fois sur cent, et les combats la contredisent 1,6 fois sur cent, de plus de 0,3 % du DPS. La plupart du temps, le personnage manque de mana à la fin d’un combat de quarante secondes. En vingt secondes, plus près d’une vraie montée de niveau, c’est 0,9 fois sur cent, sur 2 601 échanges. Rien de tel n’a été mesuré pour les soigneurs : leur marge est plus large. Pour un tank, [le calcul de sa survie](AVANT-60.md#les-trois-tanks) répond, et aucune réponse ne va contre lui.
 
 ### Ce que vaut la mana d’un soigneur
 

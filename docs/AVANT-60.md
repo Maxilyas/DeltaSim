@@ -1,6 +1,6 @@
 # Un DPS avant le niveau 60
 
-Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank, un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
+Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank lit à la place [combien de temps il tiendrait](#les-trois-tanks), dans la même bêta. Un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
@@ -150,6 +150,48 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 - **Le niveau du familier** est supposé celui de son maître. Cinq Chasseurs sur 160 en ont un de 3 à 6 niveaux de moins. La mana d’un démon et les rangs qu’il a appris sont supposés aussi.
 - **Un point de compétence d’arme qui manque** : 0,04 % pour la page du client, 0,1 % pour WoWSims, que DeltaSim suit.
 
+## Les trois tanks
+
+Un Guerrier ou un Paladin Protection et un Druide Ours lisent « ≈ +4 % survie » du niveau 10 au niveau 59 : combien de temps en plus ils tiendraient **sans soigneur**, comme [au niveau 60](CLASSES.md#les-coups-du-boss), dans un donjon de leur niveau. Même ligne, même barre, même marge que le DPS, et aucun DPS nulle part. `B.sides` (`Beta.lua`) dit quel côté a sa réponse, `F.outlasts` (`Foe.lua`) la donne, `F.brings` lit ce qu’ajoute chaque classe.
+
+**Aucun combat n’est joué.** La table des coups donne la moyenne exacte de ce qui reste d’un coup : la réponse arrive tout de suite, sans hasard. C’est la fiche du niveau 60 (`F.sheet`), avec le personnage nu et les scores de son niveau. Ses talents, ses pièces et ce que donnent ses ensembles comptent ; un effet qui part sur un coup n’y est pas, et se lit à côté.
+
+**Ce qui frappe** vient de 110 donjons de vrais joueurs, des niveaux 13 à 55, un tank par groupe ([Warcraft Logs](https://www.warcraftlogs.com), décembre 2026) :
+
+| Niveau du tank | 10 à 19 | 20 à 29 | 30 à 39 | 40 à 49 | 50 à 59 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ennemis qui le frappent à la fois | 1,6 | 1,9 | 2,1 | 2,3 | 2,6 |
+| Le temps que durerait sa vie, au milieu | 44 s | 52 s | 53 s | 54 s | 66 s |
+| Combats où il meurt | 1,2 % | 1,0 % | 1,6 % | 2,2 % | 0,9 % |
+
+Le calcul prend deux créatures trois niveaux sous lui, un coup toutes les deux secondes. Une élite frappe 1,5 fois comme la table des créatures simples, 2,3 fois à partir du niveau 40. Un sixième de ce qu’il prend est un sort, que l’armure n’arrête pas (11 à 22 % en vrai).
+
+**La marge est ce que personne ne sait du prochain combat**, une chose à la fois, puis ensemble comme des erreurs indépendantes :
+
+- des créatures six niveaux sous lui, ou un au-dessus ;
+- des coups de créatures simples, ou un cinquième plus forts ;
+- un vingtième de sorts, ou trois dixièmes ;
+- un cinquième d’esquives et de parades en moins ;
+- la moitié des blocages que ses techniques ajoutent, ou six dixièmes de plus.
+
+Et jamais moins que l’écart avec **qui monte seul** : une créature simple, un niveau au-dessus de lui, qui lance peu de sorts. Il lit donc la même phrase, et le [plafond du niveau 60](CLASSES.md#les-coups-du-boss) ne s’applique jamais ici.
+
+**Un soigneur peut retourner la réponse.** Il rend des points de vie, pas une part de la barre : avec lui, l’armure compte plus et l’Endurance moins. Quand la réponse changerait de sens s’il rendait la moitié des dégâts, elle est « Incertain », et Maj dit « Vie contre protection : ça dépend de ton soigneur ». C’est 7 échanges sur 100. Le nombre affiché reste celui sans soigneur.
+
+**Le reste de la pièce compte toujours.** Le nombre remplace le poids de tout ce qui sert à tenir. La Force, les dégâts des sorts et l’arme gardent le leur, sans jamais retourner la réponse. Une arme qui frappe un vingtième plus fort et tient moins reste un compromis. L’Agilité compte des deux côtés : ses esquives dans le nombre, ses critiques à côté. « Ton but » n’existe pas avant le niveau 60, puisque les dégâts d’un tank n’y sont pas joués.
+
+**Ce qui le prouve.**
+
+- **WoWSims.** 72 tanks aux niveaux 12, 20, 35 et 50, trois tenues chacun, contre une créature trois niveaux dessous et une d’un niveau au-dessus : ce qu’un coup leur prend est à 0,19 % près au pire, leur vie à 0,01 % (`tools/below60/tank.py`, `tests/low_tank.py`). Ce contrôle a trouvé une erreur : l’armure de Peau épaisse grandit avec le niveau de l’Ours.
+- **Les règles, dans de vrais coups.** L’armure retient ce que dit la formule, la Posture défensive un dixième. Le bouclier retire un nombre fixe, après l’armure, à 3 % près chez 26 tanks sur 28. Un point d’Endurance donne 15 points de vie depuis le 1er décembre 2026.
+- **Les coups critiques.** Le jeu a changé début décembre : 0 à 0,6 % avant, 4,0 % depuis (62 948 coups, à 0,2 point près). La règle en dit 4,7 au même mélange de niveaux. Par écart de niveau avec la créature, de −9 à +4, ce sont 4,0 à 5,4 %, sans pente nette : la règle reste.
+- **L’esquive par point d’Agilité** est celle de la règle : la pente mesurée chez 49 tanks vaut 1,00 fois la sienne. Le total, lui, est plus bas : 6,5 % d’esquives au lieu de 7,4, et 4,7 % de parades au lieu de 6,0. Une part vient sans doute des coups reçus de dos. La marge le compte.
+- **Ce que les techniques ajoutent au bouclier** : 13 points de blocage à un Guerrier (30 tanks) ; à un Paladin 13 avec Redoute (17 tanks), 23 avec Bouclier sacré en plus (13), rien sans (6).
+
+**Ce que cela change.** Sur 4 959 échanges de vraies pièces, des niveaux 12 à 59, chacun a son nombre. La réponse ne va jamais contre lui. Les poids des statistiques, qui rangent encore les listes, viennent du même calcul : au-delà de la marge, ils mettaient deux pièces dans le mauvais ordre 6,2, 7,3 et 4,4 fois sur cent (Guerrier, Paladin, Ours), et 0,9, 1,5 et 0,5 fois depuis.
+
+**Ce qui n’y est pas** : les dégâts et la menace du tank à ces niveaux, les soins qu’il se donne, une potion ou Régénération frénétique, et les étourdissements.
+
 ## Ce que cela change pour un joueur
 
 **Des réponses un peu plus nettes, jamais contredites.** Sur 180 échanges d’un Paladin aux niveaux 20, 30, 40 et 50, les statistiques seules tranchent 96 fois, la bêta 106 fois. Aucune de ces réponses n’est démentie par mille combats de la même tenue. Ce qui reste ouvert, une fois sur deux, oppose les dégâts à l’Endurance : c’est au joueur de choisir.
@@ -199,6 +241,7 @@ python tests/low_mage.py
 python tests/low_hunter.py
 python tests/low_enhancement.py
 python tests/low_cat.py
+python tests/low_tank.py                                              # les trois tanks : leur calcul, puis leurs réponses
 python tests/low_casters.py --class WARLOCK                            # puis PRIEST, SHAMAN et DRUID
 python tools/below60/logs.py find 100 --since 2026-12-05              # de vrais combats, avec ta clé Warcraft Logs
 python tools/below60/logs.py read ROGUE
