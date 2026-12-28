@@ -315,9 +315,10 @@ end
 -- can be wrong by this share of itself. It was measured: 2 700 exchanges of pieces, played in the fights of level 60 for the
 -- eighteen ways to fight that have some (tools/tilt.py, docs/PROGRESSION.md). What helps to hold on is worth nothing or
 -- twice as much to who kills: that is for the player to say. Mana too depends on his fights. Hit stops counting at a cap.
--- For a healer, mana is worth little when somebody is in danger, and nearly twice the middle over a whole dungeon (Dungeon.lua).
--- Intellect, Spirit and mana go wrong together then: DRY is said of their sum.
-local DRY,dry=.8,{int=true,spi=true,mp5=true,mana=true}
+-- For a healer, what comes back is worth little when somebody is in danger, and nearly twice the middle over a whole dungeon; what fills his
+-- bar once is worth a fifth more in the first case, and a fifth less in the other (Dungeon.lua). They go wrong together: this is said of
+-- their sum. At level 60 the fights count another mana, and all of it goes the same way (DRY).
+local DRY,dry=.8,{int=-.2,spi=.8,mp5=.8,mana=-.2}
 local doubts={str=.2,agi=.2,ap=.2,rap=.2,feral=.2,phys=.2,sp=.2,heal=.2,mh=.2,oh=.2,bow=.2,arcane=.3,fire=.3,frost=.3,holy=.3,nature=.3,shadow=.3,
  cr=.4,crit=.4,rcrit=.4,sc=.4,er=.4,exp=.4,haste=.4,speed=.4,rspeed=.4,cast=.4,hr=.8,hit=.8,rhit=.8,sh=.8,int=.6,spi=.6,mp5=.6,mana=.6}
 local function doubt(word,side)
@@ -357,7 +358,7 @@ function W.tilt(row,id,base)
   local v=delta*(kills and side=="mana" and mere[word] or w[word] or none or .1*one)/one
   gap=gap+v;stats=stats+v
   -- What the blows of a tank are worth beside how long he holds is his to say: nothing, or twice as much. It never turns that number round.
-  if heals and dry[word] or said=="hold" and side=="kill" then flow=flow+v else open=open+(v*doubt(word,side))^2 end
+  if heals and dry[word] then flow=flow+v*((S.live.level or 60)<60 and dry[word] or DRY) elseif said=="hold" and side=="kill" then flow=flow+v else open=open+(v*doubt(word,side))^2 end
   return v
  end
  local function aside(v) if v<0 then less=less-v else more=more+v end end
@@ -412,7 +413,7 @@ function W.tilt(row,id,base)
   end
  end
  -- One weight is too high when another is too low: together they go wrong by less than their sum.
- open=math.sqrt(1.5625*open+((heals and DRY or 1)*flow)^2)
+ open=math.sqrt(1.5625*open+flow^2)
  -- When every number goes the same way, how much each is worth does not change the answer: a fifth of it stays, at the least.
  if signs.up~=signs.down then open=math.min(open,.8*math.abs(stats)) end
  local low,high=gap-open-rest-less,gap+open+rest+more
