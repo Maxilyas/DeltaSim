@@ -362,7 +362,7 @@ S.bags.mark(slot,"other");assert(t.grey==true and t.tint[1]<.5 and t.tint[3]==1)
 -- One that the tank has already is worth no arrow, and neither is a better sword for who strikes: that one is green.
 local held=L.parse(mockItem(hold.gear[17]));W.serves(held);for i=1,20 do advance() end;assert(W.serves(held)==false and S.bags.face(held)~="other")
 -- Its own shield is better than none, and worse than the one of his outfit: a reward says nothing any more.
-local worse=best("tank",30,1,1,true)[17];assert(worse~=shield and worse~=hold.gear[17])
+local worse=best("tank",30,4,1,true)[17];assert(worse~=shield and worse~=hold.gear[17])
 assert(R.other(L.parse(mockItem(shield)))=="hold" and R.other(L.parse(mockItem(worse)))==nil,tostring((R.other(L.parse(mockItem(worse))))))
 outfits={};mockEvent("EQUIPMENT_SETS_CHANGED");assert(R.other(L.parse(mockItem(worse)))=="hold")
 assert(not S.bags.lastError and not W.lastError,tostring(S.bags.lastError or W.lastError))

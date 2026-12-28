@@ -569,7 +569,7 @@ local function played(m,p)
  end
  advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
- known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or S.beta.answer() and T("role.noFight."..S.beta.answer()) or T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
 end
 function F.model()

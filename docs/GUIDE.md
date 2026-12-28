@@ -82,7 +82,7 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 ![Un Voleur de niveau 27](media/niveau-27.jpg)
 
-Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau-en-bêta). Avant, et à ces niveaux pour un tank ou un soigneur, DeltaSim compare les statistiques des deux pièces, avec la même barre.
+Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau-en-bêta). Un tank y lit [combien de temps il tiendrait](#combien-de-temps-tu-tiendrais). Avant, et à ces niveaux pour un soigneur, DeltaSim compare les statistiques des deux pièces, avec la même barre.
 
 - **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. Sans DPS, à droite se lit l’écart qui pèse le plus.
 
@@ -106,6 +106,13 @@ Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des d�
 - **Pour l’éteindre** : Réglages, **Mon combat**. Les statistiques reprennent alors leur place.
 
 ![Ton DPS, l’estimation, et les vrais joueurs de ta classe](media/vrais-joueurs.jpg)
+
+#### Combien de temps tu tiendrais
+
+Un Guerrier ou un Paladin Protection et un Druide Ours lisent « ≈ +4 % survie » dès le niveau 10 : sans soins, dans un donjon de ton niveau, tu resterais debout 4 % plus longtemps avec cette pièce. Même barre, même bêta, aucun DPS.
+
+- **Tu montes seul ?** La réponse vaut aussi pour toi : la marge le compte. Et l’arme, la Force, tout ce qui t’aide à tuer reste dans la réponse. Une arme qui frappe plus fort et tient moins est un compromis : à toi de choisir.
+- **« Incertain » entre la vie et l’armure** veut souvent dire que ça dépend de ton soigneur : plus il te soigne, plus l’armure compte. Maj le dit.
 
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 

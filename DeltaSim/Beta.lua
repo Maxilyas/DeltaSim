@@ -92,6 +92,16 @@ local function kills() return not S.roles.now or S.roles.early() end
 function B.possible() return reached() and kills() or false end
 local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta~=false end
 function B.on() return wanted() and B.possible() end
+-- A role that does not kill has an answer of its own at these levels, by its side. It is worked out at once, without a fight, and B.on stays
+-- false: no DPS stands anywhere. The fact that it gives says its side: it takes the place of what this side counts (Path.lua), as the fights
+-- take that of all that kills.
+B.sides={hold=DeltaSimFoe and DeltaSimFoe.outlasts}
+function B.answers()
+ local level=S.live and S.live.level
+ return level~=nil and level>=FROM and level<60 and S.roles.now~=nil and B.sides[S.roles.now.side]~=nil
+end
+-- Its side, unless the player turned the beta off.
+function B.answer() return B.answers() and wanted() and S.roles.now.side or nil end
 -- Before the role of the character is known (Roles.lua).
 function B.level() return wanted() and reached() end
 -- Why no DPS stands there, in one sentence: it waits for a click, or for a level. Nothing for a role that does not kill, nor once it is on.
@@ -306,7 +316,9 @@ local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems
 local function edge(id) local i=id and DeltaSimCatalog.items[id];return i and i.low and i.speed and (i.low+i.high)/2/i.speed or 0 end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
 -- weights of the class where no sum of steps can say.
-function B.tell(sheet,trial,slot,near)
+-- before and after: the totals of both, that the comparison has already (Facts.lua).
+function B.tell(sheet,trial,slot,near,before,after)
+ if B.answers() then return after and B.answer() and B.sides[S.roles.now.side](sheet,trial,slot,before,after) or nil end
  if B.quiet==GetTime() or not B.on() then return end
  local m=around(sheet)
  if not m then return end

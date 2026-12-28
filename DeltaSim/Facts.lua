@@ -177,9 +177,15 @@ local function effects(old,new,fights)
  if a then return T(y and y.effects and not y.stated and "effect.new" or "effect.only",number(a)) end
  return T(x.effects and not x.stated and "effect.old" or "effect.mine",number(b))
 end
+-- What is known at this level of one side (Beta.lua): a DPS, or the answer of a role that does not kill, in percent and in the words of its
+-- side. The text that says it, its number, how sure it is.
+function F.said(key,fact) return key..(fact.side and "."..fact.side or "") end
+local function written(fact,text) return fact.side and S.percent(text) or S.comma(text) end
+function F.gap(fact) return written(fact,string.format(math.abs(fact.delta)<9.95 and "%+.1f" or "%+.0f",fact.delta)) end
+function F.within(fact) return written(fact,string.format("%.1f",math.max(.1,fact.margin))) end
 -- "short": beside the tooltip of the game, which already writes the two ends of its blows.
 function F.text(fact,short)
- if fact.key=="fights" then return T("fact.fights",S.comma(string.format(math.abs(fact.delta)<9.95 and "%+.1f" or "%+.0f",fact.delta)),S.comma(string.format("%.1f",math.max(.1,fact.margin)))) end
+ if fact.key=="fights" then return T(F.said("fact.fights",fact),F.gap(fact),F.within(fact)) end
  if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.to),number(fact.from)) end
  if fact.key=="offHand" or fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" or fact.key=="bothHands" then return T("fact."..fact.key) end
  if fact.key=="mate" then return T("fact.mate",S.names.item(fact.id) or db.items[fact.id].name) end
@@ -198,8 +204,8 @@ end
 function F.cell(fact)
  -- What the fights of this level say (Beta.lua): never a colour of its own, the answer has one.
  if fact.key=="fights" then
-  local text=T("cell.fights",S.comma(string.format(math.abs(fact.delta)<9.95 and "%+.1f" or "%+.0f",fact.delta)))
-  return {text=text,brief=text,tip=F.text(fact),side="kill",tone=math.abs(fact.delta)<=fact.margin and "close" or fact.delta>0 and "gain" or "loss"}
+  local text=T(F.said("cell.fights",fact),F.gap(fact))
+  return {text=text,brief=fact.side and "≈ "..F.gap(fact) or text,tip=F.text(fact),side=fact.side or "kill",tone=math.abs(fact.delta)<=fact.margin and "close" or fact.delta>0 and "gain" or "loss"}
  end
  local hand=fact.hand or ""
  local key="cell."..fact.key..hand
@@ -392,7 +398,8 @@ function F.row(base,before,item,slot,mate)
  if trial then
   local e=M.enchant(trial,slot)
   row.ench,row.enchantName,row.enchantLost=trial.ench[slot],e and S.describe.enchant(e),lost and S.describe.enchant(lost)
-  row.list=F.diff(before,F.total(trial))
+  local after=F.total(trial)
+  row.list=F.diff(before,after)
   -- What changes in the other hand says so, even when nothing changes in this one.
   for _,fact in ipairs(row.list) do if fact.key=="dps" and fact.slot~=slot and fact.slot~=18 then fact.hand=fact.slot end end
   local role=S.roles and S.roles.now
@@ -433,7 +440,7 @@ function F.row(base,before,item,slot,mate)
   end
   -- What rises weighed against what falls (Path.lua): a trade-off whose balance holds whatever the weights is no trade-off any
   -- more, and a gain that the speed of the weapon or an hour of practice can turn is one.
-  row.list.fights=S.beta.tell(base,trial,slot,F.near)
+  row.list.fights=S.beta.tell(base,trial,slot,F.near,before,after)
   row.tilt=S.path.tilt(row,item.id,base)
   if not row.swap and not row.hands then
    if row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true

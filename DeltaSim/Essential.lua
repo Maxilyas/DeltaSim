@@ -323,7 +323,7 @@ local function result(v,profile,blocked)
   -- No fight is simulated there. What the player really did, when he keeps his fights, is no simulation.
   local real=S.logbook.here()
   local hint=S.beta.hint()
-  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T("bar.facts")
+  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T(S.beta.answer() and "bar.facts."..S.beta.answer() or "bar.facts")
   v.summaryTip=T("essential.levelTip")..(hint and "\n"..hint or "");return
  end
  if blocked or profile.error then
@@ -706,10 +706,10 @@ local function chart(v,env)
  local fights,aside=false,false
  for _,o in ipairs(c.options) do
   local r=o.verdict
-  fights=fights or r and r.facts and r.facts.fights and true
+  fights=fights or r and r.facts and r.facts.fights
   aside=aside or r and r.delta and not o.rough and V.badge(r)=="check"
  end
- v.sub=T(free or c.facts and (fights and "page.slotBeta" or "page.slotFacts") or (S.ep and "plain." or "")..(aside and "page.slotAside" or "page.slot"),S.yours(slot,c.worn))
+ v.sub=T(free or c.facts and (fights and S.facts.said("page.slotBeta",fights) or "page.slotFacts") or (S.ep and "plain." or "")..(aside and "page.slotAside" or "page.slot"),S.yours(slot,c.worn))
  if #c.options==(c.own and 1 or 0) then
   -- Nothing is looked for in the hand that a two-handed weapon fills: a shield is not "nothing better".
   local filled=slot==17 and wide and "page.slotFilled" or slot==16 and grip and "page.slotGrip"
@@ -858,7 +858,10 @@ pages[2]=function(v)
  elseif S.engine and v.contexts and not v.roles then list[#list+1]={kind="choice",key="context",options=v.contexts}
  elseif S.beta.possible() then
  elseif S.engine then list[#list+1]={kind="note",key="low"} end
- if S.beta.possible() then list[#list+1]={kind="switch",key="beta",on=S.beta.on(),run=function() S.beta.set(not S.beta.on()) end} end
+ if S.beta.possible() or S.beta.answers() then
+  local on=S.beta.on() or S.beta.answer()~=nil
+  list[#list+1]={kind="switch",key=S.beta.answers() and "beta."..S.roles.now.side or "beta",on=on,run=function() S.beta.set(not on) end}
+ end
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end

@@ -350,7 +350,7 @@ local function sure(v,context,expand,plain)
  if v.delta then return T("tip.score") end
  local fights=expand and not plain and v.facts and v.facts.fights
  -- What pulls each way is under this line, a picture before each side: no sentence for it.
- if fights then return T("context.beta").." · ± "..comma(string.format("%.1f",math.max(.1,fights.margin))).." DPS · "..T("tip.beta") end
+ if fights then return T("context.beta").." · ± "..S.facts.within(fights)..(fights.side and "" or " DPS").." · "..T("tip.beta") end
  if expand and not plain and v.open=="mixed" and S.path.parted(v) then return end
  return V.unsure(v)
 end
@@ -415,8 +415,9 @@ local function detail(p,v,o,second)
  if charm then once(picture(charm,16)..ink(v.enchant,F.dim)) else once(V.charm(v),v.lost and F.tone.same or F.dim) end
  if v.cause=="level_item" and v.open=="untrained" then once(v.reasons[2],F.dim) end
  -- An effect that the fights played is in their number.
- local played=not p.plain and v.facts and v.facts.fights and v.told
- for _,text in ipairs(v.warnings) do if text~=T("beta.limit") and text~=T("fact.limit") and text~=played then once(text,(v.remarks and v.remarks[text]) and F.dim or F.tone.same) end end
+ local fights=v.facts and v.facts.fights
+ local played=not p.plain and fights and not fights.side and v.told
+ for _,text in ipairs(v.warnings) do if text~=T(fights and S.facts.said("beta.limit",fights) or "beta.limit") and text~=T("fact.limit") and text~=played then once(text,(v.remarks and v.remarks[text]) and F.dim or F.tone.same) end end
  for _,text in ipairs(v.common or {}) do once(T("tip.common",text),F.dim) end
 end
 -- One line for each other outfit of the player (Wardrobe.lua): its picture and its name, an arrow and a word. The bar stays the one of
@@ -573,7 +574,7 @@ function V.foot(p,verdict,first)
  -- The place of the fights stands under the bar. The chat has no bar.
  local fought=verdict.delta and verdict.context
  local from=not (fought and first.margin and not p.plain) and verdict.delta and (verdict.context and S.context.label(verdict.context,true) or verdict.profile and aim(verdict.profile)) or
-  first.facts and (p.plain and T(first.facts.fights and "tip.footBeta" or "fact.limit") or not first.facts.fights and T("tip.facts")) or nil
+  first.facts and (p.plain and T(first.facts.fights and S.facts.said("tip.footBeta",first.facts.fights) or "fact.limit") or not first.facts.fights and T("tip.facts")) or nil
  local points=verdict.delta and not verdict.context
  local limits=fought and fought.warnings or {}
  if not (role or from or points or limits[1]) then return end

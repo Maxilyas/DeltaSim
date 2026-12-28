@@ -137,20 +137,19 @@ En puissance d’attaque, Armes et Fureur à deux armes ensemble :
 - **La vitesse d’une arme à deux mains** compte pour Armes seulement, dont les techniques frappent avec l’arme. À dégâts par seconde égaux, au niveau 60 : 12 % de moins à 2,0, 10 à 2,5, 6 à 2,9, 2,4 à 3,2, rien au-dessus de 3,4. Rien pour Fureur. Cela règle l’ordre à partir du niveau 20, quand Heurtoir s’apprend ; la page montre la vitesse en gris.
 - **L’effet d’une arme.** Pour 188 armes, toutes classes ensemble, la référence donne les dégâts de l’effet. `tools/gear.py` en fait des dégâts par seconde (`proc`, `Gear.lua`), avec sa fréquence, ou une fois par minute quand elle manque : 8 % de ceux de l’arme pour l’effet du milieu, 4 % pour X’caliboar, 13 % pour Pendulum of Doom, 18 % pour Ravager. L’ordre d’une liste en compte la moitié : les techniques, les talents et la Force multiplient les coups de l’arme, pas son effet. Un dégât par seconde d’effet a valu 0,8 dégât par seconde d’arme au niveau 20, 0,6 à 30, 0,5 à 40, 0,4 à 59. L’étourdissement, la hâte ou la Force d’un effet ne comptent pas. La page dit ce que vaut un effet connu, sans jamais l’ajouter aux chiffres. Une arme qui frappe un cinquième plus fort est mieux, quel que soit l’effet de l’ancienne.
 
-**Protection**, en Endurance. Un point d’Endurance vaut 15 points de vie : 1,0 % de la vie d’un tank habillé pour son niveau à 30, 0,56 % à 45, 0,36 % à 59. Cent points d’armure retirent 1,9, 1,2 et 0,9 % des coups : à coups encaissés égaux, un point d’armure vaut 0,02. Il ménage aussi le mana du soigneur, ce que l’Endurance ne fait pas, d’où 0,05. Le même calcul, pour 1 % de coups esquivés ou parés, donne 0,2 à 0,45 par point d’esquive et 0,15 à 0,35 par point de parade.
+**Protection**, en Endurance. Ce qui sert à tenir vient du calcul de [la survie avant le niveau 60](AVANT-60.md#les-trois-tanks) : des tenues de tous les niveaux, un peu plus de chaque statistique, et le milieu de ce qu’on lit. Les mêmes nombres servent au Paladin Protection.
 
-| Un point de | Poids publiés au niveau 60, quatre tenues | Retenu |
-| --- | ---: | ---: |
-| Force | 0,54 à 0,56 | 0,5 |
-| Armure | 0,06 à 0,09 | 0,05 |
-| Valeur de blocage | 0,64 à 0,96 | 0,5 |
-| Défense | 0,28 à 0,53 | 0,5 |
-| Esquive | 0,08 à 0,24 | 0,3 |
-| Parade | 0,10 à 0,23 | 0,25 |
-| Blocage | 0 | 0,15 |
-| 1 dégât/s | 1,15 à 1,23 | 1,7 |
+| Un point de | 10 à 19 | 20 | 30 | 40 | 50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Armure | 0,014 | 0,026 | 0,031 | 0,033 | 0,032 |
+| Défense | 0,06 | 0,19 | 0,30 | 0,42 | 0,55 |
+| Score d’esquive | 0,03 | 0,09 | 0,14 | 0,20 | 0,26 |
+| Score de parade | 0,02 | 0,07 | 0,11 | 0,155 | 0,21 |
+| Score de blocage | 0,02 | 0,065 | 0,12 | 0,12 | 0,13 |
+| Valeur de blocage | 0,2 | 0,65 | 1 | 0,65 | 0,65 |
+| Vie rendue en 5 s | 0,35 | 0,55 | 0,63 | 0,41 | 0,41 |
 
-La valeur de blocage vaut moins qu’au niveau 60 : Heurt de bouclier, qui la compte deux fois dans ses dégâts, ne s’apprend qu’au niveau 40. L’arme vaut plus : entre deux donjons, le tank tue seul avec elle.
+Un point d’Endurance vaut 1,0 % de la vie d’un tank habillé pour son niveau à 30, 0,36 % à 59, quand un point de défense évite toujours les mêmes coups : aucun nombre unique ne va. La Force garde 0,5 et l’arme 1,7 : entre deux donjons, le tank tue seul avec elles. Au niveau 60, où ses combats répondent, les poids d’avant restent (défense 0,5, armure 0,05, esquive 0,3).
 
 **Ce que chaque main tient.** Armes prend une arme à deux mains, et rien dans la main gauche. Fureur prend deux armes dès qu’il sait les manier, ou une à deux mains. Protection prend un bouclier. S’il porte une arme à deux mains, la page lui propose quand même des armes à une main et des boucliers, et dit pourquoi.
 

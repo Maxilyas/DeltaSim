@@ -44,6 +44,9 @@ function D.counts()
  return now and now.side=="hold" and (D.aim()=="hold" and lasts or strikes) or nil
 end
 
+-- Before level 60 (Foe.lua, F.outlasts). Shield Block comes at level 16: with it, thirty real Warriors block thirteen blows in a hundred
+-- more than their shields say (docs/AVANT-60.md).
+function DeltaSimFoe.brings(p) return (D.facing(p,{taken=D.STANCE.taken,raised=p.level>=16 and .13 or 0})) end
 function D.guard(c,p,foe)
  local T,known,price=c.talents,c.known,c.price
  local function t(name) return T[name] or 0 end

@@ -84,7 +84,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ![A level 27 Rogue](media/en/niveau-27.jpg)
 
-From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in-beta). Before that, and at these levels for a tank or a healer, DeltaSim compares the stats of both items, on the same bar.
+From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in-beta). A tank reads [how long he would hold](#how-long-you-would-hold) there. Before that, and at these levels for a healer, DeltaSim compares the stats of both items, on the same bar.
 
 - **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. Without a DPS, the difference that weighs the most stands on its right.
 
@@ -108,6 +108,13 @@ All nine classes have a DPS from level 10 on, in every role that deals damage. O
 - **To turn it off**: Settings, **My fight**. The stats then take its place again.
 
 ![Your DPS, the estimate, and the real players of your class](media/en/vrais-joueurs.jpg)
+
+#### How long you would hold
+
+A Protection Warrior or Paladin and a Bear Druid read “≈ +4% survival” from level 10 on: without heals, in a dungeon of your level, you would stay up 4% longer with this item. The same bar, the same beta, no DPS.
+
+- **You level alone?** The answer holds for you too: the margin counts it. And the weapon, Strength, all that helps you kill stays in the answer. A weapon that hits harder and holds less is a trade-off: that one is yours to make.
+- **“Uncertain” between health and armor** often means that it depends on your healer: the more he heals you, the more armor counts. Shift says so.
 
 On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 

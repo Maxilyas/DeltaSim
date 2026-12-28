@@ -127,15 +127,27 @@ local GLOW,ROAR=120,48
 local FORM,FED,ANGER=2.15,5,4.5
 -- A press is remembered during the last 0.4 s of a cooldown (spell_queueing.go). One of Maul holds 50 ms later (maul.go).
 local QUEUE,PRESS=.4,.05
+-- He dodges .9 % without Agility (base_stats_auto_gen.go), and Feral Swiftness gives him two points a rank. The armor of Thick Hide,
+-- a point a rank for each of his levels and one for each point of defense, is multiplied as that of his pieces is.
+local function brings(t,hide,level)
+ return {dodge=.9+2*t"feralSwiftness"+2*t"naturalReaction",hide=hide,tough=hide*t"thickHide",skin=level*hide*t"thickHide"}
+end
+-- Before level 60 (Foe.lua, F.outlasts). Bear Form comes at level 10 and Dire Bear Form at level 40: each has its armor, and its life by
+-- level (spells 1178 and 9635).
+function F.brings(p)
+ local level=p.level
+ local own=brings(function(name) return p.talents[name] or 0 end,level<40 and 2.8 or HIDE,level)
+ own.hearty,own.grown=1+.04*(p.talents.heartOfTheWild or 0),level<40 and 20+18*(level-10) or 600+32*(level-40)
+ return own
+end
 function D.guard(c,p)
  local T,gear,sets=c.talents,p.equipment or {},p.sets or {}
  local function t(name) return T[name] or 0 end
  local idol=gear[18]
  c.tank=true
- -- He dodges .9 % without Agility (base_stats_auto_gen.go), and Feral Swiftness gives him two points a rank. The armor of Thick Hide,
- -- sixty points a rank and one for each point of defense, is multiplied as that of his pieces is.
- c.creature=F.sheet(p,{dodge=.9+2*t"feralSwiftness"+2*t"naturalReaction",life=p.maxHealth,weakens=205,
-  hide=HIDE,tough=HIDE*t"thickHide",skin=60*HIDE*t"thickHide"})
+ local own=brings(t,HIDE,60)
+ own.life,own.weakens=p.maxHealth,205
+ c.creature=F.sheet(p,own)
  c.menace=FORM*F.arm(c,c.creature)
  local cheaper=t"ferocity"+(idol==23198 and 2 or 0)
  c.price={maul=COST.maul-cheaper,swipe=COST.swipe-cheaper,bite=COST.bite-t"ferocity",lacerate=COST.lacerate-t"shreddingAttacks",roar=COST.roar}

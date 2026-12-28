@@ -128,9 +128,11 @@ local function factual(item,plan,required)
     if v.craft then remark(v.craft) end
     if v.told then remark(v.told) end
     if row.plain then v.plain=true;remark(T("fact.plain")) end
-    local rare=row.list.fights and S.beta.rare(item.id)
+    local fights=row.list.fights
+    local rare=fights and not fights.side and S.beta.rare(item.id)
     if rare then remark(T("beta.rare",rare)) end
-    add(v.warnings,T(row.list.fights and "beta.limit" or "fact.limit"))
+    if fights and fights.torn and row.open=="mixed" then remark(T("beta.torn")) end
+    add(v.warnings,T(fights and S.facts.said("beta.limit",fights) or "fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end
    for _,fact in ipairs(row.list) do add(v.reasons,S.facts.text(fact)) end
@@ -416,7 +418,7 @@ end
 function V.unsure(v)
  local fights=v.facts and v.facts.fights
  if fights then
-  local text=T(still(fights) and "beta.even" or "beta.within",comma(string.format("%.1f",math.max(.1,fights.margin))))
+  local text=T(S.facts.said(still(fights) and "beta.even" or "beta.within",fights),S.facts.within(fights))
   return v.open=="mixed" and (V.sides(v) or V.reading(v)).."   ·   "..text or text
  end
  if v.open=="mixed" then return V.sides(v) or V.reading(v) end
@@ -435,7 +437,7 @@ function V.origin(v,later)
  local function add(key,...) out[#out+1]=T("origin."..key,...) end
  -- The piece on trial has the enchant of the one it replaces.
  local function charm() if v.lost then add("enchantLost",v.lost) elseif v.enchant then add("enchant",v.enchant) end end
- if v.view or not v.delta then add("facts");if v.facts and v.facts.fights then add("beta") else if v.tilt then add("bar") end;out[#out+1]=S.beta.hint() end;charm()
+ if v.view or not v.delta then add("facts");if v.facts and v.facts.fights then add(S.facts.said("beta",v.facts.fights)) else if v.tilt then add("bar") end;out[#out+1]=S.beta.hint() end;charm()
  elseif S.ep then add("score");add("scoreWhy")
  else
   add("fights",v.samples or 0);charm()
