@@ -343,6 +343,8 @@ local function read(b)
  of.fights,of.seed,of.sheet,of.on=nil,nil,M.copy(b),S.beta.on()
  local plain=R.plain
  if not plain or plain.rows~=R.rows or not S.same(plain.of,of) then plain,R.plain=nil,nil end
+ -- A trainer taught him plate: the client says it of each piece, and nothing of it is on the sheet.
+ for _,row in ipairs(plain and R.rows or {}) do if row.change and row.change.armor and S.facts.wearable(row) then plain,R.plain=nil,nil;break end end
  local list,rest,here={},{},{}
  if plain then for _,row in ipairs(R.rows) do if row.told then list[#list+1]=row end end
  else

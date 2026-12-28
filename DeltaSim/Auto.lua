@@ -386,10 +386,14 @@ local function inputs()
  local base=L.baseline()
  -- What his weapon lacks is written on the sheet by the last profile made from it (Beta.lua), sometimes a level late: his level and his skills say it.
  base.lack=nil
+ -- Before level 60, what weighs in an answer without being on the sheet: his own talents while the Workshop tries others, where they go, the
+ -- second weapon that a trainer taught him.
+ local facts=S.facts.available()
  return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,measure=S.measure,base=base,level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
-  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil,
-  company=S.facts.available() and (S.facts.company(S.live) or {}).id or nil,fights=S.beta.on() and S.beta.stamp or nil,answer=S.beta.answer()}
+  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=facts and S.facts.skills() or nil,
+  learned=facts and S.live.talents or nil,strikes=facts and S.path.strikes() or nil,dagger=facts and S.path.dagger() or nil,dual=facts and S.facts.dual() or nil,
+  company=facts and (S.facts.company(S.live) or {}).id or nil,fights=S.beta.on() and S.beta.stamp or nil,answer=S.beta.answer()}
 end
 A.inputs=inputs
 -- Persist only compact completed comparisons. Never persist frames, profiles with

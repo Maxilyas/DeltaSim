@@ -107,7 +107,7 @@ function low.pieces(step)
     -- What the lines say of it: its number, never a DPS.
     if #v.rows==1 and n%5==0 then
      local short,long=said(item,v,"stats"),said(item,v,true)
-     assert((math.abs(f.delta)<.05 or short:find(S.facts.cell(f).text,1,true)) and long:find(T("tip.beta"),1,true) and not short:find("DPS",1,true) and not long:find("DPS",1,true),short.."\n====\n"..long)
+     assert((math.abs(f.delta)<.05 or short:find(S.facts.cell(f).text,1,true) or S.verdict.against(row) and short:lower():find(T(S.facts.said("tip.even",f),S.facts.within(f)):lower(),1,true)) and long:find(T("tip.beta"),1,true) and not short:find("DPS",1,true) and not long:find("DPS",1,true),short.."\n====\n"..long)
      assert((long:find(T("beta.torn"),1,true)~=nil)==(f.torn~=nil and row.open=="mixed"),long)
     end
    end

@@ -442,6 +442,8 @@ local function around(sheet)
  if parted.model~=model or not S.same(parted.worn,sheet) then parted={model=model,worn=M.copy(sheet),n=0} end
  return model or nil
 end
+-- A point of weapon skill changes the profile of a sheet that stays the same, and what separates a piece from the worn one (Facts.lua).
+function B.learnt() base,version,parted=nil,nil,{n=0} end
 -- One exchange: {delta,margin,n}, n fights of its own or none for an estimate. Nil until something is known of it.
 local known,order,waiting={},{},{}
 local wake
@@ -488,7 +490,7 @@ local function unmoved(q,terms) for _,t in ipairs(terms) do if (t.step.turn or 0
 function B.still(q)
  local m=B.on() and around(L.baseline())
  if not m or m~=q.model or (m.own.n or 0)~=q.own or not unmoved(q,m.probe) then return false end
- for s in pairs(q.steps) do if (s.turn or 0)>q.turn then return false end end
+ for s in pairs(q.steps) do if (s.turn or 0)>q.turn or s.n==0 then return false end end
  return true
 end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the

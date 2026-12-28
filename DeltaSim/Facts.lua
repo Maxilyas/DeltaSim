@@ -533,7 +533,7 @@ events:SetScript("OnEvent",function(_,event)
   if event=="SKILL_LINES_CHANGED" then learned=true end
   if learned and not InCombatLockdown() and not UnitAffectingCombat("player") then
    learned=nil;lines={}
-   if F.available() and S.loot then S.loot.invalidate() end
+   if F.available() and S.loot then if S.beta then S.beta.learnt() end;S.loot.invalidate() end
   end
   return
  end
