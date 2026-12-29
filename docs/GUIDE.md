@@ -1,4 +1,4 @@
-# DeltaSim 0.47.1 • Guide de jeu
+# DeltaSim 0.48.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -22,7 +22,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, une bleue sur ce qui améliore [une autre de tes tenues](#plusieurs-tenues), un signe ambre sur ce qui mérite un regard. Aussi dans les sacs de Bagnon, BetterBags ou ElvUI |
 | Sur les récompenses d’une quête | La même flèche, sur celle à prendre, quand tu acceptes la quête comme quand tu la rends |
 | Sur un jet de butin | La même flèche, sur l’objet mis aux dés |
-| En combat | L’infobulle garde les réponses déjà connues. Rien n’est calculé |
+| En combat | Une pièce aux dés ou sous la souris a sa réponse. Tout le reste attend la fin du combat |
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |
 
 **Pour quel rôle ?** Une petite ligne grise le dit sous les premières infobulles, puis chaque fois que ton rôle change : « Rôle : Vindicte ». Maj le dit toujours, avec d’où il vient. Tant que tes talents ne nomment aucun rôle, c’est le plus courant de ta classe, « par défaut » : si tu soignes ou si tu protèges, choisis le tien en bas de la fenêtre, sinon les réponses sont pour quelqu’un d’autre. Un Voleur et un Chasseur n’ont qu’un rôle : rien n’est écrit.
@@ -259,6 +259,7 @@ Ce qu’un DPS ne compte pas : ta survie et tes soins, qui ont [leur propre mesu
 - Un objet, une quête, un enchantement, un ensemble, un boss, une faction : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde, et reste s’il ne connaît pas la créature.
 - Les lieux viennent de la base de WoWSims Forever. Un objet sans source connue n’est pas proposé sur la carte.
 - Le prix d’un enchantement ou d’une pièce demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé. Avec lui, les pièces que d’autres joueurs vendent entrent dans la carte, dans ton budget.
+- **À l’hôtel des ventes**, une case sous la liste du jeu, « Seulement ce qui m’améliore », cache tout le reste. Une flèche se pose devant le prix, et le nombre au bout de la ligne dit ce que tu y gagnes, en DPS, en soins ou en survie selon ton rôle. Tu cherches et tu achètes comme avant.
 - Avant le niveau 60, l’hôtel des ventes est toujours sur la carte : quel suffixe chercher sur une pièce verte, emplacement par emplacement, comme « … du Tigre ». Personne ne sait ce qui y est en vente aujourd’hui : ce n’est jamais « Commence ici ».
 - Seul le contenu sorti est proposé. **Réglages**, puis **Mon combat**, permet de voir la suite.
 
@@ -289,7 +290,7 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 ## Si quelque chose ne va pas
 
 - **« Il manque une information »** : la page dit laquelle. Le plus souvent, les talents n’ont pas pu être lus. Choisis une spécialisation dans l’Atelier, ou colle un code WoWSims.
-- **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
+- **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. En combat, seules les pièces aux dés et celle sous la souris sont calculées.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
 - **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
 - **Un message d’erreur, ou un conseil qui te paraît faux** : **Réglages**, puis **Un souci ?**. La page dit ce que le jeu ne donne pas à DeltaSim. **Sélectionner**, puis Ctrl+C, copie un texte qui le dit aussi, avec tes derniers combats. Colle-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec une phrase : ce que tu faisais, ce que tu attendais. Aucun nom n’y est écrit. `/console scriptErrors 1` affiche le texte des erreurs.

@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.47.1"
+A.build="0.48.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -15,9 +15,16 @@ local function combat() return InCombatLockdown() or UnitAffectingCombat("player
 local function enabled() return A.started and DeltaSimDB and DeltaSimDB.lootAuto end
 -- calm: the pieces have their answer of today. What is left are fights for the level to come.
 local awake,calm=false,false
-local function wake()
- if not combat() then if not awake then calm=false end;awake=true;frame:SetScript("OnUpdate",update) end
+-- What cannot wait for the end of a fight: the piece under the mouse, then those put to the dice, that have a few minutes at most.
+local function pressing()
+ if not enabled() or not S.live or S.stale then return end
+ if focus then return focus.item end
+ for _,r in ipairs(L.rolls) do if r.item and not cache[r.item.key] then return r.item end end
 end
+local function wake()
+ if not combat() or pressing() then if not awake then calm=false end;awake=true;frame:SetScript("OnUpdate",update) end
+end
+function A.press() if combat() then wake() end end
 -- From level 50 on, the same pieces also fight as if the character were level 60 (Companion.lua).
 local needsPrecision
 -- Something to compute for that level: a first answer, or more fights for the piece under the mouse.
@@ -39,7 +46,7 @@ function A.idle() return not awake or calm end
 -- A first idea for the pieces that wait for their fights: {[key]={[slot]={delta, margin}}}. The steps behind it are
 -- those of the goals (Estimate.lua). It is for the pages alone: no sign, no reminder, no verdict comes from it.
 local guesses,gauge,vague={},nil,false
-local lacking={} -- the steps that wait for who asks what a statistic is worth
+local lacking,aims={},{} -- the steps that wait for who asks what a statistic is worth: how often each was asked for, and for how many fights
 function A.guess(item) return enabled() and not cache[item.key] and guesses[item.key] or nil end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function shown() return S.frame and S.frame:IsShown() and true or false end
@@ -74,8 +81,10 @@ local function allowed(t)
  return (t==GameTooltip or t==ItemRefTooltip or t==AtlasLootTooltip) and not (t.IsForbidden and t:IsForbidden())
 end
 -- What the player looks at can use what he allows: the window, or the bags that wait for their signs. Under a tooltip, never more than
--- the normal share. The rest of the time the work stays gentle.
+-- the normal share. The rest of the time the work stays gentle, as during a fight.
 function A.pace()
+ if combat() then return 2 end
+ if S.auction and S.auction.busy() then return DeltaSimDB.budget end
  if shown() or S.bags and S.bags.open() then return DeltaSimDB.budget end
  for t in pairs(watching) do if allowed(t) and t:IsShown() then return math.min(5,DeltaSimDB.budget) end end
  return 2
@@ -229,6 +238,13 @@ local function current(t,w)
  end
  return true
 end
+-- Does somebody wait for an answer during a fight? A roll is open, or a piece is under the mouse: what its number lacks is measured (Beta.lua).
+function A.waited()
+ if not enabled() or not S.live or S.stale then return false end
+ for _,r in ipairs(L.rolls) do if r.item then return true end end
+ for t,w in pairs(watching) do local ok,yes=pcall(current,t,w);if ok and yes then return true end end
+ return false
+end
 local function replace(t,w,r,clear)
  if not current(t,w) then watching[t]=nil;return end
  local texts,wide=paintText(w.item,r,w.room)
@@ -265,7 +281,7 @@ local function fit(t,w)
  replace(t,w,cache[k] or (job and not job.ahead and job.item.key==k and job.result.best and job.result),false)
 end
 local function notify(key,r,clear)
- if combat() then return end
+ if combat() and not (key and r) and not S.stale then return end
  for t,w in pairs(watching) do
   if not key or w.item.key==key then
    if not pcall(replace,t,w,r,clear) then watching[t]=nil end
@@ -308,7 +324,6 @@ local function unknown(t,link)
  t:AddLine(text,1,1,1,false)
  unread[t]={link=link,index=index,line=lineAt(t,index)}
 end
--- In a fight nothing is computed: an answer that is known already still shows.
 local function onItem(t,data)
  local fighting=combat()
  if not allowed(t) or (not enabled() and not (S.state and S.state.wishes)) then return end
@@ -326,7 +341,7 @@ local function onItem(t,data)
     (t==AtlasLootTooltip or info and info.getterName=="GetItemByID") then link="item:"..data.id end
  if not usable(link) or type(link)~="string" then return end
  local v=L.parse(link,title)
- if fighting and not (v and enabled() and cache[v.key] and S.live and not S.stale) then return end
+ if fighting and not (v and enabled() and S.live and not S.stale) then return end
  if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) and S.facts.taught(link)~=false then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
  if info and info.getterName=="GetBagItem" and L.mine(v.key) then return end
@@ -365,8 +380,8 @@ local function onItem(t,data)
  watching[t]=w
  hinted(v.key)
  if not fighting and w.wide and not w.room and C_Timer and C_Timer.After then C_Timer.After(0,function() pcall(fit,t,w) end) end
- if fighting then return end
- if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
+ -- A fight gives a piece its first answer, and no more (skirmish).
+ if not cache[v.key] or not fighting and (needsPrecision(cache[v.key]) or ahead(v,true)) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end
   wake()
  end
@@ -464,9 +479,14 @@ local function rebuild()
  redraw()
 end
 -- What one statistic is worth is asked under the mouse, for a piece that is not in the bags (Shares.lua): its few steps are measured like theirs.
-function A.weigh(steps)
- if not enabled() then return end
- for _,s in ipairs(steps) do lacking[s]=true end
+-- wanted: he asked for it himself, with the box of the auction house (Auction.lua): the comparisons that go alone may be off.
+-- few: so many fights are enough for a first idea.
+function A.weigh(steps,wanted,few)
+ if not (enabled() or wanted and A.started) then return end
+ for _,s in ipairs(steps) do
+  lacking[s]=(lacking[s] or 0)+1
+  aims[s]=math.max(aims[s] or 0,few or s.rare and 600 or 200)
+ end
  vague=true;wake()
 end
 -- Reads the waiting pieces as differences with the worn equipment, then measures what is not known of them yet.
@@ -502,7 +522,7 @@ local function estimate()
  end
  -- A step asked for before a change of outfit belongs to the profile of that outfit: measured with this one, it would spoil it for good.
  local function ours(s) return model.steps[s.name]==s end
- for s in pairs(lacking) do if ours(s) then only[s]=true else lacking[s]=nil end end
+ for s in pairs(lacking) do if ours(s) then if aims[s]>30 then only[s]=true end else lacking[s],aims[s]=nil,nil end end
  local first=Q.first()
  while true do
   for _,one in ipairs(list) do
@@ -516,7 +536,18 @@ local function estimate()
   rest()
  end
  local some=next(lacking)
- for s in pairs(lacking) do if ours(s) then Q.measure(model,s,s.rare and 600 or 200,fights) end;lacking[s]=nil;rest() end
+ -- First ideas before the rest, then the one that the most pieces wait for (Auction.lua).
+ while next(lacking) do
+  local s,most
+  for one,times in pairs(lacking) do
+   local rank=times-1000*(aims[one] or 0)
+   if not s or rank>most or rank==most and one.name<s.name then s,most=one,rank end
+  end
+  local n=aims[s] or 200
+  if ours(s) and s.n<n then Q.measure(model,s,n,fights) end
+  if (aims[s] or 0)<=n then lacking[s],aims[s]=nil,nil end
+  rest()
+ end
  -- The client fills the tooltip of the mouse again, never a link of the chat.
  if some then A.refresh() end
 end
@@ -619,6 +650,7 @@ end
 function A.focused() return enabled() and focus~=nil end
 -- Pieces of the bags still wait for their estimate, a matter of an instant.
 function A.guessing() return enabled() and awake and (vague or dirty) or false end
+local play
 local function work(dt)
  local planner=S.planner
  local goals=S.goals
@@ -692,7 +724,11 @@ local function work(dt)
   if job and more then job.asked=true end
   if not job then return end
  end
- local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or A.pace())
+ play((focus or wanted) and math.min(5,DeltaSimDB.budget) or A.pace())
+end
+-- The comparison goes on for so many milliseconds. Over, everybody has its answer.
+function play(budget)
+ local ok,res=job.advance(budget)
  if not ok then
   A.lastError=res
   if job.n>60 then
@@ -723,6 +759,26 @@ local function work(dt)
  job=nil
  redraw()
 end
+-- During a fight: the first answer of what cannot wait, the same as after it, and nothing else. Below level 60 it takes a millisecond, once. At
+-- level 60 its fights take two of each image. Who held the engine has let it go when the fight began.
+local function skirmish(dt)
+ local v=pressing()
+ if not v then sleep();return end
+ if S.engaged() or S.planner.running or S.goals.holding or S.worth.holding or S.bench.holding or S.beta.holding then return end
+ if focus then
+  local w=watching[focus.t]
+  local ok,valid=false,false
+  if w then ok,valid=pcall(current,focus.t,w) end
+  if not ok or not valid or w.item.key~=v.key or cache[v.key] then focus=nil;attend();return end
+  focus.delay=focus.delay-dt
+  if focus.delay>0 then return end
+ end
+ if job and (job.item.key~=v.key or job.ahead) then job=nil end
+ if not job then start(v) end
+ if job then play(A.pace()) end
+ -- The bags are not read before the end: the roll takes its answer from here.
+ if cache[v.key] then for _,r in ipairs(L.rolls) do if r.item and r.item.key==v.key then r.item.result=cache[v.key] end end end
+end
 local function requestScan(afterLoad)
  if not enabled() and not (L.bankOpen and L.source==3 and S.frame and S.frame:IsShown()) then return end
  scan=nil;scanDelay=afterLoad and .05 or .16
@@ -746,7 +802,7 @@ local function startScan()
  end)
 end
 local function tick(self,dt)
- if combat() then sleep();return end
+ if combat() then skirmish(dt);return end
  if scanDelay then
   scanDelay=scanDelay-dt
   if scanDelay<=0 then scanDelay=nil;startScan() end
@@ -762,7 +818,8 @@ local function tick(self,dt)
   end
   if not focus then return end
  end
- if not enabled() then
+ -- What he asked for himself goes on without them (A.weigh).
+ if not enabled() and not next(lacking) then
   if not scan and not scanDelay then sleep() end
  elseif not scanDelay or focus or job then work(dt) end
 end
@@ -777,9 +834,10 @@ function A.reset()
  job=nil;gauge=nil;guesses={};focus=nil;asked={};context=nil;cache={};extra={};A.done=0;A.lastError=nil
  if enabled() then
   notify(nil,nil)
-  if not combat() then attend() end
+  attend()
   delay=.25;A.collect()
  end
+ if S.auction then S.auction.wake() end
  if S.bags then S.bags.refresh() end
 end
 local function startSession()
@@ -820,6 +878,8 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
  if not A.started then return end
  if event=="PLAYER_REGEN_DISABLED" then
   sleep();job=nil;gauge=nil;focus=nil;asked={};scan=nil
+  -- What was on the screen already keeps waiting: the game never fills a link of the chat again.
+  if enabled() then attend();if focus then wake() end end
  elseif event=="BANKFRAME_OPENED" then
   L.bankOpen=true;requestScan()
  elseif event=="BANKFRAME_CLOSED" then

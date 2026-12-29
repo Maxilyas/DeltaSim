@@ -69,7 +69,7 @@ La liste elle-même se fait en une image. Un objet vert y est lu une fois pour s
 
 ### Un seul calcul à la fois
 
-Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. Si elle se ferme au milieu d’un combat, sa série est perdue. En combat, tout s’arrête.
+Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. Si elle se ferme au milieu d’un combat, sa série est perdue. En combat, tout s’arrête, sauf la première réponse de [ce qui ne peut pas attendre](QUETES.md#pendant-un-combat).
 
 Les longues recherches (la meilleure tenue, les meilleurs talents, les meilleures habitudes) se partagent un seul ouvrier, `Planner.lua`. Tant que `P.running` est vrai, tous les autres attendent. `P.run(tâche)` lance une recherche, et l’arrête d’elle-même si la fiche ou le combat change.
 

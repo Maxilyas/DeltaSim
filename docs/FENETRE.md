@@ -43,6 +43,19 @@ Des joueurs se le demandent pour former un groupe. Il ne sert donc que s’il es
 - **Il se tait** quand un autre addon chargé l’affiche déjà, reconnu à son dossier (« gearscore » ou « tacotip »). Un module de Titan Panel écrit dans sa propre barre : il ne compte pas. **Réglages**, **Alertes**, **GearScore** le coupe, et dit quel addon l’affiche.
 - **Il n’entre nulle part** : aucun verdict, aucun tri, aucun texte ne le lit, et `tests/gearscore.py` refuse qu’un autre fichier en parle.
 
+## À l’hôtel des ventes
+
+`Auction.lua` ajoute une case sous la liste du jeu, « Seulement ce qui m’améliore ». Une flèche se pose devant le prix et le gain au bout de la ligne : des DPS, des soins ou de la survie, selon le rôle.
+
+- **La liste reste celle du jeu.** Elle lit une table de résultats qu’elle remplit elle-même (`AuctionHouseFrame.BrowseResultsFrame.browseResults`). Case cochée, cette table garde les pièces qui améliorent le personnage, dans l’ordre du jeu : trier par prix marche donc comme avant. Case décochée, c’est la table du jeu, entière.
+- **Seulement un gain sûr, et portable aujourd’hui.** L’estimation doit sortir de sa marge ; une pièce au-dessus du niveau du personnage, d’une armure qu’il ne porte pas ou déjà sur lui reste cachée. « Et les effets à lire » ajoute celles dont un effet n’est pas compté.
+- **Une réponse par pièce et par suffixe**, sans un combat à elle : la somme de ses statistiques (`Estimate.lua`), la comparaison de son niveau, ou ses points. Elle s’oublie quand la tenue, le rôle ou le but changent, et la liste se refait.
+- **Au niveau 60, deux tours.** Trente combats par statistique écartent ce qui est loin d’être un gain. Ce qui reste en attend deux cents : avec trente, un Prêtre Sacré lisait 10 gains sur 25. La première recherche d’une tenue se trie en 7 à 30 secondes, les suivantes en trois. Les clairs gains sont là dès les premières. Jamais en combat.
+- **Sa place.** Avec un prix à trois chiffres d’or, il ne reste que 27 points devant lui : la flèche seule y tient. Un long nom n’en laisse aucun après lui. La colonne de la quantité, un seul chiffre pour une pièce, en a toujours quarante.
+- **Rien n’est cherché ni acheté.** Le jeu envoie ses résultats par paquets, et n’en demande la suite que près du bas de la liste. Avec trois lignes gardées, cette fin est toujours proche, et le jeu redemandait à chaque dessin. Case cochée, l’addon s’en charge : la suite de la recherche du joueur, une fois par seconde au plus, jamais avant la réponse précédente (`hold`).
+- **L’onglet d’un autre addon**, comme celui d’Auctionator, a sa propre liste : le filtre n’y est pas. L’infobulle d’une pièce y répond toujours.
+- **Une limite.** Case cochée, la liste du jeu lit une table de l’addon. Tant que l’hôtel des ventes est ouvert, le jeu peut donc refuser un clic protégé dans les sacs, comme la pierre de foyer. Personne ne l’a encore essayé. Case jamais cochée, rien n’est touché.
+
 ## Ce qui est à l’essai
 
 ![La barre dorée](media/essai.jpg)
@@ -139,7 +152,7 @@ La fenêtre, les infobulles, les petites fenêtres et la phrase pour la discussi
 - **Leur banque** : une case y dit son onglet (`GetBankTabID`), et n’a pas de sac. Celle d’ElvUI le fait aussi, mais personne ne l’a encore vue en jeu.
 - **Le sac d’un autre personnage**, ou une banque de guilde, peut occuper la même case. Un signe demande donc que la case montre l’image de ce qui s’y trouve vraiment, et le même lien quand l’addon le garde (`honest`).
 - **Une fenêtre qui se rouvre** ne redessine pas toujours ses cases : un petit cadre à l’intérieur entend l’ouverture (`watch`).
-- **En combat**, tous les signes partent et rien n’est lu.
+- **En combat**, tous les signes partent et les sacs ne sont pas lus. La pièce sous la souris reçoit quand même [sa réponse](QUETES.md#pendant-un-combat).
 
 `tests/ingame.py` joue les trois façons de faire. Un addon qui n’appelle pas la fonction du jeu n’aura pas de signe, et rien d’autre ne change.
 
@@ -250,6 +263,7 @@ DeltaSim s’inscrit auprès de Baganator quand cet addon propose `RegisterUpgra
 - `tests/essential.py` : mots et nombres de la page 1, page vide, pièce déposée, visite guidée, petit écran.
 - `tests/display.py`, `tests/progression.py` : navigation, réglages, anciennes sauvegardes, niveaux 1 à 60.
 - `tests/dock.py` : accrochage, refus, combat, touches, clic droit sur un essai, DPS sous le niveau, retour à la fenêtre libre.
+- `tests/auction.py` : un hôtel des ventes qui fait ce que fait celui du client, ses paquets, chaque réponse contre l’infobulle de la même pièce, et rien d’acheté.
 - `tests/gearscore.py` : les nombres de la formule, ce qui manque, l’autre addon, le réglage, la place.
 - `tests/explain.py`, `tests/names.py`, `tests/api.py` : explications, noms du client, table publique.
 - `tests/social.py` : la tenue d’un autre joueur, les phrases pour la discussion, la progression et ses sauvegardes.

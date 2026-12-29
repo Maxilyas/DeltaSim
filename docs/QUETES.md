@@ -12,7 +12,7 @@ Une flèche marque la récompense à prendre et l’objet qui vaut un jet, sur l
 - **Une flèche bleue** marque ce qui n’est mieux que dans [une autre tenue](TENUES.md).
 - **Un seul objet** porte le signe qu’il aurait dans les sacs. Ce qui est moins bien n’en porte pas.
 - Les mêmes boutons servent à une quête proposée et à une quête à rendre (`QuestInfoFrame.rewardsFrame.RewardButtons`). La fenêtre d’un jet donne le numéro de son jet (`GroupLootFrame1` à `4`, `rollID`). Sans eux, aucun signe et aucune erreur.
-- Les signes partent en combat, et quand la fenêtre se ferme : le jeu réemploie ses boutons.
+- Les signes d’une quête partent en combat, celui d’un jet [reste](#pendant-un-combat). Tous partent quand la fenêtre se ferme : le jeu réemploie ses boutons.
 
 ## La fenêtre de quête
 
@@ -71,12 +71,23 @@ Une pièce incertaine est toujours comptée à côté d’une pièce supérieure
 
 Chaque objet mis aux dés reçoit d’abord sa première réponse : 60 combats, ou 24 quand l’écart est net. L’objet affiché est ensuite prolongé en premier, puis les autres. Un jet passe avant une quête ouverte en même temps, car son temps est limité. Sans comparaison automatique, il reste 60 combats et le bouton **Affiner**.
 
+## Pendant un combat
+
+Un jet dure jusqu’à trois minutes (180 secondes dans un donjon, lu chez un joueur), et il commence souvent alors que le groupe se bat encore. Jusqu’à la 0.47, sa réponse n’arrivait qu’après.
+
+- **Deux choses seulement** reçoivent leur première réponse en combat : la pièce sous la souris, puis celles qui sont aux dés (`pressing`, `skirmish`, `Auto.lua`). C’est la même qu’après le combat. Dans la bêta, ce qui manque à leur nombre se mesure aussi (`hushed`, `Beta.lua`).
+- **2 ms par image.** Avant le niveau 60, une réponse prend une milliseconde environ, une fois. Au niveau 60, un tiers de seconde en général, deux au plus sur quatre personnages mesurés.
+- **Le reste attend** : les sacs, les objectifs, les pages, la réponse plus précise, et ce que vaut chaque statistique avec Maj.
+- **Aucune fenêtre ne s’ouvre.** La flèche est sur la fenêtre du jeu, le nombre dans son infobulle.
+- **Rien du personnage n’est lu.** Le client peut cacher ses statistiques en combat : la réponse part de la fiche lue avant. Une arme changée au milieu du combat rend cette fiche fausse, et l’addon se tait jusqu’à la fin.
+- `tests/melee.py` compare chaque réponse, mot pour mot, à celle d’après le combat.
+
 ## Quand 60 combats ne suffisent pas
 
 L’écart reste trop près de sa marge, ou la pièce va à deux emplacements que ces combats ne départagent pas ([pourquoi](MOTEUR.md#longueur-des-séries)). Les deux fenêtres prolongent alors le calcul à 200, puis 600 combats.
 
 - La réponse déjà affichée reste à l’écran, avec « Calcul prolongé… » en bas.
-- Le calcul s’arrête quand la quête ou le jet se ferme, en combat, ou si l’équipement change.
+- Le calcul prolongé s’arrête quand la quête ou le jet se ferme, en combat, ou si l’équipement change.
 - L’infobulle d’une ligne donne la marge de chaque emplacement.
 - **Départager**, dans la fenêtre de quête, pousse à 1 000 combats et disparaît quand il n’apporterait plus rien.
 

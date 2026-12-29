@@ -59,6 +59,11 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.48.0
+
+- New: at the auction house, a box under the list of the game, "Only what makes me better". It keeps the items that improve you in your role (damage, healing or survival), in the order of the game, with what you gain at the end of each line. You search and buy as before. It works in the tab of the game, not in the one of another addon.
+- New: an answer during a fight, for an item you roll for and for the one under your mouse. It used to wait for the end of the fight. Everything else still waits.
+
 ## Changelog · 0.47.1
 
 - Fixed: at level 60, the page of a slot could say "nothing better" when something was. It favored the set you wear and tried one item per place. The items that are worth the most to your character are now looked at as well, for all nine classes.

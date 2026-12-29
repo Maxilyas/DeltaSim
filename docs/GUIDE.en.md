@@ -1,4 +1,4 @@
-# DeltaSim 0.47.1 • Player guide
+# DeltaSim 0.48.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -24,7 +24,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 | On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look. In the bags of Bagnon, BetterBags or ElvUI too |
 | On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
 | On a loot roll | The same arrow, on the item you roll for |
-| In combat | The tooltip keeps the answers it already has. Nothing is computed |
+| In combat | A piece you roll for, or under the mouse, has its answer. The rest waits for the end of the fight |
 | When you enter a dungeon | One line in the chat: what it can still improve |
 
 **For which role?** A small grey line says it under the first tooltips, then each time your role changes: “Role: Retribution”. Shift always says it, and where it comes from. As long as your talents name no role, it is the most common one of your class, the “default”: if you heal or tank, choose yours at the bottom of the window, or the answers are for somebody else. A Rogue and a Hunter have a single role: nothing is written.
@@ -261,6 +261,7 @@ What a DPS does not count: your survival and your healing, which have [their own
 - The names of items, quests, enchants, sets, bosses and factions come from the game, in its language. An English name shows until the client answers, and stays if it does not know the creature.
 - Places come from the WoWSims Forever database. An item without a known source is not suggested on the map.
 - The price of an enchant or of an item needs Auctionator and recent prices. Without a price, nothing is made up. With it, the items that other players sell join the map, within your gold.
+- **At the auction house**, a box under the list of the game, “Only what makes me better”, hides everything else. An arrow stands before the price, and the number at the end of the line tells what you gain, in DPS, healing or survival with your role. You search and buy as before.
 - Below level 60, the auction house is always on the map: which suffix to look for on a green item, slot by slot, like “… of the Tiger”. Nobody knows what is for sale there today: it is never “Start here”.
 - Only released content is suggested. **Settings**, then **My fight**, lets you see what comes next.
 
@@ -293,7 +294,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 ## If something goes wrong
 
 - **“Some information is missing”**: the page says what. Most of the time your talents could not be read. Choose a build in the Workshop, or paste a WoWSims code.
-- **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
+- **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. In combat, only the pieces you roll for and the one under the mouse are computed.
 - **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
 - **The window does not attach**: it opens alone when the screen is too narrow, when a quest, a vendor or the bank is open, or when your character window shows another page than your equipment.
 - **An error message, or advice that looks wrong to you**: **Settings**, then **A problem?**. The page says what the game does not give to DeltaSim. **Select**, then Ctrl+C, copies a text that says it too, with your last fights. Paste it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with a sentence: what you were doing, what you expected. No name is written in it. `/console scriptErrors 1` shows the text of the errors.
