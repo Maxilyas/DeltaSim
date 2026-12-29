@@ -244,8 +244,55 @@ local function page() if not S.frame:IsShown() then SlashCmdList.DELTASIM("") en
 assert(page()==S.text("page.fishing",S.yours(16,a)),page());S.state.hands=nil;S.read(true);assert(page()==S.text("error.fishing"),page())
 return "fishing: his own weapons are no news, no oil for the pole, the page says what it counts OK"'''))
 
-PARTS=("said","hunter","mine","pages","beasts","narrow","unskilled","fishing")
+def full(name,level):
+    """A weapon is worth the same whatever the skill of the day, on both sides: it rises, and the weapon stays. A Hunter read -13 DPS under a bow that adds
+    seven points a second to his gun (29 December 2026). What is far behind is told, and never counted."""
+    vm=beta.session(name,level)
+    print(name,level,vm.execute(r'''
+local V,L,W=S.verdict,S.loot,S.path;local top=5*S.live.level;DeltaSimDB.lootAuto=true
+local lacks={}
+C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="ligne "..id,rank=top-(lacks[id] or 0),maxRank=top,modifier=0} end}
+local function settle() for i=1,60 do pcall(mockDrain,3000);if S.auto.idle() and not S.beta.awake then return end end error("never at rest") end
+local function skill(all) lacks={};for id,n in pairs(all) do lacks[id]=n end;mockEvent("SKILL_LINES_CHANGED");mockEvent("PLAYER_REGEN_ENABLED");settle() end
+local ranged=S.class.key=="HUNTER";local slot=ranged and 18 or 16
+local ids={};for id,i in pairs(db.items) do if type(i)=="table" and i.low and i.speed and not i.suffix and M.fits(i,slot) and (ranged or i.hand==4) and (W.reach(id) or 99)<=S.live.level and (W.reach(id) or 0)>=S.live.level-8 and L.parse(mockItem(id)) then ids[#ids+1]=id end end
+-- The weakest one in his hands: many others are a gain.
+local function hits(id) local i=db.items[id];return (i.low+i.high)/i.speed end;table.sort(ids,function(a,b) if hits(a)~=hits(b) then return hits(a)<hits(b) end return a<b end)
+worn39[slot]=ids[1];if not ranged then worn39[17]=nil end;mockEvent("PLAYER_EQUIPMENT_CHANGED",slot);skill({})
+local function bare(text) return (text:gsub("|T.-|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r","")) end
+local own=S.facts.skill(db.items[ids[1]]).name
+local function read(id,shift) local item=L.parse(mockItem(id));local v=V.of(item,L.plan(item));local row=v.rows[1];local f=row.facts and row.facts.fights;return row.direction,f and ("%.6f %.6f"):format(f.delta,f.margin) or "-",bare(table.concat(V.lines(item,v,shift or false),"\\n")),V.answer(row),S.facts.skill(item.info),row end
+local list={};for j=2,#ids,math.max(1,math.floor(#ids/14)) do list[#list+1]=ids[j] end
+-- Until nobody asks for one more fight.
+for i=1,12 do local turns=S.beta.turns;for _,id in ipairs(list) do read(id);read(id,true) end;settle();if S.beta.turns==turns then break end;assert(i<12,"the fights never end") end
+local before={};for _,id in ipairs(list) do before[id]={read(id)} end
+local total=S.beta.total()
+local every={};for id=1,240 do every[id]=top-1 end
+local told,types=0,{}
+for _,way in ipairs({"new","worn","both"}) do
+ local set={};for _,id in ipairs({43,55,44,172,54,160,173,229,136,45,226,46,176,228}) do local mine="ligne "..id==own;if way=="both" or mine==(way=="worn") then set[id]=60 end end
+ skill(set)
+ assert(S.beta.total()==total,"another total, "..way)
+ for _,id in ipairs(list) do
+  local way_,number,text,face,line,row=read(id);local was=before[id]
+  assert(way_==was[1] and number==was[2] and face==was[4],db.items[id].name..", "..way..": "..tostring(way_).." "..number.." for "..tostring(was[1]).." "..was[2])
+  -- Another type, far behind, and a gain: one line says it. Nothing else changes in the tooltip.
+  local other=line.name~=own and line.rank<line.max-10
+  local said=S.text("answer.skill",line.name,line.rank,line.max)
+  assert((text:find(said,1,true)~=nil)==(other and face=="up"),text)
+  if other and face=="up" then told=told+1 else assert(text==was[3],text.."\\n--\\n"..was[3]) end
+  local long=select(3,read(id,true));if other and row.facts then assert(long:find(S.text("fact.skillFull",line.name,line.rank,line.max),1,true),long);types[line.name]=true end
+ end
+end
+assert(told>0 and next(types),"nothing told")
+-- On his page: the one in his hands, once, and he can hush it.
+local function tip() for _,e in ipairs(S.tips.rows()) do if e.key=="tip/skill" then return e end end end
+local one=assert(tip(),"his own weapon, far behind, and nobody says so");assert(one.name:find(own,1,true));one.go();assert(not tip());S.state.refused=nil
+skill({});assert(not tip());local small={};for id=1,240 do small[id]=10 end;skill(small);assert(not tip(),"ten points are no news")
+return ("%d weapons, three ways to be behind, the same answers; %d gains say what is still to raise OK"):format(#list,told)'''))
+
+PARTS=("said","hunter","mine","pages","beasts","narrow","unskilled","fishing","full")
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(said=[('PALADIN',40),('ROGUE',40),('MAGE',40),('DRUID.cat',40),('WARLOCK',20),('WARRIOR',40),('HUNTER',30),('SHAMAN.enhancement',40)],hunter=[(20,),(40,)],narrow=[("fr",),("en",)],unskilled=[("fr",),("en",)],fishing=[("ROGUE",40),("WARRIOR",40),("ROGUE",60)])
+    each=dict(said=[('PALADIN',40),('ROGUE',40),('MAGE',40),('DRUID.cat',40),('WARLOCK',20),('WARRIOR',40),('HUNTER',30),('SHAMAN.enhancement',40)],hunter=[(20,),(40,)],narrow=[("fr",),("en",)],unskilled=[("fr",),("en",)],fishing=[("ROGUE",40),("WARRIOR",40),("ROGUE",60)],full=[("HUNTER",40),("WARRIOR",40),("PALADIN",40),("SHAMAN.enhancement",40)])
     parallel.run("words",[(name,args) for name in names for args in each.get(name,[()])])

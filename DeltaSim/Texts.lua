@@ -178,7 +178,7 @@ local T={
  ["review.stale"]="Relis ton équipement.",["review.sheet"]="Vérifie le niveau et les talents.",["review.fallback"]="Talents de secours",
  ["review.then"]="Équipement au départ",["review.now"]="Équipement actuel",["review.swings"]="Attaques",["review.spell"]="Sort #%d",
  ["review.off"]="Sans %s : l’estimation en tire %s DPS.",["review.offIn"]="Sans %s dans %d de tes %d combats : l’estimation en tire %s DPS.",["review.offSome"]="Sans %s dans %d de tes combats : l’estimation en tire %s DPS.",
- ["review.never"]="Jamais lancé ici : %s. L’estimation en tire %s DPS.",
+ ["review.skill"]="%s %d/%d : tu rates plus que l’estimation, qui suppose une compétence au maximum.",["review.never"]="Jamais lancé ici : %s. L’estimation en tire %s DPS.",
  ["review.unused"]="Aucune utilisation observée · %s. Vérifie sa disponibilité.",
  ["review.spell.13750"]="Poussée d’adrénaline",["review.spell.13877"]="Déluge de lames",["review.spell.3045"]="Tir rapide",["review.spell.19574"]="Courroux bestial",["review.spell.20216"]="Faveur divine",
  ["review.spell.12042"]="Pouvoir des Arcanes",["review.spell.11129"]="Combustion",["review.spell.12043"]="Présence spirituelle",
@@ -1563,7 +1563,7 @@ local T={
  ["goal.questOpen"]="Quête utile ici : %s.",["goal.questsOpen"]="Quêtes utiles ici : %s.",
  ["goal.questTaken"]="Déjà dans ton journal : %s.",["goal.questsTaken"]="Déjà dans ton journal : %s.",
  -- Weapon skills.
- ["fact.skill"]="Compétence %s %d/%d",["fact.skillMine"]="Ton arme : %s %d/%d",["cell.skill"]="%s %d/%d",
+ ["fact.skill"]="Compétence %s %d/%d",["fact.skillMine"]="Ton arme : %s %d/%d",["answer.skill"]="Compétence %s %d/%d, à monter",["fact.skillFull"]="Compétence %s %d/%d, comptée au maximum",["cell.skill"]="%s %d/%d",
  ["fact.unskilled"]="% de toucher et de critique au début",["cell.unskilled"]="% toucher/crit. au début",["brief.unskilled"]="maîtrise %d/%d",["short.unskilled"]="maîtrise %d",
  ["fact.dagger"]="Attaque sournoise et Embuscade demandent une dague en main droite.",
  ["fact.swap.blade"]="Sans Attaque sournoise ni Embuscade",["fact.swap.dagger"]="Pour Attaque sournoise et Embuscade",

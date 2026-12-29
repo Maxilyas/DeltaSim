@@ -296,6 +296,10 @@ local function mixed(results,shares)
 end
 -- lost: what the best of his own buffs would have brought, and in how many of these fights he went without: {id, delta, fights, of}.
 local function advice(r,p,pressed,lost)
+ -- The estimate supposes a full skill. With the weapon that he still holds, his own says more than anything else why he is under it.
+ local worn=r.snapshot and r.snapshot.sheet and r.snapshot.sheet.gear
+ local low=worn and S.live and S.facts.behind(worn)
+ if low and worn[low.slot]==S.live.gear[low.slot] then return T("review.skill",low.own.name,low.own.rank,low.own.max) end
  if not r.casts or not next(r.casts) then return end
  local name,dps=missed(r,pressed)
  local gone=lost and spellName(lost.id)

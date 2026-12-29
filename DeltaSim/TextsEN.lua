@@ -272,7 +272,7 @@ local T={
  ["review.stale"]="Read your gear again.",["review.sheet"]="Check your level and your talents.",["review.fallback"]="Stand-in talents",
  ["review.then"]="Gear at the start",["review.now"]="Gear of today",["review.swings"]="Auto attacks",["review.spell"]="Spell #%d",
  ["review.off"]="Without %s: the estimate gets %s DPS from it.",["review.offIn"]="Without %s in %d of your %d fights: the estimate gets %s DPS from it.",["review.offSome"]="Without %s in %d of your fights: the estimate gets %s DPS from it.",
- ["review.never"]="Never used here: %s. The estimate gets %s DPS from it.",
+ ["review.skill"]="%s %d/%d: you miss more than the estimate, that supposes a skill at its maximum.",["review.never"]="Never used here: %s. The estimate gets %s DPS from it.",
  ["review.unused"]="Never used in this fight · %s. Check that it was available.",
  ["review.spell.13750"]="Adrenaline Rush",["review.spell.13877"]="Blade Flurry",["review.spell.3045"]="Rapid Fire",["review.spell.19574"]="Bestial Wrath",["review.spell.20216"]="Divine Favor",
  ["review.spell.12042"]="Arcane Power",["review.spell.11129"]="Combustion",["review.spell.12043"]="Presence of Mind",
@@ -1630,7 +1630,7 @@ local T={
  ["goal.questOpen"]="Useful quest here: %s.",["goal.questsOpen"]="Useful quests here: %s.",
  ["goal.questTaken"]="Already in your log: %s.",["goal.questsTaken"]="Already in your log: %s.",
  -- Weapon skills.
- ["fact.skill"]="%s skill %d/%d",["fact.skillMine"]="Your weapon: %s %d/%d",["cell.skill"]="%s %d/%d",
+ ["fact.skill"]="%s skill %d/%d",["fact.skillMine"]="Your weapon: %s %d/%d",["answer.skill"]="%s skill %d/%d, still to raise",["fact.skillFull"]="%s skill %d/%d, counted at its maximum",["cell.skill"]="%s %d/%d",
  ["fact.unskilled"]="% hit and crit at first",["cell.unskilled"]="% hit and crit at first",["brief.unskilled"]="skill %d/%d",["short.unskilled"]="skill %d",
  ["fact.dagger"]="Backstab and Ambush need a dagger in the Main Hand.",
  ["fact.swap.blade"]="Without Backstab or Ambush",["fact.swap.dagger"]="For Backstab and Ambush",

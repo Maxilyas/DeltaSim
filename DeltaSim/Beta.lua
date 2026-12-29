@@ -324,19 +324,6 @@ local function carried()
  local quiver=mine.quiver and ranks.quiver and ranks.quiver[mine.bag]
  return {ammo=S.class.ammo[mine.ammo or 0],quiver=quiver or mine.quiver==false and 0 or nil}
 end
--- The points that the skill of a weapon in his hands still lacks, a wand or a bow included. One of another line starts over: the balance
--- says what that costs.
-local function lacking(b)
- local out
- for _,slot in ipairs(S.class.engine=="caster" and {18} or ranks.aimed and {16,17,18} or {16,17}) do
-  local i=DeltaSimCatalog.items[b.gear[slot]]
-  local own=i and S.facts.skill(i)
-  local lack=own and 5*S.live.level-own.skill or 0
-  local worn=DeltaSimCatalog.items[S.live.gear[slot]]
-  if lack>0 and worn and i.wt==worn.wt and i.hand==worn.hand then out=out or {};out[slot]=lack end
- end
- return out
-end
 -- Every sheet of the character says at which level it fights (S.read): what is made from it, a trial or an outfit, fights there too.
 function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned,b.shots,b.role=nil,nil,nil,nil end end
 -- The creature in front of him: it parries, it blocks and it strikes back.
@@ -383,7 +370,9 @@ DeltaSimStage.over(M,"build",function(build) return function(b,settings)
  if not b.at or b.at>=60 or not S.live then return build(b,settings) end
  if settings==DeltaSimDB then settings=B.settings() end
  -- role: the spells of a Mage follow the page that he reads, not only his talents.
- b.lack,b.unlearned,b.shots,b.role=lacking(b),supposed(b.taught),carried(),S.roles.now and S.roles.now.key or nil
+ -- No skill of a weapon: it rises as he strikes, and the weapon stays. With that of today, a bow that adds seven points a second read "worse" beside
+ -- a gun that he had used for forty levels. Both sides have a full one, as at level 60, and what is missing is told beside the answer (Facts.lua).
+ b.lack,b.unlearned,b.shots,b.role=nil,supposed(b.taught),carried(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
  -- A Consecration is for several: a tank meets two at once.
  for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] and not (holds() and key=="noConsecration") then p.options[key]=true end end
@@ -450,8 +439,6 @@ function B.near() return B.on() and not B.answers() and around(L.baseline()) or 
 -- Steps that this question needs better known than a list does: once more, before the pieces that wait for fights of their own.
 local firm={}
 function B.settle(steps) for _,s in ipairs(steps) do firm[s]=true end;B.wake() end
--- A point of weapon skill changes the profile of a sheet that stays the same, and what separates a piece from the worn one (Facts.lua).
-function B.learnt() base,version,parted=nil,nil,{n=0} end
 -- One exchange: {delta,margin,n}, n fights of its own or none for an estimate. Nil until something is known of it.
 local known,order,waiting={},{},{}
 local wake

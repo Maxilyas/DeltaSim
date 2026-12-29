@@ -120,7 +120,7 @@ function whole(slot,why)
  page(4);room(slot)
  -- Until a piece on the screen asks for no fight of its own any more: the list that is kept is the one that is compared.
  for i=1,30 do local turns=B.turns;again();if B.turns==turns then break end;assert(i<30,"the fights never end") end
- local kept=list();R.plain=nil;B.learnt();again();assert(kept==list(),"the list keeps an answer of before: "..why)
+ local kept=list();R.plain=nil;S.version=(S.version or 0)+1;again();assert(kept==list(),"the list keeps an answer of before: "..why)
  page(2);local kept=goals();G.forget();page(2);assert(kept==goals(),"the goals keep an answer of before: "..why)
 end
 '''

@@ -230,6 +230,7 @@ local function fact(one,expand,by)
  local F=S.native
  local text=tight(expand and S.facts.text(one,true) or S.facts.cell(one).text)
  if by and by[one] then text=text..S.insights.share(by[one]) end
+ if one.key=="skill" and not one.mine and one.max-one.rank>=S.facts.BEHIND then return ink(T("fact.skillFull",one.name,one.rank,one.max),F.tone.same) end
  if one.neutral or not one.delta then return ink(text,F.dim) end
  return cell(text,one.delta>0 and F.tone.up or F.tone.down)
 end
@@ -241,8 +242,8 @@ local function telling(v,said,expand,plain)
  for _,one in ipairs(v.facts) do
   -- Under the answer that says it, unless it comes from several places.
   if one==said and not (expand and one.parts) then
-  -- A type of weapon that he still has to learn is why he misses: that number has its reason beside it.
-  elseif not one.neutral and one.delta or hands[one.key] or expand and one.key=="skill" and one.rank<one.max then first[#first+1]=one
+  -- A skill that he has not raised yet, and what it costs him at first: told, not counted.
+  elseif not one.neutral and one.delta or hands[one.key] or expand and (one.key=="skill" or one.key=="unskilled") and one.rank<one.max then first[#first+1]=one
   -- The client writes the type of a weapon: only when it is what stays open. A full skill is no news.
   elseif not expand or (one.key~="weaponType" or v.open=="type") and not (one.key=="skill" and one.rank>=one.max) then after[#after+1]=one end
  end
@@ -554,7 +555,8 @@ local function lines(item,verdict,expand,plain,room,tail)
   if gauged then
    p:gauge(v)
    o.after=j==1 and favorite~="" and favorite or nil
-   if short and V.price(v) then p:say(V.price(v),F.tone.same) end
+   local price=short and V.price(v) or not expand and not plain and V.unready(item,v)
+   if price then p:say(price,F.tone.same) end
    if not short then under(p,v,o) elseif o.after then p:pair((o.after:gsub("^%s+",""))) end
   end
   if v.facts and not short then facts(p,v,lead,expand or plain) end
