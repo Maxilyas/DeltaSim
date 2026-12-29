@@ -59,6 +59,11 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.48.2
+
+- On a piece you wear, a small picture now shows the better item that you own, with its arrow. Hover to read its name and what you gain. An arrow alone on your own sword read as "this sword is better".
+- Fixed: below level 60, the Settings page said that no fight was simulated, right above a DPS that comes from simulated fights. The guided tour is up to date too.
+
 ## Changelog · 0.48.1
 
 - Fixed: below level 60, a weapon of another type was judged with your skill of the day. A bow could read "-13 DPS" beside a gun because your bow skill was behind. Both weapons now count with a full skill, for every class.

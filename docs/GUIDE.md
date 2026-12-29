@@ -1,4 +1,4 @@
-# DeltaSim 0.48.1 • Guide de jeu
+# DeltaSim 0.48.2 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -62,6 +62,7 @@ Sans elles, rien n’est perdu : `/dsim quetes` ouvre les récompenses devant un
 | Signe | Mot | Ce que cela veut dire |
 | --- | --- | --- |
 | Flèche verte | C’est mieux | Le gain dépasse sa marge d’erreur |
+| Petite image et sa flèche, sur une pièce portée | Tu as mieux | Cette autre pièce, dans tes sacs ou ta banque, vaut mieux que celle que tu portes. Le survol dit son nom et le gain |
 | Flèche rouge | Moins bien | La perte dépasse sa marge d’erreur |
 | « = » ambre | Trop proche, Pareil | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
 | « ? » ambre | Lis son effet, À vérifier | Un effet de la pièce n’est pas compté : lis-le, et à toi de juger. « Lis l’effet de la tienne » quand c’est ta pièce qui en a un |

@@ -25,6 +25,10 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 
 `Dock.lua` ouvre la fenêtre du personnage par `ShowUIPanel`, jamais par `ToggleCharacter` : appelée par un addon, cette fonction laisse une marque que le jeu relit au moment de toucher la barre de vie, dont la valeur est cachée aux addons. Il s’arrêterait alors sur une erreur, à l’ouverture puis à chaque changement de vie.
 
+### Sur une pièce portée
+
+Dans un sac, une flèche verte veut dire « cette pièce est mieux ». Seule sur l’épée qu’il porte, elle se lit pareil, et c’est l’inverse : un joueur a cru que son arme était la bonne (29 décembre 2026). L’emplacement montre donc la meilleure pièce qu’il possède, en petit dans le coin, avec la flèche contre elle (`mark.better` ; `owned`, `Expedition.lua` ; `b.other`, `Dock.lua`). Son bord a la couleur de sa rareté : un bord vert se lirait « inhabituelle ». Le survol dit son nom et son gain. Un compromis garde son signe seul, et le survol dit de quelle pièce il parle. Une pièce à l’essai cache celle qui est portée : son image suffit.
+
 ### Sous le niveau du personnage
 
 Quand quelque chose combat pour le personnage, au niveau 60 ou dans la bêta, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. Le nombre est le dernier total de la tenue portée (`S.worth`), gardé avec l’équipement, les talents, le combat et la version qui l’ont donné : il se tait dès que l’un d’eux change. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.

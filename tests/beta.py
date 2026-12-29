@@ -453,6 +453,28 @@ assert(screen[text],text.." is known and nobody drew it")
 assert(times<40,times.." drawings")
 return "ROGUE level 40: "..text.." on the open window, in "..times.." drawings, without a click OK" """))
 
+def true(name,level,lang):
+    """No page says that nothing is fought while a DPS of simulated fights stands below it (a player, 29 December 2026: the settings said so)."""
+    vm=session(name,level,lang=lang)
+    seen=vm.execute(r"""
+local E,said,pages=S.essential,{},0
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+local false_={"sans combat simulé","ne simule pas","without a simulated","simulates no fight","[Rr]ien ne tourne","[Nn]othing runs","compare les statistiques de tes pièces","compares the stats of your items","compare les pièces par leurs statistiques","compares items by their stats"}
+local function read(where)
+ settle();S.Draw();assert(not S.lastDrawError,S.lastDrawError);pages=pages+1
+ for _,c in ipairs(S.layout()) do for _,text in ipairs({c.text or "",c.tip or ""}) do
+  said[text]=true
+  if B.on() then for _,word in ipairs(false_) do assert(not tostring(text):find(word),where..": "..tostring(text)) end end
+ end end
+end
+for _,page in ipairs({1,2,3,5}) do E.navigate(page);read("page "..page) end
+for tab=1,6 do E.navigate(4);E.settings=tab;read("settings "..tab) end
+E.settings=4;said={};read("pace");assert(said[S.text("set.count")] and not said[S.text("set.low")])
+-- Switched off, the old sentence is true again. A class of several roles then compares without an engine, and has its own words.
+B.set(false);said={};read("off");assert((said[S.text("set.low")]~=nil)==(S.engine~=nil) and not said[S.text("set.count")])
+return pages""")
+    print(lang+": "+name+" "+str(level)+": "+str(seen)+" pages, none denies its fights OK")
+
 def card():
     """The card of a level tells the same numbers, once they are known: the point to place and the oil that opens. A talent whose use the
     fights leave out keeps its name alone."""
@@ -953,11 +975,11 @@ return table.concat(out,"\n")""")
     assert a==b,[p for p in zip(a.split("\n"),b.split("\n")) if p[0]!=p[1]][:3]
     print("%s %d: a list read over several images ends like one read at once, %s, %d lines OK"%(name,level,"with its fights" if beta else "statistics",len(a.split("\n"))))
 
-PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","waiting","beast","hunter","spared","stale","paired")
+PARTS=("true","rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","waiting","beast","hunter","spared","stale","paired")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(waiting=[('WARRIOR',40,(20660,),(8380,)),('MAGE',40,(8408,),()),('ROGUE',40,(8621,),(1767,)),('DRUID.cat',40,(5201,),()),('PALADIN',40,(20918,),(20306,)),('SHAMAN.enhancement',40,(10412,),())],tree=[(name,) for name in ROLE if name not in HOLD],kept=[(name,) for name in ROLE if name not in ('ROGUE','WARRIOR',*HOLD)],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
+    each=dict(true=[(name,level,lang) for name,level in (('PALADIN',40),('ROGUE',20),('WARLOCK',40)) for lang in ('fr','en')],waiting=[('WARRIOR',40,(20660,),(8380,)),('MAGE',40,(8408,),()),('ROGUE',40,(8621,),(1767,)),('DRUID.cat',40,(5201,),()),('PALADIN',40,(20918,),(20306,)),('SHAMAN.enhancement',40,(10412,),())],tree=[(name,) for name in ROLE if name not in HOLD],kept=[(name,) for name in ROLE if name not in ('ROGUE','WARRIOR',*HOLD)],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
      rare=[(name,42) for name in ROLE],spared=[(name,40) for name in ('PALADIN','ROGUE','WARLOCK','PALADIN.tank')],
      paired=[('PALADIN',),('ROGUE',),('WARRIOR',)],

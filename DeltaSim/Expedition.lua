@@ -76,6 +76,15 @@ local function icon(ui,v,x,y,size)
  if small then F.slot(ui,x+size-small+5,y+size-small+3,small,v.mate,quality(ui,v.mate)) end
 end
 
+-- What he owns for a place: the picture of the better piece in the corner, and the arrow on it. Another answer keeps its sign alone.
+local function owned(ui,mark,x,y,size)
+ local b=mark.better
+ if not b then return F.mark(ui,mark.mark,x+size-3,y+(size>40 and 3 or 2),size>40 and 20 or 17) end
+ local small=math.floor(size*.5)
+ F.slot(ui,x+size-small+5,y-5,small,b,quality(ui,b))
+ F.mark(ui,mark.mark,x+size+1,y+small-2,math.floor(small*.72))
+end
+
 -- ---- the character, drawn by the addon when its panel stands alone
 local places={1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18}
 local function told(data,mark,slot)
@@ -102,7 +111,7 @@ local function sheet(ui,v,X,Y)
   if mark.weak and not data.changed then F.stretch(ui,"skin6","plate",x-3,y+30,50,13);F.text(ui,x-3,y+29,50,14,T(data.id and "sheet.weak" or "sheet.weakEmpty"),tone.same,10,"CENTER") end
   if mark.dim then F.stretch(ui,"skin6","gloss",x,y,44,44,"0A0908",.66) end
   if mark.selected or mark.lit then F.stretch(ui,"skin6","select",x-8,y-8,60,60,nil,not mark.selected and v.many and .38 or nil) end
-  if mark.mark then F.mark(ui,mark.mark,x+41,y+3,20) end
+  if mark.mark then owned(ui,mark,x,y,44) end
   hover(ui,data,x-3,y-3,50,50,mark.fn,told(data,mark,s))
  end
 end
@@ -116,7 +125,7 @@ local function strip(ui,v,X,Y)
   icon(ui,data,x,Y,36)
   if data.changed then F.stretch(ui,"skin6","plate",x+1,Y+23,34,12);F.text(ui,x-3,Y+22,42,13,T("sheet.tried"),"9FD8FF",10,"CENTER") end
   if mark.selected then F.stretch(ui,"skin6","select",x-7,Y-7,50,50) end
-  if mark.mark then F.mark(ui,mark.mark,x+34,Y+2,17) end
+  if mark.mark then owned(ui,mark,x,Y,36) end
   local best=mark.best
   -- Without a number, one place alone says something: its words can go past it.
   -- A share takes the place of its sign, in both languages: its space goes, and two points of its size when it is an estimate.

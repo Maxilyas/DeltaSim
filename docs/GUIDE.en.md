@@ -1,4 +1,4 @@
-# DeltaSim 0.48.1 • Player guide
+# DeltaSim 0.48.2 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -64,6 +64,7 @@ Without them, nothing is lost: `/dsim quest` opens the rewards in front of a que
 | Sign | Word | What it means |
 | --- | --- | --- |
 | Green arrow | Better | The gain is larger than its margin of error |
+| Small picture and its arrow, on a piece you wear | You own better | That other item, in your bags or your bank, is worth more than the one you wear. Hover to read its name and the gain |
 | Red arrow | Worse | The loss is larger than its margin of error |
 | Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
 | Amber “?” | Read its effect, Check it | One effect of the item is not counted: read it, and judge for yourself. “Read your item’s effect” when it is yours that has one |
