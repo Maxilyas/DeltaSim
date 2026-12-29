@@ -118,7 +118,9 @@ function M.angler(live,state)
  if not ok or not state then return live end
  if M.pole(id) then
   live.fishing=true
-  local kept=state.hands or {}
+  -- No weapon known: the pole stays where it is, with both hands on it. No shield is better than an empty place beside it.
+  local kept=state.hands
+  if not kept or not kept[16] then return live end
   for slot=16,17 do
    local one=kept[slot] or {}
    live.gear[slot],live.ench[slot],live.suffix[slot]=one.id,one.ench,one.suffix

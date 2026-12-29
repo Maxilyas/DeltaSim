@@ -853,7 +853,8 @@ C_Item.GetItemInfoInstant=function(id) if id==6256 then return id,"","","INVTYPE
 local T=S.text("error.twoHands")
 assert(not db.items[6256] and lines(5443,true):find(T,1,true),"the shield beside a staff")
 local function wear(id) worn39[16]=id;mockBags[0]={mockItem(5443)};told=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);mockEvent("BAG_UPDATE_DELAYED");settle();S.loot.scanBags(true);settle() end
-wear(6256);assert(S.live.gear[16]==6256 and lines(5443,true):find(T,1,true),lines(5443,true))
+wear(6256);assert(S.live.fishing and S.live.gear[16]==1484 and lines(5443,true):find(T,1,true),lines(5443,true))
+S.state.hands=nil;wear(6256);assert(S.live.fishing and S.live.gear[16]==6256 and lines(5443,true):find(T,1,true),"no weapon known: "..lines(5443,true))
 assert(S.bags.face(S.loot.bags[1])~="up","no arrow on the shield")
 local ok,why=M.canEquip({[16]=6256},17,5443);assert(not ok and why==T)
 -- A weapon that the catalog ignores and that takes one hand, or a client that does not answer: the hand is free.
