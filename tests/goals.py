@@ -791,8 +791,36 @@ end
 assert(#left<=1,table.concat(left,", ").." never read")
 return (": %d places against %d pieces of the game, %d read, never nothing better in the place of something OK"):format(places,#ids,#G.rows)'''))
 
-PARTS=("missed","kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
+def stopped(name):
+    """The second look at the places (Goals.lua, widen) is stopped by a fight, another page, a closed window: it starts again and forgets nothing."""
+    import shares
+    def rows(cut):
+        vm=shares.raider(*(name.split(".")+[None])[:2]);vm.globals().cut=cut
+        return vm.execute(r'''
+local S,G=DeltaSim,DeltaSim.goals
+DeltaSimDB.lootAuto=true;DeltaSimDB.goalsAuto=true;S.seed=4242
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+G.forget();S.guess.forget();S.essential.navigate(2);S.Draw()
+local ways={function() S.essential.navigate(4);S.Draw() end,function() mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED") end,function() S.frame:Hide() end}
+local first,next,done
+for i=1,200000 do
+ advance()
+ if G.collected and not first then first=#G.rows;next=first+3 end
+ if cut and first and #ways>0 and #G.rows>=next then
+  table.remove(ways,1)();for j=1,5 do advance() end;done=(done or 0)+1
+  mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end;S.essential.navigate(2);S.Draw();next=#G.rows+3
+ end
+ if G.ready then break end
+end
+assert(G.ready and not G.error,tostring(G.error));assert(not cut or done==3,"stopped "..tostring(done).." times")
+local ids={};for _,row in ipairs(G.rows) do ids[#ids+1]=row.key end;table.sort(ids);return first,table.concat(ids," ")''')
+    first,whole=rows(False);again=rows(True)[1]
+    assert whole==again,(len(whole.split()),len(again.split()))
+    assert len(whole.split())>first+10
+    print(name+": %d pieces, %d of them from the second look, the same when it is stopped three times OK"%(len(whole.split()),len(whole.split())-first))
+
+PARTS=("missed","stopped","kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
 if __name__=="__main__":
     import parallel
-    parallel.run("goals",[(name,args) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS for args in ([("DRUID.bear",),("PALADIN.retribution",),("PRIEST.holy",),("WARRIOR.tank",),("HUNTER",)] if name=="missed" else [()])])
+    parallel.run("goals",[(name,args) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS for args in ([("DRUID.bear",),("PALADIN.retribution",),("PRIEST.holy",),("WARRIOR.tank",),("HUNTER",)] if name=="missed" else [("WARRIOR.tank",),("PRIEST.holy",)] if name=="stopped" else [()])])
     print("Goals by difficulty OK")

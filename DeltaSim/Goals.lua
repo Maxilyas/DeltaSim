@@ -1153,7 +1153,6 @@ end
 G.again=2
 local function widen(work)
  local m,pools=work.model,work.pools
- work.pools=nil
  if not pools then return end
  local worth,n={},0
  local function pause(heavy) n=n+1;if (heavy or n%25==0) and clock()>=G.deadline then coroutine.yield() end end
@@ -1189,18 +1188,20 @@ local function widen(work)
     local here;for _,one in ipairs(p.rows) do if one==row then here=true;break end end
     if not here and row.worth>0 then
      if not row.item then row.item=L.parse("item:"..row.id);row.key=row.item.key end
-     p.rows[#p.rows+1]=row
      if not row.rank then
-      row.rank=j
-      G.rows[#G.rows+1]=row;added=added+1
+      -- Weighed before it joins the others. A fight or another page can stop this look between two images: it starts again from the first place, and
+      -- finds each piece either there or not.
       local known=work.memory.values[row.key];if known then row.values=known;best(row) end
       weigh(work,row,pause)
+      row.rank=j
+      G.rows[#G.rows+1]=row;added=added+1
      end
+     p.rows[#p.rows+1]=row
     end
    end
   end
  end
- G.total=#G.rows
+ G.total,work.pools=#G.rows,nil
  return added
 end
 local function learn(work)
