@@ -200,7 +200,7 @@ Tes dégâts par technique, le même personnage en solo, en donjon et en raid, e
 
 ![Les vrais soins d’un Druide sur un boss de raid, à côté de ce que sa mana permettait](media/vrais-soins.jpg)
 
-**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS ou tes soins niveau après niveau, dans **Ma progression** :
+**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Tes derniers combats, eux, partent avec le texte de **Réglages**, **Un souci ?**, sans rien allumer. Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS ou tes soins niveau après niveau, dans **Ma progression** :
 
 ![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
 
@@ -283,7 +283,7 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 | `/dsim points`, `stats` | Comparer par points ou par statistiques au niveau 60 (les mêmes classes) |
 | `/dsim auto` | Activer ou couper les comparaisons automatiques |
 | `/dsim perf` | Mémoire et temps de calcul utilisés |
-| `/dsim diagnostic` | Ce que le jeu répond à DeltaSim, à copier quand quelque chose ne va pas |
+| `/dsim diagnostic` | Un texte à copier, quand quelque chose ne va pas ou pour aider : ce que le jeu répond à DeltaSim, et tes derniers combats |
 
 ## Si quelque chose ne va pas
 
@@ -291,4 +291,4 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
 - **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
-- **Un message d’erreur, ou un conseil qui te paraît faux** : **Réglages**, puis **Un souci ?**. La page dit ce que le jeu ne donne pas à DeltaSim, et une case contient un texte à copier. Colle-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec une phrase : ce que tu faisais, ce que tu attendais. Aucun nom n’y est écrit. `/console scriptErrors 1` affiche le texte des erreurs.
+- **Un message d’erreur, ou un conseil qui te paraît faux** : **Réglages**, puis **Un souci ?**. La page dit ce que le jeu ne donne pas à DeltaSim. **Sélectionner**, puis Ctrl+C, copie un texte qui le dit aussi, avec tes derniers combats. Colle-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec une phrase : ce que tu faisais, ce que tu attendais. Aucun nom n’y est écrit. `/console scriptErrors 1` affiche le texte des erreurs.

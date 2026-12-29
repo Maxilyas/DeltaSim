@@ -2,8 +2,9 @@
 -- level 60, because nobody has measured one there: these are the measures. A line holds what the character wore, what its
 -- own sheet said, what each spell dealt and how often it was used. No name, no realm, no place, no date, and nothing of
 -- anybody else. Nothing is sent: the player copies the text by himself (docs/CARNET.md).
+-- The ten fights that Review.lua lists have their line too, whether the logbook is on or not: they go with the diagnosis (L.recent).
 local S,M,C,db=DeltaSim,DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
-local L={KEPT=400,SHORT=4,VERSION=1,PLACE="https://github.com/Maxilyas/DeltaSim/issues/new?template=mesures.yml"}
+local L={KEPT=400,SHORT=4,VERSION=1,LIMIT=60000,SENT=8000,PLACE="https://github.com/Maxilyas/DeltaSim/issues/new?template=mesures.yml"}
 S.logbook=L
 local fmt,max=string.format,math.max
 local function plain(v) if issecretvalue and issecretvalue(v) then return nil end return v end
@@ -152,7 +153,6 @@ function L.target(ctx)
  ctx.foe=table.concat({level,type(rank)=="string" and rank:match("^%a+$") or "",creature},";")
 end
 function L.open(ctx)
- if not L.on() then return end
  ctx.foes,ctx.count={},0
  -- Where players fight each other, he may look at his friends alone.
  local _,place=ask(IsInInstance)
@@ -178,8 +178,7 @@ local function average(q)
  return {fights=n,duration=q[2],total=q[3],dps=dps,margin=spread and 1.96*math.sqrt(spread)/q[2] or nil,least=q[7],most=q[8]}
 end
 local function write(r,ctx)
- local b=book()
- if not b or not b.on or not ctx or not ctx.foes or ctx.player or not ctx.creature or r.manual or r.duration<L.SHORT or not S.live then return end
+ if not ctx or not ctx.foes or ctx.player or not ctx.creature or r.manual or r.duration<L.SHORT or not S.live then return end
  local spells={}
  for id in pairs(r.spells) do spells[#spells+1]=id end
  table.sort(spells)
@@ -198,12 +197,16 @@ local function write(r,ctx)
  table.sort(others)
  for _,text in ipairs(others) do spells[#spells+1]=text end
  local now=sheet(ctx)
+ local group=ask(IsInGroup) and (ask(GetNumGroupMembers) or 2) or 1
+ local line=table.concat({ctx.foe or ";;",ctx.count,group,short(r.duration),short(r.total),table.concat(spells,","),
+  ctx.swings[0].."/"..ctx.swings[1].."/"..ctx.swings[2]..(r.busy and "/"..short(r.busy)..(r.petBusy and "/"..short(r.petBusy) or "") or "")},";")
+ r.worn,r.line=now,line
+ local b=book()
+ if not b or not b.on then return end
  local at
  for id,text in pairs(b.sheets) do if text==now then at=id;break end end
  if not at then at=(b.last or 0)+1;b.last=at;b.sheets[at]=now end
- local group=ask(IsInGroup) and (ask(GetNumGroupMembers) or 2) or 1
- b.rows[#b.rows+1]=(r.heals and "s" or "")..table.concat({at,ctx.foe or ";;",ctx.count,group,short(r.duration),short(r.total),table.concat(spells,","),
-  ctx.swings[0].."/"..ctx.swings[1].."/"..ctx.swings[2]..(r.busy and "/"..short(r.busy)..(r.petBusy and "/"..short(r.petBusy) or "") or "")},";")
+ b.rows[#b.rows+1]=(r.heals and "s" or "")..at..";"..line
  local level,sums=S.live.level,r.heals and b.heals or b.levels
  if level then sums[level]=tally(sums[level],r.duration,r.total) end
  if #b.rows>L.KEPT then
@@ -318,27 +321,41 @@ end
 function L.here() local sum=L.today();return sum and sum.fights>2 and sum or nil end
 
 -- ---- the text to copy
--- As many fights as a request on GitHub holds, the last ones. One line without a space inside its parts: a box of the
--- client may lose the ends of lines.
-L.LIMIT=60000
-function L.text()
- local b=book()
- if not b or #b.rows==0 then return "" end
+-- As many fights as the limit holds, the last ones. One line without a space inside its parts: a box of the client may lose the ends of lines.
+local function written(rows,sheets,limit)
+ if #rows==0 then return "",0 end
  local race=M.people(S.live and S.live.race or S.sheet and S.sheet.race) or ""
- local size,first=200,#b.rows+1
+ local size,first=200,#rows+1
  local seen={}
- for j=#b.rows,1,-1 do
-  local id=owner(b.rows[j])
-  local more=#b.rows[j]+3+(seen[id] and 0 or #(b.sheets[id] or "")+8)
-  if size+more>L.LIMIT then break end
+ for j=#rows,1,-1 do
+  local id=owner(rows[j])
+  local more=#rows[j]+3+(seen[id] and 0 or #(sheets[id] or "")+8)
+  if size+more>limit then break end
   size,first,seen[id]=size+more,j,true
  end
- local out={table.concat({"DeltaSim-carnet-"..L.VERSION,S.auto.build,S.class.key,race,#b.rows-first+1},";")}
+ local out={table.concat({"DeltaSim-carnet-"..L.VERSION,S.auto.build,S.class.key,race,#rows-first+1},";")}
  local told={}
- for j=first,#b.rows do
-  local id=owner(b.rows[j])
-  if not told[id] then told[id]=true;out[#out+1]="T"..id..";"..(b.sheets[id] or "") end
-  out[#out+1]=b.rows[j]:find("^s") and "S"..b.rows[j]:sub(2) or "C"..b.rows[j]
+ for j=first,#rows do
+  local id=owner(rows[j])
+  if not told[id] then told[id]=true;out[#out+1]="T"..id..";"..(sheets[id] or "") end
+  out[#out+1]=rows[j]:find("^s") and "S"..rows[j]:sub(2) or "C"..rows[j]
  end
- return table.concat(out," "),#b.rows-first+1
+ return table.concat(out," "),#rows-first+1
+end
+-- All of them, as far as a request on GitHub goes.
+function L.text() local b=book();return written(b and b.rows or {},b and b.sheets or {},L.LIMIT) end
+-- Those that go with the diagnosis (Checkup.lua), in the same words: the ten of the list, which everybody has, or more of them from the book of who
+-- asked for it.
+function L.recent()
+ local rows,sheets,at={},{},{}
+ local list=S.state and S.state.reviews or {}
+ for j=#list,1,-1 do
+  local worn,line=list[j].worn,list[j].line
+  if type(worn)=="string" and worn:find("^%d+;") and type(line)=="string" and L.read("1;"..line) then
+   if not at[worn] then sheets[#sheets+1]=worn;at[worn]=#sheets end
+   rows[#rows+1]=(list[j].heals and "s" or "")..at[worn]..";"..line
+  end
+ end
+ if L.on() and L.count()>=#rows then rows,sheets=book().rows,book().sheets end
+ return written(rows,sheets,L.SENT)
 end

@@ -51,6 +51,7 @@ function methods:GetStringWidth()
 end
 function methods:HasFocus()return self.focus end
 function methods:ClearFocus()self.focus=false end
+function methods:SetFocus()self.focus=true end
 function CreateFrame(kind,name)
  if kind=="GameTooltip" then
   local t=setmetatable({},{__index=function(_,k)return GameTooltip[k] or methods[k] end})

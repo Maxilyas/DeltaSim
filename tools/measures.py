@@ -1,6 +1,7 @@
-"""Reads the measures that players copy out of the game (docs/CARNET.md): the text of the button, or the saved file itself.
+"""Reads what players copy out of the game: the text of the logbook (docs/CARNET.md), the one of Réglages, Un souci ? with its diagnosis and
+the last fights (docs/DIAGNOSTIC.md), or the saved file itself.
 
-    python tools/measures.py measures.txt                       every class and level of the file
+    python tools/measures.py measures.txt                       the diagnosis if there is one, then every class and level of the file
     python tools/measures.py DeltaSim.lua --level 20-29         the saved file of the game, some levels only
     python tools/measures.py a.txt b.txt --class ROGUE          several players together
 
@@ -36,8 +37,13 @@ def fight(text,sheets,heals=False):
     number=lambda x:float(x) if x else None
     return dict(sheet=sheets[int(q[0])],heals=heals,level=number(q[1]),rank=q[2],creature=q[3],count=int(float(q[4] or 0)),group=int(float(q[5] or 1)),
         duration=float(q[6]),total=float(q[7]),spells=spells,casts=casts,swings=swings,busy=number(last[3]) if len(last)>3 else None,petBusy=number(last[4]) if len(last)>4 else None)
+def diagnosis(text):
+    """The parts of the diagnosis, {name: value}, whether fights follow it or not. None when this text has none."""
+    m=re.search(r'DeltaSim-diag-(\d+); (.*?)(?:; DeltaSim-carnet-|[\r\n]|$)',text)
+    if m and m[1]!='1':raise ValueError('Diagnostic d’un autre format : %s.'%m[1])
+    return dict(part.split('=',1) for part in m[2].split('; ') if '=' in part) if m else None
 def parse(text):
-    """The text of the button. What cannot be read is counted, never guessed."""
+    """The fights of a text, copied from the logbook or with a diagnosis. What cannot be read is counted, never guessed."""
     m=re.search(r'DeltaSim-carnet-(\d+);([\d.]+);([A-Z]+);(\w*);(\d+)((?: [TCS]\S+)*)',text)
     if not m:raise ValueError('Aucune mesure DeltaSim dans ce texte.')
     if int(m[1])!=VERSION:raise ValueError('Mesures d’un autre format : %s.'%m[1])
@@ -97,7 +103,12 @@ def main():
     books=[]
     for f in a.files:
         text=Path(f).read_text(encoding='utf-8',errors='replace')
-        books+=saved(text) if re.search(r'(?m)^DeltaSimDB\s*=',text) else [parse(text)]
+        if re.search(r'(?m)^DeltaSimDB\s*=',text):books+=saved(text);continue
+        said=diagnosis(text)
+        for part in (said or {}).items():print('%-9s %s'%part)
+        # Who has not fought yet sends the diagnosis alone.
+        if said and 'DeltaSim-carnet-' not in text:print('\nAucun combat avec ce diagnostic.')
+        else:books.append(parse(text))
     # A player copies his whole logbook each time: a fight that was already read is the same line of the same outfit.
     named=names();groups={};seen=set();again=0
     for b in books:
