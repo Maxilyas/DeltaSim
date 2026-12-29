@@ -67,16 +67,16 @@ local function errors()
  local out={}
  for _,part in ipairs({{"Widgets",S.lastDrawError},{"Auto",S.auto.lastError},{"Tooltip",S.auto.lastTipError},{"Guess",S.auto.lastGuessError},{"Bags",S.bags.lastError},{"Goals",S.goals.error},{"Bench",S.bench.error},{"Beta",S.beta.lastError},{"Worth",S.worth.lastError},
   {"Outfit",S.planner.lastError},{"Fight",S.fight.lastError},{"Companion",S.companion.lastError},{"Reminders",S.reminders.error or S.reminderError},{"Tracker",S.tracker.lastError or S.trackerError},
-  {"Dock",S.dockError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Signs",S.signs.lastError},{"Wardrobe",S.wardrobe.lastError},{"Checkup",K.lastError}}) do
+  {"Dock",S.dockError},{"GearScore",S.gearscore.lastError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Signs",S.signs.lastError},{"Wardrobe",S.wardrobe.lastError},{"Checkup",K.lastError}}) do
   if part[2] then out[#out+1]={part[1],tostring(part[2])} end
  end
  return out
 end
 K.errors=errors
 -- The functions of the client that the addon asks, all of them (tests/client_api.py keeps this list whole).
-K.names=[[C_AddOnProfiler.GetAddOnMetric C_CVar.GetCVarBool C_ClassTalents.GetActiveConfigID C_ClassTalents.HasUnspentTalentPoints
-C_Container.ContainerIDToInventoryID C_Container.GetContainerItemID C_Container.GetContainerItemInfo C_Container.GetContainerItemLink
-C_Container.GetContainerNumSlots C_DamageMeter.GetAvailableCombatSessions C_DamageMeter.GetCombatSessionFromID
+K.names=[[C_AddOnProfiler.GetAddOnMetric C_AddOns.GetAddOnInfo C_AddOns.GetNumAddOns C_AddOns.IsAddOnLoaded C_CVar.GetCVarBool C_ClassTalents.GetActiveConfigID
+C_ClassTalents.HasUnspentTalentPoints C_Container.ContainerIDToInventoryID C_Container.GetContainerItemID C_Container.GetContainerItemInfo
+C_Container.GetContainerItemLink C_Container.GetContainerNumSlots C_DamageMeter.GetAvailableCombatSessions C_DamageMeter.GetCombatSessionFromID
 C_DamageMeter.GetCombatSessionSourceFromID C_DamageMeter.IsDamageMeterAvailable C_EquipmentSet.GetEquipmentSetIDs C_EquipmentSet.GetEquipmentSetInfo
 C_EquipmentSet.GetIgnoredSlots C_EquipmentSet.GetItemIDs C_EquipmentSet.GetItemLocations C_EventUtils.IsEventValid C_Item.GetItemIconByID
 C_Item.GetItemInfo C_Item.GetItemInfoInstant C_Item.GetItemLinkByGUID C_Item.GetItemNameByID C_Item.GetItemQualityColor C_Item.GetItemSetInfo

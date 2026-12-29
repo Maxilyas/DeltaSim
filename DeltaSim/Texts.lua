@@ -1489,6 +1489,8 @@ local T={
  ["items.drop"]="Glisse ici n’importe quelle pièce : DeltaSim te dit ce qu’elle vaut.",
  ["items.rough"]="Environ %s, calcul en cours.",
  ["set.worth"]="Sur ta fiche de personnage",["set.worthText"]="Ton DPS sous ton niveau, sans ouvrir DeltaSim.",
+ ["set.gearscore"]="GearScore",["set.gearscoreText"]="En bas à gauche de ta fiche de personnage. Certains groupes le demandent.",["set.gearscoreOther"]="%s l’affiche déjà : celui de DeltaSim se tait.",
+ ["gearscore.value"]="GearScore %d",["gearscore.tip"]="Niveau d’objet, rareté et place\nIl ne sait pas ce qui sert à ta classe.\nDeltaSim n’en tient jamais compte.",
  ["set.bags"]="Flèches sur les objets",["set.bagsText"]="Dans tes sacs, sur la récompense à prendre et sur un jet de butin.",
  ["set.raids"]="Conseiller des raids",["set.raidsText"]="Auto regarde les boss que tu as tués et ton équipement.",
  ["set.guess"]="Auto",["set.yes"]="Oui",["set.no"]="Non",

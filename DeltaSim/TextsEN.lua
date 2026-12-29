@@ -1557,6 +1557,8 @@ local T={
  ["items.drop"]="Drop any item here: DeltaSim tells you what it is worth.",
  ["items.rough"]="About %s, still counting.",
  ["set.worth"]="On your character sheet",["set.worthText"]="Your DPS under your level, without opening DeltaSim.",
+ ["set.gearscore"]="GearScore",["set.gearscoreText"]="At the bottom left of your character sheet. Some groups ask for it.",["set.gearscoreOther"]="%s already shows it, so DeltaSim does not.",
+ ["gearscore.value"]="GearScore %d",["gearscore.tip"]="Item level, rarity and slot\nIt does not know what helps your class.\nDeltaSim never takes it into account.",
  ["set.bags"]="Arrows on the items",["set.bagsText"]="In your bags, on the reward to take and on a loot roll.",
  ["set.raids"]="Suggest raids",["set.raidsText"]="Auto looks at the bosses you killed and at your gear.",
  ["set.guess"]="Auto",["set.yes"]="Yes",["set.no"]="No",

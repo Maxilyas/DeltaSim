@@ -153,7 +153,7 @@ Tant que ton rôle n’a pas de combat à ton niveau, une page **Rôle** prend l
 
 ## La fenêtre
 
-Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables. Quand ton rôle a un DPS, celui de ta tenue est aussi écrit sous ton niveau, sur la fiche du personnage : un clic ouvre DeltaSim.
+Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables. Quand ton rôle a un DPS, celui de ta tenue est aussi écrit sous ton niveau, sur la fiche du personnage : un clic ouvre DeltaSim. En bas à gauche de la même fiche, à tout niveau, ton **GearScore**, que certains groupes demandent : il ne compte que le niveau d’objet, la rareté et la place, et DeltaSim ne s’en sert jamais pour te répondre. **Réglages**, **Alertes** le coupe.
 
 ### Essayer une pièce, puis revenir à la tienne
 
