@@ -731,7 +731,9 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     F.text(ui,X+54,top+2,WI-190,22,T("items.also").."   ·   "..M.slotNames[other.slot],ink,13)
     F.text(ui,X+54,top+23,WI-190,18,fit(other.old and other.old.id and T("roll.instead",name(other.old)) or T("items.nothing"),12,WI-190),dim,12)
     local number=amount(other) or not other.view and other.guess and "≈ "..short(other.guess.delta)
-    F.text(ui,X+WI-134,top,108,46,number or answered,tone[kind],number and 17 or 13,"RIGHT")
+    -- "Read your item's effect" takes two lines there.
+    local twice=not number and long(answered,13)>108
+    F.text(ui,X+WI-134,top+(twice and 6 or 0),108,46,number or twice and lay(answered,13,108,2) or answered,tone[kind],number and 17 or 13,"RIGHT",twice and 2 or nil)
     hover(ui,other.old or {},X+14,top,WI-28,46,other.choose,rowTip(other),other).slot=other.slot
     break
    end
