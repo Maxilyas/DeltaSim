@@ -761,9 +761,15 @@ local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local G,Q,L=S.goals,S.guess,S.loot
 DeltaSimDB.lootAuto=true;DeltaSimDB.goalsAuto=true
 if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
-S.essential.navigate(1);S.Draw();for i=1,60 do pcall(mockDrain,20000);if G.ready then break end end
+S.essential.navigate(1);S.Draw();local pools;for i=1,3000 do if G.work and G.work.pools then pools=G.work.pools;break end;pcall(mockDrain,1) end;assert(pools)
+for i=1,60 do pcall(mockDrain,20000);if G.ready then break end end
 assert(G.ready and not G.error,tostring(G.error or G.blocked))
 local base=L.baseline();local ref=M.build(base,DeltaSimDB);local dps=S.scale(Q.dps(Q.model(ref)))
+-- A place with one piece alone is read again like the others.
+do local read={};for _,row in ipairs(G.rows) do read[row]=true end
+ for _,pool in pairs(pools) do local row=pool[1];if #pool==1 and row.shy and not read[row] and (pool.fam<16 or pool.fam==17) then
+  local item=L.parse("item:"..row.id);for _,slot in ipairs(item.slots) do local p=L.replacement(base,item,slot);local v=p and Q.tell(ref,p);assert(not v or v.delta-v.margin<=.003*dps,row.info.name.." is alone in its place, better, and was never read") end
+ end end end
 local ids,mine={},G.owned();for id,i in pairs(db.items) do if type(i)=="table" and i.kind and i.ilvl and not i.suffix and not mine[id] and S.planner.fitsPhase(i,S.planner.defaultPhase()) and G.from(id,nil,true) then ids[#ids+1]=id end end
 table.sort(ids)
 local places,left=0,{}

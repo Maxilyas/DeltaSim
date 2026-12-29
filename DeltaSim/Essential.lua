@@ -547,7 +547,7 @@ local function equipment(v)
  end
  v.sub=#text<56 and text.." "..(weak or T("page.gearHow")) or text;v.face=face
  -- With a fishing pole in hand, his last weapon stands in the place of it (Profiles.lua): said, or the page would look wrong.
- if S.live.fishing and S.live.gear[16] then v.sub=T("page.fishing",S.yours(16,S.live.gear[16])) end
+ if S.live.fishing then v.sub=S.state.hands and S.state.hands[16] and T("page.fishing",S.yours(16,S.live.gear[16])) or T("error.fishing") end
 end
 
 -- ---- everything that can take one place, from what is owned to what a raid holds

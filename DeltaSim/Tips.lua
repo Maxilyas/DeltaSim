@@ -294,6 +294,8 @@ end
 -- or a Rogue makes himself. At level 60 the classes that fight have a room for it.
 function K.coat(level,own)
  if not S.live or not S.class or S.live.level>=60 and S.engine then return end
+ -- What the client says of his hands is about the fishing pole. The oil is on the weapon, in his bags.
+ if S.live.fishing and not level then return end
  local rogue=S.class.key=="ROGUE"
  if own and not rogue and S.class.key~="WARLOCK" then return end
  local main,other
@@ -395,11 +397,11 @@ local function ranks(out)
  end
 end
 -- At level 60 the fights suppose that he masters his weapon. A Paladin had 242 of 300 with the sword in his hands (29 December 2026): his blows miss
--- more than the DPS of the page says, and nothing told him. No number: how much one point costs is not proven.
+-- more than the DPS of the page says, and nothing told him. No number: how much one point costs is not proven. Who reads his survival has no DPS.
 K.unskilled=15
 local function clumsy()
  local role,worst=S.roles.now,nil
- if role and (role.caster or role.forms) then return end
+ if S.measure=="hold" or role and (role.caster or role.forms) then return end
  for _,slot in ipairs(S.class.key=="HUNTER" and S.path.strikes()~="sv_melee" and {18} or {16,17}) do
   local id=S.live.gear[slot]
   local i=db.items[id]

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(root/'tests'),str(root/'tools')]
-import beta,parallel,ui
+import beta,parallel,shares,ui
 
 LUA=r'''
 V,L,K,T=S.verdict,S.loot,S.shares,S.text
@@ -173,7 +173,7 @@ if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
 for key,text in pairs(S.texts) do if key:find("^answer%.%a+$") and key~="answer.mixedNote" and key~="answer.guessNote" then local size=S.small.fit(text,140,16);assert(S.native.width(text,size)<=140,text);out[1]=(not out[1] or #text>#out[1]) and text or out[1] end end
 for j,item in ipairs(S.loot.bags) do local v=V.current(item);out[#out+1]=select(2,V.answer(v.rows[v.best or 1])) end
 return table.concat(out,", ")''')
-    assert(vm.eval('T("answer.readMine")') in words,words)
+    assert vm.eval('T("answer.readMine")') in words,words
     if ui.FONTS:
         for j in (1,2):
             vm.execute('S.essential.navigate(1);S.loot.open(1,nil,S.loot.bags[%d]);settle();S.Draw()'%j)
@@ -203,13 +203,49 @@ tip().go();assert(not tip(),"hushed")
 S.state.refused=nil;RANK=286;lines();assert(not tip(),"a few points are no news")
 ''')
     # Who casts, heals or fights in a form asks nothing of his weapon.
-    for token,role in (('MAGE','frost'),('PRIEST','holy'),('DRUID','bear')):
-        vm=advice.session(token,role,60,'Alliance','',lang='fr')
+    for token,role in (('MAGE','frost'),('PRIEST','holy'),('DRUID','bear'),('WARRIOR','tank')):
+        vm=advice.session(token,role,60,'Alliance','16=17075' if role=='tank' else '',lang='fr')
+        if role=='tank':vm.execute('assert(DeltaSim.measure=="hold")')
         vm.execute('C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="Ligne "..id,rank=1,maxRank=300,modifier=0} end};mockEvent("SKILL_LINES_CHANGED");mockDrain(60000);for _,e in ipairs(DeltaSim.tips.rows()) do assert(e.key~="tip/skill") end')
     print(lang+": 242 of 300 with the sword in his hands, said once and without a number, on a page where it holds OK")
 
-PARTS=("said","hunter","mine","pages","beasts","narrow","unskilled")
+def fishing(name,level):
+    """With a fishing pole in hand, his two blades are in his bags. They are what he wears: no arrow on them, no second copy, and no oil that lacks."""
+    vm=beta.session(name,level) if level<60 else shares.raider(*(name.split('.')+[None])[:2])
+    print(name,level,vm.execute(r'''
+local S,M,db,L=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSim.loot
+DeltaSimDB.lootAuto=true;S.auto.set(true)
+GetItemInfoInstant=function(id) if type(id)=="string" then id=tonumber(id:match("item:(%d+)")) end;return id,"Arme","","INVTYPE_2HWEAPON",1,2,id==6256 and 20 or 7 end
+if C_Item then C_Item.GetItemInfoInstant=GetItemInfoInstant end
+for _,name in ipairs({"SetOwner","SetInventoryItem","ClearLines","SetHyperlink"}) do GameTooltip[name]=GameTooltip[name] or function() end end
+-- The client only speaks of what is in his hands: an oil on the blades, nothing on the pole.
+function GetWeaponEnchantInfo() if worn39[16]~=6256 then return true,1000000,50,2626,worn39[17]~=nil,1000000,50,2626 end end
+local list={}
+for id,i in pairs(db.items) do local r=S.path.reach(id);if type(i)=="table" and i.low and i.speed and M.fits(i,16) and M.fits(i,17) and i.hand~=4 and not i.unique and not i.suffix and S.facts.trained(i)~=false and r and r<=S.live.level and r>=S.live.level-12 and L.parse(mockItem(id)) then list[#list+1]={id=id,d=(i.low+i.high)/2/i.speed} end end
+table.sort(list,function(a,b) if a.d~=b.d then return a.d>b.d end return a.id<b.id end)
+local a,b,other=list[1].id,list[#list].id,list[2].id
+local function settle() for i=1,80 do pcall(mockDrain,3000);if S.auto.idle() and not S.beta.awake then return end end error("never at rest") end
+local function hold(main,off,...) worn39[16],worn39[17]=main,off;mockBags[0]={};for j,id in ipairs({...}) do mockBags[0][j]=mockItem(id) end;mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);mockEvent("BAG_UPDATE_DELAYED");settle();L.scanBags(true);settle() end
+local function bags() local t={};for _,v in ipairs(L.bags) do t[#t+1]=v.id end;return table.concat(t," ") end
+local function oil() for _,e in ipairs(S.tips.rows()) do if tostring(e.key):find("coat") or tostring(e.name)==S.text("coat.poisons") then return true end end end
+local function says(id) GameTooltip:hover(mockItem(id));settle();return GameTooltip:body() end
+hold(a,b,other);local before=oil();assert(bags()==tostring(other))
+hold(6256,nil,a,other,b);assert(S.live.fishing and S.live.gear[16]==a and S.live.gear[17]==b)
+assert(bags()==tostring(other),"his own weapons in his bags: "..bags());assert(oil()==before,"an oil for the pole")
+assert(says(a)=="" and says(b)=="",says(a)..says(b));assert(says(other)~="")
+-- A second copy is one: it has its answer.
+hold(6256,nil,a,a,b);assert(bags()==tostring(a),bags());assert(says(a)~="" and says(b)=="")
+-- The blades back in his hands: a copy in the bags is a copy again.
+hold(a,b,a);assert(not S.live.fishing and bags()==tostring(a));assert(says(a)~="")
+-- A character read again from nothing, his talents taken from a code: he still fishes with his blades in mind.
+hold(6256,nil,a,b);S.state.talentString=DeltaSimCharacter.TalentString(S.live.talents);S.read();S.read(true);assert(S.live.gear[16]==a,tostring(S.live.gear[16]))
+-- The page says what it counts, or what to do when no weapon was ever seen.
+local function page() if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end;S.essential.navigate(1);S.Draw();settle();S.Draw();assert(not S.lastDrawError,S.lastDrawError);return S.essentialModel().sub end
+assert(page()==S.text("page.fishing",S.yours(16,a)),page());S.state.hands=nil;S.read(true);assert(page()==S.text("error.fishing"),page())
+return "fishing: his own weapons are no news, no oil for the pole, the page says what it counts OK"'''))
+
+PARTS=("said","hunter","mine","pages","beasts","narrow","unskilled","fishing")
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(said=[('PALADIN',40),('ROGUE',40),('MAGE',40),('DRUID.cat',40),('WARLOCK',20),('WARRIOR',40),('HUNTER',30),('SHAMAN.enhancement',40)],hunter=[(20,),(40,)],narrow=[("fr",),("en",)],unskilled=[("fr",),("en",)])
+    each=dict(said=[('PALADIN',40),('ROGUE',40),('MAGE',40),('DRUID.cat',40),('WARLOCK',20),('WARRIOR',40),('HUNTER',30),('SHAMAN.enhancement',40)],hunter=[(20,),(40,)],narrow=[("fr",),("en",)],unskilled=[("fr",),("en",)],fishing=[("ROGUE",40),("WARRIOR",40),("ROGUE",60)])
     parallel.run("words",[(name,args) for name in names for args in each.get(name,[()])])

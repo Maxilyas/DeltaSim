@@ -1181,7 +1181,7 @@ local function widen(work)
  local added=0
  for key,pool in pairs(pools) do
   local p=G.place(pool.key)
-  if p and (pool.fam<16 or pool.fam==17) and #pool>1 then
+  if p and (pool.fam<16 or pool.fam==17) then
    for _,row in ipairs(pool) do if not row.info.low then score(row) else row.worth=-math.huge end;pause() end
    table.sort(pool,function(a,b) if a.worth~=b.worth then return a.worth>b.worth end return a.id<b.id end)
    for j=1,math.min(#pool,G.again*allowance(pool.fam)) do

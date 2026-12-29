@@ -75,6 +75,21 @@ local function containers(bank)
  end
  return list
 end
+-- While he fishes, the weapons that count for him are in his bags (Profiles.lua): {[key]=how many}. One of them is no second copy of itself.
+local function held()
+ local hands,list=S.live and S.live.fishing and S.state and S.state.hands,{}
+ for slot=16,17 do
+  local one=hands and hands[slot]
+  if one and one.id then local key=one.id.."/"..(one.suffix or 0);list[key]=(list[key] or 0)+1 end
+ end
+ return list
+end
+-- Is this piece of the bags one of them? Like what he wears, it has no answer then.
+function L.mine(key)
+ if not held()[key] then return false end
+ for _,v in ipairs(L.bags) do if v.key==key then return false end end
+ return true
+end
 -- Publish a complete snapshot only. A bank scan can span many frames.
 function L.scanBags(afterLoad,bank,yieldScan)
  if combat() then return end
@@ -83,6 +98,7 @@ function L.scanBags(afterLoad,bank,yieldScan)
  local links=api.GetContainerItemLink or GetContainerItemLink
  local list,old,waiting={},{},{}
  for _,v in ipairs(bank and L.bank or L.bags) do old[v.where]=v end
+ local own=bank and {} or held()
  local found=false
  for _,container in ipairs(containers(bank)) do
   local bag=container.id
@@ -99,6 +115,7 @@ function L.scanBags(afterLoad,bank,yieldScan)
    local prior=old[where]
    local v=prior and prior.link==link and (prior.suffix or not prior.info.suffix) and prior or L.parse(link)
    if v and prior and prior.link==link and prior.key==v.key then v=prior end
+   if v and (own[v.key] or 0)>0 then own[v.key]=own[v.key]-1;v=nil end
    if v then
     -- A piece that the client has not loaded yet has an empty name in its link.
     if v.info.suffix and not v.suffix or link:find("|h[]|h",1,true) then waiting[v.id]=true end

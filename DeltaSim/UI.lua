@@ -316,7 +316,7 @@ function RS.read(reset)
   for _,v in ipairs(state.saved or {}) do RS.mana.migrate(v,live) end
  end
  if (not RS.ep or not RS.engine) and reset and state.talentString then
-  local detected=M.live({})
+  local detected=M.angler(M.live({}),state)
   if not detected.unreadable and not detected.fallback and next(detected.talents) then
    state.talentString=nil;live=detected
   end
