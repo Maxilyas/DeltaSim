@@ -70,7 +70,7 @@ for _,id in ipairs(pieces(90)) do
     local more,less=S.roles.beyond(L.baseline().gear,(function() local g=M.copy(L.baseline().gear);g[row.slot]=id;return g end)(),true)
     assert(word==T(row.unread=="new" and "answer.read" or "answer.readMine") and (row.unread=="new" and more or less) and not row.direction,name)
     -- Said once the whole is asked for, damage or not (it was not for who strikes: 347 tooltips out of 380).
-    if #v.rows==1 then local text=bare(V.lines(item,v,true));assert(text:find(row.told,1,true) and select(2,text:gsub("n’est pas compté",""))==1,row.told.."\n"..text) end
+    if #v.rows==1 then local text=bare(V.lines(item,v,true));local at=text:find(row.told,1,true);assert(at and not text:find(row.told,at+1,true),row.told.."\n"..text) end
    end
    -- A gap of nothing is a word.
    local text=bare(V.lines(item,v)).."\n"..bare(V.lines(item,v,true))
