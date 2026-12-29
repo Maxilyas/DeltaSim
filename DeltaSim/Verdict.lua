@@ -173,6 +173,7 @@ function V.item(item,r,env,required)
  if r.error then return all(r.code or (r.interrupted and "stopped") or "sheet",r.error) end
  for j,row in ipairs(r.rows) do
   local v=V.row(r,row,env)
+  v.piece=item
   out.rows[j]=v
   for _,text in ipairs(v.warnings) do add(out.warnings,text) end
   if r.best==row then out.best=j end

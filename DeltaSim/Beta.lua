@@ -442,6 +442,11 @@ local function around(sheet)
  if parted.model~=model or not S.same(parted.worn,sheet) then parted={model=model,worn=M.copy(sheet),n=0} end
  return model or nil
 end
+-- The steps around what he wears, for who asks what one statistic is worth (Shares.lua).
+function B.near() return B.on() and not B.answers() and around(L.baseline()) or nil end
+-- Steps that this question needs better known than a list does: once more, before the pieces that wait for fights of their own.
+local firm={}
+function B.settle(steps) for _,s in ipairs(steps) do firm[s]=true end;B.wake() end
 -- A point of weapon skill changes the profile of a sheet that stays the same, and what separates a piece from the worn one (Facts.lua).
 function B.learnt() base,version,parted=nil,nil,{n=0} end
 -- One exchange: {delta,margin,n}, n fights of its own or none for an estimate. Nil until something is known of it.
@@ -576,6 +581,7 @@ local function next()
  if not m then return end
  local step,n=Q.next(m,FIRST,MOST,.02*math.max(1,Q.dps(m)))
  if step and step.n<FIRST then return {step=step,n=n} end
+ for s in pairs(firm) do firm[s]=nil;if m.steps[s.name]==s and s.n<MOST then return {step=s,n=MOST} end end
  while #waiting>0 do
   local one=table.remove(waiting)
   if one.model==m and one.want and (one.n or 0)<one.want then return {one=one,n=one.want} end

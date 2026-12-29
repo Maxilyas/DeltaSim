@@ -583,7 +583,7 @@ local function verdictOf(row,value,env)
  if value.facts then
   out=V.of(row.item,{facts={level=S.live.level,rows={value.facts}}},env).rows[1]
   present(out,S.facts.required(row.item),value.later and value.reach or nil)
- else out=V.value(value,value.slot,env);V.enchanted(out,S.live,row.item) end
+ else out=V.value(value,value.slot,env);out.piece=row.item;V.enchanted(out,S.live,row.item) end
  worn(out);out.old.id=S.live.gear[value.slot];out.selected=true
  return out
 end

@@ -97,6 +97,7 @@ Describe.lua
 Loot.lua
 Insights.lua
 Estimate.lua
+Shares.lua
 Dungeon.lua
 Beta.lua
 Wardrobe.lua

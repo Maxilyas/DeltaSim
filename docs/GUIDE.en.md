@@ -20,7 +20,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 | Where | What DeltaSim adds |
 | --- | --- |
-| When you hover an item | An arrow, “Better” or “Worse”, the DPS you gain or lose, and the bar. **Shift** shows the rest in pictures: the margin, what you gain on the left and what you lose on the right, what it does to your abilities, the enchant that was used, the set bonuses and the limits. The tooltip is the same in your bags and in the window of DeltaSim |
+| When you hover an item | An arrow, “Better” or “Worse”, the DPS you gain or lose, and the bar. **Shift** shows the rest in pictures: the margin, what you gain on the left and what you lose on the right, what each of them is worth when they pull both ways, “+3 Strength (+0.4 DPS)”, what it does to your abilities, the enchant that was used, the set bonuses and the limits. The tooltip is the same in your bags and in the window of DeltaSim |
 | On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look. In the bags of Bagnon, BetterBags or ElvUI too |
 | On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
 | On a loot roll | The same arrow, on the item you roll for |

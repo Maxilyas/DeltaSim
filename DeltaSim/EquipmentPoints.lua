@@ -199,6 +199,7 @@ function M.build(b,_,fought)
    if p.partial[slot] then p.warnings[#p.warnings+1]=M.slotNames[slot].."   ·   "..p.partial[slot] end
   end
  end
+ add(t,b.more) -- Shares.lua
  if not fought then for id,n in pairs(p.sets) do for count,stats in pairs(db.setGives[id] or {}) do if n>=count then add(t,stats) end end end end
  if (db.items[b.gear[16]] or {}).hand==4 and b.gear[17] then p.error=T("error.offHand") end
  -- b.at: these fights say themselves at which level they are played (ManaProfiles.lua).

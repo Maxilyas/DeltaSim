@@ -20,6 +20,9 @@ local rates={hasteMult=true,rangedSpeed=true,castSpeed=true}
 local schools={arcane=60,fire=60,frost=60,holy=60,nature=60,shadow=60}
 -- Raw statistics that an engine reads beside the profile.
 local beside={rogue={sp=60},mana={phys=10,holyHit=3}}
+-- The numbers of a profile that have steps of their own.
+Q.fields={}
+for _,list in ipairs({plain,sided,capped,rates}) do for word in pairs(list) do Q.fields[word]=true end end
 -- Already inside the others, or not read by a fight.
 local silent={strength=true,agility=true,agiCrit=true,maxHealth=true,stamina=true,score=true,level=true,primaryMult=true,key=true,cast=true}
 -- Compared piece by piece below, or only words.

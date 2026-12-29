@@ -39,6 +39,7 @@ function A.idle() return not awake or calm end
 -- A first idea for the pieces that wait for their fights: {[key]={[slot]={delta, margin}}}. The steps behind it are
 -- those of the goals (Estimate.lua). It is for the pages alone: no sign, no reminder, no verdict comes from it.
 local guesses,gauge,vague={},nil,false
+local lacking={} -- the steps that wait for who asks what a statistic is worth
 function A.guess(item) return enabled() and not cache[item.key] and guesses[item.key] or nil end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function shown() return S.frame and S.frame:IsShown() and true or false end
@@ -461,6 +462,12 @@ local function rebuild()
  for _,v in ipairs(queue) do if not cache[v.key] and not guesses[v.key] then vague=true;break end end
  redraw()
 end
+-- What one statistic is worth is asked under the mouse, for a piece that is not in the bags (Shares.lua): its few steps are measured like theirs.
+function A.weigh(steps)
+ if not enabled() then return end
+ for _,s in ipairs(steps) do lacking[s]=true end
+ vague=true;wake()
+end
 -- Reads the waiting pieces as differences with the worn equipment, then measures what is not known of them yet.
 local function estimate()
  local Q,base=S.guess,L.baseline()
@@ -492,6 +499,7 @@ local function estimate()
    rest(true)
   end
  end
+ for s in pairs(lacking) do only[s]=true end
  local first=Q.first()
  while true do
   for _,one in ipairs(list) do
@@ -504,6 +512,7 @@ local function estimate()
   if math.abs(clock()-(gauge.drawn or 0))>=250 then gauge.drawn=clock();redraw() end
   rest()
  end
+ for s in pairs(lacking) do Q.measure(model,s,s.rare and 600 or 200,fights);lacking[s]=nil;rest() end
 end
 function A.publish(item,r)
  if S.bags then S.bags.refresh() end

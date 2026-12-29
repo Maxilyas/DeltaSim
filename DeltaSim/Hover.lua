@@ -73,7 +73,7 @@ local function space(n) return n<1 and "" or "|TInterface\\Common\\spacer:"..TAL
 local Page={}
 Page.__index=Page
 -- plain is the chat: words only. room is what the tooltip leaves, when it is already wider than its text needs.
-local function page(plain,room) return setmetatable({plain=plain,room=room},Page) end
+local function page(plain,room) return setmetatable({plain=plain,room=room,united=S.shares.terse},Page) end
 local function put(self,line) self[#self+1]=line;return line end
 function Page:rule() if not self.plain then put(self,{rule=true}) end end
 -- Words on the left, a number that ends where the bar ends.
@@ -86,11 +86,19 @@ function Page:say(text,color)
  if own and not rest:find("|",1,true) then color,text=softer[own:lower()] or own,rest end
  put(self,{text=tight(text),color=color})
 end
+-- The first value of a statistic says its unit (Shares.lua).
+local function unit(self,cells)
+ for j=1,self.united and 0 or #cells do
+  local text,n=cells[j]:gsub("(%([%+%-][%d.,]+)%)","%1 DPS)",1)
+  if n>0 then cells[j],self.united=text,true;return end
+ end
+end
 -- Short facts, two on a line, one under the other. label names what they are about, in a column of its own.
-function Page:grid(cells,label) if cells[1] then put(self,{cells=cells,label=label}) end end
+function Page:grid(cells,label) unit(self,cells);if cells[1] then put(self,{cells=cells,label=label}) end end
 -- What is won on the left, what is lost on the right. One side alone takes both columns, and the greys come after. So does the longer
 -- one when facing the other would leave most of a column empty: a tall tooltip hides the game.
 function Page:facing(won,lost,rest)
+ unit(self,won);unit(self,lost)
  local tall=math.max(#won,#lost)-math.ceil(#won/2)-math.ceil(#lost/2)>1
  if won[1] and lost[1] and tall and not self.plain then
   self:grid(won);self:grid(lost)
@@ -209,15 +217,19 @@ function Page:write()
 end
 
 -- ---- what is written about one slot
--- "+21 Agility": the number has the color of what it does, its name is white.
+-- "+21 Agility": the number has the color of what it does, its name is white, and what it is worth is grey.
 local function cell(text,color)
+ local share=text:match(" %([%+%-][%d.,]+%)$")
+ if share then text=text:sub(1,-#share-1);share=ink(share,S.native.dim) end
  local number,name=text:match("^([%+%-−]%s?[%d.,]+[%s\194\160]?%%?)%s+(.+)$")
- if number then return ink(number,color).." "..ink(name,S.native.ink) end
- return ink(text,color)
+ if number then return ink(number,color).." "..ink(name,S.native.ink)..(share or "") end
+ return ink(text,color)..(share or "")
 end
-local function fact(one,expand)
+-- by: what each of them is worth (Shares.lua).
+local function fact(one,expand,by)
  local F=S.native
  local text=tight(expand and S.facts.text(one,true) or S.facts.cell(one).text)
+ if by and by[one] then text=text..S.insights.share(by[one]) end
  if one.neutral or not one.delta then return ink(text,F.dim) end
  return cell(text,one.delta>0 and F.tone.up or F.tone.down)
 end
@@ -249,6 +261,7 @@ local function facts(p,v,said,expand)
  local emblems=S.emblem.sides
  local kept={}
  local parts=(expand or v.open=="mixed") and S.path.parted(v)
+ local by=expand and not p.plain and S.shares.of(v) or nil
  -- What pulls each way, side by side: that table is whole.
  for n,one in ipairs(telling(v,not parts and said,expand,expand and p.plain)) do kept[n],kept[one]=one,true end
  for _,group in ipairs(parts or {{facts=kept}}) do
@@ -256,7 +269,7 @@ local function facts(p,v,said,expand)
   local won,lost={},{}
   for _,one in ipairs(group.facts) do if kept[one] then
    local side=(group.name or one.neutral or not one.delta) and cells or one.delta>0 and won or lost
-   side[#side+1]=fact(one,expand)
+   side[#side+1]=fact(one,expand,by)
   end end
   -- The number of the first line is not written again on a line of its own.
   if group.name and #cells==1 and said and kept[said] and group.facts[1]==said and #group.facts==1 and not p.plain then
@@ -403,10 +416,12 @@ local function detail(p,v,o,second)
  local function once(text,color) if text and not said[text] then said[text]=true;p:say(text,color) end end
  local after={}
  -- Below level 60 the reasons are the differences, already written.
+ local by=not v.facts and not p.plain and S.shares.of(v) or nil
  if not v.facts then
-  after=told(p,v,second and V.sources(v),o.first);o.first=nil
+  after=told(p,by and setmetatable({reasons=by.lines},{__index=v}) or v,not by and second and V.sources(v),o.first);o.first=nil
  end
- causes(p,v)
+ -- One explanation: what the statistics are worth, or the techniques that carry the gap.
+ if not by then causes(p,v) end
  for _,line in ipairs(v.sets or {}) do once(line,F.ink) end
  for _,line in ipairs(v.mobs or {}) do once(line,F.dim) end
  for _,line in ipairs(after) do
@@ -483,7 +498,7 @@ end
 -- expand: true for everything (Shift), "stats" for the margin and what changes. Nil is the answer alone, its number and its bar: two
 -- lines, a third one for a second ring, and one for each other outfit: the second value is where these start. What it leaves out never makes the answer surer than it is.
 -- plain is the chat: words only. room: the width that the tooltip already has. The third value is the width that was used.
-function V.lines(item,verdict,expand,plain,room,tail)
+local function lines(item,verdict,expand,plain,room,tail)
  local F=S.native
  local short=not expand and not plain
  local stats=expand=="stats"
@@ -568,6 +583,11 @@ function V.lines(item,verdict,expand,plain,room,tail)
  end
  return done(expand and V.foot(p,verdict,first))
 end
+function V.lines(...)
+ local item,verdict,expand,plain,room,tail=...
+ if not expand or expand=="stats" or plain then return lines(...) end
+ return S.shares.lean(function() return lines(item,verdict,expand,plain,room,tail) end)
+end
 -- What the points are for, in the words of the settings: "Points : pour soigner surtout une personne". Nil when the role says it all.
 local function aim(text)
  return text~="" and T("tip.profile",(text:gsub("%.$",""):gsub("^%u",string.lower))) or nil
@@ -636,13 +656,16 @@ function V.block(answer,text,room)
  if answer and answer.item then
   return (V.lines(answer.item,answer.verdict,true,nil,room,answer))
  end
- local p=page(nil,room)
- if answer and answer.row then
-  -- What changes on the sheet costs two builds of the character: read when somebody looks at it.
-  if answer.why then for _,line in ipairs(answer.why() or {}) do answer.row.reasons[#answer.row.reasons+1]=line end;answer.why=nil end
-  p:rule();card(p,answer.row,answer)
-  for line in (answer.more or ""):gmatch("[^\n]+") do p:say(line,S.native.dim) end
-  close(p,answer)
- elseif text and text~="" then p:rule();words(p,text) end
- return p:write()
+ -- What changes on the sheet costs two builds of the character: read when somebody looks at it.
+ if answer and answer.row and answer.why then for _,line in ipairs(answer.why() or {}) do answer.row.reasons[#answer.row.reasons+1]=line end;answer.why=nil end
+ return S.shares.lean(function()
+  local p=page(nil,room)
+  if answer and answer.row then
+   p:rule();card(p,answer.row,answer)
+   for line in (answer.more or ""):gmatch("[^\n]+") do p:say(line,S.native.dim) end
+   close(p,answer)
+  elseif text and text~="" then p:rule();words(p,text) end
+  local out=p:write()
+  return out,p.at,p.width
+ end)
 end

@@ -367,6 +367,7 @@ function M.build(b,settings)
   end
  end
  p.options.style=D.style(b,p.duration,p.target)
+ add(b.more) -- Shares.lua
  for id,n in pairs(p.sets) do
   -- Below level 60 the statistics of the other sets are read from the spells of their bonuses, as where nothing fights (Armory.lua): only
   -- a bonus that does something else is left out, and said.
