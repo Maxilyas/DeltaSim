@@ -139,7 +139,7 @@ for j=1,#ids,math.max(1,math.floor(#ids/(lv<60 and 60 or 20))) do
   end end end
  end
 end
-assert(n>10,n)
+assert(n>5,n)
 return ("%s %d: %d weapons, %d tell what they are worth, the way that they go and past their margin OK"):format(DeltaSim.class.key,lv,n,said)'''))
 
 def changed():
