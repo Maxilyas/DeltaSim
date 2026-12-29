@@ -22,7 +22,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 
 ### 0.48.1 · 29 décembre 2026 · La compétence d’arme ne compte plus
 
-- **Une arme vaut le même nombre pour tout le monde, quelle que soit la compétence du moment.** Un Chasseur de niveau 45 lisait « Moins bien, -13 DPS » sous un arc qui ajoute 7 dégâts par seconde à son fusil, parce que ses Arcs étaient à 150 sur 225. À compétence égale, il lui rapporte 6 DPS. Les deux côtés sont maintenant comptés au maximum, comme au niveau 60, dans toutes les classes ([comment](docs/PROGRESSION.md#compétences-darmes)).
+- **Une arme vaut le même nombre pour tout le monde, quelle que soit la compétence du moment.** Un Chasseur de niveau 45 lisait « Moins bien, -13 DPS » sous un arc qui ajoute 7 dégâts par seconde à son fusil, parce que ses Arcs étaient à 150 sur 225. À compétence égale, il lui rapporte 6 DPS. Un Paladin de niveau 45, une masse à 175 sur 225 en main, lisait « Mieux, +52 DPS » sous une épée bien plus faible : elle lui en coûte 9. Les deux côtés sont maintenant comptés au maximum, comme au niveau 60, dans toutes les classes ([comment](docs/PROGRESSION.md#compétences-darmes)).
 - **Ce qui reste à monter est dit à côté**, à partir de quinze points : « Compétence Arcs 150/225, à monter ». La page Équipement le dit aussi de l’arme portée, à tout niveau, et « Mes vrais combats » s’en sert pour expliquer un écart.
 - **Copier mes mesures** donne d’abord les combats de la dernière session, et tout le carnet avec le bouton **Tout** ([le carnet](docs/CARNET.md#le-carnet)). Un joueur qui sortait d’un donjon copiait ses 211 combats pour en montrer 27.
 
