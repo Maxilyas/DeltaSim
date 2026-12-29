@@ -133,6 +133,13 @@ local function grip(ref,p)
 end
 -- The same differences asked once more: their steps count for one question more.
 function Q.again(terms) for _,t in ipairs(terms) do local s=t.step;s.use,s.count=max(s.use,abs(t.times)),s.count+1 end end
+-- The same without asking for any fight: what is not measured yet stays unknown.
+function Q.glance(m,p)
+ local uses={};for name,s in pairs(m.steps) do uses[name]={s.use,s.count} end
+ local terms,blind=Q.read(m,p)
+ for name,s in pairs(m.steps) do local u=uses[name];if u then s.use,s.count=u[1],u[2] else m.steps[name]=nil end end
+ return terms,blind
+end
 -- The differences between the present profile and p, as steps with a number of times. The second value names what no
 -- step can say: those profiles fight.
 function Q.read(m,p)

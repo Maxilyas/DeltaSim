@@ -123,7 +123,7 @@ function D.sheet(p,b)
   if (p.sets[id] or 0)>=n then p.warnings[#p.warnings+1]=T("warn.about",db.setNames[id] or T("warn.anySet"),S.note(text)) end
  end end
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
- if not p.mh then p.error=T("error.mainHand") end
+ if not p.mh then p.error=M.unarmed() end
  -- Below level 60 the bare character is the one of Growth.lua, which already has what his people adds.
  local G=p.level<60 and DeltaSimGrowth
  local low=G and G.bare(b.race,p.level)

@@ -394,6 +394,23 @@ local function ranks(out)
   end
  end
 end
+-- At level 60 the fights suppose that he masters his weapon. A Paladin had 242 of 300 with the sword in his hands (29 December 2026): his blows miss
+-- more than the DPS of the page says, and nothing told him. No number: how much one point costs is not proven.
+K.unskilled=15
+local function clumsy()
+ local role,worst=S.roles.now,nil
+ if role and (role.caster or role.forms) then return end
+ for _,slot in ipairs(S.class.key=="HUNTER" and S.path.strikes()~="sv_melee" and {18} or {16,17}) do
+  local id=S.live.gear[slot]
+  local i=db.items[id]
+  local own=i and i.low and (not role or S.roles.blow(role,slot)) and S.facts.skill(i) or nil
+  if own and own.max-own.rank>=K.unskilled and not K.refused(slot,"skill") and (not worst or own.rank<worst.own.rank) then worst={own=own,slot=slot,info=i} end
+ end
+ if not worst then return end
+ local T,own=S.text,worst.own
+ return {free=true,key="tip/skill",rows={},name=own.name.." "..own.rank.."/"..own.max,caption=T("tips.skill"),note=T("tips.skillWhy"),enchant={icon=worst.info.icon},
+  go=function() K.refuse(worst.slot,"skill");S.essential.tip=nil end,label=T("coat.hush"),quiet=true}
+end
 function K.rows()
  local out={}
  if not S.live or not S.sheet or S.stale then return out end
@@ -429,6 +446,7 @@ function K.rows()
   out[#out+1]={free=true,key="tip/talents",rows={},name=T(left>1 and "tips.points" or "tips.point",left),caption=T("tips.pointsWhere"),note=T("tips.pointsWhy"),
    letter="T",go=function() S.essential.lab("talents") end}
  end
+ out[#out+1]=S.engine and clumsy() or nil
  local list=(S.engine or S.ep) and lacking(one,best) or {}
  if #list>0 then
   local words={}

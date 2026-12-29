@@ -94,7 +94,7 @@ end
 function D.sheet(p,b)
  local t,has=p.stats,p.talents
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
- if not p.mh then p.error=T("error.mainHand") end
+ if not p.mh then p.error=M.unarmed() end
  -- Below level 60 the bare character is the one of Growth.lua, which already has what his people adds.
  local G=p.level<60 and DeltaSimGrowth
  local bare=G and G.bare(b.race,p.level)

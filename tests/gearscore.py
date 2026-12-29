@@ -260,7 +260,42 @@ local version=S.version;DeltaSimDB.gearScore=false;K.show();DeltaSimDB.gearScore
     assert sorted(files)==['Checkup.lua','Dock.lua','Essential.lua','GearScore.lua','Texts.lua','TextsEN.lua'],files
     print('Quiet: nothing with the window closed, nothing at each image, %.2f KB for a reading, the client of the test included, read by no answer OK'%vm.eval('perReading'))
 
-PARTS=('formula','worn','outfits','late','setting','beside','fighting','hidden','place','quiet')
+def fishing():
+    """With a fishing pole in hand, the last weapon counts in its place, and the rest of the addon goes on with it (29 December 2026)."""
+    vm=client()
+    run(vm,'''
+-- What the client says of a pole: a weapon, of the kind 20.
+local poles={[6256]=true}
+C_Item.GetItemInfoInstant=function(id) if type(id)=="string" then id=tonumber(id:match("item:(%d+)")) end;return id,"Arme","","INVTYPE_2HWEAPON",1,2,poles[id] and 20 or 7 end
+told_of[6256]={1,1,"2HWEAPON"}
+local M=DeltaSimProfiles;dsim();S.frame:Hide()
+assert(M.pole(6256) and not M.pole(17075) and not M.pole(nil))
+wear(1,101,66,4,"HEAD")
+-- A pole and no weapon ever seen: the head alone, and the pages say what to do.
+S.state.hands=nil;worn[16]=6256;worn[17]=nil;S.read();if not CharacterFrame:IsShown() then player() end;K.show();shows(62);assert(not plate().tip:find("canne",1,true))
+S.state.hands=nil;S.live.fishing=true;assert(M.unarmed()==S.text("error.fishing"));S.live.fishing=nil
+-- Two blades, then the pole: the same number and the same outfit.
+worn[16]=17075;worn[17]=18832;told_of[17075]={70,4,"WEAPONMAINHAND"};told_of[18832]={66,4,"WEAPON"}
+S.read();mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);local n=score();assert(n==62+68+62,n)
+local level=plate().level.text;assert(level=="iLvl 67,3",level)
+assert(S.live.gear[16]==17075 and S.live.gear[17]==18832 and not S.live.fishing)
+local inputs=S.auto.inputs()
+worn[16]=6256;worn[17]=nil;S.read();mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false)
+shows(n,"with the pole");assert(plate().tip:find("canne à pêche",1,true) and plate().level.text==level,plate().tip.." "..plate().level.text)
+assert(S.live.fishing and S.live.gear[16]==17075 and S.live.gear[17]==18832,"another outfit")
+local now=S.auto.inputs();for k,v in pairs(inputs) do assert(S.same(v,now[k]),"another "..k) end;for k in pairs(now) do assert(inputs[k]~=nil,"one more "..k) end
+local why=M.build(S.loot.baseline(),DeltaSimDB).error;assert(why~=S.text("error.mainHand") and why~=S.text("error.fishing"),why)
+-- The weapon comes back, then another one: the memory follows.
+worn[16]=17075;worn[17]=18832;S.read();assert(not S.live.fishing,"still fishing");mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);assert(not plate().tip:find("canne",1,true))
+worn[16]=18832;worn[17]=nil;S.read();worn[16]=6256;S.read();assert(S.live.gear[16]==18832 and not S.live.gear[17],tostring(S.live.gear[16]).." "..tostring(S.live.gear[17]))
+-- The colours: grey, white, green, blue, purple, orange, red, and between two of them.
+for n,want in pairs({[0]="0.55 0.55 0.55",[200]="1.00 1.00 1.00",[400]="0.12 1.00 0.00",[600]="0.20 0.55 1.00",[800]="0.69 0.28 0.97",[1000]="0.94 0.47 0.00",[1200]="1.00 0.15 0.10",[5000]="1.00 0.15 0.10",[300]="0.56 1.00 0.50"}) do
+ local got=("%.2f %.2f %.2f"):format(K.color(n));assert(got==want,n.." "..got)
+end
+''')
+    print('Fishing: the last weapons count in the place of the pole, the outfit and the answers stay, the colours OK')
+
+PARTS=('formula','worn','outfits','late','setting','beside','fighting','hidden','place','quiet','fishing')
 if __name__=='__main__':
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS

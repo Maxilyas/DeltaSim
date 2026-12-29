@@ -405,7 +405,7 @@ function M.build(b,settings)
  if has.shieldsworn and not tank then warn(T("warn.shield")) end
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  if hunter and style~="sv_melee" and not p.bow then p.error=T("error.ranged") end
- if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=T("error.mainHand") end
+ if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=M.unarmed() end
  local r=bare and {0,0,0,0} or races[b.race] or races.Human -- a bare character already has what his people adds
  local times=M.times(b,p.target)
  local mult=(b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1)*times.all

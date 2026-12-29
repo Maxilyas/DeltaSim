@@ -31,24 +31,37 @@ end
 -- The pieces that the client has not told yet.
 local late={}
 -- The whole number, or nothing while one piece is unknown or hidden: a part of the total would be a wrong one. The shirt and the
--- tabard are not among our slots, and count for nothing there.
+-- tabard are not among our slots, and count for nothing there. Then the middle of the item levels, a two-handed weapon once.
+-- A fishing pole is worth nothing: 474 for a Paladin who has 580 with his sword (29 December 2026). His last weapon counts in its place, by its number.
 function K.total()
  for id in pairs(late) do late[id]=nil end
  local ask=C_Item and C_Item.GetItemInfo
  if not ask then return end
  local hunter=select(2,UnitClass("player"))=="HUNTER"
- local sum,whole=0,true
+ local sum,whole,levels,count=0,true,0,0
+ local kept=S.state and S.state.hands
+ K.pole=M.pole(GetInventoryItemID("player",16)) and kept~=nil and kept[16]~=nil
  for _,slot in ipairs(M.slots) do
   local id,link=GetInventoryItemID("player",slot),GetInventoryItemLink("player",slot)
   if secret(id) or secret(link) then return end
+  if K.pole and (slot==16 or slot==17) then id,link=kept[slot] and kept[slot].id,nil end
   if id or link then
    local _,_,quality,level,_,_,_,_,place=ask(link or id)
    if secret(quality) or secret(level) or secret(place) then return end
    local n=quality and level and place and K.piece(level,quality,place)
-   if n then sum=sum+n*(hunter and HUNTER[slot] or 1) else whole=false;if id then late[id]=true end end
+   if n then sum,levels,count=sum+n*(hunter and HUNTER[slot] or 1),levels+level,count+1 else whole=false;if id then late[id]=true end end
   end
  end
- return whole and math.floor(sum) or nil
+ if whole then return math.floor(sum),count>0 and levels/count or nil end
+end
+-- The colours of GearScoreLite: 200 points from one to the next, the scale of level 60. Grey, white, then the rarities.
+local COLORS={{.55,.55,.55},{1,1,1},{.12,1,0},{.2,.55,1},{.69,.28,.97},{.94,.47,0},{1,.15,.1}}
+function K.color(n)
+ local at=math.min(#COLORS-1,math.max(0,n)/200)
+ local low=math.min(#COLORS-2,math.floor(at))
+ local a,b,out=COLORS[low+1],COLORS[low+2],{}
+ for j=1,3 do out[j]=a[j]+(b[j]-a[j])*(at-low) end
+ return out[1],out[2],out[3]
 end
 
 -- Another addon that writes it on the same window, by the name of its folder: two numbers at one place would serve nobody. The plugins
@@ -75,23 +88,28 @@ local function make(host)
  -- Known at once: half built by an error, it must not be made again at each opening.
  plate=b;b:Hide()
  -- The only empty corner of this page: under the wrists, left of the weapons and level with their feet (Camelot/PaperDollFrame.xml).
- b:SetPoint("BOTTOMLEFT",host,"BOTTOMLEFT",14,30);b:SetSize(90,16)
- b.back=S.dock.piece(b,"plate",0,90,16)
+ b:SetPoint("BOTTOMLEFT",host,"BOTTOMLEFT",14,22);b:SetSize(90,28)
+ b.back=S.dock.piece(b,"plate",0,90,28)
+ -- Its number in the colour of its size, then the middle of the item levels: what the other addons show there.
  b.word=b:CreateFontString(nil,"OVERLAY")
- b.word:SetFont(STANDARD_TEXT_FONT,11,"");b.word:SetTextColor(1,1,1);b.word:SetPoint("CENTER",b,"CENTER",0,0)
- b.tip=T("gearscore.tip")
+ b.word:SetFont(STANDARD_TEXT_FONT,11,"");b.word:SetTextColor(1,1,1);b.word:SetPoint("TOP",b,"TOP",0,-3)
+ b.level=b:CreateFontString(nil,"OVERLAY")
+ b.level:SetFont(STANDARD_TEXT_FONT,10,"");b.level:SetTextColor(.77,.74,.68);b.level:SetPoint("BOTTOM",b,"BOTTOM",0,3)
  -- It is only read: a click, a drag that turns the character or a piece dropped on it stay to the game.
  if b.SetMouseClickEnabled then b:SetMouseClickEnabled(false) end
 end
 local function draw()
- local n=wanted() and K.total() or nil
+ local n,level=nil,nil
+ if wanted() then n,level=K.total() end
  plate:SetShown(n~=nil)
- if not n or n==plate.score then return end
- plate.score=n
- local text=T("gearscore.value",n)
- local wide=math.ceil(S.native.width(text,11))+8
- plate:SetSize(wide,16);plate.back:SetSize(wide,16)
- plate.word:SetText(text)
+ if not n or n==plate.score and level==plate.levels and K.pole==plate.pole then return end
+ plate.score,plate.levels,plate.pole=n,level,K.pole
+ local below=level and T("gearscore.level",S.comma(string.format("%.1f",level))) or ""
+ local wide=math.ceil(math.max(S.native.width(T("gearscore.value",n),11),S.native.width(below,10)))+8
+ plate:SetSize(wide,28);plate.back:SetSize(wide,28)
+ plate.word:SetText(T("gearscore.value",n));plate.word:SetTextColor(K.color(n))
+ plate.level:SetText(below)
+ plate.tip=T("gearscore.tip")..(K.pole and "\n"..T("gearscore.pole") or "")
 end
 local function safely(fn,...)
  local ok,err=pcall(fn,...)

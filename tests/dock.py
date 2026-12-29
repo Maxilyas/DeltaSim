@@ -1242,7 +1242,7 @@ function regions(f,out)
   if not s.region then regions(z,out)
   elseif s.layer~="HIGHLIGHT" and z:IsVisible() then
    local l,r,b,t=mockRect(z)
-   out[#out+1]={rank=f:GetFrameLevel()*1000+ranks[s.layer]*100+s.sub*10+i/100,l=l,r=r,top=screenH-t,low=screenH-b,file=s.file,crop=s.crop,tint=s.tint,solid=s.solid,text=z.text,size=s.size}
+   out[#out+1]={rank=f:GetFrameLevel()*1000+ranks[s.layer]*100+s.sub*10+i/100,l=l,r=r,top=screenH-t,low=screenH-b,file=s.file,crop=s.crop,tint=s.tint,solid=s.solid,text=z.text,size=s.size,color=s.color}
   end
  end
  table.sort(out,function(a,b) return a.rank<b.rank end)
@@ -1307,7 +1307,7 @@ placed("picture")
     def ours(f,tried=None):
         for z in vm.globals().regions(f).values():
             at=(round(z.l*Z),round(z.top*Z));w,h=max(1,round((z.r-z.l)*Z)),max(1,round((z.low-z.top)*Z))
-            if z.text:p.text((at[0]+w/2,(z.top+z.low)/2*Z),z.text,font=face(z.size*1.06),anchor="mm",fill="#FFFFFF");continue
+            if z.text:p.text((at[0]+w/2,(z.top+z.low)/2*Z),z.text,font=face(z.size*1.06),anchor="mm",fill=tuple(round(c*255) for c in z.color.values()) if z.color else "#FFFFFF");continue
             if z.solid:tex=Image.new("RGBA",(w,h),tuple(round(c*255) for c in z.solid.values()))
             elif "Icons" in str(z.file):tex=glyph(w,items[tried].kind,items[tried].wt or "",tried,False).convert("RGBA").resize((w,h))
             else:

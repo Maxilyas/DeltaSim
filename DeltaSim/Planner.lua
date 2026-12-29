@@ -24,18 +24,22 @@ local function score(t,scale)
  return ((t.agi or 0)*1.8+(t.str or 0)+(t.ap or 0)+(t.hr or 0)*1.6+(t.cr or 0)*1.35+(t.er or 0)*1.4+(t.haste or 0)*1.5+(t.arp or 0)*.3+(t.phys or 0)*6)*(scale or 1)
 end
 -- A cheap ordering for the shortlist only. Scores never become displayed DPS.
+-- The second number leaves out what a set or an effect is supposed to add.
 function P.priority(v,sets,slot)
- if S.ep then return S.ep.priority(v,slot) end
- if not S.engine then return S.class.ep.priority(v,slot) end
- if S.mana and S.mana.priority then return S.mana.priority(v)+(v.info.set and sets[v.info.set] and 40 or 0) end
- if S.mana then return S.class.ep.priority(v,slot)+(v.info.effects and 35 or 0)+(v.info.set and sets[v.info.set] and 40 or 0) end
+ local bare
+ if S.ep then bare=S.ep.priority(v,slot);return bare,bare end
+ if not S.engine then bare=S.class.ep.priority(v,slot);return bare,bare end
+ local set=v.info.set and sets[v.info.set]
+ if S.mana and S.mana.priority then bare=S.mana.priority(v);return bare+(set and 40 or 0),bare end
+ if S.mana then bare=S.class.ep.priority(v,slot);return bare+(v.info.effects and 35 or 0)+(set and 40 or 0),bare end
  local i=v.info
  local value=score(i.stats)+score(i.mobs and i.mobs[DeltaSimDB.target.mob])
  if i.areas then M.areaStats(i,M.areas(DeltaSimDB.target),function(stats) value=value+score(stats) end) end
  local suffix=db.suffixes[v.suffix]
  if suffix then value=value+score(suffix.stats,(i.points or 0)/10000)+score(suffix.extra) end
  if i.speed and i.speed>0 and i.low then value=value+6*(i.low+i.high)/i.speed end
- return value+(i.ilvl or 0)*.1+(i.skills and 25 or 0)+(i.effects and 28 or 0)+(i.set and sets[i.set] and 24 or 0)+(I.has(v.id) and 5000 or 0)
+ value=value+(i.ilvl or 0)*.1+(i.skills and 25 or 0)
+ return value+(i.effects and 28 or 0)+(set and 24 or 0)+(I.has(v.id) and 5000 or 0),value
 end
 function P.stop(reason)
  if not P.running then return end

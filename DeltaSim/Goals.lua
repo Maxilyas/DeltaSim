@@ -184,16 +184,19 @@ function G.owned()
  return mine
 end
 -- Thousands of them for the few that a place keeps: only these are read whole (collect).
+local SHY=.8
 local function candidate(work,id,i,worn)
  local slots=L.slots(i)
  if not slots then return false end
  local row={id=id,info=i,where={},values={},fam=family(slots[1]),order=worn and 0 or W.measure(id)}
  if worn then
-  row.order=P.priority(row,work.ref.sets,slots[1])
-  local least=math.huge
-  for _,slot in ipairs(slots) do least=math.min(least,worn[slot]) end
-  -- Far below the worn piece on every number: no fight would turn that around.
-  if row.fam~=13 and row.order<least*.97 then return false end
+  local bare
+  row.order,bare=P.priority(row,work.ref.sets,slots[1])
+  local least,prize=math.huge,math.huge
+  for _,slot in ipairs(slots) do least,prize=math.min(least,worn[slot]),math.min(prize,worn.prize[slot]) end
+  -- Far below the worn piece on every number: no fight would turn that around. The prize that the paper gives to the set of the worn one, or to its
+  -- effect, is no such number: it only leaves this piece for the second look (widen).
+  if row.fam~=13 then if bare<least*SHY then return false end;row.shy=row.order<prize*.97 or nil end
  end
  return row
 end
@@ -232,10 +235,11 @@ local function collect(work,pause)
  local side,mine,level=W.faction(),G.owned(),S.live.level
  local worn
  if not G.facts then
-  worn={}
+  worn={prize={}}
   for _,slot in ipairs(M.slots) do
    local id=base.gear[slot]
-   worn[slot]=db.items[id] and P.priority({id=id,info=db.items[id],suffix=base.suffix[slot]},work.ref.sets,slot) or 0
+   worn.prize[slot],worn[slot]=0,0
+   if db.items[id] then worn.prize[slot],worn[slot]=P.priority({id=id,info=db.items[id],suffix=base.suffix[slot]},work.ref.sets,slot) end
   end
  end
  local hand=(db.items[base.gear[16]] or {}).wt
@@ -287,11 +291,12 @@ local function collect(work,pause)
  greens(shelf,put,pause)
  local places,rows,list={},{},{}
  for _,pool in pairs(pools) do
-  table.sort(pool,function(a,b) if a.order~=b.order then return a.order>b.order end return a.id<b.id end)
+  table.sort(pool,function(a,b) if a.shy~=b.shy then return b.shy==true end if a.order~=b.order then return a.order>b.order end return a.id<b.id end)
   local p=places[pool.key] or newPlace(pool.key)
   places[pool.key]=p
   for j=1,math.min(#pool,allowance(pool.fam,pool.other)) do
    local row=pool[j]
+   if row.shy then break end
    if not row.item then row.item=L.parse("item:"..row.id);row.key=row.item.key end
    p.rows[#p.rows+1]=row
    if not row.rank then rows[#rows+1]=row end
@@ -304,6 +309,8 @@ local function collect(work,pause)
   list[#list+1]=p
  end
  table.sort(list,easier)
+ -- At level 60 the others have a second chance, once the fights have said what each statistic is worth to him (widen).
+ work.pools=work.ref and not S.ep and pools or nil
  return list,rows
 end
 
@@ -958,6 +965,21 @@ local function redraw()
  G.drawn,G.fresh=clock(),true;settle()
  if S.essential and S.essential.watching() and S.frame and S.frame:IsShown() then S.Draw() end
 end
+-- What separates one piece from the worn one, place by place, for the estimates.
+local function weigh(work,row,pause)
+ row.terms,row.blind,row.limit={},{},{}
+ for _,slot in ipairs(row.item.slots) do
+  local p=L.replacement(work.base,row.item,slot)
+  if p then
+   local why
+   row.terms[slot],why=Q.read(work.model,p)
+   row.blind[slot]=why and true or nil
+   row.limit[slot]={L.limits(work.ref,p,row.item.id,work.base.gear[slot])}
+  else row.values[slot]=nil end
+  pause(true)
+ end
+ row.failed=next(row.terms)==nil or nil
+end
 local function prepare(work)
  local n=0
  local function pause(heavy)
@@ -1083,20 +1105,7 @@ local function prepare(work)
   work.model=Q.model(work.ref)
   Q.load(work.model,work.memory.worth)
   work.memory.model=work.model
-  for _,row in ipairs(rows) do
-   row.terms,row.blind,row.limit={},{},{}
-   for _,slot in ipairs(row.item.slots) do
-    local p=L.replacement(work.base,row.item,slot)
-    if p then
-     local why
-     row.terms[slot],why=Q.read(work.model,p)
-     row.blind[slot]=why and true or nil
-     row.limit[slot]={L.limits(work.ref,p,row.item.id,work.base.gear[slot])}
-    else row.values[slot]=nil end
-    pause(true)
-   end
-   row.failed=next(row.terms)==nil or nil
-  end
+  for _,row in ipairs(rows) do weigh(work,row,pause) end
  end
  G.places,G.rows,G.total=places,rows,#rows
  G.collected=true
@@ -1138,12 +1147,69 @@ local function sift(work)
  end
  for _,row in ipairs(G.rows) do if not known[row] then row.aside=true end end
 end
+-- The order on paper knows the class, not this character: it gave a prize to the set that he wears, and one piece of each place to each slot. Now that
+-- the fights have said what a point of each statistic is worth to him, the best of each place by that measure join the search. Weapons and what only
+-- has an effect keep the paper. docs/OBJECTIFS.md
+G.again=2
+local function widen(work)
+ local m,pools=work.model,work.pools
+ work.pools=nil
+ if not pools then return end
+ local worth,n={},0
+ local function pause(heavy) n=n+1;if (heavy or n%25==0) and clock()>=G.deadline then coroutine.yield() end end
+ local function point(key)
+  if worth[key]==nil then
+   local b={};for k,v in pairs(work.base) do b[k]=v end
+   b.more={[key]=10}
+   local p=M.build(b,DeltaSimDB)
+   local v=not p.error and Q.value(m,(Q.glance(m,p)),true)
+   worth[key]=v and v.delta/10 or 0
+   pause(true)
+  end
+  return worth[key]
+ end
+ local function score(row)
+  if row.worth==nil then
+   local v=0
+   for key,x in pairs(row.info.stats or {}) do if type(x)=="number" then v=v+x*point(key) end end
+   local armor=DeltaSimArmor and DeltaSimArmor[row.id]
+   if armor then v=v+armor*point("armorValue") end
+   row.worth=v
+  end
+  return row.worth
+ end
+ local added=0
+ for key,pool in pairs(pools) do
+  local p=G.place(pool.key)
+  if p and (pool.fam<16 or pool.fam==17) and #pool>1 then
+   for _,row in ipairs(pool) do if not row.info.low then score(row) else row.worth=-math.huge end;pause() end
+   table.sort(pool,function(a,b) if a.worth~=b.worth then return a.worth>b.worth end return a.id<b.id end)
+   for j=1,math.min(#pool,G.again*allowance(pool.fam)) do
+    local row=pool[j]
+    local here;for _,one in ipairs(p.rows) do if one==row then here=true;break end end
+    if not here and row.worth>0 then
+     if not row.item then row.item=L.parse("item:"..row.id);row.key=row.item.key end
+     p.rows[#p.rows+1]=row
+     if not row.rank then
+      row.rank=j
+      G.rows[#G.rows+1]=row;added=added+1
+      local known=work.memory.values[row.key];if known then row.values=known;best(row) end
+      weigh(work,row,pause)
+     end
+    end
+   end
+  end
+ end
+ G.total=#G.rows
+ return added
+end
 local function learn(work)
  local m,first=work.model,Q.first()
  local sifted
  local function fights(jobs,n,kept) return run(jobs,n,kept) end
  while true do
   local s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*S.scale(Q.dps(m))))
+  if work.pools and (not s or s.light or s.n>0) then widen(work);s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*S.scale(Q.dps(m)))) end
   if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5*S.grain,.002*S.scale(Q.dps(m)))) end
   if not G.ready and (not s or s.n>0) then
    appraise(work);G.ready=true

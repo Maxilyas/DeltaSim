@@ -180,8 +180,36 @@ return table.concat(out,", ")''')
             ui.draw(None,'words',strict=True,commands=list(ui.s.layout().values()),dims=tuple(ui.s.extent()),dry=True)
     print(lang+": "+words+": in their place in the small windows and on the page of a piece OK")
 
-PARTS=("said","hunter","mine","pages","beasts","narrow")
+def unskilled(lang):
+    """At level 60 the DPS supposes a skill at its maximum. Who is far from it reads so, once, with no number, and can hush it."""
+    import advice
+    vm=advice.session('PALADIN','retribution',60,'Alliance','16=20504,1=16727,5=16726',lang=lang)
+    if ui.FONTS:vm.globals().mockWidth=ui.game_width
+    ui.bind(vm)
+    vm.execute(r'''
+S=DeltaSim;T=S.text;RANK=242
+C_SkillInfo={GetSkillLineInfoByID=function(id) return {name=id==55 and "Épées à deux mains" or "Ligne "..id,rank=id==55 and RANK or 300,maxRank=300,modifier=0} end}
+function lines() mockEvent("SKILL_LINES_CHANGED");mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000) end
+function tip() for _,e in ipairs(S.tips.rows()) do if e.key=="tip/skill" then return e end end end
+lines();local e=assert(tip());assert(e.name=="Épées à deux mains 242/300" and e.caption==T("tips.skill") and not e.worth and not e.rows[1])
+assert(not (e.note..e.caption):find("%d"),"a number that nobody proved")
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.navigate(1);S.Draw();mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+for _,one in ipairs(S.essentialModel().items) do if one.key=="tip/skill" then found=one end end;assert(found,"not on the page");found.open();S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+''')
+    if ui.FONTS:ui.draw(None,'words',strict=True,commands=list(ui.s.layout().values()),dims=tuple(ui.s.extent()),dry=True)
+    vm.execute(r'''
+tip().go();assert(not tip(),"hushed")
+S.state.refused=nil;RANK=286;lines();assert(not tip(),"a few points are no news")
+''')
+    # Who casts, heals or fights in a form asks nothing of his weapon.
+    for token,role in (('MAGE','frost'),('PRIEST','holy'),('DRUID','bear')):
+        vm=advice.session(token,role,60,'Alliance','',lang='fr')
+        vm.execute('C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="Ligne "..id,rank=1,maxRank=300,modifier=0} end};mockEvent("SKILL_LINES_CHANGED");mockDrain(60000);for _,e in ipairs(DeltaSim.tips.rows()) do assert(e.key~="tip/skill") end')
+    print(lang+": 242 of 300 with the sword in his hands, said once and without a number, on a page where it holds OK")
+
+PARTS=("said","hunter","mine","pages","beasts","narrow","unskilled")
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(said=[('PALADIN',40),('ROGUE',40),('MAGE',40),('DRUID.cat',40),('WARLOCK',20),('WARRIOR',40),('HUNTER',30),('SHAMAN.enhancement',40)],hunter=[(20,),(40,)],narrow=[("fr",),("en",)])
+    each=dict(said=[('PALADIN',40),('ROGUE',40),('MAGE',40),('DRUID.cat',40),('WARLOCK',20),('WARRIOR',40),('HUNTER',30),('SHAMAN.enhancement',40)],hunter=[(20,),(40,)],narrow=[("fr",),("en",)],unskilled=[("fr",),("en",)])
     parallel.run("words",[(name,args) for name in names for args in each.get(name,[()])])
