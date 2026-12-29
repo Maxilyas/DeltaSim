@@ -59,6 +59,16 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.47.0
+
+- Fixed: below level 60, damage weighed twenty times too little in the answers of a Hunter. An item could say "Better, +5 Spirit" over "about -2.3 DPS".
+- "Uncertain" no longer stands beside a number that is sure. More DPS for less Stamina now says "Trade-off · -10 Stamina": you see the price, and you choose.
+- An effect that nobody counts is told: "Read its effect", or "Read your item's effect". Below level 60, an effect that the fights do play is no longer called "not counted".
+- With Shift, what each stat is worth stands beside it: "+3 Strength (+0.4 DPS)   -7 crit rating (-0.4)". Only when both sides really compete, and never one more line.
+- One text to send us feedback: Settings, A problem? now holds the diagnostic and your last fights together. For that, the gear and the sheet of your last ten fights are kept on your computer, even with the logbook off. Nothing leaves without you.
+- Shorter: a gap of nothing says "same DPS", the answer for level 60 no longer repeats six lines under every item, and "You own better for 3 slots" counts slots, not the items of your bags.
+- A gain that you owe to a weapon you have not mastered yet says so: "Your weapon: Axes 70/100".
+
 ## Changelog · 0.46.0
 
 - Your GearScore, at the bottom left of your character sheet, at every level. The formula is the one of GearScoreLite, that GearScore Forever and TacoTip say they start from. If one of them is there, ours stays away. Settings, Alerts turns it off. It helps you join a group, not choose an item: no answer of DeltaSim reads it.

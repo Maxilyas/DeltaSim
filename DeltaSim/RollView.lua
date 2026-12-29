@@ -118,7 +118,9 @@ local function view(ui,roll)
  end
  -- What the player can do from here
  local r,foot=item.result,H-OUT-44
- local limits=#verdict.warnings>0
+ -- That the beta is one is no limit of this piece.
+ local limits=false
+ for _,text in ipairs(verdict.warnings) do limits=limits or not (text==T("fact.limit") or text==T("beta.limit") or text==T("beta.limit.hold") or text==T("beta.limit.heal")) end
  local improving=r and r.best and S.auto and S.auto.improving(item.key)
  local refine=r and r.best and r.n==60 and not r.preview and not S.busy and not improving
  F.text(ui,X,foot,264,30,T(limits and "roll.limits" or "small.dice"),limits and F.tone.same or F.dim,12)

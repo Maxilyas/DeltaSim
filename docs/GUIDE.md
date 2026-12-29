@@ -1,4 +1,4 @@
-# DeltaSim 0.46.0 • Guide de jeu
+# DeltaSim 0.47.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -64,7 +64,8 @@ Sans elles, rien n’est perdu : `/dsim quetes` ouvre les récompenses devant un
 | Flèche verte | C’est mieux | Le gain dépasse sa marge d’erreur |
 | Flèche rouge | Moins bien | La perte dépasse sa marge d’erreur |
 | « = » ambre | Trop proche, Pareil | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
-| « ? » ambre | À vérifier | Un effet de la pièce n’est pas compté |
+| « ? » ambre | Lis son effet, À vérifier | Un effet de la pièce n’est pas compté : lis-le, et à toi de juger. « Lis l’effet de la tienne » quand c’est ta pièce qui en a un |
+| « ± » ambre | Compromis · -10 Endurance | Le nombre est sûr, et il a un prix : les mots disent ce qui pèse le plus de l’autre côté. À toi de choisir |
 | « ± » ambre | Incertain | La pièce gagne d’un côté et perd de l’autre, et rien ne l’emporte clairement |
 | Trois points | Plus tard, Calcul en cours | Niveau trop bas, ou réponse pas encore prête |
 

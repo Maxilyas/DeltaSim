@@ -560,18 +560,21 @@ end
 function G.weakest()
  if G.blocked or #G.places==0 or not (G.ready or G.facts) then return end
  local best
- local function worth(one)
+ local function worth(one,slot)
   if not one.place.reach or not clear(one.value) then return end
   if not G.facts then return not open(one.value) and one.value.delta or nil end
   -- What a guess carries is to be looked at, never the first thing to go for (Beta.lua).
   if S.beta.on() and S.beta.guessed(one.row.item.id)>0 then return end
+  local fights=one.value.facts.list and one.value.facts.list.fights
+  -- Nor is a gain that its margin takes back, unless the place is empty.
+  if fights and fights.delta<=(S.live.gear[slot] and fights.margin or 0) or not fights and S.beta.on() then return end
   return not one.value.later and planned[one.place.kind] and not one.luck and not one.value.facts.swap and one.value.gap or nil
  end
  for _,slot in ipairs(M.slots) do
   local top=0
-  if G.facts then for _,one in ipairs(G.list(slot)) do top=math.max(top,worth(one) or 0) end end
+  if G.facts then for _,one in ipairs(G.list(slot)) do top=math.max(top,worth(one,slot) or 0) end end
   for _,one in ipairs(G.list(slot)) do
-   local n=worth(one)
+   local n=worth(one,slot)
    if n and n>=.75*top and (not best or math.max(n,top)>best.worth) then best={slot=slot,worth=math.max(n,top),delta=one.value.delta,mate=one.value.facts and one.value.facts.mate,place=one.place,row=one.row} end
   end
  end

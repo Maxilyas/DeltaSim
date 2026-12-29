@@ -1,0 +1,187 @@
+"""The words of a tooltip, read with the eye of a player: a clear answer never denies its own number, a trade-off with a sure number names what
+pulls the other way, an effect that nobody counts is said, and a gap of nothing is no "+0.0". Add the names of the parts to run."""
+import sys
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(root/'tests'),str(root/'tools')]
+import beta,parallel,ui
+
+LUA=r'''
+V,L,K,T=S.verdict,S.loot,S.shares,S.text
+DeltaSimDB.lootAuto=true;S.auto.collect()
+function bare(lines) local out={};for j,line in ipairs(lines) do out[j]=line:gsub("|T.-|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):gsub("\194\160"," ") end;return table.concat(out,"\n") end
+-- Pieces near his level that he can wear, one in so many.
+function pieces(most)
+ local ids={};for id,i in pairs(db.items) do if type(i)=="table" and i.ilvl and i.kind and i.stats and not i.suffix and i.ilvl<=level+4 and i.ilvl>=level-9 then ids[#ids+1]=id end end
+ table.sort(ids);local out={}
+ for j=1,#ids,math.max(1,math.floor(#ids/most)) do out[#out+1]=ids[j] end
+ return out
+end
+-- The answer of the bags, once its fights are played.
+function read(id)
+ local item=L.parse(mockItem(id));if not item then return end
+ L.plan(item);settle()
+ local r=L.plan(item)
+ return r.facts and V.of(item,r) or nil,item
+end
+'''
+def open_(name,level,**more):
+    vm=beta.session(name,level,**more)
+    if ui.FONTS:vm.globals().mockWidth=ui.game_width
+    vm.execute(LUA,name='tests/words.py')
+    return vm
+
+def said(name,level):
+    """Every answer of a character: its word against its own number."""
+    vm=open_(name,level)
+    print(vm.execute(r'''
+local n,clear,trade,close,unread,even=0,0,0,0,0,0
+for _,id in ipairs(pieces(90)) do
+ local v,item=read(id)
+ for _,row in ipairs(v and v.rows or {}) do
+  local fights=row.facts and row.facts.fights
+  if fights and row.cause~="level_item" and row.cause~="untrained" then
+   local _,word=V.answer(row)
+   local name=item.info.name.." · "..word..(" %+.2f ± %.2f"):format(fights.delta,fights.margin)
+   local sure=math.abs(fights.delta)>fights.margin
+   n=n+1
+   if row.direction=="gain" or row.direction=="loss" then
+    clear=clear+1
+    -- What the statistics carry on their own can win over a number that is close, never over one that is sure of the contrary.
+    local way=row.direction=="gain" and 1 or -1
+    assert(not sure or fights.torn or fights.delta*way>0 or select(2,V.heaviest(row.facts,way,true))>-(fights.weight or 0)*way,name)
+    assert(sure or V.against(row) or not row.weighed,name)
+   end
+   if word==T("answer.trade") then
+    trade=trade+1
+    local other=V.traded(row)
+    assert(sure and other and not row.direction,name)
+    -- What it names is on the other side of the number.
+    local found
+    for _,fact in ipairs(row.facts) do if S.facts.cell(fact).text==other then found=fact end end
+    assert(found and (found.weight or found.delta)*fights.delta<0 or other==T("brief.unshielded") and fights.delta>0,name.." · "..other)
+    local text=bare(V.lines(item,v));assert(#v.rows>1 or text:find(other,1,true),text)
+   elseif word==T("answer.mixed") then
+    -- What is left of "uncertain": the number itself is, or it names nothing.
+    assert(not sure or fights.torn or row.swap or row.hands or not V.heaviest(row.facts,fights.delta>0 and -1 or 1) or row.unshielded,name)
+   elseif word==T("answer.close") then close=close+1;assert(not sure,name)
+   elseif row.unread then
+    unread=unread+1
+    local more,less=S.roles.beyond(L.baseline().gear,(function() local g=M.copy(L.baseline().gear);g[row.slot]=id;return g end)(),true)
+    assert(word==T(row.unread=="new" and "answer.read" or "answer.readMine") and (row.unread=="new" and more or less) and not row.direction,name)
+    -- Said once the whole is asked for, damage or not (it was not for who strikes: 347 tooltips out of 380).
+    if #v.rows==1 then local text=bare(V.lines(item,v,true));assert(text:find(row.told,1,true) and select(2,text:gsub("n’est pas compté",""))==1,row.told.."\n"..text) end
+   end
+   -- A gap of nothing is a word.
+   local text=bare(V.lines(item,v)).."\n"..bare(V.lines(item,v,true))
+   if math.abs(fights.delta)<.05 then even=even+1 end
+   assert(not text:find("[%+%-]0,0 DPS") and not text:find("[%+%-]0,0 %%"),text)
+   -- What the notice of level 60 supposes is said on the pages, not under every piece.
+   for _,line in ipairs(row.ahead and V.supposed(row.ahead) or {}) do assert(not text:find(line,1,true),text) end
+  end
+ end
+end
+assert(n>40 and clear>.3*n and trade+close+unread>0,n.." "..clear.." "..trade)
+return ("%s %d: %d answers, %d clear, %d trade-offs that name the other side, %d too close, %d effects to read, %d gaps of nothing OK"):format(S.beta.who(),level,n,clear,trade,close,unread,even)'''))
+
+def hunter(level):
+    """A point of attack power of a Hunter serves his blows and his shots: until 0.46 his DPS weighed twenty times too little in his answers."""
+    vm=open_('HUNTER',level)
+    print(vm.execute(r'''
+local W=S.path
+local w=W.weights()
+assert(w.ap and w.rap and math.abs(W.rate(1)*(w.ap+w.rap)-select(2,W.weights()))<1e-9 and math.abs(W.rate(1,"rap")*w.rap-W.rate(1)*(w.ap+w.rap))<1e-9)
+local base=L.baseline();local before=F.total(base)
+local n,better,left=0,0,0
+for _,id in ipairs(pieces(110)) do local item=L.parse(mockItem(id))
+ for _,slot in ipairs(item and item.slots or {}) do
+  F.row(base,before,item,slot);settle()
+  local row=F.row(base,before,item,slot);local f=row.list and row.list.fights
+  if f and not row.untrained and row.open~="armor" then
+   n=n+1;if row.direction=="gain" then better=better+1 end
+   assert(not (row.direction=="gain" and f.delta<-f.margin or row.direction=="loss" and f.delta>f.margin),item.info.name.." "..tostring(row.direction).." "..f.delta)
+   if not row.direction and row.open~="effect" and math.abs(f.delta)>.02*f.dps and math.abs(f.delta)>2*f.margin then left=left+1 end
+  end
+ end
+end
+assert(n>60 and better>4 and left<=.02*n,n.." "..better.." "..left)
+return ("Hunter %d: %d exchanges, %d better, none against its own number, %d of more than 2 %% left open OK"):format(level,n,better,left)'''))
+
+def mine():
+    """A gain that he owes to a weapon that he has not learned to hold yet says so; what weakens him is no thing to go for."""
+    vm=open_('ROGUE',40)
+    print(vm.execute(r'''
+-- Every weapon he holds is learned, then the one in his hand is not.
+C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="Ligne "..id,rank=RANKS and RANKS[id] or 200,maxRank=200,modifier=0} end}
+local function lines() mockEvent("SKILL_LINES_CHANGED");mockEvent("PLAYER_REGEN_ENABLED");settle() end
+local worn=db.items[S.live.gear[16]]
+local other;for _,id in ipairs(pieces(400)) do local i=db.items[id];if not other and i.low and i.hand==worn.hand and i.wt~=worn.wt and (i.wt=="Sword" or i.wt=="Mace") then other=id end end
+assert(worn and other)
+lines()
+local base=L.baseline()
+local function fact() for _,f in ipairs(F.row(base,F.total(base),L.parse(mockItem(other)),16).list) do if f.key=="skill" and f.mine then return f end end end
+assert(not fact())
+RANKS=setmetatable({},{__index=function(_,id) return id==({Sword=43,Mace=54,Dagger=173,Fist=473})[worn.wt] and 90 or 200 end});lines()
+local said=fact();assert(said and F.cell(said).text=="Ton arme : Ligne "..({Sword=43,Mace=54,Dagger=173,Fist=473})[worn.wt].." 90/200",said and F.cell(said).text)
+return "A weapon not learned yet: "..F.cell(said).text.." OK"'''))
+
+def pages():
+    """The other pages: what they count and what they advise."""
+    for name,level in (('PALADIN',40),('PRIEST.holy',40),('WARRIOR.tank',40)):
+        vm=open_(name,level) if name=='PALADIN' else None
+        if not vm:
+            token,role=name.split('.');import advice
+            vm=advice.session(token,role,level,'Alliance','',lang='fr');vm.execute(beta.LUA,name='tests/beta.py');vm.execute('B.set(true);settle()');vm.execute(LUA,name='tests/words.py')
+        print(vm.execute(r'''
+DeltaSimDB.goalsAuto=true
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+for i=1,3 do S.essential.navigate(2);S.Draw();settle();pcall(mockDrain,20000);settle() end
+assert(not S.goals.error and not S.lastDrawError,S.goals.error or S.lastDrawError)
+local weak=S.goals.weakest()
+-- "What you would gain the most by replacing" over a loss: 7 characters out of 72 until 0.46.
+if weak then for _,row in ipairs(S.goals.list(weak.slot)) do if row.row==weak.row then local f=row.value.facts.list and row.value.facts.list.fights;assert(not f or f.delta>0,f and f.delta) end end end
+return S.roles.now and S.roles.now.key.." "..level..": the place to renew "..(weak and "is place "..weak.slot or "is not known").." OK" or "the place to renew "..(weak and "is place "..weak.slot or "is not known").." OK"'''))
+
+def beasts():
+    """A bonus against beasts or undead is in no fight below level 60, and an answer that leaves it out says so."""
+    for name in ('WARRIOR','DRUID.cat','PALADIN'):
+        vm=open_(name,40)
+        print(vm.execute(r'''
+local n,opened,told=0,0,0
+for id,i in pairs(db.items) do if type(i)=="table" and i.mobs and i.effects and i.ilvl and i.ilvl<=60 and not i.low then
+ local v,item=read(id)
+ for _,row in ipairs(v and v.rows or {}) do if row.facts and row.facts.fights and row.cause~="untrained" and row.open~="armor" and S.live.gear[row.slot]~=id then
+  n=n+1
+  assert(row.uncounted,item.info.name.." keeps its bonus for itself")
+  if row.direction=="loss" then error(item.info.name.." is worse for sure") elseif row.unread then opened=opened+1 end
+  if #v.rows==1 then assert(bare(V.lines(item,v,true)):find(row.uncounted,1,true));told=told+1 end
+ end end
+end end
+assert(n>3 and opened>0,n.." "..opened)
+return ("%s: %d pieces against a kind of creature, %d to read, said with Shift OK"):format(S.beta.who(),n,opened)'''))
+
+def narrow(lang):
+    """"Read your item's effect" is the longest word: it holds in the small windows, and leaves room for its reason on the page of a piece."""
+    import advice
+    vm=advice.session('PRIEST','holy',40,'Alliance','',lang=lang);vm.execute(beta.LUA);vm.execute('B.set(true);settle()')
+    if ui.FONTS:vm.globals().mockWidth=ui.game_width
+    ui.bind(vm);vm.execute(LUA)
+    words=vm.execute(r'''
+local out={}
+mockBags[0]={mockItem(7888),mockItem(21567)};mockEvent("BAG_UPDATE_DELAYED");settle()
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+for key,text in pairs(S.texts) do if key:find("^answer%.%a+$") and key~="answer.mixedNote" and key~="answer.guessNote" then local size=S.small.fit(text,140,16);assert(S.native.width(text,size)<=140,text);out[1]=(not out[1] or #text>#out[1]) and text or out[1] end end
+for j,item in ipairs(S.loot.bags) do local v=V.current(item);out[#out+1]=select(2,V.answer(v.rows[v.best or 1])) end
+return table.concat(out,", ")''')
+    assert(vm.eval('T("answer.readMine")') in words,words)
+    if ui.FONTS:
+        for j in (1,2):
+            vm.execute('S.essential.navigate(1);S.loot.open(1,nil,S.loot.bags[%d]);settle();S.Draw()'%j)
+            ui.draw(None,'words',strict=True,commands=list(ui.s.layout().values()),dims=tuple(ui.s.extent()),dry=True)
+    print(lang+": "+words+": in their place in the small windows and on the page of a piece OK")
+
+PARTS=("said","hunter","mine","pages","beasts","narrow")
+if __name__=="__main__":
+    names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
+    each=dict(said=[('PALADIN',40),('ROGUE',40),('MAGE',40),('DRUID.cat',40),('WARLOCK',20),('WARRIOR',40),('HUNTER',30),('SHAMAN.enhancement',40)],hunter=[(20,),(40,)],narrow=[("fr",),("en",)])
+    parallel.run("words",[(name,args) for name in names for args in each.get(name,[()])])

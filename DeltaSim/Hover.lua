@@ -436,7 +436,7 @@ local function detail(p,v,o,second)
  if v.cause=="level_item" and v.open=="untrained" then once(v.reasons[2],F.dim) end
  -- An effect that the fights played is in their number.
  local fights=v.facts and v.facts.fights
- local played=not p.plain and fights and not fights.side and v.told
+ local played=not p.plain and fights and not fights.side and not v.uncounted and v.told
  for _,text in ipairs(v.warnings) do if text~=T(fights and S.facts.said("beta.limit",fights) or "beta.limit") and text~=T("fact.limit") and text~=played then once(text,(v.remarks and v.remarks[text]) and F.dim or F.tone.same) end end
  for _,text in ipairs(v.common or {}) do once(T("tip.common",text),F.dim) end
 end
@@ -575,8 +575,8 @@ local function lines(item,verdict,expand,plain,room,tail)
   local text,color=V.ahead(later,#rows>1)
   p:say(text,color)
   if later.keep then p:say(T("sixty.keep"),F.gold) end
+  -- The outfit and the talents that it supposes are in the "?" of the pages: six lines, the same under every piece.
   if expand then
-   for _,line in ipairs(V.supposed(later)) do p:say(line,F.dim) end
    if later.row.samples then p:say(T("tip.samples",later.row.samples),F.dim) end
    if later.row.least then p:say(V.beside(later.row),F.dim) end
   end

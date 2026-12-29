@@ -654,7 +654,8 @@ local v=model()
 local gains=0
 for _,item in ipairs(L.bags) do local r=S.verdict.current(item);if r.direction=="gain" and not r.partial then gains=gains+1 end end
 assert(v.page==1 and v.value==S.results.dps and v.selected and v.selected.focus.direction=="gain" and #v.items==6 and v.items[6].free and v.source==1)
-assert(gains>0 and #v.hold.gains==gains and v.sub:find(gains>1 and "^"..gains.." pièces que tu possèdes sont mieux" or "^1 pièce que tu possèdes est mieux"),v.sub)
+local places=0;for _ in pairs(v.hold.better) do places=places+1 end
+assert(gains>0 and #v.hold.gains==gains and places<=gains and v.sub:find(places>1 and "^Tu as mieux pour "..places.." emplacements" or "^Tu as mieux pour un emplacement"),v.sub)
 for _,item in ipairs(L.bags) do
  local other=S.verdict.current(item)
  if other.direction=="gain" and not other.partial then assert(other.delta<=v.items[1].verdict.delta) end
@@ -918,7 +919,7 @@ for i=1,20000 do
   if not S.busy and open==0 then break end
  end
 end
-assert(#states>=2 and states[1]=="N encore à comparer. (5)" and last=="1 pièce que tu possèdes est mieux.",table.concat(states," > "))
+assert(#states>=2 and states[1]=="N encore à comparer. (5)" and last=="Tu as mieux pour un emplacement.",table.concat(states," > "))
 ''')
     # Nothing better, nothing comparable, comparisons switched off, talents missing.
     for bags,before,title in (("mockItem(8250)","","Rien de mieux dans tes sacs"),("","","Rien à comparer"),

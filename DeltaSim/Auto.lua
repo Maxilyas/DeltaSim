@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.46.0"
+A.build="0.47.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -499,7 +499,9 @@ local function estimate()
    rest(true)
   end
  end
- for s in pairs(lacking) do only[s]=true end
+ -- A step asked for before a change of outfit belongs to the profile of that outfit: measured with this one, it would spoil it for good.
+ local function ours(s) return model.steps[s.name]==s end
+ for s in pairs(lacking) do if ours(s) then only[s]=true else lacking[s]=nil end end
  local first=Q.first()
  while true do
   for _,one in ipairs(list) do
@@ -512,7 +514,10 @@ local function estimate()
   if math.abs(clock()-(gauge.drawn or 0))>=250 then gauge.drawn=clock();redraw() end
   rest()
  end
- for s in pairs(lacking) do Q.measure(model,s,s.rare and 600 or 200,fights);lacking[s]=nil;rest() end
+ local some=next(lacking)
+ for s in pairs(lacking) do if ours(s) then Q.measure(model,s,s.rare and 600 or 200,fights) end;lacking[s]=nil;rest() end
+ -- The client fills the tooltip of the mouse again, never a link of the chat.
+ if some then A.refresh() end
 end
 function A.publish(item,r)
  if S.bags then S.bags.refresh() end

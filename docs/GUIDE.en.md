@@ -1,4 +1,4 @@
-# DeltaSim 0.46.0 • Player guide
+# DeltaSim 0.47.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -66,7 +66,8 @@ Without them, nothing is lost: `/dsim quest` opens the rewards in front of a que
 | Green arrow | Better | The gain is larger than its margin of error |
 | Red arrow | Worse | The loss is larger than its margin of error |
 | Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
-| Amber “?” | Check it | One effect of the item is not counted |
+| Amber “?” | Read its effect, Check it | One effect of the item is not counted: read it, and judge for yourself. “Read your item’s effect” when it is yours that has one |
+| Amber “±” | Trade-off · -10 Stamina | The number is sure, and it has a price: the words name what weighs the most on the other side. That one is yours to make |
 | Amber “±” | Uncertain | The item wins on one side, loses on the other, and nothing clearly prevails |
 | Three dots | Later, Calculating | Your level is too low, or the answer is not ready yet |
 

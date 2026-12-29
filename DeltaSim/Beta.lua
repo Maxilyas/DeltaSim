@@ -418,7 +418,7 @@ function B.context()
 end
 
 -- ---- the worth of each statistic, around what the character wears
-local base,model,version
+local base,model,version,aside
 -- What the hundreds of pieces of the goals and of the Workshop change, by place and by piece: their lists are read again each time that a few more
 -- fights are over, and what separates a piece from the worn one stays the same. A kilobyte each, and never more than so many.
 local FAR=1200
@@ -439,6 +439,7 @@ local function around(sheet)
   model.probe,model.casts=Q.read(model,more),word=="sp"
  end
  base,version=sheet,S.version
+ aside=not (S.same(sheet.gear,S.live.gear) and S.same(sheet.ench,S.live.ench) and S.same(sheet.suffix,S.live.suffix))
  if parted.model~=model or not S.same(parted.worn,sheet) then parted={model=model,worn=M.copy(sheet),n=0} end
  return model or nil
 end
@@ -560,6 +561,7 @@ function B.tell(sheet,trial,slot,near,before,after,piece)
   out.delta,out.margin=out.delta+swings,out.margin+math.abs(swings)
  end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
+ if aside then S.shares.aside[out]=true end
  -- A tank who asked for his damage reads what it costs him to hold (Verdict.lua, V.measures).
  if holds() and after then
   local one=DeltaSimFoe.outlasts(sheet,trial,slot,before,after)

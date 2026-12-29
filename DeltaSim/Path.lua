@@ -365,8 +365,13 @@ local function half(base)
  return heft.sum/7
 end
 -- One point of the first statistic in damage a second, when one of attack power brings so much (Beta.lua).
--- word: another statistic than attack power (Foe.lua).
-function W.rate(power,word) local w,one=W.weights();return math.max(1e-6,power*one/math.max(.05,word and w[word] or w.ap or w.rap or one)) end
+-- word: another statistic than attack power (Foe.lua). A point of it serves the blows and the shots of a Hunter: that is how it was measured, and
+-- how W.tilt counts it.
+function W.rate(power,word)
+ local w,one=W.weights()
+ local point=word and w[word] or S.class.key=="HUNTER" and w.ap and w.rap and w.ap+w.rap or w.ap or w.rap or one
+ return math.max(1e-6,power*one/math.max(.05,point))
+end
 -- row is one of Facts.lua, id the new piece. gap: the balance. low and high: how far it goes when every weight is as wrong as it can
 -- be, on the same side. full: the half of the gauge. sure: "gain" or "loss" when the whole of it is on one side. told: the same
 -- before the effects that nobody reads.
@@ -460,11 +465,11 @@ function W.tilt(row,id,base)
  local told=side()
  -- An effect that nobody reads only helps who wears it: a weapon as much as the strongest effect that the reference knows. That of
  -- another piece can be worth anything: no balance is sure against it.
- local function hidden(i)
-  if not i or not i.effects or i.stated or i.proc and not i.unrated then return 0 end
+ local function hidden(i,at)
+  if not i or not i.effects or i.stated and not i.mobs or i.proc and not i.unrated or fights and not fights.side and not S.roles.unread(at) then return 0 end
   return i.low and .18*blows(i) or math.max(half(base),1.5*math.abs(gap))
  end
- low,high=low-hidden(old),high+hidden(new)
+ low,high=low-hidden(old,row.old),high+hidden(new,id)
  -- A sure answer fills its side with what it is, not with what it could be: the end of its dim part can leave the bar.
  local sure=side()
  return {gap=gap,low=low,high=high,full=math.max(half(base),1.25*math.abs(gap),sure and 0 or 1.06*math.max(math.abs(low),math.abs(high))),sure=sure,told=told}

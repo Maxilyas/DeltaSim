@@ -4,6 +4,13 @@
 local S,M,L,Q=DeltaSim,DeltaSimProfiles,DeltaSim.loot,DeltaSim.guess
 local K={}
 S.shares=K
+-- By row of a verdict: its piece, and what was found for it while its tooltip is written.
+K.piece=setmetatable({},{__mode="k"})
+local found=setmetatable({},{__mode="k"})
+-- A refusal only holds while one tooltip is written: the fights that it waits for may be over at the next one.
+local vain={}
+-- By number of the fights (Beta.lua): they start from another outfit than the worn one, on trial in the workshop or kept by the game.
+K.aside=setmetatable({},{__mode="k"})
 local abs,max=math.abs,math.max
 -- A copy of the first level of a table, with one thing changed.
 local function with(t,word,value) local out={};for k,v in pairs(t) do out[k]=v end;out[word]=value;return out end
@@ -23,12 +30,16 @@ local function worth(m,q,late)
  if 2*math.sqrt(var)<=max(.003*Q.dps(m),abs(n)/3) then return n end
  for _,s in ipairs(wait) do late[#late+1]=s end
 end
--- list: {{name,value}}. blow: the name that takes what is left, the damage of a weapon. Gives back the values by name.
-local function settle(list,total,blow)
+-- list: {{name,value}}. blow: the name that takes what is left, the damage of a weapon. Gives back the values by name. What is left also holds
+-- the speed of the weapon, its type, the luck of its fights: within its margin, or against the way that its damage goes, it says nothing of it.
+local function settle(list,total,blow,margin,way)
  local sum,size=0,0
  for _,one in ipairs(list) do if not one[2] then return end;sum,size=sum+one[2],size+abs(one[2]) end
  local rest=total-sum
- if blow then list[#list+1]={blow,rest} elseif abs(rest)>max(.1,.15*size) then return end
+ if blow then
+  if abs(rest)<=margin or way and rest*way<0 then return end
+  list[#list+1]={blow,rest}
+ elseif abs(rest)>max(.1,.15*size) then return end
  local by,up,down={},0,0
  for _,one in ipairs(list) do
   if abs(one[2])>=.05 then by[one[1]]=one[2];up,down=up+max(0,one[2]),down+max(0,-one[2]) end
@@ -39,7 +50,7 @@ end
 -- Before level 60: the statistics of the pieces.
 local function facts(v)
  local fights=v.facts.fights
- local m=fights and not fights.side and not v.mate and S.beta.near()
+ local m=fights and not fights.side and not v.mate and not K.aside[fights] and S.beta.near()
  if not m then return end
  local base,list,late,blow=L.baseline(),{},{},nil
  for _,fact in ipairs(v.facts) do
@@ -54,14 +65,15 @@ local function facts(v)
   end
  end
  if late[1] then S.beta.settle(late);return end
- return settle(list,fights.delta,blow)
+ return settle(list,fights.delta,blow,fights.margin,blow and blow.delta)
 end
 -- At level 60: the numbers of the sheet that the fights read.
 local with_blows={rangedHit="hit",spellHit="hit",rangedCrit="crit",spellCrit="crit",rap="ap"}
 local function sheet(v)
- if S.measure or S.ep or not v.margin or v.status=="preview" or not v.piece then return end
+ local piece=K.piece[v]
+ if S.measure or S.ep or not v.margin or v.status=="preview" or not piece then return end
  local base=L.baseline()
- local ref,p=M.build(base,DeltaSimDB),L.replacement(base,v.piece,v.slot)
+ local ref,p=M.build(base,DeltaSimDB),L.replacement(base,piece,v.slot)
  if ref.error or not p then return end
  local m,list,late,blow=Q.model(ref),{},{},nil
  for _,hand in ipairs({"mh","oh","bow"}) do local a,b=ref[hand],p[hand];if a and b and (a.min~=b.min or a.max~=b.max or a.speed~=b.speed) then if blow then return end;blow="blow" elseif (a==nil)~=(b==nil) then return end end
@@ -77,20 +89,23 @@ local function sheet(v)
  end
  for word in pairs(home) do list[#list+1]={word,sum[word] or nil} end
  if late[1] then S.auto.weigh(late);return end
- local by=settle(list,v.delta,blow)
- return by and {fields=by,lines=S.insights.explain(ref,p,v.old and v.old.id,v.piece.id,by)} or nil
+ local by=settle(list,v.delta,blow,v.margin)
+ return by and {fields=by,lines=S.insights.explain(ref,p,v.old and v.old.id,piece.id,by)} or nil
 end
 -- Below level 60, the values by fact. At level 60, {lines=} what the piece changes, written again with its values.
 -- Asked again while the same tooltip is written (K.lean).
 function K.of(v)
  if K.mute then return end
- if v.shares==nil then v.shares=(v.facts and facts or sheet)(v) or false end
- if v.shares then K.used=true end
- return v.shares or nil
+ if not found[v] and not vain[v] then
+  found[v]=(v.facts and facts or sheet)(v)
+  vain[v]=not found[v] or nil
+ end
+ if found[v] then K.used=true end
+ return found[v]
 end
 -- A tooltip never takes a line more for them: first without the unit, then without any. build gives back its lines first.
 function K.lean(build)
- K.used=nil
+ K.used,vain=nil,{}
  local out,at,width=build()
  if not K.used then return out,at,width end
  K.mute=true;local bare,where,wide=build();K.mute=nil
