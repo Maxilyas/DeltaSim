@@ -103,6 +103,37 @@ function M.live(settings,prev)
  end
  return b
 end
+-- A fishing pole is no weapon: whoever holds one is asked about the pieces that he fights with, so the hands are those of his last weapon. Without
+-- this, the whole addon stopped at "pick a weapon" while he fished. The client says what it is, by its class and its kind.
+function M.pole(id)
+ local ask=C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+ if not ask or not id or issecretvalue and issecretvalue(id) then return false end
+ local ok,_,_,_,_,_,class,kind=pcall(ask,id)
+ return ok and not (issecretvalue and (issecretvalue(class) or issecretvalue(kind))) and class==2 and kind==20
+end
+-- Why nothing fights: no weapon, or a fishing pole and no weapon seen before.
+function M.unarmed() local S=DeltaSim;return T(S and S.live and S.live.fishing and "error.fishing" or "error.mainHand") end
+function M.angler(live,state)
+ local ok,id=pcall(GetInventoryItemID,"player",16)
+ if not ok or not state then return live end
+ if M.pole(id) then
+  live.fishing=true
+  -- No weapon known: the pole stays where it is, with both hands on it. No shield is better than an empty place beside it.
+  local kept=state.hands
+  if not kept or not kept[16] then return live end
+  for slot=16,17 do
+   local one=kept[slot] or {}
+   live.gear[slot],live.ench[slot],live.suffix[slot]=one.id,one.ench,one.suffix
+   if live.pendingLinks then live.pendingLinks[slot]=nil end
+  end
+  if live.pendingLinks and not next(live.pendingLinks) then live.pendingLinks=nil end
+ elseif live.gear[16] and not (live.pendingLinks and (live.pendingLinks[16] or live.pendingLinks[17])) then
+  local hands={}
+  for slot=16,17 do if live.gear[slot] then hands[slot]={id=live.gear[slot],ench=live.ench[slot],suffix=live.suffix[slot]} end end
+  state.hands=hands
+ end
+ return live
+end
 -- The areas ("biomes") of a fight, by the AreaType numbers of WoWSims (sim/core/target.go). Any number of
 -- them, none when unset. Snow keeps the field that earlier versions saved.
 local rules=DeltaSimAreas or {items={},sets={}}
@@ -537,7 +568,7 @@ function M.build(b,settings)
  if not p.oh then p.poisons.oh=nil end
  
  if not b.loose and not M.validTalents(t) then p.error=T("error.tree") end
- if not p.mh then p.error=T("error.mainHand") end
+ if not p.mh then p.error=M.unarmed() end
  -- Below level 60 a Rogue fights with what he has found: without two daggers, he does without Mutilate (Abilities.lua).
  if t.Mutilate and not bare and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error=T("error.daggers") end
  -- Backstab takes the back of the target. There, below level 60, a dagger serves it better than Sinister Strike until he has

@@ -744,8 +744,83 @@ assert(type(G.quests(G.place("quests") or G.places[1]))=="table")
 ''')
     print("A quest turned in: counted, the search starts again OK")
 
-PARTS=("kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
+def missed(name="DRUID.bear"):
+    """Against every piece of the game: the page of a slot never says "nothing better" when something is, and hardly misses the best one. A player
+    wore a set, and the prize that it had on paper hid all the others (29 December 2026)."""
+    from pathlib import Path
+    tools=str(Path(__file__).resolve().parents[1]/"tools")
+    if tools not in sys.path:sys.path.insert(0,tools)
+    import advice
+    token,role=(name.split(".")+[None])[:2]
+    side="Horde" if token=="SHAMAN" else "Alliance"
+    worn,code=advice.session(token,role,60,side,"",lang="fr").execute('''local S=DeltaSim;local b;for _,x in ipairs(S.class.builds) do if not S.roles.now or x.role==S.roles.now.key then b=b or x end end
+local t={};for k,v in pairs(b.gear) do t[#t+1]=k.."="..v..(b.suffix and b.suffix[k] and "/"..b.suffix[k] or "") end;return table.concat(t,","),b.code''')
+    vm=advice.session(token,role,60,side,worn,lang="fr",talents=code)
+    print(name+vm.execute(r'''
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local G,Q,L=S.goals,S.guess,S.loot
+DeltaSimDB.lootAuto=true;DeltaSimDB.goalsAuto=true
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.navigate(1);S.Draw();local pools;for i=1,3000 do if G.work and G.work.pools then pools=G.work.pools;break end;pcall(mockDrain,1) end;assert(pools)
+for i=1,60 do pcall(mockDrain,20000);if G.ready then break end end
+assert(G.ready and not G.error,tostring(G.error or G.blocked))
+local base=L.baseline();local ref=M.build(base,DeltaSimDB);local dps=S.scale(Q.dps(Q.model(ref)))
+-- A place with one piece alone is read again like the others.
+do local read={};for _,row in ipairs(G.rows) do read[row]=true end
+ for _,pool in pairs(pools) do local row=pool[1];if #pool==1 and row.shy and not read[row] and (pool.fam<16 or pool.fam==17) then
+  local item=L.parse("item:"..row.id);for _,slot in ipairs(item.slots) do local p=L.replacement(base,item,slot);local v=p and Q.tell(ref,p);assert(not v or v.delta-v.margin<=.003*dps,row.info.name.." is alone in its place, better, and was never read") end
+ end end end
+local ids,mine={},G.owned();for id,i in pairs(db.items) do if type(i)=="table" and i.kind and i.ilvl and not i.suffix and not mine[id] and S.planner.fitsPhase(i,S.planner.defaultPhase()) and G.from(id,nil,true) then ids[#ids+1]=id end end
+table.sort(ids)
+local places,left=0,{}
+for _,slot in ipairs({1,2,3,15,5,9,10,6,7,8,11,13}) do
+ local best,which=0,nil
+ for _,id in ipairs(ids) do if M.fits(db.items[id],slot) then
+  local item=L.parse("item:"..id);local p=item and L.replacement(base,item,slot);local v=p and Q.tell(ref,p)
+  if v and v.delta-v.margin>best then best,which=v.delta-v.margin,id end
+ end end
+ local own,list=0,G.list(slot)
+ for _,one in ipairs(list) do local p=L.replacement(base,one.row.item,slot);local v=p and Q.tell(ref,p);own=math.max(own,v and v.delta-v.margin or 0) end
+ places=places+1
+ if which and best-own>.003*dps then
+  assert(#list>0,db.items[which].name.." is better, and the page says that nothing is")
+  local seen;for _,row in ipairs(G.rows) do seen=seen or row.item.id==which end
+  if not seen then left[#left+1]=db.items[which].name end
+ end
+end
+assert(#left<=1,table.concat(left,", ").." never read")
+return (": %d places against %d pieces of the game, %d read, never nothing better in the place of something OK"):format(places,#ids,#G.rows)'''))
+
+def stopped(name):
+    """The second look at the places (Goals.lua, widen) is stopped by a fight, another page, a closed window: it starts again and forgets nothing."""
+    import shares
+    def rows(cut):
+        vm=shares.raider(*(name.split(".")+[None])[:2]);vm.globals().cut=cut
+        return vm.execute(r'''
+local S,G=DeltaSim,DeltaSim.goals
+DeltaSimDB.lootAuto=true;DeltaSimDB.goalsAuto=true;S.seed=4242
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+G.forget();S.guess.forget();S.essential.navigate(2);S.Draw()
+local ways={function() S.essential.navigate(4);S.Draw() end,function() mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED") end,function() S.frame:Hide() end}
+local first,next,done
+for i=1,200000 do
+ advance()
+ if G.collected and not first then first=#G.rows;next=first+3 end
+ if cut and first and #ways>0 and #G.rows>=next then
+  table.remove(ways,1)();for j=1,5 do advance() end;done=(done or 0)+1
+  mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end;S.essential.navigate(2);S.Draw();next=#G.rows+3
+ end
+ if G.ready then break end
+end
+assert(G.ready and not G.error,tostring(G.error));assert(not cut or done==3,"stopped "..tostring(done).." times")
+local ids={};for _,row in ipairs(G.rows) do ids[#ids+1]=row.key end;table.sort(ids);return first,table.concat(ids," ")''')
+    first,whole=rows(False);again=rows(True)[1]
+    assert whole==again,(len(whole.split()),len(again.split()))
+    assert len(whole.split())>first+10
+    print(name+": %d pieces, %d of them from the second look, the same when it is stopped three times OK"%(len(whole.split()),len(whole.split())-first))
+
+PARTS=("missed","stopped","kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
 if __name__=="__main__":
     import parallel
-    parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])
+    parallel.run("goals",[(name,args) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS for args in ([("DRUID.bear",),("PALADIN.retribution",),("PRIEST.holy",),("WARRIOR.tank",),("HUNTER",)] if name=="missed" else [("WARRIOR.tank",),("PRIEST.holy",)] if name=="stopped" else [()])])
     print("Goals by difficulty OK")

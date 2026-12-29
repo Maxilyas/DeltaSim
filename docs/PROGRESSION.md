@@ -23,6 +23,7 @@ Avant le niveau 60, la recherche ne demande aucun combat : elle se fait à l’e
 | Type jamais appris | « Tu n’as pas appris à manier les masses à une main. » L’arme n’est jamais le conseil. Une seule peut se montrer sur la page de l’emplacement, avec « À apprendre » ([laquelle](#quelles-pièces-proposer)) |
 | Type jamais appris, pour des griffes ou des sorts | « À apprendre chez un maître d’armes », dans la page de l’emplacement |
 | Le client ne répond pas | « Type d’arme différent », comme avant |
+| Niveau 60, quinze points ou plus à prendre | Une ligne dans la page Équipement : « Épées à deux mains 242/300 ». Le DPS de ce niveau suppose une compétence au maximum, et la ligne le dit, sans chiffre : ce que coûte un si grand retard n’est pas prouvé (`clumsy`, `Tips.lua`) |
 
 - **La règle du coût est celle du client**, dans son panneau Compétences : chaque point qui manque face à la défense de la cible retire 0,04 % de toucher et 0,04 % de critique (`Blizzard_UIPanels_Game/Camelot/SkillsFrame.lua`, lignes 40 à 55). DeltaSim compare la compétence de l’arme proposée à celle de l’arme tenue, ou à une compétence pleine si la main est vide.
 - **À partir de 1 %**, ce coût compte comme une perte dans « supérieures » ou « inférieures ». En dessous, il est écrit sans compter.

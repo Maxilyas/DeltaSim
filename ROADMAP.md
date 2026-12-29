@@ -15,6 +15,15 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.47.1 · 29 décembre 2026 · Rien de mieux ? Si
+
+Trois retours de joueurs de niveau 60, le soir même.
+
+- **La page Équipement oubliait de bonnes pièces au niveau 60.** Un Druide Ours en ensemble de donjon lisait « Rien de mieux à trouver », et l’Atelier lui montrait +2 % de survie. L’ordre sur le papier donnait une prime à l’ensemble porté et n’essayait qu’une pièce par lieu. Contre toutes les pièces du jeu, sur vingt façons de jouer : « Rien de mieux » à tort 14 fois avant, plus jamais après ([comment](docs/OBJECTIFS.md)).
+- **Une canne à pêche en main arrêtait tout** : « Choisis une arme en main droite », et un GearScore de 474 au lieu de 580. La dernière arme portée prend maintenant sa place, partout, et n’est pas proposée une seconde fois quand elle attend dans les sacs.
+- **Le GearScore a sa couleur**, sur l’échelle de GearScoreLite, et le niveau d’objet moyen en dessous.
+- **Une compétence d’arme en retard se dit au niveau 60** : « Épées à deux mains 242/300 ». Le DPS affiché la suppose au maximum, et rien ne le disait.
+
 ### 0.47.0 · 29 décembre 2026 · Des mots plus justes
 
 Aucune page nouvelle : 12 987 infobulles relues avec l’œil d’un joueur, neuf classes, du niveau 12 au 60.

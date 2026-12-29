@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.47.0"
+A.build="0.47.1"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -329,6 +329,7 @@ local function onItem(t,data)
  if fighting and not (v and enabled() and cache[v.key] and S.live and not S.stale) then return end
  if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) and S.facts.taught(link)~=false then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
+ if info and info.getterName=="GetBagItem" and L.mine(v.key) then return end
  if not enabled() then
   if I.has(v.id) then t:AddLine("|cffffd27a"..S.text("wish.tip").."|r",1,1,1,false) end
   return

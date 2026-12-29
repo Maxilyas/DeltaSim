@@ -56,7 +56,8 @@ local function simulated() return S.engine and not S.ep and S.beta.plays() or fa
 -- Damage says nothing of a healer's fights, and healing nothing of those of who strikes.
 local function plays(r) return simulated() and (r.heals or false)==(S.measure=="heal") end
 local function copyBase()
- if not S.live or not S.state or not S.sheet or S.stale or not simulated() then return end
+ -- A creature killed with a fishing pole says nothing of his outfit.
+ if not S.live or not S.state or not S.sheet or S.stale or S.live.fishing or not simulated() then return end
  local b=S.loot.baseline()
  if not S.live.fallback and next(S.live.talents or {}) and not S.same(S.live.talents,b.talents) then
   b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options or {});b.needsTalents=nil

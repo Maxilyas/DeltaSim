@@ -291,7 +291,7 @@ function RS.read(reset)
  -- Leveling equipment joins the catalog before the worn links are read.
  if RS.facts then RS.facts.sync(math.max(UnitLevel("player") or 60,RS.knownLevel or 0)) end
  local function look(role)
-  local live=M.live(state,role)
+  local live=M.angler(M.live(state,role),state)
   -- PLAYER_LEVEL_UP can arrive before the unit reports its new level.
   if RS.knownLevel and (live.level or 0)<RS.knownLevel then live.level=RS.knownLevel end
   return live
@@ -316,7 +316,7 @@ function RS.read(reset)
   for _,v in ipairs(state.saved or {}) do RS.mana.migrate(v,live) end
  end
  if (not RS.ep or not RS.engine) and reset and state.talentString then
-  local detected=M.live({})
+  local detected=M.angler(M.live({}),state)
   if not detected.unreadable and not detected.fallback and next(detected.talents) then
    state.talentString=nil;live=detected
   end

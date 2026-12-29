@@ -59,6 +59,13 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.47.1
+
+- Fixed: at level 60, the page of a slot could say "nothing better" when something was. It favored the set you wear and tried one item per place. The items that are worth the most to your character are now looked at as well, for all nine classes.
+- Fixed: a fishing pole in hand stopped the whole addon ("Pick a Main Hand weapon") and lowered your GearScore. Your last weapon now counts in its place.
+- Your GearScore has its color, on the scale of GearScoreLite, and your average item level below it.
+- At level 60, a weapon skill that is far from its maximum is told on the Gear page: the DPS shown supposes it at its maximum.
+
 ## Changelog · 0.47.0
 
 - Fixed: below level 60, damage weighed twenty times too little in the answers of a Hunter. An item could say "Better, +5 Spirit" over "about -2.3 DPS".
