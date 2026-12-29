@@ -171,8 +171,9 @@ local function measure(row,n)
   n=upto
   if math.abs(delta)>1.25*margin then break end
  end
+ local apart=delta==0 and margin==0 and not S.guess.alike(ref,p) or nil
  local note,floor=S.loot.limits(ref,p,row.id,row.slot and B.base.gear[row.slot])
- finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=note,floor=floor,causes=S.loot.causes(res[1],res[2]),more=row.tell and row.tell(res[1],res[2]) or nil})
+ finish(row,{n=n,delta=delta,margin=margin,apart=apart,base=res[1].dps,dps=res[2].dps,note=note,floor=floor,causes=S.loot.causes(res[1],res[2]),more=row.tell and row.tell(res[1],res[2]) or nil})
 end
 -- Every row as a difference with the sheet: {list of {row, terms}}, kept with the numbers of this sheet, for the last
 -- three lists only: five hundred pieces weigh a quarter of a megabyte. The rows that prepare another side fight.
@@ -225,7 +226,8 @@ local function estimate(stage)
  if news then B.count();B.moved,B.drawn=true,0;coroutine.yield() end
 end
 local function open(row,n) return not row.error and not row.fixed and (not row.value or row.value.n<n) end
-local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5*S.grain end
+-- apart: its fights ended the same on both sides, and something separates both.
+local function doubtful(v) return v.apart or math.abs(v.delta)<=v.margin and v.margin>.5*S.grain end
 -- What to measure next: a first idea of what the player sees and of the rows that no estimate knows, then firm
 -- numbers for what he sees and for the likely best, then the doubts among the leaders.
 local function todo(quick)
@@ -245,6 +247,18 @@ local function todo(quick)
   return a.key<b.key
  end)
  for j=1,math.min(12,#best) do if open(best[j],B.firm) then return best[j],B.firm end end
+ -- What quickens a weapon moves every blow of a fight: its margin is three times the one of a statistic, and its estimate can be far too
+ -- low. Such a line fights as soon as it could be one of these twelve, and two hundred times when it could be one of the first four. Not in
+ -- the list of a hand: hundreds of weapons are all as vague, and it would take minutes.
+ local function vague(v) return v and not v.old and v.margin>S.grain and v.margin>.5*math.abs(v.delta) end
+ for _,at in ipairs(#B.rows<=B.limit and {12,4} or {}) do
+  local bar=best[math.min(at,#best)]
+  for _,row in ipairs(bar and B.rows or {}) do
+   local v,guess=row.value,row.guess
+   if at==12 and open(row,B.first) and vague(guess) and guess.delta+guess.margin>bar.value.delta then return row,B.firm end
+   if at==4 and v and open(row,B.last) and vague(v) and (v.n<60 or doubtful(v)) and not (guess and not vague(guess)) and v.delta+v.margin>bar.value.delta then return row,B.last end
+  end
+ end
  for j=1,math.min(4,#best) do if open(best[j],B.last) and doubtful(best[j].value) then return best[j],B.last end end
  for _,row in ipairs(B.seen) do if open(row,B.last) and doubtful(row.value) then return row,B.last end end
 end

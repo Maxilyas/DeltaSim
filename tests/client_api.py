@@ -38,7 +38,7 @@ def used():
             if n not in defined:functions[n]=f
     return functions,events
 # Names of other addons, and strings of the client that its source does not hold.
-OTHERS={'AtlasLootTooltip','Auctionator','Baganator','DAMAGE_TEMPLATE'}
+OTHERS={'AtlasLootTooltip','Auctionator','Baganator','ElvUI','DAMAGE_TEMPLATE'}
 def names():
     """Every global read by the files of the addon, from their bytecode: nothing depends on how a line is written."""
     dump=LuaRuntime(encoding=None).eval(b'function(source,name) return string.dump(assert(loadstring(source,name))) end')
@@ -133,7 +133,8 @@ def fields():
         def full(x):head,_,rest=x.partition('.');return alias.get(head,f+':'+head)+'.'+rest
         for x in re.findall(r'function (\w+(?:\.\w+)+)\s*\(',code):functions[full(x)]=f
         for x in re.findall(r'(?<![\w.])(\w+(?:\.\w+)+)\s*=(?!=)',code):values[full(x)]=f
-    both=sorted(set(functions)&set(values))
+    # Foe.lua gives a function to c.lent both times, once behind the table of c.called on the same line.
+    both=sorted(set(functions)&set(values)-{'Foe.lua:c.lent'})
     assert not both,'A function and a value under one name: '+', '.join(both)
     print(len(functions),'functions of the modules, none hidden by a value')
 def known():
@@ -170,6 +171,14 @@ def window(words):
         point,rel,to,x,y=vm.eval('function(n) return unpack(mockState[_G[n]].points[1]) end')(name)
         assert (point,to,x,y)==(a['point'],a.get('relativePoint',a['point']),float(a['x']),float(a['y'])),(name,a,point,to,x,y)
         assert vm.eval('function(f,n) return f==_G[n] end')(rel,a['relativeTo']),(name,a)
+    # The GearScore stands in the corner of the page of the slots, which is as large as the window. What the client tells of a piece,
+    # in this order, and the names of its places.
+    assert 'name="PaperDollItemsFrame" parentKey="ItemsFrame" setAllPoints="true"' in doll and 'name="PaperDollFrame" mixin="PaperDollFrameMixin" setAllPoints="true"' in doll
+    asks=text('Blizzard_APIDocumentationGenerated/ItemDocumentation.lua');asks=asks[asks.index('Name = "GetItemInfo",'):]
+    answers=re.findall(r'Name = "(\w+)"',asks[asks.index('Returns ='):])
+    assert (answers[2],answers[3],answers[8])==('itemQuality','itemLevel','itemEquipLoc'),answers[:9]
+    places={'INVTYPE_'+n for q in re.findall(r'"((?:[A-Z0-9]{3,} ?)+)"',re.search(r'for weight,names in .*? do\n',ui.read('DeltaSim/GearScore.lua').replace('\r\n','\n'),re.S)[0]) for n in q.split()}
+    assert len(places)==23 and not places-words,(len(places),places-words)
     # Opened by ToggleCharacter from an addon, this window ends on the health bar of the player, hidden from addons.
     assert 'showNumeric = true' in code and 'self.activeSubframe == "PaperDollFrame"' in code
     assert not re.search(r'\bToggleCharacter\(',re.sub(r'--[^\n]*','',ui.read('DeltaSim/Dock.lua')))

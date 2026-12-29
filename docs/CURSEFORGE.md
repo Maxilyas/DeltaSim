@@ -59,6 +59,12 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.46.0
+
+- Your GearScore, at the bottom left of your character sheet, at every level. The formula is the one of GearScoreLite, that GearScore Forever and TacoTip say they start from. If one of them is there, ours stays away. Settings, Alerts turns it off. It helps you join a group, not choose an item: no answer of DeltaSim reads it.
+- Fixed: a small gain could be written "=". An enchant of 5 Agility did it one time in ten for a level 60 Paladin, because the first fights saw nothing of it by chance. The workshop and the tooltips now look further before they say so.
+- Fixed: the Weapon Counterweight of a blacksmith was estimated too low among the enchants of a two-handed weapon. It is worth about 14 DPS on a slow one, and stands in its place.
+
 ## Changelog · 0.45.1
 
 - A fight against another player is no longer compared to anything: his armor and his health are his own, and he runs away. My real fights calls him "Another player", shows your damage and leaves him out of your total.

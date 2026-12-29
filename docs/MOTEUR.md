@@ -151,6 +151,10 @@ Mesure sur un profil par classe, 45 s sans raid, nombre lu sur 60 combats.
 | Tenues, premier tri | 12 (36 en recherche approfondie) | 8 (24) |
 | Tenues, les cinq finalistes | 200 | 60, puis 200 pour ceux que le premier ne bat pas nettement |
 
+**Aucune différence en 24 combats n’est pas une égalité.** Un enchantement de 5 d’Agilité donne à un Paladin 0,3 % de coups critiques : 5 à 15 % du temps, vingt-quatre combats n’en voient aucun, et la page écrivait « = » pour un gain de 2 DPS. Si quelque chose que le combat lit sépare les deux profils (`Q.alike`, `Estimate.lua`), l’Atelier va jusqu’à 200 combats, une infobulle aussi. Ce que le combat ne lit pas, 5 de défense pour qui frappe, garde son « = » tout de suite.
+
+**Ce qui accélère l’arme demande plus de combats.** Chaque coup se décale, et la marge vaut trois fois celle d’une statistique : ± 23 DPS après 24 combats, ± 8 après 200. Le contrepoids d’un forgeron, + 14 DPS sur une arme lente en 3 000 combats, était estimé entre − 4 et + 20, et la liste pouvait le laisser au douzième rang sans l’avoir joué. Dans une liste de 48 lignes ou moins, une ligne aussi vague se bat dès qu’elle peut être parmi les douze premières, puis 200 fois si elle peut être parmi les quatre premières : il sort entre le quatrième et le sixième rang, qui est le sien. Les longues listes d’armes n’ont pas cette règle, toutes leurs lignes sont aussi vagues : cinq fois plus de combats pour presque rien. `tests/workshop.py small` garde les deux.
+
 Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparavant. Perte moyenne par rapport à la vraie meilleure pièce, en DPS, pour huit cas :
 
 | | 24 combats, avant | 6 combats, après | 12 combats, après |

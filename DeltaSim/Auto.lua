@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.45.1"
+A.build="0.46.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -132,7 +132,7 @@ function needsPrecision(r)
  if r.n~=60 then return false end
  if slotUnclear(r) then return 200 end
  for _,row in ipairs(r.rows) do
-  if row.margin and row.margin>1.5*S.grain and math.abs(row.delta)<1.5*row.margin then return 200 end
+  if row.apart or row.margin and row.margin>1.5*S.grain and math.abs(row.delta)<1.5*row.margin then return 200 end
  end
  return false
 end
@@ -690,6 +690,10 @@ local function work(dt)
  elseif not res then return
  else
   L.score(job.result,res,job.n,job.n)
+  -- The same end on both sides, and something separates both: too few fights to have seen it (Estimate.lua).
+  for _,row in ipairs(job.profiles and job.result.rows or {}) do
+   if row.index and row.delta==0 and row.margin==0 then row.apart=not S.guess.alike(job.profiles[1],job.profiles[row.index]) or nil end
+  end
   if job.n==24 then
    local r=job.result
    if clear(r) then r.fast=true

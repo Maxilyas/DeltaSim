@@ -29,6 +29,18 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 
 Quand quelque chose combat pour le personnage, au niveau 60 ou dans la bêta, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. Le nombre est le dernier total de la tenue portée (`S.worth`), gardé avec l’équipement, les talents, le combat et la version qui l’ont donné : il se tait dès que l’un d’eux change. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.
 
+### Le GearScore, en bas à gauche
+
+Des joueurs se le demandent pour former un groupe. Il ne sert donc que s’il est le même que celui des autres addons : `GearScore.lua` reprend la formule publique de GearScoreLite, de Mirrikat45, dont GearScore Forever et TacoTip disent partir.
+
+- **Une pièce** vaut (niveau d’objet − A) / B × place × 1,8618 × rareté, arrondi vers le bas, jamais sous zéro. Jusqu’au niveau d’objet 120, A et B valent 26 et 1,2 pour une épique, 0,75 et 1,8 pour une rare, 8 et 2 pour une inhabituelle. Une légendaire compte comme une épique × 1,3, le reste comme une inhabituelle × 0,005.
+- **Un Chasseur** multiplie ensuite ses deux mains par 0,3164 et son arme à distance par 5,3224. Le total est arrondi vers le bas à la fin.
+- **Une épique peut faire baisser le total.** Jusque vers le niveau d’objet 75, cette formule donne plus à une rare qu’à une épique du même niveau : 64 contre 57 pour un plastron de niveau 63. Elle a été écrite pour des pièces d’un autre niveau. Ce n’est pas une erreur de l’addon, et c’est une raison de plus de n’en faire aucune réponse.
+- **D’où viennent les nombres** : le niveau d’objet, la rareté et la place de chaque pièce portée sont ceux du client (`C_Item.GetItemInfo`), jamais ceux de notre catalogue. Tant qu’il manque une pièce, ou si le client en cache une, aucun total : le nombre attend `GET_ITEM_INFO_RECEIVED`.
+- **Où** : le petit cadre est un enfant de `PaperDollItemsFrame`, sous les brassards et à gauche des armes. Il part avec la page de l’équipement et laisse passer les clics. Le client n’est interrogé qu’à l’ouverture de cette page et quand une pièce change.
+- **Il se tait** quand un autre addon chargé l’affiche déjà, reconnu à son dossier (« gearscore » ou « tacotip »). Un module de Titan Panel écrit dans sa propre barre : il ne compte pas. **Réglages**, **Alertes**, **GearScore** le coupe, et dit quel addon l’affiche.
+- **Il n’entre nulle part** : aucun verdict, aucun tri, aucun texte ne le lit, et `tests/gearscore.py` refuse qu’un autre fichier en parle.
+
 ## Ce qui est à l’essai
 
 ![La barre dorée](media/essai.jpg)
@@ -233,6 +245,7 @@ DeltaSim s’inscrit auprès de Baganator quand cet addon propose `RegisterUpgra
 - `tests/essential.py` : mots et nombres de la page 1, page vide, pièce déposée, visite guidée, petit écran.
 - `tests/display.py`, `tests/progression.py` : navigation, réglages, anciennes sauvegardes, niveaux 1 à 60.
 - `tests/dock.py` : accrochage, refus, combat, touches, clic droit sur un essai, DPS sous le niveau, retour à la fenêtre libre.
+- `tests/gearscore.py` : les nombres de la formule, ce qui manque, l’autre addon, le réglage, la place.
 - `tests/explain.py`, `tests/names.py`, `tests/api.py` : explications, noms du client, table publique.
 - `tests/social.py` : la tenue d’un autre joueur, les phrases pour la discussion, la progression et ses sauvegardes.
 - `tests/english.py` : clés et formats des deux langues, choix de la langue, commandes, et une marche dans toutes les vues en anglais, sans mot français ni texte qui déborde.

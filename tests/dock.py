@@ -146,6 +146,8 @@ function base:RegisterForClicks(...) local t={};for i=1,select("#",...) do local
 function base:RegisterForDrag(...) st[self].drag=(...)~=nil end
 local function restricted(name) if mockCombat and inside==0 then blocked[#blocked+1]=name;return true end end
 function base:SetPassThroughButtons(...) if not restricted("SetPassThroughButtons") then st[self].through={};for i=1,select("#",...) do st[self].through[select(i,...)]=true end end end
+-- A frame that is only pointed at: every click goes to what is under it.
+function base:SetMouseClickEnabled(v) st[self].through=v and {} or {LeftButton=true,RightButton=true} end
 function base:SetPropagateKeyboardInput(v) if not restricted("SetPropagateKeyboardInput") then st[self].propagate=v end end
 function base:GetPropagateKeyboardInput() return st[self].propagate or false end
 function base:UnregisterAllEvents() self.events={} end
@@ -551,6 +553,8 @@ function visibleSigns() local n=0;for _,slot in ipairs(DeltaSimProfiles.slots) d
 function badge() for _,c in ipairs(mockState[CharacterFrame].children) do if c.deltaSimButton then return c end end end
 -- What the worn equipment is worth, under the line of the game that gives the level.
 function tag() for _,c in ipairs(PaperDollLevelInfo and mockState[PaperDollLevelInfo].children or {}) do if c.deltaSimButton then return c end end end
+-- The GearScore, on the page of the equipment (tests/gearscore.py).
+function corner() for _,c in ipairs(PaperDollItemsFrame and mockState[PaperDollItemsFrame].children or {}) do if c.deltaSimButton then return c end end end
 function apart(a,b) local l,r,d,t=mockRect(a);local x,y,z,w=mockRect(b);return r<=x+1e-6 or y<=l+1e-6 or t<=z+1e-6 or w<=d+1e-6 end
 -- Inside the screen, and never over the character window, its tabs or our button.
 function placed(what)
@@ -1261,6 +1265,12 @@ mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(12590),mock
 dsim();mockDrain(60000);S.Draw()
 if not S.worth or not S.worth() then S.worth=function() return {dps=S.results.dps,margin=1,n=200,fight=S.text("context.raid")} end end;S.dock.tag()
 C_Item=C_Item or {};C_Item.GetItemQualityColor=function(q) return unpack(({[3]={0,.44,.87},[4]={.64,.21,.93}})[q]) end
+C_Item.GetItemInfo=function(link)
+ local id=DeltaSimCharacter.LinkParts(link);local i=DeltaSimCatalog.items[id];if not i then return end
+ local place=({"HEAD","NECK","SHOULDER","CLOAK","CHEST","WRIST","HAND","WAIST","LEGS","FEET","FINGER","TRINKET","WEAPON"})[i.kind] or "RANGED"
+ return i.name,link,i.q,i.ilvl,0,"","",1,"INVTYPE_"..(i.hand==4 and "2HWEAPON" or place),0,0,4,2
+end
+S.gearscore.show();assert(corner():IsVisible())
 signs(function(t)
  for _,v in pairs(t) do v.dim=true end
  for slot,mark in pairs({[16]="up",[13]="up",[11]="same",[8]="down"}) do t[slot].dim=nil;t[slot].lit=slot==13 or nil;t[slot].mark=mark end
@@ -1310,7 +1320,7 @@ placed("picture")
                     tex=ImageChops.multiply(tex,Image.new("RGBA",tex.size,tuple(round(c*255) for c in z.tint.values())))
             img.paste(tex,at,tex)
     ours(g.badge())
-    l,t,r,b=rect(g.PaperDollLevelInfo);p.text(((l+r)/2,(t+b)/2),"Niveau 60 Voleur",font=face(13),anchor="mm",fill="#FFD21A");ours(g.tag())
+    l,t,r,b=rect(g.PaperDollLevelInfo);p.text(((l+r)/2,(t+b)/2),"Niveau 60 Voleur",font=face(13),anchor="mm",fill="#FFD21A");ours(g.tag());ours(g.corner())
     for slot in s.dockSlots:
         v=s.dockSlots[slot];sign=g.sign(slot);ours(sign[0] if isinstance(sign,tuple) else sign,v.tried and v.tried.id)
     img.save("apercus/"+name+".png")

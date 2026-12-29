@@ -1,4 +1,4 @@
-# DeltaSim 0.45.1 • Player guide
+# DeltaSim 0.46.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -155,7 +155,7 @@ As long as your role has no fight at your level, a **Role** page takes the place
 
 ## The window
 
-Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable. When your role has a DPS, the one of your gear is also written under your level on the character sheet: a click opens DeltaSim.
+Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable. When your role has a DPS, the one of your gear is also written under your level on the character sheet: a click opens DeltaSim. At the bottom left of the same sheet, at any level, your **GearScore**, which some groups ask for: it only counts item level, rarity and slot, and DeltaSim never uses it to answer you. **Settings**, **Alerts** turns it off.
 
 ### Try an item, then go back to yours
 

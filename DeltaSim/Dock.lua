@@ -126,6 +126,7 @@ local function piece(b,name,sub,w,h,at,x,y)
  z:SetSize(w,h);z:SetPoint("CENTER",b,at or "CENTER",x or 0,y or 0)
  return z
 end
+K.piece=piece
 local function overlay(slot)
  local base=host(slot)
  local b=S.area(base)
@@ -338,7 +339,7 @@ function K.tag()
  if not ok then S.dockError=err;if worth then worth:Hide() end end
 end
 local function shown()
- K.tag()
+ K.tag();S.gearscore.show()
  local ok,err=pcall(sign)
  if ok then return end
  S.dockError=err

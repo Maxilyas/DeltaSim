@@ -332,6 +332,7 @@ function L.score(r,results,count,n)
     local replacement=results[row.index]
     row.dps=average(replacement,count)
     row.delta,row.margin=L.itemDiff(results[1].samples,replacement.samples,count,#results==3)
+    row.apart=nil
     row.percent=100*row.delta/math.max(.01,r.dps)
     row.causes,row.beside=L.causes(results[1],replacement),L.beside(results[1],replacement,count)
     if not r.best or row.delta>r.best.delta then r.best=row end

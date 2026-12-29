@@ -350,6 +350,9 @@ end
 -- The most that an effect unknown to the estimate was seen to bring, as a share of the damage: a piece used on
 -- cooldown fills a short fight (docs/MOTEUR.md).
 function Q.most() return .025+6/max(15,DeltaSimDB.duration) end
+-- Nothing that a fight reads separates both. A few fights that end the same on both sides do not say so: with a quarter of a hundredth more of
+-- critical strikes, twenty-four of them see no blow change one time in ten.
+function Q.alike(ref,p) local terms,blind=Q.read({ref=ref,steps={},homes={}},p);return #terms==0 and not blind end
 -- Everything at once, for a profile whose steps are measured already. Nil and the reasons when it has to fight.
 function Q.tell(ref,p)
  local m=Q.model(ref)

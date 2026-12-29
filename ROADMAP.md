@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.45 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.46 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
 4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -14,6 +14,12 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.46.0 · 29 décembre 2026 · Le GearScore, et un « = » qui n’en était pas un
+
+- **Ton GearScore** est écrit en bas à gauche de la fiche de personnage du jeu, à tout niveau. La formule est celle de GearScoreLite, dont GearScore Forever et TacoTip disent partir ; si l’un d’eux est là, le nôtre se tait. **Réglages**, **Alertes** le coupe. Il sert à entrer dans un groupe, pas à choisir une pièce : aucune réponse de DeltaSim ne le lit ([la formule](docs/FENETRE.md#le-gearscore-en-bas-à-gauche)).
+- **Un petit gain n’est plus écrit « = ».** Un enchantement de 5 d’Agilité valait « = » pour un Paladin de niveau 60, une fois sur dix : vingt-quatre combats n’en voyaient aucun effet, par hasard. L’Atelier et les infobulles vont maintenant plus loin avant de le dire ([comment](docs/MOTEUR.md#longueur-des-séries)).
+- **Le contrepoids d’un forgeron** (Weapon Counterweight) trouve sa place dans les enchantements d’une arme à deux mains : environ + 14 DPS sur une arme lente, entre la quatrième et la sixième ligne. Il était estimé trop bas, et rangé douzième.
 
 ### 0.45.1 · 29 décembre 2026 · Un joueur n’est pas une créature
 
