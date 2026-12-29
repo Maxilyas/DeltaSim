@@ -907,7 +907,47 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,estimates,trials,undo_is_instant,interruptions,tabs,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,two_lists,costs,idle,whole,places,texts,rooms]
+def small():
+    """A quarter of a hundredth of critical strikes: twenty-four fights can end the same with it and without it, and that is no tie. What
+    quickens a weapon moves every blow: its first number is vague, and it stands among the first once it is settled."""
+    import advice
+    vm=advice.session("PALADIN","retribution",60,"Alliance","",lang="fr")
+    print(vm.execute(r'''
+S,M=DeltaSim,DeltaSimProfiles
+local E,Q,B,R=DeltaSimEngine,S.guess,S.bench,S.workshop.rooms.pieces
+S.context.apply("dungeon")
+-- The fights kept with another luck go with it.
+local function luck(seed) S.seed=seed-7920;S.newSeed();assert(S.seed==seed) end
+local function outfit(build) assert(S.workshop.change(function(b) b.gear=M.copy(build.gear);b.ench=M.copy(build.ench or {});b.suffix=M.copy(build.suffix or {});b.talents=DeltaSimCharacter.ParseTalentString(build.code);b.ench[2],b.ench[16]=nil,nil end,"trial")) end
+local function with(slot,id) local b=M.copy(S.sheet);b.ench=M.copy(b.ench);b.ench[slot]=id;local p=M.build(b,DeltaSimDB);assert(not p.error,p.error);return p end
+local function list(slot) S.essential.lab("pieces",slot,"enchant");R.pick(slot,"enchant");S.Draw();for i=1,200 do pcall(mockDrain,4000);if not B.awake then break end end;S.Draw();assert(not B.awake and not B.error,B.error);local out={};for j,row in ipairs(R.shown) do if row.enchant then out[row.enchant.id]={at=j,value=row.value} end end;return out end
+for _,build in ipairs(S.class.builds) do if build.name=="PALADIN.shock" then outfit(build);break end end
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+local plain,agile,guard=with(2),with(2,904),with(2,925)
+assert(not Q.alike(plain,agile) and Q.alike(plain,guard) and Q.alike(plain,with(2)))
+-- A luck where the first fights see nothing of it.
+local seed
+for n=1,400 do if E.Run(plain,B.firm,n).dps==E.Run(agile,B.firm,n).dps then seed=n;break end end
+assert(seed,"no such luck");luck(seed)
+local all=list(2)
+local v=all[904].value;assert(v.n==B.last and v.delta>.5 and v.delta<5,"Agility: "..v.delta.." after "..v.n)
+local agility=v.delta
+v=all[925].value;assert(v.n==B.firm and v.delta==0 and not v.apart,"defense: "..v.n)
+-- The same in the bags.
+local I=S.insights
+assert(select(2,I.dpsVerdict({delta=0,margin=0}))=="equal" and select(2,I.dpsVerdict({delta=0,margin=0,apart=true}))=="uncertain")
+local q={slot=2,delta=0,margin=0};assert(not S.auto.further({n=60,rows={q},best=q}));q.apart=true;assert(S.auto.further({n=60,rows={q},best=q})==200)
+-- The counterweight of a smith, against three thousand fights.
+for _,build in ipairs(S.class.builds) do if build.name=="PALADIN.retribution" then outfit(build);break end end
+local truth=E.Run(with(16,34),3000,77).dps-E.Run(with(16),3000,77).dps
+assert(truth>10)
+for _,seed in ipairs({977,1954,12345}) do
+ luck(seed);v=list(16)[34]
+ assert(v.at<=9 and v.value and v.value.n>=B.firm and math.abs(v.value.delta-truth)<=v.value.margin,"counterweight: "..v.at.." "..tostring(v.value and v.value.delta).." for "..truth)
+end
+return string.format("Agility %+.1f where twenty-four fights said nothing; a counterweight %+.1f, in place %d, %+.1f in three thousand fights OK",agility,v.value.delta,v.at,truth)'''))
+
+ALL=[small,numbers,estimates,trials,undo_is_instant,interruptions,tabs,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,two_lists,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     import parallel
     names=[f.__name__ for f in ALL]

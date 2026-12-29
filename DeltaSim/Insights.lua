@@ -89,7 +89,7 @@ end
 -- Keep reliability separate from direction. Compare unrounded paired values,
 -- including the exact boundary, and distinguish an exact tie from a noisy zero.
 function I.dpsVerdict(row,partial,preview,interrupted)
- local identical=row.delta==0 and row.margin==0
+ local identical=row.delta==0 and row.margin==0 and not row.apart
  local uncertain=not identical and math.abs(row.delta)<=row.margin
  if partial then return T("status.partial"),"partial",uncertain end
  if interrupted then return T("status.halted"),"stopped",uncertain end
