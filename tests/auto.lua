@@ -203,9 +203,9 @@ local direct=E.Run(S.profile(),DeltaSimDB.iterations,S.seed)
 assert(S.results and S.results.dps==direct.dps)
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 local paused=n
--- What was answered before the fight still shows. The rest waits for its end.
+-- What was answered before the fight still shows. What nobody looks at any more waits for its end (tests/melee.py plays the rest).
 tip:hover(ring);assert(tip:body():find("DPS",1,true))
-tip:hover(mockItem(12590));assert(tip:body()=="")
+tip:hover(mockItem(12590));assert(tip:body():find("Calcul en cours",1,true),tip:body());tip:Hide()
 mockStep()
 assert(n==paused and not S.busy)
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain()

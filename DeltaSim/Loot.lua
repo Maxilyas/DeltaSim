@@ -534,7 +534,6 @@ update=function(self,dt)
  if elapsed<.15 then return end
  elapsed=0
  local changed=false
- if combat() then self:SetScript("OnUpdate",nil);return end
  for j=#L.rolls,1,-1 do
   local r=L.rolls[j]
   local left=safe(GetLootRollTimeLeft,r.id)
@@ -555,6 +554,13 @@ update=function(self,dt)
     end
    end
   end
+ end
+ -- During a fight nothing opens: the window of the game carries the arrow, and its tooltip the answer (Auto.lua).
+ if combat() then
+  if S.auto then S.auto.press() end
+  S.signs.rolls()
+  if #L.rolls==0 then self:SetScript("OnUpdate",nil) end
+  return
  end
  if L.active and S.auto and select(2,S.auto.latest(L.active.item)) then changed=true end
  if changed or (L.active and not L.active.item.result and not S.busy) or (not L.active and L.resume) then choose() end
@@ -581,7 +587,7 @@ events:SetScript("OnEvent",function(_,event,id,ms)
   local r,j=find(id)
   if r then finish(j);choose() end
  elseif event=="PLAYER_REGEN_DISABLED" then
-  events:SetScript("OnUpdate",nil)
+  if #L.rolls==0 then events:SetScript("OnUpdate",nil) end
   if L.active and L.active.item.result and (not L.active.item.result.n or L.active.item.result.preview) then L.active.item.result=nil end
   L.active=nil;S.paintRoll(nil)
  elseif not combat() then

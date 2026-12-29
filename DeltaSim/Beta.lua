@@ -110,6 +110,8 @@ local MANY=.45
 local magic={["arcane+"]=true,["fire+"]=true,["frost+"]=true,["holy+"]=true,["nature+"]=true,["shadow+"]=true}
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+-- A fight of his stops the work, but for the piece that he looks at or that is put to the dice (Auto.lua).
+local function hushed() return combat() and not S.auto.waited() end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 
@@ -583,12 +585,13 @@ local function next()
  if not m then return end
  local step,n=Q.next(m,FIRST,MOST,.02*math.max(1,Q.dps(m)))
  if step and step.n<FIRST then return {step=step,n=n} end
- for s in pairs(firm) do firm[s]=nil;if m.steps[s.name]==s and s.n<MOST then return {step=s,n=MOST} end end
+ local brief=combat()
+ for s in pairs(brief and {} or firm) do firm[s]=nil;if m.steps[s.name]==s and s.n<MOST then return {step=s,n=MOST} end end
  while #waiting>0 do
   local one=table.remove(waiting)
   if one.model==m and one.want and (one.n or 0)<one.want then return {one=one,n=one.want} end
  end
- if step then return {step=step,n=n} end
+ if step and not brief then return {step=step,n=n} end
 end
 local function play(job)
  local m=model
@@ -633,7 +636,7 @@ local function show(last)
  if S.reminders then S.reminders.update() end -- the card of a level tells the same numbers
 end
 local function tick()
- if combat() or not B.on() or not S.supported() then rest();return end
+ if hushed() or not B.on() or not S.supported() then rest();return end
  if not S.live or S.stale then rest();return end
  if S.engaged() or S.planner.running or held(S.goals) or held(S.bench) or held(S.worth) or S.fight and S.fight.holds() or not S.auto.idle() then running,B.holding=nil,nil;return end
  -- Another calculation played between two frames: the series that it cut starts again from the fights that it kept.
@@ -656,7 +659,7 @@ local function tick()
  end
 end
 wake=function()
- if combat() or not B.on() then return end
+ if hushed() or not B.on() then return end
  if not B.awake then B.awake=true;worker:SetScript("OnUpdate",tick) end
 end
 B.wake=function() wake() end

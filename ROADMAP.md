@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.47 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.48 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
 4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -14,6 +14,14 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.48.0 · 29 décembre 2026 · À l’hôtel des ventes, et en plein combat
+
+Une demande et une capture d’écran, le même jour.
+
+- **À l’hôtel des ventes, une case ne montre que ce qui améliore le personnage**, dans son rôle : DPS, soins ou survie. Le gain est au bout de chaque ligne, dans l’ordre du jeu, prix compris. Le joueur cherche et achète lui-même, dans l’onglet du jeu ([comment](docs/FENETRE.md#à-lhôtel-des-ventes)).
+- **Une réponse pendant le combat**, pour une pièce aux dés et pour celle sous la souris. Un joueur a lu la sienne après la fin d’un combat de donjon, alors que le jet courait. Le reste attend toujours ([comment](docs/QUETES.md#pendant-un-combat)).
+- **Un donjon entier soigné, comparé au calcul**, le premier : deux sorts sur trois tombent juste, Horion sacré soigne un quart de plus que prévu ([les nombres](docs/CARNET.md#ce-que-ces-mesures-ne-disent-pas)).
 
 ### 0.47.1 · 29 décembre 2026 · Rien de mieux ? Si
 

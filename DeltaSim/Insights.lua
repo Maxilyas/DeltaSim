@@ -140,7 +140,8 @@ function I.toggle(id)
 end
 local lastLoot={}
 function I.alert(v)
- if not I.has(v.id) or fighting() then return end
+ -- A roll does not wait for the end of a fight.
+ if not I.has(v.id) or fighting() and not v.roll then return end
  local now=time()
  if lastLoot[v.id] and now-lastLoot[v.id]<20 then return end
  lastLoot[v.id]=now

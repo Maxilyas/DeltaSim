@@ -93,7 +93,7 @@ return "Tooltip: "..gain.." OK"
 '''))
 
 def fight():
-    """In a fight nothing is computed: the answer known already still shows, with Shift too, and nothing else."""
+    """In a fight the answer known already still shows, with Shift too. A piece that somebody looks at has its own (tests/melee.py), and nothing else."""
     vm=session();vm.execute(LOGIN)
     print(vm.execute('''
 local before=read(720)
@@ -103,14 +103,13 @@ IsShiftKeyDown=function() return true end;mockEvent("MODIFIER_STATE_CHANGED","LS
 IsShiftKeyDown=function() return false end;mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0)
 assert(#long>#GameTooltip:body() and long:find("bêta",1,true),long)
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
--- A link of the chat is filled once by the game: what was still computing when the fight started is computed after it.
+-- A link of the chat is filled once by the game: what was still computing when the fight started goes on.
 ItemRefTooltip:hover(mockItem(2941),"GetHyperlink");local wait=ItemRefTooltip:body()
-mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");for i=1,40 do advance() end;assert(ItemRefTooltip:body()==wait and not wait:find("DPS",1,true),wait)
-mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle();for i=1,200 do advance() end;assert(ItemRefTooltip:body():find("DPS",1,true) or ItemRefTooltip:body():find("niveau",1,true),ItemRefTooltip:body());ItemRefTooltip:Hide()
-mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");calls=engineCalls
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not wait:find("DPS",1,true),wait);for i=1,900 do advance() end;assert(ItemRefTooltip:body():find("DPS",1,true) or ItemRefTooltip:body():find("niveau",1,true),ItemRefTooltip:body());ItemRefTooltip:Hide()
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle();mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 GameTooltip:hover(mockItem(1978,0,0));for i=1,40 do advance() end
-GameTooltip:hover(mockItem(2942));for i=1,40 do advance() end;assert(GameTooltip:body()=="",GameTooltip:body())
-assert(engineCalls==calls,"fights computed during a fight")
+GameTooltip:hover(mockItem(2942));for i=1,900 do advance() end;assert(GameTooltip:body()~="","no answer under the mouse")
+GameTooltip:Hide();for i=1,20 do advance() end;calls=engineCalls;for i=1,40 do advance() end;assert(engineCalls==calls,"fights computed for nobody")
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
 assert(read(720):gsub(" / Maj.*","")==before:gsub(" / Maj.*",""))
 return "In a fight: the answers already known, and no computing OK"
