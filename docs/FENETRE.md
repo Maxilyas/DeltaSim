@@ -38,7 +38,7 @@ Des joueurs se le demandent pour former un groupe. Il ne sert donc que s’il es
 - **Une épique peut faire baisser le total.** Jusque vers le niveau d’objet 75, cette formule donne plus à une rare qu’à une épique du même niveau : 64 contre 57 pour un plastron de niveau 63. Elle a été écrite pour des pièces d’un autre niveau. Ce n’est pas une erreur de l’addon, et c’est une raison de plus de n’en faire aucune réponse.
 - **D’où viennent les nombres** : le niveau d’objet, la rareté et la place de chaque pièce portée sont ceux du client (`C_Item.GetItemInfo`), jamais ceux de notre catalogue. Tant qu’il manque une pièce, ou si le client en cache une, aucun total : le nombre attend `GET_ITEM_INFO_RECEIVED`.
 - **Où** : le petit cadre est un enfant de `PaperDollItemsFrame`, sous les brassards et à gauche des armes. Il part avec la page de l’équipement et laisse passer les clics. Le client n’est interrogé qu’à l’ouverture de cette page et quand une pièce change.
-- **Il se tait** quand un autre addon chargé l’affiche déjà, reconnu à son dossier (« gearscore » ou « tacotip »). **Réglages**, **Alertes**, **GearScore** le coupe, et dit quel addon l’affiche.
+- **Il se tait** quand un autre addon chargé l’affiche déjà, reconnu à son dossier (« gearscore » ou « tacotip »). Un module de Titan Panel écrit dans sa propre barre : il ne compte pas. **Réglages**, **Alertes**, **GearScore** le coupe, et dit quel addon l’affiche.
 - **Il n’entre nulle part** : aucun verdict, aucun tri, aucun texte ne le lit, et `tests/gearscore.py` refuse qu’un autre fichier en parle.
 
 ## Ce qui est à l’essai

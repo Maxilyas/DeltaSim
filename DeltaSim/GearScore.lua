@@ -51,8 +51,8 @@ function K.total()
  return whole and math.floor(sum) or nil
 end
 
--- Another addon that writes it on the same window, by the name of its folder: two numbers at one place would serve nobody. Every
--- addon is there before the first window opens, so the list is read once.
+-- Another addon that writes it on the same window, by the name of its folder: two numbers at one place would serve nobody. The plugins
+-- of Titan Panel write in their own bar. Every addon is there before the first window opens, so the list is read once.
 local other
 function K.other()
  if other==nil then
@@ -61,7 +61,7 @@ function K.other()
   for i=1,A and A.GetNumAddOns and A.GetNumAddOns() or 0 do
    local name=A.GetAddOnInfo(i)
    local low=type(name)=="string" and name:lower() or ""
-   if (low:find("gearscore",1,true) or low:find("tacotip",1,true)) and A.IsAddOnLoaded(i)==true then other=name;break end
+   if (low:find("gearscore",1,true) and not low:find("^titan") or low:find("tacotip",1,true)) and A.IsAddOnLoaded(i)==true then other=name;break end
   end
  end
  return other or nil

@@ -170,14 +170,14 @@ saved=DeltaSimDB.gearScore
 
 def beside():
     """Another addon that shows it: ours stays away, and the setting says why. Only when that addon is loaded."""
-    for name,loaded in (('GearScore_Forever',True),('Gearscore_Foreverv1.6.5',True),('TacoTip',True),('TacoTip',False),('Bagnon',True)):
+    for name,loaded in (('GearScore_Forever',True),('Gearscore_Foreverv1.6.5',True),('TacoTip',True),('TacoTip',False),('TitanGearScore',True),('Bagnon',True)):
         vm=client();g=vm.globals();g.theirName,g.theirs=name,loaded
         run(vm,'''
 local list={"Auctionator",theirName,"DeltaSim"}
 C_AddOns={GetNumAddOns=function() return #list end,GetAddOnInfo=function(i) return list[i],"title" end,IsAddOnLoaded=function(i) return i~=2 or theirs end}
 player()
 ''')
-        mine=not loaded or name=='Bagnon'
+        mine=not loaded or name in ('Bagnon','TitanGearScore')
         run(vm,('shows(0)' if mine else 'assert(not plate(),"two numbers")')+''';dsim();S.essential.navigate(4);S.essential.settings=1
 for _,r in ipairs(S.essentialModel().settings.rows) do if r.key=="gearscore" then assert((r.text:find(theirName.." l’affiche déjà",1,true)==1)==%s,r.text) end end'''%('false' if mine else 'true'))
     print('Another addon that shows it: ours stays away, and says why OK')

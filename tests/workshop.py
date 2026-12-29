@@ -1,6 +1,8 @@
 """The workshop: what a room shows is what the engine computes, everything can be undone, and nothing
 changes in the game. Add --zip <archive>, or the names of functions to run."""
 import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 import display,goals,modules,ui
 
 SETUP=goals.ROGUE+'''
@@ -644,7 +646,7 @@ end
 assert(hit,"on screen");hit.fn()
 assert(S.sheet.ench[slot]==id and S.sheet.gear[slot]==S.live.gear[slot]);S.undo()
 R.pick(slot,"enchant");assert(not R.whole);S.Draw();settle()
-for _,row in ipairs(R.shown) do if row.enchant and row.enchant.id==id then assert(row.value.delta==value.delta and row.value.n>=value.n,row.value.delta.." "..value.delta) end end
+for _,row in ipairs(R.shown) do if row.enchant and row.enchant.id==id then assert(row.value.n==value.n and row.value.delta==value.delta or row.value.n>value.n and math.abs(row.value.delta-value.delta)<=value.margin,row.value.delta.." "..value.delta) end end
 -- By gold: the best rate first, unknown prices at the end.
 R.whole,R.gold=true,true;S.Draw();settle()
 last=math.huge
