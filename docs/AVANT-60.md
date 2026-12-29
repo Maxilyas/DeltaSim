@@ -2,7 +2,7 @@
 
 Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Une exception : un Druide Chat attend le niveau 20, où il apprend sa forme. C’est une **bêta**, allumée d’office depuis la 0.35 : **Réglages › Mon combat** l’éteint, et le choix d’un joueur est gardé (`DeltaSimDB.beta`). Un tank lit à la place [combien de temps il tiendrait](#les-trois-tanks), ou [ses dégâts](#les-dégâts-dun-tank) s’il choisit ce but, un soigneur [combien de vie il rendrait](#les-quatre-soigneurs), dans la même bêta. Un personnage plus jeune compare ses statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
-![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
+![Moins bien, mieux, compromis, en DPS](media/beta-infobulles.png)
 
 ## Ce que le joueur voit
 

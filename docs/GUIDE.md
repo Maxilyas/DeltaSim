@@ -97,10 +97,10 @@ Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau
 
 Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des dégâts. Seul un Druide Chat attend le niveau 20, où il apprend sa forme. Il n’y a rien à allumer : chaque pièce dit combien de DPS elle t’ajoute ou te retire, et ton total se lit en bas de la fenêtre.
 
-![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
+![Moins bien, mieux, compromis, en DPS](media/beta-infobulles.png)
 
 - **Le combat** : toi, seul contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris. Au corps à corps, elle te fait face.
-- **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
+- **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance est un compromis, « Compromis · -11 Endurance » : à toi de choisir.
 - **C’est une estimation**, celle d’un combat joué seul, sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,8 et 1,1 fois ce nombre en Paladin, 0,7 et 0,9 fois en Chasseur, en Guerrier et en Voleur, 0,6 et 0,9 fois dans les autres classes ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
 - **Et toi ?** Page Combat, **Mes vrais combats** : ton DPS, l’estimation, et une barre verte pour la moitié du milieu des vrais joueurs de ta classe. Au bout d’une minute de combats, une phrase te situe parmi eux. Le carnet les additionne.
 - **Pour l’éteindre** : Réglages, **Mon combat**. Les statistiques reprennent alors leur place.
