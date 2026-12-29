@@ -536,6 +536,33 @@ real();press(T["log.copy"]);press(T["log.clear"]);assert(Log.count()==1);press(T
 ''')
     print("Logbook: full, cut to the size of a request, damaged, emptied OK")
 
+def since():
+    """What he wants to send is what he just did: the fights since he logged in, and all of them for who asks. A reload is no new login."""
+    vm=session("ROGUE",23)
+    vm.execute('''
+real();Log.set(true)
+function fight(n) for i=1,n do battle{target=boar,seconds=10+i%5,casts={1752},swings={[0]=4},spells=dealt{[6603]=200+i,[1752]=120}} end end
+local function login(first,reload) mockEvent("PLAYER_ENTERING_WORLD",first,reload) end
+function sent(all) local text,n=Log.text(all);local seen=select(2,text:gsub(" C%d+;",""));assert(seen==n and tonumber(text:match("^[^;]*;[^;]*;[^;]*;[^;]*;(%d+)"))==n,n);return n end
+-- A book of before says nothing of it: all of them, and no button.
+fight(6);S.state.log.from=nil;assert(not Log.session() and sent()==6)
+-- He logs in: until he fights, still those of before. Then the new ones alone.
+login(true,false);assert(sent()==6);fight(4);assert(Log.session()==4 and sent()==4 and sent(true)==10)
+-- A loading screen, then a reload of the window: the same session.
+login(false,false);fight(1);login(false,true);fight(2);assert(Log.session()==7 and sent()==7)
+login(true,false);assert(Log.session()==7,"the last ones, as long as he has not fought");fight(3);assert(sent()==3 and sent(true)==16)
+local one,all=S.text("log.session",3),S.text("log.every",16)
+real();press(T["log.copy"]);assert(texts():find(one,1,true) and texts():find(all,1,true),texts());press(all);assert(Rv.every);press(one);assert(not Rv.every)
+''')
+    drawn(vm,"copier-session")
+    vm.execute('''
+-- The oldest ones leave: the count follows. A damaged number is none.
+local keep=Log.KEPT;Log.KEPT=12;fight(2);assert(Log.count()==12 and Log.session()==5 and sent()==5);fight(9);assert(Log.count()==12 and not Log.session() and sent()==12);Log.KEPT=keep
+for _,odd in ipairs({"x",-4,1e9,{}}) do local broken=M.copy(S.state.log);broken.from=odd;S.state.log=broken;Log.known=nil;assert(sent()>0);S.Draw();assert(not S.lastDrawError) end
+Log.clear();assert(Log.text()=="" and not Log.session())
+''')
+    print("The text to copy: the last session first, a loading screen and a reload change nothing, all of them on demand OK")
+
 def way():
     """The real DPS level after level and weapon by weapon: the sums of the fights themselves, a margin that holds, and
     nothing claimed that a few fights cannot say."""
@@ -649,7 +676,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","helped","paused","claimed","rival","off","full","way","healer")
+PARTS=("low","book","since","helped","paused","claimed","rival","off","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

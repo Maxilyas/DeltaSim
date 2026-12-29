@@ -45,8 +45,9 @@ assert(not short:find("Esprit",1,true) and not short:find("vitesse",1,true) and 
 assert(whole:find("-11 Endurance",1,true) and whole:find("+2 Agilité",1,true) and not whole:find("vitesse",1,true) and not whole:find("hache, et non épée",1,true) and whole:find("sans combat",1,true),whole)
 -- The other way round, and a real upgrade that costs some Stamina.
 assert(ask(870,16)=="up")
--- An hour of practice that costs more than the piece brings leaves the answer open: today it is no gain.
-SKILL[172]=1;skills();local face,row=ask(870,16);assert(face=="same" and row.open=="mixed" and row.tilt.gap>0 and row.tilt.low<0);SKILL[172]=nil;skills()
+-- An hour of practice is told, and changes nothing of the answer: the skill rises, the weapon stays.
+local _,full=ask(870,16);SKILL[172]=1;skills();local face,row=ask(870,16);assert(face=="up" and row.tilt.gap==full.tilt.gap and row.tilt.low==full.tilt.low)
+assert(lines(870,nil,false):find("1/190, à monter",1,true),lines(870,nil,false));SKILL[172]=nil;skills();assert(not lines(870,nil,false):find("à monter",1,true))
 -- A caster's mace of the same level: thirty-one points of spell damage are not worth half of the weapon.
 assert(ask(7721,16)=="down")
 -- Every chest that this character could wear: the three answers exist, and the clear ones are the most.

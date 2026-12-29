@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Dans le jeu : `/dsim bilan`, **Copier mes mesures**, un clic dans la case, puis Ctrl+C. Le texte ne contient aucun nom.
-        In the game: `/dsim fights`, **Copy my measures**, a click in the box, then Ctrl+C. The text holds no name.
+        Dans le jeu : `/dsim bilan`, **Copier mes mesures**, **Tout** si tu le vois, un clic dans la case, puis Ctrl+C. Le texte ne contient aucun nom.
+        In the game: `/dsim fights`, **Copy my measures**, **All** if you see it, a click in the box, then Ctrl+C. The text holds no name.
   - type: textarea
     id: mesures
     attributes:

@@ -22,6 +22,7 @@ end
 -- ---- what is kept
 -- on: asked for. sheets: what the character was, by number. rows: one text for each fight, the oldest first, with an "s" before those that
 -- he healed. levels, heals: what all the fights of a level come to, struck or healed, which stays when the oldest ones leave.
+-- from: how many there were when he last logged in and fought, a number and no date.
 -- A damaged file is read once and loses what cannot be read.
 local function owner(row) return tonumber(row:match("^s?(%d+)")) end
 local checked=setmetatable({},{__mode="k"})
@@ -47,6 +48,7 @@ local function book()
    b[part]=levels
   end
   b.rows=rows
+  b.from=type(b.from)=="number" and b.from>=0 and math.min(math.floor(b.from),#rows) or nil
   checked[b]=rows
  end
  return b
@@ -60,7 +62,7 @@ function L.set(on)
  L.known=nil
 end
 function L.count() local b=book();return b and #b.rows or 0 end
-function L.clear() local b=book();if b then b.sheets,b.rows,b.levels,b.heals,b.last={},{},{},{},nil;checked[b]=b.rows;L.known=nil end end
+function L.clear() local b=book();if b then b.sheets,b.rows,b.levels,b.heals,b.last,b.from={},{},{},{},nil,nil;checked[b]=b.rows;L.known=nil end end
 
 -- ---- what the client says of the character
 -- The numbers of its own sheet, buffs included. The client hides them in some fights: what it hides is left out. seen: what he carried as the
@@ -206,11 +208,12 @@ local function write(r,ctx)
  local at
  for id,text in pairs(b.sheets) do if text==now then at=id;break end end
  if not at then at=(b.last or 0)+1;b.last=at;b.sheets[at]=now end
+ if L.fresh then b.from,L.fresh=#b.rows,nil end
  b.rows[#b.rows+1]=(r.heals and "s" or "")..at..";"..line
  local level,sums=S.live.level,r.heals and b.heals or b.levels
  if level then sums[level]=tally(sums[level],r.duration,r.total) end
  if #b.rows>L.KEPT then
-  repeat table.remove(b.rows,1) until #b.rows<=L.KEPT
+  repeat table.remove(b.rows,1);b.from=b.from and max(0,b.from-1) until #b.rows<=L.KEPT
   local used={};for _,row in ipairs(b.rows) do used[owner(row)]=true end
   for id in pairs(b.sheets) do if not used[id] then b.sheets[id]=nil end end
  end
@@ -321,13 +324,13 @@ end
 function L.here() local sum=L.today();return sum and sum.fights>2 and sum or nil end
 
 -- ---- the text to copy
--- As many fights as the limit holds, the last ones. One line without a space inside its parts: a box of the client may lose the ends of lines.
-local function written(rows,sheets,limit)
+-- As many fights as the limit holds, the last ones, and none before `least`. One line without a space inside its parts: a box of the client may lose the ends of lines.
+local function written(rows,sheets,limit,least)
  if #rows==0 then return "",0 end
  local race=M.people(S.live and S.live.race or S.sheet and S.sheet.race) or ""
  local size,first=200,#rows+1
  local seen={}
- for j=#rows,1,-1 do
+ for j=#rows,least or 1,-1 do
   local id=owner(rows[j])
   local more=#rows[j]+3+(seen[id] and 0 or #(sheets[id] or "")+8)
   if size+more>limit then break end
@@ -342,8 +345,15 @@ local function written(rows,sheets,limit)
  end
  return table.concat(out," "),#rows-first+1
 end
--- All of them, as far as a request on GitHub goes.
-function L.text() local b=book();return written(b and b.rows or {},b and b.sheets or {},L.LIMIT) end
+-- Those since he logged in, or of the time before when he did not fight yet. Nil when they are all of them: a player had 211 fights in a text that he
+-- copied for the 27 of one dungeon (29 December 2026). A reload of the window is no new login.
+function L.session() local b=book();local n=b and b.from and #b.rows-b.from or 0;return n>0 and n<#b.rows and n or nil end
+-- These, or all of them, as far as a request on GitHub goes.
+function L.text(all)
+ local b=book()
+ local n=not all and L.session()
+ return written(b and b.rows or {},b and b.sheets or {},L.LIMIT,n and #b.rows-n+1 or nil)
+end
 -- Those that go with the diagnosis (Checkup.lua), in the same words: the ten of the list, which everybody has, or more of them from the book of who
 -- asked for it.
 function L.recent()
@@ -359,3 +369,7 @@ function L.recent()
  if L.on() and L.count()>=#rows then rows,sheets=book().rows,book().sheets end
  return written(rows,sheets,L.SENT)
 end
+-- The first argument says that he comes from the list of his characters, not from a loading screen nor from /reload.
+local door=CreateFrame("Frame")
+door:RegisterEvent("PLAYER_ENTERING_WORLD")
+door:SetScript("OnEvent",function(_,_,first) if first==true then L.fresh=true end end)

@@ -382,6 +382,14 @@ end
 -- "Mais -12 % de menace": the worst of what a better piece costs, under the shortest answer, when it is worth a second thought. Damage
 -- is most of the threat of a tank: a weapon that costs both says the threat, which he lives by.
 local DEAR=5
+-- A new type of weapon whose skill is far behind: a gain supposes a full one, and says so.
+function V.unready(item,v)
+ local info=DeltaSimCatalog.items[item.id]
+ if V.answer(v)~="up" or not v.slot or not (info and info.low) then return end
+ local low=S.facts.behind({[v.slot]=item.id})
+ local worn=low and S.facts.skill(DeltaSimCatalog.items[S.live.gear[v.slot]])
+ return low and not (worn and worn.name==low.own.name) and T("skill.raise",low.own.name,low.own.rank,low.own.max) or nil
+end
 function V.price(v)
  -- Nothing threatens him with either piece: that is why both are worth the same (Foe.lua, SAFE).
  if S.measure=="hold" and v.margin and v.base and v.value and math.min(v.base,v.value)>=DeltaSimFoe.SAFE then return T("safe.hold") end

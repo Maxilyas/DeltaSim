@@ -395,10 +395,7 @@ function W.tilt(row,id,base)
  end
  local function aside(v) if v<0 then less=less-v else more=more+v end end
  for _,fact in ipairs(row.list) do
-  if fact.delta and fact.key=="unskilled" then
-   -- An hour of practice: the whole cost today, nothing once it is over.
-   less=less-fact.delta*((w.hit or 0)+(w.crit or 0))/one
-  elseif row.open=="guard" and fact.key=="armorValue" and said~="hold" and not held then
+  if row.open=="guard" and fact.key=="armorValue" and said~="hold" and not held then
    -- Alone between two white pieces, armor decides.
    fact.weight=put("armorValue",fact.delta,"hold",.04*one);signs[fact.delta>0 and "up" or "down"]=true
   elseif fact.delta and fact.neutral then

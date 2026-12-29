@@ -36,7 +36,7 @@ Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, pui
 `; DeltaSim-carnet-1;…` : les mêmes lignes que [le carnet](CARNET.md#le-texte-copié), à la lettre. Aucun des deux formats n’a changé, et chacun se lit seul (`K.letter`, `Checkup.lua` ; `L.recent`, `Logbook.lua`).
 
 - **Les dix de la liste** de **Mes vrais combats**, sans rien allumer : un ami qui vient d’installer l’addon n’a pas de carnet. Chacun garde sa ligne, et ce que le joueur portait, à côté du reste. Un combat gardé avant la 0.47 n’en a pas.
-- **Davantage quand le carnet est allumé** : les plus récents, tant que leurs lignes tiennent dans 8 000 signes (`L.SENT`), quarante à soixante combats. **Copier mes mesures** les donne toujours tous.
+- **Davantage quand le carnet est allumé** : les plus récents, tant que leurs lignes tiennent dans 8 000 signes (`L.SENT`), quarante à soixante combats. **Copier mes mesures** donne ceux de la dernière session, ou tout le carnet.
 - **Aucun combat** : le diagnostic part seul.
 - **Jamais** un combat contre un autre joueur, ni un combat de moins de quatre secondes.
 

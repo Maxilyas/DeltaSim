@@ -396,18 +396,12 @@ local function ranks(out)
   end
  end
 end
--- At level 60 the fights suppose that he masters his weapon. A Paladin had 242 of 300 with the sword in his hands (29 December 2026): his blows miss
--- more than the DPS of the page says, and nothing told him. No number: how much one point costs is not proven. Who reads his survival has no DPS.
-K.unskilled=15
+-- The fights suppose that he masters his weapon, at every level. A Paladin had 242 of 300 with the sword in his hands (29 December 2026): his blows
+-- miss more than the DPS of the page says, and nothing told him. No number: how much one point costs is not proven. Who reads his survival or his
+-- healing has no DPS.
 local function clumsy()
- local role,worst=S.roles.now,nil
- if S.measure=="hold" or role and (role.caster or role.forms) then return end
- for _,slot in ipairs(S.class.key=="HUNTER" and S.path.strikes()~="sv_melee" and {18} or {16,17}) do
-  local id=S.live.gear[slot]
-  local i=db.items[id]
-  local own=i and i.low and (not role or S.roles.blow(role,slot)) and S.facts.skill(i) or nil
-  if own and own.max-own.rank>=K.unskilled and not K.refused(slot,"skill") and (not worst or own.rank<worst.own.rank) then worst={own=own,slot=slot,info=i} end
- end
+ if S.measure=="hold" or S.live.level<60 and (not S.beta.on() or S.beta.answers()) then return end
+ local worst=S.facts.behind(S.live.gear,K.refused)
  if not worst then return end
  local T,own=S.text,worst.own
  return {free=true,key="tip/skill",rows={},name=own.name.." "..own.rank.."/"..own.max,caption=T("tips.skill"),note=T("tips.skillWhy"),enchant={icon=worst.info.icon},
@@ -419,7 +413,7 @@ function K.rows()
  if S.live.level<60 then
   -- A Rogue thinks of his poisons first, the others of what a craftsman sells.
   local first=S.class.key=="ROGUE"
-  out[1]=coat(first);out[#out+1]=turned();out[#out+1]=coat(not first);ranks(out)
+  out[1]=coat(first);out[#out+1]=turned();out[#out+1]=coat(not first);ranks(out);out[#out+1]=clumsy()
   return out
  end
  local T=S.text

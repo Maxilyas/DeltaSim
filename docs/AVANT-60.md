@@ -17,7 +17,7 @@ Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaq
 
 ## Le combat joué
 
-Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle porte l’armure de son niveau. Qui frappe l’a de face : elle pare, elle bloque, et elle frappe toutes les deux secondes ; un coup que le joueur pare fait partir le sien plus tôt. Le familier d’un Chasseur la retient. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Sans un seul point placé, un arbre vide ; avec des talents que personne ne peut lire, aucun nombre. Ni amélioration de groupe, ni consommable.
+Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle porte l’armure de son niveau. Qui frappe l’a de face : elle pare, elle bloque, et elle frappe toutes les deux secondes ; un coup que le joueur pare fait partir le sien plus tôt. Le familier d’un Chasseur la retient. Ses pièces, ses talents, les rangs qu’il a appris, et une [compétence d’arme](PROGRESSION.md#compétences-darmes) au maximum : elle monte en jouant. Sans un seul point placé, un arbre vide ; avec des talents que personne ne peut lire, aucun nombre. Ni amélioration de groupe, ni consommable.
 
 | Classe | Ce qu’il joue | Ce qu’il laisse de côté |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 - **Un Chaman Élémentaire frappe aussi avec son arme** : 10 à 24 % de ses dégâts avant le niveau 30, 6 % au niveau 34, presque rien ensuite. Cinq vrais joueurs seulement le disent. Ils frappent après un horion ou un totem, quand ils économisent leur mana, jamais entre deux Éclairs. La bêta lance ses sorts sans pause et dépasse déjà ces joueurs : elle n’ajoute pas ces coups au total. Jusqu’au niveau 34, elle compte 14 % des dégâts par seconde qu’une autre arme ajoute ou retire, à 14 % près : de « il ne frappe jamais » à « il frappe comme eux ». Une arme plus forte et sans statistiques reste donc incertaine.
 - **Les sorts critiquent un peu plus en vrai** chez un Démoniste et un Prêtre : 14,1 % des battements au lieu de 12,4, et 11,6 au lieu de 9,5. L’aide du groupe en explique peut-être une part.
 - **Le niveau du familier** est supposé celui de son maître. Cinq Chasseurs sur 160 en ont un de 3 à 6 niveaux de moins. La mana d’un démon et les rangs qu’il a appris sont supposés aussi.
-- **Un point de compétence d’arme qui manque** : 0,04 % pour la page du client, 0,1 % pour WoWSims, que DeltaSim suit.
+- **Un point de compétence d’arme qui manque** : 0,04 % de toucher et de critique pour la page du client, 0,1 à 0,2 % pour WoWSims. La réponse n’en dépend pas : les deux armes sont comptées au maximum. Un vrai combat avec une compétence en retard reste donc sous l’estimation, et « Mes vrais combats » le dit.
 
 ## Les trois tanks
 
@@ -304,7 +304,7 @@ La même étude a poussé chaque règle encore inconnue jusqu’où elle pouvait
 Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau 60. Elle porte en plus :
 
 - `b.at` : le niveau où se jouent les combats. Absent, c’est 60. Jamais `b.level` : un personnage de niveau 52 lit aussi ce que sa pièce vaudra au niveau 60 ;
-- `b.lack` : `{[16]=n,[17]=n}`, les points de compétence qui manquent à chaque main ;
+- `b.lack` : `{[16]=n,[17]=n}`, les points de compétence qui manquent à chaque main. Seules les comparaisons avec WoWSims s’en servent : la fiche d’un personnage n’en a jamais ;
 - `b.unlearned` : `{[sort]=true}`, les rangs que le client dit inconnus ;
 - `b.taught` : `{[sort]=true ou false}`, ce qu’une question donne ou retire au joueur, à côté de ce que dit le client ;
 - `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face. Elle pare, bloque un point et frappe alors toutes les deux secondes. Pour jouer le combat de WoWSims, qui ne frappe pas : `strikes=false`, et `block`, 54 pour un boss ;

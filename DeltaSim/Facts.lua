@@ -319,6 +319,19 @@ local function line(id)
  end
  return lines[id]
 end
+-- From so many points on, a skill that is behind is told: the numbers suppose a full one.
+F.BEHIND=15
+-- The weapon in his hands whose skill is the furthest behind: {own={name,rank,max}, slot, info}. Nil when none counts for his role.
+function F.behind(gear,refused)
+ local role,worst=S.roles.now,nil
+ if role and (role.caster or role.forms) then return end
+ for _,slot in ipairs(S.class.key=="HUNTER" and S.path.strikes()~="sv_melee" and {18} or {16,17}) do
+  local i=db.items[gear[slot]]
+  local own=i and i.low and (not role or S.roles.blow(role,slot)) and F.skill(i) or nil
+  if own and own.max-own.rank>=F.BEHIND and not (refused and refused(slot,"skill")) and (not worst or own.rank<worst.own.rank) then worst={own=own,slot=slot,info=i} end
+ end
+ return worst
+end
 -- True when the character learned this type of weapon, false when the client shows its other weapon
 -- lines and not this one. Nil when it does not say.
 function F.trained(i)
@@ -344,7 +357,7 @@ end
 -- What a weapon of another line changes at first. The client writes the rule in its Skills panel
 -- (Camelot/SkillsFrame.lua, GetHitDodgeParryChance and GetCriticalHitChance): each point below the
 -- defense of the target costs 0.04 of hit and 0.04 of critical strike. Compared to the weapon in the
--- hand, or to a full skill when there is none. Under one percent it is written but does not count.
+-- hand, or to a full skill when there is none. Written, never counted: the skill rises as he strikes, and the weapon stays.
 local COST=.04
 -- A Rogue between a dagger and another weapon: his techniques change with it. Toward the one that his talents live on
 -- (Path.lua), it is a trade-off, named by the second value. The other way, no number answers.
@@ -362,7 +375,7 @@ local function schooling(list,old,new,slot)
  if old or cost>=.05 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
  -- The other way round: a number that he owes to the weapon in his hand, that he has not learned to hold yet.
  if cost<=-.95 and worn.skill<worn.max then list[#list+1]={key="skill",slot=slot,neutral=true,mine=true,name=worn.name,rank=worn.rank,max=worn.max} end
- if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil,rank=own.rank,max=own.max} end
+ if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=true,rank=own.rank,max=own.max} end
  -- Both types are learned and their skills are compared: the type itself hides nothing more, but the techniques of a Rogue.
  if old and not worn then return end
  local text,swap=blades(old,new,slot)
@@ -373,7 +386,7 @@ end
 -- The same for a type that he never learned: a weapon master teaches it, and it starts from one.
 local function novice(old)
  local worn,full=line(school(old)),5*S.live.level
- return {key="unskilled",slot=nil,delta=-((worn and worn.skill or full)-1)*COST,rank=1,max=full}
+ return {key="unskilled",slot=nil,delta=-((worn and worn.skill or full)-1)*COST,neutral=true,rank=1,max=full}
 end
 -- The client's own answer for this character, asked about gear in its bags. A "yes" covers the
 -- armor or weapon type. A "no" can also mean a level or an item still loading: never use it alone.
@@ -547,7 +560,7 @@ events:SetScript("OnEvent",function(_,event)
   if event=="SKILL_LINES_CHANGED" then learned=true end
   if learned and not InCombatLockdown() and not UnitAffectingCombat("player") then
    learned=nil;lines={}
-   if F.available() and S.loot then if S.beta then S.beta.learnt() end;S.loot.invalidate() end
+   if F.available() and S.loot then S.loot.invalidate() end
   end
   return
  end

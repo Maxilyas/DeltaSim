@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.48.0"
+A.build="0.48.1"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -401,8 +401,6 @@ end
 local function inputs()
  local d=DeltaSimDB
  local base=L.baseline()
- -- What his weapon lacks is written on the sheet by the last profile made from it (Beta.lua), sometimes a level late: his level and his skills say it.
- base.lack=nil
  -- Before level 60, what weighs in an answer without being on the sheet: his own talents while the Workshop tries others, where they go, the
  -- second weapon that a trainer taught him.
  local facts=S.facts.available()
