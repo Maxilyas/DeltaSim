@@ -376,6 +376,10 @@ local function create(k,f)
  if f==S.frame then b:SetScript("OnReceiveDrag",dropped) end
  return b
 end
+-- A box with all its text chosen, ready for Ctrl+C: the client copies for nobody but itself (CopyToClipboard, OsDocumentation.lua).
+function S.select(key)
+ for _,e in ipairs(pools.input or {}) do if e.field==key and e:IsShown() then e:SetFocus() end end
+end
 -- The same clickable area, tooltip included, on another frame than our windows (Dock.lua).
 function S.area(parent) return create("hit",parent) end
 local function region(k,x,y,w,h,popup)

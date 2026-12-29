@@ -1,14 +1,14 @@
 # Le diagnostic
 
-Aucun contrôle du projet ne s’exécute dans le jeu : le client de test est simulé. Quand une page reste vide chez un joueur, rien ne dit pourquoi. `Checkup.lua` le demande au vrai client et l’écrit dans un texte à copier.
+Aucun contrôle du projet ne s’exécute dans le jeu : le client de test est simulé. Quand une page reste vide chez un joueur, rien ne dit pourquoi. `Checkup.lua` le demande au vrai client et l’écrit dans un texte à copier. Les derniers combats du joueur y sont joints : un seul texte, une seule fois, pour qui veut aider.
 
 ## Ce que voit le joueur
 
-**Réglages**, puis **Un souci ?**, ou `/dsim diagnostic`. Six lignes disent ce que le jeu donne à DeltaSim : les pièces portées, les talents, les techniques connues, le compteur de dégâts, les coups entendus en combat, les erreurs gardées. Des talents remplacés par un modèle ne passent pas pour lus, et un compteur éteint dit où l’allumer. Dessous, une case à copier, et l’adresse des [demandes](https://github.com/Maxilyas/DeltaSim/issues). Rien ne part tout seul.
+**Réglages**, puis **Un souci ?**, ou `/dsim diagnostic`. Six lignes disent ce que le jeu donne à DeltaSim : les pièces portées, les talents, les techniques connues, le compteur de dégâts, les coups entendus en combat, les erreurs gardées. Des talents remplacés par un modèle ne passent pas pour lus, et un compteur éteint dit où l’allumer. Dessous, une case, le bouton **Sélectionner** qui en prend tout le texte, puis Ctrl+C : le client ne laisse aucun addon copier à la place du joueur (`CopyToClipboard`, `HasRestrictions`). Il le colle dans une discussion, ou dans une [demande](https://github.com/Maxilyas/DeltaSim/issues). Il n’y a rien à choisir, et rien ne part tout seul.
 
 ## Ce que dit le texte
 
-Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, puis des parties séparées par `; `, de la forme `nom=valeur`. Une partie vide n’est pas écrite.
+Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, puis des parties séparées par `; `, de la forme `nom=valeur`. Une partie vide n’est pas écrite. Après la dernière viennent [ses combats](#ses-derniers-combats).
 
 | Partie | Ce qu’elle dit |
 | --- | --- |
@@ -31,9 +31,22 @@ Une seule ligne : une case du jeu perd les fins de ligne. `DeltaSim-diag-1`, pui
 
 `absent` : la fonction n’existe pas. `refused` : elle a échoué. `hidden` : le client cache la valeur. `text12` : un texte de douze signes. `list3` : une table de trois éléments.
 
+## Ses derniers combats
+
+`; DeltaSim-carnet-1;…` : les mêmes lignes que [le carnet](CARNET.md#le-texte-copié), à la lettre. Aucun des deux formats n’a changé, et chacun se lit seul (`K.letter`, `Checkup.lua` ; `L.recent`, `Logbook.lua`).
+
+- **Les dix de la liste** de **Mes vrais combats**, sans rien allumer : un ami qui vient d’installer l’addon n’a pas de carnet. Chacun garde sa ligne, et ce que le joueur portait, à côté du reste. Un combat gardé avant la 0.47 n’en a pas.
+- **Davantage quand le carnet est allumé** : les plus récents, tant que leurs lignes tiennent dans 8 000 signes (`L.SENT`), quarante à soixante combats. **Copier mes mesures** les donne toujours tous.
+- **Aucun combat** : le diagnostic part seul.
+- **Jamais** un combat contre un autre joueur, ni un combat de moins de quatre secondes.
+
+**Combien de signes.** Un vrai diagnostic en fait 1 500, dix combats 1 200 à 2 000 dans le client simulé : 3 500 environ, et moins de 10 000 avec un carnet plein. Discord s’arrête à 2 000 signes par message et fait un fichier joint d’un texte plus long. En dessous, il ne reste de place que pour un ou deux combats : mieux vaut un fichier qui en dit assez. Au-delà de 8 000 signes de combats, deux fois plus de combats ne retirent que 30 % à la marge d’une moyenne, et le texte devient lourd partout ailleurs. La case, elle, n’a pas de limite (`SetMaxLetters(0)`) : 20 000 signes du carnet y ont déjà été copiés en jeu.
+
+`python tools/measures.py texte.txt` lit les trois : le diagnostic seul, le carnet seul, les deux ensemble.
+
 ## Ce qui n’y est jamais
 
-Un nom, un royaume, une guilde, un identifiant. D’un texte, seule sa longueur est écrite ; d’un familier, sa famille. `tests/checkup.py` donne des noms au client de test et refuse chacun d’eux dans le texte.
+Un nom, un royaume, une guilde, un identifiant. D’un texte, seule sa longueur est écrite ; d’un familier, sa famille ; d’une créature, son numéro. Une erreur gardée perd le nom du joueur, de son royaume, de sa guilde, de son familier, de sa cible et de son groupe. `tests/checkup.py` donne des noms au client de test et refuse chacun d’eux dans le texte.
 
 ## Ce que dit `memory`
 

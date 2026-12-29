@@ -6,7 +6,7 @@ Un avis de joueur vaut autant qu’une ligne de code. Tout passe par les [demand
 
 Écris ce que tu as fait, ce que tu attendais et ce que tu as vu, avec :
 
-- [le diagnostic](docs/DIAGNOSTIC.md) : **Réglages**, puis **Un souci ?**, ou `/dsim diagnostic`. Une case à copier dit la version, ta classe, ton niveau, ce que le jeu répond et les erreurs gardées. Aucun nom n’y est écrit ;
+- [le diagnostic](docs/DIAGNOSTIC.md) : **Réglages**, puis **Un souci ?**, ou `/dsim diagnostic`. **Sélectionner**, puis Ctrl+C : le texte dit la version, ta classe, ton niveau, ce que le jeu répond, les erreurs gardées et tes derniers combats. Aucun nom n’y est écrit ;
 - le message d’erreur, si le jeu en montre un : tape `/console scriptErrors 1`, puis recommence ;
 - une capture, sans le nom d’un autre joueur.
 

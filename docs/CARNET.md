@@ -1,6 +1,6 @@
 # Le carnet de combats
 
-`Review.lua` lit le compteur du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Ces mesures aident à vérifier [le DPS bêta](AVANT-60.md) d’avant le niveau 60.
+`Review.lua` lit le compteur du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Les dix derniers partent aussi avec [le diagnostic](DIAGNOSTIC.md#ses-derniers-combats), carnet éteint ou non. Ces mesures aident à vérifier [le DPS bêta](AVANT-60.md) d’avant le niveau 60.
 
 ## Ce que voit le joueur
 
@@ -49,6 +49,8 @@ Qui soigne lit ses soins par seconde, sort par sort : combien de fois, et combie
 
 ## Ce qui est gardé
 
+Par le carnet, et pour les dix combats de la liste, qui gardent la même ligne :
+
 | Pour la tenue | Pour chaque combat |
 | --- | --- |
 | Le niveau, le rôle, les talents | La créature : son niveau, son rang, son numéro. Pour un soigneur, celle que regarde l’ami qu’il a pour cible |
@@ -82,7 +84,7 @@ Le texte s’arrête à 60 000 lettres, ce qu’accepte une demande GitHub : au-
 ## Lire des mesures
 
 ~~~sh
-python tools/measures.py mesures.txt                       # le texte copié
+python tools/measures.py mesures.txt                       # le texte copié, ou celui de « Un souci ? »
 python tools/measures.py DeltaSim.lua --level 20-29        # le fichier du jeu, quelques niveaux
 python tools/measures.py a.txt b.txt --class ROGUE         # plusieurs joueurs ensemble
 ~~~

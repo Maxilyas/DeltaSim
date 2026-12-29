@@ -56,7 +56,7 @@ De vrais combats des neuf classes, des niveaux 10 à 58, ont été comparés à 
 
 La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle-sur-le-client).
 
-**Le plus simple d’abord : [le diagnostic](docs/DIAGNOSTIC.md).** Tuer deux créatures, ouvrir **Réglages**, puis **Un souci ?**, copier le texte et l’envoyer. Il répond à lui seul à une bonne part de ce qui suit : le compteur, les événements, les rangs, la compétence d’arme, le familier, les munitions, le personnage nu, les largeurs de texte. Un texte par classe suffit.
+**Le plus simple d’abord : [le diagnostic](docs/DIAGNOSTIC.md).** Tuer deux créatures, ouvrir **Réglages**, puis **Un souci ?**, cliquer sur **Sélectionner**, puis Ctrl+C, et l’envoyer. Il emporte [les derniers combats](docs/DIAGNOSTIC.md#ses-derniers-combats), et répond à lui seul à une bonne part de ce qui suit : le compteur, les événements, les rangs, la compétence d’arme, le familier, les munitions, le personnage nu, les largeurs de texte. Un texte par classe suffit. Le bouton lui-même n’a encore été vu par personne : prend-il tout le texte, du début à `DeltaSim-carnet-1` et au dernier combat ?
 
 **Puis l’infobulle de la 0.39.2**, dans un sac et sur chaque page de la fenêtre : Maj, puis relâcher. Les petites images (flèche, pièce portée, techniques) sont-elles nettes et posées sur la ligne du texte ? Les lignes sont-elles aérées, le filet et la barre vont-ils d’un bord à l’autre, le bas se referme-t-il quand Maj est relâchée ? Dans la fenêtre, son fond est-il opaque, et s’ouvre-t-elle à côté de la page ?
 

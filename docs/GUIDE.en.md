@@ -202,7 +202,7 @@ Your damage by ability, the same character in solo play, in a dungeon and in a r
 
 ![The real healing of a Druid on a raid boss, beside what his mana allowed](media/en/vrais-soins.jpg)
 
-**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. Your last fights go with the text of **Settings**, **A problem?**, with nothing to turn on. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
 
@@ -287,7 +287,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | `/dsim points`, `stats` | Compare by points or by stats at level 60 (the same classes) |
 | `/dsim auto` | Turn the automatic comparisons on or off |
 | `/dsim perf` | Memory and calculation time used |
-| `/dsim diag` | What the game answers to DeltaSim, to copy when something is wrong |
+| `/dsim diag` | One text to copy, when something is wrong or to help: what the game answers to DeltaSim, and your last fights |
 
 ## If something goes wrong
 
@@ -295,4 +295,4 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 - **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
 - **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
 - **The window does not attach**: it opens alone when the screen is too narrow, when a quest, a vendor or the bank is open, or when your character window shows another page than your equipment.
-- **An error message, or advice that looks wrong to you**: **Settings**, then **A problem?**. The page says what the game does not give to DeltaSim, and a box holds a text to copy. Paste it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with a sentence: what you were doing, what you expected. No name is written in it. `/console scriptErrors 1` shows the text of the errors.
+- **An error message, or advice that looks wrong to you**: **Settings**, then **A problem?**. The page says what the game does not give to DeltaSim. **Select**, then Ctrl+C, copies a text that says it too, with your last fights. Paste it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with a sentence: what you were doing, what you expected. No name is written in it. `/console scriptErrors 1` shows the text of the errors.
