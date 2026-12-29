@@ -197,7 +197,7 @@ function F.text(fact,short)
  if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.to),number(fact.from)) end
  if fact.key=="offHand" or fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" or fact.key=="bothHands" then return T("fact."..fact.key) end
  if fact.key=="mate" then return T("fact.mate",S.names.item(fact.id) or db.items[fact.id].name) end
- if fact.key=="skill" then return T("fact.skill",fact.name,fact.rank,fact.max) end
+ if fact.key=="skill" then return T(fact.mine and "fact.skillMine" or "fact.skill",fact.name,fact.rank,fact.max) end
  if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.to)),T("weapon."..tostring(fact.from))) end
  local text=S.count(number(fact.delta,true),T("fact."..fact.key..(fact.hand or "")))
  if fact.key=="dps" and fact.low and not short then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
@@ -212,14 +212,14 @@ end
 function F.cell(fact)
  -- What the fights of this level say (Beta.lua): never a colour of its own, the answer has one.
  if fact.key=="fights" then
-  local text=T(F.said("cell.fights",fact),F.gap(fact))
+  local text=math.abs(fact.delta)<.05 and T(F.said("cell.even",fact)) or T(F.said("cell.fights",fact),F.gap(fact))
   return {text=text,brief=fact.side and "≈ "..F.gap(fact) or text,tip=F.text(fact),side=fact.side or "kill",tone=math.abs(fact.delta)<=fact.margin and "close" or fact.delta>0 and "gain" or "loss"}
  end
  local hand=fact.hand or ""
  local key="cell."..fact.key..hand
  local text
  if fact.key=="weaponSpeed" then text=T(key,number(fact.to),number(fact.from))
- elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
+ elseif fact.key=="skill" then text=T(fact.mine and "fact.skillMine" or key,S.brief(fact.name),fact.rank,fact.max)
  elseif fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" then text=T(key)
  -- The name of the other piece is long: it is in the tooltip, and beside the picture on the page of a slot.
  elseif fact.key=="mate" or fact.key=="bothHands" then text=T("brief."..fact.key)
@@ -360,6 +360,8 @@ local function schooling(list,old,new,slot)
  local cost=((worn and worn.skill or 5*S.live.level)-own.skill)*COST
  -- A full skill for an empty hand is no news.
  if old or cost>=.05 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
+ -- The other way round: a number that he owes to the weapon in his hand, that he has not learned to hold yet.
+ if cost<=-.95 and worn.skill<worn.max then list[#list+1]={key="skill",slot=slot,neutral=true,mine=true,name=worn.name,rank=worn.rank,max=worn.max} end
  if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil,rank=own.rank,max=own.max} end
  -- Both types are learned and their skills are compared: the type itself hides nothing more, but the techniques of a Rogue.
  if old and not worn then return end
@@ -455,11 +457,23 @@ function F.row(base,before,item,slot,mate)
   row.list.fights=S.beta.tell(base,trial,slot,F.near,before,after,not plain and (mate and item.key.."+"..mate.id.."/"..(mate.suffix or 0) or item.key) or nil)
   row.tilt=S.path.tilt(row,item.id,base)
   if not row.swap and not row.hands then
-   if row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true
+   -- Gains and losses whose number is within its margin, with nothing heavier on its side: too close, as at level 60.
+   local fights=row.open=="mixed" and row.tilt.sure and row.list.fights
+   if fights and math.abs(fights.delta)<=fights.margin and not S.verdict.against({tilt=row.tilt,facts=row.list,direction=row.tilt.sure}) then row.close=true
+   elseif row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true
    elseif row.direction and row.direction~="equal" and not row.open and row.tilt.told~=row.direction then row.direction,row.open=nil,"mixed" end
   -- Between a dagger and another weapon the techniques change too: worse only when nothing can make up for it.
   elseif row.swap and row.direction=="loss" and row.tilt.told~="loss" then row.direction,row.open=nil,"mixed" end
   if role then S.roles.settle(row,base.gear,trial.gear) end
+  -- An effect that nobody counts can be all that keeps the numbers from answering, or all that a trinket has: it is his to read.
+  if row.direction=="equal" or row.open=="effect" or row.open=="mixed" and row.tilt.told and not row.tilt.sure then
+   local more,less=S.roles.beyond(base.gear,trial.gear,row.direction=="equal")
+   if more or less then
+    row.beyond=row.beyond or T(more and less and more~=less and "limit.both" or more or less)
+    row.unread=more=="limit.new" and "new" or not more and less=="limit.old" and "old" or nil
+    if row.direction=="equal" then row.direction,row.open=nil,"effect" end
+   end
+  end
   -- A two-hander whose numbers are all better still leaves a tank without his shield: never a plain gain to him.
   if role and slot==16 and row.direction=="gain" and item.info.hand==4 and S.roles.shield(role) then row.direction,row.open,row.weighed,row.unshielded=nil,"mixed",nil,true end
   if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then

@@ -1,4 +1,4 @@
-# DeltaSim 0.46.0 • Guide de jeu
+# DeltaSim 0.47.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -18,7 +18,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 
 | Où | Ce que DeltaSim ajoute |
 | --- | --- |
-| Au survol d’un objet | Une flèche, « Mieux » ou « Moins bien », le DPS gagné ou perdu, et la barre. **Maj** montre le reste en images : la marge, ce que tu gagnes à gauche et ce que tu perds à droite, ce que ça fait à tes techniques, l’enchantement utilisé, les bonus d’ensemble et les limites. L’infobulle est la même dans tes sacs et dans la fenêtre de DeltaSim |
+| Au survol d’un objet | Une flèche, « Mieux » ou « Moins bien », le DPS gagné ou perdu, et la barre. **Maj** montre le reste en images : la marge, ce que tu gagnes à gauche et ce que tu perds à droite, ce que vaut chacune quand elles se contredisent, « +3 Force (+0,4 DPS) », ce que ça fait à tes techniques, l’enchantement utilisé, les bonus d’ensemble et les limites. L’infobulle est la même dans tes sacs et dans la fenêtre de DeltaSim |
 | Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, une bleue sur ce qui améliore [une autre de tes tenues](#plusieurs-tenues), un signe ambre sur ce qui mérite un regard. Aussi dans les sacs de Bagnon, BetterBags ou ElvUI |
 | Sur les récompenses d’une quête | La même flèche, sur celle à prendre, quand tu acceptes la quête comme quand tu la rends |
 | Sur un jet de butin | La même flèche, sur l’objet mis aux dés |
@@ -64,7 +64,8 @@ Sans elles, rien n’est perdu : `/dsim quetes` ouvre les récompenses devant un
 | Flèche verte | C’est mieux | Le gain dépasse sa marge d’erreur |
 | Flèche rouge | Moins bien | La perte dépasse sa marge d’erreur |
 | « = » ambre | Trop proche, Pareil | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
-| « ? » ambre | À vérifier | Un effet de la pièce n’est pas compté |
+| « ? » ambre | Lis son effet, À vérifier | Un effet de la pièce n’est pas compté : lis-le, et à toi de juger. « Lis l’effet de la tienne » quand c’est ta pièce qui en a un |
+| « ± » ambre | Compromis · -10 Endurance | Le nombre est sûr, et il a un prix : les mots disent ce qui pèse le plus de l’autre côté. À toi de choisir |
 | « ± » ambre | Incertain | La pièce gagne d’un côté et perd de l’autre, et rien ne l’emporte clairement |
 | Trois points | Plus tard, Calcul en cours | Niveau trop bas, ou réponse pas encore prête |
 
@@ -96,10 +97,10 @@ Dès le niveau 10, chaque pièce a [son DPS à ton niveau](#un-dps-à-ton-niveau
 
 Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des dégâts. Seul un Druide Chat attend le niveau 20, où il apprend sa forme. Il n’y a rien à allumer : chaque pièce dit combien de DPS elle t’ajoute ou te retire, et ton total se lit en bas de la fenêtre.
 
-![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
+![Moins bien, mieux, compromis, en DPS](media/beta-infobulles.png)
 
 - **Le combat** : toi, seul contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris. Au corps à corps, elle te fait face.
-- **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
+- **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance est un compromis, « Compromis · -11 Endurance » : à toi de choisir.
 - **C’est une estimation**, celle d’un combat joué seul, sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,8 et 1,1 fois ce nombre en Paladin, 0,7 et 0,9 fois en Chasseur, en Guerrier et en Voleur, 0,6 et 0,9 fois dans les autres classes ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
 - **Et toi ?** Page Combat, **Mes vrais combats** : ton DPS, l’estimation, et une barre verte pour la moitié du milieu des vrais joueurs de ta classe. Au bout d’une minute de combats, une phrase te situe parmi eux. Le carnet les additionne.
 - **Pour l’éteindre** : Réglages, **Mon combat**. Les statistiques reprennent alors leur place.
@@ -200,7 +201,7 @@ Tes dégâts par technique, le même personnage en solo, en donjon et en raid, e
 
 ![Les vrais soins d’un Druide sur un boss de raid, à côté de ce que sa mana permettait](media/vrais-soins.jpg)
 
-**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS ou tes soins niveau après niveau, dans **Ma progression** :
+**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Tes derniers combats, eux, partent avec le texte de **Réglages**, **Un souci ?**, sans rien allumer. Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS ou tes soins niveau après niveau, dans **Ma progression** :
 
 ![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
 
@@ -283,7 +284,7 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 | `/dsim points`, `stats` | Comparer par points ou par statistiques au niveau 60 (les mêmes classes) |
 | `/dsim auto` | Activer ou couper les comparaisons automatiques |
 | `/dsim perf` | Mémoire et temps de calcul utilisés |
-| `/dsim diagnostic` | Ce que le jeu répond à DeltaSim, à copier quand quelque chose ne va pas |
+| `/dsim diagnostic` | Un texte à copier, quand quelque chose ne va pas ou pour aider : ce que le jeu répond à DeltaSim, et tes derniers combats |
 
 ## Si quelque chose ne va pas
 
@@ -291,4 +292,4 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
 - **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
-- **Un message d’erreur, ou un conseil qui te paraît faux** : **Réglages**, puis **Un souci ?**. La page dit ce que le jeu ne donne pas à DeltaSim, et une case contient un texte à copier. Colle-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec une phrase : ce que tu faisais, ce que tu attendais. Aucun nom n’y est écrit. `/console scriptErrors 1` affiche le texte des erreurs.
+- **Un message d’erreur, ou un conseil qui te paraît faux** : **Réglages**, puis **Un souci ?**. La page dit ce que le jeu ne donne pas à DeltaSim. **Sélectionner**, puis Ctrl+C, copie un texte qui le dit aussi, avec tes derniers combats. Colle-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec une phrase : ce que tu faisais, ce que tu attendais. Aucun nom n’y est écrit. `/console scriptErrors 1` affiche le texte des erreurs.

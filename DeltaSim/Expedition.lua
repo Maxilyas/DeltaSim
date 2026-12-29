@@ -612,7 +612,6 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   elseif told then S.share.button(ui,X+WI-90,Y+18,tell) end
   if guess then word=T("answer.guess") end
   F.mark(ui,V.badge(r),X+32,Y+104,32)
-  F.text(ui,X+58,Y+86,WI-74,34,word,tone[face],20)
   local note
   if guess then note=T("answer.guessNote")
   elseif r.view then
@@ -629,9 +628,13 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if note==word then note=nil end
   -- "Compromis", then "Plutôt défavorable": the word is not said twice.
   if note and note:sub(1,#word)==word then note=(note:sub(#word+1):gsub("^[,%s]+",""):gsub("^%l",string.upper)) end
-  local after=long(word,20)+16
-  -- The "?" of a comparison without a fight stands at the end of this line.
-  local free=WI-74-after-(r.view and 28 or 0)
+  -- The "?" of a comparison without a fight stands at the end of this line. "Read your item's effect" leaves room for its reason.
+  local free,after,letter=0,0,21
+  repeat
+   letter=letter-1;after=long(word,letter)+16
+   free=WI-74-after-(r.view and 28 or 0)
+  until letter==14 or long(note or "",12)<=1.7*free
+  F.text(ui,X+58,Y+86+math.floor((20-letter)/2),WI-74,34,word,tone[face],letter)
   local single=long(note or "",13)<=free
   F.text(ui,X+58+after,Y+88,free,32,lay(note or "",single and 13 or 12,free,single and 1 or 2),dim,single and 13 or 12,nil,not single and 2 or nil)
   local y=Y+134
@@ -728,7 +731,9 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     F.text(ui,X+54,top+2,WI-190,22,T("items.also").."   ·   "..M.slotNames[other.slot],ink,13)
     F.text(ui,X+54,top+23,WI-190,18,fit(other.old and other.old.id and T("roll.instead",name(other.old)) or T("items.nothing"),12,WI-190),dim,12)
     local number=amount(other) or not other.view and other.guess and "≈ "..short(other.guess.delta)
-    F.text(ui,X+WI-134,top,108,46,number or answered,tone[kind],number and 17 or 13,"RIGHT")
+    -- "Read your item's effect" takes two lines there.
+    local twice=not number and long(answered,13)>108
+    F.text(ui,X+WI-134,top+(twice and 6 or 0),108,46,number or twice and lay(answered,13,108,2) or answered,tone[kind],number and 17 or 13,"RIGHT",twice and 2 or nil)
     hover(ui,other.old or {},X+14,top,WI-28,46,other.choose,rowTip(other),other).slot=other.slot
     break
    end

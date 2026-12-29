@@ -28,6 +28,8 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `clicks` | Un joueur qui clique n’importe où, dans un jeu qui oublie, répond tard ou pas du tout : les neuf classes, aucune page perdue, aucune erreur |
 | `dock`, `ingame` | L’accrochage à la fenêtre du personnage, puis les infobulles, les signes sur les sacs et l’objectif suivi |
 | `gearscore` | Le GearScore de la fenêtre du personnage : chaque rareté et chaque place contre des nombres faits à la main, un Chasseur à deux armes, une pièce que le client ne connaît pas encore, et rien qui le lise ailleurs |
+| `words` | Les mots d’une infobulle, lus avec l’œil d’un joueur, sur huit personnages : une réponse nette ne contredit jamais son nombre, un compromis nomme ce qui tire de l’autre côté, un effet que rien ne compte est dit, un écart nul n’est pas « +0,0 ». Puis le Chasseur contre ses propres combats, un bonus contre un type de créature, les mots les plus longs dans les petites fenêtres, l’arme pas encore maîtrisée et la place à renouveler | 1 min |
+| `shares` | Avec Maj, ce que vaut chaque statistique : sur onze personnages, jamais une ligne de plus, les deux côtés présents, une somme qui tombe sur le nombre affiché, et chaque valeur contre des milliers de combats. Une arme, une tenue changée en cours de mesure, une tenue à l’essai, un lien du chat |
 | `hover` | L’infobulle, la même partout : chaque ligne dans sa largeur, rien dit deux fois, le même bloc dans les sacs et dans la fenêtre, pour un Voleur de niveau 60 et un Paladin de niveau 42, en français et en anglais. `--draw` la dessine |
 | `ui --audit` | Les scénarios Lua de `tests/`, puis chaque objet, enchantement, consommable et talent passé au moteur |
 | `english`, `names` | Aucun mot français en anglais, aucun texte hors de sa boîte. Les noms demandés au client |
@@ -36,7 +38,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `stage` | Une classe à deux moteurs : un seul en place à la fois, chacun comme s’il était seul, et le rôle qui appelle le bon |
 | `present` | « Comme en ce moment » : les auras du joueur deviennent sa préparation, celles que le jeu cache aussi, et un vrai combat se compare avec ce qu’il portait. Au niveau 60, la place parmi de vrais raids, sur deux boss seulement |
 | `logbook` | Le vrai DPS à tous les niveaux, les soins de qui soigne, le carnet de combats : rien sans l’avoir demandé, aucun nom, les mêmes nombres relus par `tools/measures.py` |
-| `checkup` | Le diagnostic : le texte à copier dit tout ce qu’il doit dire et ne nomme personne, même quand le client n’a rien, cache tout ou refuse tout. La liste des fonctions demandées au client est entière. `--draw` dessine la page |
+| `checkup` | Le diagnostic : le texte à copier dit tout ce qu’il doit dire et ne nomme personne, même quand le client n’a rien, cache tout ou refuse tout. Les derniers combats y sont joints, et `tools/measures.py` les relit : sans carnet, avec, sans aucun combat, un soigneur, un tank. La liste des fonctions demandées au client est entière. `--draw` dessine la page |
 | **La progression** | |
 | `progression` | Les écarts de statistiques des niveaux 1 à 59, le passage au niveau 60, aucun combat simulé avant |
 | `leveling`, `reminders` | La carte de niveau, l’entrée d’un donjon, les compétences d’armes, la voie des talents, les pièces à porter |

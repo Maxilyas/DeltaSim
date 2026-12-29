@@ -418,7 +418,7 @@ function B.context()
 end
 
 -- ---- the worth of each statistic, around what the character wears
-local base,model,version
+local base,model,version,aside
 -- What the hundreds of pieces of the goals and of the Workshop change, by place and by piece: their lists are read again each time that a few more
 -- fights are over, and what separates a piece from the worn one stays the same. A kilobyte each, and never more than so many.
 local FAR=1200
@@ -439,9 +439,15 @@ local function around(sheet)
   model.probe,model.casts=Q.read(model,more),word=="sp"
  end
  base,version=sheet,S.version
+ aside=not (S.same(sheet.gear,S.live.gear) and S.same(sheet.ench,S.live.ench) and S.same(sheet.suffix,S.live.suffix))
  if parted.model~=model or not S.same(parted.worn,sheet) then parted={model=model,worn=M.copy(sheet),n=0} end
  return model or nil
 end
+-- The steps around what he wears, for who asks what one statistic is worth (Shares.lua).
+function B.near() return B.on() and not B.answers() and around(L.baseline()) or nil end
+-- Steps that this question needs better known than a list does: once more, before the pieces that wait for fights of their own.
+local firm={}
+function B.settle(steps) for _,s in ipairs(steps) do firm[s]=true end;B.wake() end
 -- A point of weapon skill changes the profile of a sheet that stays the same, and what separates a piece from the worn one (Facts.lua).
 function B.learnt() base,version,parted=nil,nil,{n=0} end
 -- One exchange: {delta,margin,n}, n fights of its own or none for an estimate. Nil until something is known of it.
@@ -555,6 +561,7 @@ function B.tell(sheet,trial,slot,near,before,after,piece)
   out.delta,out.margin=out.delta+swings,out.margin+math.abs(swings)
  end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
+ if aside then S.shares.aside[out]=true end
  -- A tank who asked for his damage reads what it costs him to hold (Verdict.lua, V.measures).
  if holds() and after then
   local one=DeltaSimFoe.outlasts(sheet,trial,slot,before,after)
@@ -576,6 +583,7 @@ local function next()
  if not m then return end
  local step,n=Q.next(m,FIRST,MOST,.02*math.max(1,Q.dps(m)))
  if step and step.n<FIRST then return {step=step,n=n} end
+ for s in pairs(firm) do firm[s]=nil;if m.steps[s.name]==s and s.n<MOST then return {step=s,n=MOST} end end
  while #waiting>0 do
   local one=table.remove(waiting)
   if one.model==m and one.want and (one.n or 0)<one.want then return {one=one,n=one.want} end

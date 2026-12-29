@@ -1,6 +1,8 @@
 local S,L,E=DeltaSim,DeltaSim.loot,DeltaSimEngine
 local A=S.auto
 local tip=GameTooltip
+-- What each statistic is worth asks for fights of its own: tests/shares.py counts them.
+S.shares.mute=true
 local function has(str) return tip:body():find(str,1,true) end
 -- The tooltip never says how many fights: the answer that it shows does.
 local function fights(link) return S.verdict.current(L.parse(link)).samples end

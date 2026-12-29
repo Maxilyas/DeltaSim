@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.46 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.47 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
 4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -14,6 +14,17 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.47.0 · 29 décembre 2026 · Des mots plus justes
+
+Aucune page nouvelle : 12 987 infobulles relues avec l’œil d’un joueur, neuf classes, du niveau 12 au 60.
+
+- **Le DPS d’un Chasseur pesait vingt fois trop peu dans sa réponse, avant le niveau 60.** Une pièce pouvait dire « Mieux, +5 Esprit » au-dessus de « ≈ -2,3 DPS ». Sur 1 500 échanges des niveaux 20, 30 et 40, 105 réponses allaient contre leur propre nombre ; il en reste une ([les poids](docs/VOLEUR-CHASSEUR-PALADIN.md#le-chasseur-avant-le-niveau-60)).
+- **« Incertain » ne se dit plus à côté d’un nombre sûr.** Un gain de DPS qui coûte de l’Endurance devient « Compromis · -10 Endurance » : le mot dit le prix, et tu choisis.
+- **Un effet que personne ne compte est dit** : « Lis son effet », ou « Lis l’effet de la tienne ». Avant le niveau 60, un effet que les combats jouent n’est plus appelé « non compté ».
+- **Avec Maj, ce que vaut chaque statistique**, à côté d’elle : « +3 Force (+0,4 DPS)   -7 critique (-0,4) ». Seulement quand les deux côtés se disputent la réponse, et jamais une ligne de plus ([comment](docs/FENETRE.md#une-seule-infobulle)).
+- **Un seul texte pour envoyer un retour** : **Réglages**, **Un souci ?** réunit le diagnostic et tes derniers combats ([ce qu’il contient](docs/DIAGNOSTIC.md)). Pour cela, la tenue et la fiche de tes dix derniers combats sont gardées sur ton ordinateur, carnet allumé ou non. Rien ne part sans toi.
+- **Plus court** : un écart nul s’écrit « même DPS », la réponse pour le niveau 60 ne répète plus ses six lignes sous chaque pièce, et « Tu as mieux pour 3 emplacements » compte les emplacements, pas les objets du sac. Un gain dû à une arme que tu maîtrises mal le dit : « Ton arme : Haches 70/100 ».
 
 ### 0.46.0 · 29 décembre 2026 · Le GearScore, et un « = » qui n’en était pas un
 

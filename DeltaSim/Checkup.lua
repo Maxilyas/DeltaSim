@@ -1,6 +1,7 @@
 -- What the client really answers to DeltaSim, in one text that a player can copy. No test of this project runs inside the game, and a page
 -- that stays empty does not say why: this does (docs/DIAGNOSTIC.md).
 -- Nobody is named in it. Of a text only the length is told, of a creature its number; neither the character, nor his realm, nor his group.
+-- His last fights go with it, as the logbook writes them: one text to send, one gesture (K.letter).
 -- Nothing is read before the player opens the page (Réglages, « Un souci ? ») or types /dsim diagnostic, but a few events that are counted.
 local S=DeltaSim
 local C,M=DeltaSimCharacter,DeltaSimProfiles
@@ -55,9 +56,9 @@ ears:SetScript("OnEvent",function(_,e,...)
 end)
 
 -- ---- the parts of the text
--- The words of an error can carry a value: neither the player, nor his realm, nor his guild, nor a number of somebody.
+-- The words of an error can carry a value: neither the player, nor his realm, nor his guild, nor who is with him, nor a number of somebody.
 local function nameless(text)
- for _,q in ipairs({{UnitName,"player"},{GetRealmName},{GetGuildInfo,"player"}}) do
+ for _,q in ipairs({{UnitName,"player"},{GetRealmName},{GetGuildInfo,"player"},{UnitName,"pet"},{UnitName,"target"},{UnitName,"party1"},{UnitName,"party2"},{UnitName,"party3"},{UnitName,"party4"}}) do
   local ok,v=pcall(q[1] or function() end,q[2])
   if ok and not hidden(v) and type(v)=="string" and #v>2 then text=text:gsub((v:gsub("%p","%%%0")),"*") end
  end
@@ -66,7 +67,7 @@ end
 local function errors()
  local out={}
  for _,part in ipairs({{"Widgets",S.lastDrawError},{"Auto",S.auto.lastError},{"Tooltip",S.auto.lastTipError},{"Guess",S.auto.lastGuessError},{"Bags",S.bags.lastError},{"Goals",S.goals.error},{"Bench",S.bench.error},{"Beta",S.beta.lastError},{"Worth",S.worth.lastError},
-  {"Outfit",S.planner.lastError},{"Fight",S.fight.lastError},{"Companion",S.companion.lastError},{"Reminders",S.reminders.error or S.reminderError},{"Tracker",S.tracker.lastError or S.trackerError},
+  {"Outfit",S.planner.lastError},{"Fight",S.fight.lastError},{"Logbook",S.logbook.lastError},{"Companion",S.companion.lastError},{"Reminders",S.reminders.error or S.reminderError},{"Tracker",S.tracker.lastError or S.trackerError},
   {"Dock",S.dockError},{"GearScore",S.gearscore.lastError},{"Inspect",S.inspect.lastError},{"History",S.history.lastError},{"Quests",S.questError},{"RollView",S.rollError},{"Signs",S.signs.lastError},{"Wardrobe",S.wardrobe.lastError},{"Checkup",K.lastError}}) do
   if part[2] then out[#out+1]={part[1],tostring(part[2])} end
  end
@@ -265,6 +266,15 @@ function K.marks()
  if wrong>0 then mark("errors",false,wrong) else mark("errors",true) end
  return list
 end
+-- What he copies: all of it, then his last fights as the logbook writes them. Each half reads alone, and stays when the other breaks.
+function K.letter()
+ local ok,fights=pcall(S.logbook.recent)
+ if not ok then S.logbook.lastError,fights=fights,"" end
+ local fine,text=pcall(K.text)
+ K.lastError=not fine and text or nil
+ if not fine then text="DeltaSim-diag-1; addon="..S.auto.build.."; error Checkup="..nameless(tostring(text)):gsub("[;\n\r]",","):sub(1,300) end
+ return fights~="" and text.."; "..fights or text
+end
 local kept,renew
 function K.draw(ui,x,y,w,h)
  local F,T=S.native,S.text
@@ -279,16 +289,11 @@ function K.draw(ui,x,y,w,h)
  end
  y=y+26+#marks*24
  -- A window that is drawn again and again does not ask the client again each time.
- local text=kept
- if not text or GetTime()>=renew then
-  local ok,now=pcall(K.text)
-  K.lastError=not ok and now or nil
-  text=ok and now or "DeltaSim-diag-1; addon="..S.auto.build.."; error Checkup="..nameless(tostring(now)):gsub("[;\n\r]",","):sub(1,300)
-  kept,renew=text,GetTime()+5
- end
+ if not kept or GetTime()>=renew then kept,renew=K.letter(),GetTime()+5 end
  F.text(ui,x,y,w,20,T("check.copy"),F.ink,14)
- F.input(ui,x,y+24,w,32,"exportCheckup",text,function() end)
- F.text(ui,x,y+68,w,20,T("check.paste"),F.ink,14)
- F.input(ui,x,y+92,w,32,"exportPlace",K.PLACE,function() end)
- F.text(ui,x,y+134,w,54,F.lay(T("check.private"),12,w-4,3),F.dim,12,nil,3)
+ F.input(ui,x,y+24,w-166,34,"exportCheckup",kept,function() end)
+ F.button(ui,x+w-158,y+24,158,34,T("check.select"),function() S.select("exportCheckup") end,"red",nil,14)
+ F.text(ui,x,y+72,w,20,T("check.paste"),F.ink,14)
+ F.input(ui,x,y+96,w,32,"exportPlace",K.PLACE,function() end)
+ F.text(ui,x,y+140,w,72,F.lay(T("check.private"),12,w-4,4),F.dim,12,nil,4)
 end

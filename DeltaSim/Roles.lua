@@ -34,6 +34,42 @@ function R.pace(i)
  if role and role.forms and i.hand then return role.side=="kill" and (S.live and S.live.level or 60)>=20 and 1 or 2.5 end
  return i.speed
 end
+-- ---- what the numbers leave out. Nothing fights for these classes: an effect or the bonus of a set stays unread.
+-- It can only help its owner, so it never weakens an answer that already goes its way. Two leathers take something back,
+-- a tenth more damage from fire and a quarter of the speed: theirs can go either way.
+local costly={[9509]=true,[273084]=true}
+local function silent(id,whole)
+ local i=db.items[id]
+ if not i then return false end
+ local relic=(i.ranged or 0)>5
+ if not relic and (not i.effects or i.stated and not i.skills and not i.mobs) then return false end
+ -- The fights of a level below 60 (Beta.lua) leave out what those of level 60 do, and no more. Three weapons are in them as a guess. whole: a
+ -- protection or a journey counts too, that no fight has to play.
+ if whole or not S.beta or not S.beta.on() or S.beta.guessed(id)>0 then return whole or not S.beta or not S.beta.on() end
+ -- Nobody they fight there is a beast, an undead or a demon, and the reference says nothing of the effect of some pieces of these levels.
+ return relic and not DeltaSimItems.items[id] or i.mobs~=nil or i.leveling and not DeltaSimItems.items[id] or M.partialItem(id) and true or false
+end
+R.unread=silent
+-- For the column of a chart, where a role reads it.
+R.silent=list and silent or nil
+-- more: the new outfit has something else to give. less: the old one had. Each says what: an effect or a set.
+function R.beyond(old,new,whole)
+ local more,less
+ for _,slot in ipairs(M.slots) do
+  if old[slot]~=new[slot] then
+   more=more or silent(new[slot],whole) and "limit.new" or costly[old[slot]] and "limit.old" or nil
+   less=less or silent(old[slot],whole) and "limit.old" or costly[new[slot]] and "limit.new" or nil
+  end
+ end
+ local a,b=M.setCounts(old),M.setCounts(new)
+ -- Only the sets that one of the two outfits holds: the answer is the same for all the others.
+ for _,held in ipairs({a,b}) do for set in pairs(held) do
+  for n in pairs(db.setOpen[set] or {}) do
+   if (a[set] or 0)<n and (b[set] or 0)>=n then more=more or "limit.setNew" elseif (a[set] or 0)>=n and (b[set] or 0)<n then less=less or "limit.setOld" end
+  end
+ end end
+ return more,less
+end
 if not list then return end
 local key=class.key
 DeltaSimPresets=class.builds
@@ -355,33 +391,6 @@ function R.join(list)
  return list
 end
 
--- ---- what the numbers leave out. Nothing fights for these classes: an effect or the bonus of a set stays unread.
--- It can only help its owner, so it never weakens an answer that already goes its way. Two leathers take something back,
--- a tenth more damage from fire and a quarter of the speed: theirs can go either way.
-local costly={[9509]=true,[273084]=true}
-local function silent(id)
- local i=db.items[id]
- return i and ((i.ranged or 0)>5 or i.effects and not (i.stated and not i.skills and not i.mobs)) or false
-end
-R.silent=silent
--- more: the new outfit has something else to give. less: the old one had. Each says what: an effect or a set.
-function R.beyond(old,new)
- local more,less
- for _,slot in ipairs(M.slots) do
-  if old[slot]~=new[slot] then
-   more=more or silent(new[slot]) and "limit.new" or costly[old[slot]] and "limit.old" or nil
-   less=less or silent(old[slot]) and "limit.old" or costly[new[slot]] and "limit.new" or nil
-  end
- end
- local a,b=M.setCounts(old),M.setCounts(new)
- -- Only the sets that one of the two outfits holds: the answer is the same for all the others.
- for _,held in ipairs({a,b}) do for set in pairs(held) do
-  for n in pairs(db.setOpen[set] or {}) do
-   if (a[set] or 0)<n and (b[set] or 0)>=n then more=more or "limit.setNew" elseif (a[set] or 0)>=n and (b[set] or 0)<n then less=less or "limit.setOld" end
-  end
- end end
- return more,less
-end
 local function two(id) return (db.items[id] or {}).hand==4 end
 -- The remark beside a number of points, then the side it can only strengthen.
 function R.note(before,after)

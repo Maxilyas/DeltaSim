@@ -1,20 +1,22 @@
-"""The text that a player copies when something is wrong (Checkup.lua): what the client answers, and nobody's name.
+"""The text that a player copies when something is wrong (Checkup.lua): what the client answers, his last fights, and nobody's name.
 Add --zip <archive>, or the names of functions to run. --names writes the list of the functions that the addon asks for."""
 import re,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'tools'))
-import advice
+import advice,measures
 
 # What nobody must read in it: the player, his realm, his guild, another player, his own number.
 NAMES=("Zorglub","Hautroyaume","Les Gardiens","Quidam","Player-1234-0ABCDEF0")
-CLIENT='''
-function GetBuildInfo() return "1.60.1","71619","Dec 18 2026",16001 end
+NAMED='''
 function UnitName(who) return who=="player" and "Zorglub" or "Quidam","Hautroyaume" end
 function GetRealmName() return "Hautroyaume" end
 function GetGuildInfo() return "Les Gardiens" end
 local mine=UnitGUID
 function UnitGUID(who) if who=="player" then return "Player-1234-0ABCDEF0" elseif who=="pet" then return "Pet-0-1-1-1-1863-0000000001" end return mine(who) end
+'''
+CLIENT=NAMED+'''
+function GetBuildInfo() return "1.60.1","71619","Dec 18 2026",16001 end
 C_SpellBook=C_SpellBook or {};C_SpellBook.IsSpellKnown=function(id) return id%2==0 end
 C_DamageMeter={IsDamageMeterAvailable=function() return true end,GetAvailableCombatSessions=function() return {{sessionID=1,name="Quidam"}} end}
 C_EventUtils={IsEventValid=function(e) return e~="PLAYER_SWING" end}
@@ -28,7 +30,7 @@ def session(token='WARLOCK',role='affliction',level=30,lang='fr'):
     return vm
 def read(text):
     assert text.startswith('DeltaSim-diag-1; ') and '\n' not in text,text[:200]
-    return dict(part.split('=',1) for part in text[len('DeltaSim-diag-1; '):].split('; '))
+    return measures.diagnosis(text)
 
 def told():
     """Every part has its number, and nobody is named, whatever was heard."""
@@ -134,6 +136,63 @@ def silent():
     assert any('broken on purpose' in (c.text or '') for c in vm.eval('S.layout()').values() if c.k=='input')
     print('A client without them, one that hides them, one that refuses, and a part that breaks: always a text OK')
 
+def letter():
+    """One text: the diagnosis as it was, then the last fights as the logbook writes them, without having asked for it. Read again by
+    tools/measures.py, the same numbers and nobody's name; who never fought sends the diagnosis alone."""
+    import contextlib,io,logbook,tempfile
+    fight="""
+friend={name="Quidam",player=true,friend=true,id=1,level=38,target={level=37,id=4287,rank="elite",name="Myrmidon"}}
+function many(n) for i=1,n do
+ local d=dealt{[6603]=900+i,[1752]=212.5};d[#d+1]={spellID=17253,totalAmount=40,creatureName="Mina"}
+ battle{target=S.review.heals() and friend or boar,gap=9,seconds=12+i%9,casts={6064,1752},pet={17253},swings={[0]=5},spells=d,heals=S.review.heals() and dealt{[6064]=2300+i} or nil}
+end end
+function whole() local b=S.checkup.letter();assert(not S.checkup.lastError and #S.checkup.errors()==0,S.checkup.lastError or S.checkup.errors()[1] and S.checkup.errors()[1][2]);return b end"""
+    def main(text):
+        """What the tool prints of a file that holds this text."""
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'texte.txt';f.write_text('Salut ! '+text+'\n',encoding='utf-8');out,kept=io.StringIO(),sys.argv
+            sys.argv=['measures.py',str(f)]
+            try:
+                with contextlib.redirect_stdout(out):measures.main()
+            finally:sys.argv=kept
+        return out.getvalue()
+    sizes=[]
+    for token,level,role in (('ROGUE',23,None),('HUNTER',42,None),('PRIEST',38,'holy'),('WARRIOR',45,'tank'),('PALADIN',60,'retribution'),('DRUID',60,'restoration')):
+        for lang in ('fr','en'):
+            vm=logbook.session(token,level,role);vm.execute(NAMED+fight+'\nspeak("%s");DeltaSim.logbook.set(false)'%lang)
+            alone=vm.eval('whole()');assert alone==vm.eval('S.checkup.text()') and 'carnet' not in alone,alone
+            assert 'Aucun combat' in main(alone) and 'addon' in main(alone)
+            # Twelve fights, and one against a player: the ten of the list are there, the player is not. Two outfits, each written once.
+            vm.execute('many(7);S.live.level=S.live.level-1;many(5);S.live.level=S.live.level+1;assert(#S.state.reviews==10 and Log.count()==0)')
+            text=vm.eval('whole()');said,got=read(text),measures.parse(text)
+            assert text.startswith(vm.eval('S.checkup.text()')+'; DeltaSim-carnet-1;') and text.count(' T')==2,text
+            assert said['fights']=='10, log off 0' and 'carnet' not in ' '.join(said.values()) and list(said)==list(measures.diagnosis(vm.eval('S.checkup.text()'))),said
+            real=[(r.total,r.duration,bool(r.heals)) for r in reversed(list(vm.eval('S.state.reviews').values()))]
+            assert [(f['total'],f['duration'],f['heals']) for f in got['fights']]==real and got['class']==token and not got['lost'],(got,real)
+            assert got['fights'][0]['spells'][6064 if role in ('holy','restoration') else 1752]>200 and got['fights'][-1]['sheet']['level']==level-1
+            assert '10 combats' not in main(text) and ' niveau %d : 5 combats'%level in main(text) and main(text).startswith('addon '),main(text)
+            # A creature first, then somebody.
+            vm.execute('battle{target=boar,next={{player=true,level=23,name="Quidam",id=0}},seconds=15,casts={1752},swings={[0]=5},spells=dealt{[6603]=100,[1752]=60}}')
+            assert vm.eval('S.state.reviews[1].rival and not S.state.reviews[1].line') and len(measures.parse(vm.eval('whole()'))['fights'])==9
+            for name in NAMES+('Mina','Myrmidon','Sanglier','Moi','Coéquip'):assert name not in text,(name,text)
+            sizes.append(len(text)-len(vm.eval('S.checkup.text()')))
+    # With the logbook, more of them: the last ones, as many as its size allows. Just asked for, the list still says more.
+    vm.execute('S.state.reviews={};many(10);Log.set(true);many(3)');assert len(measures.parse(vm.eval('whole()'))['fights'])==10
+    vm.execute('many(150)');text=vm.eval('whole()');some,every=measures.parse(text)['fights'],measures.parse(vm.eval('(Log.text())'))['fights']
+    assert 30<len(some)<len(every)==153 and some==every[-len(some):] and len(text)-len(vm.eval('S.checkup.text()'))<=vm.eval('Log.SENT'),(len(some),len(every))
+    # The list turned off, the logbook on: the logbook has them. Turned off again, the ten of the list.
+    vm.execute('S.state.reviews,S.state.noReview={},true;many(2)');assert measures.parse(vm.eval('whole()'))['fights'][-1]['total']==vm.eval('Log.read(S.state.log.rows[155]).total')
+    vm.execute('S.state.noReview=nil;Log.set(false);many(4)');assert len(measures.parse(vm.eval('whole()'))['fights'])==4
+    # In a fight, those that are over. What an older version kept has no line, and a damaged file loses what cannot be read.
+    vm.execute('mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")');assert len(measures.parse(vm.eval('whole()'))['fights'])==4
+    vm.execute('mockCombat=false;S.state.reviews[1].line=nil;S.state.reviews[2].worn=12;S.state.reviews[3].line="x;y"');assert len(measures.parse(vm.eval('whole()'))['fights'])==1
+    # One half breaks: the other one goes, and says why.
+    vm.execute('local recent=S.logbook.recent;S.logbook.recent=function() error("no fights, Mina") end;UnitName=function(who) return who=="pet" and "Mina" or "Zorglub" end;broken=S.checkup.letter();S.logbook.recent,S.logbook.lastError=recent,nil')
+    assert 'no fights, *' in read(vm.globals().broken)['error Logbook'] and 'carnet' not in vm.globals().broken,vm.globals().broken
+    vm.execute('function S.facts.skills() error("broken on purpose") end');text=vm.eval('S.checkup.letter()')
+    assert 'broken on purpose' in read(text)['error Checkup'] and len(measures.parse(text)['fights'])==1,text
+    print('One text: six characters, both languages, no fight, %d to %d signs of fights for ten, more with the logbook, a fight going on, a half that breaks, read again, nobody named OK'%(min(sizes),max(sizes)))
+
 def page():
     """One click in the settings or one word in the chat, in both languages, every sentence whole; the old command says the errors."""
     import display,ui
@@ -151,6 +210,15 @@ def page():
             # Drawn again and again, it asks once; a moment later it asks again.
             vm.execute('asked=0;local text=S.checkup.text;S.checkup.text=function() asked=asked+1;return text() end;for i=1,20 do S.Draw() end;assert(asked<=1,asked)')
             vm.execute('local now=GetTime;GetTime=function() return now()+6 end;S.Draw();assert(asked>=1,"not again");GetTime=now')
+            # Its button chooses the whole text and nothing else, and drawing the page again takes nothing away from who is about to copy.
+            chosen=vm.execute('''
+for _,c in ipairs(S.layout()) do if c.k=="hit" and c.tip==S.text("check.select") then go=c end end
+local focus=getmetatable(S.frame).__index;local set=focus.SetFocus;local who={};focus.SetFocus=function(self) who[#who+1]=self;set(self) end
+go.fn();S.Draw();focus.SetFocus=set;assert(#who==1 and who[1]:HasFocus() and who[1].field=="exportCheckup")
+local text=who[1]:GetText();assert(not text:find('later',1,true));local now=GetTime;GetTime=function() return now()+30 end;S.bags.lastError="later";S.Draw();S.bags.lastError=nil;GetTime=now
+local shown;for _,c in ipairs(S.layout()) do if c.key=="exportCheckup" then shown=c.text end end
+assert(shown:find("later",1,true) and who[1]:HasFocus() and who[1]:GetText()==text);who[1]:ClearFocus();return text''')
+            assert chosen.startswith('DeltaSim-diag-1; ') and len(chosen)>1000,chosen[:80]
     vm.execute('printed={};S.lastDrawError="one";SlashCmdList.DELTASIM("perf")')
     assert any('Widgets' in line for line in vm.eval('printed').values())
     print('The page: from the settings and from the chat, six characters, both languages OK')
@@ -172,7 +240,7 @@ def names():
     assert said==asked,('python tests/checkup.py names --names',set(said)^set(asked))
     print('What the addon asks of the client: %d functions, all in the list OK'%len(said))
 
-PARTS=('told','numbers','signs','silent','page','names')
+PARTS=('told','numbers','signs','silent','letter','page','names')
 if __name__=='__main__':
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS

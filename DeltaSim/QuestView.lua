@@ -59,7 +59,7 @@ function P.result(ui,x,y,w,row,alone,instead)
  local number=row.delta and P.number(row.delta)
  if number=="0" then number=nil end
  if not number and tone==F.dim then F.text(ui,x,y+10,w,40,word,tone,26,"RIGHT");return end
- if not alone then F.text(ui,x,y-1,w,22,word,tone,16,"RIGHT") end
+ if not alone then F.text(ui,x,y-1,w,22,word,tone,fit(word,w,16),"RIGHT") end
  local at=y+(alone and 10 or 20)
  if number then
   local unit=math.ceil(F.width(row.unit,12))+6
@@ -88,15 +88,16 @@ local function ink(cell) return cell.tone=="gain" and F.tone.up or cell.tone=="l
 function P.cells(ui,x,y,w,row,lines)
  local room,wide=lines*3,math.floor(w/3)
  -- What counts first: the speed and the type of a weapon wait behind.
- local list={}
+ local list={row.facts.fights}
+ local count=#row.facts+#list
  for pass=1,2 do for _,fact in ipairs(row.facts) do if ((fact.neutral or not fact.delta) and 2 or 1)==pass then list[#list+1]=fact end end end
- for j=1,math.min(room,#row.facts) do
+ for j=1,math.min(room,count) do
   local cell=S.facts.cell(list[j])
-  local more=j==room and #row.facts>room
-  local text=more and T("view.more",#row.facts-room+1) or cell.text
-  F.text(ui,x+(j-1)%3*wide,y+math.floor((j-1)/3)*24,wide-8,22,text,more and F.dim or ink(cell),fit(text,wide-8,14))
+  local more=j==room and count>room
+  local text=more and T("view.more",count-room+1) or cell.text
+  F.text(ui,x+(j-1)%3*wide,y+math.floor((j-1)/3)*24,wide-8,22,text,more and F.dim or list[j]==row.facts.fights and F.tone[V.shade(row)] or ink(cell),fit(text,wide-8,14))
  end
- if #row.facts==0 then F.text(ui,x,y,w,22,T("fact.none"),F.dim,14) end
+ if count==0 then F.text(ui,x,y,w,22,T("fact.none"),F.dim,14) end
 end
 
 local heads={keep="up",best="up",only="up",lead="same",several="up",trade="same",flat="none",later="same",none="none",unread="none",waiting="none"}

@@ -307,7 +307,8 @@ local function owned()
 end
 -- One sentence about them. It never announces a gain that is still open.
 local function sentence(v,hold)
- local gains,close=#hold.gains,#hold.close
+ local gains,close=0,#hold.close
+ for _ in pairs(hold.better) do gains=gains+1 end -- four swords for one hand are one place
  if v.missing then return v.missing,"none" end
  if gains>0 then return T(gains>1 and "home.gains" or "home.gain",gains),"up" end
  -- Switched off, the bags are not even listed before the player opens them.
@@ -528,6 +529,8 @@ local function equipment(v)
   E.paired(v.advice,weak.mate)
   v.action={label=T("action.advice"),tip=T("action.adviceTip"),run=v.advice.open}
  end
+ -- What he has in his bags for this place is better already: that is the thing to do.
+ if weak and v.hold.better[weak.slot] then weak=nil end
  if weak then
   -- The empty hand of a tank who holds a two-hander: what he looks for is a weapon that leaves room for the shield.
   local grip
@@ -583,7 +586,7 @@ local function verdictOf(row,value,env)
  if value.facts then
   out=V.of(row.item,{facts={level=S.live.level,rows={value.facts}}},env).rows[1]
   present(out,S.facts.required(row.item),value.later and value.reach or nil)
- else out=V.value(value,value.slot,env);V.enchanted(out,S.live,row.item) end
+ else out=V.value(value,value.slot,env);S.shares.piece[out]=row.item;V.enchanted(out,S.live,row.item) end
  worn(out);out.old.id=S.live.gear[value.slot];out.selected=true
  return out
 end

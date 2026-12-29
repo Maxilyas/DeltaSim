@@ -514,6 +514,7 @@ function M.build(b,settings)
    elseif stone then warn(T("warn.stone",stone.name,i.name)) end
   elseif id then warn(T("warn.item",M.slotNames[slot],id)) end
  end
+ add(b.more) -- Shares.lua
  for id,n in pairs(p.sets) do
   for qty,st in pairs(db.sets[id] or {}) do if n>=qty then add(M.setStats(id,qty,st,here)) end end
  end

@@ -410,7 +410,8 @@ honest()
 -- A class that has roles holds them there: the sentence keeps the other half.
 if S.roles.now then assert(v.page==1 and v.value==nil and v.roles and #v.contexts==#S.roles.list and screen():find("DeltaSim compare les statistiques. En vert et en rouge",1,true))
 else assert(v.page==1 and v.value==nil and not v.contexts and shows("DeltaSim compare les statistiques de tes pièces.")) end
-if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
+local places=0;for _ in pairs(v.hold.better) do places=places+1 end
+if up>0 then assert(places>0 and places<=up and v.sub:find(places>1 and "^Tu as mieux pour "..places.." emplacements" or "^Tu as mieux pour un emplacement") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^Tu as mieux"),v.sub) end
 assert(#v.items>0)
 -- An amber sign on a slot of the character says which kind: never the dots of an answer that is not there.
 local amber={same=true,check=true,mixed=true}

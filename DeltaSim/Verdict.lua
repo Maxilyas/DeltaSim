@@ -99,6 +99,7 @@ local function factual(item,plan,required)
   if row.error then refuse(v,row.code or "equip",row.error)
   else
    v.facts,v.direction,v.open,v.mate,v.hands,v.swap,v.unshielded=row.list,row.direction,row.open,row.mate,row.hands,row.swap,row.unshielded
+   v.close,v.unread,v.uncounted=row.close,row.unread,not row.told and row.beyond or nil
    -- The effect of a piece that has nothing else, in one sentence (Path.lua).
    v.tells=S.texts["relic."..item.id]
    -- What an effect is worth, when somebody measured it, instead of the bare word that there is one (Facts.lua). trait: one
@@ -115,6 +116,7 @@ local function factual(item,plan,required)
     v.beside=row.list.fights and row.list.fights.beside -- a piece for later has the same two sides
     add(v.reasons,T("reason.level_item",required,plan.level))
     add(v.reasons,row.untrained)
+    if v.uncounted then remark(v.uncounted) end
    elseif row.untrained then
     v.status,v.cause="unusable","untrained"
     v.learn,v.errand=row.once,row.errand
@@ -173,6 +175,7 @@ function V.item(item,r,env,required)
  if r.error then return all(r.code or (r.interrupted and "stopped") or "sheet",r.error) end
  for j,row in ipairs(r.rows) do
   local v=V.row(r,row,env)
+  if S.shares then S.shares.piece[v]=item end
   out.rows[j]=v
   for _,text in ipairs(v.warnings) do add(out.warnings,text) end
   if r.best==row then out.best=j end
@@ -294,9 +297,18 @@ function V.badge(v)
 end
 function V.stone(face,word)
  if face~="same" then return face end
- return word==T("answer.check") and "check" or word==T("answer.mixed") and "mixed" or face
+ return (word==T("answer.check") or word==T("answer.read") or word==T("answer.readMine")) and "check" or (word==T("answer.mixed") or word==T("answer.trade")) and "mixed" or face
 end
 local comma=S.comma
+-- Gains and losses whose number is sure: what pulls the other way, in a few words. "Uncertain" beside "+0.7 DPS" says that DeltaSim doubts its own
+-- number. It does not: he chooses.
+function V.traded(v)
+ local fights=v.facts and v.facts.fights
+ if v.open~="mixed" or v.close or v.unread or v.swap or v.hands or not fights or fights.torn or math.abs(fights.delta)<=fights.margin then return end
+ if v.unshielded then return fights.delta>0 and T("brief.unshielded") or nil end
+ local one=V.heaviest(v.facts,fights.delta>0 and -1 or 1)
+ return one and S.facts.cell(one).text or nil
+end
 -- The answer before the numbers: which stone, and one or two words. Never more certain than the
 -- verdict itself: a gain that its margin can cancel is "too close", a partial one is "to check".
 function V.answer(v)
@@ -307,7 +319,8 @@ function V.answer(v)
   if v.direction=="gain" then return "up",T("answer.gain") end
   if v.direction=="loss" then return "down",T("answer.loss") end
   if v.direction=="equal" or v.open=="aside" then return "same",T("answer.equal") end
-  return "same",T(v.open=="mixed" and "answer.mixed" or "answer.check")
+  if v.unread then return "same",T(v.unread=="new" and "answer.read" or "answer.readMine") end
+  return "same",T(v.open~="mixed" and "answer.check" or v.close and "answer.close" or V.traded(v) and "answer.trade" or "answer.mixed")
  end
  if not v.delta then return "none",T("answer.unknown") end
  if v.partial then return "same",T("answer.check") end
@@ -432,6 +445,7 @@ local function heaviest(facts,way,own)
  end
  return best,most
 end
+V.heaviest=heaviest
 -- A sure answer that its statistics carry, not its fights: "better, -0.3 DPS" would say two things at once, and "better, +0.1 DPS" within 0.2
 -- would name what has no part in it. What carries it stands first, and what the fights say is told under it.
 function V.against(v)
@@ -464,7 +478,9 @@ function V.unsure(v)
  local fights=v.facts and v.facts.fights
  if fights then
   local text=T(S.facts.said(even(v,fights) and "beta.even" or "beta.within",fights),S.facts.within(fights))
-  return v.open=="mixed" and (V.sides(v) or V.reading(v)).."   ·   "..text or text
+  -- "Trade-off" is the first word already: only what it leans to, or what it is better at, adds something.
+  local more=v.open=="mixed" and (V.sides(v) or V.reading(v))
+  return more and more~=T("fact.mixed") and more.."   ·   "..text or text
  end
  if v.open=="mixed" then return V.sides(v) or V.reading(v) end
 end
@@ -517,14 +533,18 @@ function V.phrase(v,required,brief)
  if v.cause=="level_item" then return T("tip.later",required),face end
  if v.cause=="untrained" then return v.reasons[1],face end
  if v.open=="type" then return T("tip.type"),face end
+ if v.unread and brief then return word,face end
  if v.open=="aside" or v.open=="armor" or v.open=="effect" then return V.reading(v),face end
  if V.sides(v) and not v.tilt then return V.sides(v),face end
  if face=="none" then return v.delta and v.status~="stopped" and word or V.label(v),face end
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end
  if v.partial and not v.facts then return word,face end
  -- An empty place is said: that is why the gap is wide.
+ local against=V.traded(v)
+ if brief and against then return word.." · "..against,face end
  if brief and v.old and v.old.id then return face=="up" and T("outfit.gain") or word,face end
- local key=face=="up" and "better" or face=="down" and "worse" or v.open=="mixed" and "mixed" or v.direction=="equal" and "same" or "close"
+ if v.unread then return word,face end
+ local key=face=="up" and "better" or face=="down" and "worse" or v.close and "close" or against and "trade" or v.open=="mixed" and "mixed" or v.direction=="equal" and "same" or "close"
  return S.elide(T("tip."..key,S.yours(v.slot,v.old and v.old.id))),face
 end
 -- Whole numbers from ten on, unless rounding would let the margin catch up with the gap.

@@ -775,7 +775,9 @@ local body=tooltip(item.link)
 assert(body:find("Au niveau 60, main droite : +",1,true) and body:find("DPS, à ",1,true) and body:find("Garde cette pièce pour le niveau 60",1,true),body)
 function IsShiftKeyDown() return true end
 body=tooltip(item.link);IsShiftKeyDown=nil
-assert(body:find("Simulé comme si tu avais le niveau 60",1,true) and body:find("Talents : "..v.ahead.name,1,true) and body:find("Ton équipement d’aujourd’hui, sans préparation",1,true) and body:find("Destination non choisie",1,true),body)
+-- What this answer supposes is said on the pages, not under every piece of the bags.
+assert(body:find("Au niveau 60, main droite : +",1,true) and not body:find("Simulé comme si tu avais le niveau 60",1,true) and not body:find("Destination non choisie",1,true),body)
+local how=table.concat(V.supposed(v.ahead)," ");assert(how:find("Simulé comme si tu avais le niveau 60",1,true) and how:find("Talents : "..v.ahead.name,1,true) and how:find("Ton équipement d’aujourd’hui, sans préparation",1,true) and how:find("Destination non choisie",1,true),how)
 -- A destination that the weapons in hand do not allow gives no answer. Another one starts again.
 H.choose(H.builds()[2]);settle();assert(not H.now and not V.current(item).ahead)
 H.choose(H.builds()[6]);settle();assert(H.now.name=="Combat, venin" and V.current(item).ahead.chosen)

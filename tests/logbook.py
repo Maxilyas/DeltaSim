@@ -128,6 +128,8 @@ def low():
 real();assert(texts():find(T["real.view.real"],1,true) and texts():find(T["real.how1Low"],1,true) and not texts():find(T["real.dps"],1,true) and not Log.on() and Log.count()==0)
 battle{target=boar,seconds=20,casts={1752,1752,1752,2098},swings={[0]=8,[1]=11},spells=dealt{[6603]=400,[1752]=212.5,[2098]=90}}
 assert(#S.state.reviews==1 and not S.state.log and Log.count()==0,"nothing is kept before it is asked for")
+-- The list itself holds the line of this fight, for the text of the diagnosis: the same as in the book.
+assert(Log.text()=="" and Log.recent():find("^DeltaSim%-carnet%-1;[%d%.]+;"..S.class.key..";%a*;1 T1;23;.* C1;22;normal;1190;1;1;20;702%.5;0=400,1752=212%.5/3,2098=90/1;8/11/0"),Log.recent())
 local r=S.state.reviews[1]
 assert(r.label=="Sanglier bleu" and math.abs(r.dps-702.5/20)<1e-9 and not r.snapshot and r.swings[0]==8 and r.casts[1752]==3)
 S.Draw();local rows=Rv.techniques(r)
@@ -148,7 +150,7 @@ real();Log.set(true)
 -- The stroke that opens the fight leaves before it. The one of the fight before does not count.
 battle{target=boar,opener={8676},gap=.4,seconds=20,casts={1752,1752,1752,2098,1784},swings={[0]=8,[1]=11},spells=dealt{[6603]=400,[1752]=212.5,[2098]=90,[8676]=120}}
 battle{target=boar,opener={1752},gap=9,seconds=10,casts={1752},swings={[0]=4,[1]=6},spells=dealt{[6603]=210,[1752]=61},next={{level=23,id=1190,copy="00FF",name="Sanglier bleu"},{level=24,id=1191,rank="elite",name="Vieux sanglier"}}}
-assert(Log.count()==2 and #S.state.reviews==2)
+assert(Log.count()==2 and #S.state.reviews==2 and Log.recent()==Log.text())
 local a,b=Log.read(S.state.log.rows[1]),Log.read(S.state.log.rows[2])
 assert(a.level==22 and a.rank=="normal" and a.creature==1190 and a.count==1 and a.group==1 and a.duration==20 and a.total==822.5)
 assert(a.spells[0]==400 and a.casts[1752]==3 and a.casts[8676]==1 and a.spells[8676]==120 and a.spells[1784]==0 and a.casts[1784]==1 and a.swings[0]==8 and a.swings[1]==11)

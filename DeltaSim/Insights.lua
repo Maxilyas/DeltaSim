@@ -11,15 +11,18 @@ local function read(f,...)
 end
 local function fighting() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function notice(text) print("|cff54f2dcDeltaSim|r  "..text) end
-function I.explain(before,after,old,id)
+-- " (+0.4)": what one statistic is worth (Shares.lua). The tooltip writes the unit, once (Hover.lua).
+function I.share(n) return " ("..S.comma(string.format(math.abs(n)<9.95 and "%+.1f" or "%+.0f",n))..")" end
+-- by: what each number of the sheet is worth. Strength and Agility are inside the others then.
+function I.explain(before,after,old,id,by)
  if S.ep then return S.ep.explain(before,after) end
  local list,stats={},{}
  local function of(p,field) return type(field)=="function" and field(p) or p[field] or 0 end
  local function diff(field,label,percent)
   local v=of(after,field)-of(before,field)
-  if math.abs(v)<.005 then return end
+  if math.abs(v)<.005 or by and (field=="strength" or field=="agility") then return end
   local value=percent and S.percent((string.format("%+.2f",v):gsub("0$",""):gsub("%.0$",""))) or string.format("%+.0f",v)
-  stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..T(label:find("%.") and label or "diff."..label).."|r"
+  stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..T(label:find("%.") and label or "diff."..label)..(by and by[field] and I.share(by[field]) or "").."|r"
  end
  local own=S.mana and S.roles.now and S.roles.now.side=="hold" and S.mana.holds or S.mana and S.mana.lines
  if own then
@@ -48,7 +51,7 @@ function I.explain(before,after,old,id)
   local a,b=before[hand],after[hand]
   if a and b and a.speed and b.speed and (a.min~=b.min or a.max~=b.max or a.speed~=b.speed) then
    local gap=(b.min+b.max)/2/b.speed-(a.min+a.max)/2/a.speed
-   local words={"|cff"..(gap>0 and "00ff00" or "ff6666")..T("diff.dps",gap).."|r"}
+   local words={"|cff"..(gap>0 and "00ff00" or "ff6666")..T("diff.dps",gap)..(by and by.blow and I.share(by.blow) or "").."|r"}
    if a.speed~=b.speed then words[2]="|cffffffff"..T("cell.weaponSpeed",string.format("%.1f",b.speed),string.format("%.1f",a.speed)).."|r" end
    list[#list+1]=S.numbers(table.concat(words,"   "))
   end

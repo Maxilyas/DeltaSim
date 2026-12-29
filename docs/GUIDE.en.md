@@ -1,4 +1,4 @@
-# DeltaSim 0.46.0 • Player guide
+# DeltaSim 0.47.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -20,7 +20,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 | Where | What DeltaSim adds |
 | --- | --- |
-| When you hover an item | An arrow, “Better” or “Worse”, the DPS you gain or lose, and the bar. **Shift** shows the rest in pictures: the margin, what you gain on the left and what you lose on the right, what it does to your abilities, the enchant that was used, the set bonuses and the limits. The tooltip is the same in your bags and in the window of DeltaSim |
+| When you hover an item | An arrow, “Better” or “Worse”, the DPS you gain or lose, and the bar. **Shift** shows the rest in pictures: the margin, what you gain on the left and what you lose on the right, what each of them is worth when they pull both ways, “+3 Strength (+0.4 DPS)”, what it does to your abilities, the enchant that was used, the set bonuses and the limits. The tooltip is the same in your bags and in the window of DeltaSim |
 | On your bags and your bank | A green arrow on what is better, a blue one on what improves [another of your outfits](#several-outfits), an amber sign on what deserves a look. In the bags of Bagnon, BetterBags or ElvUI too |
 | On the rewards of a quest | The same arrow, on the one to take, when you accept the quest and when you hand it in |
 | On a loot roll | The same arrow, on the item you roll for |
@@ -66,7 +66,8 @@ Without them, nothing is lost: `/dsim quest` opens the rewards in front of a que
 | Green arrow | Better | The gain is larger than its margin of error |
 | Red arrow | Worse | The loss is larger than its margin of error |
 | Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
-| Amber “?” | Check it | One effect of the item is not counted |
+| Amber “?” | Read its effect, Check it | One effect of the item is not counted: read it, and judge for yourself. “Read your item’s effect” when it is yours that has one |
+| Amber “±” | Trade-off · -10 Stamina | The number is sure, and it has a price: the words name what weighs the most on the other side. That one is yours to make |
 | Amber “±” | Uncertain | The item wins on one side, loses on the other, and nothing clearly prevails |
 | Three dots | Later, Calculating | Your level is too low, or the answer is not ready yet |
 
@@ -98,10 +99,10 @@ From level 10 on, every item has [its DPS at your level](#a-dps-at-your-level-in
 
 All nine classes have a DPS from level 10 on, in every role that deals damage. Only a Cat Druid waits for level 20, where he learns his form. There is nothing to turn on: every item says how much DPS it adds or takes away, and your total stands at the bottom of the window.
 
-![Worse, better, uncertain, in DPS](media/en/beta-infobulles.png)
+![Worse, better, a trade-off, in DPS](media/en/beta-infobulles.png)
 
 - **The fight**: you, alone against a creature of your level, for about twenty seconds, with your items, your talents and the ranks you have learned. In melee, it faces you.
-- **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina stays “uncertain”.
+- **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina is a trade-off, “Trade-off · -11 Stamina”: that one is yours to make.
 - **It is an estimate**, the one of a fight played alone, without a pause. Real players were played again: half of them do 0.8 to 1.1 times that number as a Paladin, 0.7 to 0.9 times as a Hunter, a Warrior or a Rogue, 0.6 to 0.9 times in the other classes ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French).
 - **And you?** Combat page, **My real fights**: your DPS, the estimate, and a green bar for the half in the middle of the real players of your class. After one minute of fights, a sentence places you among them. The fight log adds them up.
 - **To turn it off**: Settings, **My fight**. The stats then take its place again.
@@ -202,7 +203,7 @@ Your damage by ability, the same character in solo play, in a dungeon and in a r
 
 ![The real healing of a Druid on a raid boss, beside what his mana allowed](media/en/vrais-soins.jpg)
 
-**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. Your last fights go with the text of **Settings**, **A problem?**, with nothing to turn on. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
 
@@ -287,7 +288,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | `/dsim points`, `stats` | Compare by points or by stats at level 60 (the same classes) |
 | `/dsim auto` | Turn the automatic comparisons on or off |
 | `/dsim perf` | Memory and calculation time used |
-| `/dsim diag` | What the game answers to DeltaSim, to copy when something is wrong |
+| `/dsim diag` | One text to copy, when something is wrong or to help: what the game answers to DeltaSim, and your last fights |
 
 ## If something goes wrong
 
@@ -295,4 +296,4 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 - **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
 - **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
 - **The window does not attach**: it opens alone when the screen is too narrow, when a quest, a vendor or the bank is open, or when your character window shows another page than your equipment.
-- **An error message, or advice that looks wrong to you**: **Settings**, then **A problem?**. The page says what the game does not give to DeltaSim, and a box holds a text to copy. Paste it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with a sentence: what you were doing, what you expected. No name is written in it. `/console scriptErrors 1` shows the text of the errors.
+- **An error message, or advice that looks wrong to you**: **Settings**, then **A problem?**. The page says what the game does not give to DeltaSim. **Select**, then Ctrl+C, copies a text that says it too, with your last fights. Paste it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with a sentence: what you were doing, what you expected. No name is written in it. `/console scriptErrors 1` shows the text of the errors.
