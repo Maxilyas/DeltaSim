@@ -387,7 +387,7 @@ function V.unready(item,v)
  if V.answer(v)~="up" or not v.slot or not item.info.low then return end
  local low=S.facts.behind({[v.slot]=item.id})
  local worn=low and S.facts.skill(DeltaSimCatalog.items[S.live.gear[v.slot]])
- return low and not (worn and worn.name==low.own.name) and T("answer.skill",low.own.name,low.own.rank,low.own.max) or nil
+ return low and not (worn and worn.name==low.own.name) and T("skill.raise",low.own.name,low.own.rank,low.own.max) or nil
 end
 function V.price(v)
  -- Nothing threatens him with either piece: that is why both are worth the same (Foe.lua, SAFE).

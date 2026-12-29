@@ -1307,7 +1307,7 @@ local T={
 ["log.weapons"]="Selon l’arme en main droite",["log.fights"]="%d combats",["log.near"]="%s DPS ± %s",["log.nearHeal"]="%s HPS ± %s",["log.nearly"]="À %s près.",
 ["log.weaponTip"]="Tes vrais combats de ce niveau avec cette arme. L’adversaire, le groupe et la chance changent aussi ces nombres : ce n’est pas un verdict.",
 ["log.copy"]="Copier mes mesures",["log.copyTip"]="Un texte à coller où tu veux. Il ne contient aucun nom.",
-["log.copyTitle"]="Tes mesures, à copier",
+["log.copyTitle"]="Tes mesures, à copier",["log.session"]="Dernière session · %d",["log.sessionTip"]="Tes combats depuis ta dernière connexion.",["log.every"]="Tout · %d",["log.everyTip"]="Tout le carnet, du plus ancien au plus récent.",
 ["log.copy1"]="Clique dans la case, puis Ctrl+C. Colle le texte dans une demande GitHub, à l’adresse du dessous.",
 ["log.copy2"]="Il dit ta classe, ton peuple, ton niveau, ta tenue, tes talents, les chiffres de ta fiche, et ce que chaque technique a fait contre quelle créature.",
 ["log.copy3"]="Il ne dit ni ton nom, ni celui d’un autre, ni ton royaume, ni un lieu, ni une date. Un combat contre un joueur n’est jamais gardé.",
@@ -1563,7 +1563,7 @@ local T={
  ["goal.questOpen"]="Quête utile ici : %s.",["goal.questsOpen"]="Quêtes utiles ici : %s.",
  ["goal.questTaken"]="Déjà dans ton journal : %s.",["goal.questsTaken"]="Déjà dans ton journal : %s.",
  -- Weapon skills.
- ["fact.skill"]="Compétence %s %d/%d",["fact.skillMine"]="Ton arme : %s %d/%d",["answer.skill"]="Compétence %s %d/%d, à monter",["fact.skillFull"]="Compétence %s %d/%d, comptée au maximum",["cell.skill"]="%s %d/%d",
+ ["fact.skill"]="Compétence %s %d/%d",["fact.skillMine"]="Ton arme : %s %d/%d",["skill.raise"]="Compétence %s %d/%d, à monter",["fact.skillFull"]="Compétence %s %d/%d, comptée au maximum",["cell.skill"]="%s %d/%d",
  ["fact.unskilled"]="% de toucher et de critique au début",["cell.unskilled"]="% toucher/crit. au début",["brief.unskilled"]="maîtrise %d/%d",["short.unskilled"]="maîtrise %d",
  ["fact.dagger"]="Attaque sournoise et Embuscade demandent une dague en main droite.",
  ["fact.swap.blade"]="Sans Attaque sournoise ni Embuscade",["fact.swap.dagger"]="Pour Attaque sournoise et Embuscade",

@@ -278,7 +278,7 @@ for _,way in ipairs({"new","worn","both"}) do
   assert(way_==was[1] and number==was[2] and face==was[4],db.items[id].name..", "..way..": "..tostring(way_).." "..number.." for "..tostring(was[1]).." "..was[2])
   -- Another type, far behind, and a gain: one line says it. Nothing else changes in the tooltip.
   local other=line.name~=own and line.rank<line.max-10
-  local said=S.text("answer.skill",line.name,line.rank,line.max)
+  local said=S.text("skill.raise",line.name,line.rank,line.max)
   assert((text:find(said,1,true)~=nil)==(other and face=="up"),text)
   if other and face=="up" then told=told+1 else assert(text==was[3],text.."\\n--\\n"..was[3]) end
   local long=select(3,read(id,true));if other and row.facts then assert(long:find(S.text("fact.skillFull",line.name,line.rank,line.max),1,true),long);types[line.name]=true end

@@ -203,7 +203,7 @@ Your damage by ability, the same character in solo play, in a dungeon and in a r
 
 ![The real healing of a Druid on a raid boss, beside what his mana allowed](media/en/vrais-soins.jpg)
 
-**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. Your last fights go with the text of **Settings**, **A problem?**, with nothing to turn on. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta: your fights since you last logged in, or **All**. Your last fights go with the text of **Settings**, **A problem?**, with nothing to turn on. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS or your healing level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
 

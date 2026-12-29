@@ -642,7 +642,7 @@ local function recent(ui,F,T,X,Y,h)
  ui.hit(X+8,y+6,LEFT-84,26,keep,T("log.tip"))
  if n>0 then
   F.text(ui,X+14,y+36,LEFT-28,20,T(n>1 and "log.many" or "log.one",n),F.dim,12)
-  F.button(ui,X+10,y+60,LEFT-20,28,T("log.copy"),function() R.copy=not R.copy or nil;R.form,R.confirm=nil end,R.copy and "red" or "dark",T("log.copyTip"),13)
+  F.button(ui,X+10,y+60,LEFT-20,28,T("log.copy"),function() R.copy=not R.copy or nil;R.form,R.confirm,R.every=nil end,R.copy and "red" or "dark",T("log.copyTip"),13)
  else F.text(ui,X+14,y+34,LEFT-28,56,T(book.on() and "log.none" or "log.off"),F.dim,12,nil,3) end
  y=y+BOOK+8
  F.button(ui,X,y,LEFT,34,T("real.read"),function() R.form,R.copy,R.whole=nil;R.import(true) end,"red",T(heals() and "healed.readTip" or "real.readTip"),14)
@@ -881,8 +881,14 @@ end
 local function copying(ui,F,T,X,Y,w,h)
  F.well(ui,X,Y,w,h)
  local book=S.logbook
- local text,n=book.text()
+ local since=book.session()
+ local text,n=book.text(R.every)
  F.text(ui,X+20,Y+14,w-40,28,T("log.copyTitle"),F.gold,18)
+ -- What he wants to send is most often what he just did.
+ if since then
+  F.button(ui,X+w-310,Y+12,176,30,T("log.session",since),function() R.every=nil end,not R.every and "red" or "dark",T("log.sessionTip"),13)
+  F.button(ui,X+w-126,Y+12,110,30,T("log.every",book.count()),function() R.every=true end,R.every and "red" or "dark",T("log.everyTip"),13)
+ end
  local y=Y+50
  for j=1,3 do F.text(ui,X+20,y,w-40,54,F.lay(T("log.copy"..j),13,w-44,3),j==1 and F.ink or F.dim,13,nil,3);y=y+58 end
  F.input(ui,X+20,y,w-40,32,"exportLog",text,function() end)

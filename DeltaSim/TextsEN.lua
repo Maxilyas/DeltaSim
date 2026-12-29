@@ -1374,7 +1374,7 @@ local T={
 ["log.weapons"]="By the weapon in your main hand",["log.fights"]="%d fights",["log.near"]="%s DPS ± %s",["log.nearHeal"]="%s HPS ± %s",["log.nearly"]="Give or take %s.",
 ["log.weaponTip"]="Your real fights at this level with this weapon. The enemy, the group and luck change these numbers too: this is no verdict.",
 ["log.copy"]="Copy my measures",["log.copyTip"]="A text to paste wherever you want. It holds no name.",
-["log.copyTitle"]="Your measures, to copy",
+["log.copyTitle"]="Your measures, to copy",["log.session"]="Last session · %d",["log.sessionTip"]="Your fights since you last logged in.",["log.every"]="All · %d",["log.everyTip"]="The whole logbook, from the oldest to the latest.",
 ["log.copy1"]="Click in the box, then Ctrl+C. Paste the text in a GitHub issue, at the address below.",
 ["log.copy2"]="It tells your class, your race, your level, your gear, your talents, the numbers of your character sheet, and what each ability did to which creature.",
 ["log.copy3"]="It tells neither your name nor anybody else’s, no realm, no place, no date. A fight against a player is never kept.",
@@ -1630,7 +1630,7 @@ local T={
  ["goal.questOpen"]="Useful quest here: %s.",["goal.questsOpen"]="Useful quests here: %s.",
  ["goal.questTaken"]="Already in your log: %s.",["goal.questsTaken"]="Already in your log: %s.",
  -- Weapon skills.
- ["fact.skill"]="%s skill %d/%d",["fact.skillMine"]="Your weapon: %s %d/%d",["answer.skill"]="%s skill %d/%d, still to raise",["fact.skillFull"]="%s skill %d/%d, counted at its maximum",["cell.skill"]="%s %d/%d",
+ ["fact.skill"]="%s skill %d/%d",["fact.skillMine"]="Your weapon: %s %d/%d",["skill.raise"]="%s skill %d/%d, still to raise",["fact.skillFull"]="%s skill %d/%d, counted at its maximum",["cell.skill"]="%s %d/%d",
  ["fact.unskilled"]="% hit and crit at first",["cell.unskilled"]="% hit and crit at first",["brief.unskilled"]="skill %d/%d",["short.unskilled"]="skill %d",
  ["fact.dagger"]="Backstab and Ambush need a dagger in the Main Hand.",
  ["fact.swap.blade"]="Without Backstab or Ambush",["fact.swap.dagger"]="For Backstab and Ambush",

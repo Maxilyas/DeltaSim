@@ -63,6 +63,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 
 - Fixed: below level 60, a weapon of another type was judged with your skill of the day. A bow could read "-13 DPS" beside a gun because your bow skill was behind. Both weapons now count with a full skill, for every class.
 - A skill that is far behind is told beside the answer ("Bows skill 150/225, still to raise"), on the Gear page for the weapon you hold, and next to your real fights.
+- Copy my measures now gives the fights of your last session first. One button gives the whole logbook.
 
 ## Changelog · 0.48.0
 
