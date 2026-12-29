@@ -21,6 +21,8 @@ local function secret(v) return issecretvalue~=nil and issecretvalue(v) or false
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function full() local ok,v=pcall(C_AuctionHouse.HasFullBrowseResults);return not ok or v==true end
 local function on() return DeltaSimDB~=nil and DeltaSimDB.auctionBetter==true end
+-- Ticked, the biggest gain comes first, unless he asked the game for another order.
+local function byGain() return DeltaSimDB.auctionGame~=true end
 -- Without the box, the numbers of the lines on the screen follow the signs of the bags.
 local function signs() return DeltaSimDB~=nil and DeltaSimDB.bagMarks~=false and DeltaSimDB.lootAuto==true end
 local function known(key) return key and (answers[key] or old[key]) or nil end
@@ -84,6 +86,8 @@ local function level60(item,ref)
  reads[item.key]=nil
  return {face=(read.open or M.partialItem(item.id)) and "check" or "none"}
 end
+-- What sorts two gains that no number says, never shown (Essential.lua).
+local function gap(row) local up,down=S.path.balance(row.facts or {});return up-down end
 local function early(item)
  local rows,before={},F.total(base)
  for _,slot in ipairs(item.slots) do rows[#rows+1]=F.row(base,before,item,slot) end
@@ -94,7 +98,7 @@ local function early(item)
  if best.facts and not fights and S.beta.on() and S.beta.awake then return nil end
  local face=V.answer(best)
  if best.cause or face=="none" or face=="down" then return {face="none"} end
- if face=="up" then return {face="up",delta=fights and fights.delta or 0,text=fights and math.abs(fights.delta)>=.05 and F.gap(fights) or nil} end
+ if face=="up" then return {face="up",delta=fights and fights.delta or 0,text=fights and math.abs(fights.delta)>=.05 and F.gap(fights) or nil,gap=not fights and gap(best) or nil} end
  return {face=(best.unread or best.open=="effect") and "check" or "none"}
 end
 -- Points in place of fights (EquipmentPoints.lua): the count of the tooltip.
@@ -152,8 +156,35 @@ local function paint()
   m.word:Show()
  end)
 end
--- What the table of the game holds: everything, or the pieces that make him better, in the order of the game. The same lines as before are not given
--- again: the game would lay them all out anew.
+-- Under a mouse that moves nothing changes its place: the lines that are there stay, new ones come after them, and the order waits until he leaves the
+-- list, or stops on it once everything was read (tick).
+local function over() return type(list.IsMouseOver)=="function" and list:IsMouseOver()==true end
+-- The biggest gain first, then the cheapest of two that are worth the same. An effect to read has no number: after them.
+local function ranked(kept)
+ local place,value,gap={},{},{}
+ for j,result in ipairs(kept) do
+  local a=known(keyOf(result))
+  place[result],value[result],gap[result]=j,a.face=="up" and (a.delta or 0) or -1,a.gap or 0
+ end
+ local function price(r) local v=r.minPrice;return not secret(v) and type(v)=="number" and v or math.huge end
+ local function before(a,b)
+  if value[a]~=value[b] then return value[a]>value[b] end
+  if gap[a]~=gap[b] then return gap[a]>gap[b] end
+  local x,y=price(a),price(b)
+  if x~=y then return x<y end
+  return place[a]<place[b]
+ end
+ table.sort(kept,before)
+ K.waits=nil
+ if K.free or not over() or host.browseResults~=mine then return kept end
+ local out,there={},{}
+ for _,result in ipairs(mine) do if place[result] then out[#out+1]=result;there[result]=true end end
+ for _,result in ipairs(kept) do if not there[result] then out[#out+1]=result end end
+ for j=1,#kept do if out[j]~=kept[j] then K.waits=true;break end end
+ return out
+end
+-- What the table of the game holds: everything, or the pieces that make him better. The same lines as before are not given again: the game would lay
+-- them all out anew.
 local function sift()
  if not host then return end
  local kept=whole
@@ -164,7 +195,8 @@ local function sift()
    local a=known(key)
    if a and (a.face=="up" or a.face=="check" and DeltaSimDB.auctionRead) then kept[#kept+1]=result end
   end
- end
+  if byGain() then kept=ranked(kept) else K.waits=nil end
+ else K.waits=nil end
  shown=#kept
  local now=host.browseResults
  local alike=type(now)=="table" and #now==#kept
@@ -216,7 +248,7 @@ end
 local job,drawn,asked=nil,0,0
 -- Another search began: the game emptied its table and waits.
 local function anew()
- if host.browseResults~=mine then whole,mine,job,shown,settled,K.todo={},host.browseResults,nil,0,true,nil;return true end
+ if host.browseResults~=mine then whole,mine,job,shown,settled,K.todo,K.waits={},host.browseResults,nil,0,true,nil,nil;return true end
 end
 -- The lines on the screen first, then the others in the order of the game. A slice of a frame, never in a fight.
 local function run()
@@ -261,7 +293,12 @@ local function tick()
  if anew() then label() end
  -- The lines have their results since the image before.
  if K.dirty then K.dirty=nil;paint() end
- if not K.todo then rest();return end
+ if K.waits then
+  local x,y=GetCursorPosition()
+  if x~=K.x or y~=K.y then K.x,K.y,K.still=x,y,GetTime() end
+  if not over() or settled and GetTime()-K.still>=1 then K.free=true;sift();K.free=nil end
+ end
+ if not K.todo then if not K.waits then rest() end;return end
  if combat() or not S.live or not S.sheet or S.stale or S.engaged() then return end
  local now=GetTime()
  if now<(K.pause or 0) then return end
@@ -306,7 +343,10 @@ local function filled(self,added)
  elseif self.browseResults~=whole then for _,result in ipairs(added) do whole[#whole+1]=result end end
  mine,settled,K.sent,K.given,K.said=self.browseResults,false,nil,nil,nil
  hold()
+ -- A new list has no line of before to keep in its place.
+ K.free=not added or nil
  if on() then sift();empty() else shown=#whole end
+ K.free=nil
  label();K.wake();K.dirty=true
 end
 local function begin()
@@ -332,9 +372,13 @@ local function begin()
   b:SetScript("OnLeave",function() GameTooltip:Hide() end)
   return b
  end
- box=check("BOTTOMLEFT",178,"auction.only",function() return T("auction.tip",S.roles.now and S.roles.now.name or T("auction.dps")) end,function(v) DeltaSimDB.auctionBetter=v;K.more:SetShown(v) end)
+ box=check("BOTTOMLEFT",178,"auction.only",function() return T("auction.tip",S.roles.now and S.roles.now.name or T("auction.dps")) end,function(v) DeltaSimDB.auctionBetter=v;K.more:SetShown(v);K.first:SetShown(v) end)
  box:SetChecked(on())
- K.more=check("BOTTOMLEFT",560,"auction.read",function() return T("auction.readTip") end,function(v) DeltaSimDB.auctionRead=v end)
+ K.first=check("BOTTOMLEFT",512,"auction.first",function() return T("auction.firstTip") end,function(v) DeltaSimDB.auctionGame=not v or nil end)
+ K.first:SetChecked(byGain());K.first.word:SetText(T("auction.first"));K.first:SetShown(on())
+ -- A column of the game asks for its own order: the list follows the last thing that he clicked.
+ if type(host.SetSortOrder)=="function" then hooksecurefunc(host,"SetSortOrder",function() if on() then DeltaSimDB.auctionGame=true;K.first:SetChecked(false) end end) end
+ K.more=check("BOTTOMLEFT",618,"auction.read",function() return T("auction.readTip") end,function(v) DeltaSimDB.auctionRead=v end)
  K.more:SetChecked(DeltaSimDB.auctionRead==true);K.more.word:SetText(T("auction.read"));K.more:SetShown(on())
  host:HookScript("OnShow",function() K.wake() end)
  K.box=box

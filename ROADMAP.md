@@ -18,6 +18,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 ### 0.48.2 · 29 décembre 2026 · Tu as mieux, et voici quoi
 
 - **Sur une pièce portée, la meilleure que tu possèdes se montre.** Une flèche verte sur ta propre épée se lisait « cette épée est mieux », alors qu’elle voulait dire l’inverse. Une petite image de l’autre pièce est maintenant dans le coin, la flèche contre elle, et le survol dit son nom et ce que tu y gagnes : « Tu as mieux : Bigger Rock on Bigger Stick ≈ +10 DPS » ([comment](docs/FENETRE.md#sur-une-pièce-portée)).
+- **À l’hôtel des ventes, le plus grand gain d’abord.** La liste filtrée se range par ce que chaque pièce t’apporte, puis par prix. « Trier par gain » se décoche seule quand tu cliques sur une colonne du jeu, et rien ne bouge sous ta souris pendant le tri ([comment](docs/FENETRE.md#à-lhôtel-des-ventes)).
 - **Les Réglages ne disent plus qu’aucun combat n’est simulé avant le niveau 60**, au-dessus d’un DPS qui vient justement de combats simulés. La phrase datait d’avant la bêta, comme celle de la visite guidée. Un test parcourt maintenant toutes les pages à la recherche d’une phrase de ce genre.
 
 ### 0.48.1 · 29 décembre 2026 · La compétence d’arme ne compte plus

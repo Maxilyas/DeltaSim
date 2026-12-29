@@ -260,7 +260,7 @@ Ce qu’un DPS ne compte pas : ta survie et tes soins, qui ont [leur propre mesu
 - Un objet, une quête, un enchantement, un ensemble, un boss, une faction : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde, et reste s’il ne connaît pas la créature.
 - Les lieux viennent de la base de WoWSims Forever. Un objet sans source connue n’est pas proposé sur la carte.
 - Le prix d’un enchantement ou d’une pièce demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé. Avec lui, les pièces que d’autres joueurs vendent entrent dans la carte, dans ton budget.
-- **À l’hôtel des ventes**, une case sous la liste du jeu, « Seulement ce qui m’améliore », cache tout le reste. Une flèche se pose devant le prix, et le nombre au bout de la ligne dit ce que tu y gagnes, en DPS, en soins ou en survie selon ton rôle. Tu cherches et tu achètes comme avant.
+- **À l’hôtel des ventes**, une case sous la liste du jeu, « Seulement ce qui m’améliore », cache tout le reste. Une flèche se pose devant le prix, et le nombre au bout de la ligne dit ce que tu y gagnes, en DPS, en soins ou en survie selon ton rôle. Le plus grand gain est en haut ; un clic sur la colonne du prix revient à l’ordre du jeu. Tu cherches et tu achètes comme avant.
 - Avant le niveau 60, l’hôtel des ventes est toujours sur la carte : quel suffixe chercher sur une pièce verte, emplacement par emplacement, comme « … du Tigre ». Personne ne sait ce qui y est en vente aujourd’hui : ce n’est jamais « Commence ici ».
 - Seul le contenu sorti est proposé. **Réglages**, puis **Mon combat**, permet de voir la suite.
 

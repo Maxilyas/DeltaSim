@@ -62,6 +62,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 ## Changelog · 0.48.2
 
 - On a piece you wear, a small picture now shows the better item that you own, with its arrow. Hover to read its name and what you gain. An arrow alone on your own sword read as "this sword is better".
+- Auction house: with "Only what makes me better" ticked, the biggest gain now comes first, then the cheapest. Click a column of the game, such as the price, to go back to its order.
 - Fixed: below level 60, the Settings page said that no fight was simulated, right above a DPS that comes from simulated fights. The guided tour is up to date too.
 
 ## Changelog · 0.48.1
