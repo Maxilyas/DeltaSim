@@ -872,6 +872,8 @@ pages[1]=function()
  }
  if S.bags then list[#list+1]={kind="switch",key="bags",on=d.bagMarks~=false,run=function() S.bags.set(d.bagMarks==false) end} end
  if S.engine then list[#list+1]={kind="switch",key="worth",on=d.sheetWorth~=false,run=function() d.sheetWorth=d.sheetWorth==false;S.dock.tag() end} end
+ local other=S.gearscore.other()
+ list[#list+1]={kind="switch",key="gearscore",text=other and T("set.gearscoreOther",other),on=d.gearScore~=false,run=function() d.gearScore=d.gearScore==false;S.gearscore.show() end}
  return list
 end
 pages[2]=function(v)

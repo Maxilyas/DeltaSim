@@ -123,6 +123,7 @@ NativeAtlas.lua
 Native.lua
 Widgets.lua
 Dock.lua
+GearScore.lua
 Tracker.lua
 Review.lua
 Logbook.lua
