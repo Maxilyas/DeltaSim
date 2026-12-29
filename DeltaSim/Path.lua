@@ -299,7 +299,8 @@ function W.errand(r,slot,suffix)
 end
 -- Only what the role counts: ten points of Intellect do not make a ring for a Warrior.
 local function gather(v,stats,w,role,by)
- for word,n in pairs(stats or {}) do if not role or role.count[word] or quiet[word] then v=v+(w[word] or 0)*n*(by or 1) end end
+ if not stats then return v end
+ for word,n in pairs(stats) do if not role or role.count[word] or quiet[word] then v=v+(w[word] or 0)*n*(by or 1) end end
  return v
 end
 -- The parts of a piece: its own statistics, those of a random suffix on top, and its blows. A one-handed weapon strikes with the main hand

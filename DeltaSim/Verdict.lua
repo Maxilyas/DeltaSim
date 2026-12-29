@@ -422,11 +422,34 @@ function V.bar(ui,x,y,w,h,v,kind,full)
 end
 -- A piece that moves no DPS below level 60 is told by what it does move.
 local function still(fights) return math.abs(fights.delta)<.05 end
--- A sure answer that its statistics carry against its fights: "better, -0.3 DPS" would say two things at once. What carries it stands first,
--- and what it costs is told under it, unless it is within its margin.
+-- The one that weighs the most on one side, 1 or -1, or on both, 0. The fights are not one of them. own: without the blows of who holds or
+-- heals, that never turn his answer round (Path.lua).
+local function heaviest(facts,way,own)
+ local best,most=nil,0
+ for _,fact in ipairs(facts) do
+  local n=not (own and facts.fights and facts.fights.side and S.path.side(fact)=="kill") and fact.weight and (way==0 and math.abs(fact.weight) or fact.weight*way) or 0
+  if n>most then best,most=fact,n end
+ end
+ return best,most
+end
+-- A sure answer that its statistics carry, not its fights: "better, -0.3 DPS" would say two things at once, and "better, +0.1 DPS" within 0.2
+-- would name what has no part in it. What carries it stands first, and what the fights say is told under it.
 function V.against(v)
  local fights=v.tilt and v.facts and v.facts.fights
- return fights~=nil and (v.direction=="gain" and fights.delta<0 or v.direction=="loss" and fights.delta>0) or false
+ local way=v.direction=="gain" and 1 or v.direction=="loss" and -1
+ if not fights or not way then return false end
+ if fights.delta*way<0 then return true end
+ local _,most=heaviest(v.facts,way,true)
+ return math.abs(fights.delta)<=fights.margin and most>(fights.weight or 0)*way
+end
+-- Its fights then say the same of both pieces, as far as they can tell.
+local function even(v,fights) return still(fights) or math.abs(fights.delta)<=fights.margin and V.against(v) end
+V.even=even
+-- The colour of the number of the fights: the one of the answer, unless they do not carry it.
+function V.shade(v)
+ if not V.against(v) then return V.tone(v) end
+ local fights=v.facts.fights
+ return even(v,fights) and "same" or fights.delta>0 and "up" or "down"
 end
 -- The number that weighs the most on the side of an answer without a fight: it stands where the DPS would.
 -- any: an uncertain answer has one too, on whichever side.
@@ -434,18 +457,13 @@ function V.lead(v,any)
  local fights=v.tilt and v.facts and v.facts.fights
  if fights and not still(fights) and not V.against(v) then return fights end
  local way=v.tilt and v.facts and (v.direction=="gain" and 1 or v.direction=="loss" and -1 or any and v.open=="mixed" and 0)
- local best,most=nil,0
- for _,fact in ipairs(way and v.facts or {}) do
-  local n=fact.weight and (way==0 and math.abs(fact.weight) or fact.weight*way) or 0
-  if n>most then best,most=fact,n end
- end
- return best or fights or nil
+ return way and (heaviest(v.facts,way,way~=0) or heaviest(v.facts,way)) or fights or nil
 end
 -- Under a bar without a number: what makes an answer uncertain. Nothing under one that is sure.
 function V.unsure(v)
  local fights=v.facts and v.facts.fights
  if fights then
-  local text=T(S.facts.said(still(fights) and "beta.even" or "beta.within",fights),S.facts.within(fights))
+  local text=T(S.facts.said(even(v,fights) and "beta.even" or "beta.within",fights),S.facts.within(fights))
   return v.open=="mixed" and (V.sides(v) or V.reading(v)).."   ·   "..text or text
  end
  if v.open=="mixed" then return V.sides(v) or V.reading(v) end

@@ -211,7 +211,9 @@ local function readMeter(manual)
     return nil,T("review.otherLength")
    end
    local ctx=not manual and pending
-   r.label=ctx and (ctx.boss or ctx.name) or T("review.session")
+   -- Against another player nothing compares: his armor and his health are his own, and he runs away (docs/CARNET.md).
+   r.rival=ctx and not ctx.boss and ctx.rival or nil
+   r.label=r.rival and T("review.rival") or ctx and (ctx.boss or ctx.name) or T("review.session")
    r.snapshot=ctx and ctx.snapshot or nil
    -- The same fight is played with what he had on him, not with the preparation of the workshop.
    if r.snapshot and ctx.seen then
@@ -318,7 +320,7 @@ function R.compare()
  local seconds=(low and r.busy or r.duration)/(r.fights or 1)
  if low and r.busy and r.busy<r.duration and seconds<LEAST then R.error=T(r.fights and "review.briefAll" or "review.brief",math.floor(seconds+.5));return end
  if seconds<(low and LEAST or 10) or seconds>1200 then R.error=T("review.length",low and LEAST or 10);return end
- if not plays(r) then return end
+ if not plays(r) or r.rival then return end
  local snap=r.snapshot or copyBase()
  if not snap then R.error=T("review.stale");return end
  local d={duration=seconds,durationVariation=r.fights and min(5,seconds/3) or 0,target=M.copy(snap.target),rates=M.copy(DeltaSimDB.rates)}
@@ -435,18 +437,19 @@ local function against(q)
  local foe,met=S.beta.foe()
  if met then q.met,q.snapshot.target=true,foe end
 end
--- What the player looks at, by its name in the list: a creature, never another player.
--- Who heals looks at a friend: the creature is then the one that this friend looks at.
+-- What the player looks at, by its name in the list: a creature, never another player, whose name is not ours to keep. The second value says that
+-- it was one, or what belongs to one. Who heals looks at a friend: the creature is then the one that this friend looks at.
 local function facing()
  for _,unit in ipairs({"target","targettarget"}) do
   if query(UnitExists,unit) and query(UnitCanAttack,"player",unit)~=false then
-   local name=not query(UnitIsPlayer,unit) and query(UnitName,unit)
+   if query(UnitIsPlayer,unit) or query(UnitPlayerControlled,unit) then return nil,true end
+   local name=query(UnitName,unit)
    return type(name)=="string" and name~="" and name or nil
   end
  end
 end
 -- What stands before him, or before the friend that he heals.
-local function look(q) q.name=q.name or facing();against(q);book().target(q) end
+local function look(q) local name,rival=facing();q.name,q.rival=q.name or name,q.rival or rival;against(q);book().target(q) end
 -- What is left of his mana, as a share. The client can hide it while he fights, and nothing says what it answers for who died.
 local function left()
  if query(UnitIsDeadOrGhost,"player") then return end
@@ -458,9 +461,10 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  if not S.state or S.state.noReview and not book().on() then return end
  if event=="PLAYER_REGEN_DISABLED" then
   serial=serial+1
-  pending={started=GetTime(),casts={},petCasts={},acts={},petActs={},lasting={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,name=facing(),heal=heals(),crowd=query(IsInRaid) or nil}
+  pending={started=GetTime(),casts={},petCasts={},acts={},petActs={},lasting={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,lone=lone,heal=heals(),crowd=query(IsInRaid) or nil}
   for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1;pending.acts[#pending.acts+1]=q[2];lasts(pending,q[1],q[2]) end end
   before={}
+  pending.name,pending.rival=facing()
   carried(pending);against(pending)
   book().open(pending)
  elseif event=="PLAYER_SWING" then
@@ -840,8 +844,8 @@ local function counted(ui,F,T,r,X,Y,w,h)
  local block=arms and 32+30*min(3,#arms) or 0
  lines(ui,F,T,r,rows,X,y,w,math.floor((h-176-block)/30))
  if arms then weapons(ui,F,T,arms,X,Y+h-60-block,w) end
- local hint=S.beta.hint()
- F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(r.heals and "healed.only" or S.live.level<60 and "real.low" or "real.only")..(hint and " "..hint or ""),12,w-44,2),F.dim,12,nil,2)
+ local hint=not r.rival and S.beta.hint()
+ F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(r.rival and "real.rival" or r.heals and "healed.only" or S.live.level<60 and "real.low" or "real.only")..(hint and " "..hint or ""),12,w-44,2),F.dim,12,nil,2)
 end
 -- What he healed at level 60. What his mana could keep up stands beside it once he asks, never as a share of it: that is worked out as if
 -- somebody was always hurt, and a fight decides how much there is to heal. Real healers give a third or a half of it (docs/MOTEUR.md).
@@ -894,8 +898,8 @@ function R.draw(ui,X,Y,w,h)
  local x,wide=X+LEFT+8,w-LEFT-8
  if R.copy then copying(ui,F,T,x,Y,wide,h)
  elseif R.form or not r then form(ui,F,T,x,Y,wide,h)
- elseif plays(r) and r.heals and not r.fights then mended(ui,F,T,r,x,Y,wide,h)
- elseif plays(r) and (not r.fights or S.beta.on()) then report(ui,F,T,r,x,Y,wide,h)
+ elseif plays(r) and r.heals and not r.fights and not r.rival then mended(ui,F,T,r,x,Y,wide,h)
+ elseif plays(r) and not r.rival and (not r.fights or S.beta.on()) then report(ui,F,T,r,x,Y,wide,h)
  else counted(ui,F,T,r,x,Y,wide,h) end
  if R.error then F.text(ui,x+20,Y+h-42,wide-240,34,F.lay(R.error,12,wide-244,2),F.tone.down,12,nil,2);ui.hit(x+20,Y+h-42,wide-240,34,nil,R.error) end
 end

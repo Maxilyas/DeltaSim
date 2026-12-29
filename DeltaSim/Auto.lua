@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.45.0"
+A.build="0.45.1"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -184,10 +184,11 @@ local function hinted(key)
  if (d.hinted or 0)<(d.tour and 2 or 1)*HINTS then d.hinted,counted.hinted=(d.hinted or 0)+1,1 end
  if t and t.n<HINTS then t.n,counted.told=t.n+1,1 end
 end
+-- Does he read the whole of it?
+local function deep() local d=DeltaSimDB;return d.detailed or IsShiftKeyDown and IsShiftKeyDown() or d.tips end
 -- wide: the width of what is written. room: the one of the tooltip, for a rule and a bar that go from side to side.
 local function paintText(v,r,room)
- local d=DeltaSimDB
- local whole=d.detailed or IsShiftKeyDown and IsShiftKeyDown() or d.tips
+ local d,whole=DeltaSimDB,deep()
  local verdict=S.verdict.of(v,r)
  local lines,at,wide=S.verdict.lines(v,verdict,whole,nil,room)
  local known=verdict.rows[1] and (verdict.rows[1].delta or verdict.rows[1].facts)
@@ -230,7 +231,7 @@ end
 local function replace(t,w,r,clear)
  if not current(t,w) then watching[t]=nil;return end
  local texts,wide=paintText(w.item,r,w.room)
- w.wide=wide
+ w.wide,w.at=wide,nil
  -- Another addon may have added prices or inventory details below us.
  -- Append at the current end and only edit verified lines at their own indices.
  if not clear then
@@ -348,8 +349,12 @@ local function onItem(t,data)
  local w={owner=owner,data=t.GetPrimaryTooltipData and t:GetPrimaryTooltipData() or data,item=v,link=link,lines={},index={}}
  -- Five times a second, the client empties the tooltip under a mouse that rests, and fills it again. The width that was read holds as
  -- long as the mouse is on the same piece, or the bar would shrink and grow each time.
- if prior and prior.item.key==v.key and prior.owner==owner then w.room=prior.room end
- w.texts,w.wide=paintText(v,r,w.room)
+ local same=prior and prior.item.key==v.key and prior.owner==owner
+ if same then w.room=prior.room end
+ -- Nor does it say another thing within a second: a new answer writes it by itself (notify).
+ w.of,w.whole,w.version=r,deep(),S.version
+ if same and prior.at and math.abs(GetTime()-prior.at)<1 and prior.of==r and prior.whole==w.whole and prior.version==w.version then w.texts,w.wide,w.at=prior.texts,prior.wide,prior.at
+ else w.texts,w.wide=paintText(v,r,w.room);w.at=GetTime() end
  for j,text in ipairs(w.texts) do
   w.index[j]=t:NumLines()+1
   t:AddLine(text,1,1,1,false)
@@ -378,10 +383,17 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=DeltaSimDB
- return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,measure=S.measure,base=L.baseline(),level=S.live.level,seed=S.seed,
+ local base=L.baseline()
+ -- What his weapon lacks is written on the sheet by the last profile made from it (Beta.lua), sometimes a level late: his level and his skills say it.
+ base.lack=nil
+ -- Before level 60, what weighs in an answer without being on the sheet: his own talents while the Workshop tries others, where they go, the
+ -- second weapon that a trainer taught him.
+ local facts=S.facts.available()
+ return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,measure=S.measure,base=base,level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
-  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil,
-  company=S.facts.available() and (S.facts.company(S.live) or {}).id or nil,fights=S.beta.on() and S.beta.stamp or nil,answer=S.beta.answer()}
+  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=facts and S.facts.skills() or nil,
+  learned=facts and S.live.talents or nil,strikes=facts and S.path.strikes() or nil,dagger=facts and S.path.dagger() or nil,dual=facts and S.facts.dual() or nil,
+  company=facts and (S.facts.company(S.live) or {}).id or nil,fights=S.beta.on() and S.beta.stamp or nil,answer=S.beta.answer()}
 end
 A.inputs=inputs
 -- Persist only compact completed comparisons. Never persist frames, profiles with

@@ -169,7 +169,7 @@ local T={
  ["caps.room"]="Critique encore utile",["caps.holy"]="Ratés du Sacré",["caps.spells"]="Ratés des sorts",["caps.shadow"]="Ratés de l’Ombre",
  ["caps.spellCrit"]="Critique des sorts",["caps.cast"]="Hâte des sorts",["caps.pierce"]="Résistances percées",
  -- The meter of the game.
- ["review.fight"]="Combat",["review.session"]="Session Blizzard",["review.manual"]="Saisie manuelle",["review.both"]="%d min %d",
+ ["review.fight"]="Combat",["review.session"]="Combat sans nom",["review.rival"]="Un autre joueur",["real.rival"]="Contre un autre joueur, rien ne se compare : ni l’estimation, ni les vrais joueurs. Ce combat n’entre pas dans le carnet.",["review.manual"]="Saisie manuelle",["review.both"]="%d min %d",
  ["review.unreadable"]="Dernier combat illisible : données protégées ou absentes.",["review.typeIt"]="Tu peux saisir ton DPS.",
  ["review.noMeter"]="Compteur Blizzard indisponible.",["review.options"]="Options",["review.meterOff"]="Compteur de dégâts éteint : %s.",["review.noSession"]="Aucune session accessible hors combat.",["review.nothingNew"]="Aucune nouvelle session terminée.",
  ["review.otherLength"]="La durée du compteur diffère du combat. Importe-le manuellement.",["review.noDamage"]="Rien de toi dans la dernière session du compteur.",
@@ -536,7 +536,7 @@ local T={
  ["dock.worthBeta.dungeon"]="Ton DPS de tank estimé par DeltaSim (bêta) : deux élites d’un donjon de ton niveau, sans temps mort.",["beta.note.dungeon"]="Bêta. Tu tiens deux élites d’un donjon de ton niveau, avec ton bouclier ou ta forme.",
  ["beta.limit.dungeon"]="Bêta : ce DPS vient de combats simulés à ton niveau, contre deux élites d’un donjon.",
  ["origin.beta.dungeon"]="Bêta : tes dégâts de tank, dans des combats simulés contre deux élites d’un donjon de ton niveau, une vingtaine de secondes. Les coups sont ceux de vrais donjons. Ta façon de jouer pèse plus que le calcul : la marge en tient compte.",
- ["fact.fights"]="≈ %s DPS à ton niveau, à %s près (bêta)",["cell.fights"]="≈ %s DPS",["beta.within"]="à %s DPS près   ·   bêta",["beta.even"]="même DPS, à %s près   ·   bêta",
+ ["fact.fights"]="≈ %s DPS à ton niveau, à %s près (bêta)",["cell.fights"]="≈ %s DPS",["beta.within"]="à %s DPS près   ·   bêta",["beta.even"]="même DPS, à %s près   ·   bêta",["tip.even"]="même DPS, à %s près",["tip.even.hold"]="même survie, à %s près",["tip.even.heal"]="mêmes soins, à %s près",
  ["origin.beta"]="Bêta : des combats simulés à ton niveau, seul contre une créature du même niveau, une vingtaine de secondes. Ses règles ont été vérifiées sur un millier de vrais personnages. Ta façon de jouer pèse plus que le calcul : la marge en tient compte.",
  ["fact.gain"]="Statistiques utiles supérieures",
  ["fact.loss"]="Statistiques utiles inférieures",

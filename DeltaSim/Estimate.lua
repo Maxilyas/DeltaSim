@@ -128,6 +128,8 @@ local function grip(ref,p)
   end
  end
 end
+-- The same differences asked once more: their steps count for one question more.
+function Q.again(terms) for _,t in ipairs(terms) do local s=t.step;s.use,s.count=max(s.use,abs(t.times)),s.count+1 end end
 -- The differences between the present profile and p, as steps with a number of times. The second value names what no
 -- step can say: those profiles fight.
 function Q.read(m,p)
@@ -304,6 +306,7 @@ function Q.measure(m,s,n,run)
   jobs[#jobs+1],kept[#kept+1]=p,s.held
  end
  if #jobs>0 then run(jobs,n,kept) end
+ m.turn=(m.turn or 0)+1;s.turn=m.turn
  -- What each technique did weighs ten times what the fights are worth, and nobody asks it of a step.
  s.held.agg=nil
  note(m,s)

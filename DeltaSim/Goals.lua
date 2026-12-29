@@ -971,6 +971,7 @@ local function prepare(work)
  local shield=role and S.roles.shield(role)
  if G.facts then
   local before=F.total(work.base)
+  work.told=S.beta.ask()
   -- The off hand needs proof of Dual Wield: the client says so, or a weapon is already there. A role that does not strike
   -- with that hand wants no weapon in it, and one that holds a shield no weapon that fills both. Who fights with a two-hander
   -- and holds one wants another: from level 20, the day of Slam, the techniques of Arms are made for it.
@@ -1035,7 +1036,9 @@ local function prepare(work)
      -- What the place becomes, with the piece alone or with the object of the other hand: the facts when they are worth
      -- showing, what they weigh, and what makes them doubtful.
      local function read(with)
+      S.beta.asked=work.told
       local r=F.row(free and slot==17 and bare or work.base,free and slot==17 and empty or before,row.item,slot,with)
+      S.beta.asked=nil
       -- A type to learn for a weapon that waits for a level too: two waits, nothing to do today.
       if r.error or r.errand and G.low and reach>S.live.level then return end
       local up,down,more=W.balance(r.list)
@@ -1248,6 +1251,16 @@ function G.forget()
  G.recommended,G.collected,G.ready,G.facts,G.quiet,G.fixed,G.sign,G.checked=nil,nil,nil,nil,nil,nil,nil,nil
  settle()
 end
+-- A few more fights below level 60, for the Workshop or for a piece of the bags: nothing that these places were read with has moved.
+local function still(now)
+ local told=G.sign and G.facts and G.work and G.work.told
+ if not told or not told.model then return false end
+ local before=G.sign.context.fights
+ G.sign.context.fights=now.context.fights
+ if S.same(G.sign,now) and S.beta.still(told) then return true end
+ G.sign.context.fights=before
+ return false
+end
 local kind
 local function same()
  local now=F.available() and "statistics" or S.ep and "points" or "damage"
@@ -1292,7 +1305,8 @@ local function turn()
  -- once when the sheet or the fight just changed, even in the middle of a series.
  if not G.checked or not G.holding and since(G.checked)>=500 then
   G.checked=clock()
-  if not S.same(G.sign,signature()) then G.preempt();launch() end
+  local now=signature()
+  if not S.same(G.sign,now) and not still(now) then G.preempt();launch() end
  end
  if G.quiet and not G.later then rest();redraw();reply();return end
  -- A drawing has a frame of its own: on top of a slice of fights it would be felt.

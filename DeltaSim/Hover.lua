@@ -353,6 +353,7 @@ local function sure(v,context,expand,plain)
  if v.delta then return T("tip.score") end
  local fights=expand and not plain and v.facts and v.facts.fights
  -- What pulls each way is under this line, a picture before each side: no sentence for it.
+ if fights and V.even(v,fights) then return T("context.beta").." · "..T(S.facts.said("tip.even",fights),S.facts.within(fights)).." · "..T("tip.beta") end
  if fights then return T("context.beta").." · "..(V.against(v) and S.facts.gap(fights).." " or "").."± "..S.facts.within(fights)..(fights.side and "" or " DPS").." · "..T("tip.beta") end
  if expand and not plain and v.open=="mixed" and S.path.parted(v) then return end
  return V.unsure(v)

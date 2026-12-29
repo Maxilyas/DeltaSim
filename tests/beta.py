@@ -55,6 +55,125 @@ def session(name,level,beta=True,worn=None,lang='fr'):
     if beta:vm.execute('B.set(true);assert(B.on());settle()')
     return vm
 
+def spared(name,level):
+    """The goals are not searched again for fights that change nothing of them, and the Workshop only reads the lines that the fights speak of:
+    a search and a list made from nothing say the same, to the last digit."""
+    vm=session(name,level)
+    vm.execute('DeltaSimDB.goalsAuto=true;if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end')
+    print(vm.execute('''
+local E,G,R=S.essential,S.goals,S.workshop.rooms.pieces
+local function flat(v,deep)
+ if type(v)=="number" then return ("%.17g"):format(v) elseif type(v)~="table" then return type(v)=="function" and "f" or tostring(v) elseif deep>6 then return "." end
+ local keys,out={},{};for k in pairs(v) do if type(k)~="table" and k~="info" and k~="item" then keys[#keys+1]=k end end
+ table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+ for j,k in ipairs(keys) do out[j]=tostring(k)..":"..flat(v[k],deep+1) end
+ return "{"..table.concat(out,",").."}"
+end
+local function goals() local out={};for _,row in ipairs(G.rows) do out[#out+1]=row.key..flat(row.values,0) end;table.sort(out);return table.concat(out,"\\n") end
+local function list() local out={};for j,row in ipairs(R.shown) do out[j]=row.key..flat(row.change,0)..tostring(row.rank)..("%.17g"):format(row.order) end;return table.concat(out,"\\n") end
+local function page() E.navigate(2);S.Draw();settle();pcall(mockDrain,20000);settle();assert(not G.error and not S.lastDrawError,G.error or S.lastDrawError) end
+local function room(slot) E.lab("pieces",slot);S.Draw();settle();S.Draw();settle();assert(not S.lastDrawError,S.lastDrawError) end
+page();page()
+local work,stamp,places=G.work,B.stamp,goals()
+-- What the lists of the Workshop ask for moves the stamp of the fights. The places that read none of it stand.
+local kept,again=0,0
+for _,slot in ipairs({16,13,1,8,10,11}) do
+ room(slot)
+ local before=B.stamp;page()
+ if before~=stamp then if G.work==work then kept=kept+1 else again=again+1 end end
+ work,stamp=G.work,B.stamp
+ local now=goals();G.forget();page();assert(goals()==now,"a search from nothing says something else after place "..slot);work,stamp=G.work,B.stamp
+end
+-- The list: other fights are over, only some of its lines are read again. A piece on the screen may play its own meanwhile: until none does.
+local calls,row=0,F.row;function F.row(...) calls=calls+1;return row(...) end
+local function read(whole) R.known=nil;if whole then R.plain=nil end;S.bench.show("nobody",{});calls=0;room(16);return calls end
+local all
+for i=1,30 do local turns=B.turns;all=read(true);if B.turns==turns then break end;assert(i<30,"the fights never end") end
+local whole=list();local some=read();assert(list()==whole,"another list");F.row=row
+assert(some>0 and some<.7*all,some.." of "..all)
+return string.format("%s %d: %d searches spared, %d done again, %d lines read in place of %d, the same numbers OK",B.who(),level,kept,again,some,all)'''))
+
+def stale():
+    """What a list of the Workshop or a search of the goals keeps from the one before falls with all that weighs in it: the talents that he
+    tried and then learned, where his talents go, a second weapon, plate, a point of weapon skill. The same words as read from nothing."""
+    HELP='''
+E,G,R=S.essential,S.goals,S.workshop.rooms.pieces
+DeltaSimDB.goalsAuto=true;if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+-- More fights of his own move the whole of it, and how sure a line is: no part of what is asked here.
+local loose={dps=true,margin=true,low=true,high=true,n=true}
+local function flat(v,deep)
+ if type(v)=="number" then return ("%.10g"):format(v) elseif type(v)~="table" then return type(v)=="function" and "f" or tostring(v) elseif deep>6 then return "." end
+ local keys,out={},{};for k in pairs(v) do if type(k)~="table" and k~="info" and k~="item" and not loose[k] then keys[#keys+1]=k end end
+ table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+ for j,k in ipairs(keys) do out[j]=tostring(k)..":"..flat(v[k],deep+1) end
+ return "{"..table.concat(out,",").."}"
+end
+function rest() for i=1,60 do pcall(mockDrain,3000);if not (B.awake or not S.auto.idle() or R.reading) then break end end;assert(not G.error and not S.lastDrawError and not B.lastError,tostring(G.error)..tostring(S.lastDrawError)..tostring(B.lastError)) end
+function page(n) for i=1,2 do E.navigate(n);S.Draw();rest() end end
+function room(slot) E.lab("pieces",slot);S.Draw();rest();S.Draw();rest() end
+local function goals() local out={};for _,row in ipairs(G.rows) do out[#out+1]=row.key..flat(row.values,0) end;table.sort(out);return table.concat(out,"\\n") end
+local function list() local out={};for j,row in ipairs(R.shown) do out[j]=row.key..flat(row.change,0)..("%.10g"):format(row.order) end;return table.concat(out,"\\n") end
+-- Fights of a weapon that he looks at: the list is read again for them.
+function fight() local n=B.stamp;for _,one in ipairs(pieces(400,3)) do if one.item.info.low then lines(one.item.id);rest();if B.stamp>n then break end end end end
+function whole(slot,why)
+ local function again() R.known=nil;S.bench.show("nobody",{});room(slot) end
+ page(4);room(slot)
+ -- Until a piece on the screen asks for no fight of its own any more: the list that is kept is the one that is compared.
+ for i=1,30 do local turns=B.turns;again();if B.turns==turns then break end;assert(i<30,"the fights never end") end
+ local kept=list();R.plain=nil;B.learnt();again();assert(kept==list(),"the list keeps an answer of before: "..why)
+ page(2);local kept=goals();G.forget();page(2);assert(kept==goals(),"the goals keep an answer of before: "..why)
+end
+'''
+    def client(name,level):
+        vm=session(name,level);vm.execute(HELP,name='tests/beta.py');return vm
+    vm=client('ROGUE',40)
+    vm.execute('''
+learned="-320033011201131";mockEvent("PLAYER_TALENT_UPDATE");rest();room(16)
+assert(S.workshop.change(function(z) z.talents=DeltaSimCharacter.ParseTalentString("025300002-3200330212012321351") end,"talents"));rest();room(16)
+learned="025300002-3200330212012321351";mockEvent("PLAYER_TALENT_UPDATE");rest();assert(S.same(S.live.talents,S.sheet.talents))
+fight();whole(16,"talents tried, then learned")
+for j,build in ipairs(S.companion.builds()) do if j<=3 then room(16);S.companion.choose(build);rest();fight();whole(16,"where his talents go") end end''')
+    vm=client('WARRIOR',20)
+    vm.execute('''
+local both=false;CanDualWield=function() return both end
+local one;for id,i in pairs(db.items) do if i.wt=="Sword" and i.hand~=4 and i.low and not i.suffix and (W.reach(id) or 99)<=19 and (W.reach(id) or 0)>=15 and (not one or id<one) then one=id end end
+worn39[16],worn39[17]=one,nil;mockEvent("PLAYER_EQUIPMENT_CHANGED",16);S.read(true);rest();room(17)
+both=true;fight();whole(17,"a second weapon")''')
+    vm=client('PALADIN',40)
+    vm.execute('''
+local plate=false;C_PlayerInfo={CanUseItem=function(id) return (DeltaSimHeavyArmor[id] or 0)<4 or plate end}
+for slot,id in pairs(worn39) do if (DeltaSimHeavyArmor[id] or 0)>=4 then worn39[slot]=nil end end
+mockEvent("PLAYER_EQUIPMENT_CHANGED",5);S.read(true);rest();room(5)
+local function waits() local n=0;for _,row in ipairs(R.shown) do if row.change and row.change.armor then n=n+1 end end;return n end
+assert(waits()>0);plate=true;fight();page(2);room(5);assert(waits()==0,waits().." pieces of plate still wait for a trainer");whole(5,"plate")''')
+    vm=client('PALADIN',40)
+    vm.execute('''
+local lacks={}
+C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="line "..id,rank=200-(lacks[id] or 0),maxRank=200,modifier=0} end}
+local function find(kind) local best;for id,i in pairs(db.items) do if i.wt==kind and i.hand==4 and i.low and not i.suffix and (W.reach(id) or 99)<=40 and (W.reach(id) or 0)>=32 and M.fits(i,16) and (not best or id<best) then best=id end end;return best end
+worn39[16],worn39[17]=find("Sword"),nil;lacks[55]=40
+mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockEvent("SKILL_LINES_CHANGED");S.read(true);rest()
+assert(S.workshop.change(function(z) local ok,why=M.equip(z,16,find("Mace"));if not ok then return why end end,"mace"));rest();room(16)
+lacks[55]=0;mockEvent("SKILL_LINES_CHANGED");rest();whole(16,"a point of weapon skill")''')
+    print("What the lists keep falls with the talents learned, where they go, a second weapon, plate and a point of weapon skill OK")
+
+def paired(name):
+    """A piece changed with the page Combat open: that page and the pieces under the mouse both ask for fights. One waits for the other, and
+    both end: in turns, each would throw away what the other began, image after image."""
+    vm=session(name,40)
+    print(vm.execute('''
+if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.navigate(3);S.Draw();settle()
+local other;for _,one in ipairs(pieces(400,3)) do if one.item.info.low and one.slot==16 then other=one.item.id;break end end
+worn39[16]=other;if db.items[other].hand==4 then worn39[17]=nil end
+mockEvent("PLAYER_EQUIPMENT_CHANGED",16);for i=1,3 do advance() end;S.Draw()
+for _,one in ipairs(pieces(60,7)) do lines(one.item.id) end
+assert(B.awake and S.fight.hungry())
+local turns,images=B.turns,0
+while B.awake or S.fight.hungry() do images=images+1;assert(images<1500,"each throws away what the other began");advance() end
+assert(B.turns>turns)
+return string.format("%s 40: the page Combat and the pieces under the mouse end their fights in %d images OK",B.who(),images)'''))
+
 def switch(name,level):
     """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
     vm=session(name,level,False)
@@ -130,7 +249,7 @@ for _,one in ipairs(list) do
   assert(face~="up" or low>=0 and gap>0,one.item.info.name);assert(face~="down" or high<=0 and gap<0,one.item.info.name)
   local fights=row.list.fights
   if fights then
-   assert(fights.margin>=0 and fights.dps>0 and (V.lead(v)==fights or math.abs(fights.delta)<.05),one.item.info.name)
+   assert(fights.margin>=0 and fights.dps>0 and (V.lead(v)==fights or math.abs(fights.delta)<.05 or V.against(v)),one.item.info.name)
    -- When nothing helps to hold on, no answer is on the other side of its own number.
    local hold=false;for _,fact in ipairs(row.list) do if fact.delta and not fact.neutral and W.side(fact)~="kill" then hold=true end end
    if not hold and face=="up" then assert(fights.delta>0,one.item.info.name) elseif not hold and face=="down" then assert(fights.delta<0,one.item.info.name) end
@@ -477,10 +596,19 @@ for _,slot in ipairs(M.slots) do if S.live.gear[slot] then
     against=against+1
     local lead=S.verdict.lead(v);assert(lead~=fights and lead.delta>0,o.item.info.name.." is better for a loss")
    end
+   -- Nor is it better for a number that its margin takes back, where something else weighs more.
+   if v.direction and v.direction~="equal" and math.abs(fights.delta)<=fights.margin then
+    local lead=S.verdict.lead(v);assert(lead==fights or V.shade(v)=="same" and lead.delta*(v.direction=="gain" and 1 or -1)>0,o.item.info.name.." is told by a guess")
+   end
   end
  end
 end end
 assert(slots>20,slots.." pieces")
+-- The boots of a player, 29 December 2026: three points of Strength pay for half a point of critical strikes, and the armor of plate decides.
+r=tell(275003);local fights=r.facts.fights
+assert(r.direction=="gain" and math.abs(fights.delta)<=fights.margin and V.lead(r).key=="armorValue" and V.shade(r)=="same",tostring(V.lead(r).key))
+local item=L.parse("item:275003")
+for _,deep in ipairs({"stats",true}) do assert(table.concat(V.lines(item,V.of(item,L.plan(item)),deep),"\\n"):lower():find(S.text("tip.even",S.facts.within(fights)):lower(),1,true),"what the fights say of them") end
 return string.format("What carries an answer: a guess is told and never advised first, %d pieces with their DPS and then their reason, %d better in spite of it OK",slots,against)'''))
 
 def company():
@@ -824,12 +952,13 @@ return table.concat(out,"\n")""")
     assert a==b,[p for p in zip(a.split("\n"),b.split("\n")) if p[0]!=p[1]][:3]
     print("%s %d: a list read over several images ends like one read at once, %s, %d lines OK"%(name,level,"with its fights" if beta else "statistics",len(a.split("\n"))))
 
-PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","waiting","beast","hunter")
+PARTS=("rare","spread","kept","tree","pole","switch","honest","coats","hands","blows","drawn","points","card","bar","sixty","roles","learned","early","real","screens","firm","company","waiting","beast","hunter","spared","stale","paired")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
     each=dict(waiting=[('WARRIOR',40,(20660,),(8380,)),('MAGE',40,(8408,),()),('ROGUE',40,(8621,),(1767,)),('DRUID.cat',40,(5201,),()),('PALADIN',40,(20918,),(20306,)),('SHAMAN.enhancement',40,(10412,),())],tree=[(name,) for name in ROLE if name not in HOLD],kept=[(name,) for name in ROLE if name not in ('ROGUE','WARRIOR',*HOLD)],honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
-     rare=[(name,42) for name in ROLE],
+     rare=[(name,42) for name in ROLE],spared=[(name,40) for name in ('PALADIN','ROGUE','WARLOCK','PALADIN.tank')],
+     paired=[('PALADIN',),('ROGUE',),('WARRIOR',)],
      spread=[(name,level,beta) for name,level in (('PALADIN',38),('ROGUE',30)) for beta in (False,True)],hands=[('ROGUE',),('WARRIOR',)],blows=[(20,),(40,)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

@@ -63,13 +63,17 @@ local function proven(base,kind)
 end
 F.proven=proven
 local function add(dst,stats,scale)
- for k,v in pairs(stats or {}) do
+ if not stats then return end
+ for k,v in pairs(stats) do
   dst[k]=(dst[k] or 0)+(scale and math.floor(v*scale/10000+.5) or v)
  end
 end
--- Totals of a sheet: raw item, suffix, enchant and set numbers, and one weapon per hand.
-function F.total(sheet)
- local t={stats={},weapons={}}
+-- Totals of a sheet: raw item, suffix, enchant and set numbers, and one weapon per hand. into: the last total that nobody reads any more, written
+-- over.
+function F.total(sheet,into)
+ local t=into or {stats={},weapons={},hands={}}
+ for k in pairs(t.stats) do t.stats[k]=nil end
+ for k in pairs(t.weapons) do t.weapons[k]=nil end
  for _,slot in ipairs(M.slots) do
   local id=sheet.gear[slot]
   local i=db.items[id]
@@ -87,7 +91,9 @@ function F.total(sheet)
      low=i.reduced.weaponDamageMin or low;high=i.reduced.weaponDamageMax or high
     end
     local flat=e and e.flat or 0
-    t.weapons[slot]={type=i.wt,speed=i.speed,low=low+flat,high=high+flat,dps=(low+high)*.5/i.speed+flat/S.roles.pace(i)}
+    local w=t.hands[slot] or {type=i.wt,speed=0,low=0,high=0,dps=0}
+    w.type,w.speed,w.low,w.high,w.dps=i.wt,i.speed,low+flat,high+flat,(low+high)*.5/i.speed+flat/S.roles.pace(i)
+    t.hands[slot],t.weapons[slot]=w,w
    end
   end
  end
@@ -376,17 +382,19 @@ function F.wearable(item)
  if ok and type(can)=="boolean" and not (issecretvalue and issecretvalue(can)) then return can end
  return nil
 end
+-- The total of the other outfit: nothing keeps it once its row is made.
+local tried
 -- One slot, from the totals of the worn equipment and at the worn enchant. mate is the object {id,suffix} that comes in
 -- the left hand with it, for who holds a staff today (Goals.lua): the list says its name.
 function F.row(base,before,item,slot,mate)
- local trial,err,code,lost=S.loot.trial(base,item,slot)
+ local trial,err,code,lost=S.loot.trial(base,item,slot,true)
  local plain
  -- An enchant that is not in the data would hide everything else. Leave it out of both sides and say so. At level 60
  -- the simulation still refuses.
  if code=="enchant_unknown" then
   local bare=M.copy(base)
   bare.ench[slot]=nil
-  trial,err,code=S.loot.trial(bare,item,slot)
+  trial,err,code=S.loot.trial(bare,item,slot,true)
   if trial then before,plain=F.total(bare),true end
  end
  if trial and slot==17 and item.info.wt~="Shield" and item.info.wt~="OffHand" and F.dual()==false then
@@ -400,7 +408,8 @@ function F.row(base,before,item,slot,mate)
  if trial then
   local e=M.enchant(trial,slot)
   row.ench,row.enchantName,row.enchantLost=trial.ench[slot],e and S.describe.enchant(e),lost and S.describe.enchant(lost)
-  local after=F.total(trial)
+  tried=F.total(trial,tried)
+  local after=tried
   row.list=F.diff(before,after)
   -- What changes in the other hand says so, even when nothing changes in this one.
   for _,fact in ipairs(row.list) do if fact.key=="dps" and fact.slot~=slot and fact.slot~=18 then fact.hand=fact.slot end end
@@ -442,7 +451,8 @@ function F.row(base,before,item,slot,mate)
   end
   -- What rises weighed against what falls (Path.lua): a trade-off whose balance holds whatever the weights is no trade-off any
   -- more, and a gain that the speed of the weapon or an hour of practice can turn is one.
-  row.list.fights=S.beta.tell(base,trial,slot,F.near,before,after)
+  -- What names this exchange for the lists that are read again: not with another enchant than the worn one.
+  row.list.fights=S.beta.tell(base,trial,slot,F.near,before,after,not plain and (mate and item.key.."+"..mate.id.."/"..(mate.suffix or 0) or item.key) or nil)
   row.tilt=S.path.tilt(row,item.id,base)
   if not row.swap and not row.hands then
    if row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true
@@ -523,7 +533,7 @@ events:SetScript("OnEvent",function(_,event)
   if event=="SKILL_LINES_CHANGED" then learned=true end
   if learned and not InCombatLockdown() and not UnitAffectingCombat("player") then
    learned=nil;lines={}
-   if F.available() and S.loot then S.loot.invalidate() end
+   if F.available() and S.loot then if S.beta then S.beta.learnt() end;S.loot.invalidate() end
   end
   return
  end
