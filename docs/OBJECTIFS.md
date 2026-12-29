@@ -20,7 +20,7 @@ Pour chaque lieu et chaque emplacement, un classement sur le papier retient quel
 
 **Le papier ne suffit pas au niveau 60.** Il connaît la classe, pas ce personnage, et il donne une prime aux pièces de l’ensemble porté. Jusqu’à la 0.47, un Druide Ours en ensemble de donjon lisait « Rien de mieux à trouver » là où l’Atelier montrait +2 % de survie. Dès que les combats ont dit ce que vaut un point de chaque statistique pour ce personnage, chaque lieu est donc relu avec ces valeurs, et ses meilleures pièces rejoignent la recherche (`widen`, `G.again`). Les armes et les pièces qui n’ont qu’un effet gardent l’ordre du papier.
 
-Mesuré sur vingt façons de jouer, une tenue chacune, contre toutes les pièces du jeu : 42 emplacements sur 280 où il manquait plus de 0,3 % avant, 8 après. « Rien de mieux » à tort : 14 avant, aucun après. La recherche dure 3 à 13 % de plus.
+Mesuré sur vingt façons de jouer, une tenue chacune, contre toutes les pièces du jeu : 42 emplacements sur 280 où il manquait plus de 0,3 % avant, 6 après. « Rien de mieux » à tort : 14 avant, aucun après. La recherche joue 1 à 9 % de combats de plus, et lit jusqu’à un tiers de pièces en plus (cinq personnages).
 
 ## L’ordre des lieux
 
