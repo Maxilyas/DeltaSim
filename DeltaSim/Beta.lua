@@ -372,7 +372,8 @@ DeltaSimStage.over(M,"build",function(build) return function(b,settings)
  -- role: the spells of a Mage follow the page that he reads, not only his talents.
  -- No skill of a weapon: it rises as he strikes, and the weapon stays. With that of today, a bow that adds seven points a second read "worse" beside
  -- a gun that he had used for forty levels. Both sides have a full one, as at level 60, and what is missing is told beside the answer (Facts.lua).
- b.lack,b.unlearned,b.shots,b.role=nil,supposed(b.taught),carried(),S.roles.now and S.roles.now.key or nil
+ -- fought: a fight that took place is played with the skill that he had there (Review.lua).
+ b.lack,b.unlearned,b.shots,b.role=b.fought and b.lack or nil,supposed(b.taught),carried(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
  -- A Consecration is for several: a tank meets two at once.
  for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] and not (holds() and key=="noConsecration") then p.options[key]=true end end

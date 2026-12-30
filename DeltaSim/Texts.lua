@@ -178,7 +178,7 @@ local T={
  ["review.stale"]="Relis ton équipement.",["review.sheet"]="Vérifie le niveau et les talents.",["review.fallback"]="Talents de secours",
  ["review.then"]="Équipement au départ",["review.now"]="Équipement actuel",["review.swings"]="Attaques",["review.spell"]="Sort #%d",
  ["review.off"]="Sans %s : l’estimation en tire %s DPS.",["review.offIn"]="Sans %s dans %d de tes %d combats : l’estimation en tire %s DPS.",["review.offSome"]="Sans %s dans %d de tes combats : l’estimation en tire %s DPS.",
- ["review.skill"]="%s %d/%d : tu rates plus que l’estimation, qui suppose une compétence au maximum.",["review.never"]="Jamais lancé ici : %s. L’estimation en tire %s DPS.",
+ ["review.skill"]="%s %d/%d : tu frappes moins fort que l’estimation, qui suppose une compétence au maximum.",["review.grown"]="%s %d/%d, comptée dans l’estimation. Avec une compétence au maximum, elle serait de %s DPS.",["review.never"]="Jamais lancé ici : %s. L’estimation en tire %s DPS.",
  ["review.unused"]="Aucune utilisation observée · %s. Vérifie sa disponibilité.",
  ["review.spell.13750"]="Poussée d’adrénaline",["review.spell.13877"]="Déluge de lames",["review.spell.3045"]="Tir rapide",["review.spell.19574"]="Courroux bestial",["review.spell.20216"]="Faveur divine",
  ["review.spell.12042"]="Pouvoir des Arcanes",["review.spell.11129"]="Combustion",["review.spell.12043"]="Présence spirituelle",
@@ -889,7 +889,7 @@ local T={
 ["play.poisons"]="Tes poisons, main droite puis main gauche",["play.poisonsTip"]="Clique pour comparer les paires de poisons.",
 ["poison.both"]="Les deux mains",["poison.bothTip"]="Les deux poisons ensemble : ce que l’un apporte dépend de l’autre.",["poison.aloneTip"]="Tous les rangs, pour cette main seule.",
 ["tips.hands"]="Main droite et main gauche",["tips.swapPoisons"]="Inverse tes deux poisons",["tips.poisons"]="Change tes poisons",["tips.swapHands"]="Échange tes deux armes",["tips.point"]="%d point de talent à placer",["tips.points"]="%d points de talent à placer",
- ["tips.pointsWhere"]="Tes talents",["tips.skill"]="Ta compétence n’est pas au maximum",["tips.skillWhy"]="Tes coups ratent plus souvent. Le DPS affiché suppose une compétence au maximum : le tien est plus bas. Elle monte en frappant avec cette arme.",["tips.pointsWhy"]="Un point qui attend ne rapporte rien. L’Atelier montre ce que chaque talent apporterait.",["tips.bare"]="%d pièce sans enchantement",["tips.bares"]="%d pièces sans enchantement",
+ ["tips.pointsWhere"]="Tes talents",["tips.skill"]="Ta compétence n’est pas au maximum",["tips.skillWhy"]="Tes attaques auto perdent %d %% de leurs dégâts pour l’instant. Le DPS affiché suppose une compétence au maximum. Elle monte en frappant avec cette arme ; contre une créature de niveau %d, tu ne perds presque rien.",["tips.skillShots"]="Tes tirs ratent plus souvent. Le DPS affiché suppose une compétence au maximum. Elle monte en tirant avec cette arme.",["tips.pointsWhy"]="Un point qui attend ne rapporte rien. L’Atelier montre ce que chaque talent apporterait.",["tips.bare"]="%d pièce sans enchantement",["tips.bares"]="%d pièces sans enchantement",
  -- What to put on a weapon below level 60: an oil, a stone.
  ["coat.flat"]="+%d dégâts par coup",["coat.one"]="Ton arme n’a ni huile ni pierre.",["coat.both"]="Tes deux armes n’ont ni huile ni pierre.",["coat.other"]="Ton arme de main gauche n’a ni huile ni pierre.",
  ["coat.why"]="L’effet est temporaire, et l’enchantement de l’arme reste.",
@@ -1563,8 +1563,8 @@ local T={
  ["goal.questOpen"]="Quête utile ici : %s.",["goal.questsOpen"]="Quêtes utiles ici : %s.",
  ["goal.questTaken"]="Déjà dans ton journal : %s.",["goal.questsTaken"]="Déjà dans ton journal : %s.",
  -- Weapon skills.
- ["fact.skill"]="Compétence %s %d/%d",["fact.skillMine"]="Ton arme : %s %d/%d",["skill.raise"]="Compétence %s %d/%d, à monter",["fact.skillFull"]="Compétence %s %d/%d, comptée au maximum",["cell.skill"]="%s %d/%d",
- ["fact.unskilled"]="% de toucher et de critique au début",["cell.unskilled"]="% toucher/crit. au début",["brief.unskilled"]="maîtrise %d/%d",["short.unskilled"]="maîtrise %d",
+ ["fact.skill"]="Compétence %s %d/%d",["fact.skillMine"]="Ton arme : %s %d/%d",["skill.raise"]="Compétence %s %d/%d, à monter",["skill.weak"]="%s %d/%d : bien plus faible au début, à monter",["fact.skillFull"]="Compétence %s %d/%d, comptée au maximum",["cell.skill"]="%s %d/%d",
+ ["fact.unskilled"]="% aux attaques auto au début",["cell.unskilled"]="% attaques auto au début",["brief.unskilled"]="maîtrise %d/%d",["short.unskilled"]="maîtrise %d",
  ["fact.dagger"]="Attaque sournoise et Embuscade demandent une dague en main droite.",
  ["fact.swap.blade"]="Sans Attaque sournoise ni Embuscade",["fact.swap.dagger"]="Pour Attaque sournoise et Embuscade",
  ["cell.swap.blade"]="sans dague",["cell.swap.dagger"]="une dague",

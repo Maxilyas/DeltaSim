@@ -434,12 +434,14 @@ cannot=setmetatable({},{__index=function(_,id) local i=DeltaSimCatalog.items[id]
 start()
 local v=verdictOf(sword).rows[1]
 local fact={};for _,f in ipairs(v.facts) do fact[f.key]=f end
--- The rule of the client's Skills panel: 0.04 % of hit and critical strike a point.
-assert(fact.skill.rank==1 and math.abs(fact.unskilled.delta+149*.04)<1e-9)
+-- The table of WoWSims, that the fights of a Paladin settled against the panel of the client: thirty points behind, a plain blow is worth next to nothing.
+assert(fact.skill.rank==1 and fact.unskilled.delta==-94)
+local lost={};for _,lag in ipairs({0,5,12,22,37,60}) do lost[#lost+1]=math.floor(S.facts.early({skill=150-lag})+.5) end
+assert(table.concat(lost," ")=="0 3 21 58 94 94",table.concat(lost," "))
 local body=tooltip(mockItem(sword))
 assert(not body:find("au début",1,true) and not body:find("Compétence Épées",1,true),body)
 function IsShiftKeyDown() return true end;body=tooltip(mockItem(sword));IsShiftKeyDown=nil
-assert(body:find("Compétence Épées 1/150, comptée au maximum",1,true) and body:find("-6 % de toucher et de critique au début",1,true),body)
+assert(body:find("Compétence Épées 1/150, comptée au maximum",1,true) and body:find("-94 % aux attaques auto au début",1,true),body)
 -- A Rogue leaves the dagger: what he loses is said beside what he wins, and nothing is chosen for him.
 assert(v.open=="mixed" and v.swap=="blade" and V.label(v)=="Sans Attaque sournoise ni Embuscade" and v.warnings[1]:find("dague en main droite",1,true),V.label(v))
 -- A mace was never learned: said, and never an advice.
@@ -454,12 +456,12 @@ for _,one in ipairs(G.rows) do for _,value in pairs(one.values) do if one.item.i
 skills[43]={"Épées",60};skills[44]={"Haches",5};worn[16]=sword;mockBags[0]={mockItem(axe)}
 mockEvent("SKILL_LINES_CHANGED");mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockEvent("BAG_UPDATE_DELAYED");settle()
 row=verdictOf(axe).rows[1];fact={};for _,f in ipairs(row.facts) do fact[f.key]=f end
-assert(fact.weaponType and not fact.weaponType.blocks and row.open~="type" and math.abs(fact.unskilled.delta+55*.04)<1e-9 and fact.unskilled.neutral,tostring(row.open))
+assert(fact.weaponType and not fact.weaponType.blocks and row.open~="type" and fact.unskilled.delta==-94 and fact.unskilled.neutral,tostring(row.open))
 local told=row.direction;skills[44]={"Haches",60};mockEvent("SKILL_LINES_CHANGED");settle();assert(verdictOf(axe).rows[1].direction==told);skills[44]={"Haches",5};mockEvent("SKILL_LINES_CHANGED");settle()
 -- A point won in a fight is read after it. Nearly equal skills are written without counting.
 mockCombat=true;skills[44]={"Haches",50};mockEvent("SKILL_LINES_CHANGED");assert(S.facts.skills():find("44:5/",1,true))
 mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(S.facts.skills():find("44:50/",1,true))
-row=verdictOf(axe).rows[1];for _,f in ipairs(row.facts) do if f.key=="unskilled" then assert(f.neutral and math.abs(f.delta+.4)<1e-9) end;if f.key=="skill" then assert(f.rank==50) end end
+row=verdictOf(axe).rows[1];for _,f in ipairs(row.facts) do if f.key=="unskilled" then assert(f.neutral and f.delta==-94) end;if f.key=="skill" then assert(f.rank==50) end end
 -- The client says that this very piece can be used: nothing contradicts it.
 skills[44]=nil;cannot[axe]=false;mockEvent("SKILL_LINES_CHANGED");settle();assert(verdictOf(axe).cause~="untrained");cannot[axe]=true;S.changed();S.auto.reset();settle();assert(verdictOf(axe).cause=="untrained")
 -- No weapon line at all, secret or failing answers: nothing is claimed.
@@ -486,7 +488,7 @@ for _,e in ipairs(S.essentialModel().items) do if e.id==3935 then e.open() end e
 for id,i in pairs(DeltaSimCatalog.items) do if i.ranged==3 and (DeltaSimLevels[id] or 99)<=27 and i.ilvl and i.ilvl>=28 and not i.suffix then gun=id elseif i.ranged==2 and (DeltaSimLevels[id] or 99)<=27 and not i.suffix then cross=id end end
 mockBags[0]={mockItem(gun),mockItem(cross)};cannot[cross]=true;start()
 local row=verdictOf(gun).rows[1];local cost for _,f in ipairs(row.facts) do if f.key=="unskilled" then cost=f end end
-assert(DeltaSimCatalog.items[2505].ranged==1 and math.abs(cost.delta+134*.04)<1e-9 and cost.neutral and row.direction=="gain",tostring(row.open))
+assert(DeltaSimCatalog.items[2505].ranged==1 and math.abs(cost.delta+100*(1-.682/(.95*1.15)))<1e-6 and cost.neutral and row.direction=="gain",tostring(row.open))
 assert(verdictOf(cross).cause=="untrained" and tooltip(mockItem(cross)):find("tirer à l’arbalète",1,true))
 ''')
     # Paladin: two learned types with the same skill are read like any other pair.
@@ -500,7 +502,7 @@ for _,f in ipairs(one.facts) do assert(f.key~="unskilled") end
 function IsShiftKeyDown() return true end
 -- A full skill is no news.
 assert(not tooltip(mockItem(pick.Mace1)):find("Compétence",1,true))
-assert(verdictOf(pick.Mace2).rows[1].open~="type" and tooltip(mockItem(pick.Mace2)):find("-4,6 % de toucher et de critique au début",1,true))
+assert(verdictOf(pick.Mace2).rows[1].open~="type" and tooltip(mockItem(pick.Mace2)):find("-94 % aux attaques auto au début",1,true))
 assert(verdictOf(pick.Polearm2).cause=="untrained")
 ''')
     print("Weapons: skill, cost, types never learned, points won in a fight, silent client, three classes OK")

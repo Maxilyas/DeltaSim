@@ -404,7 +404,7 @@ local function clumsy()
  local worst=S.facts.behind(S.live.gear,K.refused)
  if not worst then return end
  local T,own=S.text,worst.own
- return {free=true,key="tip/skill",rows={},name=own.name.." "..own.rank.."/"..own.max,caption=T("tips.skill"),note=T("tips.skillWhy"),enchant={icon=worst.info.icon},
+ return {free=true,key="tip/skill",rows={},name=own.name.." "..own.rank.."/"..own.max,caption=T("tips.skill"),note=T(worst.info.ranged and "tips.skillShots" or "tips.skillWhy",math.floor(S.facts.early(own)+.5),math.floor(own.skill/5)+1),enchant={icon=worst.info.icon},
   go=function() K.refuse(worst.slot,"skill");S.essential.tip=nil end,label=T("coat.hush"),quiet=true}
 end
 function K.rows()

@@ -544,10 +544,10 @@ real();Log.set(true)
 function fight(n) for i=1,n do battle{target=boar,seconds=10+i%5,casts={1752},swings={[0]=4},spells=dealt{[6603]=200+i,[1752]=120}} end end
 local function login(first,reload) mockEvent("PLAYER_ENTERING_WORLD",first,reload) end
 function sent(all) local text,n=Log.text(all);local seen=select(2,text:gsub(" C%d+;",""));assert(seen==n and tonumber(text:match("^[^;]*;[^;]*;[^;]*;[^;]*;(%d+)"))==n,n);return n end
--- A book of before says nothing of it: all of them, and no button.
-fight(6);S.state.log.from=nil;assert(not Log.session() and sent()==6)
+-- A book of before says nothing of it: all of them, and no button. It begins at its next fight, even when a reload brought this version.
+fight(5);S.state.log.from=nil;assert(not Log.session() and sent()==5);login(false,true);fight(1);assert(Log.session()==1 and sent()==1)
 -- He logs in: until he fights, still those of before. Then the new ones alone.
-login(true,false);assert(sent()==6);fight(4);assert(Log.session()==4 and sent()==4 and sent(true)==10)
+login(true,false);assert(sent()==1);fight(4);assert(Log.session()==4 and sent()==4 and sent(true)==10)
 -- A loading screen, then a reload of the window: the same session.
 login(false,false);fight(1);login(false,true);fight(2);assert(Log.session()==7 and sent()==7)
 login(true,false);assert(Log.session()==7,"the last ones, as long as he has not fought");fight(3);assert(sent()==3 and sent(true)==16)
@@ -562,6 +562,36 @@ for _,odd in ipairs({"x",-4,1e9,{}}) do local broken=M.copy(S.state.log);broken.
 Log.clear();assert(Log.text()=="" and not Log.session())
 ''')
     print("The text to copy: the last session first, a loading screen and a reload change nothing, all of them on demand OK")
+
+def handled():
+    """A fight is played with the skill that he had there, and the page says what a full one would do. A Paladin who took a mace at 176 of 225 did half of
+    what a full skill does (30 December 2026)."""
+    vm=session("PALADIN",42,"retribution")
+    vm.execute('S.state.talentString="05305210220001--05033001";S.read();mockDrain(60000)')
+    vm.execute('''
+S.beta.set(true);mockDrain(60000);RANK=165
+C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="ligne "..id,rank=RANK,maxRank=210,modifier=0} end}
+local function skill(n) RANK=n;mockEvent("SKILL_LINES_CHANGED");mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000) end
+local own=assert(DeltaSimCatalog.items[S.live.gear[16]],"no weapon");assert(own.low)
+murloc={level=42,id=1190,name="Murloc"}
+local function fight()
+ battle{target=murloc,seconds=26,casts={20271,20271},swings={[0]=9},spells=dealt{[6603]=300,[20467]=620}}
+ local r=S.state.reviews[1];real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw();assert(not S.busy and r.model and not S.lastDrawError,S.lastDrawError);return r
+end
+skill(165);local late=fight()
+assert(late.snapshot.sheet.lack[16]==45 and late.advice and late.advice:find("165/210",1,true) and late.advice:find("maximum",1,true) and texts():find("165/210",1,true),tostring(late.advice))
+-- Kept with the fight: once his skill is full, the same fight is worth the same.
+local before=late.model;skill(210);Rv.compare();mockDrain(400000);assert(math.abs(late.model-before)<.02*before and late.advice:find("165/210",1,true),late.advice)
+local whole=fight();assert(not whole.snapshot.sheet.lack and not (whole.advice or ""):find("/210",1,true) and before<.75*whole.model,before.." "..whole.model)
+-- A few points are no news, and count.
+skill(203);local near=fight();assert(near.snapshot.sheet.lack[16]==7 and not (near.advice or ""):find("/210",1,true) and near.model<=whole.model)
+-- What a piece is worth never asks for his skill.
+assert(not S.loot.baseline().lack)
+-- A creature far under him: nothing is lost there.
+skill(165);murloc={level=33,id=1190,name="Murloc"};local low=fight();assert(low.snapshot.sheet.lack[16]==45 and low.model>1.3*before,low.model.." "..before)
+print(("165 of 210: %.0f DPS, full: %.0f; on a creature of level 33: %.0f"):format(before,whole.model,low.model))
+''')
+    print("A real fight is played with the skill of its weapon, and says what a full one would do OK")
 
 def way():
     """The real DPS level after level and weapon by weapon: the sums of the fights themselves, a margin that holds, and
@@ -676,7 +706,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","since","helped","paused","claimed","rival","off","full","way","healer")
+PARTS=("low","book","since","handled","helped","paused","claimed","rival","off","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

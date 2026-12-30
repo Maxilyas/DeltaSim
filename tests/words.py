@@ -181,7 +181,7 @@ return table.concat(out,", ")''')
     print(lang+": "+words+": in their place in the small windows and on the page of a piece OK")
 
 def unskilled(lang):
-    """At level 60 the DPS supposes a skill at its maximum. Who is far from it reads so, once, with no number, and can hush it."""
+    """At level 60 the DPS supposes a skill at its maximum. Who is far from it reads so, once, with what it takes from his plain attacks, and can hush it."""
     import advice
     vm=advice.session('PALADIN','retribution',60,'Alliance','16=20504,1=16727,5=16726',lang=lang)
     if ui.FONTS:vm.globals().mockWidth=ui.game_width
@@ -192,7 +192,8 @@ C_SkillInfo={GetSkillLineInfoByID=function(id) return {name=id==55 and "Épées 
 function lines() mockEvent("SKILL_LINES_CHANGED");mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000) end
 function tip() for _,e in ipairs(S.tips.rows()) do if e.key=="tip/skill" then return e end end end
 lines();local e=assert(tip());assert(e.name=="Épées à deux mains 242/300" and e.caption==T("tips.skill") and not e.worth and not e.rows[1])
-assert(not (e.note..e.caption):find("%d"),"a number that nobody proved")
+-- 58 points behind: what was measured at that distance, and the level of the creatures where nothing is lost.
+assert(e.note==T("tips.skillWhy",94,49),e.note)
 if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
 S.essential.navigate(1);S.Draw();mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
 for _,one in ipairs(S.essentialModel().items) do if one.key=="tip/skill" then found=one end end;assert(found,"not on the page");found.open();S.Draw();assert(not S.lastDrawError,S.lastDrawError)
@@ -207,7 +208,7 @@ S.state.refused=nil;RANK=286;lines();assert(not tip(),"a few points are no news"
         vm=advice.session(token,role,60,'Alliance','16=17075' if role=='tank' else '',lang='fr')
         if role=='tank':vm.execute('assert(DeltaSim.measure=="hold")')
         vm.execute('C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="Ligne "..id,rank=1,maxRank=300,modifier=0} end};mockEvent("SKILL_LINES_CHANGED");mockDrain(60000);for _,e in ipairs(DeltaSim.tips.rows()) do assert(e.key~="tip/skill") end')
-    print(lang+": 242 of 300 with the sword in his hands, said once and without a number, on a page where it holds OK")
+    print(lang+": 242 of 300 with the sword in his hands, said once with what it costs, on a page where it holds OK")
 
 def fishing(name,level):
     """With a fishing pole in hand, his two blades are in his bags. They are what he wears: no arrow on them, no second copy, and no oil that lacks."""
@@ -278,7 +279,8 @@ for _,way in ipairs({"new","worn","both"}) do
   assert(way_==was[1] and number==was[2] and face==was[4],db.items[id].name..", "..way..": "..tostring(way_).." "..number.." for "..tostring(was[1]).." "..was[2])
   -- Another type, far behind, and a gain: one line says it. Nothing else changes in the tooltip.
   local other=line.name~=own and line.rank<line.max-10
-  local said=S.text("skill.raise",line.name,line.rank,line.max)
+  -- Sixty points behind, a plain blow is worth next to nothing. A shot misses more, and that is all.
+  local said=S.text(ranged and "skill.raise" or "skill.weak",line.name,line.rank,line.max)
   assert((text:find(said,1,true)~=nil)==(other and face=="up"),text)
   if other and face=="up" then told=told+1 else assert(text==was[3],text.."\\n--\\n"..was[3]) end
   local long=select(3,read(id,true));if other and row.facts then assert(long:find(S.text("fact.skillFull",line.name,line.rank,line.max),1,true),long);types[line.name]=true end

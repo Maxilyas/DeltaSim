@@ -7,7 +7,7 @@
 La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour tous les rôles (`/dsim bilan`) :
 
 - son vrai DPS, technique par technique : combien de fois, et combien par coup, ratés compris ;
-- là où ses combats sont simulés, au niveau 60 et dans la bêta, le même combat rejoué à côté avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) : le rang exact de chaque amélioration et les bonus du monde. L’infobulle des barres les nomme ;
+- là où ses combats sont simulés, au niveau 60 et dans la bêta, le même combat rejoué à côté avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) : le rang exact de chaque amélioration et les bonus du monde. L’infobulle des barres les nomme. La [compétence de son arme](PROGRESSION.md#compétences-darmes) est celle qu’il avait (`F.lacking`). Quand elle manquait de quinze points ou plus, la page dit ce que l’estimation serait avec une compétence pleine ;
 - la technique qui manque le plus, quand le joueur la connaît, qu’elle pèse au moins 8 % de l’estimation et qu’il ne l’a jamais lancée : « Jamais lancé ici : Horion sacré. L’estimation en tire 33 DPS. » C’est un constat. Rien n’est dit d’un sceau, d’un poison, d’un totem ou d’une aura, qui peuvent être là avant le combat, ni quand le jeu ne dit pas ce qui a été lancé ;
 - ou ce qu’il a oublié de mettre sur lui, quand cela compte davantage : « Sans Aspect du faucon : l’estimation en tire 14 DPS. » Sur tout un niveau : « dans 37 de tes 68 combats ». [Le détail](#ce-quil-avait-oublié-de-mettre-sur-lui) ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
@@ -45,7 +45,7 @@ Qui soigne lit ses soins par seconde, sort par sort : combien de fois, et combie
 
 ## Le carnet
 
-**Le carnet est éteint au départ.** Allumé, il garde les 400 derniers combats du personnage, d’au moins quatre secondes, dans les fichiers du joueur (`WTF/Account/…/SavedVariables/DeltaSim.lua`). **Copier mes mesures** ouvre une case où le texte se copie : d’abord les combats depuis sa dernière connexion, ou tout le carnet avec le bouton **Tout** (`L.session`, un nombre et aucune date ; ni un écran de chargement ni `/reload` ne comptent comme une connexion). La page donne aussi l’adresse d’une [demande GitHub](https://github.com/Maxilyas/DeltaSim/issues/new?template=mesures.yml). L’addon n’envoie rien : le jeu ne donne aucun accès à Internet.
+**Le carnet est éteint au départ.** Allumé, il garde les 400 derniers combats du personnage, d’au moins quatre secondes, dans les fichiers du joueur (`WTF/Account/…/SavedVariables/DeltaSim.lua`). **Copier mes mesures** ouvre une case où le texte se copie : d’abord les combats depuis sa dernière connexion, ou tout le carnet avec le bouton **Tout** (`L.session`, un nombre et aucune date ; ni un écran de chargement ni `/reload` ne comptent comme une connexion ; un carnet d’avant la 0.48.1 commence à son combat suivant). La page donne aussi l’adresse d’une [demande GitHub](https://github.com/Maxilyas/DeltaSim/issues/new?template=mesures.yml). L’addon n’envoie rien : le jeu ne donne aucun accès à Internet.
 
 ## Ce qui est gardé
 

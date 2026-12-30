@@ -59,6 +59,13 @@ La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.48.3
+
+- A weapon skill that is far behind costs much more than the game says, and it is now measured: thirty points under the defense of the creature, a plain blow is worth next to nothing. The tooltip said "-1.8% hit and crit at first". It now says "much weaker at first, raise it", and with Shift what your auto-attacks lose. The answer about an item does not change: both weapons still count with a full skill.
+- My real fights: each fight is now replayed with the skill that your weapon had, and the page says what a full skill would give.
+- The Gear page tells against which level of creatures you can raise your skill and lose almost nothing.
+- Copy my measures gave the whole logbook again after an update followed by /reload. Fixed.
+
 ## Changelog · 0.48.2
 
 - On a piece you wear, a small picture now shows the better item that you own, with its arrow. Hover to read its name and what you gain. An arrow alone on your own sword read as "this sword is better".
