@@ -216,6 +216,8 @@ local function readMeter(manual)
    r.rival=ctx and not ctx.boss and ctx.rival or nil
    r.label=r.rival and T("review.rival") or ctx and (ctx.boss or ctx.name) or T("review.session")
    r.snapshot=ctx and ctx.snapshot or nil
+   -- His weapon was as good as he handled it.
+   if r.snapshot then r.snapshot.sheet.fought,r.snapshot.sheet.lack=true,S.facts.lacking(r.snapshot.sheet.gear) end
    -- The same fight is played with what he had on him, not with the preparation of the workshop.
    if r.snapshot and ctx.seen then
     S.present.wear(r.snapshot.sheet,ctx.seen);S.present.used(r.snapshot.sheet,ctx.casts)
@@ -295,9 +297,12 @@ local function mixed(results,shares)
  return out
 end
 -- lost: what the best of his own buffs would have brought, and in how many of these fights he went without: {id, delta, fights, of}.
-local function advice(r,p,pressed,lost)
- -- The estimate supposes a full skill. With the weapon that he still holds, his own says more than anything else why he is under it.
- local worn=r.snapshot and r.snapshot.sheet and r.snapshot.sheet.gear
+-- grown: {own, what the estimate would be with a full skill}.
+local function advice(r,p,pressed,lost,grown)
+ -- What a skill that was behind cost him says more than anything else.
+ if grown then return T("review.grown",grown.own.name,grown.rank,grown.own.max,S.whole(grown.dps)) end
+ -- A fight kept before 0.48.3 does not say how he handled his weapon: its estimate supposes a full skill.
+ local worn=r.snapshot and r.snapshot.sheet and not r.snapshot.sheet.fought and r.snapshot.sheet.gear
  local low=worn and S.live and S.facts.behind(worn)
  if low and worn[low.slot]==S.live.gear[low.slot] then return T("review.skill",low.own.name,low.own.rank,low.own.max) end
  if not r.casts or not next(r.casts) then return end
@@ -371,6 +376,17 @@ function R.compare()
   if S.mana and S.mana.aims then one.options.aim="damage" end
   if not one.error then off[#off+1]=id;jobs[first+#off]=one end
  end
+ -- The skill of his weapon was far behind: the same fight with a full one, to say what it cost.
+ local late,full=not r.heals and snap.sheet.lack,nil
+ local slot=late and ((late[18] or 0)>=S.facts.BEHIND and 18 or (late[16] or 0)>=S.facts.BEHIND and 16 or (late[17] or 0)>=S.facts.BEHIND and 17) or nil
+ local own=slot and S.facts.skill(DeltaSimCatalog.items[snap.sheet.gear[slot]])
+ if own then
+  local z=M.copy(sheet);z.lack=nil
+  local one=M.build(z,d)
+  S.beta.played(one,r.casts,r.fights,r.petCasts)
+  if S.mana and S.mana.aims then one.options.aim="damage" end
+  if not one.error then full=#jobs+1;jobs[full]=one end
+ end
  local n=DeltaSimDB.iterations
  local icons=S.damageIcons(snap.sheet)
  S.runSeries(jobs,n,nil,nil,function(results)
@@ -401,7 +417,9 @@ function R.compare()
    local weight=delta*(fights and fights/r.asked or 1)
    if delta>margin and weight>=LOST and (not most or weight>most) then lost,most={id=id,delta=delta,fights=fights,of=r.asked},weight end
   end
-  r.advice=not r.heals and advice(r,p,pressed,lost) or nil
+  -- Worth a word when it cost him a tenth.
+  local more=full and results[full].dps
+  r.advice=not r.heals and advice(r,p,pressed,lost,more and more>=1.1*z.dps and {own=own,rank=own.max-late[slot],dps=more} or nil) or nil
  end)
 end
 local frame=CreateFrame("Frame")

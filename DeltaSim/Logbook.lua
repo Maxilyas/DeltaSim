@@ -22,7 +22,7 @@ end
 -- ---- what is kept
 -- on: asked for. sheets: what the character was, by number. rows: one text for each fight, the oldest first, with an "s" before those that
 -- he healed. levels, heals: what all the fights of a level come to, struck or healed, which stays when the oldest ones leave.
--- from: how many there were when he last logged in and fought, a number and no date.
+-- from: how many there were when he last logged in and fought, a number and no date. A book of before 0.48.1 has none: it begins at its next fight.
 -- A damaged file is read once and loses what cannot be read.
 local function owner(row) return tonumber(row:match("^s?(%d+)")) end
 local checked=setmetatable({},{__mode="k"})
@@ -208,7 +208,7 @@ local function write(r,ctx)
  local at
  for id,text in pairs(b.sheets) do if text==now then at=id;break end end
  if not at then at=(b.last or 0)+1;b.last=at;b.sheets[at]=now end
- if L.fresh then b.from,L.fresh=#b.rows,nil end
+ if L.fresh or not b.from then b.from,L.fresh=#b.rows,nil end
  b.rows[#b.rows+1]=(r.heals and "s" or "")..at..";"..line
  local level,sums=S.live.level,r.heals and b.heals or b.levels
  if level then sums[level]=tally(sums[level],r.duration,r.total) end

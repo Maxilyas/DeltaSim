@@ -15,6 +15,13 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.48.3 · 30 décembre 2026 · Ce que coûte une arme pas encore montée
+
+- **Une compétence d’arme loin du maximum coûte bien plus que le jeu ne le dit, et c’est mesuré.** Un Paladin a pris une masse à 176 sur 225 et envoyé 42 combats. À trente points de retard sur la créature, un coup simple ne vaut presque plus rien, et son DPS était de moitié. L’infobulle disait « -1,8 % de toucher et de critique au début ». Elle dit maintenant « bien plus faible au début, à monter », et avec Maj ce que perdent les attaques auto ([la mesure](docs/PROGRESSION.md#compétences-darmes)). La réponse sur une pièce ne change pas : les deux armes y sont toujours comptées au maximum.
+- **« Mes vrais combats » rejoue le combat avec la compétence qu’il avait**, et dit ce que l’estimation serait une fois l’arme montée.
+- **La page Équipement dit contre quelles créatures la monter** sans presque rien perdre : celles dont le niveau est un cinquième de la compétence.
+- **« Copier mes mesures »** donnait encore tout le carnet après une mise à jour suivie d’un `/reload` : une session commence maintenant au premier combat.
+
 ### 0.48.2 · 29 décembre 2026 · Tu as mieux, et voici quoi
 
 - **Sur une pièce portée, la meilleure que tu possèdes se montre.** Une flèche verte sur ta propre épée se lisait « cette épée est mieux », alors qu’elle voulait dire l’inverse. Une petite image de l’autre pièce est maintenant dans le coin, la flèche contre elle, et le survol dit son nom et ce que tu y gagnes : « Tu as mieux : Bigger Rock on Bigger Stick ≈ +10 DPS » ([comment](docs/FENETRE.md#sur-une-pièce-portée)).

@@ -354,11 +354,38 @@ function F.skills()
  for _,id in ipairs(every) do local own=line(id);if own then t[#t+1]=id..":"..own.skill.."/"..own.max end end
  return table.concat(t," ")
 end
--- What a weapon of another line changes at first. The client writes the rule in its Skills panel
--- (Camelot/SkillsFrame.lua, GetHitDodgeParryChance and GetCriticalHitChance): each point below the
--- defense of the target costs 0.04 of hit and 0.04 of critical strike. Compared to the weapon in the
--- hand, or to a full skill when there is none. Written, never counted: the skill rises as he strikes, and the weapon stays.
-local COST=.04
+-- What a skill that is behind takes from his plain attacks at first, in percent, against a creature of his level. The Skills panel of the client writes
+-- 0.04 % a point; the table of WoWSims says that nearly every plain blow becomes a glancing one. A Paladin settled it on 30 December 2026: 42 fights
+-- with a mace from 176 to 217 of 225. More than thirty points behind the defense of the creature, a blow did 6 % of what it does with a full skill, as
+-- this table says (docs/PROGRESSION.md). Never more than that measure. Written, never counted: the skill rises as he strikes, and the weapon stays.
+local MOST=94
+function F.early(own,ranged)
+ local lag=math.max(0,5*S.live.level-own.skill)
+ local table_=DeltaSimEngine and DeltaSimEngine.attackTable
+ if lag==0 or not table_ then return 0 end
+ local function worth(points)
+  local h=table_(0,-points)
+  local crit=math.max(0,.15-h.critSupp)
+  -- A shot is neither parried nor dodged, and never glances.
+  if ranged then return math.max(0,1-h.miss)*(1+crit) end
+  local left=math.max(0,1-h.miss-h.dodge-h.parry)
+  local glance=math.min(left,h.glance)
+  left=left-glance
+  return glance*(h.glanceMin+h.glanceMax)/2+left+math.min(left,crit)
+ end
+ return math.min(MOST,100*(1-worth(lag)/worth(0)))
+end
+-- The points that the skill of each weapon in his hands lacks: for a fight that took place, which is played as it was (Review.lua).
+function F.lacking(gear)
+ local out
+ for _,slot in ipairs(S.class.key=="HUNTER" and {16,17,18} or {16,17}) do
+  local i=db.items[gear[slot]]
+  local own=i and i.low and F.skill(i) or nil
+  local lag=own and 5*S.live.level-own.skill or 0
+  if lag>0 then out=out or {};out[slot]=lag end
+ end
+ return out
+end
 -- A Rogue between a dagger and another weapon: his techniques change with it. Toward the one that his talents live on
 -- (Path.lua), it is a trade-off, named by the second value. The other way, no number answers.
 local function blades(old,new,slot)
@@ -370,12 +397,12 @@ local function schooling(list,old,new,slot)
  local own=line(id)
  if not own or school(old)==id then return end
  local worn=line(school(old))
- local cost=((worn and worn.skill or 5*S.live.level)-own.skill)*COST
+ local cost=F.early(own,new.ranged)
  -- A full skill for an empty hand is no news.
- if old or cost>=.05 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
+ if old or cost>=1 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
  -- The other way round: a number that he owes to the weapon in his hand, that he has not learned to hold yet.
- if cost<=-.95 and worn.skill<worn.max then list[#list+1]={key="skill",slot=slot,neutral=true,mine=true,name=worn.name,rank=worn.rank,max=worn.max} end
- if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=true,rank=own.rank,max=own.max} end
+ if worn and worn.skill<worn.max and F.early(worn,old.ranged)-cost>=10 then list[#list+1]={key="skill",slot=slot,neutral=true,mine=true,name=worn.name,rank=worn.rank,max=worn.max} end
+ if cost>=1 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=true,rank=own.rank,max=own.max} end
  -- Both types are learned and their skills are compared: the type itself hides nothing more, but the techniques of a Rogue.
  if old and not worn then return end
  local text,swap=blades(old,new,slot)
@@ -384,9 +411,8 @@ local function schooling(list,old,new,slot)
  return text,swap
 end
 -- The same for a type that he never learned: a weapon master teaches it, and it starts from one.
-local function novice(old)
- local worn,full=line(school(old)),5*S.live.level
- return {key="unskilled",slot=nil,delta=-((worn and worn.skill or full)-1)*COST,neutral=true,rank=1,max=full}
+local function novice(new)
+ return {key="unskilled",slot=nil,delta=-F.early({skill=1},new and new.ranged),neutral=true,rank=1,max=5*S.live.level}
 end
 -- The client's own answer for this character, asked about gear in its bags. A "yes" covers the
 -- armor or weapon type. A "no" can also mean a level or an item still loading: never use it alone.
@@ -503,7 +529,7 @@ function F.row(base,before,item,slot,mate)
     local rest={};for _,fact in ipairs(row.list) do if fact.key~="weaponType" then rest[#rest+1]=fact end end
     row.once=row.open=="type" and {F.direction(rest)} or {row.direction,row.open}
     if row.errand then
-     local low=novice(db.items[row.old]);low.slot=slot;row.list[#row.list+1]=low
+     local low=novice(item.info);low.slot=slot;row.list[#row.list+1]=low
      row.techniques,row.swap=text,swap
     end
    else row.errand=nil end

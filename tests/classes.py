@@ -783,7 +783,7 @@ do
   local gain=up-down+S.path.extra(id,16,true)-S.path.extra(own,16,true)
   assert((r.errand==true)==(gain>=S.path.measure(own,nil,16)/7),i.name.." "..gain)
   local cost;for _,fact in ipairs(r.list) do if fact.key=="unskilled" then cost=fact end end
-  if r.errand then much=much+1;assert(cost and cost.rank==1 and cost.max==5*level and math.abs(cost.delta+(5*level-1)*.04)<1e-9,i.name) else little=little+1;assert(not cost and not R.useful(r),i.name) end
+  if r.errand then much=much+1;assert(cost and cost.rank==1 and cost.max==5*level and cost.delta==-94,i.name) else little=little+1;assert(not cost and not R.useful(r),i.name) end
  end end
  assert(much>3 and little>3,much.." "..little)
 end
