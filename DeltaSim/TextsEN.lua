@@ -165,7 +165,7 @@ local T={
  ["stat.mh"]="Main Hand damage/s",["stat.oh"]="Off Hand damage/s",["stat.bow"]="Ranged damage/s",["stat.mhHit"]="Main Hand damage per hit",["stat.ohHit"]="Off Hand damage per hit",["stat.bowHit"]="Damage per shot",["stat.mhSpeed"]="Main Hand speed (sec)",["stat.ohSpeed"]="Off Hand speed (sec)",["stat.bowSpeed"]="Ranged speed (sec)",["stat.holyHit"]="Holy hit (%)",["stat.rhit"]="Ranged hit (%)",
  -- What changes on the sheet.
  ["diff.rap"]="ranged AP",["diff.rcrit"]="ranged crit",["diff.sp"]="spell power",["diff.holy"]="Holy damage",["diff.mana"]="mana",["diff.ap"]="AP",["diff.power"]="Attack Power",["diff.agi"]="Agility",["diff.str"]="Strength",
- ["diff.hit"]="hit",["diff.crit"]="crit",["diff.er"]="expertise",["diff.skill"]="weapon skill",["skill.low"]="%s: %d out of %d. This gain assumes a full skill.",["skill.none"]="You have not learned this type of weapon yet.",
+ ["diff.hit"]="hit",["diff.crit"]="crit",["diff.er"]="expertise",["diff.skill"]="weapon skill",["skill.none"]="You have not learned this type of weapon yet.",
  ["diff.sc"]="spell crit",["diff.sh"]="spell hit",["diff.cast"]="spell haste",
  ["diff.dps"]="%+.1f damage/s",
  ["diff.best"]="Best estimated slot   ·   %s",["diff.offHand"]="Off Hand taken out of the calculation.",["diff.set"]="%s   ·   %d → %d pieces",

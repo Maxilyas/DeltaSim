@@ -71,7 +71,7 @@ local T={
  ["stat.mh"]="Dégâts/s main droite",["stat.oh"]="Dégâts/s main gauche",["stat.bow"]="Dégâts/s à distance",["stat.mhHit"]="Dégâts d’un coup, main droite",["stat.ohHit"]="Dégâts d’un coup, main gauche",["stat.bowHit"]="Dégâts d’un tir",["stat.mhSpeed"]="Vitesse main droite (s)",["stat.ohSpeed"]="Vitesse main gauche (s)",["stat.bowSpeed"]="Vitesse à distance (s)",["stat.holyHit"]="Toucher sacré (%)",["stat.rhit"]="Toucher distance (%)",
  -- What changes on the sheet.
  ["diff.rap"]="PA à distance",["diff.rcrit"]="critique à distance",["diff.sp"]="dégâts des sorts",["diff.holy"]="dégâts du Sacré",["diff.mana"]="mana",["diff.ap"]="PA",["diff.power"]="puissance d’attaque",["diff.agi"]="Agilité",["diff.str"]="Force",
- ["diff.hit"]="toucher",["diff.crit"]="critique",["diff.er"]="expertise",["diff.skill"]="compétence d’arme",["skill.low"]="%s : %d sur %d. Ce gain suppose une compétence pleine.",["skill.none"]="Tu n’as pas encore appris ce type d’arme.",
+ ["diff.hit"]="toucher",["diff.crit"]="critique",["diff.er"]="expertise",["diff.skill"]="compétence d’arme",["skill.none"]="Tu n’as pas encore appris ce type d’arme.",
  ["diff.sc"]="critique des sorts",["diff.sh"]="toucher des sorts",["diff.cast"]="hâte des sorts",
  ["diff.dps"]="%+.1f dégâts/s",
  ["diff.best"]="Meilleur écart estimé   ·   %s",["diff.offHand"]="Main gauche retirée dans le calcul.",["diff.set"]="%s   ·   %d → %d pièces",

@@ -44,7 +44,7 @@ function I.explain(before,after,old,id,by)
   local own=S.facts.skill(fresh)
   local worn=S.facts.skill(db.items[old])
   if own==false then list[#list+1]="|cffffc04d"..T("skill.none").."|r"
-  elseif own and own.rank<own.max-4 and not (worn and worn.name==own.name) then list[#list+1]="|cffffc04d"..T("skill.low",own.name,own.rank,own.max).."|r" end
+  elseif own and own.rank<own.max-4 and not (worn and worn.name==own.name) then list[#list+1]="|cffffc04d"..T("fact.skillFull",own.name,own.rank,own.max).."|r" end
  end
  -- A weapon says more by its blows than by its statistics.
  for _,hand in ipairs({"mh","oh","bow"}) do
