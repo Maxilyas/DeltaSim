@@ -290,14 +290,14 @@ local function listed(group)
 end
 -- What the bags and the bank hold: clear gains, what is too close to call, what is not known yet.
 local function owned()
- local hold={all={},gains={},close={},better={},open={},keep=0,wait=0,unknown=0,total=0}
+ local hold={all={},gains={},close={},better={},open={},look={},keep=0,wait=0,unknown=0,total=0}
  local groups={}
  for _,group in ipairs({L.bags,L.bank}) do for _,item in ipairs(group) do groups[#groups+1]=item end end
  for _,e in ipairs(listed(groups)) do
   local place,status=rank(e.verdict),e.verdict.status
   hold.all[#hold.all+1]=e;hold.total=hold.total+1
-  if place==1 then hold.gains[#hold.gains+1]=e;hold.better[e.verdict.slot]=true
-  elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=hold.open[e.verdict.slot] or V.badge(e.verdict.rows[e.verdict.best or 1])
+  if place==1 then hold.gains[#hold.gains+1]=e;hold.better[e.verdict.slot]=hold.better[e.verdict.slot] or e -- sorted: the first one is the best
+  elseif place==2 then hold.close[#hold.close+1]=e;hold.look[e.verdict.slot]=hold.look[e.verdict.slot] or e;hold.open[e.verdict.slot]=hold.open[e.verdict.slot] or V.badge(e.verdict.rows[e.verdict.best or 1])
   elseif place==2.5 then hold.keep=hold.keep+1
   elseif e.verdict.cause=="level_item" or status=="unusable" then hold.total=hold.total-1
   elseif status=="pending" or status=="stopped" then hold.wait=hold.wait+1
@@ -937,7 +937,7 @@ pages[4]=function()
  end
  -- Below level 60 nothing here has an effect yet but the speed: one line says what waits.
  local fights=S.engine and S.live.level==60
- if S.engine and not fights then list[1]={kind="note",key="low"}
+ if S.engine and not fights then list[1]={kind="note",key=(S.beta.on() or S.beta.answer()) and "count" or "low"}
  elseif fights and (S.mana or S.ep) and not (S.roles.now and #S.roles.now.profiles==0) then
   list[1]={kind="choice",key="method",options={{label=S.mana and S.mana.aims and S.roles.now.side=="hold" and T("set.fought") or S.mana and S.mana.heals and T("unit.heal") or "DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
    {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
@@ -1001,7 +1001,14 @@ local function marks(v)
    -- Below level 60 no gain is a number: one word, under the place that lags behind.
    if S.facts.available() then m.best=m.weak and {text=T(data.id and "sheet.weak" or "sheet.weakEmpty"),weak=true} or nil else m.best=most(v,slot) end
    if m.weak then tip=T("home.weakTip").."\n"..tip end
-   if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
+   -- An arrow alone on a piece that he wears reads as "this one is better", which it means in the bags: the better one is shown, and named.
+   local e=m.mark and (v.hold.better[slot] or v.hold.look[slot])
+   if e then
+    local row=e.verdict.rows[e.verdict.best or 1]
+    local gain=m.mark=="up" and (V.amount(row) or row.facts and row.facts.fights and S.facts.cell(row.facts.fights).text)
+    m.better=m.mark=="up" and not data.changed and {id=e.id,icon=e.item.icon,quality=e.quality} or nil
+    tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook",e.name)..(gain and "   "..gain or "").."\n"..tip
+   end
   elseif v.page==5 then
    m.selected=S.workshop.slot()==slot or nil
    tip=T("work.slotTip")

@@ -1,4 +1,4 @@
-# DeltaSim 0.48.1 • Player guide
+# DeltaSim 0.48.2 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -64,6 +64,7 @@ Without them, nothing is lost: `/dsim quest` opens the rewards in front of a que
 | Sign | Word | What it means |
 | --- | --- | --- |
 | Green arrow | Better | The gain is larger than its margin of error |
+| Small picture and its arrow, on a piece you wear | You own better | That other item, in your bags or your bank, is worth more than the one you wear. Hover to read its name and the gain |
 | Red arrow | Worse | The loss is larger than its margin of error |
 | Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
 | Amber “?” | Read its effect, Check it | One effect of the item is not counted: read it, and judge for yourself. “Read your item’s effect” when it is yours that has one |
@@ -261,7 +262,7 @@ What a DPS does not count: your survival and your healing, which have [their own
 - The names of items, quests, enchants, sets, bosses and factions come from the game, in its language. An English name shows until the client answers, and stays if it does not know the creature.
 - Places come from the WoWSims Forever database. An item without a known source is not suggested on the map.
 - The price of an enchant or of an item needs Auctionator and recent prices. Without a price, nothing is made up. With it, the items that other players sell join the map, within your gold.
-- **At the auction house**, a box under the list of the game, “Only what makes me better”, hides everything else. An arrow stands before the price, and the number at the end of the line tells what you gain, in DPS, healing or survival with your role. You search and buy as before.
+- **At the auction house**, a box under the list of the game, “Only what makes me better”, hides everything else. An arrow stands before the price, and the number at the end of the line tells what you gain, in DPS, healing or survival with your role. The biggest gain is at the top; a click on the price column brings the order of the game back. You search and buy as before.
 - Below level 60, the auction house is always on the map: which suffix to look for on a green item, slot by slot, like “… of the Tiger”. Nobody knows what is for sale there today: it is never “Start here”.
 - Only released content is suggested. **Settings**, then **My fight**, lets you see what comes next.
 

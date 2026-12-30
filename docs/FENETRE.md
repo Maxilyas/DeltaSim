@@ -25,6 +25,10 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 
 `Dock.lua` ouvre la fenêtre du personnage par `ShowUIPanel`, jamais par `ToggleCharacter` : appelée par un addon, cette fonction laisse une marque que le jeu relit au moment de toucher la barre de vie, dont la valeur est cachée aux addons. Il s’arrêterait alors sur une erreur, à l’ouverture puis à chaque changement de vie.
 
+### Sur une pièce portée
+
+Dans un sac, une flèche verte veut dire « cette pièce est mieux ». Seule sur l’épée qu’il porte, elle se lit pareil, et c’est l’inverse : un joueur a cru que son arme était la bonne (29 décembre 2026). L’emplacement montre donc la meilleure pièce qu’il possède, en petit dans le coin, avec la flèche contre elle (`mark.better` ; `owned`, `Expedition.lua` ; `b.other`, `Dock.lua`). Son bord a la couleur de sa rareté : un bord vert se lirait « inhabituelle ». Le survol dit son nom et son gain. Un compromis garde son signe seul, et le survol dit de quelle pièce il parle. Une pièce à l’essai cache celle qui est portée : son image suffit.
+
 ### Sous le niveau du personnage
 
 Quand quelque chose combat pour le personnage, au niveau 60 ou dans la bêta, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. Le nombre est le dernier total de la tenue portée (`S.worth`), gardé avec l’équipement, les talents, le combat et la version qui l’ont donné : il se tait dès que l’un d’eux change. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.
@@ -47,7 +51,8 @@ Des joueurs se le demandent pour former un groupe. Il ne sert donc que s’il es
 
 `Auction.lua` ajoute une case sous la liste du jeu, « Seulement ce qui m’améliore ». Une flèche se pose devant le prix et le gain au bout de la ligne : des DPS, des soins ou de la survie, selon le rôle.
 
-- **La liste reste celle du jeu.** Elle lit une table de résultats qu’elle remplit elle-même (`AuctionHouseFrame.BrowseResultsFrame.browseResults`). Case cochée, cette table garde les pièces qui améliorent le personnage, dans l’ordre du jeu : trier par prix marche donc comme avant. Case décochée, c’est la table du jeu, entière.
+- **La liste reste celle du jeu.** Elle lit une table de résultats qu’elle remplit elle-même (`AuctionHouseFrame.BrowseResultsFrame.browseResults`). Case cochée, cette table garde les pièces qui améliorent le personnage, le plus grand gain d’abord, puis la moins chère de deux qui se valent. Case décochée, c’est la table du jeu, entière.
+- **« Trier par gain »** est cochée au départ (`ranked`). Un clic sur une colonne du jeu, comme le prix, la décoche : la liste suit la dernière chose cliquée (`host.SetSortOrder`). Sous une souris qui bouge, aucune ligne ne change de place : les nouvelles arrivent en bas. L’ordre se fait quand elle quitte la liste, ou s’y arrête une seconde une fois tout lu. Un effet à lire n’a pas de nombre : il vient après.
 - **Seulement un gain sûr, et portable aujourd’hui.** L’estimation doit sortir de sa marge ; une pièce au-dessus du niveau du personnage, d’une armure qu’il ne porte pas ou déjà sur lui reste cachée. « Et les effets à lire » ajoute celles dont un effet n’est pas compté.
 - **Une réponse par pièce et par suffixe**, sans un combat à elle : la somme de ses statistiques (`Estimate.lua`), la comparaison de son niveau, ou ses points. Elle s’oublie quand la tenue, le rôle ou le but changent, et la liste se refait.
 - **Au niveau 60, deux tours.** Trente combats par statistique écartent ce qui est loin d’être un gain. Ce qui reste en attend deux cents : avec trente, un Prêtre Sacré lisait 10 gains sur 25. La première recherche d’une tenue se trie en 7 à 30 secondes, les suivantes en trois. Les clairs gains sont là dès les premières. Jamais en combat.

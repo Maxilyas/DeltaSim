@@ -1,4 +1,4 @@
-# DeltaSim 0.48.1 • Guide de jeu
+# DeltaSim 0.48.2 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -62,6 +62,7 @@ Sans elles, rien n’est perdu : `/dsim quetes` ouvre les récompenses devant un
 | Signe | Mot | Ce que cela veut dire |
 | --- | --- | --- |
 | Flèche verte | C’est mieux | Le gain dépasse sa marge d’erreur |
+| Petite image et sa flèche, sur une pièce portée | Tu as mieux | Cette autre pièce, dans tes sacs ou ta banque, vaut mieux que celle que tu portes. Le survol dit son nom et le gain |
 | Flèche rouge | Moins bien | La perte dépasse sa marge d’erreur |
 | « = » ambre | Trop proche, Pareil | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
 | « ? » ambre | Lis son effet, À vérifier | Un effet de la pièce n’est pas compté : lis-le, et à toi de juger. « Lis l’effet de la tienne » quand c’est ta pièce qui en a un |
@@ -259,7 +260,7 @@ Ce qu’un DPS ne compte pas : ta survie et tes soins, qui ont [leur propre mesu
 - Un objet, une quête, un enchantement, un ensemble, un boss, une faction : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde, et reste s’il ne connaît pas la créature.
 - Les lieux viennent de la base de WoWSims Forever. Un objet sans source connue n’est pas proposé sur la carte.
 - Le prix d’un enchantement ou d’une pièce demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé. Avec lui, les pièces que d’autres joueurs vendent entrent dans la carte, dans ton budget.
-- **À l’hôtel des ventes**, une case sous la liste du jeu, « Seulement ce qui m’améliore », cache tout le reste. Une flèche se pose devant le prix, et le nombre au bout de la ligne dit ce que tu y gagnes, en DPS, en soins ou en survie selon ton rôle. Tu cherches et tu achètes comme avant.
+- **À l’hôtel des ventes**, une case sous la liste du jeu, « Seulement ce qui m’améliore », cache tout le reste. Une flèche se pose devant le prix, et le nombre au bout de la ligne dit ce que tu y gagnes, en DPS, en soins ou en survie selon ton rôle. Le plus grand gain est en haut ; un clic sur la colonne du prix revient à l’ordre du jeu. Tu cherches et tu achètes comme avant.
 - Avant le niveau 60, l’hôtel des ventes est toujours sur la carte : quel suffixe chercher sur une pièce verte, emplacement par emplacement, comme « … du Tigre ». Personne ne sait ce qui y est en vente aujourd’hui : ce n’est jamais « Commence ici ».
 - Seul le contenu sorti est proposé. **Réglages**, puis **Mon combat**, permet de voir la suite.
 

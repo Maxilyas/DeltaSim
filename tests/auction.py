@@ -44,6 +44,8 @@ function host:UpdateBrowseResults(added)
  if added then list:DirtyScrollFrame() else list.at=0;list:RefreshScrollFrame() end
 end
 list.at=0
+function list:IsMouseOver() return mouseOn==true end
+function host:SetSortOrder(order) self.order=order end
 function list:SetRefreshCallback(fn) self.refreshCallback=fn end
 function list:DirtyScrollFrame() self.dirty=true end
 -- The same state again writes nothing, and a text of its own replaces the one of the state.
@@ -124,7 +126,7 @@ end
 function set(list) local is={};for _,id in ipairs(list) do is[id]=true end;return is end
 """
 def sorted_(name,level):
-    """Ticked: only gains, all of them, in the order of the house. The answers are those of the tooltips."""
+    """Ticked: only gains, all of them, the biggest first, or in the order of the house. The answers are those of the tooltips."""
     vm=visitor(name,level);vm.execute(FACE)
     print(vm.execute(r"""
 local all=goods(150);search(all);images(40)
@@ -133,7 +135,13 @@ assert(#house.browseResults==PART and house.browseResults[1]==all[1] and sent==0
 K.box:click();assert(DeltaSimDB.auctionBetter);local took=sorted()
 assert(sent>0 and hasty==0,sent.." parts asked for, "..hasty.." before the last answer")
 local kept,where=seen(),{};for j,r in ipairs(all) do where[r.itemKey.itemID]=j end
-for j=2,#kept do assert(where[kept[j-1]]<where[kept[j]],"another order") end
+-- The biggest gain first, the cheapest of two that are worth the same. Without a number, what the statistics say.
+local function falls(ids) for j=2,#ids do local a,b=K.answer(ids[j-1],0),K.answer(ids[j],0);local x,y=a.gap or 0,b.gap or 0;assert(a.delta>b.delta or a.delta==b.delta and (x>y or x==y and ids[j-1]<ids[j]),j..": "..a.delta.." "..x.." before "..b.delta.." "..y) end end
+falls(kept);assert(K.first.shown and K.first:GetChecked())
+-- A click on a column of the game, then the box again.
+house:SetSortOrder(1);assert(DeltaSimDB.auctionGame and not K.first:GetChecked());search(all);sorted();local plain=seen();assert(#plain==#kept)
+for j=2,#plain do assert(where[plain[j-1]]<where[plain[j]],"another order than the one of the house") end
+K.first:click();sorted();falls(seen());assert(not DeltaSimDB.auctionGame and table.concat(seen()," ")==table.concat(kept," "))
 local is=set(kept)
 local n,wrong=0,{}
 for _,r in ipairs(all) do local id=r.itemKey.itemID
@@ -193,6 +201,36 @@ local words={};for i=1,900 do image();if theirList.said then words[theirList.sai
 assert((words["nobody sells any"] or 0)<=1 and theirList.said==S.text("auction.nothing"),tostring(words["nobody sells any"]).." images")
 return "Nothing asked for, nothing for him, effects to read, a fight, a window closed, a box ticked off, two searches OK" """))
 
+def steady(name,level):
+    """Nothing jumps under his mouse: what is there stays, new gains come after it. The order is made when he leaves the list, or stops on it."""
+    vm=visitor(name,level)
+    print(vm.execute(r"""
+local at=0;function GetCursorPosition() return at,0 end
+local all=goods(200);K.box:click();search(all)
+local before,moves,grew={},0,0
+local function falls() local ids=seen();for j=2,#ids do if K.answer(ids[j-1],0).delta<K.answer(ids[j],0).delta then return false end end return true end
+for i=1,9000 do
+ if #seen()>1 then mouseOn=true end
+ at=at+1;image()
+ local now=seen()
+ if mouseOn then
+  -- Those that stay keep the order that they had.
+  local place={};for j,id in ipairs(now) do place[id]=j end
+  local last=0;for _,id in ipairs(before) do local j=place[id];if j then assert(j>last,"a line jumped under his mouse");last=j end end
+  if #now>#before then grew=grew+1 end
+ end
+ before=mouseOn and now or {}
+ if K.waits and not K.todo then break end
+end
+assert(grew>0 and K.waits and K.awake and not falls(),"nothing waits for him: "..#seen().." gains, "..grew.." times more, "..tostring(K.waits).." "..tostring(K.awake).." "..tostring(falls()))
+-- He goes on moving: still nothing. He stops: a second later.
+for i=1,120 do at=at+1;image() end;assert(not falls())
+for i=1,50 do image() end;assert(not falls());for i=1,20 do image() end;assert(falls() and not K.waits);images(3);assert(not K.awake)
+-- Or he leaves the list.
+mouseOn=nil;search(all);for i=1,9000 do if #seen()>1 then mouseOn=true end;at=at+1;image();if K.waits and not K.todo then break end end
+assert(not falls());mouseOn=false;at=at+1;image();image();assert(falls() and not K.waits)
+return ("%s %d: %d gains, %d times more lines under his mouse, none that jumped OK"):format(S.class.key,S.live.level,#seen(),grew)"""))
+
 def changed(name,level):
     """What he buys and wears is no gain any more, and another role has its own list: at once, on the same search."""
     vm=visitor(name,level);vm.execute(FACE)
@@ -248,8 +286,8 @@ K.box:click();search(all);local took=sorted();local worn=0;for _,r in ipairs(all
 assert(reads<=6*worn and took<40*60,reads.." readings for "..worn.." places");assert(#seen()>10)
 return ("%d lines in %.0f seconds, %d readings for %d places OK"):format(#all,took/60,reads,worn)"""))
 
-PARTS=("sorted_","rules","changed","apart","crowd")
+PARTS=("sorted_","steady","rules","changed","apart","crowd")
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(sorted_=[('PALADIN',40),('MAGE',30),('HUNTER',40),('PRIEST.holy',40),('WARRIOR.tank',40),('ROGUE',60),('DRUID.bear',60),('PRIEST.holy',60),('WARRIOR.tank',60)],changed=[('PALADIN',40),('PRIEST.holy',60)],apart=[('PALADIN.retribution','points'),('WARRIOR.fury','points'),('PRIEST.holy','off'),('ROGUE','bare'),('PRIEST.holy','untold')])
+    each=dict(steady=[('PALADIN',40),('PRIEST.holy',60)],sorted_=[('PALADIN',40),('MAGE',30),('HUNTER',40),('PRIEST.holy',40),('WARRIOR.tank',40),('ROGUE',60),('DRUID.bear',60),('PRIEST.holy',60),('WARRIOR.tank',60)],changed=[('PALADIN',40),('PRIEST.holy',60)],apart=[('PALADIN.retribution','points'),('WARRIOR.fury','points'),('PRIEST.holy','off'),('ROGUE','bare'),('PRIEST.holy','untold')])
     parallel.run("auction",[(name,args) for name in names for args in each.get(name,[()])])

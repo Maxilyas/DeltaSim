@@ -1068,6 +1068,7 @@ C_Item={GetItemInfo=function(id) return "x",mockItem(id) end,GetItemIconByID=fun
 signs(function(t)
  t[16].selected=true;t[16].tip="3 pièces sont mieux.";t[13].lit=true;t[13].mark="up";t[1].dim=true;t[2].dim=true;t[2].selected=true
  t[11].mark="same";t[12].mark="down";t[17].tried={id=17068,quality=4};t[18].tried={};t[10].fn=nil;t[9]=nil;t[3].mark="nonsense"
+ t[13].better={id=8250,quality=3};t[17].better={id=8250,quality=3} -- on trial, the picture of the trial is enough
 end)
 local function on(b,k) return b[k]:IsShown() end
 local function look(slot,want) local b=sign(slot);for _,k in ipairs({"gold","veil","mark","icon","rim","word","plate"}) do assert(on(b,k)==(want:find(k,1,true)~=nil),slot.." "..k) end;return b end
@@ -1076,6 +1077,9 @@ look(3,"")
 local up,same,down=look(13,"gold mark"),look(11,"mark"),look(12,"mark")
 local A=DeltaSimNative
 for name,b in pairs({mark_up=up,mark_same=same,mark_down=down}) do for i=1,4 do assert(mockState[b.mark].crop[i]==A[name][i],name) end end
+-- On a piece that he wears, an arrow alone would say that this one is better: the picture of the better one that he owns is under it, in its color.
+assert(on(up,"other") and on(up,"edge") and mockState[up.other].file==9250 and mockState[up.edge].tint[1]==.3 and up.mark:GetWidth()<same.mark:GetWidth())
+for _,b in ipairs({same,down,sign(17)}) do if type(b)=="table" and b.other then assert(not on(b,"other") and not on(b,"edge")) end end
 -- An arrow goes past its slot, onto the gold of the one above: it stays in front.
 for _,slot in ipairs(DeltaSimProfiles.slots) do local b=sign(slot);if b then assert(mockState[up.mark].parent:GetFrameLevel()>b:GetFrameLevel()) end end
 local try=look(17,"icon rim word plate");assert(mockState[try.icon].file==18068 and mockState[try.rim].tint[1]==.4 and try.word.text=="Essai")
@@ -1273,8 +1277,8 @@ end
 S.gearscore.show();assert(corner():IsVisible())
 signs(function(t)
  for _,v in pairs(t) do v.dim=true end
- for slot,mark in pairs({[16]="up",[13]="up",[11]="same",[8]="down"}) do t[slot].dim=nil;t[slot].lit=slot==13 or nil;t[slot].mark=mark end
- t[16].selected=true;t[5].dim=nil;t[10].dim=nil;t[17].dim=nil;t[17].tried={id=17075,quality=4};t[14].dim=nil;t[14].tried={id=13965,quality=3};t[14].mark="up"
+ for slot,mark in pairs({[16]="up",[13]="up",[11]="same",[8]="down"}) do t[slot].dim=nil;t[slot].lit=slot==13 or nil;t[slot].mark=mark end -- the arrow and the picture of what he owns, then the arrow alone
+ t[16].better={id=17075,quality=4};t[7].dim=nil;t[7].mark="up";t[7].better={id=15062,quality=3};t[16].selected=true;t[5].dim=nil;t[10].dim=nil;t[17].dim=nil;t[17].tried={id=17075,quality=4};t[14].dim=nil;t[14].tried={id=13965,quality=3};t[14].mark="up"
 end)
 placed("picture")
 ''')
@@ -1322,7 +1326,7 @@ placed("picture")
     ours(g.badge())
     l,t,r,b=rect(g.PaperDollLevelInfo);p.text(((l+r)/2,(t+b)/2),"Niveau 60 Voleur",font=face(13),anchor="mm",fill="#FFD21A");ours(g.tag());ours(g.corner())
     for slot in s.dockSlots:
-        v=s.dockSlots[slot];sign=g.sign(slot);ours(sign[0] if isinstance(sign,tuple) else sign,v.tried and v.tried.id)
+        v=s.dockSlots[slot];sign=g.sign(slot);ours(sign[0] if isinstance(sign,tuple) else sign,(v.tried or v.better) and (v.tried or v.better).id)
     img.save("apercus/"+name+".png")
     print("Picture: apercus/%s.png, page at %.0f %%"%(name,s.frame.GetScale(s.frame)*100))
 

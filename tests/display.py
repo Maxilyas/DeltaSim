@@ -664,6 +664,10 @@ end
 for _,slot in ipairs(M.slots) do
  local m=v.marks[slot]
  assert((m.mark=="up")==(v.hold.better[slot]~=nil) and (m.mark==nil or m.mark=="up" or m.mark=="same" or m.mark=="check") and m.fn and not m.lit and not m.dim and not m.selected,slot)
+ -- The arrow comes with the piece that it speaks of, its name and its number.
+ local e=v.hold.better[slot]
+ assert((m.better and m.better.id)==(e and e.id) and (not e or m.tip:find(S.text("page.slotOwn",e.name),1,true)==1 and m.tip:match("^%C*"):find("DPS",1,true) and e.verdict.delta>0),slot.." "..tostring(m.tip))
+ for _,other in ipairs(v.hold.gains) do assert(not e or other.verdict.slot~=slot or other.verdict.delta<=e.verdict.delta) end
 end
 -- Gains first, both hands kept, and a try on the simulated sheet only.
 local last=1

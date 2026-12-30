@@ -144,7 +144,10 @@ local function overlay(slot)
  -- The mark goes past the slot. A frame of its own keeps it above the gold of the slot over it.
  local front=CreateFrame("Frame",nil,b)
  front:SetAllPoints(b);front:SetFrameLevel(b:GetFrameLevel()+2)
- b.mark=piece(front,"mark_up",0,20,21,"TOPRIGHT",-3,-3)
+ -- The better piece that he owns stands in the corner, and the arrow on it (v.better).
+ b.other=front:CreateTexture(nil,"ARTWORK",nil,0);b.other:SetSize(16,16);b.other:SetPoint("CENTER",front,"TOPRIGHT",-4,-4);b.other:SetTexCoord(.07,.93,.07,.93)
+ b.edge=piece(front,"rim",1,20,20,"TOPRIGHT",-4,-4)
+ b.mark=piece(front,"mark_up",2,20,21,"TOPRIGHT",-3,-3)
  b.word=b:CreateFontString(nil,"OVERLAY")
  b.word:SetFont(STANDARD_TEXT_FONT,9,"");b.word:SetTextColor(1,1,1);b.word:SetPoint("CENTER",b.plate,"CENTER",0,0);b.word:SetText(T("dock.try"))
  local enter=b:GetScript("OnEnter")
@@ -165,6 +168,11 @@ local function picture(try)
  if tex and tex~=0 and tex~=134400 then return tex end
  return "Interface\\Icons\\"..(try.icon or "INV_Misc_QuestionMark")
 end
+local function rim(z,quality)
+ local r,g,l=1,1,1
+ if quality and C_Item and C_Item.GetItemQualityColor then r,g,l=C_Item.GetItemQualityColor(quality) end
+ z:SetVertexColor(r,g,l)
+end
 local function dress()
  for _,slot in ipairs(M.slots) do
   local v=slots[slot]
@@ -180,15 +188,19 @@ local function dress()
    b.rim:SetShown(try and try.id and true or false)
    if try and try.id then
     b.icon:SetTexture(picture(try))
-    local r,g,l=1,1,1
-    if try.quality and C_Item and C_Item.GetItemQualityColor then r,g,l=C_Item.GetItemQualityColor(try.quality) end
-    b.rim:SetVertexColor(r,g,l)
+    rim(b.rim,try.quality)
    -- The try leaves this place empty.
    elseif try then b.icon:SetColorTexture(.06,.05,.04) end
    b.veil:SetShown(v.dim and not gold and true or false)
    b.gold:SetShown(gold and true or false)
    b.mark:SetShown(p and true or false)
-   if p then b.mark:SetTexCoord(p[1],p[2],p[3],p[4]) end
+   local other=p and not try and v.better or nil
+   b.other:SetShown(other and true or false);b.edge:SetShown(other and true or false)
+   if other then b.other:SetTexture(picture(other));rim(b.edge,other.quality) end
+   if p then
+    b.mark:SetTexCoord(p[1],p[2],p[3],p[4])
+    b.mark:SetSize(other and 14 or 20,other and 15 or 21);b.mark:ClearAllPoints();b.mark:SetPoint("CENTER",b.mark:GetParent(),"TOPRIGHT",other and 1 or -3,other and -15 or -3)
+   end
    local say=try and T("dock.tryTip")..(v.tip and "\n"..v.tip or "") or v.tip or ""
    local tip=M.slotNames[slot]..(say~="" and "\n"..say or "")
    local id,worn=v.id,slot

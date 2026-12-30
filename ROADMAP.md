@@ -15,9 +15,15 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.48.2 · 29 décembre 2026 · Tu as mieux, et voici quoi
+
+- **Sur une pièce portée, la meilleure que tu possèdes se montre.** Une flèche verte sur ta propre épée se lisait « cette épée est mieux », alors qu’elle voulait dire l’inverse. Une petite image de l’autre pièce est maintenant dans le coin, la flèche contre elle, et le survol dit son nom et ce que tu y gagnes : « Tu as mieux : Bigger Rock on Bigger Stick ≈ +10 DPS » ([comment](docs/FENETRE.md#sur-une-pièce-portée)).
+- **À l’hôtel des ventes, le plus grand gain d’abord.** La liste filtrée se range par ce que chaque pièce t’apporte, puis par prix. « Trier par gain » se décoche seule quand tu cliques sur une colonne du jeu, et rien ne bouge sous ta souris pendant le tri ([comment](docs/FENETRE.md#à-lhôtel-des-ventes)).
+- **Les Réglages ne disent plus qu’aucun combat n’est simulé avant le niveau 60**, au-dessus d’un DPS qui vient justement de combats simulés. La phrase datait d’avant la bêta, comme celle de la visite guidée. Un test parcourt maintenant toutes les pages à la recherche d’une phrase de ce genre.
+
 ### 0.48.1 · 29 décembre 2026 · La compétence d’arme ne compte plus
 
-- **Une arme vaut le même nombre pour tout le monde, quelle que soit la compétence du moment.** Un Chasseur de niveau 45 lisait « Moins bien, -13 DPS » sous un arc qui ajoute 7 dégâts par seconde à son fusil, parce que ses Arcs étaient à 150 sur 225. À compétence égale, il lui rapporte 6 DPS. Les deux côtés sont maintenant comptés au maximum, comme au niveau 60, dans toutes les classes ([comment](docs/PROGRESSION.md#compétences-darmes)).
+- **Une arme vaut le même nombre pour tout le monde, quelle que soit la compétence du moment.** Un Chasseur de niveau 45 lisait « Moins bien, -13 DPS » sous un arc qui ajoute 7 dégâts par seconde à son fusil, parce que ses Arcs étaient à 150 sur 225. À compétence égale, il lui rapporte 6 DPS. Un Paladin de niveau 45, une masse à 175 sur 225 en main, lisait « Mieux, +52 DPS » sous une épée bien plus faible : elle lui en coûte 9. Les deux côtés sont maintenant comptés au maximum, comme au niveau 60, dans toutes les classes ([comment](docs/PROGRESSION.md#compétences-darmes)).
 - **Ce qui reste à monter est dit à côté**, à partir de quinze points : « Compétence Arcs 150/225, à monter ». La page Équipement le dit aussi de l’arme portée, à tout niveau, et « Mes vrais combats » s’en sert pour expliquer un écart.
 - **Copier mes mesures** donne d’abord les combats de la dernière session, et tout le carnet avec le bouton **Tout** ([le carnet](docs/CARNET.md#le-carnet)). Un joueur qui sortait d’un donjon copiait ses 211 combats pour en montrer 27.
 
