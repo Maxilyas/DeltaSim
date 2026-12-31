@@ -740,6 +740,7 @@ function E.NewFight(c)
  -- weaponOnly: the hit is itself a proc (Seal of Righteousness). Only the weapon's own "Chance on hit"
  -- effects, enchant and oil roll on it; talents, trinkets, Windfury Totem and what a weapon does at every blow (aura) do not
  -- hear it.
+ -- judge: the Judgement of a Paladin lands as a spell of its own, whatever his seal does then. Seven pieces hear it (EV-0094).
  -- It returns heard(t, chain); chain says where the hit comes from: "wind" is Windfury Totem's strike, true a hit that this
  -- strike caused, a proc the swing that it granted.
  listener=function(hand,white,weaponOnly)
@@ -749,7 +750,7 @@ function E.NewFight(c)
   for _,q in ipairs(c.procs) do
    local a=q.def
    local h=a.hears
-   local hears=(h=="weapon" and hand==q.hand and not (a.aura and weaponOnly)) or not weaponOnly and ((h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and h[key])
+   local hears=(h=="weapon" and hand==q.hand and not (a.aura and weaponOnly)) or not weaponOnly and ((h=="spell" and (hand=="spell" or hand=="judge" and a.judged)) or (h=="both" and hand~="spell" and hand~="judge") or type(h)=="table" and h[key])
    if h=="rangedAuto" then hears=hand=="bow" and white end
    if hand=="tick" then hears=a.ticks end -- the damage over time of the character himself
    if a.onlyFamily and a.onlyFamily~=enc.family or a.mob and a.mob~=enc.mob or a.kind=="strike" or a.kind=="form" then hears=false end
@@ -765,7 +766,7 @@ function E.NewFight(c)
   local breath=melee and p.consumes[12217] and not weaponOnly and attack("Dragonbreath Chili","spell","Fire")
   local chili=breath and record("Dragonbreath Chili")
   local wind=hand=="mh" and not weaponOnly and own.extra and p.buffs.windfuryTotem and own.extra("Windfury",DeltaSimProfiles.part(p,"windfuryTotem","gust",246))
-  local blow=hand~="spell" and hand~="tick" and not weaponOnly
+  local blow=hand~="spell" and hand~="tick" and hand~="judge" and not weaponOnly
   local counts=blow and "badge "..hand
   return function(now,chain)
    if blow then

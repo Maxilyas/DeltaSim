@@ -4,7 +4,7 @@
   "Talents": "525235031030001001-30515100002-3",
   "GearName": "pre",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -269,7 +269,7 @@
   "Talents": "025235031030001001-30515100002-3",
   "GearName": "powerInLight",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -534,7 +534,7 @@
   "Talents": "520235031030001001-30515100002-3",
   "GearName": "twinDisciplines",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -799,7 +799,7 @@
   "Talents": "525205031030001001-30515100002-3",
   "GearName": "holyPrecision",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1064,7 +1064,7 @@
   "Talents": "525230031030001001-30515100002-3",
   "GearName": "mentalStrength",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1329,7 +1329,7 @@
   "Talents": "525235001030001001-30515100002-3",
   "GearName": "mentalAgility",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1594,7 +1594,7 @@
   "Talents": "525235030030001001-30515100002-3",
   "GearName": "innerFocus",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1849,7 +1849,7 @@
   "Talents": "525235031000001001-30515100002-3",
   "GearName": "meditation",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2114,7 +2114,7 @@
   "Talents": "525235031030001-30515100002-3",
   "GearName": "powerInfusion",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2370,7 +2370,7 @@
   "Talents": "525235031030001001-30015100002-3",
   "GearName": "holySpecialization",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2635,7 +2635,7 @@
   "Talents": "525235031030001001-30510100002-3",
   "GearName": "divineFury",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2900,7 +2900,7 @@
   "Talents": "525235031030001001-305151-3",
   "GearName": "searingLight",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3165,7 +3165,7 @@
   "Talents": "525235031030001001-30515100002",
   "GearName": "shadowFocus0",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3430,7 +3430,7 @@
   "Talents": "525235031030001001-30515100002-5",
   "GearName": "shadowFocus5",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3695,7 +3695,7 @@
   "Talents": "525235031030001001-305151000020005-3",
   "GearName": "spiritualGuidance",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3960,7 +3960,7 @@
   "Talents": "525235031030001001-30515100002-3005",
   "GearName": "mindBlast",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4225,7 +4225,7 @@
   "Talents": "525235031030001001-30515100002-30002",
   "GearName": "shadowWordPain",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4490,7 +4490,7 @@
   "Talents": "525235031030001001-30515100002-3000000005",
   "GearName": "darkInspiration",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4755,7 +4755,7 @@
   "Talents": "525235031030001001-30515100002-300000000003",
   "GearName": "shadowWeaving",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5020,7 +5020,7 @@
   "Talents": "525235031030001001-30515100002-30000000000002",
   "GearName": "devouringContagion",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5285,7 +5285,7 @@
   "Talents": "525235031030001001-30515100002-300000000000002",
   "GearName": "earlyDemise",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5550,7 +5550,7 @@
   "Talents": "525235031030001001-30515100002-3000000000000005",
   "GearName": "darkness",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5815,7 +5815,7 @@
   "Talents": "005005031330011531-335020030301",
   "GearName": "disc",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6080,7 +6080,7 @@
   "Talents": "00500502103-33505003030121531",
   "GearName": "holy",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {

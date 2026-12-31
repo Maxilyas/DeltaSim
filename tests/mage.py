@@ -175,7 +175,7 @@ end
 ''',
 # ---- fire
 "Ignite":r'''
--- 40 % of each critical strike of fire in two ticks of two seconds. A new one adds what had not burnt yet, and starts
+-- 40 % of each critical strike of fire in two ticks of two seconds, less the health that three levels add to the target. A new one adds what had not burnt yet, and starts
 -- over (talents_fire.go, registerIgnite). A tick due at that very instant still counts.
 local log=play(bare("fire",60,{rich=true,crit=true,change=function(p) p.sp=400 end}))
 local fires={["Fire Blast"]=true,Fireball=true,Pyroblast=true,Scorch=true}
@@ -185,7 +185,7 @@ for _,e in ipairs(log.landed) do
   near(e.t,due,"date of a tick");near(e.amount,flame,"a tick")
   left=left-1;due=left>0 and due+2 or nil;ticks=ticks+1
  elseif fires[e.name] and e.critical then
-  flame=(left*flame+.4*e.amount)/2;left,due=2,e.t+2
+  flame=(left*flame+.4*e.amount*4365/4763)/2;left,due=2,e.t+2
  end
 end
 assert(ticks>8,ticks)
@@ -743,7 +743,7 @@ S.state.reviews={{at=1,dps=500,total=500*94,duration=94,label="Un boss",casts={[
 assert(S.review.current==nil or true)
 -- A summoner that nobody measured stays open, and the effect of a trinket is told in words.
 local d=S.describe
-assert(DeltaSimProfiles.partialItem(14023) and not DeltaSimProfiles.partialItem(18820) and not DeltaSimProfiles.partialItem(16440) and DeltaSimProfiles.partialItem(940))
+assert(DeltaSimProfiles.partialItem(14023) and not DeltaSimProfiles.partialItem(18820) and not DeltaSimProfiles.partialItem(16440) and not DeltaSimProfiles.partialItem(940))
 assert(S.mana.tell(18820)=="+175 dégâts des sorts, 15 s toutes les 90 s",S.mana.tell(18820))
 assert(S.mana.tell(8217,true)=="8 % par sort : le sort suivant est critique" and S.mana.tell(18371):find("10 × 125 mana, -60 Intelligence pendant 120 s",1,true))
 -- Every command of the chat.

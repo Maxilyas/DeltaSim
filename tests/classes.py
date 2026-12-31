@@ -1272,10 +1272,8 @@ assert(count>0,"no cap at all")
 counted=count
 ''',name="caps "+token)
         for name,now,cap in [tuple(x.values()) for x in g.hits.values()]:
-            # Within a piece or two of the step: what the reference chose with the same numbers.
-            # The Shaman of its page is a Dwarf, and his outfit counts on the 1 % of his people since 23 December 2026.
-            if name=="SHAMAN.enhancement":now+=1
-            if name in ("SHAMAN.enhancement","SHAMAN.elemental","WARRIOR.arms","WARRIOR.fury"):assert cap-.2<=now<=cap+.2,(name,now,cap)
+            # Within a piece of the step: what the reference chose with the same numbers. Its Fury outfit of 30 December 2026 is 0.8 % past it.
+            if name in ("SHAMAN.enhancement","SHAMAN.elemental","WARRIOR.arms","WARRIOR.fury"):assert abs(now-cap)<=1,(name,now,cap)
         print("Caps %s: %d counted, %s"%(token,g.counted,', '.join('%s %.1f%% of %g'%(n.split('.')[1],a,c) for n,a,c in [tuple(x.values()) for x in g.hits.values()])))
 
 REFUSALS={"missing":"loadstring=nil","forbidden":"loadstring=function() error('forbidden') end","empty":"loadstring=function() return nil,'refused' end",

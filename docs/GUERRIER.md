@@ -2,23 +2,23 @@
 
 Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, du Guerrier Armes, et du [Guerrier Protection](#protection), jugé sur le temps qu’il tient. Du niveau 10 au niveau 59, Armes et Fureur ont [un DPS à leur niveau, en bêta](AVANT-60.md) ; Protection garde ses statistiques.
 
-Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
+Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
 
 ## Écarts mesurés
 
-Un cas est un personnage complet, sa préparation et son combat. Chaque référence compte 5 000 combats, 4 000 pour la dernière ligne ; DeltaSim en joue 1 500 à 5 000. Le hasard seul explique 0,1 à 0,2 % d’écart.
+Un cas est un personnage complet, sa préparation et son combat. Chaque référence compte 5 000 combats, 4 000 pour la dernière ligne ; DeltaSim en joue 1 000 pour les trois premières, 1 500 pour les autres, 300 pour la dernière. Le hasard seul explique 0,1 à 0,2 % d’écart.
 
 | | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
-| Une cible : tenues, durées, avec et sans raid, une pièce changée | 46 | 0,14 % | 1,00 % | 0,7 DPS |
-| Durée tirée à ± 5 s | 46 | 0,16 % | 0,65 % | 0,8 DPS |
-| Deux à huit cibles | 18 | 0,12 % | 0,34 % | 2,1 DPS |
-| Habitudes de jeu, races, consommables | 62 | 0,11 % | 0,27 % | 0,8 DPS |
-| Armes, bijoux et ensembles, avec leur combat entier | 28 | 0,11 % | 0,23 % | 1,4 DPS |
-| Talents, un par un | 90 | 0,09 % | 0,32 % | 0,6 DPS |
-| Chaque pièce qui a un effet, une par une | 233 | 0,12 % | 1,09 % | 1,4 DPS |
+| Une cible : tenues, durées, avec et sans raid, une pièce changée | 46 | 0,14 % | 0,53 % | 0,9 DPS |
+| Durée tirée à ± 5 s | 46 | 0,15 % | 0,53 % | 1,1 DPS |
+| Deux à huit cibles | 18 | 0,14 % | 0,39 % | 3,0 DPS |
+| Habitudes de jeu, races, consommables | 62 | 0,14 % | 0,49 % | 0,6 DPS |
+| Armes, bijoux et ensembles, avec leur combat entier | 28 | 0,15 % | 0,44 % | 0,8 DPS |
+| Talents, un par un | 90 | 0,13 % | 0,51 % | 0,6 DPS |
+| Chaque pièce qui a un effet, une par une | 234 | 0,13 % | 0,70 % | 1,6 DPS |
 
-Chaque changement qui vaut au moins 5 DPS a le bon signe. À une cible, l’écart moyen est de 0,12 % à deux armes, 0,10 % à deux mains, 0,20 % pour Armes. Le pire cas, Armes, meilleure tenue, 45 secondes, vient du hasard : avec 30 000 combats de chaque côté, il passe de 1,00 à 0,16 %.
+Chaque changement qui vaut au moins 5 DPS a le bon signe. À une cible, l’écart moyen est de 0,12 % à deux armes, 0,17 % à deux mains, 0,12 % pour Armes. Le pire cas est un combat de 45 secondes à deux mains, en raid.
 
 **Les caractéristiques** des 290 personnages de référence sont justes au dernier chiffre, treize nombres chacun.
 
@@ -26,21 +26,21 @@ Chaque changement qui vaut au moins 5 DPS a le bon signe. À une cible, l’éca
 
 | Technique | Deux armes | Deux mains | Armes |
 | --- | ---: | ---: | ---: |
-| Main droite | -0,08 % | +0,11 % | -0,04 % |
-| Main gauche | -0,08 % | — | — |
-| Totem Furie-des-vents | -0,01 % | -0,09 % | -0,29 % |
-| Sanguinaire | -0,09 % | +0,02 % | — |
-| Frappe mortelle | — | — | -0,28 % |
-| Tourbillon | -0,31 % | -0,01 % | — |
-| Exécution | -0,27 % | +0,29 % | -0,20 % |
-| Frappe héroïque | -0,10 % | +0,82 % | +0,21 % |
-| Fulgurance | +0,01 % | -0,20 % | -0,33 % |
-| Blessures profondes | +0,02 % | +0,37 % | -0,26 % |
-| Pourfendre | -0,05 % | -0,16 % | +0,07 % |
-| Heurtoir | — | — | -0,28 % |
-| Frappe perforante | -0,19 % | — | -0,12 % |
-| Brise-genou | -0,35 % | +0,18 % | -0,27 % |
-| Maître d’armes, épées | — | — | -0,78 % |
+| Main droite | +0,02 % | -0,14 % | -0,14 % |
+| Main gauche | +0,07 % | — | — |
+| Totem Furie-des-vents | -0,34 % | +0,22 % | +0,04 % |
+| Sanguinaire | -0,46 % | +0,57 % | — |
+| Frappe mortelle | — | — | +0,02 % |
+| Tourbillon | -0,01 % | +0,07 % | — |
+| Exécution | -0,14 % | +0,01 % | -1,10 % |
+| Frappe héroïque | +0,21 % | +0,15 % | +0,92 % |
+| Fulgurance | +0,02 % | -0,56 % | +0,26 % |
+| Blessures profondes | +0,20 % | +0,17 % | +0,13 % |
+| Pourfendre | +0,13 % | -0,33 % | -0,08 % |
+| Heurtoir | — | — | -0,27 % |
+| Frappe perforante | -0,32 % | — | -0,84 % |
+| Brise-genou | -0,82 % | -0,33 % | -0,35 % |
+| Maître d’armes, épées | — | — | -1,33 % |
 
 ## Ce qui est simulé
 
@@ -91,6 +91,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 - Un sort d’objet rate selon les niveaux seuls. La compétence de l’arme n’y change rien.
 - Les huiles d’ombre et de givre gagnent des dégâts à chaque niveau depuis le premier.
 - Don d’Arthas ajoute ses 8 dégâts après les multiplicateurs, avant l’armure.
+- La frappe recopiée par Attaques circulaires [perd 8,4 %](CLASSES.md#ce-qui-est-fait-dun-coup) contre un boss.
 - La marque de Blackhand’s Breadth n’est que sur la première cible : les autres coups d’Enchaînement, de Tourbillon et d’Attaques circulaires n’en profitent pas (`rare.mark`).
 - Rien n’est lancé pendant la course du début, ni pendant l’incantation de Heurtoir.
 - Un lancer relance les coups d’arme (`sim/core/attack.go`, EV-0334) : l’Huile d’immolation, le lasso d’Infernal Lasso, et Heurtoir sans son talent. La main droite repart de zéro, la gauche de la moitié. La liste ne boit l’huile que quand rien d’autre ne part, deux à sept fois en trois minutes. En raid, avec la meilleure tenue, elle coûte 13 DPS à deux armes, 24 à deux mains, 22 pour Armes. Jusqu’à la 0.32, elle en rapportait 17.
@@ -163,17 +164,17 @@ Au niveau 60, il se bat contre le boss des pages de WoWSims, qui le frappe toute
 
 Avant le niveau 60, il lit [sa survie](AVANT-60.md#les-trois-tanks), ou [ses dégâts](AVANT-60.md#les-dégâts-dun-tank) contre deux élites d’un donjon s’il choisit ce but.
 
-**Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`) :
+**Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`). DeltaSim joue 3 000 combats par cas, 1 500 d’une durée tirée, 1 000 pour un talent ou une habitude, 300 pour une pièce.
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
 | --- | ---: | ---: | ---: | ---: |
-| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,13 %, 0,64 % | 0,13 %, 0,43 % | 0,17 %, 0,60 % |
-| Les mêmes, durée tirée | 26 | 0,10 %, 0,56 % | 0,20 %, 0,61 % | 0,26 %, 0,89 % |
+| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,13 %, 0,40 % | 0,13 %, 0,36 % | 0,17 %, 0,52 % |
+| Les mêmes, durée tirée | 26 | 0,12 %, 0,38 % | 0,21 %, 0,59 % | 0,27 %, 0,63 % |
 | Deux, trois et quatre cibles | 6 | 0,09 %, 0,14 % | 0,08 %, 0,14 % | 0,06 %, 0,09 % |
-| Un talent, une habitude ou un peuple à la fois | 70 | 0,09 %, 0,52 % | 0,30 %, 0,70 % | 0,32 %, 0,71 % |
-| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 203 | 0,16 %, 0,57 % | 0,09 %, 0,27 % | 0,09 %, 0,32 % |
+| Un talent, une habitude ou un peuple à la fois | 70 | 0,08 %, 0,52 % | 0,30 %, 0,66 % | 0,33 %, 0,65 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 203 | 0,20 %, 0,62 % | 0,25 %, 0,67 % | 0,26 %, 0,67 % |
 
-Ce qu’un changement apporte s’écarte en moyenne de 0,16 point pour la tenue et de 0,08 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe.
+Ce qu’un changement apporte s’écarte en moyenne de 0,12 point pour la tenue et de 0,09 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe.
 
 **Sa rotation** est la liste de la page de la référence (`default.apl`) : Maîtrise du blocage dès qu’elle sert une Vengeance ou que la rage déborde, Vengeance, Heurt de bouclier, Coup de tonnerre, Fracasser armure, Cri démoralisant, Pourfendre, Frappe héroïque, Enchaînement contre plusieurs.
 

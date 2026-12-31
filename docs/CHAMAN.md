@@ -1,6 +1,6 @@
 # Le Chaman
 
-Au niveau 60, ses trois rôles se battent : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi, [Restauration](#le-chaman-restauration) soigne. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/shaman) à la révision épinglée. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques ont leurs propres poids.
+Au niveau 60, ses trois rôles se battent : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi, [Restauration](#le-chaman-restauration) soigne. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/sim/shaman) à la révision épinglée. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques ont leurs propres poids.
 
 En bref : pour les deux qui font des dégâts, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et un combat coûte moins cher que celui du Voleur. Aucun écart plus grand que le hasard ne reste sans explication.
 
@@ -19,7 +19,7 @@ Les deux moteurs ne sont jamais en place ensemble ([comment](CLASSES.md#ce-quil-
 
 ## Ce qui est simulé
 
-- **La liste de priorités** de sa page (`ui/specs/shaman/elemental/defaults.siml`), la même pour ses deux jeux de talents : Totem de vague de mana ou Focalisation chamanique. Dans l’ordre : la potion et la rune, Totem de vague de mana, les totems tombés, les bijoux, Maîtrise de la foudre et le pouvoir du peuple, Chaîne d’éclairs, Nova de feu à plusieurs cibles, Horion de flammes, Éclair. Sous 20 % de mana, Éclair de rang 8 remplace le dernier rang. Sans le talent Maîtrise de la foudre, que cette liste suppose, Chaîne d’éclairs part encore sur une seule cible tant que la mana suffit à lancer des Éclairs jusqu’à la fin : 6 % de dégâts de plus en moyenne.
+- **La liste de priorités** de sa page (`ui/specs/shaman/elemental/defaults.siml`), la même pour ses deux jeux de talents : Totem de vague de mana ou Focalisation chamanique. Dans l’ordre : la potion et la rune, Totem de vague de mana, les totems tombés, les bijoux, Maîtrise de la foudre et le pouvoir du peuple, Chaîne d’éclairs, Nova de feu à plusieurs cibles, Horion de flammes, Éclair. Sous 20 % de mana, Éclair de rang 8 remplace le dernier rang. Sur une cible, Chaîne d’éclairs n’est jamais attendue : un Éclair part pendant que sa recharge finit. Sans le talent Maîtrise de la foudre, que cette liste suppose, Chaîne d’éclairs part encore sur une seule cible tant que la mana suffit à lancer des Éclairs jusqu’à la fin : 6 % de dégâts de plus en moyenne.
 - **Dix habitudes** se coupent à part dans l’Atelier. Horion de flammes de rang 6 vient d’un livre : le client dit s’il est appris.
 - **La foudre** : Éclair, Chaîne d’éclairs sur trois ennemis au plus, et leurs surcharges.
 - **Le feu** : Horion de flammes et sa brûlure, sur trois ennemis au plus, Totem incendiaire ou Totem de magma, Nova de feu.
@@ -88,7 +88,7 @@ Chacune vient du code Go de la révision épinglée. `tests/shaman.py` en vérif
 - La cible n’a aucune résistance propre, comme celle de WoWSims.
 - Il ne se sert ni d’Horion de terre ni d’Horion de givre : aucune liste de WoWSims ne dit quand un Élémentaire les lance.
 - **Arme du Maelström** demande des coups d’arme : avec ce talent, la relique Totem of the Maelstrom est annoncée comme un effet non compté.
-- « Un effet n’est pas compté » s’affiche aussi pour Totem of Elders à plusieurs cibles, et pour Gloves of Holy Might, Robes of Insight, Six Demon Bag, Helm of Fire, Electromagnetic Gigaflux Reactivator, Chained Essence of Eranikus, Burst of Knowledge, Major Recombobulator, Zum’rah’s Vexing Cane, Deceit, Twisted Bough of the World Tree, Scented Runewood Brooch, Linken’s Boots of Iron, Skum’s Bucket, Serpentbane Crown, Everlook Pathcarver, Everlook Delivery Bot, Parachute-Priest Pager, Mirage Mirror, Mysticbloom Seed et Left Tusk of Umbrinoth. Une invocation compte si le joueur entre ses dégâts.
+- « Un effet n’est pas compté » s’affiche aussi pour Totem of Elders à plusieurs cibles, et pour Gloves of Holy Might, Six Demon Bag, Helm of Fire, Electromagnetic Gigaflux Reactivator, Chained Essence of Eranikus, Major Recombobulator, Zum’rah’s Vexing Cane, Deceit, Twisted Bough of the World Tree, Scented Runewood Brooch, Linken’s Boots of Iron, Skum’s Bucket, Serpentbane Crown, Everlook Pathcarver, Everlook Delivery Bot, Parachute-Priest Pager, Mirage Mirror et Mysticbloom Seed. Une invocation compte si le joueur entre ses dégâts.
 - **Un objet à courte portée** reste dans le sac : Thunderbrew’s Boot Flask, Smokey’s Lighter et Cloak of Fire ne brûlent personne à vingt mètres, et leur ligne le dit.
 - D’autres effets sont ignorés sans avertissement, car ils ne changent aucun de ses sorts : la fin de la liste `X.idle` de `ShamanCombat.lua` dit pourquoi.
 - **Là où DeltaSim compte plus que WoWSims** : Mark of the Dragon Lord et Energy Cloak servent dans le combat, pour moins d’un DPS chacun. Le globe de plus de Totem of Sustaining est compté.
@@ -140,18 +140,18 @@ Il frappe d’une seule arme et lance ses sorts entre deux coups. Dans cette ver
 
 ### Ses écarts mesurés
 
-Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 pour les deux dernières ; DeltaSim en joue 3 000, 1 500 pour les pièces à effet. Le hasard seul explique 0,1 à 0,2 % d’écart, le double dans un combat de 45 secondes.
+Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 pour les deux dernières ; DeltaSim en joue 3 000, 1 000 pour les pièces à effet. Le hasard seul explique 0,1 à 0,2 % d’écart, le double dans un combat de 45 secondes.
 
 | | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
-| Une cible : seul, en raid, tout préparé, 45, 180 et 300 s, deux tenues, cinq peuples, une pièce changée | 28 | 0,12 % | 0,37 % | 0,5 DPS |
-| Durée tirée à ± 5 s | 28 | 0,14 % | 0,44 % | — |
-| Une à huit cibles, avec ou sans Chaîne d’éclairs | 24 | 0,09 % | 0,25 % | — |
-| Armes, bijoux, reliques, enchantements et ensembles, un par un | 44 | 0,08 % | 0,24 % | 0,6 DPS |
-| Habitudes, enchantement de l’arme, créatures, un par un | 35 | 0,06 % | 0,19 % | 0,5 DPS |
-| Talents, un par un | 31 | 0,05 % | 0,24 % | 0,4 DPS |
-| Chaque pièce qui a un effet, une par une | 182 | 0,11 % | 0,46 % | 1,0 DPS |
-| Des personnages tirés au hasard : pièces, talents, préparation, créature, nombre d’ennemis | 100 | 0,11 % | 0,46 % | — |
+| Une cible : seul, en raid, tout préparé, 45, 180 et 300 s, deux tenues, cinq peuples, une pièce changée | 28 | 0,13 % | 0,51 % | 0,4 DPS |
+| Durée tirée à ± 5 s | 28 | 0,13 % | 0,45 % | — |
+| Une à huit cibles, avec ou sans Chaîne d’éclairs | 24 | 0,13 % | 0,57 % | — |
+| Armes, bijoux, reliques, enchantements et ensembles, un par un | 44 | 0,10 % | 0,28 % | 1,1 DPS |
+| Habitudes, enchantement de l’arme, créatures, un par un | 35 | 0,10 % | 0,23 % | 1,2 DPS |
+| Talents, un par un | 31 | 0,11 % | 0,20 % | 0,9 DPS |
+| Chaque pièce qui a un effet, une par une | 183 | 0,09 % | 0,27 % | 1,7 DPS |
+| Des personnages tirés au hasard : pièces, talents, préparation, créature, nombre d’ennemis | 100 | 0,13 % | 0,69 % | — |
 
 Chaque changement qui vaut au moins 5 DPS a le bon signe. Le pire cas à une cible, sa meilleure tenue, seul, 45 secondes, vient du hasard : avec 40 000 combats de chaque côté, les six cas de 45 secondes restent à 0,13 % au plus.
 
@@ -169,7 +169,7 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 - **Le totem Furie-des-vents** (`sim/core/buffs/drivers.go`) : une frappe de plus, à 246, une fois sur cinq. Elle ne donne aucune charge de Maelström. Le totem et l’enchantement s’ajoutent, vu en jeu le 30 décembre 2026 : les deux frappent dans les mêmes combats.
 - **L’enchantement et l’huile** (`sim/shaman/weapon_imbues.go`) : WoWSims les garde ensemble sur la même arme, et sa page joue avec les deux.
 - **Langue de feu** (`sim/shaman/weapon_imbues.go`) : 28,1 de feu pour chaque seconde de l’arme, à chaque coup. **Arme de givre** : neuf fois par minute.
-- **Arme du Maelström** (`sim/shaman/talents_enhancement.go`) : cinq charges par minute et une de plus par point de talent, comptées sur la vitesse de l’arme : 3 626 charges lues chez de vrais Chamans, 3 610 attendues. Une blessure qu’ouvre l’arme (`sim/common/shared/shared_utils.go`) en donne aussi. Il voit la cinquième un dixième de seconde plus tard.
+- **Arme du Maelström** (`sim/shaman/talents_enhancement.go`) : cinq charges par minute et une de plus par point de talent, comptées sur la vitesse de l’arme : 3 626 charges lues chez de vrais Chamans, 3 610 attendues. Avec Totem of the Maelstrom, un Éclair qui touche en donne aussi, à la moitié de ce rythme mais sur le temps de cet Éclair : une fois sur huit quand il est instantané (EV-0344). Une blessure qu’ouvre l’arme (`sim/common/shared/shared_utils.go`) en donne aussi. Il voit la cinquième un dixième de seconde plus tard.
 - **Frappe-tempête** (`sim/shaman/stormstrike.go`) : la marque renforce d’un cinquième le prochain Éclair, Chaîne d’éclairs ou Horion de terre, pendant douze secondes. Ni Horion de givre ni Nova de feu.
 - **Idées claires** (`sim/shaman/talents_elemental.go`) : un sort sur dix la donne. L’Éclair à cinq charges ne l’use pas. La première Chaîne d’éclairs qui suit la cinquième charge non plus (Maelstrom Ready!, `sim/shaman/talents_enhancement.go`), ni celle dont la surcharge vient de la donner. Le sort qui part au même instant, lui, l’use.
 - **Chaîne d’éclairs** (`sim/core/spell_queueing.go`, `sim/core/gcd.go`) : elle ne part que si elle finit avant le coup suivant, jugé au moment où il la choisit. Ce choix se fait jusqu’à quatre dixièmes de seconde à l’avance, et sous Maîtrise de la foudre avant même que la précédente ne touche. Le coup suivant repart de zéro à la fin.
@@ -294,13 +294,13 @@ Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_sh
 
 | | Cas | Écart moyen | Le plus grand |
 | --- | ---: | ---: | ---: |
-| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,11 % | 0,19 % |
+| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,08 % | 0,16 % |
 | Un groupe de cinq, de même | 7 | 0,06 % | 0,15 % |
-| Un talent, un autre peuple, une aide du raid, le livre | 43 | 0,07 % | 0,18 % |
-| Un bijou, un totem, un enchantement, une pièce | 34 | 0,09 % | 0,32 % |
-| Un ensemble | 10 | 0,04 % | 0,09 % |
+| Un talent, un autre peuple, une aide du raid, le livre | 43 | 0,07 % | 0,23 % |
+| Un bijou, un totem, un enchantement, une pièce | 34 | 0,09 % | 0,30 % |
+| Un ensemble | 10 | 0,06 % | 0,12 % |
 
-Ce qu’un changement rapporte, en pour cent du total : à 0,07 point près en moyenne sur 87 changements, 0,34 au pire. Aucun changement d’au moins 0,5 % n’a le mauvais signe.
+Ce qu’un changement rapporte, en pour cent du total : à 0,09 point près en moyenne sur 87 changements, 0,44 au pire. Aucun changement d’au moins 0,5 % n’a le mauvais signe.
 
 **Deux pièces suivent leur texte**, et non la référence, qui ne leur donne rien : Totem of Life (jusqu’à 80 points de plus à Vague de soins inférieurs) et les quatre pièces de l’Earthshatterer (Fontaine de mana rend un quart de plus). La comparaison les met de côté.
 

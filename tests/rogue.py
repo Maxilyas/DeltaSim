@@ -188,7 +188,7 @@ def order():
   for _,name in ipairs{"ColdBlood","Premeditation","Preparation","AdrenalineRush","BladeFlurry","GhostlyStrike","DeathMark","Hemorrhage","SerratedBlades"} do
    if draw(2)==1 then talents[name]=draw(5)+1 end
   end
-  local c={talents=talents,known=known,useSnD=draw(2)==1,useVanishGarrote=draw(2)==1,ruptureMode=draw(3)}
+  local c={profile={sets={}},talents=talents,known=known,useSnD=draw(2)==1,useVanishGarrote=draw(2)==1,ruptureMode=draw(3)}
   local go,hold=DeltaSimAPL(c,cast,function(a) went[#went+1]=a;return true end,function() return 30 end,function() return false end)
   local s={10+draw(40),draw(101),draw(6),draw(150),draw(2)==1}
   -- Eleven ends of effects, then nine cooldowns, about the present time.

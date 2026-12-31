@@ -373,6 +373,7 @@ function E.NewFight(c)
  -- can (soonest): idle is its time, and the looks that follow stand a reaction apart from it.
  local lookAt,queued,queueAt,queuedOn,idle,soonest
  local gcdUntil,castUntil,casting
+ local castFor=1.5 -- how long the spell that he casts takes
  -- Flurry: swings left, until when, the last critical strike and whether Windfury Weapon struck it, when a swing can count.
  local flurryLeft,flurryUntil,flurryAt,flurryBy,chargeAt
  -- Maelstrom Weapon: stacks, until when, when they changed and how many he saw before.
@@ -1082,7 +1083,10 @@ function E.NewFight(c)
   named(bolt)
   local any=c.any
   local echo=surge>0 and named(spells.echo)
-  local relic=c.relic==272432 and T.maelstromWeapon and .5*(5+T.maelstromWeapon)*speed/60
+  -- Totem of the Maelstrom: half of the rate of Maelstrom Weapon, on the cast time of this very bolt, 1.5 s for an instant one. The logs say
+  -- 12.5 % for these; the speed of the weapon gave 30 (item_totems.go, EV-0344).
+  local relic=c.relic==272432 and T.maelstromWeapon and .5*(5+T.maelstromWeapon)/60
+  local took=1.5
   local each=.03*(T.maelstromWeapon or 0)
   local flying,flash,copying,copied
   local function copyLands(ev)
@@ -1094,7 +1098,7 @@ function E.NewFight(c)
    if not flying then bolt.r.miss=bolt.r.miss+1;return end
    deal(bolt.r,flying,flash);markUntil=0
    answered(flash)
-   if relic and roll("relic")<relic then later(3) end
+   if relic and roll("relic")<relic*took then later(3) end
    if echo and roll("overload")<surge then
     echo.r.casts=echo.r.casts+1
     copying,copied=throw(echo)
@@ -1103,7 +1107,8 @@ function E.NewFight(c)
     if focus and roll("focus overload")<focus then clearUntil=t+15 end
    end
   end
-  bolt.play=function()
+  bolt.play=function(length)
+   took=length or 1.5
    flying,flash=throw(bolt)
    if flying then flying=marked(flying)*(1+each*stacks) end
    schedule(t+FLIGHT,lands)
@@ -1422,13 +1427,13 @@ function E.NewFight(c)
    return n
   end
   -- A spell leaves: its price, its own cooldown, what it does, then what the end of a cast wakes.
-  local function finish(S,cost)
+  local function finish(S,cost,length)
    spend(cost)
    if S.cd then S.clock.at=snap(t+(S==spells.chain and rare.masteryUntil>t and 0 or S.cd)) end
    local whole=S==bolt and stacks==5 or S==spells.chain and rare.ready
    if S.r then S.r.casts=S.r.casts+1 end
    if trace and trace.cast then trace.cast(t,S.name,cost,mana) end
-   S.play()
+   S.play(length)
    if S.focus then
     -- Elemental Focus: one roll for each cast. The charge goes to the next one. The five stacks of Maelstrom Weapon keep it, under
     -- a Lightning Bolt as under a Chain Lightning, and so does the Chain Lightning whose overload has just given it
@@ -1461,7 +1466,7 @@ function E.NewFight(c)
    if S.cast then
     local length=rare.swift and 0 or floor(S.cast/(c.castSpeed*rare.cast)*1000+.5)/1000
     gcdUntil=snap(t+max(gcd,length));lookAt=gcdUntil
-    if length>0 then castUntil,casting=snap(t+length),S;return end
+    if length>0 then castUntil,casting,castFor=snap(t+length),S,length;return end
     rare.swift=false
    else gcdUntil=snap(t+gcd);lookAt=gcdUntil end
    finish(S,cost)
@@ -1663,7 +1668,7 @@ function E.NewFight(c)
   end
   -- The end of a cast: what follows is chosen, then the spell lands. The swing starts again whole (attack.go, StopMeleeUntil).
   castEnds=function()
-   local S=casting
+   local S,length=casting,castFor
    credit(t)
    rare.picked=nil
    if gcdUntil<=t then
@@ -1677,7 +1682,7 @@ function E.NewFight(c)
    if not S.thrown then mhNext,rare.swift=snap(t+speed/haste()),false end
    credit(t)
    local cost=price(S)
-   if mana>=cost then finish(S,cost) end
+   if mana>=cost then finish(S,cost,length) end
    lookAt=t
   end
   -- Before the fight: Water Shield, then a totem each second from the fourth one before it.

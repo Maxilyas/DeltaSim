@@ -36,7 +36,7 @@ function E.Prepare(p)
   local id=p.equipment[slot]
   if id then
    local name=db.items[id] and db.items[id].name or tostring(id)
-   for _,rule in ipairs(X.procs[id] or {}) do add(rule,name) end
+   for _,rule in ipairs(X.procs[id] or {}) do if not rule.mob or rule.mob==p.target.mob then add(rule,name) end end
    if X.low[id] then c.low[#c.low+1]=X.low[id];c.effects[#c.effects+1]=name end
    local use=X.uses[id]
    local other=not use and DeltaSimItems.items[id] and DeltaSimItems.items[id].onUse
@@ -84,7 +84,7 @@ function E.NewFight(c)
  -- Shared with the class: the length of the fight and the distance to the target.
  -- after: below level 60 nothing starts before the fight, so ticks and casts share their instants all along. What was planned in one instant
  -- goes in the order of the reference: the tick, then the next look at the list.
- local f={duration=0,distance=20,after=p.level<60 and 1e-8 or 0}
+ local f={duration=0,distance=20,less=0,after=p.level<60 and 1e-8 or 0}
  local t=0
 
  ------------------------------------------------------------------------------
@@ -149,6 +149,7 @@ function E.NewFight(c)
   hit=hit+n*((st.sh or 0)+(st.hr or 0)/10)
   pierce=pierce+n*(st.pierce or 0)
   taken=taken+n*(st.taken or 0)
+  if st.less then f.less=f.less+n*st.less end
   for i=1,#schools do local word=schools[i];if st[word] then power[word]=power[word]+n*st[word] end end
   if st.cast then if n>0 then speed=speed*(1+st.cast/100) else speed=speed/(1+st.cast/100) end end
   if st.fury then fury=n>0 and 1+st.fury/100 or 1 end
@@ -531,6 +532,8 @@ function E.NewFight(c)
  local function cost(S)
   local n=S.cost
   if n==0 then return 0 end
+  -- Mana taken off the price of every spell, before any percentage (EV-0347).
+  if f.less>0 and S.raw>0 then n=n-min(f.less,S.raw)*n/S.raw end
   if S.harmful then
    if own.free and own.free(S) then return 0 end
    n=n*price
@@ -1106,7 +1109,7 @@ function E.NewFight(c)
   if lit then lit.at=0 end
   for i=1,#lows do times[lows[i].at],since[lows[i].at]=n*(1-lows[i].under),0 end
   version=version+1
-  sp,crit,hit,speed,pierce,fury,taken,marked=p.sp,0,0,p.castSpeed,0,1,0,0
+  sp,crit,hit,speed,pierce,fury,taken,marked,f.less=p.sp,0,0,p.castSpeed,0,1,0,0,0
   for i=1,#schools do power[schools[i]]=p.power[schools[i]] end
   direct,ticks,price=1,1,1
   full=p.mana

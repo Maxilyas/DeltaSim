@@ -201,6 +201,8 @@ function D.fight(c,f,own,k)
   end
  end
  mhWhite,mhSpecial,mhSeal=listener("mh",true),listener("mh",false),listener("mh",false,true)
+ local lands,ears=listener("judge",false)
+ lands=ears>0 and lands
  local late=0 -- when Hammer of Wrath opens
  local swingHit=attack("Main Hand","white")
  local struck,echoed,saved
@@ -265,6 +267,7 @@ function D.fight(c,f,own,k)
  local function judgement(t,swift)
   if sealUntil<=t or not swift and not spend(judgeCost) then return false end
   if roll("sanctified")<sanctified/3 then k.gain(sealCost[seal]*.20*sanctified) end
+  if lands then lands(t) end
   local j=judged[seal]
   local base=j.low+j.width*roll("Judgement damage")+.429*f.sp
   if seal=="command" then
@@ -362,6 +365,7 @@ function D.fight(c,f,own,k)
     return dealt>0
    end,
    strike=function(t) return strikeHit(t,strikeShare*(weapon(w,"Holy Strike damage",strikeSpeed)+strikeLow+strikeWidth*roll("Holy Strike damage")+.429*f.sp)*(T.sacredArbiter and 1.20 or 1)) end,
+   lands=lands,
    judged=function(t) return righteousJudge(t,(judged.righteous.low+judged.righteous.width*roll("Judgement damage")+.429*f.sp)*improved*law,sure>t and 100 or conviction) end,
    bless=function(t) if favor<=t and spend(favorCost) then favor=t+120;favorUp=true end return favor end,
    struck=function(t) debuffUntil=t+40 end,marked=function(t) return groundUntil>t end,

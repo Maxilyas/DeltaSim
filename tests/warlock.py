@@ -130,7 +130,7 @@ for _,e in ipairs(only(log.landed,"Bane of Agony")) do assert(e.t>blow[2].t,"two
 local p=bare("ruin",120,{options=quiet})
 local log=play(p)
 assert(#times(log.cast,"Life Tap")>10);near(log.gain[1].amount,(424+p.spirit)*1.20,"Life Tap")
-p=bare("ruin",120,{options=quiet,change=function(p) p.sets[2100]=5 end});near(play(p).gain[1].amount,(424+p.spirit)*1.40,"with five pieces")
+p=bare("ruin",120,{options=quiet,change=function(p) p.sets[2100]=5 end});near(play(p).gain[1].amount,(424+p.spirit)*1.20*1.20,"with five pieces")
 ''',
 "the curse":r'''
 -- A tenth more from everything, once it is on the target. Kept by another Warlock, it is there from the start.

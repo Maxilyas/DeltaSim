@@ -681,7 +681,7 @@ for i=1,4 do E.navigate(4);E.settings=i;screen("settings "..i) end
 S.state.reviews={{at=1,dps=500,total=500*94,duration=94,label="Un boss",casts={[18807]=20,[10947]=12},spells={[18807]=300*94,[10947]=200*94}}};S.review.choose(1);E.navigate(3);E.real=true;S.review.compare();mockDrain(400000);screen("real fight");E.real=nil
 -- A summoner that nobody measured stays open, what serves other spells is said to change nothing, and the effect of a trinket is told in words.
 local M=DeltaSimProfiles
-assert(M.partialItem(14023) and not M.partialItem(18820) and not M.partialItem(18608) and not M.partialItem(272812) and M.partialItem(940))
+assert(M.partialItem(14023) and not M.partialItem(18820) and not M.partialItem(18608) and not M.partialItem(272812) and not M.partialItem(940))
 assert(S.mana.tell(18820)=="+175 dégâts des sorts, 15 s toutes les 90 s",S.mana.tell(18820))
 assert(S.mana.tell(13171):find("à 15 mètres au plus : le combat simulé commence à 20 mètres",1,true),S.mana.tell(13171))
 -- Every command of the chat.

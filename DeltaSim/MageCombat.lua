@@ -272,7 +272,7 @@ function D.fight(c,f,own,k)
  local function warm(n) if T.heatingUp then if heats==0 then soon(heated) end;heats=heats+n end end
 
  -- ---- Ignite: a share of each critical strike of fire, over four seconds, added to what was still to burn. Each enemy has its own.
- local ember=V(T,"ignite")/100
+ local ember=V(T,"ignite")/100*DeltaSimEngine.Made(p.target.level)
  local ignites,flames={},{}
  local function ignite(i) flames[i]=0;ignites[i]=k.burn(2,2,{name="Ignite",stream=i>1 and "Ignite "..i or nil,tick=function() return flames[i] end}) end
  if ember>0 then ignite(1) end

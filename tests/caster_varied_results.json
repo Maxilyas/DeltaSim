@@ -12,7 +12,7 @@
   "error": -0.5420395204522865,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     23.496,
@@ -69,7 +69,7 @@
   "error": -0.09367334359473567,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     36.672,
@@ -125,12 +125,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 782.0375329331528,
-  "go": 779.8731208988003,
-  "error": 0.2775338675421901,
+  "lua": 782.2038653913269,
+  "go": 779.9621722738217,
+  "error": 0.2874104920973286,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     34.974,
@@ -170,7 +170,7 @@
    ],
    "Prism of Duality": [
     0,
-    12.222759898222192
+    12.388771763864968
    ],
    "Soulrip Staff": [
     0,
@@ -195,7 +195,7 @@
   "error": 0.35655206905760295,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     9.892,
@@ -256,7 +256,7 @@
   "error": -0.06915536356960628,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     54.406,
@@ -317,7 +317,7 @@
   "error": -0.2309686485257756,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     36.634,
@@ -382,7 +382,7 @@
   "error": -0.24177669831845217,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     36.672,
@@ -443,7 +443,7 @@
   "error": 0.07359390132448684,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     36.342,
@@ -500,7 +500,7 @@
   "error": -0.007094802652529708,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     36.533,
@@ -561,7 +561,7 @@
   "error": -0.06487090892192127,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     37.69,
@@ -621,12 +621,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 963.8007632717804,
-  "go": 962.7619003440474,
-  "error": 0.107904449413887,
+  "lua": 964.0291280152544,
+  "go": 962.8357229769771,
+  "error": 0.12394690078463277,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     36.876,
@@ -670,7 +670,7 @@
    ],
    "Prism of Duality": [
     0,
-    12.593606647938714
+    12.821723646356105
    ],
    "Soulrip Staff": [
     0,
@@ -695,7 +695,7 @@
   "error": -0.20081708877456306,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     36.68,
@@ -755,12 +755,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 480.7917778680667,
-  "go": 481.3935462941211,
-  "error": -0.1250055034362152,
+  "lua": 478.6189597837196,
+  "go": 479.21789798942336,
+  "error": -0.12498243663615627,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     18.523,
@@ -792,7 +792,7 @@
    ],
    "Ignite": [
     0,
-    26.001003871850205
+    23.828339681004845
    ],
    "Mana gem": [
     2,
@@ -828,12 +828,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 787.4630663679011,
-  "go": 788.8374623264841,
-  "error": -0.1742305638641417,
+  "lua": 784.4176029165413,
+  "go": 785.7662376928088,
+  "error": -0.17163307757117607,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     35.056,
@@ -865,7 +865,7 @@
    ],
    "Ignite": [
     0,
-    36.44609875646269
+    33.40063427922728
    ],
    "Mana Tide Totem": [
     1,
@@ -905,12 +905,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 856.4508333666975,
-  "go": 856.6506195063848,
-  "error": -0.02332177612881514,
+  "lua": 853.4751534682126,
+  "go": 853.3995428425034,
+  "error": 0.008859932764604395,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     31.46,
@@ -938,7 +938,7 @@
    ],
    "Ignite": [
     0,
-    38.226340580583226
+    35.032117706119166
    ],
    "Mana Tide Totem": [
     1,
@@ -954,7 +954,7 @@
    ],
    "Prism of Duality": [
     0,
-    11.54219735293919
+    11.761106714960023
    ],
    "Pyroblast": [
     9.552,
@@ -986,12 +986,12 @@
   "race": "Human",
   "duration": 45,
   "targets": 1,
-  "lua": 939.3431513265142,
-  "go": 937.3308693731728,
-  "error": 0.2146821383026687,
+  "lua": 936.3281094636449,
+  "go": 934.2323392307175,
+  "error": 0.22433073068881537,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     9.627,
@@ -1019,7 +1019,7 @@
    ],
    "Ignite": [
     0,
-    36.079361470981425
+    33.06454184775023
    ],
    "Mana Tide Totem": [
     1,
@@ -1059,12 +1059,12 @@
   "race": "Human",
   "duration": 300,
   "targets": 1,
-  "lua": 700.4653758129724,
-  "go": 701.8816854180537,
-  "error": -0.2017875141218095,
+  "lua": 697.0711498868847,
+  "go": 698.4712563382963,
+  "error": -0.2004529805208599,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     44.435,
@@ -1096,7 +1096,7 @@
    ],
    "Ignite": [
     0,
-    40.620417674952044
+    37.226143848659525
    ],
    "Mana Tide Totem": [
     1,
@@ -1136,12 +1136,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 784.2104420222753,
-  "go": 785.6562080482469,
-  "error": -0.1840201873492764,
+  "lua": 781.0394640305173,
+  "go": 782.4560196750535,
+  "error": -0.18103965065341399,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     34.954,
@@ -1173,7 +1173,7 @@
    ],
    "Ignite": [
     0,
-    37.947977308037544
+    34.77701468603481
    ],
    "Mana Tide Totem": [
     1,
@@ -1217,12 +1217,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 777.4648513191322,
-  "go": 779.277870464347,
-  "error": -0.23265374443834919,
+  "lua": 774.4536643229927,
+  "go": 776.2483502517663,
+  "error": -0.23119996689093814,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     35.056,
@@ -1254,7 +1254,7 @@
    ],
    "Ignite": [
     0,
-    36.03592057272722
+    33.024730904882254
    ],
    "Mana Tide Totem": [
     1,
@@ -1294,12 +1294,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 746.7398738354162,
-  "go": 747.6146469817821,
-  "error": -0.11700856181690034,
+  "lua": 743.924153810125,
+  "go": 744.7875499633361,
+  "error": -0.11592515922879132,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     34.786,
@@ -1331,7 +1331,7 @@
    ],
    "Ignite": [
     0,
-    33.6941860181244
+    30.878673518604487
    ],
    "Mana Tide Totem": [
     1,
@@ -1367,12 +1367,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 767.9947838535156,
-  "go": 768.451648906164,
-  "error": -0.05945267386682218,
+  "lua": 765.0408088582072,
+  "go": 765.4732330438956,
+  "error": -0.056491091656962755,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     34.864,
@@ -1404,7 +1404,7 @@
    ],
    "Ignite": [
     0,
-    35.35074742888874
+    32.396811364077124
    ],
    "Mana Tide Totem": [
     1,
@@ -1444,12 +1444,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 969.8895577977316,
-  "go": 968.6833360607029,
-  "error": 0.12452178045447848,
+  "lua": 965.943535942647,
+  "go": 964.7646695326508,
+  "error": 0.12219212075492702,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     35.526,
@@ -1481,7 +1481,7 @@
    ],
    "Ignite": [
     0,
-    47.21637869559578
+    43.27094121483846
    ],
    "Major Mana Potion": [
     1.688,
@@ -1525,12 +1525,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 1080.1384034909008,
-  "go": 1078.6340590237128,
-  "error": 0.13946754736724465,
+  "lua": 1076.22539525213,
+  "go": 1074.942966805945,
+  "error": 0.11930199887679738,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     34.983,
@@ -1558,7 +1558,7 @@
    ],
    "Ignite": [
     0,
-    49.81699074665561
+    45.654244091780726
    ],
    "Major Mana Potion": [
     1.944,
@@ -1578,7 +1578,7 @@
    ],
    "Prism of Duality": [
     0,
-    12.251774373727113
+    12.502207282591954
    ],
    "Pyroblast": [
     10.472,
@@ -1610,12 +1610,12 @@
   "race": "HighOrderSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 784.880442203958,
-  "go": 786.0534665612645,
-  "error": -0.14922958897924943,
+  "lua": 781.9835025552087,
+  "go": 783.1388952658413,
+  "error": -0.14753356238810245,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     35.468,
@@ -1647,7 +1647,7 @@
    ],
    "Ignite": [
     0,
-    34.668215932641765
+    31.771312732727605
    ],
    "Mana Tide Totem": [
     1,
@@ -1691,12 +1691,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 397.49000953075233,
-  "go": 395.98383353251637,
-  "error": 0.38036300239825405,
+  "lua": 393.13299489619726,
+  "go": 391.6844472033739,
+  "error": 0.3698251751291126,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -1720,7 +1720,7 @@
    ],
    "Ignite": [
     0,
-    52.121595012855174
+    47.76627382555376
    ],
    "Mana gem": [
     1.999,
@@ -1756,12 +1756,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 687.1861624887604,
-  "go": 687.172752359042,
-  "error": 0.0019514932267483687,
+  "lua": 678.9773343119361,
+  "go": 678.9485088111911,
+  "error": 0.004245609257691463,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -1785,7 +1785,7 @@
    ],
    "Ignite": [
     0,
-    98.21075232392334
+    90.00418515513856
    ],
    "Mana Tide Totem": [
     1,
@@ -1825,12 +1825,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 697.7787473452242,
-  "go": 696.6185849581811,
-  "error": 0.16654198037406864,
+  "lua": 689.3814337301038,
+  "go": 688.5643079375495,
+  "error": 0.11867094810675827,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -1850,7 +1850,7 @@
    ],
    "Ignite": [
     0,
-    102.24562612756915
+    93.70190175243329
    ],
    "Mana Tide Totem": [
     1,
@@ -1862,7 +1862,7 @@
    ],
    "Prism of Duality": [
     0,
-    6.862591667502115
+    7.011527037825271
    ],
    "Pyroblast": [
     11.069,
@@ -1898,12 +1898,12 @@
   "race": "Human",
   "duration": 45,
   "targets": 1,
-  "lua": 733.5853681168148,
-  "go": 729.7679323992843,
-  "error": 0.5231026944387374,
+  "lua": 725.5287159761484,
+  "go": 721.8026177308686,
+  "error": 0.5162212152947765,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -1923,7 +1923,7 @@
    ],
    "Ignite": [
     0,
-    96.44095806718852
+    88.38227628874186
    ],
    "Mana Tide Totem": [
     1,
@@ -1963,12 +1963,12 @@
   "race": "Human",
   "duration": 300,
   "targets": 1,
-  "lua": 515.3582597420436,
-  "go": 513.5578486423387,
-  "error": 0.350576104418332,
+  "lua": 509.04725976461026,
+  "go": 507.32124868608946,
+  "error": 0.34022053737960967,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -1992,7 +1992,7 @@
    ],
    "Ignite": [
     0,
-    75.5200047059528
+    69.2094941300618
    ],
    "Mana Tide Totem": [
     1,
@@ -2032,12 +2032,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 684.7349131209637,
-  "go": 684.9402453517922,
-  "error": -0.02997812323366489,
+  "lua": 676.3163789273318,
+  "go": 676.510530869287,
+  "error": -0.0286990273020149,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -2061,7 +2061,7 @@
    ],
    "Ignite": [
     0,
-    100.716893090702
+    92.30091084209846
    ],
    "Mana Tide Totem": [
     1,
@@ -2105,12 +2105,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 672.645899215359,
-  "go": 672.8014894364613,
-  "error": -0.023125724830463934,
+  "lua": 664.6372543414591,
+  "go": 664.7943813429929,
+  "error": -0.023635428629287247,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -2134,7 +2134,7 @@
    ],
    "Ignite": [
     0,
-    95.81801348666961
+    87.81138544390346
    ],
    "Mana Tide Totem": [
     1,
@@ -2170,12 +2170,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 628.8636095729137,
-  "go": 628.8207742195573,
-  "error": 0.006812013074730672,
+  "lua": 621.5161366312888,
+  "go": 621.4759477759173,
+  "error": 0.006466679123340313,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -2199,7 +2199,7 @@
    ],
    "Ignite": [
     0,
-    87.90768628549188
+    80.56205136178299
    ],
    "Mana Tide Totem": [
     1,
@@ -2235,12 +2235,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 665.0567200306328,
-  "go": 664.7221895462615,
-  "error": 0.05032636034005833,
+  "lua": 657.1611381397412,
+  "go": 656.8415022391986,
+  "error": 0.04866256158493343,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -2264,7 +2264,7 @@
    ],
    "Ignite": [
     0,
-    94.46497672807286
+    86.57140949360439
    ],
    "Mana Tide Totem": [
     1,
@@ -2304,12 +2304,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 920.8983490636792,
-  "go": 918.1799596427352,
-  "error": 0.2960628134382137,
+  "lua": 909.5081113075721,
+  "go": 906.8798573381235,
+  "error": 0.2898128068653971,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -2333,7 +2333,7 @@
    ],
    "Ignite": [
     0,
-    136.3129336805842
+    124.92251847905732
    ],
    "Major Mana Potion": [
     1.709,
@@ -2377,12 +2377,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 1044.8042039051204,
-  "go": 1040.3708325569228,
-  "error": 0.42613376014219995,
+  "lua": 1031.7551757447789,
+  "go": 1027.6348940148584,
+  "error": 0.40094801703578486,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Evocation": [
     1,
@@ -2402,7 +2402,7 @@
    ],
    "Ignite": [
     0,
-    158.02566400527436
+    144.82091609973187
    ],
    "Major Mana Potion": [
     1.999,
@@ -2418,7 +2418,7 @@
    ],
    "Prism of Duality": [
     0,
-    8.02888958578128
+    8.184699059455273
    ],
    "Pyroblast": [
     14.303,
@@ -2454,12 +2454,12 @@
   "race": "Orc",
   "duration": 180,
   "targets": 1,
-  "lua": 666.9540159176712,
-  "go": 666.7423926427388,
-  "error": 0.03173988593909716,
+  "lua": 659.1493265712784,
+  "go": 658.9343198937158,
+  "error": 0.032629455026289556,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blood Fury": [
     2,
@@ -2487,7 +2487,7 @@
    ],
    "Ignite": [
     0,
-    93.37941735611602
+    85.57656031061241
    ],
    "Mana Tide Totem": [
     1,
@@ -2527,12 +2527,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 545.7844706842764,
-  "go": 543.904675690421,
-  "error": 0.3456111112612126,
+  "lua": 541.1887941992884,
+  "go": 539.3455312428634,
+  "error": 0.34175919696179946,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     6.36,
@@ -2568,7 +2568,7 @@
    ],
    "Ignite": [
     0,
-    54.98026725165384
+    50.386073179397265
    ],
    "Mana gem": [
     2,
@@ -2604,12 +2604,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 776.7509853267031,
-  "go": 774.9007832349104,
-  "error": 0.23876632103387863,
+  "lua": 769.941930645918,
+  "go": 768.1524791554175,
+  "error": 0.232955245092481,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.456,
@@ -2645,7 +2645,7 @@
    ],
    "Ignite": [
     0,
-    81.4828662362015
+    74.67409429372644
    ],
    "Mana Tide Totem": [
     1,
@@ -2685,12 +2685,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 882.3435755447016,
-  "go": 880.2288441909178,
-  "error": 0.24024790459207246,
+  "lua": 874.7301977183785,
+  "go": 872.7284309616529,
+  "error": 0.22936880313615404,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.397,
@@ -2722,7 +2722,7 @@
    ],
    "Ignite": [
     0,
-    93.73846535833874
+    85.90560598134542
    ],
    "Mana Tide Totem": [
     1,
@@ -2734,7 +2734,7 @@
    ],
    "Prism of Duality": [
     0,
-    9.87117060911353
+    10.091497050315311
    ],
    "Pyroblast": [
     14.931,
@@ -2770,12 +2770,12 @@
   "race": "Human",
   "duration": 45,
   "targets": 1,
-  "lua": 826.907397903159,
-  "go": 829.3511931769117,
-  "error": -0.29466350248940065,
+  "lua": 818.4802478009939,
+  "go": 820.8482971408483,
+  "error": -0.2884880614484775,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     1.999,
@@ -2807,7 +2807,7 @@
    ],
    "Ignite": [
     0,
-    100.7273476898422
+    92.31049184676904
    ],
    "Mana Tide Totem": [
     1,
@@ -2847,12 +2847,12 @@
   "race": "Human",
   "duration": 300,
   "targets": 1,
-  "lua": 759.9347572398177,
-  "go": 760.1199994130427,
-  "error": -0.024370122265959804,
+  "lua": 753.1478090710278,
+  "go": 753.3491922920151,
+  "error": -0.026731723223138992,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     13.975,
@@ -2888,7 +2888,7 @@
    ],
    "Ignite": [
     0,
-    81.2221939073494
+    74.4352039482636
    ],
    "Mana Tide Totem": [
     1,
@@ -2928,12 +2928,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 788.95137059983,
-  "go": 786.8097673803584,
-  "error": 0.2721881842674634,
+  "lua": 781.8193702040157,
+  "go": 779.7568259910314,
+  "error": 0.2645112096791191,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.455,
@@ -2969,7 +2969,7 @@
    ],
    "Ignite": [
     0,
-    85.34388867684936
+    78.21248668369671
    ],
    "Mana Tide Totem": [
     1,
@@ -3013,12 +3013,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 765.0282870639074,
-  "go": 764.0030317476685,
-  "error": 0.13419518949993048,
+  "lua": 758.3127842341335,
+  "go": 757.3209782939102,
+  "error": 0.13096242790706647,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.452,
@@ -3054,7 +3054,7 @@
    ],
    "Ignite": [
     0,
-    80.36281583015626
+    73.64763617439253
    ],
    "Mana Tide Totem": [
     1,
@@ -3090,12 +3090,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 732.3166505839724,
-  "go": 731.3550753020837,
-  "error": 0.1314785819311659,
+  "lua": 726.0935988188671,
+  "go": 725.1721013654847,
+  "error": 0.12707293229390348,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.425,
@@ -3131,7 +3131,7 @@
    ],
    "Ignite": [
     0,
-    74.47015665954524
+    68.24737220636464
    ],
    "Mana Tide Totem": [
     1,
@@ -3167,12 +3167,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 756.3495923777294,
-  "go": 754.649070181144,
-  "error": 0.22533946754579315,
+  "lua": 749.7448464434567,
+  "go": 748.0987863874511,
+  "error": 0.22003244570871772,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.46,
@@ -3208,7 +3208,7 @@
    ],
    "Ignite": [
     0,
-    79.04058587582367
+    72.43589278773244
    ],
    "Mana Tide Totem": [
     1,
@@ -3248,12 +3248,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 991.4581435868893,
-  "go": 992.1582221252902,
-  "error": -0.07056117893184943,
+  "lua": 982.3767893651399,
+  "go": 983.0878679093872,
+  "error": -0.07233112801600106,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.629,
@@ -3289,7 +3289,7 @@
    ],
    "Ignite": [
     0,
-    108.68823311227148
+    99.60615946568639
    ],
    "Major Mana Potion": [
     1.015,
@@ -3333,12 +3333,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 1105.9403457983847,
-  "go": 1102.9349709868088,
-  "error": 0.2724888493550015,
+  "lua": 1095.7807485934686,
+  "go": 1093.1009668761878,
+  "error": 0.2451540890078041,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.46,
@@ -3370,7 +3370,7 @@
    ],
    "Ignite": [
     0,
-    123.67534760596203
+    113.34093896704279
    ],
    "Major Mana Potion": [
     1.051,
@@ -3386,7 +3386,7 @@
    ],
    "Prism of Duality": [
     0,
-    10.135862985112096
+    10.310064292734442
    ],
    "Pyroblast": [
     15.468,
@@ -3422,12 +3422,12 @@
   "race": "Undead",
   "duration": 180,
   "targets": 1,
-  "lua": 775.935784980772,
-  "go": 776.0107124569647,
-  "error": -0.00965546931116501,
+  "lua": 769.3980104801612,
+  "go": 769.4914853761551,
+  "error": -0.012147619274582855,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Arcane Blast": [
     8.449,
@@ -3463,7 +3463,7 @@
    ],
    "Ignite": [
     0,
-    78.23652717186826
+    71.69902185706606
    ],
    "Mana Tide Totem": [
     1,
@@ -3512,7 +3512,7 @@
   "error": 0.3356523076656126,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -3573,7 +3573,7 @@
   "error": -0.18627397723862682,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -3633,12 +3633,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 785.6557860144497,
-  "go": 784.7291322730205,
-  "error": 0.11808580863374996,
+  "lua": 785.8012408269842,
+  "go": 785.0491960251883,
+  "error": 0.09579588204200462,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -3678,7 +3678,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.497620923541773
+    7.64300312074886
    ],
    "Robe of the Archmage": [
     1,
@@ -3703,7 +3703,7 @@
   "error": -0.27266114554556076,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -3764,7 +3764,7 @@
   "error": -0.1294115304781296,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -3829,7 +3829,7 @@
   "error": 0.022690798214641816,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -3898,7 +3898,7 @@
   "error": -0.18913623367029508,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -3959,7 +3959,7 @@
   "error": -0.1762491327863991,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4020,7 +4020,7 @@
   "error": -0.17652381024799713,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4085,7 +4085,7 @@
   "error": 0.09053809700616533,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4149,12 +4149,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 1029.3163299029084,
-  "go": 1028.3451356354458,
-  "error": 0.09444244289271708,
+  "lua": 1029.4377316116293,
+  "go": 1028.9687309673764,
+  "error": 0.04557967896769988,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4198,7 +4198,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.967974199015026
+    8.089088359841242
    ],
    "Robe of the Archmage": [
     1,
@@ -4223,7 +4223,7 @@
   "error": -0.1580667748463549,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
     1.014,
@@ -4292,7 +4292,7 @@
   "error": -0.10739805648480871,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4353,7 +4353,7 @@
   "error": -0.4588498827313381,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4413,12 +4413,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 786.0467454491859,
-  "go": 787.7563220635341,
-  "error": -0.21701845690935695,
+  "lua": 786.207147306091,
+  "go": 788.0453215218608,
+  "error": -0.23325742385222892,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4458,7 +4458,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.550781279438878
+    7.710461322098055
    ],
    "Robe of the Archmage": [
     1,
@@ -4483,7 +4483,7 @@
   "error": -0.2553121166878558,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4544,7 +4544,7 @@
   "error": 0.04448575819400169,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4609,7 +4609,7 @@
   "error": -0.33917944326851135,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4678,7 +4678,7 @@
   "error": -0.4574347658225508,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4739,7 +4739,7 @@
   "error": -0.3314214629686396,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4800,7 +4800,7 @@
   "error": -0.46078739522955603,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4865,7 +4865,7 @@
   "error": -0.3642592698460345,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4929,12 +4929,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 1021.9631351812762,
-  "go": 1026.610148685346,
-  "error": -0.4526561041716448,
+  "lua": 1022.1582851769166,
+  "go": 1027.054324862387,
+  "error": -0.47670698296571334,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -4978,7 +4978,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.906675256650275
+    8.102311089289268
    ],
    "Robe of the Archmage": [
     1,
@@ -5003,7 +5003,7 @@
   "error": -0.39419383037806455,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blink": [
     1,
@@ -5072,7 +5072,7 @@
   "error": 0.07457465730444923,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     3.776,
@@ -5121,7 +5121,7 @@
   "error": 0.07545139663673872,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.758,
@@ -5165,12 +5165,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 838.6426380632619,
-  "go": 837.5795442811482,
-  "error": 0.1269245159307264,
+  "lua": 838.7775148073468,
+  "go": 837.6848156673396,
+  "error": 0.13044275359541668,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.867,
@@ -5190,7 +5190,7 @@
    ],
    "Prism of Duality": [
     0,
-    4.995548083497716
+    5.130345409761882
    ],
    "Shadow Word: Death": [
     7.916,
@@ -5223,7 +5223,7 @@
   "error": -0.33171082551687325,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -5272,7 +5272,7 @@
   "error": 0.024147468825619356,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     10.059,
@@ -5321,7 +5321,7 @@
   "error": 0.03845429990527727,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.755,
@@ -5374,7 +5374,7 @@
   "error": 0.09417016446768844,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.743,
@@ -5419,7 +5419,7 @@
   "error": 0.08255428406087617,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.756,
@@ -5468,7 +5468,7 @@
   "error": 0.1063775766805275,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.752,
@@ -5513,11 +5513,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 909.1197754864429,
-  "go": 909.6482997278836,
-  "error": -0.05810204247056472,
+  "go": 910.0264603643116,
+  "error": -0.09963280380942408,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     1.031,
@@ -5569,12 +5569,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 1029.8483950947887,
-  "go": 1029.6975204437013,
-  "error": 0.014652327318653846,
+  "lua": 1029.9347313869996,
+  "go": 1029.659508420848,
+  "error": 0.026729512416556744,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     1.075,
@@ -5602,7 +5602,7 @@
    ],
    "Prism of Duality": [
     0,
-    5.067861579330305
+    5.154068827957002
    ],
    "Shadow Word: Death": [
     7.899,
@@ -5630,12 +5630,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 597.8321777787675,
-  "go": 597.9438072961269,
-  "error": -0.01866889764512436,
+  "lua": 597.9297969539498,
+  "go": 598.0338906199879,
+  "error": -0.017405981110907298,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     4,
@@ -5655,7 +5655,7 @@
    ],
    "Prism of Duality": [
     0,
-    3.617241191866633
+    3.7146144235447283
    ],
    "Shadow Word: Death": [
     4.958,
@@ -5688,7 +5688,7 @@
   "error": 0.0862692419925537,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -5737,7 +5737,7 @@
   "error": -0.21175893973955917,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     3.788,
@@ -5781,12 +5781,12 @@
   "race": "Human",
   "duration": 45,
   "targets": 1,
-  "lua": 849.5468792999993,
-  "go": 851.2220276496969,
-  "error": -0.1967933506517472,
+  "lua": 849.6397689055631,
+  "go": 851.2541729757285,
+  "error": -0.1896500623922881,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -5806,7 +5806,7 @@
    ],
    "Prism of Duality": [
     0,
-    5.353797344124291
+    5.445922444893524
    ],
    "Shadow Word: Death": [
     2.046,
@@ -5834,12 +5834,12 @@
   "race": "Human",
   "duration": 300,
   "targets": 1,
-  "lua": 829.6916451428109,
-  "go": 828.774614962958,
-  "error": 0.11064892231211765,
+  "lua": 829.773493033215,
+  "go": 828.783953398332,
+  "error": 0.11939657263217995,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     11.35,
@@ -5859,7 +5859,7 @@
    ],
    "Prism of Duality": [
     0,
-    4.9247817424463465
+    5.006867350577991
    ],
    "Shadow Word: Death": [
     12.078,
@@ -5888,11 +5888,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 945.2808046245941,
-  "go": 946.9756224221686,
-  "error": -0.1789716395485974,
+  "go": 946.9756820758481,
+  "error": -0.1789779276632153,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -5941,11 +5941,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 910.3727531337553,
-  "go": 909.9292333965788,
-  "error": 0.04874222312003518,
+  "go": 909.8906074604671,
+  "error": 0.052989410961590266,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2.014,
@@ -5997,12 +5997,12 @@
   "race": "Human",
   "duration": 45,
   "targets": 1,
-  "lua": 1055.1196006766843,
-  "go": 1054.6138100199828,
-  "error": 0.047959798354235694,
+  "lua": 1055.1886539810878,
+  "go": 1054.613410003373,
+  "error": 0.05454548294743233,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -6026,7 +6026,7 @@
    ],
    "Prism of Duality": [
     0,
-    5.195403254664005
+    5.269055972037921
    ],
    "Shadow Word: Death": [
     2.041,
@@ -6054,12 +6054,12 @@
   "race": "Human",
   "duration": 300,
   "targets": 1,
-  "lua": 1032.5172399725966,
-  "go": 1032.2581195084222,
-  "error": 0.025102293629597483,
+  "lua": 1032.6067392789203,
+  "go": 1032.008466314206,
+  "error": 0.057971710915394326,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2.063,
@@ -6087,7 +6087,7 @@
    ],
    "Prism of Duality": [
     0,
-    4.95735470781156
+    5.046934099405261
    ],
    "Shadow Word: Death": [
     12.624,
@@ -6120,7 +6120,7 @@
   "error": 0.10339642376653302,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.774,
@@ -6169,7 +6169,7 @@
   "error": -0.3203813092346519,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -6213,12 +6213,12 @@
   "race": "Dwarf",
   "duration": 300,
   "targets": 1,
-  "lua": 1028.261357641368,
-  "go": 1027.5192801317944,
-  "error": 0.07222030028268822,
+  "lua": 1028.3572860280092,
+  "go": 1027.4915550320163,
+  "error": 0.08425675050593995,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2.137,
@@ -6246,7 +6246,7 @@
    ],
    "Prism of Duality": [
     0,
-    5.00739522527728
+    5.103369274896289
    ],
    "Shadow Word: Death": [
     12.508,
@@ -6279,7 +6279,7 @@
   "error": 0.10070109896513912,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.755,
@@ -6332,7 +6332,7 @@
   "error": -0.2638770692475312,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -6380,12 +6380,12 @@
   "race": "NightElf",
   "duration": 300,
   "targets": 1,
-  "lua": 1032.3734459652328,
-  "go": 1031.8902346547575,
-  "error": 0.04682778208837668,
+  "lua": 1032.4605751813822,
+  "go": 1032.1689411402324,
+  "error": 0.02825448717993506,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2.143,
@@ -6417,7 +6417,7 @@
    ],
    "Prism of Duality": [
     0,
-    4.958214870667884
+    5.045423291326864
    ],
    "Shadow Word: Death": [
     12.624,
@@ -6450,7 +6450,7 @@
   "error": 0.0923548776016192,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     7.758,
@@ -6503,7 +6503,7 @@
   "error": -0.3597781486464724,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -6551,12 +6551,12 @@
   "race": "Gnome",
   "duration": 300,
   "targets": 1,
-  "lua": 1030.8807524627023,
-  "go": 1030.1753054872581,
-  "error": 0.06847834263610242,
+  "lua": 1030.9679938210381,
+  "go": 1030.4793434937487,
+  "error": 0.047419711066964965,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2.109,
@@ -6588,7 +6588,7 @@
    ],
    "Prism of Duality": [
     0,
-    4.935122832130364
+    5.022436503300441
    ],
    "Shadow Word: Death": [
     12.624,
@@ -6621,7 +6621,7 @@
   "error": 0.11933751408312876,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Dark Sacrifice": [
     0.996,
@@ -6678,7 +6678,7 @@
   "error": -0.35410804492177483,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -6726,12 +6726,12 @@
   "race": "Undead",
   "duration": 300,
   "targets": 1,
-  "lua": 1035.1255811036726,
-  "go": 1034.0685030688046,
-  "error": 0.10222514579363295,
+  "lua": 1035.2115606012553,
+  "go": 1034.5006161699303,
+  "error": 0.06872344203692204,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Dark Sacrifice": [
     0.001,
@@ -6763,7 +6763,7 @@
    ],
    "Prism of Duality": [
     0,
-    4.934765142928016
+    5.020816955840672
    ],
    "Shadow Word: Death": [
     12.625,
@@ -6800,7 +6800,7 @@
   "error": 0.22945247300119043,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
     1.432,
@@ -6853,7 +6853,7 @@
   "error": 0.02055659602651083,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
     1,
@@ -6901,12 +6901,12 @@
   "race": "Troll",
   "duration": 300,
   "targets": 1,
-  "lua": 1026.169746131096,
-  "go": 1026.3644937690133,
-  "error": -0.018974510429736746,
+  "lua": 1026.2549210921475,
+  "go": 1026.487761227953,
+  "error": -0.022683186746119688,
   "n": 1000,
   "wowN": 10000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
     2,
@@ -6938,7 +6938,7 @@
    ],
    "Prism of Duality": [
     0,
-    4.946274422137835
+    5.031527224846413
    ],
    "Shadow Word: Death": [
     12.685,
@@ -6967,11 +6967,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 227.30870478444427,
-  "go": 227.66081884882553,
-  "error": -0.15466608007549398,
+  "go": 227.6674228810025,
+  "error": -0.15756233018270338,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     1,
@@ -7024,11 +7024,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 280.0185829981002,
-  "go": 279.7004183164971,
-  "error": 0.11375195057559129,
+  "go": 279.72146632088,
+  "error": 0.10621876151593046,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.167,
@@ -7080,12 +7080,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 429.55083049199516,
-  "go": 429.0969213855326,
-  "error": 0.10578241973793201,
+  "lua": 429.7044519807414,
+  "go": 429.358357263607,
+  "error": 0.08060742530788811,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.658,
@@ -7113,7 +7113,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.542596474585225
+    7.696485472301391
    ],
    "Shadow Word: Death": [
     4.135,
@@ -7150,11 +7150,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 371.8628372212624,
-  "go": 371.3417747145227,
-  "error": 0.14031884970127084,
+  "go": 371.0413168654195,
+  "error": 0.2214094006519618,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     1.999,
@@ -7207,11 +7207,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 268.20644569786805,
-  "go": 268.58511848417214,
-  "error": -0.14098799979731513,
+  "go": 268.3451218040614,
+  "error": -0.05167826613021731,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.084,
@@ -7264,11 +7264,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 301.7993205454929,
-  "go": 301.83401745757914,
-  "error": -0.011495361715196939,
+  "go": 301.5802803619919,
+  "error": 0.0726308043874857,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.125,
@@ -7325,11 +7325,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 278.7439241613224,
-  "go": 278.54829887734445,
-  "error": 0.07023029211321585,
+  "go": 278.4195314825087,
+  "error": 0.11651218471864233,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.13,
@@ -7382,11 +7382,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 272.2381791754789,
-  "go": 272.00004277664027,
-  "error": 0.087550132863079,
+  "go": 271.8909452346529,
+  "error": 0.12771074098341106,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.101,
@@ -7439,11 +7439,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 270.4817402649183,
-  "go": 270.08731216863237,
-  "error": 0.14603725481174834,
+  "go": 270.13518225872434,
+  "error": 0.12829058521597325,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.089,
@@ -7496,11 +7496,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 442.14210506217864,
-  "go": 442.6372343958234,
-  "error": -0.11185894343492819,
+  "go": 442.5850990130629,
+  "error": -0.10009237813747296,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2,
@@ -7564,12 +7564,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 615.1370429186479,
-  "go": 615.863494350272,
-  "error": -0.11795656639634888,
+  "lua": 615.3383412804354,
+  "go": 615.4795771170892,
+  "error": -0.022947282396490465,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2,
@@ -7609,7 +7609,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.598709885763862
+    7.80067272065663
    ],
    "Shadow Word: Death": [
     7.67,
@@ -7645,12 +7645,12 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 339.07759749802136,
-  "go": 339.6844000208901,
-  "error": -0.1786371475497317,
+  "lua": 339.2198502283288,
+  "go": 339.68647121091254,
+  "error": -0.13736813860154573,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     1.018,
@@ -7678,7 +7678,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.253999749663394
+    7.395885788545503
    ],
    "Shadow Word: Death": [
     1.925,
@@ -7715,11 +7715,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 330.4479697250661,
-  "go": 330.7779745005337,
-  "error": -0.09976624833193393,
+  "go": 330.467823867823,
+  "error": -0.006007889822523538,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     1.141,
@@ -7772,11 +7772,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 214.0066740150686,
-  "go": 214.38369680224005,
-  "error": -0.1758635534302,
+  "go": 214.40306319699297,
+  "error": -0.1848803725160275,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -7820,12 +7820,12 @@
   "race": "Human",
   "duration": 45,
   "targets": 1,
-  "lua": 550.9186521807292,
-  "go": 550.4388542549754,
-  "error": 0.08716643493549281,
+  "lua": 551.132598835145,
+  "go": 550.2386222298005,
+  "error": 0.1624707116562929,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -7853,7 +7853,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.86197004345976
+    8.074619347566992
    ],
    "Shadow Word: Death": [
     2.489,
@@ -7889,12 +7889,12 @@
   "race": "Human",
   "duration": 300,
   "targets": 1,
-  "lua": 410.9553809155584,
-  "go": 410.7913425644004,
-  "error": 0.03993228049403719,
+  "lua": 411.0863983060221,
+  "go": 411.0323351842189,
+  "error": 0.013153009429056617,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.157,
@@ -7922,7 +7922,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.717159363354924
+    7.848044249437632
    ],
    "Shadow Word: Death": [
     4.424,
@@ -7959,11 +7959,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 516.0276176885274,
-  "go": 515.6780062242838,
-  "error": 0.06779646601633438,
+  "go": 515.202683181847,
+  "error": 0.16011844146184284,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     1,
@@ -8020,11 +8020,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 430.8399502148484,
-  "go": 430.7540370925563,
-  "error": 0.019944821149442404,
+  "go": 430.81801367893246,
+  "error": 0.005091833493353626,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     3,
@@ -8088,12 +8088,12 @@
   "race": "Human",
   "duration": 45,
   "targets": 1,
-  "lua": 709.2491419298457,
-  "go": 707.0375001690713,
-  "error": 0.31280402528091056,
+  "lua": 709.285941704445,
+  "go": 706.9095158312025,
+  "error": 0.3361711534535239,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     1,
@@ -8129,7 +8129,7 @@
    ],
    "Prism of Duality": [
     0,
-    8.486447385604924
+    8.52612697192545
    ],
    "Shadow Word: Death": [
     2.496,
@@ -8161,12 +8161,12 @@
   "race": "Human",
   "duration": 300,
   "targets": 1,
-  "lua": 596.0569568912182,
-  "go": 595.6637809416688,
-  "error": 0.0660063549487333,
+  "lua": 596.182303863446,
+  "go": 595.9616451435072,
+  "error": 0.03702565789878154,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     3,
@@ -8206,7 +8206,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.7044443090290455
+    7.830102437728119
    ],
    "Shadow Word: Death": [
     9.767,
@@ -8243,11 +8243,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 278.04004748027694,
-  "go": 277.5632546766226,
-  "error": 0.17177807062749295,
+  "go": 277.57856313198556,
+  "error": 0.16625359793074335,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.107,
@@ -8300,11 +8300,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 371.404890144029,
-  "go": 371.0565838722634,
-  "error": 0.09386877551957884,
+  "go": 370.81036445412184,
+  "error": 0.16033146505556317,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2,
@@ -8356,12 +8356,12 @@
   "race": "Dwarf",
   "duration": 300,
   "targets": 1,
-  "lua": 593.9329369440153,
-  "go": 593.7740994340832,
-  "error": 0.02675049485714176,
+  "lua": 594.0607987427744,
+  "go": 593.7247770946765,
+  "error": 0.05659552389614131,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     3,
@@ -8401,7 +8401,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.769743150174073
+    7.897852821883588
    ],
    "Shadow Word: Death": [
     9.494,
@@ -8438,11 +8438,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 306.8173879529829,
-  "go": 305.92420122138185,
-  "error": 0.2919634105556401,
+  "go": 305.97693512629473,
+  "error": 0.2746784905016675,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.015,
@@ -8503,11 +8503,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 408.3856542924595,
-  "go": 407.7379992958688,
-  "error": 0.15884097084626347,
+  "go": 407.5039396707657,
+  "error": 0.21636959446482695,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     1.999,
@@ -8567,12 +8567,12 @@
   "race": "NightElf",
   "duration": 300,
   "targets": 1,
-  "lua": 600.8340510957521,
-  "go": 600.3214127208495,
-  "error": 0.0853939846288565,
+  "lua": 600.956487770117,
+  "go": 600.4727498797847,
+  "error": 0.0805595075595189,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     3,
@@ -8616,7 +8616,7 @@
    ],
    "Prism of Duality": [
     0,
-    6.480172558869562
+    6.602670384230489
    ],
    "Shadow Word: Death": [
     7.257,
@@ -8657,11 +8657,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 281.1365024787451,
-  "go": 280.9557043891881,
-  "error": 0.0643511011638287,
+  "go": 280.83043046743455,
+  "error": 0.10898819291096373,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     2.578,
@@ -8718,11 +8718,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 374.1077316506281,
-  "go": 373.7463477398033,
-  "error": 0.0966922922485347,
+  "go": 373.4202957005506,
+  "error": 0.18409174808988737,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Devouring Plague": [
     1.999,
@@ -8778,12 +8778,12 @@
   "race": "Gnome",
   "duration": 300,
   "targets": 1,
-  "lua": 597.5965008069076,
-  "go": 597.2949342889184,
-  "error": 0.05048871180335368,
+  "lua": 597.7251435612418,
+  "go": 597.4106764664306,
+  "error": 0.05263834531235023,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     3,
@@ -8827,7 +8827,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.687490007983584
+    7.816351715550552
    ],
    "Shadow Word: Death": [
     9.798,
@@ -8864,11 +8864,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 293.2613811338072,
-  "go": 293.2265301157323,
-  "error": 0.011885356369756295,
+  "go": 293.04824183765953,
+  "error": 0.07273181194029643,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Dark Sacrifice": [
     1,
@@ -8929,11 +8929,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 371.0044383467715,
-  "go": 369.5778372530375,
-  "error": 0.3860082910646101,
+  "go": 369.5609688426008,
+  "error": 0.39059035608965953,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Dark Sacrifice": [
     1,
@@ -8989,12 +8989,12 @@
   "race": "Undead",
   "duration": 300,
   "targets": 1,
-  "lua": 610.6374399561702,
-  "go": 610.2190474252471,
-  "error": 0.06856431845063682,
+  "lua": 610.7650134723707,
+  "go": 610.4814241998195,
+  "error": 0.04645338274180677,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Dark Sacrifice": [
     1,
@@ -9038,7 +9038,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.609065998136623
+    7.7367995138692525
    ],
    "Shadow Word: Death": [
     10.682,
@@ -9079,11 +9079,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 278.10011815324737,
-  "go": 277.8445978831075,
-  "error": 0.09196517480873911,
+  "go": 277.7524576538476,
+  "error": 0.12516918926168685,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
     1.5,
@@ -9140,11 +9140,11 @@
   "duration": 45,
   "targets": 1,
   "lua": 372.95248216531417,
-  "go": 372.2119695619626,
-  "error": 0.19894916442990684,
+  "go": 371.75873899406537,
+  "error": 0.3211069562154556,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
     1,
@@ -9200,12 +9200,12 @@
   "race": "Troll",
   "duration": 300,
   "targets": 1,
-  "lua": 596.7455652520487,
-  "go": 596.6043828961517,
-  "error": 0.023664317585403438,
+  "lua": 596.8831396678328,
+  "go": 596.4040230706669,
+  "error": 0.08033423294147024,
   "n": 1000,
-  "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "wowN": 10000,
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
     2,
@@ -9249,7 +9249,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.750915401936893
+    7.88856502922857
    ],
    "Shadow Word: Death": [
     9.481,
@@ -9285,43 +9285,43 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 515.849923414274,
-  "go": 517.9323247288895,
-  "error": -0.4020605038902558,
+  "lua": 521.9854552850672,
+  "go": 523.0250575302061,
+  "error": -0.19876719674732923,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    14.016,
-    91.85540727345631
+    13.105,
+    86.01202369309277
    ],
    "Chain Lightning overload": [
     0,
-    4.157913669866672
+    3.8837438585909374
    ],
    "Flame Shock": [
-    5.78,
-    15.80198976682288
+    5.919,
+    16.206176121974273
    ],
    "Flame Shock burn": [
     0,
-    33.514602381105924
+    34.31117826705405
    ],
    "Lightning Bolt": [
-    36.654,
-    195.41960608034876
+    37.88,
+    201.87393236772024
    ],
    "Lightning Bolt (R8)": [
-    24.056,
-    106.40050103720348
+    24.559,
+    108.71917916749986
    ],
    "Lightning Bolt overload": [
     0,
-    43.80664605574637
+    45.17372952866747
    ],
    "Lightning Mastery": [
-    1.536,
+    1.565,
     0
    ],
    "Mana Spring Totem": [
@@ -9333,8 +9333,8 @@
     0
    ],
    "Searing Totem": [
-    2.7,
-    24.813703691706266
+    2.803,
+    25.733968467734897
    ],
    "Strength of Earth Totem": [
     1,
@@ -9358,56 +9358,52 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 676.0582233558807,
-  "go": 677.1718317250904,
-  "error": -0.16444989543832333,
+  "lua": 680.585121961022,
+  "go": 681.4684956536132,
+  "error": -0.12962795759824397,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.04,
-    128.86340347788067
+    17.556,
+    118.8581549877639
    ],
    "Chain Lightning overload": [
     0,
-    6.194579021462001
+    5.741747172632461
    ],
    "Flame Shock": [
-    8.578,
-    24.21547815124977
+    8.687,
+    24.518079805450977
    ],
    "Flame Shock burn": [
     0,
-    49.2653524590826
+    49.55922102570527
    ],
    "Lightning Bolt": [
-    69.437,
-    382.03252962418566
-   ],
-   "Lightning Bolt (R8)": [
-    0.001,
-    0.004113266960682436
+    71.713,
+    394.4827450926441
    ],
    "Lightning Bolt overload": [
     0,
-    54.87739525894889
+    56.74574073437127
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.985,
+    1.975,
     0
    ],
    "Mana Tide Totem": [
-    0.991,
+    0.986,
     0
    ],
    "Searing Totem": [
     4,
-    30.60026481847354
+    30.681218671100524
    ],
    "Strength of Earth Totem": [
     1,
@@ -9431,40 +9427,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 794.024193991614,
-  "go": 794.2149181234623,
-  "error": -0.02401417141584261,
+  "lua": 799.1312835835431,
+  "go": 799.667328693142,
+  "error": -0.06703351385819456,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.13,
-    151.8971633677194
+    17.559,
+    139.58268526675846
    ],
    "Chain Lightning overload": [
     0,
-    7.651182791705305
+    7.129479197970799
    ],
    "Flame Shock": [
-    8.319,
-    26.376744578859686
+    8.527,
+    27.01083888743876
    ],
    "Flame Shock burn": [
     0,
-    51.8752928975631
+    52.29925864174394
    ],
    "Lightning Bolt": [
-    68.889,
-    445.8151558505189
+    71.381,
+    461.7685565986603
    ],
    "Lightning Bolt (R8)": [
-    0.824,
-    4.24582185763293
+    0.541,
+    2.6824180236584194
    ],
    "Lightning Bolt overload": [
     0,
-    65.46119762870256
+    67.54097355168517
    ],
    "Lightning Mastery": [
     2,
@@ -9480,11 +9476,11 @@
    ],
    "Prism of Duality": [
     0,
-    8.12120654680859
+    8.318402571566681
    ],
    "Searing Totem": [
     4,
-    32.58107516176262
+    32.79489609109949
    ],
    "Strength of Earth Totem": [
     1,
@@ -9508,36 +9504,36 @@
   "race": "WindshaperSkyborne",
   "duration": 45,
   "targets": 1,
-  "lua": 715.0957897738161,
-  "go": 716.665363127119,
-  "error": -0.21901063370136642,
+  "lua": 719.9624227511704,
+  "go": 721.1611548684616,
+  "error": -0.16622250230738933,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    4.367,
-    119.19948583505214
+    4.095,
+    111.8504934561324
    ],
    "Chain Lightning overload": [
     0,
-    5.816256441948691
+    5.429074430334559
    ],
    "Flame Shock": [
-    2.456,
-    27.84805060465704
+    2.497,
+    28.324095989245677
    ],
    "Flame Shock burn": [
     0,
-    48.41262302696423
+    48.56864517789401
    ],
    "Lightning Bolt": [
-    19.357,
-    423.39118259165895
+    19.766,
+    433.7931797811311
    ],
    "Lightning Bolt overload": [
     0,
-    58.89171663567629
+    60.26508862483657
    ],
    "Lightning Mastery": [
     1,
@@ -9549,7 +9545,7 @@
    ],
    "Searing Totem": [
     1,
-    31.500859704533397
+    31.501942641295155
    ],
    "Strength of Earth Totem": [
     1,
@@ -9573,43 +9569,43 @@
   "race": "WindshaperSkyborne",
   "duration": 300,
   "targets": 1,
-  "lua": 663.5558849847689,
-  "go": 664.0120910094299,
-  "error": -0.06870447554162551,
+  "lua": 669.2893821613053,
+  "go": 669.573463869823,
+  "error": -0.04242726509438022,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    31.572,
-    128.26350044849195
+    29.128,
+    118.29193422227726
    ],
    "Chain Lightning overload": [
     0,
-    6.341549623028379
+    5.842846781036239
    ],
    "Flame Shock": [
-    13.759,
-    23.351280148296755
+    14.028,
+    23.806682307570597
    ],
    "Flame Shock burn": [
     0,
-    48.759449469083464
+    49.254846075366316
    ],
    "Lightning Bolt": [
-    97.065,
-    322.1587253027853
+    102.563,
+    340.20014354063386
    ],
    "Lightning Bolt (R8)": [
-    18.528,
-    50.854743667283394
+    16.828,
+    46.01518960455649
    ],
    "Lightning Bolt overload": [
     0,
-    53.32356047233062
+    55.246828403184715
    ],
    "Lightning Mastery": [
-    2.997,
+    3,
     0
    ],
    "Mana Spring Totem": [
@@ -9621,11 +9617,11 @@
     0
    ],
    "Searing Totem": [
-    5.999,
-    30.4969339912357
+    6,
+    30.622659423621307
    ],
    "Strength of Earth Totem": [
-    1.737,
+    1.76,
     0
    ],
    "Weakness Analyzer": [
@@ -9633,7 +9629,7 @@
     0
    ],
    "Windfury Totem": [
-    1.461,
+    1.533,
     0
    ]
   }
@@ -9646,60 +9642,60 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 695.3004025461786,
-  "go": 696.025021249345,
-  "error": -0.10410813994383705,
+  "lua": 699.7566974139744,
+  "go": 700.7984093911651,
+  "error": -0.1486464528502207,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.07,
-    131.99599092870983
+    17.565,
+    121.65320817750865
    ],
    "Chain Lightning overload": [
     0,
-    6.340576963786012
+    5.872675811151373
    ],
    "Flame Shock": [
-    8.592,
-    24.777941166850404
+    8.693,
+    25.07748678661187
    ],
    "Flame Shock burn": [
     0,
-    50.450841282589245
+    50.68644972453779
    ],
    "Lightning Bolt": [
-    69.414,
-    390.8597855097226
+    71.728,
+    403.5698618981934
    ],
    "Lightning Bolt (R8)": [
-    0.005,
-    0.012165124576494593
+    0.007,
+    0.016721089571445694
    ],
    "Lightning Bolt overload": [
     0,
-    56.15928366539594
+    58.066262027107776
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.993,
+    1.986,
     0
    ],
    "Mana Tide Totem": [
-    0.997,
+    0.998,
     0
    ],
    "Searing Totem": [
     4,
-    31.20602897747264
+    31.28521947609432
    ],
    "Soulrip Staff": [
     0,
-    3.4990935163044594
+    3.533687191342505
    ],
    "Strength of Earth Totem": [
     1,
@@ -9723,56 +9719,52 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 664.1047858652672,
-  "go": 665.1922641259115,
-  "error": -0.1634832993846147,
+  "lua": 668.5222851465196,
+  "go": 669.3903966919994,
+  "error": -0.12968688373329318,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.04,
-    126.74076317821155
+    17.556,
+    116.8814217647517
    ],
    "Chain Lightning overload": [
     0,
-    6.0933471303482145
+    5.6471323939329965
    ],
    "Flame Shock": [
-    8.577,
-    23.821661151662727
+    8.687,
+    24.123682356586613
    ],
    "Flame Shock burn": [
     0,
-    48.41766694229662
+    48.708551522316704
    ],
    "Lightning Bolt": [
-    69.438,
-    374.79886459838605
-   ],
-   "Lightning Bolt (R8)": [
-    0.001,
-    0.004025670710076647
+    71.713,
+    387.0240831089264
    ],
    "Lightning Bolt overload": [
     0,
-    53.83723173301456
+    55.67252435808444
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.985,
+    1.975,
     0
    ],
    "Mana Tide Totem": [
-    0.991,
+    0.986,
     0
    ],
    "Searing Totem": [
     4,
-    30.38471200963541
+    30.46525618392715
    ],
    "Strength of Earth Totem": [
     1,
@@ -9792,47 +9784,43 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 646.4703120496112,
-  "go": 648.1133745986796,
-  "error": -0.2535146802186916,
+  "lua": 650.692176488716,
+  "go": 651.4718287644581,
+  "error": -0.11967551647179553,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.04,
-    123.75202682903158
+    17.567,
+    114.22063878199073
    ],
    "Chain Lightning overload": [
     0,
-    5.800595655901411
+    5.3796361880861125
    ],
    "Flame Shock": [
-    8.679,
-    23.673176631402242
+    8.79,
+    23.965092540389097
    ],
    "Flame Shock burn": [
     0,
-    47.645443396646314
+    47.935072116077805
    ],
    "Lightning Bolt": [
-    69.368,
-    364.4421977065372
-   ],
-   "Lightning Bolt (R8)": [
-    0.001,
-    0.003981872584773753
+    71.642,
+    376.26100848303406
    ],
    "Lightning Bolt overload": [
     0,
-    51.36115513025441
+    53.074872949227476
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.986,
+    1.978,
     0
    ],
    "Mana Tide Totem": [
@@ -9841,7 +9829,7 @@
    ],
    "Searing Totem": [
     4,
-    29.787510805293834
+    29.85550588642022
    ],
    "Strength of Earth Totem": [
     1,
@@ -9865,56 +9853,56 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 661.9305593527155,
-  "go": 663.1955158569908,
-  "error": -0.19073658883846933,
+  "lua": 666.1208493641917,
+  "go": 666.8581425330577,
+  "error": -0.11056222033450913,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.061,
-    126.49336129031313
+    17.567,
+    116.64198497143727
    ],
    "Chain Lightning overload": [
     0,
-    5.97281359874774
+    5.541528498272133
    ],
    "Flame Shock": [
-    8.649,
-    23.996602650107107
+    8.76,
+    24.302919282084858
    ],
    "Flame Shock burn": [
     0,
-    48.533385324307915
+    48.79054017352281
    ],
    "Lightning Bolt": [
-    69.402,
-    373.64535977033904
+    71.682,
+    385.7399342572348
    ],
    "Lightning Bolt (R8)": [
-    0.002,
-    0.004069468835379542
+    0.003,
+    0.012144157965922484
    ],
    "Lightning Bolt overload": [
     0,
-    53.141194281403855
+    54.872847354195464
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.992,
+    1.986,
     0
    ],
    "Mana Tide Totem": [
-    0.996,
+    0.993,
     0
    ],
    "Searing Totem": [
     4,
-    30.140039197242427
+    30.21930180611464
    ],
    "Strength of Earth Totem": [
     1,
@@ -9938,51 +9926,51 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 876.5895847219123,
-  "go": 876.5808427857352,
-  "error": 0.000997276662961788,
+  "lua": 883.833633818834,
+  "go": 883.0194139835266,
+  "error": 0.09220859954077731,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.169,
-    162.2273682087457
+    17.608,
+    149.2403168010072
    ],
    "Chain Lightning overload": [
     0,
-    7.963335549555598
+    7.302889329585307
    ],
    "Demonic Rune": [
-    0.981,
+    0.959,
     0
    ],
    "Flame Shock": [
-    8.455,
-    28.507266437484223
+    8.752,
+    29.477542626331637
    ],
    "Flame Shock burn": [
     0,
-    61.98833820591982
+    62.932247444493676
    ],
    "Lightning Bolt": [
-    70.567,
-    509.30110925276244
+    72.868,
+    525.6627006606253
    ],
    "Lightning Bolt overload": [
     0,
-    73.0346941776222
+    75.35141447664901
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Major Mana Potion": [
-    0.733,
+    0.679,
     0
    ],
    "Major Spellblasting Potion": [
-    1.271,
+    1.321,
     0
    ],
    "Mana Spring Totem": [
@@ -9990,12 +9978,12 @@
     0
    ],
    "Mana Tide Totem": [
-    0.003,
+    0.001,
     0
    ],
    "Searing Totem": [
     4,
-    33.55339014154205
+    33.82471479516166
    ],
    "Strength of Earth Totem": [
     1,
@@ -10019,68 +10007,68 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 1020.2197627147322,
-  "go": 1019.8998575048822,
-  "error": 0.03136633538047828,
+  "lua": 1028.3776578964291,
+  "go": 1028.2472619963169,
+  "error": 0.012681375864698197,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.158,
-    188.64777966245575
+    17.595,
+    173.7009312442357
    ],
    "Chain Lightning overload": [
     0,
-    9.564202466730755
+    8.77702896755472
    ],
    "Demonic Rune": [
-    1.295,
+    1.291,
     0
    ],
    "Flame Shock": [
-    8.21,
-    30.910700329130183
+    8.597,
+    32.34277142823957
    ],
    "Flame Shock burn": [
     0,
-    64.89562970471495
+    65.89476449251777
    ],
    "Lightning Bolt": [
-    70.774,
-    595.6727225328439
+    72.947,
+    613.7869717362564
    ],
    "Lightning Bolt overload": [
     0,
-    86.42200321258363
+    89.16893586067302
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Major Mana Potion": [
-    0.958,
+    0.929,
     0
    ],
    "Major Spellblasting Potion": [
-    1.043,
+    1.071,
     0
    ],
    "Mana Spring Totem": [
-    1.03,
+    1.022,
     0
    ],
    "Mana Tide Totem": [
-    0.031,
+    0.026,
     0
    ],
    "Prism of Duality": [
     0,
-    8.321413938098583
+    8.543533551944092
    ],
    "Searing Totem": [
     4,
-    35.78150408087425
+    36.11926344177993
    ],
    "Strength of Earth Totem": [
     1,
@@ -10104,60 +10092,56 @@
   "race": "Troll",
   "duration": 180,
   "targets": 1,
-  "lua": 673.64620607315,
-  "go": 673.9232561445336,
-  "error": -0.041110032760793835,
+  "lua": 675.6946453072039,
+  "go": 676.8521832647385,
+  "error": -0.17101783611767063,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Berserking": [
-    1.096,
+    1.062,
     0
    ],
    "Chain Lightning": [
-    18.919,
-    128.0225418384785
+    17.431,
+    117.97889091948221
    ],
    "Chain Lightning overload": [
     0,
-    6.1445750070228655
+    5.706628299454817
    ],
    "Flame Shock": [
-    8.698,
-    24.55462582323751
+    8.976,
+    25.320339271796495
    ],
    "Flame Shock burn": [
     0,
-    49.70827980065591
+    50.577770346250766
    ],
    "Lightning Bolt": [
-    69.1,
-    380.10504036183625
-   ],
-   "Lightning Bolt (R8)": [
-    0.001,
-    0.004113266960682436
+    70.862,
+    389.6217549431197
    ],
    "Lightning Bolt overload": [
     0,
-    54.616074394787226
+    56.03486045170415
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.985,
+    1.971,
     0
    ],
    "Mana Tide Totem": [
-    0.996,
+    0.989,
     0
    ],
    "Searing Totem": [
     4,
-    30.47835615010497
+    30.448564827071465
    ],
    "Strength of Earth Totem": [
     1,
@@ -10181,52 +10165,52 @@
   "race": "Dwarf",
   "duration": 180,
   "targets": 1,
-  "lua": 674.3486463478797,
-  "go": 674.4566541066273,
-  "error": -0.016014040055789547,
+  "lua": 674.6509338342057,
+  "go": 675.3240487411301,
+  "error": -0.09967287677362657,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    18.899,
-    129.24328410289954
+    17.503,
+    119.71432614034867
    ],
    "Chain Lightning overload": [
     0,
-    6.289879630014911
+    5.858040339052968
    ],
    "Flame Shock": [
-    8.661,
-    24.70677594070288
+    8.88,
+    25.342672147340913
    ],
    "Flame Shock burn": [
     0,
-    49.89348023340646
+    50.62896265338765
    ],
    "Lightning Bolt": [
-    68.097,
-    378.38866396231595
+    69.503,
+    386.15898588135616
    ],
    "Lightning Bolt overload": [
     0,
-    55.021221685811035
+    56.15347912126502
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.978,
+    1.971,
     0
    ],
    "Mana Tide Totem": [
-    0.994,
+    0.989,
     0
    ],
    "Searing Totem": [
     4,
-    30.79982936196343
+    30.788299652132938
    ],
    "Strength of Earth Totem": [
     1,
@@ -10250,56 +10234,56 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 661.0141841926478,
-  "go": 661.3067621921941,
-  "error": -0.044242402508698486,
+  "lua": 665.1249124921862,
+  "go": 665.7555745291729,
+  "error": -0.09472876549816434,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.079,
-    126.0826134753063
+    17.567,
+    116.07923791830639
    ],
    "Chain Lightning overload": [
     0,
-    6.067363613335362
+    5.612349964252818
    ],
    "Flame Shock": [
-    8.567,
-    23.62795738470592
+    8.692,
+    23.96064139043549
    ],
    "Flame Shock burn": [
     0,
-    48.49207896619146
+    48.80960859285687
    ],
    "Lightning Bolt": [
-    69.441,
-    372.88719492953754
+    71.735,
+    384.89700450440847
    ],
    "Lightning Bolt (R8)": [
-    0.017,
-    0.055566746070527404
+    0.016,
+    0.0395481401359543
    ],
    "Lightning Bolt overload": [
     0,
-    53.608558312942016
+    55.43889912912092
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Mana Spring Totem": [
-    1.993,
+    1.986,
     0
    ],
    "Mana Tide Totem": [
-    0.996,
+    0.993,
     0
    ],
    "Searing Totem": [
     4,
-    30.190310152180068
+    30.289762507110698
    ],
    "Strength of Earth Totem": [
     1,
@@ -10323,43 +10307,43 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 496.16436912965406,
-  "go": 497.15790586338045,
-  "error": -0.19984329365153597,
+  "lua": 500.4835308865495,
+  "go": 500.61809569482443,
+  "error": -0.02687973316030101,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    12.726,
-    84.60757783846535
+    11.968,
+    79.40215649909592
    ],
    "Chain Lightning overload": [
     0,
-    4.1828276743869655
+    3.9206367579450183
    ],
    "Flame Shock": [
-    5.404,
-    14.980283444225106
+    5.537,
+    15.355821694661124
    ],
    "Flame Shock burn": [
     0,
-    31.657414773390638
+    32.403045423629735
    ],
    "Lightning Bolt": [
-    29.423,
-    159.5870126418707
+    30.381,
+    164.8273375232361
    ],
    "Lightning Bolt (R8)": [
-    30.801,
-    138.5916592364655
+    31.266,
+    140.67139629994932
    ],
    "Lightning Bolt overload": [
     0,
-    42.88802018657952
+    44.024730058789274
    ],
    "Lightning Mastery": [
-    1.371,
+    1.401,
     0
    ],
    "Mana Spring Totem": [
@@ -10367,8 +10351,8 @@
     0
    ],
    "Searing Totem": [
-    2.101,
-    19.60557816719283
+    2.123,
+    19.80978338741941
    ],
    "Strength of Earth Totem": [
     1,
@@ -10392,40 +10376,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 692.9619961132875,
-  "go": 692.4130721673372,
-  "error": 0.07927694724654266,
+  "lua": 697.46944617302,
+  "go": 697.7664694684894,
+  "error": -0.0425677226501997,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.15,
-    130.85617525486387
+    17.583,
+    120.04744247798011
    ],
    "Chain Lightning overload": [
     0,
-    6.3972101843057985
+    5.895492276469248
    ],
    "Flame Shock": [
-    8.441,
-    24.15625320789254
+    8.736,
+    24.996912752301085
    ],
    "Flame Shock burn": [
     0,
-    49.8686981937128
+    50.58282755838429
    ],
    "Lightning Bolt": [
-    70.511,
-    394.56919381084754
+    72.788,
+    406.81453654988195
    ],
    "Lightning Bolt (R8)": [
-    0.004,
-    0.015529901026889547
+    0.002,
+    0.007783031042213328
    ],
    "Lightning Bolt overload": [
     0,
-    56.32952209363862
+    58.07468666298225
    ],
    "Lightning Mastery": [
     2,
@@ -10437,7 +10421,7 @@
    ],
    "Searing Totem": [
     4,
-    30.79188524897494
+    31.06279153223128
    ],
    "Strength of Earth Totem": [
     1,
@@ -10461,40 +10445,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 809.0503927479426,
-  "go": 808.0502519267118,
-  "error": 0.12377210685179385,
+  "lua": 814.699931161852,
+  "go": 814.2270754738303,
+  "error": 0.05807417884580168,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.158,
-    153.28711455380554
+    17.57,
+    140.49455178280544
    ],
    "Chain Lightning overload": [
     0,
-    7.767429760340485
+    7.135104407669896
    ],
    "Flame Shock": [
-    8.19,
-    26.20990447622405
+    8.575,
+    27.44708988385947
    ],
    "Flame Shock burn": [
     0,
-    52.316332863587476
+    53.085759624280264
    ],
    "Lightning Bolt": [
-    67.971,
-    447.16874175281856
+    70.726,
+    464.8697796652719
    ],
    "Lightning Bolt (R8)": [
-    2.78,
-    14.634850965622409
+    2.188,
+    11.340183270158839
    ],
    "Lightning Bolt overload": [
     0,
-    66.62789930046051
+    68.68422610819178
    ],
    "Lightning Mastery": [
     2,
@@ -10506,11 +10490,11 @@
    ],
    "Prism of Duality": [
     0,
-    8.199548716155189
+    8.446833558669876
    ],
    "Searing Totem": [
     4,
-    32.86055581960434
+    33.19740616425975
    ],
    "Strength of Earth Totem": [
     1,
@@ -10534,36 +10518,36 @@
   "race": "WindshaperSkyborne",
   "duration": 45,
   "targets": 1,
-  "lua": 726.0818912140425,
-  "go": 725.2959528838884,
-  "error": 0.10836105275771057,
+  "lua": 731.9985529672274,
+  "go": 730.0091868243177,
+  "error": 0.27251248050230714,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    4.382,
-    121.2771420079288
+    4.107,
+    113.85084488029555
    ],
    "Chain Lightning overload": [
     0,
-    5.821298417906171
+    5.586956366736
    ],
    "Flame Shock": [
-    2.449,
-    28.325217231710123
+    2.483,
+    28.767982298560923
    ],
    "Flame Shock burn": [
     0,
-    49.17141982681223
+    49.336965905483034
    ],
    "Lightning Bolt": [
-    19.386,
-    428.537907499298
+    19.81,
+    439.7423542183794
    ],
    "Lightning Bolt overload": [
     0,
-    60.908643870491396
+    62.4857309092881
    ],
    "Lightning Mastery": [
     1,
@@ -10575,7 +10559,7 @@
    ],
    "Searing Totem": [
     1,
-    31.902624583303723
+    31.903695107908998
    ],
    "Strength of Earth Totem": [
     1,
@@ -10599,55 +10583,55 @@
   "race": "WindshaperSkyborne",
   "duration": 300,
   "targets": 1,
-  "lua": 675.6112192169392,
-  "go": 677.0747114230912,
-  "error": -0.2161492936394116,
+  "lua": 682.4005213293966,
+  "go": 684.1689769824602,
+  "error": -0.25848229203015993,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    31.842,
-    130.0218450257813
+    29.25,
+    119.37611533758385
    ],
    "Chain Lightning overload": [
     0,
-    6.1298492747784135
+    5.634449128756966
    ],
    "Flame Shock": [
-    13.818,
-    23.865820063843028
+    14.197,
+    24.498946291852086
    ],
    "Flame Shock burn": [
     0,
-    49.727402230255684
+    50.44067124384421
    ],
    "Lightning Bolt": [
-    99.479,
-    333.88951723270003
+    105.475,
+    354.14827635447267
    ],
    "Lightning Bolt (R8)": [
-    16.561,
-    46.560872798209985
+    14.53,
+    40.56656224716052
    ],
    "Lightning Bolt overload": [
     0,
-    54.49349310239154
+    56.593068756467304
    ],
    "Lightning Mastery": [
     3,
     0
    ],
    "Mana Spring Totem": [
-    1.604,
+    1.593,
     0
    ],
    "Searing Totem": [
     6,
-    30.888243361873837
+    31.112641807694366
    ],
    "Strength of Earth Totem": [
-    1.798,
+    1.791,
     0
    ],
    "Weakness Analyzer": [
@@ -10655,7 +10639,7 @@
     0
    ],
    "Windfury Totem": [
-    1.62,
+    1.629,
     0
    ]
   }
@@ -10668,40 +10652,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 712.7016359158395,
-  "go": 712.3677231169494,
-  "error": 0.046873656407253605,
+  "lua": 717.3897554962639,
+  "go": 717.5106333530921,
+  "error": -0.01684683838946155,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.15,
-    133.7490581511864
+    17.583,
+    122.68536835892127
    ],
    "Chain Lightning overload": [
     0,
-    6.562587636183902
+    6.043815523767794
    ],
    "Flame Shock": [
-    8.441,
-    24.68513837628868
+    8.736,
+    25.540240938972502
    ],
    "Flame Shock burn": [
     0,
-    51.04303452603472
+    51.77001374333657
    ],
    "Lightning Bolt": [
-    70.451,
-    403.6604419912098
+    72.764,
+    416.39356121651014
    ],
    "Lightning Bolt (R8)": [
-    0.064,
-    0.2676863458500905
+    0.026,
+    0.13781869238667824
    ],
    "Lightning Bolt overload": [
     0,
-    57.7814165636189
+    59.57653120419916
    ],
    "Lightning Mastery": [
     2,
@@ -10713,11 +10697,11 @@
    ],
    "Searing Totem": [
     4,
-    31.390344466120975
+    31.666210153297463
    ],
    "Soulrip Staff": [
     0,
-    3.5882037498901997
+    3.5921443074701305
    ],
    "Strength of Earth Totem": [
     1,
@@ -10741,40 +10725,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 680.7336379529837,
-  "go": 680.2320404580875,
-  "error": 0.07373917502599969,
+  "lua": 685.1345010675286,
+  "go": 685.4652607531694,
+  "error": -0.04825331122942922,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.15,
-    128.7153869830102
+    17.583,
+    118.0635420665012
    ],
    "Chain Lightning overload": [
     0,
-    6.2933576185852615
+    5.798945899387684
    ],
    "Flame Shock": [
-    8.441,
-    23.785261682889875
+    8.736,
+    24.616767894245903
    ],
    "Flame Shock burn": [
     0,
-    49.017029141925484
+    49.719553140678784
    ],
    "Lightning Bolt": [
-    70.511,
-    387.09077156424064
+    72.788,
+    399.11866835055406
    ],
    "Lightning Bolt (R8)": [
-    0.004,
-    0.015199338102466861
+    0.002,
+    0.007617331696871885
    ],
    "Lightning Bolt overload": [
     0,
-    55.268305090648205
+    56.98249143420879
    ],
    "Lightning Mastery": [
     2,
@@ -10786,7 +10770,7 @@
    ],
    "Searing Totem": [
     4,
-    30.571913367306134
+    30.84131050312484
    ],
    "Strength of Earth Totem": [
     1,
@@ -10806,40 +10790,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 661.8876591029816,
-  "go": 662.4518705873093,
-  "error": -0.08517018509245355,
+  "lua": 666.2594940185145,
+  "go": 666.7892025520093,
+  "error": -0.07944167833964233,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.136,
-    125.56191142742368
+    17.585,
+    115.24484683301316
    ],
    "Chain Lightning overload": [
     0,
-    6.073044994120216
+    5.612186234363033
    ],
    "Flame Shock": [
-    8.588,
-    23.656506015960463
+    8.841,
+    24.35370833296274
    ],
    "Flame Shock burn": [
     0,
-    48.139453673524976
+    48.82915945914036
    ],
    "Lightning Bolt": [
-    70.394,
-    375.83249493363917
+    72.697,
+    387.69637019250126
    ],
    "Lightning Bolt (R8)": [
-    0.012,
-    0.05635330113856537
+    0.011,
+    0.04457773873543697
    ],
    "Lightning Bolt overload": [
     0,
-    52.59129135379632
+    54.252244435082325
    ],
    "Lightning Mastery": [
     2,
@@ -10851,7 +10835,7 @@
    ],
    "Searing Totem": [
     4,
-    29.997784169209567
+    30.240054996476506
    ],
    "Strength of Earth Totem": [
     1,
@@ -10875,40 +10859,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 677.685431889958,
-  "go": 678.1234722842723,
-  "error": -0.06459596404160273,
+  "lua": 682.1976532510064,
+  "go": 682.8808851177158,
+  "error": -0.10005139719083678,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.146,
-    128.22834632739642
+    17.585,
+    117.63413217130082
    ],
    "Chain Lightning overload": [
     0,
-    6.254576551822404
+    5.752961222233064
    ],
    "Flame Shock": [
-    8.519,
-    23.917580024360607
+    8.79,
+    24.67060672513633
    ],
    "Flame Shock burn": [
     0,
-    49.082327430035654
+    49.78638488953468
    ],
    "Lightning Bolt": [
-    70.396,
-    385.21342088192534
+    72.727,
+    397.547891735297
    ],
    "Lightning Bolt (R8)": [
-    0.06,
-    0.25509254239810464
+    0.02,
+    0.08402490504699989
    ],
    "Lightning Bolt overload": [
     0,
-    54.418306736110786
+    56.14978999790007
    ],
    "Lightning Mastery": [
     2,
@@ -10920,7 +10904,7 @@
    ],
    "Searing Totem": [
     4,
-    30.336622382671685
+    30.58566592249575
    ],
    "Strength of Earth Totem": [
     1,
@@ -10944,51 +10928,51 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 890.1766140319771,
-  "go": 888.2139676577178,
-  "error": 0.2209654931947247,
+  "lua": 896.8675147291654,
+  "go": 896.3111709153246,
+  "error": 0.062070387148316364,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.158,
-    165.40198217413402
+    17.577,
+    151.75418684514767
    ],
    "Chain Lightning overload": [
     0,
-    8.033321219916326
+    7.350560062669621
    ],
    "Demonic Rune": [
-    0.778,
+    0.744,
     0
    ],
    "Flame Shock": [
-    8.489,
-    28.70428907962749
+    8.76,
+    29.64156144803993
    ],
    "Flame Shock burn": [
     0,
-    62.67001382427606
+    63.6074095420041
    ],
    "Lightning Bolt": [
-    70.547,
-    516.5054868662495
+    72.849,
+    533.0488010873986
    ],
    "Lightning Bolt overload": [
     0,
-    74.80423124204036
+    77.10786689709022
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Major Mana Potion": [
-    0.549,
+    0.505,
     0
    ],
    "Major Spellblasting Potion": [
-    1.454,
+    1.495,
     0
    ],
    "Mana Spring Totem": [
@@ -10997,7 +10981,7 @@
    ],
    "Searing Totem": [
     4,
-    34.046699037132
+    34.326196791875596
    ],
    "Strength of Earth Totem": [
     1,
@@ -11021,51 +11005,51 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 1034.4425267163524,
-  "go": 1031.0888098968076,
-  "error": 0.325259743618056,
+  "lua": 1041.6758351580197,
+  "go": 1039.474179518778,
+  "error": 0.2118047453820271,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.168,
-    192.22982154733631
+    17.567,
+    175.9496911572867
    ],
    "Chain Lightning overload": [
     0,
-    9.740042014832822
+    8.918428377265482
    ],
    "Demonic Rune": [
-    1.042,
+    1.045,
     0
    ],
    "Flame Shock": [
-    8.199,
-    31.090692117552095
+    8.568,
+    32.4948174933331
    ],
    "Flame Shock burn": [
     0,
-    65.6654271885212
+    66.70512594605398
    ],
    "Lightning Bolt": [
-    70.793,
-    602.9339566000904
+    72.975,
+    621.6242489029007
    ],
    "Lightning Bolt overload": [
     0,
-    88.15349289963872
+    90.78201884505158
    ],
    "Lightning Mastery": [
     2,
     0
    ],
    "Major Mana Potion": [
-    0.834,
+    0.783,
     0
    ],
    "Major Spellblasting Potion": [
-    1.166,
+    1.217,
     0
    ],
    "Mana Spring Totem": [
@@ -11074,11 +11058,11 @@
    ],
    "Prism of Duality": [
     0,
-    8.409171066024932
+    8.59073184605083
    ],
    "Searing Totem": [
     4,
-    36.20407305836372
+    36.56279865199891
    ],
    "Strength of Earth Totem": [
     1,
@@ -11102,44 +11086,44 @@
   "race": "Orc",
   "duration": 180,
   "targets": 1,
-  "lua": 689.4725663931085,
-  "go": 689.2781418874582,
-  "error": 0.028206973910105404,
+  "lua": 688.0074123970338,
+  "go": 688.1583846981217,
+  "error": -0.021938597922355196,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Blood Fury": [
     2,
     0
    ],
    "Chain Lightning": [
-    18.866,
-    128.9180287856973
+    17.546,
+    120.0010093898903
    ],
    "Chain Lightning overload": [
     0,
-    6.333743724949713
+    5.894665965176726
    ],
    "Flame Shock": [
-    8.804,
-    25.260657296744466
+    8.886,
+    25.487444506982126
    ],
    "Flame Shock burn": [
     0,
-    51.098085907422806
+    51.530205864624016
    ],
    "Lightning Bolt": [
-    69.101,
-    391.18929753143226
+    70.315,
+    397.5431485143506
    ],
    "Lightning Bolt (R8)": [
-    0.004,
-    0.015273603649597184
+    0.002,
+    0.007783031042213328
    ],
    "Lightning Bolt overload": [
     0,
-    55.748245231812895
+    56.71546997963422
    ],
    "Lightning Mastery": [
     2,
@@ -11151,7 +11135,7 @@
    ],
    "Searing Totem": [
     4,
-    30.900959925931282
+    30.830874532896797
    ],
    "Strength of Earth Totem": [
     1,
@@ -11175,40 +11159,40 @@
   "race": "Tauren",
   "duration": 180,
   "targets": 1,
-  "lua": 682.9965913277746,
-  "go": 682.7933715640193,
-  "error": 0.029762995983673157,
+  "lua": 681.7437375946793,
+  "go": 681.8803141477908,
+  "error": -0.020029402561982934,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    18.866,
-    128.82228681231305
+    17.546,
+    119.71307673546544
    ],
    "Chain Lightning overload": [
     0,
-    6.332836285946234
+    5.883153104963472
    ],
    "Flame Shock": [
-    8.804,
-    25.188879668163892
+    8.886,
+    25.414471555417617
    ],
    "Flame Shock burn": [
     0,
-    50.70281013945743
+    51.16455478645252
    ],
    "Lightning Bolt": [
-    69.097,
-    386.02242952165136
+    70.315,
+    392.7782151894545
    ],
    "Lightning Bolt (R8)": [
-    0.008,
-    0.03182617956723985
+    0.002,
+    0.007783031042213328
    ],
    "Lightning Bolt overload": [
     0,
-    55.08214774015472
+    56.05018890833353
    ],
    "Lightning Mastery": [
     2,
@@ -11220,7 +11204,7 @@
    ],
    "Searing Totem": [
     4,
-    30.806917927280743
+    30.73687402395804
    ],
    "Strength of Earth Totem": [
     1,
@@ -11244,40 +11228,40 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 676.7108345874534,
-  "go": 675.2797840213664,
-  "error": 0.21191965166866833,
+  "lua": 681.2198156006696,
+  "go": 680.6385958829279,
+  "error": 0.08539329407080132,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Chain Lightning": [
-    19.151,
-    127.78031662773098
+    17.584,
+    117.22397267810068
    ],
    "Chain Lightning overload": [
     0,
-    6.2658973654741965
+    5.774818641576357
    ],
    "Flame Shock": [
-    8.431,
-    23.458868705916156
+    8.732,
+    24.28233293584532
    ],
    "Flame Shock burn": [
     0,
-    49.073630788145444
+    49.76513369694561
    ],
    "Lightning Bolt": [
-    70.354,
-    384.04332946934295
+    72.714,
+    396.434415021365
    ],
    "Lightning Bolt (R8)": [
-    0.167,
-    0.724638749018477
+    0.081,
+    0.3646921277024488
    ],
    "Lightning Bolt overload": [
     0,
-    55.01684974151791
+    56.75066727540685
    ],
    "Lightning Mastery": [
     2,
@@ -11289,7 +11273,7 @@
    ],
    "Searing Totem": [
     4,
-    30.368392538800514
+    30.635978892602783
    ],
    "Strength of Earth Totem": [
     1,
@@ -11318,7 +11302,7 @@
   "error": 0.1044312703964323,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11371,7 +11355,7 @@
   "error": -0.0632363366235178,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11423,12 +11407,12 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 776.0336788411819,
-  "go": 776.1897345152789,
-  "error": -0.02010535145694492,
+  "lua": 776.3253169540677,
+  "go": 776.244748693345,
+  "error": 0.010379234237456458,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Innervate": [
     0.999,
@@ -11456,7 +11440,7 @@
    ],
    "Prism of Duality": [
     0,
-    10.01790120117895
+    10.30892104400978
    ],
    "Soulrip Staff": [
     0,
@@ -11489,7 +11473,7 @@
   "error": 0.02618048107814186,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11542,7 +11526,7 @@
   "error": 0.12227452056350341,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11599,7 +11583,7 @@
   "error": -0.0198964521806011,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11660,7 +11644,7 @@
   "error": -0.007956850090640177,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11713,7 +11697,7 @@
   "error": -0.05174468011375222,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11770,7 +11754,7 @@
   "error": -0.04888818901896963,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -11823,11 +11807,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 886.4349284230977,
-  "go": 886.3519824526991,
-  "error": 0.009358129957481864,
+  "go": 886.4431227424418,
+  "error": -0.0009244044128497997,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     0.67,
@@ -11891,12 +11875,12 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 1037.0642484721438,
-  "go": 1037.4701215901916,
-  "error": -0.03912142717187317,
+  "lua": 1037.2870391649792,
+  "go": 1037.5064669126323,
+  "error": -0.021149530595798716,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     1.174,
@@ -11936,7 +11920,7 @@
    ],
    "Prism of Duality": [
     0,
-    10.450502300822674
+    10.674264620825912
    ],
    "SAF-T Clever Dynamite": [
     3,
@@ -11968,12 +11952,12 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 535.8095146702663,
-  "go": 537.2114963979758,
-  "error": -0.2609738877722978,
+  "lua": 535.9589399269862,
+  "go": 537.213515391184,
+  "error": -0.23353386097970663,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Innervate": [
     1,
@@ -11997,7 +11981,7 @@
    ],
    "Prism of Duality": [
     0,
-    7.5899239924519115
+    7.739649041095005
    ],
    "Soulrip Staff": [
     0,
@@ -12030,7 +12014,7 @@
   "error": -0.14136964344293457,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -12083,7 +12067,7 @@
   "error": -0.18368215297035473,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -12131,12 +12115,12 @@
   "race": "WindshaperSkyborne",
   "duration": 45,
   "targets": 1,
-  "lua": 791.6758607281114,
-  "go": 790.9710083377312,
-  "error": 0.08911229146837396,
+  "lua": 791.859053087306,
+  "go": 791.0080790681383,
+  "error": 0.10758095165985804,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Insect Swarm": [
     2.619,
@@ -12160,7 +12144,7 @@
    ],
    "Prism of Duality": [
     0,
-    11.07309261195289
+    11.256099806988402
    ],
    "Soulrip Staff": [
     0,
@@ -12188,12 +12172,12 @@
   "race": "WindshaperSkyborne",
   "duration": 300,
   "targets": 1,
-  "lua": 768.9976556652197,
-  "go": 768.2804582015133,
-  "error": 0.09335099650786827,
+  "lua": 769.1844935499092,
+  "go": 768.4254449608857,
+  "error": 0.09877973120244743,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Innervate": [
     1,
@@ -12221,7 +12205,7 @@
    ],
    "Prism of Duality": [
     0,
-    10.286866023887217
+    10.473823554199026
    ],
    "Soulrip Staff": [
     0,
@@ -12254,7 +12238,7 @@
   "error": 0.6564493699042329,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -12311,11 +12295,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 880.5622869667476,
-  "go": 879.7310593545526,
-  "error": 0.09448655965436092,
+  "go": 879.2215327007326,
+  "error": 0.15249333827125344,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     1.566,
@@ -12383,12 +12367,12 @@
   "race": "WindshaperSkyborne",
   "duration": 45,
   "targets": 1,
-  "lua": 1074.4199299094291,
-  "go": 1069.1362626943462,
-  "error": 0.4941996076129218,
+  "lua": 1074.676481131865,
+  "go": 1068.8848178677665,
+  "error": 0.5418416621963074,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Insect Swarm": [
     2.648,
@@ -12416,7 +12400,7 @@
    ],
    "Prism of Duality": [
     0,
-    10.741581969650742
+    10.995336547524882
    ],
    "SAF-T Clever Dynamite": [
     1,
@@ -12448,12 +12432,12 @@
   "race": "WindshaperSkyborne",
   "duration": 300,
   "targets": 1,
-  "lua": 1031.7141030601715,
-  "go": 1031.0732120721225,
-  "error": 0.0621576606341101,
+  "lua": 1031.9305896406718,
+  "go": 1031.146994459948,
+  "error": 0.07599257767649803,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Demonic Rune": [
     2.103,
@@ -12493,7 +12477,7 @@
    ],
    "Prism of Duality": [
     0,
-    10.34559050502999
+    10.561934374605794
    ],
    "SAF-T Clever Dynamite": [
     5,
@@ -12530,7 +12514,7 @@
   "error": -0.041302495554740304,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Elune's Light": [
     1.372,
@@ -12591,7 +12575,7 @@
   "error": -0.03125294139419976,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -12648,7 +12632,7 @@
   "error": -0.046142912201330155,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -12709,7 +12693,7 @@
   "error": 0.06134033234930225,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.875,
@@ -12778,7 +12762,7 @@
   "error": 0.15120459475594927,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.845,
@@ -12847,7 +12831,7 @@
   "error": -0.08332818716213497,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.811,
@@ -12920,7 +12904,7 @@
   "error": -0.08567800859125008,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -12981,11 +12965,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 565.5043116309821,
-  "go": 564.4100917360495,
-  "error": 0.1938696545213947,
+  "go": 564.4106337680195,
+  "error": 0.19377343330000407,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1.13,
@@ -13054,7 +13038,7 @@
   "error": -0.04250577191452498,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.842,
@@ -13127,7 +13111,7 @@
   "error": 0.15993654189685458,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.845,
@@ -13196,7 +13180,7 @@
   "error": 0.20424849295683778,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.847,
@@ -13265,7 +13249,7 @@
   "error": 0.08114344184040334,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.845,
@@ -13330,11 +13314,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 799.8390533747636,
-  "go": 799.2139405689018,
-  "error": 0.07821595371781953,
+  "go": 799.9765584862395,
+  "error": -0.017188642594234693,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.812,
@@ -13411,11 +13395,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 817.1170498701805,
-  "go": 818.5350027347794,
-  "error": -0.17323057167517586,
+  "go": 819.3826377364358,
+  "error": -0.2764993742745192,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.778,
@@ -13500,7 +13484,7 @@
   "error": 0.03382878046940263,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.842,
@@ -13573,7 +13557,7 @@
   "error": 0.08710227930619485,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.836,
@@ -13646,7 +13630,7 @@
   "error": -0.11210803772079281,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -13711,11 +13695,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 560.5005879776953,
-  "go": 561.2768946181358,
-  "error": -0.13831081376841636,
+  "go": 561.2765612475044,
+  "error": -0.1382515008438001,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1.055,
@@ -13788,7 +13772,7 @@
   "error": 0.10660872600423144,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -13845,7 +13829,7 @@
   "error": -0.04414604086413476,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -13902,7 +13886,7 @@
   "error": -0.10425385326940928,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -13963,7 +13947,7 @@
   "error": 0.14493261485852837,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14012,11 +13996,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 653.931583978928,
-  "go": 655.5589284037408,
-  "error": -0.24823770286758196,
+  "go": 655.6817708375376,
+  "error": -0.26692626460760316,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     2,
@@ -14073,7 +14057,7 @@
   "error": 0.006111733187741386,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14134,7 +14118,7 @@
   "error": -0.04418621273325485,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14191,7 +14175,7 @@
   "error": -0.008493568980383337,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14248,7 +14232,7 @@
   "error": -0.05321008940090133,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14301,11 +14285,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 955.9941722278262,
-  "go": 954.2318663579754,
-  "error": 0.18468319199786976,
+  "go": 954.3539949168152,
+  "error": 0.1718625708853505,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14370,11 +14354,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 1100.1198369095646,
-  "go": 1097.9703209794964,
-  "error": 0.19577176987357614,
+  "go": 1098.4902268175624,
+  "error": 0.14834998548174383,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14447,7 +14431,7 @@
   "error": 0.011064903815238836,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14508,7 +14492,7 @@
   "error": 0.07307375546987682,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14569,7 +14553,7 @@
   "error": 0.05541087280924728,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -14622,11 +14606,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 762.9536782781032,
-  "go": 763.7029363667775,
-  "error": -0.09810857769367853,
+  "go": 763.7357341851108,
+  "error": -0.10239875810472698,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     2,
@@ -14687,7 +14671,7 @@
   "error": 0.22233940160070187,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.222,
@@ -14756,7 +14740,7 @@
   "error": -0.0629524426796979,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.262,
@@ -14825,7 +14809,7 @@
   "error": -0.014285377035949676,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.892,
@@ -14898,7 +14882,7 @@
   "error": -0.0053952714109350985,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.029,
@@ -14959,7 +14943,7 @@
   "error": 0.15160857484330936,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     3.038,
@@ -15028,7 +15012,7 @@
   "error": -0.04237685892445331,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.256,
@@ -15101,7 +15085,7 @@
   "error": -0.06377937083485996,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.262,
@@ -15170,7 +15154,7 @@
   "error": -0.10254122861126369,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.255,
@@ -15239,7 +15223,7 @@
   "error": -0.14313050986893838,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.353,
@@ -15304,11 +15288,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 945.9354475020377,
-  "go": 944.4297321328863,
-  "error": 0.1594311697230122,
+  "go": 944.093892144401,
+  "error": 0.19506061557645893,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.189,
@@ -15385,11 +15369,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 1086.0062371911117,
-  "go": 1086.0616672972242,
-  "error": -0.005103771524350709,
+  "go": 1087.0815314979611,
+  "error": -0.09891570003656147,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.872,
@@ -15474,7 +15458,7 @@
   "error": -0.07662928365764765,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.262,
@@ -15547,7 +15531,7 @@
   "error": 0.12191497395863671,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.875,
@@ -15620,7 +15604,7 @@
   "error": 0.04729734672712649,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.019,
@@ -15685,7 +15669,7 @@
   "error": 0.2013824262597108,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.272,
@@ -15758,7 +15742,7 @@
   "error": 0.3809975764236029,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.598,
@@ -15823,7 +15807,7 @@
   "error": -0.3431845640874953,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.319,
@@ -15888,7 +15872,7 @@
   "error": -0.10119961874088812,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.089,
@@ -15953,7 +15937,7 @@
   "error": 0.2064781560138007,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.017,
@@ -16014,7 +15998,7 @@
   "error": -0.2048971921176035,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.948,
@@ -16079,7 +16063,7 @@
   "error": -0.07840165132940724,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.309,
@@ -16148,7 +16132,7 @@
   "error": -0.41576804878810103,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.317,
@@ -16209,7 +16193,7 @@
   "error": -0.22301247477167774,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.358,
@@ -16274,7 +16258,7 @@
   "error": -0.22177594838264092,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.424,
@@ -16335,11 +16319,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 951.6500075709655,
-  "go": 948.9748711029548,
-  "error": 0.28189750323963647,
+  "go": 948.5303175891652,
+  "error": 0.32889723437934393,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.25,
@@ -16408,11 +16392,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 1116.2706242113104,
-  "go": 1115.3544913582177,
-  "error": 0.082138267267573,
+  "go": 1115.105002141045,
+  "error": 0.10453025213119638,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.985,
@@ -16485,7 +16469,7 @@
   "error": -0.22425396331611225,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.241,
@@ -16554,7 +16538,7 @@
   "error": -0.05035778947241054,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.977,
@@ -16619,7 +16603,7 @@
   "error": -0.13724852407968058,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     1.022,
@@ -16676,7 +16660,7 @@
   "error": -0.05252769441949079,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Bane of Agony": [
     2.33,
@@ -16741,7 +16725,7 @@
   "error": 0.24727775918562678,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.843,
@@ -16826,7 +16810,7 @@
   "error": 0.08950350394452133,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.97,
@@ -16911,7 +16895,7 @@
   "error": 0.33975554687879495,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.966,
@@ -16996,7 +16980,7 @@
   "error": -0.10077921702110748,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17073,11 +17057,11 @@
   "duration": 300,
   "targets": 1,
   "lua": 639.5773322966085,
-  "go": 640.0149412207583,
-  "error": -0.06837479814378877,
+  "go": 640.0140538691574,
+  "error": -0.06823624729936917,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1.06,
@@ -17162,7 +17146,7 @@
   "error": 0.23142368089981158,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.945,
@@ -17251,7 +17235,7 @@
   "error": 0.02132969208394897,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.971,
@@ -17332,7 +17316,7 @@
   "error": 0.24008498781611376,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.953,
@@ -17417,7 +17401,7 @@
   "error": 0.08903239090132242,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.941,
@@ -17498,11 +17482,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 905.6504541613949,
-  "go": 905.2152170666639,
-  "error": 0.04808106255012046,
+  "go": 906.5724887123014,
+  "error": -0.10170555166704176,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.959,
@@ -17591,11 +17575,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 1045.3504388831843,
-  "go": 1044.4110978305846,
-  "error": 0.08993978085363175,
+  "go": 1043.7960052507128,
+  "error": 0.14892120918763574,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.977,
@@ -17688,7 +17672,7 @@
   "error": 0.20546877032312505,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.946,
@@ -17777,7 +17761,7 @@
   "error": 0.29941434151379287,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     0.999,
@@ -17862,7 +17846,7 @@
   "error": 0.06779364890667772,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17943,7 +17927,7 @@
   "error": 0.16079774782544742,
   "n": 1000,
   "wowN": 4000,
-  "revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "actions": {
    "Amplify Curse": [
     1,

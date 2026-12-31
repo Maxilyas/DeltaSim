@@ -1,5 +1,5 @@
 -- The Priest who fights, of the Shadow or with Smite: his numbers, his talents and his lists of priorities. The clock is in CasterEngine.lua, what every
--- caster shares in Casters.lua. The numbers are those of WoWSims Forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT);
+-- caster shares in Casters.lua. The numbers are those of WoWSims Forever e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT);
 -- tests/priest.py compares them with the spell rows of that revision. docs/PRETRE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="PRIEST" or not class.combat then return end

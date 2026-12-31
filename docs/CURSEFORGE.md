@@ -20,7 +20,7 @@ Tout ce que la fiche demande, prêt à copier. La marche à suivre, clic par cli
 | Allow comments | Oui. La fiche y renvoie les joueurs |
 | Experimental | Non, sinon l’addon n’apparaît pas dans l’application |
 | Game version | WoW Forever, 1.60.1, la seule en ligne |
-| Release type | Beta, jusqu’à décision contraire |
+| Release type | Release, depuis la 1.0.0. Beta avant |
 
 Le résumé fait 147 caractères. Un autre projet Forever publié donne 150 comme limite ; CurseForge ne l’écrit nulle part.
 
@@ -51,6 +51,16 @@ La description montre ces mêmes images. Leurs adresses mènent au dépôt GitHu
 ## D’où viennent ces règles
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
+
+## Changelog · 1.0.0
+
+- First stable release. Below level 60 the DPS is still marked as a beta in the addon.
+- Follows WoWSims Forever up to December 31. Its new rules come from real combat logs.
+- Fire Mage: Ignite burns 8.4% less on a raid boss, about 1% of his DPS. So do the hits copied by Blade Flurry, Sweeping Strikes and Bane of Havoc, and the wound of Lacerating Strikes.
+- Totem of the Maelstrom is worth much less: an instant Lightning Bolt gives a charge one time in eight, not one in three.
+- Fury and Arms Warriors play the new WoWSims rotations. Elemental Shamans no longer wait for Chain Lightning.
+- Paladin: a Judgement can now trigger items that react to a harmful spell. Rogue: five pieces of Grimstitch, and Death Mark with a sharpening stone. Warlock: five pieces of Demonheart.
+- Left Tusk of Umbrinoth now counts against demons, Robes of Insight and Burst of Knowledge count for casters and healers.
 
 ## Changelog · 0.49.0
 

@@ -92,7 +92,7 @@ Part de fausses annonces entre deux pièces égales, sur l’ensemble des lectur
 | Atelier : 6, 24, 200 | 1,6 % | 1,8 et 1,1 % | 1,5 % | 4,1 % |
 | Objectifs et tenues : 60, 200 | 1,7 % | 1,8 et 1,3 % | 1,6 % | 3,7 % |
 
-La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-unes la dépassent sur l’infobulle.
+La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-unes la dépassent sur l’infobulle. La pire connue, Burst of Knowledge chez un Mage Arcanes qui se bat seul 45 secondes, atteint 10 % : neuf combats sur dix elle ne change presque rien, puis elle rapporte beaucoup, et douze combats peuvent n’en rien voir.
 
 **Un doute de l’Atelier s’arrête à soixante combats quand l’écart dépasse sa marge d’un quart.** Sinon il va jusqu’à 200, et personne ne voit ce nombre intermédiaire. Mesuré sur un profil par classe : les fausses annonces passent de 1,9 à 2,0 % pour le Voleur et de 1,2 à 1,3 % pour le Mage, l’épaisseur du trait, et une ligne demande 20 et 14 % de combats en moins. S’arrêter dès que l’écart dépasse sa marge en épargnerait davantage (27 et 22 %), mais les ferait monter à 2,6 et 1,5 %.
 

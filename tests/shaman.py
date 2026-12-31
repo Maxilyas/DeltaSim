@@ -631,7 +631,7 @@ for i=1,4 do E.navigate(4);E.settings=i;screen("settings "..i) end
 -- A real fight beside the simulation, with a burst that was never used.
 S.state.reviews={{at=1,dps=500,total=500*94,duration=94,label="Un boss",casts={[15208]=30},spells={[15208]=500*94}}};S.review.choose(1);E.navigate(3);E.real=true;S.review.compare();mockDrain(400000);screen("real fight");E.real=nil
 -- A summoner that nobody measured stays open, and what a trinket does is told in words.
-assert(DeltaSimProfiles.partialItem(14023) and not DeltaSimProfiles.partialItem(19344) and DeltaSimProfiles.partialItem(940))
+assert(DeltaSimProfiles.partialItem(14023) and not DeltaSimProfiles.partialItem(19344) and not DeltaSimProfiles.partialItem(940))
 assert(S.mana.tell(19344)=="+20 % de dégâts, sorts 20 % plus chers, 20 s toutes les 5 min",S.mana.tell(19344))
 -- Several enemies: Fire Nova joins the habits, Magma Totem the damage.
 DeltaSimDB.target.count=4;S.changed();E.lab("target");screen("several");says("several","Nova de feu");E.navigate(3);screen("several fight");says("several fight","Totem de magma","Nova de feu");DeltaSimDB.target.count=nil;S.changed()

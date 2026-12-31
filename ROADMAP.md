@@ -4,16 +4,29 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.49 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
-2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
-3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
-4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+1. **Les retours des joueurs.** La 1.0 est la première version stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim) : ce qu’ils trouvent est corrigé dans une 1.0.1, une 1.0.2. Une bonne part des écrans n’a été vérifiée que dans un client simulé : [ce qui reste à voir en jeu](ETAT.md#à-essayer-en-jeu).
+2. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
+3. **Sortir de la bêta le DPS d’avant le niveau 60**, quand assez de joueurs de chaque classe l’auront comparé à [leurs vrais combats](docs/CARNET.md).
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 1.0.0 · 31 décembre 2026 · La première version stable
+
+DeltaSim quitte la bêta : l’application CurseForge le propose maintenant à tout le monde, plus seulement à qui accepte les bêtas. Avant le niveau 60, le DPS reste annoncé comme une bêta dans l’addon.
+
+Cette version suit WoWSims du 26 au 31 décembre (révision `e8b25690`). Ces règles viennent de combats lus par WoWSims dans les journaux du jeu.
+
+- **Mage Feu** : Enflammer brûle moins contre un boss de raid, 8,4 % au niveau 63. Son DPS baisse de 0,9 %, celui de Givrefeu de 1,2 %. De même pour ce que recopient Déluge de lames, Attaques circulaires et Bane of Havoc, et pour la plaie de Lacerating Strikes ([la règle](docs/CLASSES.md#ce-qui-est-fait-dun-coup)).
+- **Totem of the Maelstrom** compte bien moins : un Éclair instantané donne une charge une fois sur huit, pas une fois sur trois.
+- **Guerrier Fureur et Armes** : leurs nouvelles listes de techniques. Avec leur nouvelle tenue de départ, le DPS de leur page monte de 2,9 % à deux armes et de 1,4 % pour Armes. **Chaman Élémentaire** : un Éclair part pendant que Chaîne d’éclairs finit sa recharge, +1,4 %.
+- **Paladin** : son Jugement réveille aussi les pièces qui attendent un sort offensif. **Voleur** : cinq pièces de Grimstitch changent quand il lance Éviscération, et la pierre de sa main droite relève le plafond de Marque de mort.
+- **Démoniste** : cinq pièces de Demonheart multiplient Connexion améliorée.
+- **Left Tusk of Umbrinoth** a un taux mesuré et compte contre les démons. Robes of Insight et Burst of Knowledge comptent pour qui lance des sorts ou soigne. Galgann’s Firehammer, Farraki Kris et Prism of Duality ont un taux corrigé.
+- De nouvelles tenues de départ pour le Guerrier, le Chaman Amélioration, le Chat et le Paladin tank.
 
 ### 0.49.0 · 31 décembre 2026 · Toutes tes combinaisons, du meilleur au moins bon
 

@@ -1,6 +1,6 @@
 -- The Warlock: affliction, demonology, destruction, and the demon that fights beside him. The clock is in
 -- CasterEngine.lua; the numbers are here, in the layout of Casters.lua, from the spell rows of WoWSims Forever
--- a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT). The lists of priorities are those of ui/specs/warlock/dps/builds, with
+-- e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT). The lists of priorities are those of ui/specs/warlock/dps/builds, with
 -- the choices of the player as conditions. docs/DEMONISTE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="WARLOCK" or not class.combat then return end
@@ -628,7 +628,7 @@ function D.fight(c,f,own,k)
  local doomed,rotten,burning,souls=not o.noDoom,not o.noCorruption,not o.noImmolate,not o.noSoul
  local havoc -- the enemy that holds Bane of Havoc
  local mirrored=crowd>1 and T.baneOfHavoc and rows.baneOfHavoc and record("Bane of Havoc")
- local copied=V(T,"baneOfHavoc")/100
+ local copied=V(T,"baneOfHavoc")/100*E.Made(p.target.level)
  -- A share of what wounds the others wounds that one as well (bane_of_havoc.go).
  local function echo(amount)
   if havoc and at~=havoc and amount>0 and targets()>=havoc then
@@ -864,8 +864,9 @@ function D.fight(c,f,own,k)
    if hotter>1 then soon(kindle) end
   end})
  end
- -- Health becomes as much mana, a point for each point of Spirit more. The talent and the set raise the mana alone (lifetap.go).
- local tap=1+V(T,"improvedLifeTap")/100+((p.sets[2100] or 0)>=5 and .20 or 0)
+ -- Health becomes as much mana, a point for each point of Spirit more. The talent and the set raise the mana alone, one after the other:
+ -- 1.44 times with both (lifetap.go, item_sets.go).
+ local tap=(1+V(T,"improvedLifeTap")/100)*((p.sets[2100] or 0)>=5 and 1.20 or 1)
  local feed -- what the demon receives of it
  local worth=rows.lifeTap and rows.lifeTap.given or spells.lifeTap.base
  spell("lifeTap",{harmful=false,act=function()

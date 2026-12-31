@@ -4,7 +4,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "pre",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -269,7 +269,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=19950",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -534,7 +534,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=18820",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -799,7 +799,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=22678",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1064,7 +1064,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=21473",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1329,7 +1329,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=23046",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1594,7 +1594,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=19288",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1850,7 +1850,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=22268",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2106,7 +2106,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=278304",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2172,8 +2172,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 658.9062103778394,
-  "SD": 29.63338427920585,
+  "DPS": 659.215539429682,
+  "SD": 29.628795479245106,
   "Stats": [
    84,
    86,
@@ -2274,33 +2274,33 @@
   "Actions": {
    "1308131": [
     0,
-    4.3834671512499925,
-    2.833,
-    0.6565,
-    0.25975,
+    4.45122605048611,
+    2.87925,
+    0.665,
+    0.26425,
     0,
     0
    ],
    "1308132": [
     0,
-    4.361445663819453,
-    2.82525,
-    0.6415,
-    0.25225,
+    4.451325228472233,
+    2.8725,
+    0.661,
+    0.26025,
     0,
     0
    ],
    "24977": [
-    10.9355,
-    81.1372866662086,
-    10.30425,
+    10.92525,
+    81.12909387712723,
+    10.3015,
     0,
-    0.63125,
-    66.079,
-    15.167
+    0.62375,
+    66.065,
+    15.17025
    ],
    "29166": [
-    0.62275,
+    0.627,
     0,
     0,
     0,
@@ -2309,29 +2309,29 @@
     0
    ],
    "9835": [
-    13.36475,
-    103.02676861921442,
-    8.91125,
-    3.527,
-    0.9265,
-    38.47925,
-    15.5195
+    13.356,
+    103.03011784632477,
+    8.90125,
+    3.53,
+    0.92475,
+    38.47125,
+    15.527
    ],
    "9876": [
-    47.72725,
-    374.3005410921778,
-    35.99125,
-    8.37825,
-    3.35775,
+    47.742,
+    374.4483503049279,
+    35.993,
+    8.38775,
+    3.36125,
     0,
     0
    ],
    "9912": [
-    26.85575,
-    91.69670118516923,
-    15.19975,
-    9.68225,
-    1.97375,
+    26.84625,
+    91.70542612234443,
+    15.19825,
+    9.6855,
+    1.9625,
     0,
     0
    ],
@@ -2354,7 +2354,7 @@
     0
    ],
    "other_id:OtherActionManaGain": [
-    48.937,
+    48.915,
     0,
     0,
     0,
@@ -2364,14 +2364,14 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 4078.2753454522717,
-   "other_id:OtherActionManaRegen tag:2": 63.892193269904645,
-   "spell_id:10494 tag:99997": 1073.6993995154817,
-   "spell_id:1325257 tag:99997": 1510.3325352440395,
-   "spell_id:20355": 2674.3074153243865,
-   "spell_id:25894 tag:99997": 1288.439279419304,
-   "spell_id:27782": 615.0971207561636,
-   "spell_id:29166 tag:99997": 1721.1077143128916
+   "other_id:OtherActionManaRegen tag:1": 4078.425567347419,
+   "other_id:OtherActionManaRegen tag:2": 63.649376029195835,
+   "spell_id:10494 tag:99997": 1073.7057803442788,
+   "spell_id:1325257 tag:99997": 1510.8234114605787,
+   "spell_id:20355": 2673.4245949074607,
+   "spell_id:25894 tag:99997": 1288.446936413854,
+   "spell_id:27782": 613.438632230446,
+   "spell_id:29166 tag:99997": 1723.0747091248104
   },
   "Targets": 1
  },
@@ -2380,7 +2380,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=260205",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2645,7 +2645,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=21891",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2910,7 +2910,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=13171",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3166,7 +3166,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=11905",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3431,7 +3431,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=249469",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3696,7 +3696,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=272439",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3961,7 +3961,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=11819",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4227,7 +4227,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=18371",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4493,7 +4493,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=20525",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4759,7 +4759,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=23027",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5025,7 +5025,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=13965",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5290,7 +5290,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=270226",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5555,7 +5555,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=280032",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5820,7 +5820,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=744",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6076,7 +6076,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=219345",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6341,7 +6341,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "12=0,13=0",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6584,7 +6584,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "3=9397",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6849,7 +6849,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "3=14134",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -7114,7 +7114,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "9=278501",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -7378,7 +7378,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "10=21190",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -7643,7 +7643,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "10=13143",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -7908,7 +7908,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=278229",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -8173,7 +8173,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=11750",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -8438,7 +8438,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=22458",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -8712,7 +8712,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=9419/7942,15=4696",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -8780,8 +8780,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 608.25404743537,
-  "SD": 29.940236356140723,
+  "DPS": 608.3924353145678,
+  "SD": 29.808996524328315,
   "Stats": [
    84,
    70,
@@ -8882,24 +8882,24 @@
   "Actions": {
    "18083": [
     0,
-    3.0181703062499983,
-    4.274,
-    0.99125,
-    0.47225,
+    3.0961506888888835,
+    4.37925,
+    1.02075,
+    0.47525,
     0,
     0
    ],
    "24977": [
-    11.07375,
-    74.90878486769643,
-    10.24675,
+    11.0655,
+    74.87445544291745,
+    10.24275,
     0,
-    0.827,
-    65.86325,
-    15.14925
+    0.82275,
+    65.87975,
+    15.1165
    ],
    "29166": [
-    0.0895,
+    0.09275,
     0,
     0,
     0,
@@ -8908,29 +8908,29 @@
     0
    ],
    "9835": [
-    13.59575,
-    98.12745497815067,
-    8.86075,
-    3.59125,
-    1.14375,
-    38.55,
-    15.43975
+    13.59,
+    98.16542409030329,
+    8.84625,
+    3.60625,
+    1.1375,
+    38.538,
+    15.45025
    ],
    "9876": [
-    47.67075,
-    348.47290323734865,
-    35.59825,
-    8.10875,
-    3.96375,
+    47.67725,
+    348.4711976768244,
+    35.62075,
+    8.096,
+    3.9605,
     0,
     0
    ],
    "9912": [
-    27.07375,
-    83.72673404592571,
-    15.22075,
-    9.593,
-    2.26,
+    27.07575,
+    83.78520741563456,
+    15.21425,
+    9.607,
+    2.2545,
     0,
     0
    ],
@@ -8962,7 +8962,7 @@
     0
    ],
    "other_id:OtherActionManaGain": [
-    50.81425,
+    50.85775,
     0,
     0,
     0,
@@ -8972,15 +8972,15 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 4895.378397769635,
-   "other_id:OtherActionManaRegen tag:2": 49.38222089551277,
-   "spell_id:10494 tag:99997": 937.2823065724821,
-   "spell_id:1231162": 2079.252889524263,
-   "spell_id:1325257 tag:99997": 936.3670331123037,
-   "spell_id:20355": 2416.7135890033132,
-   "spell_id:25894 tag:99997": 1124.7387678880593,
-   "spell_id:27782": 571.3735529720065,
-   "spell_id:29166 tag:99997": 195.75666706499246
+   "other_id:OtherActionManaRegen tag:1": 4893.8150864430345,
+   "other_id:OtherActionManaRegen tag:2": 49.45044554376466,
+   "spell_id:10494 tag:99997": 936.9385832181525,
+   "spell_id:1231162": 2078.1116067435723,
+   "spell_id:1325257 tag:99997": 934.1884894396201,
+   "spell_id:20355": 2417.2991403783526,
+   "spell_id:25894 tag:99997": 1124.3262998628566,
+   "spell_id:27782": 578.1390895804561,
+   "spell_id:29166 tag:99997": 207.38785484923415
   },
   "Targets": 1
  },
@@ -8989,7 +8989,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=18321/7942,15=5028",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -9258,7 +9258,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=17780/7942,15=0",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -9525,7 +9525,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=278229/8216",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -9790,7 +9790,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=278229/8217",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10055,7 +10055,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "14=278229/7942",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10321,7 +10321,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "16=0",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10584,7 +10584,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "16=249396",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10849,7 +10849,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "16=249441",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -11115,7 +11115,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "16=23197",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -11380,7 +11380,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "16=278460",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -11645,7 +11645,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "1=19613",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -11910,7 +11910,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "1=19613,4=19838,7=19839,5=19840,12=19955",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -12175,7 +12175,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "0=280998,2=280999,4=281000,8=281001",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -12439,7 +12439,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "0=280998,2=280999,4=281000,8=281001,9=281002",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -12703,7 +12703,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "0=280998,2=280999,4=281000,8=281001,9=281002,16=278460",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -12967,7 +12967,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "0=16720,2=16718,4=16706,5=16714,6=16717",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -13231,7 +13231,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "0=16720,2=16718,4=16706,5=16714,6=16717,7=16716,8=16719,9=16715",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -13495,7 +13495,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "4=15066,2=15067",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -13759,7 +13759,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "8=15062,6=15063",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -14024,7 +14024,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "4=14637,8=14638,6=14640,9=14641,7=14636",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -14287,7 +14287,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "6=273382,9=273383,4=273384,8=273385,0=273386,2=273387",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -14548,7 +14548,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "8=280995,6=280997",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -14813,7 +14813,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "8=280971,6=280965,2=280976,9=280967",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15077,7 +15077,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "4=6473,8=10410,9=10411,7=10412,6=10413",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15339,7 +15339,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "4=19682,8=19683,9=19684",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15603,7 +15603,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "4=13388,8=13389,0=13390,9=13391,10=13392",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15866,7 +15866,7 @@
   "Talents": "5532220115001321--5553",
   "GearName": "7=20046,9=20053,2=20060",
   "Race": "WindshaperSkyborne",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {

@@ -298,3 +298,66 @@ if class.engine=="caster" then
 end
 """.replace("token",repr(token).replace("'",'"')))
 print("Against one kind of creature, and standing still: nine engines OK")
+# What is made of a hit on a creature above level 60, a copy, a burn or a bleed, loses the health that its level adds: 4365 of 4763 at level
+# 63 (EV-0355). The same fight with and without that rule: nothing else moves.
+MADE={"ROGUE":("Blade Flurry",dict(BladeFlurry=1),2),"WARRIOR":("Sweeping Strikes",dict(sweepingStrikes=1),2),"MAGE":("Ignite",dict(ignite=5),1),
+ "WARLOCK":("Bane of Havoc",dict(baneOfHavoc=1),2),"HUNTER":("Lacerating Strikes",dict(laceratingStrikes=1),1)}
+for token,(name,talents,count) in MADE.items():
+    vm=modules.load(token)
+    ratio,moved,seen=vm.eval("""function(name,count,talents)
+ local M,E=DeltaSimProfiles,DeltaSimEngine
+ local class=DeltaSimClasses.active;local builds=class.builds or DeltaSimPresets
+ assert(E.Made(60)==1 and E.Made(1)==1 and E.Made(61)==4365/4496 and E.Made(62)==4365/4629 and E.Made(63)==4365/4763 and E.Made(70)==E.Made(63) and E.Made()==E.Made(63))
+ local rule=E.Made
+ local function play(j,free)
+  E.Made=free and function() return 1 end or rule
+  local b=M.preset(j,true,({WARLOCK="Orc",HUNTER="Orc"})[class.key] or "Human");b.loose=true
+  for word,n in pairs(talents) do b.talents[word]=n end
+  local target=M.copy(M.target);target.count=count>1 and count or nil
+  local p=M.build(b,{duration=120,durationVariation=0,rates={},target=target})
+  local r=not p.error and E.Run(p,20,4711);E.Made=rule
+  return r
+ end
+ for j in ipairs(builds) do
+  local ok,with=pcall(play,j)
+  local a=ok and with and with.abilities[name]
+  if a and a.dps>0 then
+   local without=play(j,true);local moved=0
+   for word,x in pairs(with.abilities) do if word~=name then moved=math.max(moved,math.abs(x.dps-without.abilities[word].dps)) end end
+   return a.dps/without.abilities[name].dps,moved,j
+  end
+ end
+end""")(name,count,vm.table_from(talents))
+    # Pressing Sweeping Strikes is a blow of its own, that loses nothing.
+    share=4365/4763;assert ratio and moved<1e-9 and (share<ratio<.95 if token=="WARRIOR" else abs(ratio-share)<1e-9),(token,name,ratio,moved,seen)
+print("What is made of a hit loses the health that the level adds: five engines OK")
+# A Judgement lands as a spell of its own, whatever the seal does then: what hears a harmful spell hears it, not the prism (EV-0094).
+vm=modules.load("PALADIN")
+vm.execute("""
+local M,I,E=DeltaSimProfiles,DeltaSimItems,DeltaSimEngine
+for id,hears in pairs({[9419]=true,[5028]=true,[278304]=false}) do
+ local def=I.items[id].procs[1];local name=def.label or DeltaSimCatalog.items[id].name
+ assert((def.judged or false)==hears,name)
+ def.ppm,def.chance,def.icd=nil,1,0
+ local function play(judged)
+  def.judged=judged
+  local b=M.preset(1,true,"Human");b.gear[13]=id
+  local p=M.build(b,{duration=60,durationVariation=0,rates={}});p.equipment[13]=id
+  local r=E.Run(p,5,99);local n,seen=0,0
+  for word,a in pairs(r.abilities) do if word:find("^Judgement of") then n=n+a.casts end;if word==name then seen=a.casts end end
+  return seen,n
+ end
+ local with,judged=play(true);local without=play(nil)
+ assert(judged>0 and math.abs(with-without-judged)<1e-6,name.." "..with.." "..without.." "..judged)
+end
+-- What hears both blows and spells reads another mask: a Judgement is neither, and the tablet answers the blows of his weapon alone.
+local def=I.items[260205].procs[1];def.ppm,def.chance,def.icd=nil,1,0
+local function answers(hears)
+ def.hears=hears
+ local p=M.build(M.preset(1,true,"Human"),{duration=60,durationVariation=0,rates={}});p.equipment[13]=260205
+ return E.Run(p,5,99).abilities[def.label or DeltaSimCatalog.items[260205].name].casts
+end
+local both,blows=answers("both"),answers({mhWhite=true,mhSpecial=true})
+assert(both>0 and both==blows,both.." "..blows)
+""")
+print("A Judgement wakes what a harmful spell wakes OK")
