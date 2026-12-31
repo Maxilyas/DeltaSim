@@ -578,6 +578,9 @@ function S.meterIcon(ui,x,y,size,r,v)
 end
 -- One line per technique of either side: what was measured, what the simulation expects. met: only what the game counted, for a page that
 -- has no simulation to show, even when the fight was simulated as another role.
+-- The meter of the game counts what a wand does under the number of the shot of a Hunter, 75, and tells its casts under its own, 5019 (seen on a
+-- Priest, client 1.60.1, 30 December 2026). The fights name it by its own.
+local wand=S.class and ({MAGE=true,PRIEST=true,WARLOCK=true})[S.class.key] and 5019 or 75
 local function techniques(r,met)
  local by,rows={},{}
  -- Beside an estimate, what each one did a second is that of the time when he fought, as the whole.
@@ -585,6 +588,7 @@ local function techniques(r,met)
  local his,hers=known and r.busy or r.duration,known and r.petBusy or r.duration
  for id,total in pairs(r.spells or {}) do
   local n=times(r,id)
+  if id==75 then id,n=wand,n or times(r,wand) end
   if total>0 then by[id]={id=id,real=total/his,times=n,each=n and total/n} end
  end
  -- A pet has its own lines: its plain blows, "p0", are none of those of its master.

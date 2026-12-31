@@ -194,8 +194,22 @@ function R.base()
  if role then return role,"first" end
  return R.find(class.first),"first"
 end
+-- Taking his points back to heal instead of killing is a choice too, and the last one: the role that he had picked before goes. built: the points of
+-- each tree, as they were last read. A few points more change nothing, and those that a trainer has just taken back are waited for.
+local built
+local function respent(base,why)
+ local state,live=S.state,S.live
+ if not state or not live or why~="talents" or live.fallback or state.talentString or built==live.talents or not next(live.talents or {}) then return end
+ built=live.talents
+ local was,now,all,old,less=type(state.built)=="table" and state.built or {},{side=base.side},0,0,false
+ for j=1,3 do now[j]=M.points(live.talents,j);all,old,less=all+now[j],old+(was[j] or 0),less or now[j]<(was[j] or 0) end
+ if all<.8*old then return end
+ if less and was.side~=base.side then state.role=nil end
+ state.built=now
+end
 function R.read()
  local base,why=R.base()
+ respent(base,why)
  -- Read first: another outfit undoes the last choice.
  local worn=S.wardrobe and S.wardrobe.plays(base)
  local role=S.state and S.state.role and R.find(S.state.role)

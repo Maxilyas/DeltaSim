@@ -383,6 +383,15 @@ for _,v in ipairs(Rv.techniques(r)) do if v.pet and v.id==0 then assert(math.abs
 -- Two skills in thirty seconds time nothing: the whole fight does.
 battle{target={level=42,id=1190,name="Ogre"},seconds=30,casts={75,14284},swings={[2]=9},spells=pet,pet={16828,16828}}
 assert(not S.state.reviews[1].petBusy)''')
+    # The meter gives the damage of a wand under the shot of a Hunter: one line with the wand of the estimate, not two.
+    vm=session("PRIEST",25,"shadow")
+    vm.execute('''
+S.state.talentString=learn("shadow",25);reread();S.beta.set(true);mockDrain(60000)
+battle{target={level=25,id=1190,name="Ogre"},seconds=30,casts={5019,5019,5019,5019,5019,589,8092},swings={[2]=5},spells=dealt{[75]=500,[589]=120,[8092]=90}}
+real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw()
+local r=S.state.reviews[1];assert(r.model,"nothing beside")
+local n=0;for _,v in ipairs(Rv.techniques(r)) do assert(v.id~=75);if v.id==5019 then n=n+1;assert(v.times==5 and v.real>15 and (v.model or 0)>0,tostring(v.model)) end end
+assert(n==1,n)''')
     print("A friend first, a pet first, a pause, an end without him: what he did while he fought compares, the number of the meter stays OK")
 def off():
     """What he puts on himself and had not as the fight began: said with what the estimate gets from it, alone or beside the fights of a whole level. Never when the

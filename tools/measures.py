@@ -33,6 +33,7 @@ def fight(text,sheets,heals=False):
         id='p'+id if pet else int(id)
         spells[id]=float(total)
         if times:casts[id]=int(times)
+    if 5019 in casts and 75 in spells:spells[5019]=spells.pop(75)+spells.get(5019,0) # the meter gives a wand the number of the shot of a Hunter
     last=q[9].split('/');swings=[int(x or 0) for x in last[:3]] # then how long he fought, and his pet, since 0.44.1
     number=lambda x:float(x) if x else None
     return dict(sheet=sheets[int(q[0])],heals=heals,level=number(q[1]),rank=q[2],creature=q[3],count=int(float(q[4] or 0)),group=int(float(q[5] or 1)),

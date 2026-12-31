@@ -303,6 +303,25 @@ local function dress()
  if last and id and id~=last then W.changed=true end
  if id then state.outfit={id=id,role=last==id and state.outfit.role or nil} else state.outfit=nil end
 end
+-- Less than half of it is left on him: he replaced it piece by piece, or he left it for clothes that he never saved. Then what he wears tells. A
+-- Priest who had put his Shadow outfit away healed whole dungeons and was answered as a Shadow one (30 December 2026).
+local CHANGED=1.2
+local kept={}
+local function suits(o,role,base)
+ if o.on or o.share>=.5 or role.side==base.side then return true end
+ if kept.live~=S.live or kept.o~=o or kept.base~=base or kept.role~=role then
+  local function gain(who)
+   return under(who,function()
+    local now,was=0,0
+    for slot,id in pairs(S.live.gear) do if slot<=18 then now=now+S.path.measure(id,S.live.suffix[slot],slot) end end
+    for slot,id in pairs(o.gear) do if slot<=18 then was=was+S.path.measure(id,o.suffix[slot],slot) end end
+    return now/math.max(was,1e-9)
+   end)
+  end
+  kept={live=S.live,o=o,base=base,role=role,yes=gain(base)<=CHANGED*gain(role)}
+ end
+ return kept.yes
+end
 -- The role that it gives him, for Roles.lua. base: the one of his talents. Two ways to kill look alike on the pieces: only the name or the
 -- player tells one from the other.
 function W.plays(base)
@@ -313,7 +332,7 @@ function W.plays(base)
  dress()
  local kept=S.state.outfit
  local o=W.now
- local role=o and o.sure and o.role and (o.how~="pieces" or o.role.side~=base.side) and o.role or nil
+ local role=o and o.sure and o.role and (o.how~="pieces" or o.role.side~=base.side) and suits(o,o.role,base) and o.role or nil
  if W.changed then W.changed=nil;if role or o and o.sure then S.state.role=nil end end
  if kept then kept.role=role and role.key or nil end
  return role

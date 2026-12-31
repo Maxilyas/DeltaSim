@@ -40,7 +40,11 @@ Les pièces distinguent frapper, tenir et soigner. Elles ne distinguent pas deux
 
 La page des réglages dit pourquoi, et un clic sur un rôle la ramène.
 
-**La tenue portée** est celle que le jeu dit complète. Remplacer une pièce ne la quitte pas : la dernière reste tant que la moitié de ses pièces est portée, ou qu’aucune autre n’est portée aux trois quarts. **Le dernier geste gagne** : choisir un rôle passe avant la tenue, puis changer de tenue efface ce choix.
+**La tenue portée** est celle que le jeu dit complète. Remplacer une pièce ne la quitte pas : la dernière reste tant que la moitié de ses pièces est portée, ou qu’aucune autre n’est portée aux trois quarts. **Le dernier geste gagne** : choisir un rôle passe avant la tenue, puis changer de tenue efface ce choix. Reprendre ses points de talents pour un autre côté (tuer, tenir, soigner) l’efface aussi (`respent`, `Roles.lua`).
+
+**Une tenue laissée ne parle plus.** Quand il en porte moins de la moitié et que ses talents sont d’un autre côté, elle ne donne le rôle que si ce qu’il porte lui ressemble encore : le rôle des talents ne doit pas y gagner 20 % de plus que le sien (`suits`, `Wardrobe.lua`). Un tank qui améliore sa tenue pièce par pièce reste un tank. Vu le 30 décembre 2026 : un Prêtre aux talents de soin a soigné dix-huit combats, et tout lui répondait en Ombre.
+
+**Un rôle choisi contre ses talents** reste son choix. La page Équipement le rappelle au-dessous des sacs, avec un bouton : « Suivre mes talents » (`astray`, `Tips.lua`).
 
 ## Une tenue date du jour où elle a été enregistrée
 

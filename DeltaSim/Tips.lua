@@ -407,13 +407,24 @@ local function clumsy()
  return {free=true,key="tip/skill",rows={},name=own.name.." "..own.rank.."/"..own.max,caption=T("tips.skill"),note=T(worst.info.ranged and "tips.skillShots" or "tips.skillWhy",math.floor(S.facts.early(own)+.5),math.floor(own.skill/5)+1),enchant={icon=worst.info.icon},
   go=function() K.refuse(worst.slot,"skill");S.essential.tip=nil end,label=T("coat.hush"),quiet=true}
 end
+-- A role that he picked against his talents answers for every piece, long after he forgot it. It stays his choice: one click follows his talents.
+local function astray()
+ local R=S.roles
+ if not R or R.why~="chosen" then return end
+ local base,why=R.base()
+ if why~="talents" or base.side==R.now.side then return end
+ local T=S.text
+ return {free=true,key="tip/role",rows={},name=T("tip.role",R.now.name),caption=T("tips.role",base.name),note=T("tips.roleWhy",R.now.name,base.name),letter="?",
+  go=function() S.essential.tip=nil;R.choose(nil) end,label=T("tips.roleBack"),quiet=true}
+end
 function K.rows()
  local out={}
  if not S.live or not S.sheet or S.stale then return out end
+ out[1]=astray()
  if S.live.level<60 then
   -- A Rogue thinks of his poisons first, the others of what a craftsman sells.
   local first=S.class.key=="ROGUE"
-  out[1]=coat(first);out[#out+1]=turned();out[#out+1]=coat(not first);ranks(out);out[#out+1]=clumsy()
+  out[#out+1]=coat(first);out[#out+1]=turned();out[#out+1]=coat(not first);ranks(out);out[#out+1]=clumsy()
   return out
  end
  local T=S.text
