@@ -1,4 +1,4 @@
--- Generated from wowsims/forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT), tools/rotation.py
+-- Generated from wowsims/forever e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT), tools/rotation.py
 function DeltaSimAPL(c,cast,sequence,price,cooldowns)
  local T,known = c.talents,c.known
  local c11198 = cast[11198]
@@ -48,7 +48,7 @@ function DeltaSimAPL(c,cast,sequence,price,cooldowns)
  local k22 = T.Mutilate ~= nil
  local k23 = (not (T.DeathMark ~= nil) or (T.FlawlessExecution ~= nil))
  local k24 = c.evisCP
- local k25 = c.backstab
+ local k25 = ((((c.profile.sets[2099] or 0) >= 5) and ((T.FlawlessExecution or 0) >= 1) and not ((T.Mutilate or 0) >= 1)) and 1 or c.backstab and 4 or 5)
  local k26 = (c.ruptureMode==2 or not (T.SerratedBlades ~= nil) or (T.FlawlessExecution ~= nil))
  local k27 = (c14278 and (not c.front or ((T.DirtyDeeds or 0) >= 2)))
  local k28 = c.ambushGhost
@@ -92,7 +92,7 @@ function DeltaSimAPL(c,cast,sequence,price,cooldowns)
   if c11275 and ((k18 and ((cp >= 4) or (not k11 and (cp >= 3))) and not (t < ruptureUntil) and not v15 and not v18) or (k19 and (cp>=4 and t>=ruptureUntil) and not v15 and not v18)) and c11275() then return true end
   if k20 and (sndUntil-t <= 0) and v12 and not v15 and not v18 and (not k21 or (cp <= 3)) and c6774() then return true end
   if c14177 and ((cp == 5) or (k22 and (cp >= 4))) and not v10 and (en >= price(11300)) and not v18 and not (t < eluneUntil) and c14177() then return true end
-  if c11300 and not v18 and (k23 or v15) and not v10 and ((not k24 and ((cp >= 5) or (k25 and (cp >= 4)) or ((cp >= 3) and (c1241584 or v15)) or coldBlood)) or (k24 and ((cp >= k24) or coldBlood or (v15 and (cp >= 3))))) and (k26 or (ruptureUntil-t >= 3)) and c11300() then return true end
+  if c11300 and not v18 and (k23 or v15) and not v10 and ((not k24 and ((cp >= k25) or ((cp >= 3) and (c1241584 or v15)) or coldBlood)) or (k24 and ((cp >= k24) or coldBlood or (v15 and (cp >= 3))))) and (k26 or (ruptureUntil-t >= 3)) and c11300() then return true end
   if k27 and v9 and ((garroteUntil-t <= 4) or (k28 and (garroteUntil-t >= 21) and (hemoUntil-t >= 2))) and c14278() then return true end
   if k29 and not (t < hemoUntil) and v9 and c16511() then return true end
   if k30 and not (t < ghostUntil) and v9 and (not v10 or ((en > (price(6774) + price(11281))) and not v10) or not v12 or v14 or v16) and v19 and c11281() then return true end

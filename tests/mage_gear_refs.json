@@ -4,7 +4,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "pre",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -309,7 +309,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "12=19959",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -623,7 +623,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "12=22678",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -937,7 +937,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "12=19950",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1251,7 +1251,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "12=19339",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1565,7 +1565,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "12=21473",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1879,7 +1879,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "12=280032",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2193,7 +2193,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "14=278229/8217,15=0",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2504,7 +2504,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "14=22383/7942",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2810,7 +2810,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "8=280453,6=280451,2=280454,9=280452,4=280450",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3105,7 +3105,7 @@
   "Talents": "050205223101311531-5500003-003",
   "GearName": "4=21343,9=21344,2=21345,8=21346,0=21347",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3397,7 +3397,7 @@
   "Talents": "-5550000123011303-2035010311013002",
   "GearName": "pre",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3462,8 +3462,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 686.4374122954979,
-  "SD": 48.92217143490414,
+  "DPS": 678.2251696378839,
+  "SD": 47.470614569980306,
   "Stats": [
    50,
    56,
@@ -3626,7 +3626,7 @@
    ],
    "412538": [
     0,
-    98.27867280956907,
+    90.06643015195688,
     0,
     0,
     0,
@@ -3709,7 +3709,7 @@
   "Talents": "-5550000123011303-2035010311013002",
   "GearName": "12=19950",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3774,8 +3774,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 694.867469532246,
-  "SD": 49.90838422461987,
+  "DPS": 686.5781056988808,
+  "SD": 48.42134602047264,
   "Stats": [
    50,
    56,
@@ -3938,7 +3938,7 @@
    ],
    "412538": [
     0,
-    99.20160788521592,
+    90.91224405185147,
     0,
     0,
     0,
@@ -4021,7 +4021,7 @@
   "Talents": "-5550000123011303-2035010311013002",
   "GearName": "12=18820",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4086,8 +4086,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 694.0490385020482,
-  "SD": 49.97918043853982,
+  "DPS": 685.7554972597001,
+  "SD": 48.4849717825686,
   "Stats": [
    50,
    56,
@@ -4250,7 +4250,7 @@
    ],
    "412538": [
     0,
-    99.2516003450314,
+    90.9580591026798,
     0,
     0,
     0,
@@ -4333,7 +4333,7 @@
   "Talents": "-5550000123011303-2035010311013002",
   "GearName": "12=21473",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4398,8 +4398,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 701.4857056463234,
-  "SD": 50.280027084120924,
+  "DPS": 693.1074890153737,
+  "SD": 48.782507485214296,
   "Stats": [
    50,
    56,
@@ -4562,7 +4562,7 @@
    ],
    "412538": [
     0,
-    100.26493922917321,
+    91.88672259822411,
     0,
     0,
     0,
@@ -4645,7 +4645,7 @@
   "Talents": "-5550000123011303-2035010311013002",
   "GearName": "14=278229/8217",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4710,8 +4710,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 663.115650731914,
-  "SD": 45.01481545848548,
+  "DPS": 654.4419809901531,
+  "SD": 43.72269760436448,
   "Stats": [
    50,
    56,
@@ -4883,7 +4883,7 @@
    ],
    "412538": [
     0,
-    103.80072608041405,
+    95.1270563386534,
     0,
     0,
     0,
@@ -4966,7 +4966,7 @@
   "Talents": "-5550000123011303-2035010311013002",
   "GearName": "4=22496,8=22497,0=22498,2=22499,9=22500,6=22501,7=22502,5=22503",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5031,8 +5031,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 824.2815243013631,
-  "SD": 55.3599804063239,
+  "DPS": 814.228158359558,
+  "SD": 53.59652579330463,
   "Stats": [
    50,
    56,
@@ -5194,7 +5194,7 @@
    ],
    "412538": [
     0,
-    120.31201502714566,
+    110.25864908534338,
     0,
     0,
     0,
@@ -5266,7 +5266,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "pre",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5331,8 +5331,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 775.9686770609311,
-  "SD": 44.10001830458504,
+  "DPS": 769.1870198436819,
+  "SD": 43.01852887935355,
   "Stats": [
    50,
    56,
@@ -5531,7 +5531,7 @@
    ],
    "412538": [
     0,
-    81.15837519039601,
+    74.37671797314272,
     0,
     0,
     0,
@@ -5614,7 +5614,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "12=19950",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5679,8 +5679,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 779.0595398123115,
-  "SD": 44.396352581777556,
+  "DPS": 772.2189287394057,
+  "SD": 43.2997505975826,
   "Stats": [
    50,
    56,
@@ -5879,7 +5879,7 @@
    ],
    "412538": [
     0,
-    81.86389582977614,
+    75.02328475687018,
     0,
     0,
     0,
@@ -5962,7 +5962,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "12=22678",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6027,8 +6027,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 798.6683805178596,
-  "SD": 46.034286705867096,
+  "DPS": 791.6597695066602,
+  "SD": 44.915869093055534,
   "Stats": [
    50,
    56,
@@ -6227,7 +6227,7 @@
    ],
    "412538": [
     0,
-    83.87440765410325,
+    76.86579664290596,
     0,
     0,
     0,
@@ -6310,7 +6310,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "12=280032",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6375,8 +6375,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 769.8589282269265,
-  "SD": 43.101364295933784,
+  "DPS": 763.1913699388291,
+  "SD": 42.04452210447975,
   "Stats": [
    50,
    56,
@@ -6584,7 +6584,7 @@
    ],
    "412538": [
     0,
-    79.79291488999051,
+    73.12535660189147,
     0,
     0,
     0,
@@ -6658,7 +6658,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "12=19339",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6723,8 +6723,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 780.5316784344722,
-  "SD": 43.65251814952731,
+  "DPS": 773.7024743887939,
+  "SD": 42.54450815944484,
   "Stats": [
    50,
    56,
@@ -6923,7 +6923,7 @@
    ],
    "412538": [
     0,
-    81.72738409436482,
+    74.8981800486883,
     0,
     0,
     0,
@@ -7006,7 +7006,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "12=23046",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -7071,8 +7071,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 810.4892096848938,
-  "SD": 46.26890686383091,
+  "DPS": 803.382233501916,
+  "SD": 45.13790041380894,
   "Stats": [
    50,
    56,
@@ -7271,7 +7271,7 @@
    ],
    "412538": [
     0,
-    85.05157678269842,
+    77.94460059972256,
     0,
     0,
     0,
@@ -7354,7 +7354,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "9=278501",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -7419,8 +7419,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 762.7884397893564,
-  "SD": 43.98856621159915,
+  "DPS": 755.9042802010099,
+  "SD": 42.89940786485665,
   "Stats": [
    50,
    56,
@@ -7618,7 +7618,7 @@
    ],
    "412538": [
     0,
-    82.38505557608207,
+    75.5008959877385,
     0,
     0,
     0,
@@ -7701,7 +7701,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "14=278229/8217",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -7766,8 +7766,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 770.901621861738,
-  "SD": 43.6552806442747,
+  "DPS": 763.3136585946831,
+  "SD": 42.57996879637759,
   "Stats": [
    50,
    56,
@@ -7975,7 +7975,7 @@
    ],
    "412538": [
     0,
-    90.80771115822651,
+    83.21974789117317,
     0,
     0,
     0,
@@ -8058,7 +8058,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "14=944/7942",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -8123,8 +8123,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 776.2565294125092,
-  "SD": 42.68273727402685,
+  "DPS": 769.4990051815914,
+  "SD": 41.61695256844632,
   "Stats": [
    50,
    56,
@@ -8323,7 +8323,7 @@
    ],
    "412538": [
     0,
-    80.86956761771798,
+    74.11204338680217,
     0,
     0,
     0,
@@ -8407,7 +8407,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "12=22268",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -8472,8 +8472,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 772.1542181771781,
-  "SD": 44.15294666939572,
+  "DPS": 765.4028725991279,
+  "SD": 43.081779000617345,
   "Stats": [
    50,
    56,
@@ -8672,7 +8672,7 @@
    ],
    "412538": [
     0,
-    80.79562559863399,
+    74.0442800205829,
     0,
     0,
     0,
@@ -8746,7 +8746,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "8=280453,6=280451,2=280454,9=280452,4=280450",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -8811,8 +8811,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 792.5382656708952,
-  "SD": 37.97704912900495,
+  "DPS": 785.5832627477021,
+  "SD": 36.85695400038545,
   "Stats": [
    50,
    56,
@@ -9012,7 +9012,7 @@
    ],
    "412538": [
     0,
-    83.23286161598686,
+    76.27785869279508,
     0,
     0,
     0,
@@ -9084,7 +9084,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "4=21343,9=21344,2=21345,8=21346,0=21347",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -9149,8 +9149,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 819.7945200564718,
-  "SD": 41.72499918617902,
+  "DPS": 812.601382982954,
+  "SD": 40.53016995348921,
   "Stats": [
    50,
    56,
@@ -9347,7 +9347,7 @@
    ],
    "412538": [
     0,
-    86.08269316873782,
+    78.88955609522166,
     0,
     0,
     0,
@@ -9419,7 +9419,7 @@
   "Talents": "0502052001001-55500001230133031-003",
   "GearName": "4=22496,8=22497,0=22498,2=22499,9=22500,6=22501,7=22502,5=22503",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -9484,8 +9484,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 912.4293782036175,
-  "SD": 49.23148627569321,
+  "DPS": 904.4109779183461,
+  "SD": 47.90819608011392,
   "Stats": [
    50,
    56,
@@ -9683,7 +9683,7 @@
    ],
    "412538": [
     0,
-    95.95889587629377,
+    87.9404955910188,
     0,
     0,
     0,
@@ -9755,7 +9755,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "pre",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10066,7 +10066,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=18820",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10377,7 +10377,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=19950",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10688,7 +10688,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=22678",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -10999,7 +10999,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=21473",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -11310,7 +11310,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=23046",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -11621,7 +11621,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=19339",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -11932,7 +11932,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=19288",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -12234,7 +12234,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=22268",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -12536,7 +12536,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=278304",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -12601,8 +12601,8 @@
   "N": 4000,
   "Duration": 180,
   "State": "raid",
-  "DPS": 705.1756663273977,
-  "SD": 42.11747600600067,
+  "DPS": 705.3423149242568,
+  "SD": 42.22757573904663,
   "Stats": [
    50,
    56,
@@ -12701,25 +12701,25 @@
   ],
   "Actions": {
    "10161": [
-    12.165,
-    182.64683029972258,
-    8.65325,
-    3.51175,
+    12.161,
+    182.73406113974642,
+    8.639,
+    3.522,
     0,
     0,
     0
    ],
    "10181": [
-    59.29325,
-    455.8171293343853,
-    41.248,
-    18.04525,
+    59.28675,
+    455.7929728384341,
+    41.23475,
+    18.052,
     0,
     0,
     0
    ],
    "12051": [
-    0.68725,
+    0.69375,
     0,
     0,
     0,
@@ -12728,10 +12728,10 @@
     0
    ],
    "1240047": [
-    5.74525,
-    59.13595108218217,
-    1.75525,
-    3.99,
+    5.74425,
+    59.074427633580235,
+    1.76275,
+    3.9815,
     0,
     0,
     0
@@ -12746,7 +12746,7 @@
     0
    ],
    "13033": [
-    3.962,
+    3.96125,
     0,
     0,
     0,
@@ -12756,19 +12756,19 @@
    ],
    "1308131": [
     0,
-    3.7636357152777724,
-    2.9615,
-    0.549,
-    0.11825,
+    3.852469423611109,
+    3.02775,
+    0.564,
+    0.12275,
     0,
     0
    ],
    "1308132": [
     0,
-    3.812119895833347,
-    2.98475,
-    0.56325,
-    0.11625,
+    3.8883838888888977,
+    3.0455,
+    0.57225,
+    0.115,
     0,
     0
    ],
@@ -12800,7 +12800,7 @@
     0
    ],
    "item_id:8007": [
-    0.73875,
+    0.7395,
     0,
     0,
     0,
@@ -12818,7 +12818,7 @@
     0
    ],
    "other_id:OtherActionManaGain": [
-    45.12125,
+    45.092,
     0,
     0,
     0,
@@ -12837,17 +12837,17 @@
    ]
   },
   "Mana": {
-   "item_id:14152": 498.4995,
-   "item_id:8007": 628.09025,
-   "item_id:8008": 1096.9195,
-   "other_id:OtherActionManaRegen tag:1": 4022.7832638651284,
-   "other_id:OtherActionManaRegen tag:2": 310.1601123921834,
-   "spell_id:10494 tag:99997": 1104.5602337685186,
-   "spell_id:12051 tag:99997": 3112.630146418048,
-   "spell_id:1325257 tag:99997": 1530.631520193232,
-   "spell_id:20355": 2272.3697309644226,
-   "spell_id:25894 tag:99997": 1325.4722805229312,
-   "spell_id:450554": 770.4040821030591
+   "item_id:14152": 498.357,
+   "item_id:8007": 628.7855,
+   "item_id:8008": 1096.8895,
+   "other_id:OtherActionManaRegen tag:1": 4022.795013542821,
+   "other_id:OtherActionManaRegen tag:2": 310.0344589763002,
+   "spell_id:10494 tag:99997": 1104.546142823861,
+   "spell_id:12051 tag:99997": 3134.91233317338,
+   "spell_id:1325257 tag:99997": 1530.8221614619015,
+   "spell_id:20355": 2271.746402958308,
+   "spell_id:25894 tag:99997": 1325.4553713893415,
+   "spell_id:450554": 766.3543386030591
   },
   "Targets": 1
  },
@@ -12856,7 +12856,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=260205",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -13167,7 +13167,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=21891",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -13478,7 +13478,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=13171",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -13789,7 +13789,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=11905",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -14091,7 +14091,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=249469",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -14402,7 +14402,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=272439",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -14713,7 +14713,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=11819",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15025,7 +15025,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=18371",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15337,7 +15337,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=20525",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15649,7 +15649,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=23027",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -15961,7 +15961,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=13965",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -16272,7 +16272,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=270226",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -16583,7 +16583,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=280032",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -16894,7 +16894,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=744",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -17214,7 +17214,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "12=219345",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -17525,7 +17525,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "3=9397",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -17836,7 +17836,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "3=14134",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -18165,7 +18165,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "9=278501",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -18475,7 +18475,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "10=21190",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -18786,7 +18786,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "10=13143",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -19097,7 +19097,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=278229",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -19417,7 +19417,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=11750",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -19737,7 +19737,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=17780/7942,15=5028",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -20070,7 +20070,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=284042/8216,15=7515",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -20402,7 +20402,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=944/7941",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -20714,7 +20714,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=944/8216",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -21025,7 +21025,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=944/8217",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -21336,7 +21336,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=944/7942",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -21648,7 +21648,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "14=17780/7942,15=4696",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -21981,7 +21981,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "4=14626,5=14629,9=14631",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -22301,7 +22301,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "0=16686,2=16689,4=16688,5=16683,6=16684",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -22601,7 +22601,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "4=21343,9=21344,2=21345,8=21346,0=21347",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -22899,7 +22899,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "4=22496,8=22497,0=22498,2=22499,9=22500,6=22501,7=22502,5=22503",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -23198,7 +23198,7 @@
   "Talents": "203205-3-053500031121331251",
   "GearName": "8=280453,6=280451,2=280454,9=280452,4=280450",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {

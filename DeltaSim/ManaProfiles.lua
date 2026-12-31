@@ -82,6 +82,11 @@ if class.engine=="mana" then
   [19288]={name="Darkmoon Card: Blue Dragon",procs={{spell=23684,label="Darkmoon Card: Blue Dragon",hears="spell",chance=.03,kind="buff",stats={spi=150},dur=15}}},
  }
  for id,e in pairs(springs) do I.items[id]=e end
+ -- The prism wants a spell that hurts, the ring reads another mask: a Judgement wakes neither (items_weapons.go, harmfulSpells).
+ for _,id in ipairs({5028,9419,11750,18321,22268,278229,278990}) do
+  local e=I.items[id]
+  if e and e.procs then e.procs[1].judged=true end
+ end
  D.springs=springs
  -- What they do, in the words of the classes that cast (CasterProfiles.lua).
  S.language.follow(function()
@@ -110,11 +115,11 @@ if class.engine=="mana" then
    info.tips[id]=text
   end
  end)
- -- Cheaper spells for a moment, and mana that comes with a cure: true in the game, no rule in the reference.
+ -- Cheaper spells for a moment, and mana that comes with a cure: true in the game, not counted here.
  -- The Shaman counts them himself, and a paw has no use for spell damage.
  if class.key~="SHAMAN" and class.key~="DRUID" then info.missing[278970]="+15 dégâts des sorts quand tu n’as pas bougé depuis 5 s · effet non compté" end
- info.missing[940]="Sorts moins chers pendant 12 s · la référence ne le simule pas"
- info.missing[11832]="Sorts moins chers pendant 10 s · la référence ne le simule pas"
+ info.missing[940]="Sorts moins chers pendant 12 s · effet non compté"
+ info.missing[11832]="Sorts moins chers pendant 10 s · effet non compté"
  info.missing[18637]="Rend aussi du mana · la référence ne le compte pas"
  -- The enchants of a weapon that a spell wakes (common/forever/enchants.go). A Rogue casts none, so his table leaves them out.
  -- Revelation goes with the spells that it touches (PaladinCombat.lua); no spell of a Hunter wakes it in the game.

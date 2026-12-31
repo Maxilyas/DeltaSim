@@ -73,13 +73,12 @@ function E.setupAbilities(c,p,val)
  -- from level 45 on, as much either way around 35 s, more beyond.
  if low and (c.rank("Rupture")==0 or c.ruptureMode==nil and not T.FlawlessExecution and (T.DeathMark and c.duration<35
   or T.SerratedBlades and not (T.BloodSplatter or T.Hemorrhage))) then c.ruptureMode=2 end
- -- The ceiling of Death Mark reads the critical chance of the character. What a sharpening stone adds goes to the blows alone
- -- (character_sheet.go, ScopedPercents).
+ -- The ceiling of Death Mark reads the critical chance that the sheet of the character shows, the stone of his main hand included and not the
+ -- one of the other hand (death_mark.go).
  c.markCrit=p.crit or 0
- for _,id in pairs(p.stones or {}) do
-  local stats=DeltaSimCatalog.consumes[id].stats
-  c.markCrit=c.markCrit-(stats and stats.crit or 0)
- end
+ local stone=p.stones and p.stones[17]
+ local stats=stone and DeltaSimCatalog.consumes[stone].stats
+ c.markCrit=c.markCrit-(stats and stats.crit or 0)
  -- The ranks that he has learned. A talent gives the first one of its own technique.
  local rank=c.rank
  c.bsRank=o.backstabRank9 and 9 or rank("Backstab")
@@ -355,12 +354,12 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  -- Damage shared by every attack
  ------------------------------------------------------------------------------
- local flurryLog=record("Blade Flurry")
+ local flurryLog,made=record("Blade Flurry"),E.Made((c.encounter or {}).level)
  -- Blade Flurry copies one landed melee hit, white or special, onto the next target (talents_combat.go).
  -- Identical armor there, no recursion into poisons, combo points or other triggers. The wound that a weapon opens is a
  -- melee hit too; the other effects of items and periodic damage are not.
  local function flurry(dmg)
-  if bfUntil>t and targets(t)>1 then flurryLog.hits=flurryLog.hits+1;flurryLog.dmg=flurryLog.dmg+dmg end
+  if bfUntil>t and targets(t)>1 then flurryLog.hits=flurryLog.hits+1;flurryLog.dmg=flurryLog.dmg+dmg*made end
  end
  local mark
  do

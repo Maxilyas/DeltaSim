@@ -1,4 +1,4 @@
--- Generated from wowsims/forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT), tools/gear.py
+-- Generated from wowsims/forever e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT), tools/gear.py
 -- Every piece of equipment of the reference, once. Each text holds the pieces of a group of classes, as assignments
 -- to the tables of Armory.lua: i the pieces, l their level, h mail (3) or plate (4), a their armor, w their sources. What comes back
 -- in a text is written once: c what pieces have in common, t their statistics, o their sources.

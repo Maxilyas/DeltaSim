@@ -69,7 +69,7 @@ piece(21190,"5 % par sort qui touche · +132 dégâts des sorts pendant 10 s","W
 piece(11750,"70 dégâts de feu à un sort qui touche, triplés contre les plantes · 1.85 déclenchements/min","Kindling Stave",{{spell=1300782,hears="spell",ppm=1.85,icd=.01,school="Fire",min=59.5,max=80.5,family=8,multiplier=3}})
 piece(17780,"112 dégâts d’ombre et 104 points de mana à un sort qui touche · 1.8 déclenchements/min","Blade of Eternal Darkness",{{spell=27860,hears="spell",ppm=1.8,icd=.1,school="Shadow",min=112,max=112,mana=104}})
 piece(278229,"98 dégâts d’ombre à un sort qui touche, triplés contre les morts-vivants · 2 déclenchements/min","Soulrip Staff",{{spell=1307288,hears="spell",ppm=2,icd=1,school="Shadow",min=81.83,max=114.17,versus={mob=8,times=3}}})
-piece(278304,"154 dégâts à un sort qui touche, triplés contre les elfes · 2.6 déclenchements/min","Prism of Duality",{{spell=1308128,hears="spell",ppm=2.6,icd=.1,school="Arcane",min=123.2,max=184.8,family=19,multiplier=3}})
+piece(278304,"154 dégâts à un sort qui touche, triplés contre les elfes · 2.65 déclenchements/min","Prism of Duality",{{spell=1308128,hears="spell",ppm=2.65,icd=.1,school="Arcane",min=123.2,max=184.8,family=19,multiplier=3}})
 piece(260205,"75 dégâts des arcanes · 2.95 déclenchements/min","Highborne Research Tablet",{{spell=1265634,hears="both",ppm=2.95,school="Arcane",min=69,max=81,versus={[1]=true,[2]=true,times=2}}})
 -- Two enchants of a weapon that a spell wakes. Two others are for somebody who lives on his spells, and four pieces do what the
 -- list of his page makes no use of, or what the reference leaves out: said, not counted.
@@ -85,7 +85,7 @@ for id,hears in pairs({[22194]={mhWhite=true,mhSpecial=true},[273840]="both",[10
  local q=M.copy(I.items[id].procs[1]);q.hears=hears
  I.items[id]={name=I.items[id].name,procs={q}}
 end
-for id,text in pairs({[2243]="Un sort instantané de temps en temps · effet non compté",[940]="Un sort moins cher · la référence ne le simule pas",[11832]="Sorts moins chers pendant 10 s · la référence ne le simule pas",
+for id,text in pairs({[2243]="Un sort instantané de temps en temps · effet non compté",[940]="Sorts moins chers pendant 12 s · effet non compté",[11832]="Sorts moins chers pendant 10 s · effet non compté",
  [18637]="Soin et mana · la référence ne compte pas la mana"}) do info.missing[id],info.out[id]=text,nil end
 -- Sets that the shared rows leave out: pieces, then what their blows, their spells or their casts wake (items_sets.go). gale: a
 -- strike of Windfury Weapon counts as a swing there.

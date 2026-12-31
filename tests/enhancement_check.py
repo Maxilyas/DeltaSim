@@ -119,17 +119,18 @@ def play(job):
     # The changes of one outfit share their luck: what they bring is what the table compares.
     x=cases(name,path)[place];r=ADDON[0].globals().DeltaSimEngine.Run(profile(ADDON[0],x,5 if name=="varied" else 0),n,luck(x["Duration"],x["State"],x["Targets"]))
     return r.dps,techniques(r,x) if detail else ()
+USUAL="WindshaperSkyborne" # the people of his page (defaults.siml)
 def compare(name,n,case="",detail=False,path=None):
     """Every case of a file: the gap, and what a change brings beside what it brings in the reference. --parallel uses every core."""
     rows,base,todo=[],None,[]
     for place,x in enumerate(cases(name,path)):
-        label="%s %s %d%s%s"%(x["GearName"],x["State"],x["Duration"]," x%d"%x["Targets"] if x["Targets"]>1 or name=="multi" else "","" if x["Race"]=="Dwarf" else " "+x["Race"])
+        label="%s %s %d%s%s"%(x["GearName"],x["State"],x["Duration"]," x%d"%x["Targets"] if x["Targets"]>1 or name=="multi" else "","" if x["Race"]==USUAL else " "+x["Race"])
         if all(w in label.split() for w in case.split()):todo.append((label,x,(name,path,place,n,detail)))
     jobs=[job for *_,job in todo]
     with (ProcessPoolExecutor() if "--parallel" in sys.argv and not detail else nullcontext()) as pool:
         for (label,x,_),(dps,lines) in zip(todo,pool.map(play,jobs) if pool else map(play,jobs)):
             row=dict(token=TOKEN,list=name,name=label,targets=x["Targets"],duration=x["Duration"],state=x["State"],lua=dps,go=x["DPS"],error=100*(dps/x["DPS"]-1),n=n,wowN=x["N"],revision=x["Revision"]);note=""
-            usual=x["GearName"]=="pre" and x["Race"]=="Dwarf" and x["State"]=="raid" and x["Duration"]==180 and not x.get("Habits") and not x.get("Imbue")
+            usual=x["GearName"]=="pre" and x["Race"]==USUAL and x["State"]=="raid" and x["Duration"]==180 and not x.get("Habits") and not x.get("Imbue")
             if usual and name!="multi":base=row
             elif base and x["State"]=="raid" and x["Duration"]==180 and x["GearName"]!="bis" and name in ("refs","gear","habits","talents"):
                 row.update(delta=dps-base["lua"],reference=x["DPS"]-base["go"]);note="   gain %+6.1f vs %+6.1f"%(row["delta"],row["reference"])
@@ -144,7 +145,7 @@ def compare(name,n,case="",detail=False,path=None):
 def wear(n,only=None,path=None):
     """Each piece in its place of the buffed pre-raid outfit: the whole fight, and what its own effects deal."""
     vm=fights();g=vm.globals();E=g.DeltaSimEngine
-    usual=next(x for x in json.loads(Path("tests/enhancement_refs.json").read_text(encoding="utf-8")) if x["GearName"]=="pre" and x["State"]=="raid" and x["Duration"]==180 and x["Race"]=="Dwarf")
+    usual=next(x for x in json.loads(Path("tests/enhancement_refs.json").read_text(encoding="utf-8")) if x["GearName"]=="pre" and x["State"]=="raid" and x["Duration"]==180 and x["Race"]==USUAL)
     def fight(*pieces):
         x=json.loads(json.dumps(usual))
         for slot,id in pieces:x["Gear"]["items"][PLACE[slot]]["id"]=id

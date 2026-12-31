@@ -4,7 +4,7 @@
   "Talents": "00530200103-3-50042201251312051",
   "GearName": "pre",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -202,15 +202,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     317.9325498462694,
@@ -276,11 +267,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -289,7 +280,7 @@
   "Talents": "00030200103-3-50042201251312051",
   "GearName": "twinDisciplines",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -487,15 +478,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     302.7929046154948,
@@ -561,11 +543,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -574,7 +556,7 @@
   "Talents": "00530000103-3-50042201251312051",
   "GearName": "mentalStrength",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -772,15 +754,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5021,
     317.43039028895686,
@@ -846,11 +819,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393275,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.987518956521,
    "spell_id:20355": 2290.321,
-   "spell_id:25894 tag:99997": 1347.687150417999
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -859,7 +832,7 @@
   "Talents": "005302001-3-50042201251312051",
   "GearName": "meditation",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1057,15 +1030,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     37.871,
     327.7271550020972,
@@ -1132,10 +1096,10 @@
   },
   "Mana": {
    "other_id:OtherActionManaRegen tag:1": 1.1212107771285304e-13,
-   "other_id:OtherActionManaRegen tag:2": 384.29299913889304,
-   "spell_id:10494 tag:99997": 1134.2553191480663,
+   "other_id:OtherActionManaRegen tag:2": 228.65470126666077,
+   "spell_id:10494 tag:99997": 1079.9999999992906,
    "spell_id:20355": 1926.1612,
-   "spell_id:25894 tag:99997": 1361.1063829875288
+   "spell_id:25894 tag:99997": 1296.0000000080909
   },
   "Targets": 1
  },
@@ -1144,7 +1108,7 @@
   "Talents": "00530200003-3-50042201251312051",
   "GearName": "innerFocus",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1333,15 +1297,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5022,
     316.0554393145029,
@@ -1407,11 +1362,10 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3998.305385816065,
-   "other_id:OtherActionManaRegen tag:2": 83.96276595745485,
-   "spell_id:10494 tag:99997": 1123.0851063822424,
+   "other_id:OtherActionManaRegen tag:1": 3902.0553858158523,
+   "spell_id:10494 tag:99997": 1079.9999999994366,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.702127669605
+   "spell_id:25894 tag:99997": 1296.0000000088733
   },
   "Targets": 1
  },
@@ -1420,7 +1374,7 @@
   "Talents": "00530203103-3-50042201251312051",
   "GearName": "mentalAgility",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1618,15 +1572,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5015,
     317.9320765020049,
@@ -1692,11 +1637,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3972.9037385158917,
-   "other_id:OtherActionManaRegen tag:2": 113.90060762361551,
-   "spell_id:10494 tag:99997": 1119.840121292968,
+   "other_id:OtherActionManaRegen tag:1": 3876.653738515719,
+   "other_id:OtherActionManaRegen tag:2": 50.41656507039749,
+   "spell_id:10494 tag:99997": 1079.9465042719087,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1343.8081455624563
+   "spell_id:25894 tag:99997": 1295.9358051357447
   },
   "Targets": 1
  },
@@ -1705,7 +1650,7 @@
   "Talents": "00530200103-3-00042201251312051",
   "GearName": "shadowFocus",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -1903,15 +1848,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     37.3808,
     308.38975058917845,
@@ -1977,11 +1913,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3971.508323115281,
-   "other_id:OtherActionManaRegen tag:2": 134.9365152714261,
-   "spell_id:10494 tag:99997": 1123.0673079792007,
+   "other_id:OtherActionManaRegen tag:1": 3875.258323115132,
+   "other_id:OtherActionManaRegen tag:2": 50.973749313968355,
+   "spell_id:10494 tag:99997": 1079.9822015963875,
    "spell_id:20355": 2200.4935,
-   "spell_id:25894 tag:99997": 1347.6807695862722
+   "spell_id:25894 tag:99997": 1295.9786419255122
   },
   "Targets": 1
  },
@@ -1990,7 +1926,7 @@
   "Talents": "00530200103-3-50002201251312051",
   "GearName": "mindBlast0",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2188,15 +2124,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     38.1032,
     331.62007302846956,
@@ -2262,11 +2189,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3964.478780465943,
-   "other_id:OtherActionManaRegen tag:2": 151.46106683546793,
-   "spell_id:10494 tag:99997": 1123.0767069545552,
+   "other_id:OtherActionManaRegen tag:1": 3868.228780465545,
+   "other_id:OtherActionManaRegen tag:2": 67.49830087803349,
+   "spell_id:10494 tag:99997": 1079.9916005718692,
    "spell_id:20355": 2213.1313,
-   "spell_id:25894 tag:99997": 1347.6920483582205
+   "spell_id:25894 tag:99997": 1295.9899206975924
   },
   "Targets": 1
  },
@@ -2275,7 +2202,7 @@
   "Talents": "00530200103-3-50052201251312051",
   "GearName": "mindBlast5",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2473,15 +2400,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     317.9325498462694,
@@ -2547,11 +2465,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -2560,7 +2478,7 @@
   "Talents": "00530200103-3-50040201251312051",
   "GearName": "shadowWordPain",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -2758,15 +2676,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.1489,
     313.68750024154986,
@@ -2832,11 +2741,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.119066329668,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0792244942388,
+   "other_id:OtherActionManaRegen tag:1": 3876.8690663294665,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9941181114184,
    "spell_id:20355": 2302.5163,
-   "spell_id:25894 tag:99997": 1347.6950694041104
+   "spell_id:25894 tag:99997": 1295.9929417433739
   },
   "Targets": 1
  },
@@ -2845,7 +2754,7 @@
   "Talents": "00530200103-3-50042200051312051",
   "GearName": "mindFlay",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3043,15 +2952,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "19280": [
     8,
     87.22776962505822,
@@ -3108,11 +3008,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3276.4302396330722,
-   "other_id:OtherActionManaRegen tag:2": 1349.61860042873,
-   "spell_id:10494 tag:99997": 1105.1344665632314,
+   "other_id:OtherActionManaRegen tag:1": 3180.180239633292,
+   "other_id:OtherActionManaRegen tag:2": 1265.6558344710127,
+   "spell_id:10494 tag:99997": 1062.049360180714,
    "spell_id:20355": 1360.2123002235883,
-   "spell_id:25894 tag:99997": 1326.1613598878039
+   "spell_id:25894 tag:99997": 1274.459232227449
   },
   "Targets": 1
  },
@@ -3121,7 +3021,7 @@
   "Talents": "00530200103-3-50042201051312051",
   "GearName": "mindFlay0",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3319,15 +3219,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     228.7337475344959,
@@ -3393,11 +3284,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -3406,7 +3297,7 @@
   "Talents": "00530200103-3-50042201151312051",
   "GearName": "mindFlay1",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3604,15 +3495,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     272.28044509336723,
@@ -3678,11 +3560,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -3691,7 +3573,7 @@
   "Talents": "00530200103-3-50042201201312051",
   "GearName": "darkInspiration",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -3889,15 +3771,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.509,
     317.9464574055397,
@@ -3963,11 +3836,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3538.867105616023,
-   "other_id:OtherActionManaRegen tag:2": 128.72629932455078,
-   "spell_id:10494 tag:99997": 1123.08475489098,
+   "other_id:OtherActionManaRegen tag:1": 3442.617105616203,
+   "other_id:OtherActionManaRegen tag:2": 44.763533367096734,
+   "spell_id:10494 tag:99997": 1079.9996485081763,
    "spell_id:20355": 2290.3387,
-   "spell_id:25894 tag:99997": 1347.701705879908
+   "spell_id:25894 tag:99997": 1295.9995782191938
   },
   "Targets": 1
  },
@@ -3976,7 +3849,7 @@
   "Talents": "00530200103-3-50042201251012051",
   "GearName": "shadowWeaving0",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4174,15 +4047,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     276.51685739324785,
@@ -4248,11 +4112,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -4261,7 +4125,7 @@
   "Talents": "00530200103-3-50042201251112051",
   "GearName": "shadowWeaving1",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4459,15 +4323,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5078,
     305.0161508492925,
@@ -4533,11 +4388,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3972.6314058594785,
-   "other_id:OtherActionManaRegen tag:2": 135.14681979956663,
-   "spell_id:10494 tag:99997": 1123.0648955874885,
+   "other_id:OtherActionManaRegen tag:1": 3876.381405859255,
+   "other_id:OtherActionManaRegen tag:2": 51.18405384211036,
+   "spell_id:10494 tag:99997": 1079.9797892046697,
    "spell_id:20355": 2292.4214,
-   "spell_id:25894 tag:99997": 1347.6778747157844
+   "spell_id:25894 tag:99997": 1295.9757470550808
   },
   "Targets": 1
  },
@@ -4546,7 +4401,7 @@
   "Talents": "00530200103-3-50042201251310051",
   "GearName": "devouringContagion",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -4744,15 +4599,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     37.5931,
     325.40857620859003,
@@ -4818,11 +4664,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.0837599995425,
-   "other_id:OtherActionManaRegen tag:2": 134.38278986833555,
-   "spell_id:10494 tag:99997": 1123.0851063822126,
+   "other_id:OtherActionManaRegen tag:1": 3876.8337599993683,
+   "other_id:OtherActionManaRegen tag:2": 50.42002391087733,
+   "spell_id:10494 tag:99997": 1079.9999999994059,
    "spell_id:20355": 2246.3011,
-   "spell_id:25894 tag:99997": 1347.7021276691707
+   "spell_id:25894 tag:99997": 1296.0000000085272
   },
   "Targets": 1
  },
@@ -4831,7 +4677,7 @@
   "Talents": "00530200103-3-50042201251312001",
   "GearName": "darkness",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5029,15 +4875,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     289.029590769335,
@@ -5103,11 +4940,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -5116,7 +4953,7 @@
   "Talents": "00530200103-3-5004220125131205",
   "GearName": "shadowform",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5392,7 +5229,7 @@
   "Talents": "00530200103-3-50042201251312251",
   "GearName": "earlyDemise",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5590,15 +5427,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     317.9325498462694,
@@ -5664,11 +5492,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -5677,7 +5505,7 @@
   "Talents": "00530200103-300000000000005-50042201251312051",
   "GearName": "spiritualGuidance",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -5875,15 +5703,6 @@
     0,
     0
    ],
-   "15473": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "18807": [
     36.5017,
     323.84317807527214,
@@ -5949,11 +5768,11 @@
    ]
   },
   "Mana": {
-   "other_id:OtherActionManaRegen tag:1": 3973.050917178193,
-   "other_id:OtherActionManaRegen tag:2": 134.381475694095,
-   "spell_id:10494 tag:99997": 1123.0726253393273,
+   "other_id:OtherActionManaRegen tag:1": 3876.800917178019,
+   "other_id:OtherActionManaRegen tag:2": 50.41870973663678,
+   "spell_id:10494 tag:99997": 1079.9875189565205,
    "spell_id:20355": 2290.3269,
-   "spell_id:25894 tag:99997": 1347.6871504179985
+   "spell_id:25894 tag:99997": 1295.9850227572813
   },
   "Targets": 1
  },
@@ -5962,7 +5781,7 @@
   "Talents": "005302001030000001-3-5004220125131205",
   "GearName": "powerInfusion",
   "Race": "Human",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {
@@ -6247,7 +6066,7 @@
   "Talents": "00530200103-3-50042201051312",
   "GearName": "starshards",
   "Race": "NightElf",
-  "Revision": "a04b1478e8bd6305b8d318d51195fcb369f7fe2c",
+  "Revision": "e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb",
   "Gear": {
    "items": [
     {

@@ -1,5 +1,5 @@
 -- What the classes that fight with spells read besides the shared tables: CasterProfiles.lua and CasterEngine.lua.
--- Numbers of WoWSims Forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT), written by hand in the layout of
+-- Numbers of WoWSims Forever e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT), written by hand in the layout of
 -- tools/casters.py. tests/mage.py compares spells, talents, auras and effects with the spell rows of that revision, and
 -- buffs, sets and drinks through the statistics of 254 sheets.
 local class=DeltaSimClasses and DeltaSimClasses.active
@@ -135,10 +135,11 @@ S.wisdom=59
 -- hurts. A rate per minute (ppm) counts the time of the cast, a second and a half at least. now: at once, without the
 -- hundredth of a second that the game takes to answer. either: one bolt or the other, not both. versus: harder
 -- against these creatures. ticks: damage over time sets it off too. share: how often it strikes the enemy, not oneself.
+-- mob: against this kind of creature alone.
 -- any: what a spell throws by itself, an overload, sets it off too (Can Proc From Procs). levels: a low rank sets it off less.
 S.procs={
 [5028]={{id=1326019,on="hit",ppm=2,kind="bolt",spell=1312330,bolts={{school="holy",min=56,max=56}}}},
-[9419]={{id=1293980,on="hit",ppm=2,icd=.1,kind="bolt",spell=18083,bolts={{school="fire",min=64.17,max=89.83}}}},
+[9419]={{id=1293980,on="hit",ppm=2.05,icd=.1,kind="bolt",spell=18083,bolts={{school="fire",min=64.17,max=89.83}}}},
 [11750]={{id=1300781,on="hit",ppm=1.85,icd=.01,now=true,kind="bolt",spell=1300782,bolts={{school="fire",min=59.5,max=80.5}},versus={times=3,families={8}}}},
 [17780]={{id=21978,on="hit",ppm=1.8,icd=.1,plain=true,kind="bolt",spell=27860,bolts={{school="shadow",min=112,max=112,speed=30}},mana={104,104}}},
 [18321]={{id=1302190,on="hit",ppm=2.05,kind="mana",spell=1302191,mana={48,48}}},
@@ -149,7 +150,8 @@ S.procs={
 [260205]={{id=1318159,on="damage",ppm=2.95,now=true,kind="bolt",spell=1265634,bolts={{school="arcane",min=69,max=81}},versus={times=2,families={1,2}}}},
 [278229]={{id=1307315,on="hit",ppm=2,icd=1,now=true,kind="bolt",spell=1307288,bolts={{school="shadow",min=81.83,max=114.17,speed=35}},versus={times=3,mobs={8}}}},
 [280032]={{id=1311505,on="damage",ticks=true,chance=.15,icd=3,now=true,share=.75,kind="bolt",spell=1315996,bolts={{school="nature",min=60,max=60}},versus={times=3,families={17}}}},
-[278304]={{id=1308128,on="hit",ppm=2.6,icd=.1,now=true,area=0,kind="bolt",either=true,spell=1308132,bolts={{school="nature",min=123.2,max=184.8,speed=35},{school="arcane",min=123.2,max=184.8}},versus={times=3,families={19}}}},
+[278990]={{id=1309320,on="hit",ppm=2.15,icd=.1,mob=2,kind="bolt",spell=1309321,bolts={{school="shadow",min=367.89,max=416.11}}}},
+[278304]={{id=1308128,on="hit",ppm=2.65,icd=.1,now=true,area=0,kind="bolt",either=true,spell=1308132,bolts={{school="nature",min=123.2,max=184.8,speed=35},{school="arcane",min=123.2,max=184.8}},versus={times=3,families={19}}}},
 }
 -- Pieces with an effect that changes no spell of a fight: the blow of a weapon or of a wand that nobody uses, attack
 -- power, Mana Shield, Counterspell, lost control, armor, running, breath, mana on a kill, the spells of the enemy.
@@ -168,8 +170,10 @@ S.low={
 -- takes, when nothing else is cast.
 S.uses={
 [744]={spell=12278,cd=300,reach=10,bolt={school="fire",min=75,max=75},every=1,count=5,versus={times=2,families={8}}},
+[940]={spell=18820,dur=12,cd=600,stats={less=200}},
 [7515]={spell=9253,cd=1800,mana={400,1200}},
 [9397]={spell=1294025,cd=600,mana={300,340}},
+[11832]={spell=15646,dur=10,cd=360,category=2554,categoryCd=10,stats={less=150}},
 [11819]={spell=15604,cd=900,category=2554,categoryCd=10,mana={63,63},every=1,count=10,areas={[2]={times=2}}},
 [11905]={spell=15712,cast=.5,from=8,cd=180,category=1141,categoryCd=10,bolt={school="physical",min=113,max=187,speed=20}},
 [13143]={spell=17252,cd=1800,mana={22,22},every=5,count=360},

@@ -8,7 +8,7 @@ local M,D,X=DeltaSimProfiles,class.combat,DeltaSimCasters
 local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local C={}
 X.class=C
--- Rows of WoWSims Forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT): tests/shaman.py compares them.
+-- Rows of WoWSims Forever e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT): tests/shaman.py compares them.
 C.spells={
 chainLightning={id=10605,name="Chain Lightning",school="nature",base=510,gain=13.2,spread=.1111111,coef=.714,cost=495,cast=2.5,gcd=1.5,cd=6,category=85,
  talents={direct={concussion=1},crit={callOfThunder=1},bonus={elementalFury=1},cast={elementalAlacrity=1},cost={callOfThunder=2,convection=1}}},
@@ -474,7 +474,11 @@ function D.fight(c,f,own,k)
    end
   end
   if mode==AFTER then return end
-  if useChain and (many or (not thrifty or rich()) and not (storm and storm.on and now()-stormAt>=react())) then one,at=go(CL);if one then return one,at end end
+  -- At a single target it waits for nothing: another Lightning Bolt goes while its cooldown ends (30 December 2026).
+  if useChain and (many or (not thrifty or rich()) and not (storm and storm.on and now()-stormAt>=react())) then
+   one,at=go(CL)
+   if one and (many or at<=now()) then return one,at end
+  end
   if many and useNova and stood.fire>now() then one,at=go(FN);if one then return one,at end end
   if useShock then
    for i=1,min(#flames,targets()) do

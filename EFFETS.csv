@@ -127,7 +127,7 @@ Objet;21473;Eye of Moam;Modélisé;+50 puissance des sorts · résistances parti
 Objet;13968;Eye of the Beast;Modélisé;+7 % toucher des sorts pendant 20 s
 Objet;23047;Eye of the Dead;Hors rotation;Protection ou soin
 Objet;191312;Failsafe Phylactery;Hors rotation;Protection ou soin
-Objet;274647;Farraki Kris;Modélisé;19 dégâts toutes les 2 s pendant 6 s · 1.75 déclenchements/min
+Objet;274647;Farraki Kris;Modélisé;19 dégâts toutes les 2 s pendant 6 s · 1.8 déclenchements/min
 Objet;3748;Feline Mantle;Hors rotation;Déplacement ou exploration
 Objet;21488;Fetish of Chitinous Spikes;Hors rotation;Protection ou soin
 Objet;21647;Fetish of the Sand Reaver;Hors rotation;Contrôle ou menace
@@ -146,7 +146,7 @@ Objet;14024;Frightalon;Hors rotation;Protection ou soin
 Objet;249469;Frozen Heart of the Mountain;Modélisé;+29 dégâts de givre et d’ombre
 Objet;16768;Furbolg Medicine Pouch;Hors rotation;Protection ou soin
 Objet;9412;Galgann's Fireblaster;Hors rotation;Attaques à distance uniquement
-Objet;9419;Galgann's Firehammer;Modélisé;77 dégâts · 2 déclenchements/min
+Objet;9419;Galgann's Firehammer;Modélisé;77 dégâts · 2.05 déclenchements/min
 Objet;8346;Gauntlets of the Sea;Hors rotation;Protection ou soin
 Objet;4262;Gem-studded Leather Belt;Hors rotation;Protection ou soin
 Objet;16558;General's Leather Treads;Hors rotation;Durée de Sprint
@@ -219,7 +219,7 @@ Objet;16392;Knight-Lieutenant's Leather Boots;Hors rotation;Durée de Sprint
 Objet;23285;Knight-Lieutenant's Leather Walkers;Hors rotation;Durée de Sprint
 Objet;18425;Kreeg's Mug;Hors rotation;Protection ou soin
 Objet;4696;Lapidis Tankard of Tidesippe;Hors rotation;Mana ou incantation
-Objet;278990;Left Tusk of Umbrinoth;Fréquence à renseigner;392 dégâts contre les démons
+Objet;278990;Left Tusk of Umbrinoth;Modélisé;392 dégâts contre les démons · 2.15 déclenchements/min
 Objet;1315;Lei of Lilies;Hors rotation;Déplacement ou exploration
 Objet;275347;Lichbane;Hors rotation;Contrôle ou menace
 Objet;10750;Lifeforce Dirk;Hors rotation;Protection ou soin
@@ -269,7 +269,7 @@ Objet;272523;Premier Centurion's Shadowhide Treads;Hors rotation;Durée de Sprin
 Objet;272755;Premier Knight-Champion's Leather Footguards;Hors rotation;Durée de Sprint
 Objet;272704;Premier Leather Boots;Hors rotation;Durée de Sprint
 Objet;272608;Premier Shadowhide Walkers;Hors rotation;Durée de Sprint
-Objet;278304;Prism of Duality;Modélisé;154 dégâts · 2.8 déclenchements/min
+Objet;278304;Prism of Duality;Modélisé;154 dégâts · 2.65 déclenchements/min
 Objet;15867;Prismcharm;Hors rotation;Protection ou soin
 Objet;276786;Quel'Shalla, the Perfect Darkness;Modélisé;+60 PA pendant 10 s, bonus doublé contre les démons · 2 déclenchements/min
 Objet;10567;Quillshooter;Hors rotation;Attaques à distance uniquement

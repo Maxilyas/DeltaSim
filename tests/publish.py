@@ -182,7 +182,7 @@ def uploads(path):
     assert set(parts)=={'metadata','file'} and parts['file'].get_filename()==path.name and parts['file'].get_payload(decode=True)==path.read_bytes()
     sent=json.loads(parts['metadata'].get_payload(decode=True))
     manifest=cf.read(path)[1];tests=cf.interfaces(manifest)[1:]
-    assert sent==dict(changelog=cf.notes(VERSION),changelogType='markdown',displayName='DeltaSim '+VERSION,releaseType='beta',gameVersions=[17053]),sent
+    assert sent==dict(changelog=cf.notes(VERSION),changelogType='markdown',displayName='DeltaSim '+VERSION,releaseType='beta' if VERSION.startswith('0.') else 'release',gameVersions=[17053]),sent
     # The version that everybody plays, alone. A test realm is said in the log, never to the site.
     assert cf.online(manifest)==cf.interfaces(manifest)[:1] and cf.online('## Interface: 16002, 16001')==[16002]
     if tests:assert 'royaume de test (%s)'%', '.join(map(cf.game,tests)) in said and 'version du jeu : %s'%cf.game(cf.online(manifest)[0]) in said
@@ -196,7 +196,7 @@ def uploads(path):
     def metadata(**env):
         calls=play(site,path,**good,**env)[3]
         return json.loads(re.search(rb'name="metadata"\r\n\r\n(.*?)\r\n--',calls[2][3],re.S)[1])
-    assert metadata(CF_RELEASE_TYPE='release')['releaseType']=='release' and metadata(CF_MANUAL_RELEASE='true')['isMarkedForManualRelease'] is True
+    assert metadata(CF_RELEASE_TYPE='release')['releaseType']=='release' and metadata(CF_RELEASE_TYPE='beta')['releaseType']=='beta' and metadata(CF_MANUAL_RELEASE='true')['isMarkedForManualRelease'] is True
     assert 'isMarkedForManualRelease' not in metadata(CF_MANUAL_RELEASE='')
     def refused(word,**env):
         result,reason,_,calls=play(site,path,**{**good,**env});assert result is None and word in (reason or ''),(word,reason);return calls

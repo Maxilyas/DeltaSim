@@ -11,7 +11,7 @@ The settings come from the environment, never from the command line, which a log
 
     CF_API_KEY         the key of the author. It goes to wow.curseforge.com alone and is never printed.
     CF_PROJECT_ID      the number of the project, or ## X-Curse-Project-ID in the manifest of the archive
-    CF_RELEASE_TYPE    beta (the default), release or alpha
+    CF_RELEASE_TYPE    release, beta or alpha. Without it the number decides: beta before 1.0.0, release since
     CF_MANUAL_RELEASE  true: once approved, the file waits on CurseForge until its author publishes it
 
 Without a key or without a project number nothing is sent: the reason is said and the command succeeds.
@@ -135,7 +135,7 @@ def give(**values):
 def upload(path,dry=False,env=os.environ,site=SITE):
     version,manifest=read(path);changes=notes(version);numbers=online(manifest);tests=interfaces(manifest)[1:]
     key=(env.get('CF_API_KEY') or '').strip()
-    kind=(env.get('CF_RELEASE_TYPE') or 'beta').strip().lower()
+    kind=(env.get('CF_RELEASE_TYPE') or '').strip().lower() or ('beta' if version.startswith('0.') else 'release')
     if kind not in ('alpha','beta','release'):raise Stop('CF_RELEASE_TYPE vaut %r. Choix : beta, release, alpha.'%kind)
     asked,written=(env.get('CF_PROJECT_ID') or '').strip(),(field(manifest,'X-Curse-Project-ID') or '').strip()
     if asked and written and asked!=written:raise Stop('Deux numéros de projet : %s dans CF_PROJECT_ID, %s dans l’archive. Rien n’est envoyé.'%(asked,written))

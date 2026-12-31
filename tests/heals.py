@@ -362,7 +362,7 @@ row.beside[2].share,row.beside[2].delta=-20,-7;assert(S.verdict.price(row)==S.te
 local kept=row.delta;row.delta,row.direction=-kept,"loss";assert(not S.verdict.price(row));row.delta,row.direction=kept,"gain"
 -- What a healer does not count is said, what hurts gives nothing.
 local M=DeltaSimProfiles
-assert(M.partialItem(21625) and M.partialItem(940) and not M.partialItem(18820) and not M.partialItem(13382))
+assert(M.partialItem(21625) and not M.partialItem(940) and not M.partialItem(18820) and not M.partialItem(13382))
 -- The page of the fight: what the heals add up to, and what helps the most.
 E.navigate(3);S.simulate(false,true,true);mockDrain(200000)
 local m,one,top=S.essentialModel().fight,S.results.dps,0

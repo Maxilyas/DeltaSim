@@ -1,6 +1,6 @@
 -- The Druid who heals, of Restoration, at level 60: the numbers of his heals and the way he casts them. What every healer shares is in
 -- Healers.lua, the clock in CasterEngine.lua, his numbers against an enemy in DruidCombat.lua. WoWSims Forever has the rows of his spells
--- (a04b1478e8bd6305b8d318d51195fcb369f7fe2c, MIT) but heals nobody with them: what they do was measured in the game (EV-0274 and EV-0020 of its
+-- (e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb, MIT) but heals nobody with them: what they do was measured in the game (EV-0274 and EV-0020 of its
 -- docs, then the heals of real raids), and tests/heal_druid.py plays those raids again, cast by cast. docs/DRUIDE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="DRUID" or not class.combat or not class.combat.healer then return end

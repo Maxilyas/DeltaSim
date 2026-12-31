@@ -429,7 +429,7 @@ func talents(dir string) map[string]string {
 		panic(err)
 	}
 	out := map[string]string{}
-	for _, m := range regexp.MustCompile(`(?s)export const (\w+) = PresetUtils\.makePresetTalents\([^;]*?talentsString: '([\d-]+)'`).FindAllStringSubmatch(string(text), -1) {
+	for _, m := range regexp.MustCompile(`(?s)export const (\w+) = PresetUtils\.makePresetTalents\([^;]*?'([\d-]{8,})'`).FindAllStringSubmatch(string(text), -1) {
 		out[m[1]] = m[2]
 	}
 	return out

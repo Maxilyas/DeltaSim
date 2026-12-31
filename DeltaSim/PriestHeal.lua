@@ -1,6 +1,6 @@
 -- The Priest who heals, of Discipline or Holy, at level 60: the numbers of his heals and the way he casts them. What every healer shares is
 -- in Healers.lua, the clock in CasterEngine.lua, his numbers against an enemy in PriestCombat.lua. The numbers are those of WoWSims Forever
--- a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT); tests/heals.py compares them with the spell rows of that revision, and
+-- e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT); tests/heals.py compares them with the spell rows of that revision, and
 -- tests/heal_check.py the fights with its own. docs/PRETRE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="PRIEST" or not class.combat or not class.combat.healer then return end

@@ -137,7 +137,8 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
           ZIP: ${{ needs.version.outputs.zip }}
           VERSION: ${{ needs.version.outputs.version }}
-          BETA: ${{ vars.CF_RELEASE_TYPE != 'release' }}
+          # As in tools/curseforge.py: the setting, or else the number. Beta before 1.0.0, stable since.
+          BETA: ${{ vars.CF_RELEASE_TYPE && vars.CF_RELEASE_TYPE != 'release' || !vars.CF_RELEASE_TYPE && startsWith(needs.version.outputs.version, '0.') }}
         run: gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --title "DeltaSim $VERSION" --notes-file notes.md --prerelease="$BETA"
 
   curseforge:

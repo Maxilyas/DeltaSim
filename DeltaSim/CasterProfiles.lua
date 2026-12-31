@@ -235,7 +235,9 @@ local function told(e,turn)
  if e.mana then l[#l+1]=T("effect.mana",amount(e.mana)) end
  if e.every then l={T("effect.times",e.count,concat(l,", "))} end
  local text=e.stats and gains(e.stats) or e.step and T(e.falls and "effect.falls" or "effect.climbs",e.falls and e.step*e.count or e.step,e.falls and e.step or e.count)
+ if e.stats and e.stats.less then text=T("effect.cheaper",e.stats.less) end
  if text and turn and not l[1] and e.dur and not e.spent then return T("effect.turn",text,e.dur,turn) end
+ if e.mob==2 then l[1]=l[1].." "..T("effect.demons") end
  if text then l[#l+1]=e.dur and T(e.spent=="crit" and "effect.untilCrit" or "effect.during",text,e.dur) or text end
  return turn and T("effect.use",concat(l,", "),turn) or concat(l,", ")
 end

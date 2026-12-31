@@ -1,4 +1,4 @@
--- Generated from wowsims/forever a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT), tools/rogue_ranks.py
+-- Generated from wowsims/forever e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT), tools/rogue_ranks.py
 -- What the first ranks of a Rogue need beside Data.lua, for the fights before level 60 (Engine.lua, Abilities.lua).
 if DeltaSimClasses and (not DeltaSimClasses.active or DeltaSimClasses.active.key~="ROGUE") then return end
 local ranks=DeltaSimData.ranks

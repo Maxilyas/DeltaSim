@@ -41,6 +41,14 @@ const dir = "ui/specs/druid/feralcat"
 
 type build struct{ name, talents, gear string }
 
+// Where an outfit is: in the reference, or in tools/kept for what left it. The one of the hybrid left it on 30 December 2026.
+func folder(gear string) string {
+	if _, err := os.Stat("../../tools/kept/" + gear + ".gear.siml"); err == nil {
+		return "../../tools/kept"
+	}
+	return dir + "/gear_sets"
+}
+
 // The two builds of the reference (presets.ts). Both follow its only list.
 var builds = []build{
 	{"cat", "050021-53200032123012125001-055", "cat"},
@@ -191,7 +199,7 @@ func collect(x *proto.UnitMetrics, prefix string, foes int, r *sample) {
 func player(b build, race proto.Race) *proto.Player {
 	return &proto.Player{
 		Name: b.name, Race: race, Class: proto.Class_ClassDruid,
-		Equipment: core.GetGearSet(dir+"/gear_sets", b.gear).GearSet, TalentsString: b.talents, Consumables: &proto.ConsumesSpec{},
+		Equipment: core.GetGearSet(folder(b.gear), b.gear).GearSet, TalentsString: b.talents, Consumables: &proto.ConsumesSpec{},
 		Buffs: &proto.IndividualBuffs{}, Rotation: core.GetAplRotation(dir+"/apls", "adaptive").Rotation,
 		// OtherDefaults and DefaultOptions of presets.ts, but for the bleed of somebody else: it is a choice of the player here.
 		Profession1: proto.Profession_Engineering, Profession2: proto.Profession_Enchanting,

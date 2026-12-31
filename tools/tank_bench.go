@@ -273,7 +273,7 @@ func tanks(who string) *tank {
 			// Its page has a single tree and a single outfit before the raids. The second build is ours: Holy Shock and Consecrated Ground in
 			// the place of the last talents of Protection and of Retribution, a sword and trinkets that strike again.
 			builds: []build{{"balanced", set.Player.TalentsString, "default", "balanced_bis", nil, nil},
-				{"threat", "05015210222021-053021023033015", "default", "offensive_bis", wear(3, 272411, 11, 19325, 12, 11815, 13, 22321, 14, 17705, -14, 1900, 15, 12602, -15, 1704), nil}},
+				{"threat", "05015210222021-053021023033015", "default", "offensive_prebis", wear(3, 272411, 11, 19325, 12, 11815, 13, 22321, 14, 17705, -14, 1900, 15, 12602, -15, 1704), nil}},
 			player: func() *proto.Player {
 				p := goproto.Clone(set.Player).(*proto.Player)
 				p.Consumables, p.Buffs = nil, nil
@@ -604,7 +604,9 @@ func main() {
 			if s.talent != nil {
 				p.TalentsString = s.talent.turn(p.TalentsString)
 			}
-			enable(p)
+			if x.class == "druid" {
+				enable(p)
+			}
 			foe := goproto.Clone(boss).(*proto.Target)
 			foe.MobType = s.foe
 			for _, habit := range s.habits {

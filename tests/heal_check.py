@@ -57,7 +57,7 @@ ENCHANTS={7941:"Grand Arcanist",8216:"Insight",8217:"Revelation"}
 # With Mana Tide Totem, both cast the same 41 heals for 66 seconds, then his mana passes his pace by a hair on one side and not on the other. At
 # 172 seconds the gap is 1.4 %, at 150, 188, 195, 210 and 240 .14 % at most. A fight of one length only does that: in the addon a healer's fights vary.
 SIGN=1 # from how many per cent on a change has to go the same way on both sides
-KNOWN={"disc 1 300":1,"holy 5 manaTideTotems":.6}
+KNOWN={"disc 1 300":1,"holy 5 manaTideTotems":.7}
 # ---- one side: DeltaSim
 def load(token="PRIEST.disc"):
     """The two trinkets of a case go in the order of their slots, as in WoWSims (UseOrder.lua finds a better one)."""

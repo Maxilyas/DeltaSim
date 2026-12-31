@@ -19,7 +19,7 @@ def lua(x):
 def output(file,lines):
     write(dest/file,'-- Generated from wowsims/forever '+rev+' (MIT), tools/generate.py\n'+'\n'.join(lines)+'\n')
 db=read(src/'assets/database/db.json')
-talents=dict(re.findall(r"export const TALENTS_(\w+) = .*?talentsString: '([^']+)'", (spec/'presets.ts').read_text(),re.S))
+talents=dict(re.findall(r"export const TALENTS_(\w+) = [^;]*?'([\d-]{8,})'", (spec/'presets.ts').read_text(),re.S))
 builds=[]
 for name,key,gear,flip in [
     ('Mutilate','MUTILATE_ASN','muti',False),('Combat SS','COMBAT_SS','sinister',True),
