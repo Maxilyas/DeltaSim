@@ -529,7 +529,7 @@ local function gift(ui,pick,X,Y,WI)
   F.text(ui,X+18,Y+160,100,18,T("items.low"),dim,12)
   F.text(ui,X+118,Y+160,WI-236,18,T("tips.today"),dim,12,"CENTER")
   F.text(ui,X+WI-118,Y+160,100,18,T("items.high"),dim,12,"RIGHT")
-  F.text(ui,X+18,Y+184,WI-66,22,fit(beta and S.facts.text(beta) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples),13,WI-66),dim,13)
+  F.text(ui,X+18,Y+184,WI-66,22,fit(beta and S.facts.text(beta) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),S.whole(r.samples or 0)),13,WI-66),dim,13)
   F.help(ui,X+WI-38,Y+185,19,beta and T("origin.title").."\n"..T("origin.beta") or V.origin(r))
   local why=V.because(r)
   if why then F.text(ui,X+18,Y+206,WI-36,22,fit(why,13,WI-36),ink,13) end
@@ -676,7 +676,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    gauge(ui,setmetatable({delta=guess.delta,margin=guess.margin},{__index=r}),X+18,y+6,WI-36,true);y=y+58
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   local line=r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore")
+   local line=r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),S.whole(r.samples or 0))) or T("roll.gaugeScore")
    local beside=WI-(told and 146 or 66)
    local two=long(line,13)>beside
    F.text(ui,X+18,y+(two and 45 or 50),beside,two and 32 or 22,lay(line,two and 12 or 13,beside,two and 2 or 1),dim,two and 12 or 13,nil,two and 2 or nil)

@@ -88,9 +88,11 @@ end
 local function named(q)
  if q.worn then return T("combo.worn") end
  local t={}
- -- Two places alone: both names, for two rings beside the same third one look alike otherwise.
- for _,slot in ipairs(#C.moving<=2 and C.moving or q.changes) do
-  local id=q.base.gear[slot]
+ -- One new trinket beside the first of those that he wears, or beside the second: two outfits. Both names of a pair, as soon as one of them moves.
+ local new={}
+ for _,slot in ipairs(q.changes) do new[slot]=true;if slot>=11 and slot<=14 then new[slot%2==1 and slot+1 or slot-1]=true end end
+ for _,slot in ipairs(C.moving) do
+  local id=(new[slot] or #C.moving<=2) and q.base.gear[slot]
   if id then t[#t+1]=D.name(id) end
  end
  -- A blade for one hand in the place of one for two: what the other hand could hold is not in the number.

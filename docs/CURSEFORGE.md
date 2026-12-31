@@ -52,6 +52,13 @@ La description montre ces mêmes images. Leurs adresses mènent au dépôt GitHu
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.49.0
+
+- New in the Workshop, Outfits: Combinations. Tick the trinkets, rings, weapons or any other items that you want to compare, yours or not, and DeltaSim plays every way to wear them together and ranks them. Up to 500 outfits, 1,000 or 5,000 fights for the best ones. Level 60.
+- Auction house: the number of the list is now the one of the tooltip, and no line moves while you read one.
+- Page of a slot: the item that you look at gets up to 600 fights, so its number is closer to the truth.
+- Tooltip with Shift: the line of ability icons now says what it is, "Mostly from".
+
 ## Changelog · 0.48.4
 
 - A healer could be answered as a damage dealer: a role picked one day, a talent build that you followed, or the role of an old saved outfit, stayed after a change of talents. New talents now undo it, an outfit that you hardly wear any more no longer decides, and the Gear page tells you when the role you picked goes against your talents, with a button to follow them.

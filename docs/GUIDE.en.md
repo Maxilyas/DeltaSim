@@ -1,4 +1,4 @@
-# DeltaSim 0.48.4 • Player guide
+# DeltaSim 0.49.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -224,7 +224,7 @@ Put anything you want on your trial character. Every line shows what it brings b
 | **Talents** | The three trees, with the value of each talent. **My best talents** says which points to move for your outfit and your fight. The known builds, or a WoWSims code |
 | **Preparation** | The buffs of your group, your potions, the debuffs on the enemy. **As I am right now** reads what you have on you |
 | **Target** | A target or a place by its picture, the length, the level, the armor, the number of targets, and how you play. **Tune the way I play** finds the habits that bring the most |
-| **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, then the talents that suit it, import and export |
+| **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, compare the items of your choice, then the talents that suit it, import and export |
 
 **Undo** goes back up to twenty steps. The cross of a trial only takes back that one. In **Items**, your own item always stays above the list: one click brings it back.
 
@@ -233,6 +233,10 @@ Put anything you want on your trial character. Every line shows what it brings b
 ![The points to move, and what they bring](media/en/meilleurs-talents.jpg)
 
 ![What the outfit of another player would do on you](media/en/tenue-d-un-autre.jpg)
+
+![Your trinkets two by two, from the best to the worst](media/en/combinaisons.jpg)
+
+**Which trinkets together?** In **Outfits**, open **Combinations**. Tick the items that you want to compare, those that you have and those that you dream of: trinkets, rings, weapons, anything. DeltaSim plays every way to wear them and ranks them. You choose 1,000 or 5,000 fights for the first ones. When two lines carry the same number, they are equal: take the one you like. At level 60 only.
 
 **The outfit of another player.** Target a player of your class, next to you, and click **Read outfit** in the **Outfits** room. You see what it would do on you, with your talents, then what each item would change. Click an item to try it alone. **Keep** saves the outfit, otherwise it is forgotten when you leave the game. The inspect window of the game has a small DeltaSim button too. The other player receives nothing.
 

@@ -1492,7 +1492,7 @@ local T={
  ["action.all"]="Les %d pièces",["action.back2map"]="La carte",["action.allTip"]="Tout ce que ce lieu améliore, et qui le détient.",
  ["items.insteadOf"]=", remplace %s",["items.freeSlot"]=", emplacement libre",
  ["items.nogap"]="Aucun écart sur %d combats.",
- ["items.precise"]="%s, à %s près, sur %d combats.",
+ ["items.precise"]="%s, à %s près, sur %s combats.",
  ["items.near"]="%s, à %s près",
  ["items.drop"]="Glisse ici n’importe quelle pièce : DeltaSim te dit ce qu’elle vaut.",
  ["items.rough"]="Environ %s, calcul en cours.",

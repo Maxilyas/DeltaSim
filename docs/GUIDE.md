@@ -1,4 +1,4 @@
-# DeltaSim 0.48.4 • Guide de jeu
+# DeltaSim 0.49.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -222,7 +222,7 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 | **Talents** | Les trois arbres, avec la valeur de chaque talent. **Mes meilleurs talents** dit quels points déplacer pour ta tenue et ton combat. Les spécialisations connues, ou un code WoWSims |
 | **Préparation** | Les améliorations de ton groupe, tes potions, les affaiblissements de l’ennemi. **Comme en ce moment** lit ce que tu as sur toi |
 | **Adversaire** | Une cible ou un lieu en image, la durée, le niveau, l’armure, le nombre de cibles, et tes habitudes de jeu. **Régler ma façon de jouer** trouve celles qui rapportent le plus |
-| **Tenues** | Comparer des tenues entières et ce que rapporte chaque pièce, lire celle d’un autre joueur, chercher la meilleure, puis les talents qui lui vont, importer et exporter |
+| **Tenues** | Comparer des tenues entières et ce que rapporte chaque pièce, lire celle d’un autre joueur, chercher la meilleure, comparer les pièces de ton choix, puis les talents qui lui vont, importer et exporter |
 
 **Revenir en arrière** défait le dernier changement, jusqu’à vingt fois. La croix d’un essai n’annule que lui. Dans **Pièces**, ta pièce reste toujours au-dessus de la liste : un clic la remet.
 
@@ -231,6 +231,10 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 ![Les points à déplacer, et ce qu’ils rapportent](media/meilleurs-talents.jpg)
 
 ![Ce que la tenue d’un autre donnerait sur toi](media/tenue-d-un-autre.jpg)
+
+![Tes bijoux, deux par deux, du meilleur au moins bon](media/combinaisons.jpg)
+
+**Quels bijoux ensemble ?** Dans **Tenues**, ouvre **Combinaisons**. Coche les pièces que tu veux départager, celles que tu as et celles dont tu rêves : bijoux, anneaux, armes, ce que tu veux. DeltaSim joue toutes les façons de les porter et les classe. Tu choisis 1 000 ou 5 000 combats pour les premières. Quand deux lignes portent le même numéro, elles se valent : prends celle qui te plaît. Au niveau 60 seulement.
 
 **La tenue d’un autre joueur.** Cible un joueur de ta classe, à côté de toi, et clique sur **Lire sa tenue** dans la salle **Tenues**. Tu vois ce qu’elle donnerait sur toi, avec tes talents, puis ce que chaque pièce changerait. Clique sur une pièce pour l’essayer seule. **Garder** enregistre la tenue, sinon elle est oubliée quand tu quittes le jeu. La fenêtre d’inspection du jeu porte aussi un petit bouton DeltaSim. L’autre joueur ne reçoit rien.
 

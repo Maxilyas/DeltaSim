@@ -1560,7 +1560,7 @@ local T={
  ["action.all"]="All %d items",["action.back2map"]="The map",["action.allTip"]="Everything this place improves, and who has it.",
  ["items.insteadOf"]=", replaces %s",["items.freeSlot"]=", empty slot",
  ["items.nogap"]="No gap over %d fights.",
- ["items.precise"]="%s, give or take %s, over %d fights.",
+ ["items.precise"]="%s, give or take %s, over %s fights.",
  ["items.near"]="%s, give or take %s",
  ["items.drop"]="Drop any item here: DeltaSim tells you what it is worth.",
  ["items.rough"]="About %s, still counting.",

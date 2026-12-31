@@ -120,6 +120,11 @@ E.lab("pieces",16);calm();W.change(W.rooms.pieces.shown[1].apply);mockFinish();c
     vm.execute('W.rooms.target.tune=nil;W.rooms.target.where=true;calm()');show(vm,"atelier-lieu")
     vm.execute('W.rooms.target.where=nil;W.enter("sets");W.rooms.sets.keep("%s");calm()'%said("Ma tenue de donjon","My dungeon outfit"));show(vm,"atelier-tenues")
     vm.execute('W.reset();mockFinish();W.rooms.sets.view="best";P.run();mockDrain(400000);S.Draw()');show(vm,"atelier-meilleure")
+    # Trinkets that he ticks: two of his own, two that he only knows by name.
+    vm.execute('''W.rooms.sets.view="combos";C=S.combos;C.slot=13
+for id,i in pairs(DeltaSimCatalog.items) do if i.name=="Hand of Justice" or i.name=="Blackhand's Breadth" or i.name=="Chained Essence of Eranikus" then if not C.on(13,id.."/0") then C.toggle(13,id.."/0") end end end
+S.Draw();C.start();assert(C.running(),C.reason);local n=0;while C.running() and n<60000 do advance();n=n+1 end;assert(C.results and #C.results==10,tostring(P.lastError).." "..#(C.results or {}));S.Draw()''');show(vm,"combinaisons")
+    vm.execute("C.clear()")
     vm.execute('W.rooms.sets.view="trade"');show(vm,"atelier-echange")
     # The best outfit of the whole game for this character, kept as a target, then the map that counts what is left.
     vm.execute('''W.rooms.sets.view="best";S.ideal.choose("free");S.ideal.start()
@@ -449,7 +454,7 @@ def run(names=()):
     parallel.run("pictures",jobs)
 # The pictures of the guide: their name in docs/media and the width they are kept at.
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
- "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
+ "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combinaisons":("combinaisons.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"niveau-27-vrais-combats":("vrais-combats.jpg",1260),"niveau-27-vrai-dps":("vrai-dps.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"infobulles-detail":("infobulles-detail.png",None),"barre":("barre-38.png",None),"tenir-soigner":("tenir-soigner.png",None),"beta-infobulles":("beta-infobulles.png",None),"tenues":("tenues.png",None),"reglages-tenues":("tenues-reglages.jpg",1260),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"soins-60":("vrais-soins.jpg",1260),"role":("role.jpg",1260)}
 def publish(start):

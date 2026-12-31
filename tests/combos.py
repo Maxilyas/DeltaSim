@@ -132,6 +132,8 @@ def drawing(lang="fr"):
     vm.execute("while C.running() do advance() end");shot("combos-fini")
     vm.execute("C.first=99;C.pick=#C.results");shot("combos-bas")
     vm.execute('''C.clear();pick(16,"Persuader","Ironfoe","Dal'Rend's Sacred Charge");pick(17,"Felstriker");pick(13,"Hand of Justice");C.slot,C.query=16,"dal";play()''');shot("combos-armes")
+    # Two lines that are not the same outfit never have the same words.
+    vm.execute('local seen={};for _,q in ipairs(C.results) do local t=C.named(q);assert(not seen[t],t);seen[t]=true end')
     print(lang+": the page empty, ticked, at work, done, its end, four places at once: every text in its box OK")
 PARTS=("ranking","hands","limits","roles","drawing")
 if __name__=="__main__":
