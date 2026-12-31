@@ -166,7 +166,7 @@ Pour refaire ces nombres : `python tests/enhancement_check.py all 3000 --paralle
 Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en joue 31 groupes, événement par événement, et relit chaque nombre et chaque talent dans les lignes de sorts.
 
 - **Furie-des-vents sur l’arme** (`sim/shaman/weapon_imbues.go`) : un coup sur cinq en donne deux de plus, à 333 de puissance d’attaque, une fois par seconde et demie. Frappe-tempête la réveille aussi. Ses deux frappes donnent des charges de Maelström et lancent Rafale. De vrais Chamans en montée de niveau le confirment : 20,6 % de 13 461 coups.
-- **Le totem Furie-des-vents** (`sim/core/buffs/drivers.go`) : une frappe de plus, à 246, une fois sur cinq. Elle ne donne aucune charge de Maelström. Le totem et l’enchantement s’ajoutent.
+- **Le totem Furie-des-vents** (`sim/core/buffs/drivers.go`) : une frappe de plus, à 246, une fois sur cinq. Elle ne donne aucune charge de Maelström. Le totem et l’enchantement s’ajoutent, vu en jeu le 30 décembre 2026 : les deux frappent dans les mêmes combats.
 - **L’enchantement et l’huile** (`sim/shaman/weapon_imbues.go`) : WoWSims les garde ensemble sur la même arme, et sa page joue avec les deux.
 - **Langue de feu** (`sim/shaman/weapon_imbues.go`) : 28,1 de feu pour chaque seconde de l’arme, à chaque coup. **Arme de givre** : neuf fois par minute.
 - **Arme du Maelström** (`sim/shaman/talents_enhancement.go`) : cinq charges par minute et une de plus par point de talent, comptées sur la vitesse de l’arme : 3 626 charges lues chez de vrais Chamans, 3 610 attendues. Une blessure qu’ouvre l’arme (`sim/common/shared/shared_utils.go`) en donne aussi. Il voit la cinquième un dixième de seconde plus tard.
@@ -201,8 +201,7 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 
 ### Ce qu’il faut mesurer en jeu pour lui
 
-- **Son enchantement et une huile tiennent-ils ensemble** sur la même arme ? WoWSims le dit. Si le client enlève l’un en posant l’autre, il faudra en choisir un.
-- **Le totem Furie-des-vents et l’arme Furie-des-vents** s’ajoutent-ils ?
+- **Son enchantement et une huile tiennent-ils ensemble** sur la même arme ? WoWSims le dit, et une pierre à aiguiser tient : ses 8 points de dégâts se sont ajoutés, et Furie-des-vents a continué de frapper (30 décembre 2026). Une huile n’a pas été vue.
 - **Le nom français de Rage of the Farseer** : la page écrit le nom anglais tant que le client n’a pas donné le sien.
 - Les trois livres, Horion de flammes de rang 6, Force de la terre de rang 5 et Grâce aérienne de rang 3 : sont-ils en jeu ?
 

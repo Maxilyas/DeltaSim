@@ -591,7 +591,7 @@ local function drawTile(ui,t,x,y,w,unit)
  -- Gold alone would not tell the chosen fight to everyone.
  if t.on then for _,side in ipairs({-1,1}) do N.stretch(ui,"skin6","dot",x+w/2+side*(letters(t.label)*5+17)-4,y+15,8,8,N.gold) end end
  if t.value then
-  local number=(t.key=="beta" and "≈ " or "")..(t.text or whole(t.value))
+  local number=((t.key=="beta" or t.rough) and "≈ " or "")..(t.text or whole(t.value))
   N.text(ui,x+8,y+29,w-16,40,number,t.rough and N.dim or N.ink,30,"CENTER")
   local side=N.width(number,30)/2+9
   N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(t.unit or unit,12,w/2-side-4),N.dim,12)

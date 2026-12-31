@@ -694,7 +694,8 @@ events:SetScript("OnEvent",function(self,e,name)
   return
  end
  if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" or e=="ACTIVE_COMBAT_CONFIG_CHANGED" or e=="ACTIVE_TALENT_GROUP_CHANGED" then
-  if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();renew() end
+  if RS.live and combat() then RS.later=true
+  elseif RS.live and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();renew() end
   if RS.reminders then RS.reminders.update() end
   return
  end
@@ -708,7 +709,8 @@ events:SetScript("OnEvent",function(self,e,name)
  elseif e=="PLAYER_LEVEL_UP" then
   if type(name)=="number" and not (issecretvalue and issecretvalue(name)) then RS.knownLevel=name end
   if RS.live then RS.stale=true;RS.changed(RS.text("level.changed")) end
- elseif e=="PLAYER_REGEN_ENABLED" and RS.live and (RS.stale or C.enchantsChanged(RS.live) or company() and company()~=RS.company) then RS.read();RS.stale=nil end
+ elseif e=="PLAYER_REGEN_ENABLED" and RS.live and (RS.stale or RS.later and not RS.state.talentString and C.talentsChanged(RS.live) or C.enchantsChanged(RS.live) or company() and company()~=RS.company) then RS.read();RS.stale=nil end
+ if e=="PLAYER_REGEN_ENABLED" then RS.later=nil end
  local read=RS.stale and not combat()
  if read then RS.read();RS.stale=nil end
  -- The card of a level counts the points still to place.

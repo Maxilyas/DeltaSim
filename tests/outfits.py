@@ -4,7 +4,7 @@ for, one line for each of them in a tooltip, and the role that follows the outfi
     python tests/outfits.py            everything, or the names of functions
     python tests/outfits.py --draw     the page of the settings as well, in apercus/"""
 import sys
-import classes,display,quests,ui
+import beta,classes,display,quests,ui
 
 # The equipment manager as the client answers it: a number for where each piece is, the places set aside, the pieces that are gone.
 # Whatever would save, change or put on an outfit is an error.
@@ -474,6 +474,66 @@ DeltaSimDB.outfits=nil;assert(said() or said() or said(),"again");saved({{id=1,n
 for turn=1,3 do assert(not said(),W.told()) end
 ''',name="hint PALADIN")
     print("An old outfit: what he found since counts, when to save it again; a role chosen by hand tells of the outfits, eight times%s OK"%(", rings" if rings else ""))
+def respent():
+    """A Priest who gave up the shadows to heal: the role picked before his new talents goes with them, an outfit that he left does not speak
+    for him any more, and a role picked against his talents says so, one click away from them."""
+    vm=session("PRIEST",60)
+    vm.execute('function settle() end\n'+beta.TREE+'''
+now=60
+local M=DeltaSimProfiles
+-- What the client gives, a build of the class whole or its first points.
+function trained(role,points)
+ S.state.talentString=nil
+ local want=DeltaSimCharacter.ParseTalentString(learn(role,points or 60))
+ local own={};for n,v in pairs(byNode) do local r=want[v.key];if r and r>0 then own[n]=r end end
+ sets[active]=own;reread()
+end
+local function is(role,why,what) R.sync();assert(R.now.key==role and R.why==why,what..": "..R.now.key.." "..R.why.." "..W.told()) end
+local function line() S.Draw();for _,e in ipairs(S.tips.rows()) do if e.key=="tip/role" then return e end end end
+trained("shadow");is("shadow","talents","before")
+-- Picked for a while, with the same talents: it stays, and the page says it.
+R.choose("holy");is("holy","chosen","picked")
+local e=line();assert(e and e.name=="Rôle : Sacré" and e.caption=="Tes talents : Ombre",e and e.name)
+trained("shadow",55);is("holy","chosen","fewer points of the same way")
+trained("shadow");is("holy","chosen","read again")
+e=line();e.go();is("shadow","talents","one click");assert(not line())
+-- Another way to do the same thing needs no line.
+R.choose("smite");assert(not line());R.choose(nil)
+-- The trainer takes the points back, then he spends them one after the other: nothing is decided on the way.
+R.choose("shadow");trained("holy",20);is("shadow","chosen","a few points")
+trained("holy");is("holy","talents","new talents");assert(not line())
+-- A build of the game that he followed the other way: it has no more say once he is another one, and it speaks again when he comes back to it.
+local code;for _,b in ipairs(S.class.builds) do if b.role=="shadow" then code=code or b.code end end
+trained("shadow");S.companion.choose({name="Ombre",code=code,role="shadow"});is("shadow","road","a build that he follows");assert(not line())
+trained("holy");is("holy","talents","healing after it");assert(S.state.road and S.state.road.left)
+trained("shadow");is("shadow","road","back to it")
+-- Followed at level 60 before the talents: it speaks first, and the page says it, one click away from his talents.
+S.companion.choose(nil);trained("holy");S.companion.choose({name="Ombre",code=code,role="shadow"});is("shadow","road","followed first")
+e=line();assert(e and e.note:find("modèle",1,true),e and e.note);e.go();is("holy","talents","one click");S.companion.choose(nil)
+-- New talents that the client tells in the middle of a fight are read once it is over.
+trained("shadow");is("shadow","talents","before a fight")
+local want=DeltaSimCharacter.ParseTalentString(learn("holy",60));local own={};for n,v in pairs(byNode) do local r=want[v.key];if r and r>0 then own[n]=r end end;sets[active]=own
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");mockEvent("TRAIT_CONFIG_UPDATED",active);is("shadow","talents","in the fight")
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000);is("holy","talents","after the fight")
+-- An outfit to kill, left for clothes that he never saved.
+local dark,light=best("shadow",60,1,4),best("holy",60,1,4)
+trained("shadow")
+strike={id=0,name="Ombre",gear=dark};worn=copy(dark);saved({strike});reread();is("shadow","outfit","worn")
+trained("holy");is("shadow","outfit","still on him")
+for slot=1,18 do worn[slot]=light[slot];pack();mockEvent("PLAYER_EQUIPMENT_CHANGED",slot) end
+reread();assert(W.now and W.now.share<.5,W.now and W.now.share);is("holy","talents","another outfit, that he did not save")
+wear(strike);is("shadow","outfit","put on again")
+''',name="respent PRIEST")
+    # The other way round: a tank who improves his outfit piece by piece stays one, though his talents are for blows.
+    vm=session("PALADIN",38,"retribution")
+    vm.execute('''
+hold={id=0,name="Mon Tank",gear=best("tank",30,1,1,true)};worn=copy(hold.gear);saved({hold});reread()
+R.sync();assert(R.now.key=="tank" and R.why=="outfit")
+local finer,n=best("tank",38,1,1,true),0
+for slot=1,18 do if finer[slot] and finer[slot]~=worn[slot] then worn[slot]=finer[slot];pack();mockEvent("PLAYER_EQUIPMENT_CHANGED",slot);n=n+1 end end
+reread();R.sync();assert(W.now.share<.5,n.." "..W.now.share);assert(R.now.key=="tank" and R.why=="outfit",R.now.key.." "..R.why)
+''',name="respent PALADIN")
+    print("New talents undo a role picked before them, an outfit that was left does not speak any more, one that is improved still does OK")
 def others():
     """A Rogue has no role: one line for each outfit all the same. And at level 60, where fights answer for what is worn."""
     vm=session("ROGUE",38)
@@ -502,5 +562,5 @@ wear(strike);mockDrain(400000);assert(R.now.key=="arms" and S.engine and not S.m
 
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in globals()]
-    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,banked,quiet,decide,bags,idle,aged,others):test()
+    for test in [globals()[a] for a in names] or (paladin,pieces,names_,kept,banked,quiet,decide,bags,idle,aged,respent,others):test()
     print("Several outfits OK")

@@ -294,8 +294,14 @@ D.weights={
  end},
  {label="Mana par 5 s",unit="mp5",delta=20,change=function(p) p.mp5=p.mp5+20 end},
 }
--- What comes back in two minutes or more is not kept for one creature: below level 60 it is only played for who says so.
-function D.quick(p,cd) return p.level>=60 or cd<120 or p.options.cooldowns==true end
+-- What comes back in two minutes or more is not kept for one creature: below level 60 it is only played for who says so,
+-- at level 60 it is unless a fight of his own says that he kept it (Review.lua).
+function D.quick(p,cd)
+ if cd<120 then return true end
+ local said=p.options and p.options.cooldowns
+ if said~=nil then return said end
+ return p.level>=60
+end
 -- The levels of the target above his. A spell misses four times in a hundred at the same level, one more for each level above, seventeen from
 -- the third on, one less for each level below (core/target.go, spellMissChance). At level 60 the addon offers no target below: they count as
 -- his own there.

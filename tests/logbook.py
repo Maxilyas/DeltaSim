@@ -383,7 +383,66 @@ for _,v in ipairs(Rv.techniques(r)) do if v.pet and v.id==0 then assert(math.abs
 -- Two skills in thirty seconds time nothing: the whole fight does.
 battle{target={level=42,id=1190,name="Ogre"},seconds=30,casts={75,14284},swings={[2]=9},spells=pet,pet={16828,16828}}
 assert(not S.state.reviews[1].petBusy)''')
+    # The meter gives the damage of a wand under the shot of a Hunter: one line with the wand of the estimate, not two.
+    vm=session("PRIEST",25,"shadow")
+    vm.execute('''
+S.state.talentString=learn("shadow",25);reread();S.beta.set(true);mockDrain(60000)
+battle{target={level=25,id=1190,name="Ogre"},seconds=30,casts={5019,5019,5019,5019,5019,589,8092},swings={[2]=5},spells=dealt{[75]=500,[589]=120,[8092]=90}}
+real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(400000);S.Draw()
+local r=S.state.reviews[1];assert(r.model,"nothing beside")
+local n=0;for _,v in ipairs(Rv.techniques(r)) do assert(v.id~=75);if v.id==5019 then n=n+1;assert(v.times==5 and v.real>15 and (v.model or 0)>0,tostring(v.model)) end end
+assert(n==1,n)''')
     print("A friend first, a pet first, a pause, an end without him: what he did while he fought compares, the number of the meter stays OK")
+def dungeon():
+    """At level 60, a fight that is no boss of a raid is played against the creature that was there, for the time when he fought, without what he
+    kept for a boss. Its rows add up to its estimate, a shock is not missed by who casts another one, and a totem is no pet."""
+    names={10414:"Horion de terre",10448:"Horion de flammes",17364:"Frappe-tempête",15208:"Éclair",8042:"Horion de terre",8050:"Horion de flammes",8056:"Horion de givre",10581:"Totem de magma",425336:"Rage du long-voyant"}
+    for token,role in (("SHAMAN","enhancement"),("ROGUE",None),("MAGE","fire")):
+        vm=session(token,60,role);vm.globals().NAMES=vm.table_from(names)
+        vm.execute('''
+if S.roles.now then S.state.talentString=learn(S.roles.now.key,60);reread() else
+ -- A Rogue: the first build that his weapons allow.
+ for j=1,6 do S.state.talentString=DeltaSimCharacter.TalentString(DeltaSimProfiles.preset(j,false,"Human").talents);reread();if not DeltaSimProfiles.build(S.loot.baseline(),DeltaSimDB).error then break end end
+end
+Log.set(true);mockDrain(60000);grouped=true
+C_Spell=C_Spell or {};local heard=C_Spell.GetSpellName;C_Spell.GetSpellName=function(id) return NAMES[id] or heard and heard(id) end
+local brute={level=58,rank="elite",id=7,name="Brute"}
+local casts=S.class.key=="SHAMAN" and {10414,15208,17364,10414,15208,17364,10414,15208,17364,10414,15208,17364} or {1752,1752,1752,1752,1752,1752,1752,1752,1752,1752}
+local spells=dealt{[6603]=9000,[casts[1]]=6000}
+if S.class.key=="SHAMAN" then spells[#spells+1]={spellID=10581,totalAmount=2700,creatureName="Totem de magma"} end
+local fought=S.encounter and DeltaSimDB.target.level
+local function fight(more) local f={target=brute,seconds=77,early=23,casts=casts,swings={[0]=22},spells=spells};for k,v in pairs(more or {}) do f[k]=v end;battle(f);return S.state.reviews[1] end
+local function compared(r) real();Rv.choose(1);S.Draw();Rv.compare();mockDrain(900000);S.Draw();assert(not S.lastDrawError and not Rv.error and r.model,S.lastDrawError or Rv.error);return r end
+local r=compared(fight())
+assert(r.common and r.snapshot.target.level==58 and not r.snapshot.target.front and r.busy>50 and r.busy<58,tostring(r.busy).." "..r.snapshot.target.level)
+local rate,known=Rv.rate(r);assert(known and rate>1.3*r.dps,rate.." "..r.dps)
+assert(r.scenario==T["beta.foe"]:format(58) and texts():find(r.scenario,1,true),r.scenario)
+assert(texts():find(T["real.acting"]:format("77 s",math.floor(r.busy+.5).." s"),1,true),texts())
+-- What the estimate counts has its row, but for a powder or a toy of an engineer.
+local sum=0;for _,v in ipairs(Rv.techniques(r)) do sum=sum+(v.model or 0) end
+assert(math.abs(sum-r.model)<.025*r.model,sum.." of "..r.model)
+if S.class.key=="SHAMAN" then
+ assert(not (r.advice or ""):find("Horion",1,true),r.advice)
+ assert(texts():find("Totem de magma",1,true) and not texts():find("(familier)",1,true))
+ -- What he used there counts, what he kept does not.
+ local plain=r.model;casts[#casts+1]=425336
+ r=compared(fight());assert(r.model>1.05*plain,r.model.." "..plain)
+ casts[#casts]=nil
+end
+-- Alone, he has it in front of him.
+grouped=false;r=fight();assert(r.common and r.snapshot.target.front);grouped=true
+-- Too short a part of it says nothing.
+r=fight{seconds=30,early=23};Rv.choose(1);Rv.compare();assert(not r.model and Rv.error==T["review.brief"]:format(math.floor(r.busy+.5)),Rv.error)
+-- A boss lasts as long as its fight does, and the one of a raid is the one of the page, as is the fight of a whole raid.
+boss=true;mockEvent("ENCOUNTER_START",1,"Un boss",1,5);r=compared(fight());mockEvent("ENCOUNTER_END",1,"Un boss",1,5,1)
+assert(not r.common and r.boss and not select(2,Rv.rate(r)))
+raided=true;r=fight();assert(not r.common and r.snapshot.target.level==DeltaSimDB.target.level);raided=false
+-- A creature far below him compares with nothing of its own.
+r=fight{target={level=31,rank="normal",id=8,name="Rat"}};assert(not r.common)
+-- A training dummy stands for the boss of the page.
+grouped=false;r=fight{target={level=63,rank="elite",id=9,name="Mannequin"}};assert(not r.common and r.snapshot.target.level==DeltaSimDB.target.level);grouped=true
+''',name="dungeon "+token)
+    print("Level 60 out of a raid: the creature that was there, the time when he fought, what he used, every row OK")
 def off():
     """What he puts on himself and had not as the fight began: said with what the estimate gets from it, alone or beside the fights of a whole level. Never when the
     client hid it, when he put it on during the fight, when somebody else gave it, nor for a fight of before."""
@@ -706,7 +765,7 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","since","handled","helped","paused","claimed","rival","off","full","way","healer")
+PARTS=("low","book","since","handled","helped","paused","dungeon","claimed","rival","off","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

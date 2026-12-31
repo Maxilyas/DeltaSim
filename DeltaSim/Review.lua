@@ -96,14 +96,15 @@ local function pace(snap)
  end
  return slow
 end
--- Before level 60, a fight shorter than that compares with nothing.
-local LEAST=4
+-- Before level 60, a fight shorter than that compares with nothing. At level 60, ten seconds.
+local LEAST,SHORT=4,10
 -- A buff of his own that was off is told from that much DPS on, over all the fights that are read.
 local LOST=1
--- What he did a second while he fought, for the comparisons before level 60 alone, and whether it is known. A pet has a time of its own: that of its
+-- What he did a second while he fought, and whether it is known: before level 60, and at level 60 against what is no boss (r.common), where the
+-- meter counts the walk from one creature to the next. A pet has a time of its own: that of its
 -- skills, or the whole fight when it has too few of them.
 function R.rate(r)
- if not r.busy or r.heals or not S.beta.on() or r.busy<LEAST*(r.fights or 1) then return r.dps,false end
+ if not r.busy or r.heals or not (S.beta.on() or r.common) or r.busy<(r.common and SHORT or LEAST)*(r.fights or 1) then return r.dps,false end
  local pet=0
  for _,n in pairs(r.pet or {}) do pet=pet+n end
  return (r.total-pet)/r.busy+pet/(r.petBusy or r.duration),true
@@ -237,6 +238,7 @@ local function readMeter(manual)
     r.busy,r.petBusy=within(mine),within(hers)
    end
    r.boss=ctx and ctx.boss and true or nil
+   r.common=ctx and ctx.met and not ctx.boss and not r.heals and not (r.snapshot and r.snapshot.sheet.at) and true or nil
    r.raid=r.boss and ctx.lone or nil
    if r.heals and ctx then
     r.left,r.crowd=ctx.left,r.boss and ctx.crowd or nil
@@ -275,7 +277,9 @@ local level
 local aliases={["Main Hand"]=0,["Off Hand"]=0,["Pet Attack"]="p0",["Demon Attack"]="p0",["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
  ["Seal of Fury"]=20418,["Judgement of Fury"]=20414,["Holy Shield"]=1239570,Shieldsworn=456544,["Eye for an Eye"]=25997,Reckoning=0,
  ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=1230700,["Volley"]=1279715,
- ["Deep Wounds"]=412609,["Sweeping Strikes"]=12723,["Extra Attack: Weaponmaster"]=0}
+ ["Deep Wounds"]=412609,["Sweeping Strikes"]=12723}
+-- One blow more is a plain blow for the meter of the game, whoever gives it: a talent or a piece.
+setmetatable(aliases,{__index=function(_,name) return type(name)=="string" and name:find("^Extra Attack: ") and 0 or nil end})
 local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={{3045},{19574,"bestialWrath"}},PALADIN={{20216,"divineFavor"}},
  WARRIOR={{12328,"deathWish"}}}
 -- A technique that he knows, that weighs in the estimate and that he never used: a fact, for him to judge. The client gives the names, which join
@@ -284,6 +288,9 @@ local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={
 local WEIGHS=.08
 local lasting={"^Seal of","Poison$","Weapon$","Totem$","Aura$","Shield$","^Windfury","^Thorns","^Firebolt","^Lash of Pain","^Execute$","^Hammer of Wrath$"}
 local function presses(name) for _,word in ipairs(lasting) do if name:find(word) then return false end end return true end
+-- Those that wait for each other: who casts one goes without the other, and what the estimate gets from it is not what he lost. A Shaman was told
+-- "never used here: Flame Shock, 70 DPS" for a gain of nothing beside his Earth Shock (30 December 2026).
+local together=S.class and S.class.key=="SHAMAN" and {{8042,8050,8056}} or {}
 local missed,spellName
 -- Several series as one, each with its share of the seconds.
 local function mixed(results,shares)
@@ -321,22 +328,45 @@ local function advice(r,p,pressed,lost,grown)
   if name and has and not r.casts[v[1]] and r.duration>=30 then return T("review.unused",name) end
  end
 end
+-- What comes back in two minutes or more waits for a boss: against a creature of a dungeon it only counts when he used it there.
+local function spent(r)
+ for _,v in ipairs(S.mana and S.mana.cooldowns or cooldowns[S.class.key] or {}) do if (r.casts or {})[v[1]] then return true end end
+ return false
+end
+-- What a piece, its enchant or a set sends has the number of its spell for the meter; one blow more is a plain blow.
+local function sent(name,b)
+ local function among(def)
+  for _,one in ipairs(def and def.procs or {}) do if (one.label or def.name)==name then return one.kind=="extra" and 0 or one.spell end end
+ end
+ for slot,id in pairs(b.gear) do
+  local found=among(DeltaSimItems.items[id]) or among(DeltaSimItems.enchants[b.ench[slot]])
+  if not found then
+   local set=DeltaSimItems.sets[(DeltaSimCatalog.items[id] or {}).set]
+   for _,bonus in pairs(set and set.bonuses or {}) do found=found or among(bonus) end
+  end
+  if found then return found end
+ end
+end
 function R.compare()
  if S.busy or blocked() or not simulated() then return end
  -- At his own level the sum of his fights says more than any of them: it is played like one of them.
  local low=S.beta.on()
  local r=low and R.whole and level() or current()
  if not r then R.error=T("review.none");return end
- local seconds=(low and r.busy or r.duration)/(r.fights or 1)
- if low and r.busy and r.busy<r.duration and seconds<LEAST then R.error=T(r.fights and "review.briefAll" or "review.brief",math.floor(seconds+.5));return end
- if seconds<(low and LEAST or 10) or seconds>1200 then R.error=T("review.length",low and LEAST or 10);return end
+ local timed,least=low or r.common,low and LEAST or SHORT
+ local seconds=(timed and r.busy or r.duration)/(r.fights or 1)
+ if timed and r.busy and r.busy<r.duration and seconds<least then R.error=T(r.fights and "review.briefAll" or "review.brief",math.floor(seconds+.5));return end
+ if seconds<least or seconds>1200 then R.error=T("review.length",least);return end
  if not plays(r) or r.rival then return end
  local snap=r.snapshot or copyBase()
  if not snap then R.error=T("review.stale");return end
  local d={duration=seconds,durationVariation=r.fights and min(5,seconds/3) or 0,target=M.copy(snap.target),rates=M.copy(DeltaSimDB.rates)}
- if not snap.sheet.at then S.encounter.normalize(d) end
+ if not snap.sheet.at and not r.common then S.encounter.normalize(d) end
  local p=M.build(snap.sheet,d)
  if snap.sheet.at and r.casts and not p.error then S.beta.played(p,r.casts,r.fights,r.petCasts) end
+ local kept=r.common and not spent(r) or false
+ local function alone(one) if kept and one.options then one.options.cooldowns=false end end
+ alone(p)
  if p.error or not S.beta.plays() or snap.sheet.needsTalents then R.error=p.error or T("review.sheet");return end
  R.error=nil
  -- The game measured damage, whatever a tank asks of his pieces.
@@ -364,7 +394,7 @@ function R.compare()
  if not low and not r.carried then
   local bare=M.copy(snap.sheet)
   M.prepareRaid(bare,false);bare.poisons=M.copy(snap.sheet.poisons or {})
-  jobs[2]=M.build(bare,d)
+  jobs[2]=M.build(bare,d);alone(jobs[2])
   if jobs[2].error then jobs[2]=nil elseif S.mana and S.mana.aims then jobs[2].options.aim="damage" end
  end
  -- What he puts on himself and did not have: the same fight without it. It counts for nothing in the estimate itself.
@@ -383,7 +413,7 @@ function R.compare()
  if own then
   local z=M.copy(sheet);z.lack=nil
   local one=M.build(z,d)
-  S.beta.played(one,r.casts,r.fights,r.petCasts)
+  S.beta.played(one,r.casts,r.fights,r.petCasts);alone(one)
   if S.mana and S.mana.aims then one.options.aim="damage" end
   if not one.error then full=#jobs+1;jobs[full]=one end
  end
@@ -401,13 +431,13 @@ function R.compare()
   for _,one in ipairs(r.heals and results or {}) do long=max(long,one.beside and one.beside.lasts and one.beside.lasts.mean or 0) end
   r.rest=seconds>=60 and long>0 and max(0,1-seconds/long) or nil
   r.reference=T(r.snapshot and "review.then" or "review.now")
-  r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or r.heals and T((p.options.group or 1)>1 and "healed.five" or "healed.one") or S.encounter.label(p.target)
+  r.scenario=(snap.sheet.at or r.common) and T("beta.foe",p.target.level) or r.heals and T((p.options.group or 1)>1 and "healed.five" or "healed.one") or S.encounter.label(p.target)
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
   local pressed={}
   -- Another order of heals is no mistake: only the whole is put side by side.
   for name,v in pairs(r.heals and {} or z.abilities) do
    local icon=icons(name)
-   local id=S.mana and S.mana.meter and S.mana.meter(name,snap.sheet) or aliases[name] or icon.spell
+   local id=S.mana and S.mana.meter and S.mana.meter(name,snap.sheet) or aliases[name] or icon.spell or sent(name,snap.sheet)
    if id and v.dps>0 then r.predicted[id]=(r.predicted[id] or 0)+v.dps;pressed[id]=presses(name) or nil end
   end
   local lost,most
@@ -454,11 +484,24 @@ local function stays(q)
  for _,id in ipairs(off) do if still[id] then kept[#kept+1]=id end end
  q.seen.off=kept
 end
--- The first creature that he looks at in this fight is the one that the simulation plays, below level 60 (Beta.lua).
+-- The first creature that he looks at in this fight is the one that the simulation plays, below level 60 (Beta.lua) and at level 60 out of a raid:
+-- thirty-eight dungeon fights of a Shaman were read beside the boss of a raid, level 63, that his page is set to (30 December 2026). Nobody weakens
+-- it, as far as anybody knows. Who is alone has it in front of him, and so has a tank. The one who heals has no creature at all.
+local FAR=5
 local function against(q)
- if not q.snapshot or q.met or not q.snapshot.sheet.at then return end
+ if not q.snapshot or q.met then return end
+ local low=q.snapshot.sheet.at
+ if not low and (q.crowd or q.heal) then return end
  local foe,met=S.beta.foe()
- if met then q.met,q.snapshot.target=true,foe end
+ if not met then return end
+ if not low then
+  -- Far below him, it dies before anything can be said: the levels that the fights know stop there.
+  if foe.level<60-FAR then return end
+  -- Alone against a level 62 or more: a training dummy. It stands for the one that he set on his page.
+  if foe.level>=62 and not query(IsInGroup) then return end
+  if query(IsInGroup) and not (S.roles.now and S.roles.now.side=="hold") then foe.front=nil end
+ end
+ q.met,q.snapshot.target=true,foe
 end
 -- What the player looks at, by its name in the list: a creature, never another player, whose name is not ours to keep. The second value says that
 -- it was one, or what belongs to one. Who heals looks at a friend: the creature is then the one that this friend looks at.
@@ -547,7 +590,9 @@ spellName=function(id)
 end
 -- What helps a Warlock is a demon, not a pet.
 local demon=S.class and S.class.key=="WARLOCK"
-local function called(v) return v.pet and T(demon and "real.ofDemon" or "real.ofPet",spellName(v.id)) or spellName(v.id) end
+-- Nor is a totem: the meter gives its name beside what it strikes.
+local totems=S.class and S.class.key=="SHAMAN"
+local function called(v) return v.pet and not totems and T(demon and "real.ofDemon" or "real.ofPet",spellName(v.id)) or spellName(v.id) end
 -- ---- the real fights, beside the simulated ones. Drawn on the combat page.
 local LEFT=236
 local whole=S.whole
@@ -578,6 +623,9 @@ function S.meterIcon(ui,x,y,size,r,v)
 end
 -- One line per technique of either side: what was measured, what the simulation expects. met: only what the game counted, for a page that
 -- has no simulation to show, even when the fight was simulated as another role.
+-- The meter of the game counts what a wand does under the number of the shot of a Hunter, 75, and tells its casts under its own, 5019 (seen on a
+-- Priest, client 1.60.1, 30 December 2026). The fights name it by its own.
+local wand=S.class and ({MAGE=true,PRIEST=true,WARLOCK=true})[S.class.key] and 5019 or 75
 local function techniques(r,met)
  local by,rows={},{}
  -- Beside an estimate, what each one did a second is that of the time when he fought, as the whole.
@@ -585,6 +633,7 @@ local function techniques(r,met)
  local his,hers=known and r.busy or r.duration,known and r.petBusy or r.duration
  for id,total in pairs(r.spells or {}) do
   local n=times(r,id)
+  if id==75 then id,n=wand,n or times(r,wand) end
   if total>0 then by[id]={id=id,real=total/his,times=n,each=n and total/n} end
  end
  -- A pet has its own lines: its plain blows, "p0", are none of those of its master.
@@ -612,10 +661,16 @@ missed=function(r,pressed)
  for _,id in ipairs(S.beta.learned()) do known[spellName(id)]=true end
  local cast={}
  for _,list in ipairs({r.casts or {},r.petCasts or {}}) do for id in pairs(list) do cast[spellName(id)]=true end end
+ local beside={}
+ for _,group in ipairs(together) do
+  local any=false
+  for _,id in ipairs(group) do any=any or cast[spellName(id)] end
+  if any then for _,id in ipairs(group) do beside[spellName(id)]=true end end
+ end
  for _,v in ipairs(techniques(r)) do
   local name=not v.pet and spellName(v.id)
   if name and v.model and not v.real and not v.times and pressed[v.id] and known[name] and not cast[name]
-   and v.model>=WEIGHS*r.model and (not best or v.model>best.model) then best=v end
+   and v.model>=WEIGHS*r.model and not beside[name] and (not best or v.model>best.model) then best=v end
  end
  if best then return spellName(best.id),best.model end
 end
@@ -763,7 +818,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  local text=sure and T((beta and "beta.ratio." or "raid.ratio.")..place,folk,hundred(ratio)) or ratio and beta and (paused and T("beta.acting",whole(rate),hundred(ratio)) or T("beta.ratio",hundred(ratio))) or ratio and r.bare and T("real.between",hundred(ratio),hundred(r.dps/r.bare)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  local line,size=F.snug(text,16,w-40,13)
  F.text(ui,X+20,Y+10,w-40,28,line,ratio and F.gold or F.ink,size)
- where(ui,F,T,r,X+20,Y+38,w-126,beta and r.busy and r.busy<r.duration and T("real.acting",length(r.duration),length(r.busy)) or length(r.duration),r.scenario or T("real.sheet"))
+ where(ui,F,T,r,X+20,Y+38,w-126,(beta or r.common) and r.busy and r.busy<r.duration and T("real.acting",length(r.duration),length(r.busy)) or length(r.duration),r.scenario or T("real.sheet"))
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
  local top=max(rate,r.model or 0,place and real[4]*r.model or 0,1)
  -- His number is the one of the meter. When he fought for a part of the fight only, his bar goes on to what he did meanwhile, which is what compares.
