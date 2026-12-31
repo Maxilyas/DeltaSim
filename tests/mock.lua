@@ -91,6 +91,14 @@ function advance()
  for _,f in ipairs(mockFrames) do if f.scripts.OnUpdate then running=true;f.scripts.OnUpdate(f,.017) end end
  return running
 end
+-- Images until `over` says that it is. A slow machine needs more of them, so their number proves nothing: it fails when nobody works any more, or never stops.
+function mockUntil(over,what)
+ for i=1,400000 do
+  if over() then return i-1 end
+  if not advance() then break end
+ end
+ assert(over(),what or "it never comes")
+end
 function UnitClass()return "Voleur","ROGUE" end
 function UnitRace()return "Humain","Human" end
 function UnitLevel()return 60 end
@@ -104,7 +112,15 @@ function GetInventoryItemLink(unit,s)
  if p.gear[s] then return "item:"..p.gear[s]..":"..(p.ench[s] or 0)..":0:0:0:0:0" end
 end
 function time() return 1337 end
-function debugprofilestop()return os.clock()*1000 end
+-- DELTASIM_CLOCK=8 plays a test as on a machine eight times slower, 0.1 as on one ten times faster: the addon does less, or more, in one image.
+do
+ local slow=os.getenv("DELTASIM_CLOCK") or "";slow=slow=="" and 1 or tonumber(slow)
+ assert(slow and slow>0,"DELTASIM_CLOCK is a number above zero: 8, or 0.1")
+ function debugprofilestop()return os.clock()*1000*slow end
+end
+-- The clock moves by so much each time that the addon looks at it, and only then: an image holds the same work on every machine. For a test that
+-- stops something in the middle, which a fast machine would have finished already. Zero: a work begun ends in the same image.
+function mockTicks(ms) local t=debugprofilestop();function debugprofilestop() t=t+ms;return t end end
 function InCombatLockdown()return mockCombat end
 function UnitAffectingCombat()return mockCombat end
 function clickAt(x,y,button)

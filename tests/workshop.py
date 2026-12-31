@@ -166,14 +166,15 @@ assert(engineCalls==0,engineCalls)
     print("Workshop: undo brings the numbers back without a fight OK")
 
 def interruptions():
-    """The engine has one random stream: whatever interrupts the measures, the numbers stay the same."""
+    """The engine has one random stream: whatever interrupts the measures, the numbers stay the same. An image holds as much of them on every machine:
+    a fast one would be done before the first interruption, and the lines that are measured further are those on the screen meanwhile."""
     vm=rogue()
-    vm.execute('login();enter();out={};for _,q in ipairs(R.rows) do if q.value and not q.value.same then out[q.key]={q.value.n,q.value.delta,q.value.margin} end end;seed=S.seed')
+    vm.execute('mockTicks(.2);login();enter();out={};for _,q in ipairs(R.rows) do if q.value and not q.value.same then out[q.key]={q.value.n,q.value.delta,q.value.margin} end end;seed=S.seed')
     plain=vm.eval("serialize({seed=seed,values=out})")
     vm=rogue()
     vm.globals().expected=vm.execute("return "+plain)
     vm.execute('''
-login();S.seed=expected.seed
+mockTicks(.2);login();S.seed=expected.seed
 mockBags[0]={mockItem(12590)};mockEvent("BAG_UPDATE_DELAYED")
 SlashCmdList.DELTASIM("");mockDrain(60000)
 W,B,P,R=S.workshop,S.bench,S.planner,S.workshop.rooms.pieces
