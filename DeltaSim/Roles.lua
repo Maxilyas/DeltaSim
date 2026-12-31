@@ -177,7 +177,7 @@ R.guess=guess
 function R.base()
  local state,live=S.state or {},S.live or {}
  local role
- local road=type(state.road)=="table" and (live.level~=60 or not class.engine or live.fallback or state.road.at==60) and state.road or nil
+ local road=type(state.road)=="table" and not state.road.left and (live.level~=60 or not class.engine or live.fallback or state.road.at==60) and state.road or nil
  role=road and (R.find(road.role) or type(road.code)=="string" and guess(C.ParseTalentString(road.code)))
  if role then return role,"road" end
  role=not live.fallback and guess(live.talents)
@@ -194,22 +194,30 @@ function R.base()
  if role then return role,"first" end
  return R.find(class.first),"first"
 end
--- Taking his points back to heal instead of killing is a choice too, and the last one: the role that he had picked before goes. built: the points of
--- each tree, as they were last read. A few points more change nothing, and those that a trainer has just taken back are waited for.
+-- Taking his points back to heal instead of killing is a choice too, and the last one: the role that he had picked before goes, and so does the
+-- say of a build that he followed the other way (road.left: it stays his, for the day when he comes back to it). built: the points of each tree, as
+-- they were last read. A few points more change nothing, and those that a trainer has just taken back are waited for.
 local built
-local function respent(base,why)
+local function respent()
  local state,live=S.state,S.live
- if not state or not live or why~="talents" or live.fallback or state.talentString or built==live.talents or not next(live.talents or {}) then return end
+ if not state or not live or live.fallback or state.talentString or built==live.talents or not next(live.talents or {}) then return end
  built=live.talents
+ local base=guess(live.talents)
+ if not base then return end
  local was,now,all,old,less=type(state.built)=="table" and state.built or {},{side=base.side},0,0,false
  for j=1,3 do now[j]=M.points(live.talents,j);all,old,less=all+now[j],old+(was[j] or 0),less or now[j]<(was[j] or 0) end
  if all<.8*old then return end
- if less and was.side~=base.side then state.role=nil end
+ if less and was.side~=base.side then
+  state.role=nil
+  local road=type(state.road)=="table" and state.road
+  local to=road and (R.find(road.role) or type(road.code)=="string" and guess(C.ParseTalentString(road.code)))
+  if to then road.left=to.side~=base.side or nil end
+ end
  state.built=now
 end
 function R.read()
+ respent()
  local base,why=R.base()
- respent(base,why)
  -- Read first: another outfit undoes the last choice.
  local worn=S.wardrobe and S.wardrobe.plays(base)
  local role=S.state and S.state.role and R.find(S.state.role)
@@ -294,6 +302,20 @@ function R.choose(name)
  -- Talents that nobody could read were those of a known build of the last role: they do not say the next one.
  if not name and class.engines and S.live and S.live.fallback then S.live=M.live(S.state) end
  if R.sync() then renew(T("role.now",R.now.name),class.engines and S.sheet and S.sheet.fallback) else S.Draw() end
+end
+-- One click on "follow my talents": what he picked and the build that he followed have no more say.
+function R.back()
+ if InCombatLockdown() or not S.state then return end
+ if type(S.state.road)=="table" then S.state.road.left=true end
+ R.choose(nil)
+end
+-- What his talents say, against what speaks for him now: a role that he picked, or at level 60 a build that he follows. Nil when they agree on what he
+-- is there for. Before level 60 a build is where he goes, not where he is.
+function R.against()
+ local state,live=S.state,S.live
+ if not state or not live or live.fallback or not (R.why=="chosen" or R.why=="road" and live.level==60) then return end
+ local his=guess(live.talents)
+ return his and his.side~=R.now.side and his or nil
 end
 -- The destination of the talents changed. A new one says how the player wants to play: the last choice wins.
 function R.follow(new)

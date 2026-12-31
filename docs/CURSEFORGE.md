@@ -61,7 +61,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 
 ## Changelog · 0.48.4
 
-- A healer could be answered as a damage dealer: a role picked one day, or the one of an old saved outfit, stayed after a change of talents. New talents now undo it, an outfit that you hardly wear any more no longer decides, and the Gear page tells you when the role you picked goes against your talents, with a button to follow them.
+- A healer could be answered as a damage dealer: a role picked one day, a talent build that you followed, or the role of an old saved outfit, stayed after a change of talents. New talents now undo it, an outfit that you hardly wear any more no longer decides, and the Gear page tells you when the role you picked goes against your talents, with a button to follow them.
 - My real fights, level 60, out of a raid: each fight is now compared with the creature that was there, for the time when you fought. It was compared with a raid boss, which was too hard on everybody in a dungeon.
 - My real fights: long cooldowns only count in a dungeon fight when you used them, a Shaman is no longer told to cast a second shock that shares its cooldown, and every weapon, trinket or set effect has its line.
 - Combat page: "≈" before a number that is still being refined.

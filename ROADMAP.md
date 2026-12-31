@@ -17,7 +17,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 
 ### 0.48.4 · 31 décembre 2026 · Un soigneur est un soigneur, un donjon est un donjon
 
-- **Un Prêtre qui soigne pouvait être répondu en Ombre.** Un rôle choisi un jour, ou celui d’une vieille tenue, survivait à de nouveaux talents : dix-huit combats de soin ont été gardés en dégâts. De nouveaux talents effacent maintenant un rôle choisi avant eux, une tenue dont il ne porte presque plus rien ne décide plus ([la règle](docs/TENUES.md)), et la page Équipement rappelle un rôle choisi contre ses talents, avec un bouton pour les suivre.
+- **Un Prêtre qui soigne pouvait être répondu en Ombre.** Un rôle choisi un jour, un modèle de talents suivi, ou le rôle d’une vieille tenue, survivait à de nouveaux talents : dix-huit combats de soin ont été gardés en dégâts. De nouveaux talents effacent maintenant un rôle choisi avant eux, une tenue dont il ne porte presque plus rien ne décide plus ([la règle](docs/TENUES.md)), et la page Équipement rappelle un rôle choisi contre ses talents, avec un bouton pour les suivre.
 - **« Mes vrais combats » au niveau 60, hors d’un raid** : la créature qui était là, le temps où il s’est battu, et une longue recharge seulement s’il s’en est servi. Chaque combat de donjon était comparé à un boss de raid ([le détail](docs/CARNET.md#au-niveau-60-hors-dun-raid)).
 - **« Jamais lancé ici » ne vise plus un horion** quand un autre a été lancé : ils partagent leur recharge.
 - **Chaque source a sa ligne** : l’effet d’une arme, d’un bijou ou d’un ensemble manquait parfois du côté de l’estimation, jusqu’à 14 % du total avec Iceblade Hacker. La baguette n’en a plus deux.

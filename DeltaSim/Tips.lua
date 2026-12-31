@@ -410,12 +410,11 @@ end
 -- A role that he picked against his talents answers for every piece, long after he forgot it. It stays his choice: one click follows his talents.
 local function astray()
  local R=S.roles
- if not R or R.why~="chosen" then return end
- local base,why=R.base()
- if why~="talents" or base.side==R.now.side then return end
+ local base=R and R.now and R.against()
+ if not base then return end
  local T=S.text
- return {free=true,key="tip/role",rows={},name=T("tip.role",R.now.name),caption=T("tips.role",base.name),note=T("tips.roleWhy",R.now.name,base.name),letter="?",
-  go=function() S.essential.tip=nil;R.choose(nil) end,label=T("tips.roleBack"),quiet=true}
+ return {free=true,key="tip/role",rows={},name=T("tip.role",R.now.name),caption=T("tips.role",base.name),note=T(R.why=="road" and "tips.roleRoad" or "tips.roleWhy",R.now.name,base.name),letter="?",
+  go=function() S.essential.tip=nil;R.back() end,label=T("tips.roleBack"),quiet=true}
 end
 function K.rows()
  local out={}

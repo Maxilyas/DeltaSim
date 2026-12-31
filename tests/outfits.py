@@ -502,6 +502,19 @@ R.choose("smite");assert(not line());R.choose(nil)
 -- The trainer takes the points back, then he spends them one after the other: nothing is decided on the way.
 R.choose("shadow");trained("holy",20);is("shadow","chosen","a few points")
 trained("holy");is("holy","talents","new talents");assert(not line())
+-- A build of the game that he followed the other way: it has no more say once he is another one, and it speaks again when he comes back to it.
+local code;for _,b in ipairs(S.class.builds) do if b.role=="shadow" then code=code or b.code end end
+trained("shadow");S.companion.choose({name="Ombre",code=code,role="shadow"});is("shadow","road","a build that he follows");assert(not line())
+trained("holy");is("holy","talents","healing after it");assert(S.state.road and S.state.road.left)
+trained("shadow");is("shadow","road","back to it")
+-- Followed at level 60 before the talents: it speaks first, and the page says it, one click away from his talents.
+S.companion.choose(nil);trained("holy");S.companion.choose({name="Ombre",code=code,role="shadow"});is("shadow","road","followed first")
+e=line();assert(e and e.note:find("modèle",1,true),e and e.note);e.go();is("holy","talents","one click");S.companion.choose(nil)
+-- New talents that the client tells in the middle of a fight are read once it is over.
+trained("shadow");is("shadow","talents","before a fight")
+local want=DeltaSimCharacter.ParseTalentString(learn("holy",60));local own={};for n,v in pairs(byNode) do local r=want[v.key];if r and r>0 then own[n]=r end end;sets[active]=own
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");mockEvent("TRAIT_CONFIG_UPDATED",active);is("shadow","talents","in the fight")
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000);is("holy","talents","after the fight")
 -- An outfit to kill, left for clothes that he never saved.
 local dark,light=best("shadow",60,1,4),best("holy",60,1,4)
 trained("shadow")
