@@ -15,6 +15,15 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.48.4 · 31 décembre 2026 · Un soigneur est un soigneur, un donjon est un donjon
+
+- **Un Prêtre qui soigne pouvait être répondu en Ombre.** Un rôle choisi un jour, ou celui d’une vieille tenue, survivait à de nouveaux talents : dix-huit combats de soin ont été gardés en dégâts. De nouveaux talents effacent maintenant un rôle choisi avant eux, une tenue dont il ne porte presque plus rien ne décide plus ([la règle](docs/TENUES.md)), et la page Équipement rappelle un rôle choisi contre ses talents, avec un bouton pour les suivre.
+- **« Mes vrais combats » au niveau 60, hors d’un raid** : la créature qui était là, le temps où il s’est battu, et une longue recharge seulement s’il s’en est servi. Chaque combat de donjon était comparé à un boss de raid ([le détail](docs/CARNET.md#au-niveau-60-hors-dun-raid)).
+- **« Jamais lancé ici » ne vise plus un horion** quand un autre a été lancé : ils partagent leur recharge.
+- **Chaque source a sa ligne** : l’effet d’une arme, d’un bijou ou d’un ensemble manquait parfois du côté de l’estimation, jusqu’à 14 % du total avec Iceblade Hacker. La baguette n’en a plus deux.
+- **Page Combat** : « ≈ » devant un nombre qui n’a pas encore tous ses combats.
+- Avec Maj, sous une arme moins bonne : « comptée au maximum », au lieu de « ce gain suppose une compétence pleine ».
+
 ### 0.48.3 · 30 décembre 2026 · Ce que coûte une arme pas encore montée
 
 - **Une compétence d’arme loin du maximum coûte bien plus que le jeu ne le dit, et c’est mesuré.** Un Paladin a pris une masse à 176 sur 225 et envoyé 42 combats. À trente points de retard sur la créature, un coup simple ne vaut presque plus rien, et son DPS était de moitié. L’infobulle disait « -1,8 % de toucher et de critique au début ». Elle dit maintenant « bien plus faible au début, à monter », et avec Maj ce que perdent les attaques auto ([la mesure](docs/PROGRESSION.md#compétences-darmes)). La réponse sur une pièce ne change pas : les deux armes y sont toujours comptées au maximum.
