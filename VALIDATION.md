@@ -415,12 +415,12 @@ Avec la liste de priorités de sa page, sans le second jeu d’armes qu’elle g
 
 | | Cas | Écart absolu moyen | Maximum | Erreur sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
-| Une cible : tenues, durées, avec et sans raid, peuples, une pièce changée | 28 | 0,13 % | 0,51 % | — |
+| Une cible : tenues, durées, avec et sans raid, peuples, une pièce changée | 28 | 0,13 % | 0,51 % | 0,42 DPS |
 | Durée tirée à ± 5 s | 28 | 0,13 % | 0,45 % | — |
 | Une à huit cibles | 24 | 0,13 % | 0,57 % | — |
-| Armes, bijoux, enchantements, huiles et ensembles, un par un | 44 | 0,10 % | 0,28 % | — |
-| Façon de jouer, groupe et adversaire, un changement à la fois | 35 | 0,10 % | 0,23 % | — |
-| Talents, un par un | 31 | 0,11 % | 0,20 % | — |
+| Armes, bijoux, enchantements, huiles et ensembles, un par un | 44 | 0,10 % | 0,28 % | 1,09 DPS |
+| Façon de jouer, groupe et adversaire, un changement à la fois | 35 | 0,10 % | 0,23 % | 1,25 DPS |
+| Talents, un par un | 31 | 0,11 % | 0,20 % | 0,87 DPS |
 
 ## Druide Chat
 

@@ -19,7 +19,7 @@ L’écart avec [WoWSims Forever](https://github.com/wowsims/forever), sur les m
 | Chaman Élémentaire | 28 | 0,10 % | 0,28 % | 0,50 % | 0,30 DPS | 0,13 % | 0,17 % | 0,10 % |
 | Druide Équilibre | 23 | 0,12 % | 0,49 % | 0,50 % | 0,49 DPS | 0,08 % | 0,16 % | 0,12 % |
 | Démoniste | 75 | 0,14 % | 0,51 % | 0,50 % | 0,50 DPS | 0,14 % | 0,54 % | 0,13 % |
-| Chaman Amélioration | 28 | 0,13 % | 0,51 % | 0,30 % | — | 0,11 % | 0,28 % | 0,13 % |
+| Chaman Amélioration | 28 | 0,13 % | 0,51 % | 0,30 % | 1,08 DPS | 0,11 % | 0,28 % | 0,13 % |
 | Druide Chat | 50 | 0,07 % | 0,31 % | 0,30 % | 0,29 DPS | 0,06 % | 0,15 % | 0,06 % |
 
 Familiers du Chasseur, écart moyen sur le total de dix-neuf familles : 0,20 %.
