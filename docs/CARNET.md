@@ -28,7 +28,7 @@ Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux »
 
 La page rejouait chaque combat contre la cible réglée dans l’Atelier, d’origine un boss de raid de niveau 63 affaibli par tout un raid. Un Chaman Amélioration a envoyé 38 combats de donjon le 30 décembre 2026 : la page lui donnait 53 % de l’estimation, et 39 % pour un combat de 77 secondes où il s’était battu 54. Hors d’un groupe de raid (`r.common`, `Review.lua`) :
 
-- **la créature est celle qu’il avait devant lui**, à son niveau, sans affaiblissement : personne ne sait lesquels son groupe a posés. Seul, ou quand il tient, il l’a de face. Plus de cinq niveaux sous lui, la cible réglée reste ;
+- **la créature est celle qu’il avait devant lui**, à son niveau, sans affaiblissement : personne ne sait lesquels son groupe a posés. Seul, ou quand il tient, il l’a de face. Plus de cinq niveaux sous lui, ou seul contre un niveau 62 ou 63, qui est un mannequin d’entraînement, la cible réglée reste ;
 - **le temps est celui où il s’est battu**, comme avant le niveau 60, sauf contre un boss. Moins de dix secondes ne se comparent à rien ;
 - **ce qui revient en deux minutes ou plus** ne compte que s’il s’en est servi dans ce combat (`options.cooldowns`). La page dit toujours ce qu’il n’a pas utilisé.
 

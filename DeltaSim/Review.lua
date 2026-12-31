@@ -497,6 +497,8 @@ local function against(q)
  if not low then
   -- Far below him, it dies before anything can be said: the levels that the fights know stop there.
   if foe.level<60-FAR then return end
+  -- Alone against a level 62 or more: a training dummy. It stands for the one that he set on his page.
+  if foe.level>=62 and not query(IsInGroup) then return end
   if query(IsInGroup) and not (S.roles.now and S.roles.now.side=="hold") then foe.front=nil end
  end
  q.met,q.snapshot.target=true,foe

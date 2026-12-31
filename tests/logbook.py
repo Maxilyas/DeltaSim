@@ -439,6 +439,8 @@ assert(not r.common and r.boss and not select(2,Rv.rate(r)))
 raided=true;r=fight();assert(not r.common and r.snapshot.target.level==DeltaSimDB.target.level);raided=false
 -- A creature far below him compares with nothing of its own.
 r=fight{target={level=31,rank="normal",id=8,name="Rat"}};assert(not r.common)
+-- A training dummy stands for the boss of the page.
+grouped=false;r=fight{target={level=63,rank="elite",id=9,name="Mannequin"}};assert(not r.common and r.snapshot.target.level==DeltaSimDB.target.level);grouped=true
 ''',name="dungeon "+token)
     print("Level 60 out of a raid: the creature that was there, the time when he fought, what he used, every row OK")
 def off():
