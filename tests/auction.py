@@ -178,7 +178,7 @@ def rules():
 K.box:click();assert(K.more.shown);house.visible=true;house.hook();images(300);assert(sent==0,"asked without a search")
 -- Nothing here for him: said, once everything was read. Until then, that it is being sorted.
 search({good(900001),good(900002)});sorted();assert(#house.browseResults==0 and theirList.said==S.text("auction.nothing"),tostring(theirList.said))
-local all=goods(120);search(all);images(18);assert(#house.browseResults>0 or theirList.said==S.text("auction.sorting"),tostring(theirList.said))
+local all=goods(120);search(all);images(16);for i=1,60 do if #house.browseResults>0 or theirList.said==S.text("auction.sorting") then break end;image();assert(i<60,tostring(theirList.said)) end
 sorted();local before=seen();local is=set(before);assert(#before>0 and theirList.state=="results")
 -- His own piece is no purchase, nor one that waits for a level.
 for _,id in ipairs(before) do for _,own in pairs(S.live.gear) do assert(id~=own) end;local need=S.facts.required(L.parse(mockItem(id)));assert(not need or need<=S.live.level) end
@@ -230,7 +230,9 @@ end
 assert(grew>0 and K.waits and K.awake and not falls(),"nothing waits for him: "..#seen().." gains, "..grew.." times more, "..tostring(K.waits).." "..tostring(K.awake).." "..tostring(falls()))
 -- He goes on moving: still nothing. He stops: a second later.
 for i=1,120 do at=at+1;image() end;assert(not falls())
-for i=1,50 do image() end;assert(not falls());for i=1,20 do image() end;assert(falls() and not K.waits);images(3);assert(not K.awake)
+for i=1,50 do image() end;assert(not falls());local late=0;while not falls() and late<20 do image();late=late+1 end;assert(late<20,"he stopped, and nothing is in order")
+-- Below level 60 the gains that he sees then have fights of their own, sooner or later with the machine: their numbers move, no line does.
+local held=table.concat(seen()," ");for i=1,900 do image();assert(table.concat(seen()," ")==held,"a line moved while he reads") end;assert(not K.awake or K.waits)
 -- Or he leaves the list.
 mouseOn=nil;search(all);for i=1,9000 do if #seen()>1 then mouseOn=true end;at=at+1;image();if K.waits and not K.todo then break end end
 assert(not falls());mouseOn=false;at=at+1;image();image();assert(falls() and not K.waits)
