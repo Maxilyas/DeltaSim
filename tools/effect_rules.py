@@ -25,9 +25,9 @@ def build(items,spells,field,lua):
         row=byid[i];e=row['itemEffects'][0];sid=e['buffId'];data=spells[sid]
         proc=e['proc']
         ppm=proc.get('ppm')
-        # Three listeners store their PPM on the *trigger*, not the fired spell.
-        if i in (9419,274647,280573):
-            trigger={9419:1293980,274647:1294644,280573:1309322}[i]
+        # Four listeners store their PPM on the *trigger*, not the fired spell.
+        if i in (9419,274647,280573,278990):
+            trigger={9419:1293980,274647:1294644,280573:1309322,278990:1309320}[i]
             assert str(trigger) in e['buffName'] and str(sid) in spells[trigger]
             ppm=field(spells[trigger],'RPPM')
             assert ppm>0 and 'ProcChancePPM' in spells[trigger]
@@ -38,7 +38,7 @@ def build(items,spells,field,lua):
         if not ppm:
             info['rate'][i]=True
             rule.update(rateKey=i)
-        if i in (9419,274647):rule['harmfulCast']=True
+        if i in (9419,274647,278990):rule['harmfulCast']=True
         if i in (280573,278990):rule['mob']=2
         # It hears every landing, those that deal nothing included (items_trinkets.go, ZeroDamageLandings).
         if i==280573:rule['lands']=True
@@ -114,7 +114,7 @@ def build(items,spells,field,lua):
     # A poison is a proc: an aura hears it only when it can proc from procs, Wrath of Cenarius alone (Extras.lua).
     add(22268,{},'8 % par sort hostile, pas par poison · +35 puissance des sorts, doublée contre les draconiens')
     add(21190,{},'5 % par poison qui touche · +132 puissance des sorts pendant 10 s')
-    for i,ppm,damage,spread,both,icd in [(260205,2.95,75,6,True,0),(269741,1.6,105,21,True,0),(278304,2.8,154,31,False,.1),(17780,1.8,112,0,False,.1),(5028,2,56,0,False,0)]:
+    for i,ppm,damage,spread,both,icd in [(260205,2.95,75,6,True,0),(269741,1.6,105,21,True,0),(278304,2.65,154,31,False,.1),(17780,1.8,112,0,False,.1),(5028,2,56,0,False,0)]:
         rule=dict(hears='both' if both else 'spell',kind='damage',ppm=ppm,icd=icd,magic=True,canCrit=True,min=damage-spread,max=damage+spread,spell=byid[i]['itemEffects'][0]['buffId'])
         # items_trinkets.go, furbolgs: the brooch only stings them, family 15.
         if i==269741:rule['onlyFamily']=15

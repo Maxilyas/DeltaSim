@@ -1,6 +1,6 @@
 -- The Druid who fights with spells: Balance. The clock is in CasterEngine.lua, the sheet in CasterProfiles.lua, what every
 -- caster shares in Casters.lua. His own numbers are here, in the layout of that file, from the spell rows of WoWSims Forever
--- a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT): tests/druid.py compares them. The list of priorities is the one of its page
+-- e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT): tests/druid.py compares them. The list of priorities is the one of its page
 -- (ui/specs/druid/balance/defaults.siml), with the choices of the player as conditions. docs/DRUIDE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="DRUID" or not class.combat then return end

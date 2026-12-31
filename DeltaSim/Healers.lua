@@ -60,9 +60,9 @@ H.own(M,"raid",{arcaneIntellect=true,markOfTheWild=true,powerWordFortitude=true,
 H.own(M,"food",{[12662]=true,[13444]=true,[249869]=true,[250328]=true,[250333]=true,[250337]=true,[250338]=true,[250341]=true,[250351]=true})
 H.own(D,"oil",20747)
 -- Pieces and enchants, in the layout of Casters.lua: what a heal sets off in WoWSims, and what it gives to a heal. What hurts somebody, a mirror
--- or a seed that points to a flower give nothing (idle). What helps and that nothing measures is said (open): spells that cost less mana
--- (940, 11832), more healing received (278208), a shield for each heal (21625), and the pieces that heal by themselves (1713, 8346, 18637, 19990, 266153, 280065).
-H.open={[940]=true,[1713]=true,[8346]=true,[11832]=true,[18637]=true,[19990]=true,[21625]=true,[266153]=true,[278208]=true,[280065]=true}
+-- or a seed that points to a flower give nothing (idle). What helps and that nothing measures is said (open): more
+-- healing received (278208), a shield for each heal (21625), and the pieces that heal by themselves (1713, 8346, 18637, 19990, 266153, 280065).
+H.open={[1713]=true,[8346]=true,[18637]=true,[19990]=true,[21625]=true,[266153]=true,[278208]=true,[280065]=true}
 local uses,procs,idle={},{},M.copy(X.idle)
 for _,list in ipairs({X.uses,X.procs,X.low}) do for id in pairs(list) do idle[id]=true end end
 for _,id in ipairs({867,5198,7734,9492,10455,10725,10844,13353,13382,16022,17067,18082,269741,274647,274759,274760,277844,277910,278990,286014}) do idle[id]=true end
@@ -70,6 +70,7 @@ for id,row in pairs(X.uses) do if row.mana then uses[id]=row end end
 for _,id in ipairs({19339,270226,272438,272439,284042}) do uses[id]=X.uses[id] end
 local function gives(id,row) uses[id]=setmetatable(row,{__index=X.uses[id]}) end
 gives(18820,{stats={heal=175}});gives(19950,{step=34});gives(22678,{step=75,lands=true});gives(23046,{stats={heal=130}})
+for _,id in ipairs({940,11832}) do uses[id]=X.uses[id] end
 uses[20636]={spell=24998,dur=15,cd=90,stats={heal=350}}
 uses[23047]={spell=28780,dur=30,cd=120,stats={heal=450},casts=5}
 uses[19958]={spell=24546,dur=15,cd=180,only="PRIEST",key="rapidHealing"}

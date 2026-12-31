@@ -127,7 +127,7 @@ local T={
  ["buff.manaTideTotems.tip"]="605 mana / 5 s pendant 13 s",["buff.innervates.tip"]="Mana cinq fois plus vite, 20 s",["buff.powerInfusions.tip"]="+20 % de dégâts, 15 s",
  ["use.12217"]="Souffle de feu",["use.250951"]="Nuage toxique",["use.8956"]="Feu toutes les 3 s, relance ton coup d’arme",["use.12450"]="3 % de hâte pendant 20 s",["use.7676"]="+100 énergie",
  ["use.zone"]="Bonus selon la zone",["use.target"]="Bonus selon la cible",
- ["effect.between"]="%d à %d",["effect.or"]="ou",["effect.seconds"]="%d s",["effect.minutes"]="%s min",["effect.mana"]="%s mana",["effect.times"]="%d × %s",
+ ["effect.between"]="%d à %d",["effect.or"]="ou",["effect.cheaper"]="chaque sort coûte %d mana de moins",["effect.demons"]="contre les démons seulement",["effect.seconds"]="%d s",["effect.minutes"]="%s min",["effect.mana"]="%s mana",["effect.times"]="%d × %s",
  ["effect.during"]="%s pendant %d s",["effect.untilCrit"]="%s jusqu’à un critique, %d s au plus",["effect.falls"]="+%d dégâts des sorts, %d de moins à chaque sort",["effect.climbs"]="+%d dégâts des sorts à chaque sort, jusqu’à %d fois",
  ["effect.sure"]="le sort suivant est critique",["effect.spirit"]="Esprit doublé pendant %d s",["effect.blackBook"]="dégâts de ton démon doublés",["effect.massiveDestruction"]="+10 % de critique en Destruction",
  ["effect.arcanePotency"]="+5 % de critique en Arcanes, +50 % de dégâts critiques",["effect.natureAligned"]="+20 % de dégâts, sorts 20 % plus chers",

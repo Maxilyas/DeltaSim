@@ -1,6 +1,6 @@
 # Le Druide
 
-Ses quatre rôles se battent au niveau 60, les trois premiers comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. [L’Ours](#lours) tient le boss avec sa rage, sur le moteur du Chat, et il est jugé sur ce qu’il encaisse. [Restauration](#restauration) soigne avec le moteur d’Équilibre, et il est jugé sur ce que sa mana peut tenir. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
+Ses quatre rôles se battent au niveau 60, les trois premiers comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. [L’Ours](#lours) tient le boss avec sa rage, sur le moteur du Chat, et il est jugé sur ce qu’il encaisse. [Restauration](#restauration) soigne avec le moteur d’Équilibre, et il est jugé sur ce que sa mana peut tenir. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
 
 En bref : pour les deux premiers, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et sous 0,4 % pour chacune des trois mesures de l’Ours. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
 
@@ -71,7 +71,7 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/druid.py` les véri
 
 - Personne ne bouge et rien n’interrompt un sort. Lucioles, Écorce et Emprise de la nature ne sont pas lancées, comme dans la liste de WoWSims.
 - **L’Innervation** : sa liste la lance sous 40 % de mana. En raid, au bout de trois minutes, elle lui coûte alors 2 DPS au lieu d’en rapporter : la mana du groupe lui suffit. La salle Adversaire le mesure pour sa fiche.
-- « Un effet n’est pas compté » s’affiche pour 32 pièces : celles qui invoquent, et Robes of Insight, Burst of Knowledge, Major Recombobulator, Skum’s Bucket, Six Demon Bag, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Mysticbloom Seed, Chained Essence of Eranikus, Everlook Pathcarver, Everlook Delivery Bot, Left Tusk of Umbrinoth, Scented Runewood Brooch, Zum’rah’s Vexing Cane, Gloves of Holy Might, Helm of Fire, Twisted Bough of the World Tree et Taldramir, the Whispering Wood. Une invocation compte si le joueur entre ses dégâts.
+- « Un effet n’est pas compté » s’affiche pour 30 pièces : celles qui invoquent, et Major Recombobulator, Skum’s Bucket, Six Demon Bag, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Mysticbloom Seed, Chained Essence of Eranikus, Everlook Pathcarver, Everlook Delivery Bot, Scented Runewood Brooch, Zum’rah’s Vexing Cane, Gloves of Holy Might, Helm of Fire, Twisted Bough of the World Tree et Taldramir, the Whispering Wood. Une invocation compte si le joueur entre ses dégâts.
 - **Trois ensembles** sont annoncés de même : Blood Tiger Harness, dont le bonus demande un métier, Rotmender’s Raiment à quatre pièces, Violet Sorcerer’s Vestments à quatre et cinq. Le bonus de Bloodvine Garb, qui demande aussi un métier, est compté, comme pour le Mage.
 - Les idoles des autres rôles, le coup d’une arme et ce qui arrive quand il est frappé ne changent rien à ces combats : ces pièces n’affaiblissent aucune réponse.
 - L’Innervation ne tire pas les 200 points de mana de Wildheart, une chance sur quarante, une ou deux fois par combat.
@@ -85,7 +85,7 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/druid.py` les véri
 
 ## Le Chat
 
-Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
+Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
 
 En bref : l’écart moyen avec WoWSims est de 0,08 % à une cible et de 0,06 % à plusieurs, presque tout du hasard. Un combat coûte les deux tiers de celui du Voleur.
 

@@ -1,6 +1,6 @@
 -- The Paladin who heals, at level 60: the numbers of his heals and the way he casts them. What every healer shares is in Healers.lua, the
 -- clock in CasterEngine.lua. When he strikes he has another engine (PaladinCombat.lua, Stage.lua). The numbers are those of WoWSims Forever
--- a04b1478e8bd6305b8d318d51195fcb369f7fe2c (MIT); tests/heals.py compares them with the spell rows of that revision, and
+-- e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb (MIT); tests/heals.py compares them with the spell rows of that revision, and
 -- tests/heal_paladin.py the fights with its own. docs/VOLEUR-CHASSEUR-PALADIN.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="PALADIN" or not class.combat or not class.combat.healer then return end

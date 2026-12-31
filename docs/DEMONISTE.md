@@ -1,6 +1,6 @@
 # Le Démoniste et son démon
 
-Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue ses combats à son niveau, et ses statistiques ont leurs propres poids.
+Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue ses combats à son niveau, et ses statistiques ont leurs propres poids.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte moins cher que celui du Voleur, et l’horloge est celle du [Mage](MAGE.md). Sa vie n’est jamais comptée : Connexion suppose que quelqu’un le soigne, et la page Combat le dit.
 
@@ -117,7 +117,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces. `tests/warlock.py` 
 - **Sa vie.** Connexion et Flammes infernales lui coûtent de la vie : elle n’est jamais comptée. Une Connexion prend plus de 400 points.
 - **Drain de vie, Drain d’âme, Pluie de feu et Peur** ne sont dans aucune liste de la référence. Ils n’ont pas de combat ici.
 - **Invoquer un autre démon pendant le combat** n’est pas joué. Le Doomguard de Bane of Doom non plus : WoWSims ne le compte pas.
-- **Plusieurs cibles** : Bane of Havoc ne recopie pas les coups des bijoux.
+- **Plusieurs cibles** : Bane of Havoc ne recopie pas les coups des bijoux. Sa copie [perd 8,4 %](CLASSES.md#ce-qui-est-fait-dun-coup) contre un boss.
 - **Liste avec Wrack** : dans WoWSims, une ligne éteinte empêche Eureka! et Heart of the Scale de servir. Ici ils suivent la règle de ses voisins : les trois fléaux en place. Avec plusieurs cibles, elle ne se sert ni de Fureur sanguinaire, ni de Weakness Analyzer, ni de la potion de dégâts, comme dans WoWSims.
 - **Temps de réaction** : dans les listes de Démonologie et de Destruction, un bijou part avec le sort suivant plutôt qu’au milieu d’une recharge.
 - « Un effet n’est pas compté » s’affiche pour [les mêmes pièces que chez le Mage](MAGE.md#limites), et pour Pimgib’s Collar, dont personne n’a mesuré l’effet.
@@ -135,8 +135,7 @@ WoWSims dit lui-même ne pas être sûr de ces points (`sim/warlock`, « TODO »
 - si le critique du maître passe vraiment à son démon ;
 - si Lien spirituel et les dégâts du démon comptent dans la Marque démoniaque ;
 - si Bane of Agony lit la puissance à chaque battement ;
-- si l’Immolation d’un autre Démoniste suffit à Incinérer ;
-- si les 20 % de Demonheart s’ajoutent à Connexion améliorée, ou la multiplient.
+- si l’Immolation d’un autre Démoniste suffit à Incinérer.
 
 Et, propre à DeltaSim : l’ordre de ses sorts et son rythme se jugent avec « Mes vrais combats », et les noms français de Wrack, Bane of Agony, Bane of Doom et Bane of Havoc viennent du client. Hors du jeu, ils restent en anglais.
 

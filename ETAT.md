@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.49.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous leurs rôles. Le [Guerrier](docs/GUERRIER.md#protection), le [Paladin Protection](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-protection) et le [Druide Ours](docs/DRUIDE.md#lours) se battent : le temps qu’ils tiennent, leur menace, leurs dégâts. Le [Prêtre Discipline ou Sacré](docs/PRETRE.md#discipline-et-sacré), le [Paladin Sacré](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-sacré), le [Chaman](docs/CHAMAN.md#le-chaman-restauration) et le [Druide Restauration](docs/DRUIDE.md#restauration) aussi : les soins par seconde que leur mana peut tenir. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta, les trois tanks [leur survie](docs/AVANT-60.md#les-trois-tanks) ou, s’ils le demandent, [leurs dégâts](docs/AVANT-60.md#les-dégâts-dun-tank), et les quatre soigneurs [leurs soins](docs/AVANT-60.md#les-quatre-soigneurs). Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.49.1** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous leurs rôles. Le [Guerrier](docs/GUERRIER.md#protection), le [Paladin Protection](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-protection) et le [Druide Ours](docs/DRUIDE.md#lours) se battent : le temps qu’ils tiennent, leur menace, leurs dégâts. Le [Prêtre Discipline ou Sacré](docs/PRETRE.md#discipline-et-sacré), le [Paladin Sacré](docs/VOLEUR-CHASSEUR-PALADIN.md#le-paladin-sacré), le [Chaman](docs/CHAMAN.md#le-chaman-restauration) et le [Druide Restauration](docs/DRUIDE.md#restauration) aussi : les soins par seconde que leur mana peut tenir. Dès le niveau 10, les rôles qui se battent ont [un DPS à leur niveau](docs/AVANT-60.md), en bêta, les trois tanks [leur survie](docs/AVANT-60.md#les-trois-tanks) ou, s’ils le demandent, [leurs dégâts](docs/AVANT-60.md#les-dégâts-dun-tank), et les quatre soigneurs [leurs soins](docs/AVANT-60.md#les-quatre-soigneurs). Tout tient dans l’infobulle, et rien ne s’ouvre sans être demandé. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -9,26 +9,26 @@ L’écart avec [WoWSims Forever](https://github.com/wowsims/forever), sur les m
 <!-- mesures:debut -->
 | Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Voleur | 28 | 0,12 % | 0,35 % | 0,30 % | — | 0,14 % | 0,23 % | — |
+| Voleur | 28 | 0,12 % | 0,35 % | 0,30 % | — | 0,15 % | 0,36 % | — |
 | Chasseur | 35 | 0,21 % | 0,56 % | 0,50 % | 0,76 DPS | 0,23 % | 0,57 % | 0,23 % |
 | Paladin | 14 | 0,24 % | 0,50 % | 0,50 % | 0,50 DPS | 0,34 % | 0,68 % | 0,19 % |
-| Guerrier | 46 | 0,17 % | 0,53 % | 0,50 % | 0,77 DPS | 0,13 % | 0,31 % | 0,19 % |
-| Mage | 72 | 0,18 % | 0,55 % | 0,50 % | 0,70 DPS | 0,18 % | 0,41 % | 0,20 % |
+| Guerrier | 46 | 0,14 % | 0,53 % | 0,50 % | 0,90 DPS | 0,11 % | 0,31 % | 0,15 % |
+| Mage | 72 | 0,18 % | 0,55 % | 0,50 % | 0,70 DPS | 0,17 % | 0,39 % | 0,20 % |
 | Prêtre Ombre | 35 | 0,13 % | 0,40 % | 0,50 % | 0,49 DPS | 0,04 % | 0,07 % | 0,12 % |
-| Prêtre Châtiment | 35 | 0,13 % | 0,55 % | 0,50 % | 0,34 DPS | 0,19 % | 0,29 % | 0,12 % |
-| Chaman Élémentaire | 28 | 0,11 % | 0,35 % | 0,50 % | 0,25 DPS | 0,13 % | 0,17 % | 0,13 % |
+| Prêtre Châtiment | 35 | 0,12 % | 0,55 % | 0,50 % | 0,27 DPS | 0,16 % | 0,23 % | 0,13 % |
+| Chaman Élémentaire | 28 | 0,10 % | 0,28 % | 0,50 % | 0,30 DPS | 0,13 % | 0,17 % | 0,10 % |
 | Druide Équilibre | 23 | 0,12 % | 0,49 % | 0,50 % | 0,49 DPS | 0,08 % | 0,16 % | 0,12 % |
-| Démoniste | 75 | 0,13 % | 0,51 % | 0,50 % | 0,49 DPS | 0,14 % | 0,51 % | 0,13 % |
-| Chaman Amélioration | 28 | 0,12 % | 0,37 % | 0,30 % | 0,52 DPS | 0,09 % | 0,25 % | 0,14 % |
-| Druide Chat | 50 | 0,08 % | 0,25 % | 0,30 % | 0,30 DPS | 0,06 % | 0,15 % | 0,05 % |
+| Démoniste | 75 | 0,14 % | 0,51 % | 0,50 % | 0,50 DPS | 0,14 % | 0,54 % | 0,13 % |
+| Chaman Amélioration | 28 | 0,13 % | 0,51 % | 0,30 % | — | 0,11 % | 0,28 % | 0,13 % |
+| Druide Chat | 50 | 0,07 % | 0,31 % | 0,30 % | 0,29 DPS | 0,06 % | 0,15 % | 0,06 % |
 
 Familiers du Chasseur, écart moyen sur le total de dix-neuf familles : 0,20 %.
 
-Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Survie mêlée · pré-raid · 45 s, en raid, +0,56 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Horion sacré · pré-raid · 45 s, en raid, +0,50 % ; Armes · phase 1 · 45 s, seul, -0,49 % ; Horion sacré · bijou retiré · 180 s, en raid, +0,48 %.
+Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Survie mêlée · pré-raid · 45 s, en raid, +0,56 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Horion sacré · pré-raid · 45 s, en raid, +0,50 % ; Horion sacré · bijou retiré · 180 s, en raid, +0,48 % ; Armes · pré-raid · 45 s, seul, -0,47 %.
 
-Pires changements de pièce, DeltaSim contre WoWSims, en DPS : Armes · arme remplacée, +10,1 contre +12,3 ; Fureur, deux armes · arme gauche remplacée, +13,6 contre +11,5 ; Survie mêlée · torse retiré, -27,6 contre -29,6 ; Fureur, arme à deux mains · arme remplacée, +19,4 contre +21,0.
+Pires changements de pièce, DeltaSim contre WoWSims, en DPS : Armes · arme remplacée, +10,9 contre +13,9 ; Survie mêlée · torse retiré, -27,6 contre -29,6 ; Fureur, arme à deux mains · arme remplacée, +19,4 contre +21,0 ; Armes · torse retiré, -43,4 contre -41,9.
 
-Révision de référence : `a04b1478e8bd6305b8d318d51195fcb369f7fe2c`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000), le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1.
+Révision de référence : `e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000), le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1.
 <!-- mesures:fin -->
 
 Chaque cas est dans [VALIDATION.md](VALIDATION.md). Ceux des soigneurs, en soins par seconde, sont dans les pages [du Prêtre](docs/PRETRE.md#ses-écarts), [du Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md#ses-écarts) et [du Chaman](docs/CHAMAN.md#ses-soins-à-côté-de-la-référence). Le Druide Restauration n’a pas de référence : il est comparé à [168 combats de vrais raids](docs/DRUIDE.md#ses-soins-à-côté-de-vrais-raids). Une bonne moyenne ne suffit pas : les plus grands écarts, leurs causes connues et ce que personne n’a compris sont dans la page de chaque classe : [Voleur, Chasseur et Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md#où-lécart-reste-le-plus-grand), [Guerrier](docs/GUERRIER.md#limites), [Mage](docs/MAGE.md#écarts-mesurés), [Démoniste](docs/DEMONISTE.md#écarts-mesurés), [Prêtre](docs/PRETRE.md#écarts-mesurés), [Chaman](docs/CHAMAN.md#écarts-mesurés), [Druide Équilibre](docs/DRUIDE.md#écarts-mesurés) et [Druide Chat](docs/DRUIDE.md#ses-écarts).

@@ -708,6 +708,7 @@ function D.fight(c,f,own,k)
   local biteHit,bleed=attack("Mongoose Bite","special",nil,2+edge),attack("Lacerating Strikes","bleed")
   local fangs,cut,force=K.mongoose and K.mongoose.points,K.clip and K.clip.points,K.arcane and K.arcane.points
   local wound
+  local made=DeltaSimEngine.Made(p.target.level)
   -- The bleed's ticks can crit like the bite itself (reference log: 36 and 83 from one bite).
   local lost=loss(mh,p.crit+savage)
   local function lacerate()
@@ -720,7 +721,7 @@ function D.fight(c,f,own,k)
    landed(t,amount,"prey mh",mhSpecial)
    -- The bite closes the window after its hit, so that hit cannot reopen it (mongoose_bite.go).
    prey=0
-   if amount>0 and T.laceratingStrikes then wound=amount;dot("lacerate",7,3,lacerate) end
+   if amount>0 and T.laceratingStrikes then wound=amount*made;dot("lacerate",7,3,lacerate) end
   end
   local kickHit,clipHit=attack("Strider Kick","special",nil,2+edge),attack("Wing Clip","special",nil,2+edge)
   striderKick=function(t)

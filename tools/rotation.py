@@ -4,7 +4,7 @@ Ordinary Lua expressions: no loadstring, no interpretation of user code. What th
 the options of a profile decide is computed once, when the profile is prepared (locals k1, k2...). A pass only
 evaluates what changes during a fight, passed as arguments: an argument or an upvalue costs far less than a field.
 Run alone with `python tools/rotation.py`, or through tools/generate.py."""
-import json,subprocess,sys
+import json,re,subprocess,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import eol
@@ -19,6 +19,7 @@ READY={13877:'bf',13750:'ar',20572:'bloodFury',1259799:'elune',1259812:'eureka',
 AURA={6774:'snd',13877:'bf',1325758:'mark',11198:'expose',11290:'garrote',11275:'rupture',16511:'hemo',1329326:'ghost',13750:'ar',1259799:'elune',1259812:'eureka'}
 # No spell of the list goes while the global cooldown runs: each one that has none is a major cooldown, and waits for it
 # (apl_actions_casting.go, majorCooldownWaits), but for the second of a sequence.
+SETS={1301708:(2099,5)} # Grimstitch Armor, five pieces: Eviscerate and Death Mark cost five energy less
 OPS=dict(OpGe='>=',OpLe='<=',OpLt='<',OpGt='>',OpEq='==',OpAdd='+')
 
 class Node:
@@ -77,6 +78,10 @@ class Compiler:
         if k=='talentIsKnown':
             t=v['talentId'];key=self.talent[t['spellId']]
             return Node(f'(T.{key} or 0) >= {t["rank"]}' if t.get('rank') else f'T.{key} ~= nil',True)
+        # The bonus of a set (item_sets_auto_gen.go): the profile counts its pieces.
+        if k=='auraIsKnown':
+            of,pieces=SETS[v['auraId']['spellId']]
+            return Node(f'(c.profile.sets[{of}] or 0) >= {pieces}',True)
         if k in ('dotIsActive','auraIsActive'):
             id=v.get('auraId',v.get('spellId'))['spellId']
             return Node('coldBlood') if id==14177 else Node(f'(t < {AURA[id]}Until)')
@@ -161,6 +166,19 @@ class Compiler:
         return [([0],when,'cooldowns()')]
     def negated(self,name):
         return Node(None,False,'not',[self.expr({'variableRef':{'name':name}})])
+    def least(self,node):
+        """Five points, fewer when the profile says so: one number, the lowest that applies. A pass may read sixty locals of the
+        prepared rotation, no more (Lua 5.1)."""
+        steps,rest,most=[],[],None
+        for p in node.parts:
+            moving=[q for q in p.parts if not q.static] if p.kind=='and' else [p]
+            m=len(moving)==1 and re.fullmatch(r'\(cp >= (\d)\)',moving[0].text or '')
+            if not m:rest.append(p)
+            elif p.kind=='and':steps.append((int(m[1]),Node(None,True,'and',[q for q in p.parts if q.static])))
+            else:most=int(m[1])
+        assert most and all(n<most for n,_ in steps)
+        text=' or '.join([self.static(c)+' and %d'%n for n,c in sorted(steps,key=lambda s:s[0])]+[str(most)])
+        return join('or',[Node(None,False,'points',[Node(text,True)])]+rest)
     def finisher(self,when):
         """evisCP replaces the combo point rule, ruptureMode 2 the wait for Rupture."""
         points=[n for n in when.parts if n.kind=='or' and any(p.text=='(cp >= 5)' for p in n.parts)]
@@ -170,7 +188,7 @@ class Compiler:
         end=Node('Fight About to End',False,'var')
         own=join('or',[Node(None,False,'points',[Node('c.evisCP',True)]),Node('coldBlood'),join('and',[end,Node('(cp >= 3)')])])
         rest=[n for n in when.parts if n is not points[0] and n is not blades[0]]
-        rest.append(join('or',[join('and',[Node(None,True,'not',[Node('c.evisCP',True)]),points[0]]),join('and',[Node('c.evisCP',True),own])]))
+        rest.append(join('or',[join('and',[Node(None,True,'not',[Node('c.evisCP',True)]),self.least(points[0])]),join('and',[Node('c.evisCP',True),own])]))
         rest.append(join('or',[Node('c.ruptureMode==2',True)]+list(blades[0].parts)))
         return join('and',rest)
     def body(self,lines,locked):

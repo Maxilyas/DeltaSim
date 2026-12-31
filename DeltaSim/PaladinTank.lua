@@ -176,13 +176,14 @@ function D.stand(c,f,own,k,K,s)
  local bubble={absorb=0,dur=30,under=2}
  local furyHit,furyJudge=holy("Seal of Fury",.082,"critOnly"),holy("Judgement of Fury",.352,"undodgeable")
  local pending=0
+ local made=DeltaSimEngine.Made(p.target.level)
  local function unleash(t)
   local n=pending
   pending=0
   for _=1,n do
    if seal=="fury" then
     local dealt=furyHit(t,(furious.hit+.082*f.sp)*s.improved)
-    if shield and dealt>0 then bubble.absorb=dealt;own.foe.use(bubble,.5) end
+    if shield and dealt>0 then bubble.absorb=dealt*made;own.foe.use(bubble,.5) end
     s.mhSeal(t,true)
    elseif seal=="righteous" then s.sealHit(t,"righteous",false,nil) end
   end
@@ -301,6 +302,7 @@ function D.stand(c,f,own,k,K,s)
   if not swift and not spend(costs.judge) then return false end
   if roll("sanctified")<s.often then gain(sealCost[seal]*s.refund) end
   if eternal>0 and not swift and roll("eternal")<.2 then fill(eternal) end -- item_sets.go
+  if s.lands then s.lands(t) end
   if seal=="fury" then
    if furyJudge(t,(furious.low+furious.width*roll("Judgement damage")+.352*f.sp)*s.improved*s.law,s.sure(t) and 100 or s.conviction)>0 then wise() end
   elseif seal=="righteous" then if s.judged(t)>0 then wise() end end

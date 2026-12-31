@@ -2,7 +2,7 @@
 
 Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, du Guerrier Armes, et du [Guerrier Protection](#protection), jugé sur le temps qu’il tient. Du niveau 10 au niveau 59, Armes et Fureur ont [un DPS à leur niveau, en bêta](AVANT-60.md) ; Protection garde ses statistiques.
 
-Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
+Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
 
 ## Écarts mesurés
 
@@ -91,6 +91,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 - Un sort d’objet rate selon les niveaux seuls. La compétence de l’arme n’y change rien.
 - Les huiles d’ombre et de givre gagnent des dégâts à chaque niveau depuis le premier.
 - Don d’Arthas ajoute ses 8 dégâts après les multiplicateurs, avant l’armure.
+- La frappe recopiée par Attaques circulaires [perd 8,4 %](CLASSES.md#ce-qui-est-fait-dun-coup) contre un boss.
 - La marque de Blackhand’s Breadth n’est que sur la première cible : les autres coups d’Enchaînement, de Tourbillon et d’Attaques circulaires n’en profitent pas (`rare.mark`).
 - Rien n’est lancé pendant la course du début, ni pendant l’incantation de Heurtoir.
 - Un lancer relance les coups d’arme (`sim/core/attack.go`, EV-0334) : l’Huile d’immolation, le lasso d’Infernal Lasso, et Heurtoir sans son talent. La main droite repart de zéro, la gauche de la moitié. La liste ne boit l’huile que quand rien d’autre ne part, deux à sept fois en trois minutes. En raid, avec la meilleure tenue, elle coûte 13 DPS à deux armes, 24 à deux mains, 22 pour Armes. Jusqu’à la 0.32, elle en rapportait 17.

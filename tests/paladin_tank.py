@@ -56,7 +56,7 @@ def blows():
     met=lambda block,value:blow(armor=ARMOR+3000,dodge=DODGE,taken=1,block=block,value=value)
     for gear,most in (({},value),({18:279247},int((105/20-1+100)*1.3))):
         near(6*beside(Fight(dict(holyShield=1),seconds=6,rolls=BLOCKED,gear=gear,**plain),"taken"),met(4.4,value)+met(34.4,most),gear)
-    near(beside(Fight(seconds=3,**plain),"taken")*3-beside(Fight(seconds=3),"taken")*3,29,"what one Seal of Fury deals, and absorbs")
+    near(beside(Fight(seconds=3,**plain),"taken")*3-beside(Fight(seconds=3),"taken")*3,29*4365/4763,"what one Seal of Fury deals, less the health of three levels, and absorbs")
     print("Blows of the boss on a Paladin: Righteous Fury, defense, armor, his shield, Holy Shield, its relic OK")
 def techniques():
     """What he casts, what it costs and when it comes back (holy_shield.go, seal_of_fury.go, judgement.go, holy_strike.go)."""

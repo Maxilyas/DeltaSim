@@ -165,8 +165,8 @@ def spec(path):
         return re.findall(r'(?:Pseudo)?Stat\.(?:Pseudo)?Stat(\w+)',m[1]) if m else []
     who,which=path.split('/')
     code=(repo/'ui/sim/player/specs'/(who+'.ts')).read_text(encoding='utf8')
-    link=code[code.index("getSpecSitePath('%s', '%s')"%(who,which)):]
-    flag=lambda n:re.search(r'static '+n+r' = (true|false);',link)[1]=='true'
+    link=code[code.index("getSpecSitePath('%s', '%s')"%(who,which)):].split('\n});',1)[0]
+    flag=lambda n:n+': true' in link # only what is true is written
     return named('epStats')+[n for n in named('epPseudoStats') if not n.startswith('SchoolHit') or who=='paladin'],'hold' if flag('isTankSpec') else 'heal' if flag('isHealingSpec') else 'kill'
 def weights(path,marker,ways,counts,forms):
     """Published weights, rounded, for the statistics of the role alone. A rating raises the blows and the spells: when
@@ -214,7 +214,7 @@ def caps(key,path,weights,two=False,aim=None):
     text=(SPECS/path/'spec.ts').read_text(encoding='utf8')
     # The constants of Mechanics are worth one rating each: a cap is given for a per cent.
     steps={}
-    for name,cap in re.findall(r'\.withPseudoStat\(PseudoStat\.PseudoStat(\w+), ([\d.]+)\)',text):steps[name]=[[float(cap),0]]
+    for name,cap in re.findall(r'\.withPseudoStat\(PseudoStat\.PseudoStat(\w+), ([\d.]+)\)',text)+re.findall(r'\[PseudoStat\.PseudoStat(\w+)\]: ([\d.]+)',''.join(re.findall(r'statCaps: Stats\.fromMap\((.*?)\)',text,re.S))):steps[name]=[[float(cap),0]]
     for name,points,after in re.findall(r'StatCap\.fromPseudoStat\(PseudoStat\.PseudoStat(\w+), \{\s*breakpoints: \[([^\]]*)\],.*?postCapEPs: \[([^\]]*)\]',text,re.S):
         rates=[float(v.split(' * ')[0]) for v in after.split(',')]
         assert all(v.split(' * ')[1:] in ([],['Mechanics.HIT_RATING_PER_HIT_PERCENT']) for v in after.split(',')),path
@@ -258,7 +258,7 @@ def code(path,marker=None):
     text=read(path)
     if path.endswith('.siml'):return re.search(r'^talents "([\d-]+)"',text,re.M)[1]
     if path.endswith('.json'):return json.loads(text)['player']['talentsString']
-    return re.search(r'export const '+marker+r'\b.*?talentsString: \'([\d-]+)\'',text,re.S)[1]
+    return re.search(r'export const '+marker+r'\b[^;]*?\'([\d-]{8,})\'',text,re.S)[1]
 # Each role: its key, the spec of the reference that says what counts, its tree, the schools it deals when the spec
 # covers several, its weights [key, file, constant, for two hands] and its builds [key, talents, outfits by tier]. The words are in
 # Texts.lua: role.<class>.<key>, points.<class>.<key>, build.<class>.<key>.
@@ -306,7 +306,7 @@ PLAIN={
    builds=[('holy',('paladin/holy/presets.ts','HolyTalents'),dict(pre='paladin/holy/gear_sets/default.gear.json'))]),
   dict(key='tank',spec='paladin/protection',tree=2,weights=[],
    builds=[('tank',('paladin/protection/defaults.siml',),dict(pre='paladin/protection/gear_sets/default.gear.siml',bis='paladin/protection/gear_sets/balanced_bis.gear.siml')),
-    ('threat',('paladin/protection/defaults.siml',),dict(bis='paladin/protection/gear_sets/offensive_bis.gear.siml'))])],
+    ('threat',('paladin/protection/defaults.siml',),dict(bis='paladin/protection/gear_sets/offensive_prebis.gear.siml'))])],
   # The same talents as the raid build at level 60, in the order of who levels: ten points, first those that give mana back,
   # open Seal of Command at level 20 instead of 24, then come his steps. A tenth less time from one monster to the next between
   # levels 20 and 23, the same afterwards (docs/VOLEUR-CHASSEUR-PALADIN.md).
@@ -393,7 +393,7 @@ PLAIN={
   dict(key='balance',spec='druid/balance',tree=1,weights=[('balance','druid/balance/presets.ts','DefaultEpWeights')],
    builds=[('balance',('druid/balance/defaults.siml',),dict(pre='druid/balance/gear_sets/pre_raid.gear.siml',bis='druid/balance/defaults.siml'))]),
   dict(key='cat',spec='druid/feralcat',tree=2,weights=[('cat','druid/feral_ep.ts','CatEp')],forms=True,
-   builds=[('cat',('druid/feralcat/presets.ts','CatTalents'),dict(bis='druid/feralcat/gear_sets/cat.gear.siml')),('hybrid',('druid/feralcat/presets.ts','HybridTalents'),dict(bis='druid/feralcat/gear_sets/hybrid.gear.siml'))]),
+   builds=[('cat',('druid/feralcat/presets.ts','CatTalents'),dict(pre='druid/feralcat/gear_sets/cat.gear.siml',bis='druid/feralcat/gear_sets/phase_1.gear.siml')),('hybrid',('druid/feralcat/presets.ts','HybridTalents'),dict(bis='hybrid.gear.siml'))]),
   dict(key='bear',spec='druid/feralbear',tree=2,weights=[('bear','druid/feralbear/ep.ts','BearEp')],forms=True,
    builds=[('bear',('druid/feralbear/presets.ts','BearTalents'),dict(bis='druid/feralbear/gear_sets/bear.gear.siml'))]),
   dict(key='restoration',spec='druid/restoration',tree=3,also=['SpellDamage'],weights=[],

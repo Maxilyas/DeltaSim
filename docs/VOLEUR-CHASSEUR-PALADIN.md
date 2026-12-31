@@ -1,6 +1,6 @@
 # Le Voleur, le Chasseur et le Paladin
 
-Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Le Paladin se bat dans ses trois rôles : Vindicte, [Protection](#le-paladin-protection) et [Sacré](#le-paladin-sacré), qui a son propre moteur. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
+Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Le Paladin se bat dans ses trois rôles : Vindicte, [Protection](#le-paladin-protection) et [Sacré](#le-paladin-sacré), qui a son propre moteur. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
 
 | Fichier | Ce qu’il contient |
 | --- | --- |
@@ -40,7 +40,8 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 **Voleur.**
 
 - **Garrot, Rupture et Exposer l’armure**, en se posant, déclenchent le poison et les effets de l’arme, jamais ceux des autres pièces. **Marque de mort** ne déclenche que le Totem Furie-des-vents.
-- **Déluge de lames** recopie aussi la frappe de ce totem.
+- **Déluge de lames** recopie aussi la frappe de ce totem, moins [ce que perd une copie](CLASSES.md#ce-qui-est-fait-dun-coup) contre un boss.
+- **Le plafond de Marque de mort** lit le critique de la fiche. La pierre de la main droite y compte, celle de la main gauche non (`sim/rogue/death_mark.go`).
 - **Ses poisons sont des effets de l’arme.** Aucune pièce qui attend un sort ne les entend, ni Farraki Kris, ni Galgann’s Firehammer, ni Prism of Duality. Seul Wrath of Cenarius lance son dé à chaque poison, posé ou non. Leurs battements, eux, réveillent Bolt’s Charged Eyeball.
 - **Qui entend quoi.** Garrot et Rupture qui se posent réveillent aussi Blazefury Medallion, Darkmoon Card: Maelstrom et Badge of the Swarmguard. Le reste attend des dégâts.
 - **Les premiers coups** partent dans les 10 ms du temps de réaction. Une épée de 2,5 secondes frappe 72 fois en trois minutes, pas 73.
@@ -96,6 +97,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 
 - **Un sort vaut ses points du niveau 60.** Trois infobulles donnent ceux du niveau 65.
 - **Le Jugement d’autorité** peut rater, jamais être esquivé. **Marteau de courroux** a une recharge globale d’une seconde.
+- **Un Jugement atterrit comme un sort à part**, quoi que fasse le sceau : une pièce qui attend un sort offensif lance son dé une fois de plus (EV-0094). Sept pièces : Energetic Rod, Galgann’s Firehammer, Lord Sakrasis’ Scepter, Draconic Infused Emblem, Left Tusk of Umbrinoth, Soulrip Staff, Kindling Stave. Prism of Duality veut des dégâts et ne l’entend pas.
 - **Sans les cinq points de Champion de la Lumière**, le Marteau de courroux prend jusqu’à une seconde à lancer et fait repartir le coup blanc de zéro : il ne part que dans les deux dixièmes de seconde qui suivent un coup. Jusqu’à la 0.31, le moteur l’ignorait au niveau 60 et donnait à ces arbres 1 à 14 % de DPS de trop. Vingt combats les tiennent maintenant à 0,31 % de WoWSims au pire (`python tests/low_paladin.py --detail`).
 - **Sans Jugement du Croisé**, il pose son sceau avant d’engager et le juge en arrivant. Avec Horion sacré, il commence par Consécration.
 - **Le Sceau de piété** laisse rouler les effets de l’arme, pas ceux des bijoux, des talents ni du totem. Warblade of Caer Darrow et Thorncursed Grips, qui réagissent à tout, l’entendent aussi.

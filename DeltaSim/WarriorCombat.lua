@@ -653,14 +653,14 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  -- Swings
  ------------------------------------------------------------------------------
- local sweepLog=known[12723] and record("Sweeping Strikes")
+ local sweepLog,made=known[12723] and record("Sweeping Strikes"),E.Made(c.targetLevel)
  local sweepStrike
  -- Sweeping Strikes: the hit again on the next target, always, with the attacker's bonuses once more except the
  -- one of the weapon (talents_arms.go).
  local function sweep(dmg)
   if sweeps>0 and sweepUntil>t and targets(t)>1 then
    sweeps=sweeps-1
-   sweepLog.hits=sweepLog.hits+1;sweepLog.dmg=sweepLog.dmg+dmg*might/c.twoHand
+   sweepLog.hits=sweepLog.hits+1;sweepLog.dmg=sweepLog.dmg+dmg*might/c.twoHand*made
    if hears.mhSpecial[1] then hits(true,hears.mhSpecial,nil,false,true) end
    if extraHits then X.hits(true,true) end
   end

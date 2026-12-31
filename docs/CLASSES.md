@@ -53,6 +53,10 @@ Les neuf classes ont un moteur, et DeltaSim simule tous leurs rôles au niveau 6
 
 `tests/classes.py` contrôle les neuf classes à quatre niveaux, tant qu’elles attendent leurs combats. Sa partie `both` suit le Paladin, dont les trois rôles se battent avec deux moteurs : talents, barre, réglages, commandes, points, et l’aller-retour d’un rôle à l’autre, où chacun retrouve sa préparation et ses nombres. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/smite.py` et `tests/heals.py` celles d’une classe qui blesse et qui soigne avec le même moteur, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py`, `tests/cat.py`, `tests/druid_tank.py` et `tests/druid_heal.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
+## Ce qui est fait d’un coup
+
+Une copie, une brûlure, un saignement ou un bouclier **fait d’un coup** perd la vie que son niveau ajoute à la créature : 2,9 % au niveau 61, 5,7 % au 62, 8,4 % au 63 et au-dessus, rien au 60 et en dessous. Le coup lui-même ne perd rien. WoWSims l’a lu dans les combats de 236 joueurs (EV-0355, `LevelBasedDamageMultiplier`). Une seule fonction le dit, `E.Made` (`Engine.lua`), et six endroits s’en servent : Enflammer, Déluge de lames, Attaques circulaires, Bane of Havoc, Lacerating Strikes et le bouclier du Sceau de fureur. Un nouvel effet de cette famille doit l’appeler (`tests/combat_effects.py`).
+
 ## Les coups du boss
 
 Un tank est jugé sur ce qu’il encaisse. Tout ce qui le frappe est dans `Foe.lua`, un seul fichier pour le Guerrier Protection, le Paladin Protection et l’Ours ; un Guerrier seul devant une créature s’en sert aussi. Une classe n’écrit que ses techniques.

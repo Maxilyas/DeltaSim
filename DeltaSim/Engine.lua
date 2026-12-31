@@ -59,6 +59,13 @@ E.MOD, E.MUL = MOD, MUL
 -------------------------------------------------------------------------------
 -- Combat constants
 -------------------------------------------------------------------------------
+-- What is made of a hit on a creature above level 60 (a copy, a burn, a bleed, a shield) loses the health that its level adds. The hit itself
+-- does not (core/health.go, LevelBasedDamageMultiplier; EV-0355). Beyond 63, the levels count as 63.
+local HEALTH = { [61] = 4496, [62] = 4629, [63] = 4763 }
+function E.Made(level)
+	local health = HEALTH[min(63, level or 63)]
+	return health and 4365 / health or 1
+end
 E.mech = {
 	energyPerTick = 1,          -- energy.go: 1 energy every 100 ms, 10 per second
 	energyTick = 0.1,

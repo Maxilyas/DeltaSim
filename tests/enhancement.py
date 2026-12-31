@@ -255,8 +255,9 @@ assert(b[2].t>s[10].t and b[2].t<s[11].t,"the charges start again");assert(#only
 -- Stormstrike and Windfury Weapon give some, the strike of a Windfury Totem none.
 log=play({rich=true,talents={maelstromWeapon=5,stormstrike=1},options=but(quiet,"noBolt","noStorm","imbue"),luck={maelstrom=.49,windfury=.1}});assert(only(log.cast,"Lightning Bolt")[1].t<only(log.landed,"Main Hand")[2].t+.5)
 log=play({rich=true,talents={maelstromWeapon=5},options=options,buffs={"windfuryTotem"},luck={maelstrom=.49,wind=.1}});near(only(log.cast,"Lightning Bolt")[1].t,b[1].t,"not the totem")
--- Totem of the Maelstrom: a bolt that lands gives one, half as often.
-log=play({rich=true,talents={maelstromWeapon=5},options=options,gear={[18]=272432},luck={maelstrom=.49,relic=.24}});b=only(log.cast,"Lightning Bolt");s=only(log.landed,"Main Hand");assert(b[2].t<s[10].t,"one blow less")
+-- Totem of the Maelstrom: a bolt that lands gives one, half as often, on the cast time of the bolt: 12.5 % for an instant one.
+log=play({rich=true,talents={maelstromWeapon=5},options=options,gear={[18]=272432},luck={maelstrom=.49,relic=.124}});b=only(log.cast,"Lightning Bolt");s=only(log.landed,"Main Hand");assert(b[2].t<s[10].t,"one blow less")
+log=play({rich=true,talents={maelstromWeapon=5},options=options,gear={[18]=272432},luck={maelstrom=.49,relic=.126}});assert(only(log.cast,"Lightning Bolt")[2].t>only(log.landed,"Main Hand")[10].t,"not more than 12.5 %")
 ''',
 "flurry":r'''
 -- A critical blow quickens the next three swings, 6 % a point (talents_enhancement.go).

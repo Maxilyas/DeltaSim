@@ -1,6 +1,6 @@
 # Le Mage, première classe qui se bat avec des sorts
 
-Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a04b1478e8bd6305b8d318d51195fcb369f7fe2c/sim/mage) à la révision épinglée. Avant le niveau 60, il compare des statistiques avec [ses propres poids](#avant-le-niveau-60), et la [bêta](AVANT-60.md) joue ses combats à son niveau.
+Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb/sim/mage) à la révision épinglée. Avant le niveau 60, il compare des statistiques avec [ses propres poids](#avant-le-niveau-60), et la [bêta](AVANT-60.md) joue ses combats à son niveau.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte moins cher que celui du Voleur, et presque tout ce qui a été écrit sert aux quatre autres lanceurs de sorts : [Démoniste](DEMONISTE.md), [Prêtre](PRETRE.md), [Chaman](CHAMAN.md), [Druide](DRUIDE.md).
 
@@ -68,7 +68,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 
 - **Un tirage par sort** : les ratés en bas, les critiques en haut. Un second tirage donne l’écart de la base et celui de la part de puissance, ensemble. Les sorts qui font autre chose que des dégâts (Éclair de givre, Cône de froid, Courroux des Arcanes, Givrefeu) ratent un peu moins avec de la pénétration.
 - **Barrage de projectiles** se tire à la fin de l’incantation, que le sort touche ou non. Il donne des projectiles toutes les demi-secondes et garde Idées claires.
-- **Enflammer** ajoute ce qui restait à brûler et recommence. Un tour de brûlure dû à l’instant même d’une nouvelle application compte encore.
+- **Enflammer** ajoute ce qui restait à brûler et recommence. Contre un boss de raid, il brûle 8,4 % de moins que le talent ne le dit ([pourquoi](CLASSES.md#ce-qui-est-fait-dun-coup)). Un tour de brûlure dû à l’instant même d’une nouvelle application compte encore.
 - **Maître des éléments** rembourse une fois par instant, même si deux critiques tombent ensemble.
 - **Une recharge** se termine un milliardième de seconde après l’heure prévue pour un sort qui l’attendait. Ce détail décide si un second sort passe avant.
 - **Révélation** se déclenche sur un coup simple, jamais sur un critique, une fois par sort, et part avec le sort suivant. Projectiles des Arcanes la garde jusqu’à un critique ou jusqu’à la fin. Chaque seconde de Blizzard est un sort de plus : elle peut la déclencher, sur le premier ennemi touché, et la suivante est alors critique sur tous.
@@ -87,7 +87,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 - Personne ne bouge et rien n’interrompt un sort. Au niveau 60, la baguette n’est jamais utilisée, comme dans les listes de WoWSims.
 - **Vague explosive, Explosion des arcanes et Nova de givre** ne sont dans aucune liste : elles demandent d’être au contact.
 - La cible n’a aucune résistance propre, comme celle de WoWSims : un boss qui résiste au feu n’est pas connu. Le gain de la pénétration vaut sa moyenne au lieu d’être tiré.
-- « Un effet n’est pas compté » s’affiche pour : Robes of Insight, Burst of Knowledge, Fire Ruby, Glacial Spike, Major Recombobulator, Skum’s Bucket, Six Demon Bag, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Mysticbloom Seed, Chained Essence of Eranikus, Everlook Pathcarver, Everlook Delivery Bot, Left Tusk of Umbrinoth, Scented Runewood Brooch, Farraki Kris, Spire of Hakkar, Cookie’s Stirring Rod, Zum’rah’s Vexing Cane, Blade of Necromancy, les pièces qui invoquent, et trois bonus d’ensemble (2133 à 4 pièces, 2134 à 4 et 5). Une invocation compte si le joueur entre ses dégâts.
+- « Un effet n’est pas compté » s’affiche pour : Fire Ruby, Glacial Spike, Major Recombobulator, Skum’s Bucket, Six Demon Bag, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Mysticbloom Seed, Chained Essence of Eranikus, Everlook Pathcarver, Everlook Delivery Bot, Scented Runewood Brooch, Farraki Kris, Spire of Hakkar, Cookie’s Stirring Rod, Zum’rah’s Vexing Cane, Blade of Necromancy, les pièces qui invoquent, et trois bonus d’ensemble (2133 à 4 pièces, 2134 à 4 et 5). Une invocation compte si le joueur entre ses dégâts.
 - D’autres effets sont ignorés sans avertissement, car ils ne changent aucun sort dans un combat : la liste `S.idle` de `Casters.lua` dit pourquoi.
 - Les améliorations et les ensembles de statistiques viennent d’une mesure faite dans WoWSims, pas de leur texte.
 

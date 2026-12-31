@@ -15,6 +15,18 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 0.49.1 · 31 décembre 2026 · Ce que WoWSims a appris en une semaine
+
+DeltaSim suit WoWSims du 26 au 31 décembre (révision `e8b25690`). Ces règles viennent de combats lus par WoWSims dans les journaux du jeu.
+
+- **Mage Feu** : Enflammer brûle moins contre un boss de raid, 8,4 % au niveau 63. De même pour ce que recopient Déluge de lames, Attaques circulaires et Bane of Havoc, et pour la plaie de Lacerating Strikes ([la règle](docs/CLASSES.md#ce-qui-est-fait-dun-coup)).
+- **Totem of the Maelstrom** compte bien moins : un Éclair instantané donne une charge une fois sur huit, pas une fois sur trois.
+- **Guerrier Fureur et Armes** : leurs nouvelles listes de techniques, jusqu’à 5 % de DPS. **Chaman Élémentaire** : un Éclair part pendant que Chaîne d’éclairs finit sa recharge.
+- **Paladin** : son Jugement réveille aussi les pièces qui attendent un sort offensif. **Voleur** : cinq pièces de Grimstitch changent quand il lance Éviscération, et la pierre de sa main droite relève le plafond de Marque de mort.
+- **Démoniste** : cinq pièces de Demonheart multiplient Connexion améliorée.
+- **Left Tusk of Umbrinoth** a un taux mesuré et compte contre les démons. Robes of Insight et Burst of Knowledge comptent pour qui lance des sorts ou soigne. Quatre autres pièces ont un taux corrigé.
+- De nouvelles tenues de départ pour le Guerrier, le Chaman Amélioration, le Chat et le Paladin tank.
+
 ### 0.49.0 · 31 décembre 2026 · Toutes tes combinaisons, du meilleur au moins bon
 
 - **Atelier, Tenues, « Combinaisons ».** Tu coches des bijoux, des anneaux, des armes, à toi ou non, et DeltaSim joue chaque façon de les porter ensemble, puis les classe : jusqu’à 500 tenues, 1 000 ou 5 000 combats pour les premières. Demandé par des joueurs ([comment](docs/ATELIER.md#combinaisons)).
