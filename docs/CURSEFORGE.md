@@ -58,6 +58,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Auction house: the number of the list is now the one of the tooltip, and no line moves while you read one.
 - Page of a slot: the item that you look at gets up to 600 fights, so its number is closer to the truth.
 - Tooltip with Shift: the line of ability icons now says what it is, "Mostly from".
+- Druid: changing your role, then opening your potions in the Workshop, could stop the page.
 
 ## Changelog · 0.48.4
 

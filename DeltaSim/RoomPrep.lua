@@ -152,7 +152,8 @@ local function facts()
  return table.concat(out," ")
 end
 local function list()
- local id="prep|"..R.part.."|"..(R.part=="drink" and R.kind.."|"..R.query or "")
+ -- A cat and a healer of the same class do not drink the same things.
+ local id="prep|"..(S.roles.now and S.roles.now.key or "").."|"..R.part.."|"..(R.part=="drink" and R.kind.."|"..R.query or "")
  local now=facts()
  local fresh=R.id~=id or R.told~=now
  if fresh then R.id,R.told,R.rows=id,now,(R.part=="group" and groupRows or R.part=="drink" and drinkRows or enemyRows)() end

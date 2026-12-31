@@ -458,9 +458,9 @@ end
 function M.rivals(b,id)
  local c=db.consumes[id]
  local remove={}
- for k in pairs(b.consumes) do
+ for k in pairs(c and b.consumes or {}) do
   local v=db.consumes[k]
-  if k==id then
+  if k==id or not v then
   elseif (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
    remove[#remove+1]=k
   end

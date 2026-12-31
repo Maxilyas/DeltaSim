@@ -487,6 +487,23 @@ def picture(vm,name,scale=2,dry=True):
     quests.bind(vm)
     ui.draw(None,name,strict=True,commands=display.checked_layout(vm,name),dims=tuple(ui.s.extent()),scale=scale,dry=dry)
 
+def another_role():
+    """A Druid reads what a cat drinks, takes another role, and comes back to the page: the list of his new role. It kept the one of before, and a
+    potion that this role does not know stopped the page."""
+    import shares
+    vm=shares.raider("DRUID","cat")
+    print(vm.execute(r"""
+local S=DeltaSim;local W,R=S.workshop,S.workshop.rooms.prep
+if not S.frame or not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+local function read() S.essential.navigate(5);S.essential.lab("prep");R.part="drink";S.Draw();assert(not S.lastDrawError,S.lastDrawError);local t={};for _,row in ipairs(R.rows) do assert(DeltaSimCatalog.consumes[row.id],row.name.." is not for "..S.roles.now.key);t[row.id]=true end;return t end
+local first,n,seen=read(),0,{S.roles.now.key};assert(first[13442])
+for _,role in ipairs(S.roles.list) do if role.key~=seen[1] then
+ S.roles.choose(role.key);assert(S.roles.now.key==role.key);local now=read();n=n+1;seen[#seen+1]=role.key
+ if role.caster then assert(not now[13442],"a potion of rage for "..role.key) end
+end end
+assert(n>=2);S.roles.choose(seen[1]);local back=read();for id in pairs(first) do assert(back[id],id) end
+return "The potions of a Druid: "..table.concat(seen,", ")..", each its own list OK" """))
+
 def rooms():
     """The five rooms for the four classes that fight, simulated and in points: every view, every text in its box."""
     for token,mode in (("ROGUE","DPS"),("HUNTER","DPS"),("PALADIN","DPS"),("WARRIOR","DPS"),("HUNTER","EP"),("PALADIN","EP"),("WARRIOR","EP")):
@@ -949,7 +966,7 @@ for _,seed in ipairs({977,1954,12345}) do
 end
 return string.format("Agility %+.1f where twenty-four fights said nothing; a counterweight %+.1f, in place %d, %+.1f in three thousand fights OK",agility,v.value.delta,v.at,truth)'''))
 
-ALL=[small,numbers,estimates,trials,undo_is_instant,interruptions,tabs,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,two_lists,costs,idle,whole,places,texts,rooms]
+ALL=[small,another_role,numbers,estimates,trials,undo_is_instant,interruptions,tabs,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,two_lists,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     import parallel
     names=[f.__name__ for f in ALL]

@@ -21,6 +21,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **Hôtel des ventes : la liste et l’infobulle disent le même nombre.** Une hache avait +5,4 dans l’une et +6,9 dans l’autre. Rien ne bouge sous la souris pendant que tu lis.
 - **Page d’un emplacement** : la pièce que tu regardes joue jusqu’à 600 combats. Un totem affichait +7,2 à 5,9 près pour un vrai gain de 3.
 - **Infobulle avec Maj** : la ligne d’images des techniques commence par « Vient surtout de ». Un joueur demandait ce que ces sorts faisaient là.
+- **Druide** : changer de rôle puis rouvrir ses potions dans l’Atelier affichait une page d’erreur. Trouvé par un essai qui clique au hasard.
 - La fiche CurseForge ne montre plus que de vraies captures du jeu.
 
 ### 0.48.4 · 31 décembre 2026 · Un soigneur est un soigneur, un donjon est un donjon
