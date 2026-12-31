@@ -18,7 +18,7 @@ Il l’est depuis le 22 décembre 2026. Tout le monde peut lire le code et son h
 1. Ouvre la [création de projet](https://authors.curseforge.com/#/projects/create/choose-game) et choisis **World of Warcraft**.
 2. Recopie [les champs](CURSEFORGE.md#les-champs). Le logo est `docs/media/deltasim.png`. Licence : **MIT License**.
 3. Description : garde l’éditeur **WYSIWYG**, ouvre sa vue du code HTML et colle tout [page.html](curseforge/page.html). Sur GitHub, le bouton **Copy raw file** copie le fichier entier.
-4. Onglet **Images** : la vidéo de YouTube si tu l’as mise en ligne, puis les neuf images, dans l’ordre, [titres et légendes](CURSEFORGE.md#les-images) compris.
+4. Onglet **Images** : la vidéo de YouTube si tu l’as mise en ligne, puis les onze images, dans l’ordre, [titres et légendes](CURSEFORGE.md#les-images) compris.
 
 Un modérateur regarde la fiche dès qu’elle a un fichier. GitHub l’envoie à l’étape 4. S’il se fait refuser tant que la fiche n’est pas approuvée, envoie-le une fois à la main : onglet **Files**, **Upload file**, avec le ZIP de la page **Releases** de GitHub.
 
@@ -72,18 +72,4 @@ L’envoi automatique ne porte que le fichier de l’addon. Le résumé, la desc
 
 ## 8. Tes captures en jeu
 
-Les images et la vidéo sont dessinées hors du jeu. Une vraie capture prouve ce qu’elles promettent : une ou deux suffisent, ajoutées à la suite. Donne-les à Claude, il les cadre et les titre.
-
-- Plein écran, 1920 × 1080 au moins, en PNG. Un client en anglais, puisque les joueurs lisent l’anglais d’abord.
-- Attends la fin des calculs : plus de « … » là où tu montres.
-- **Aucun nom de joueur.** Réduis la discussion, quitte le groupe, éloigne-toi des autres, puis recadre sur les fenêtres de DeltaSim. Ton nom est écrit en haut de la fenêtre du personnage : coupe-le.
-- **Alt + Z** cache aussi DeltaSim. Il ne sert donc à rien ici.
-
-Par ordre d’utilité :
-
-| Ce qu’il faut voir | Où |
-| --- | --- |
-| L’infobulle d’une pièce bleue qui est mieux, et les flèches vertes | Tes sacs ouverts |
-| La flèche sur la récompense à prendre | Une quête à plusieurs récompenses |
-| Un emplacement avec des pièces faciles, moyennes et difficiles | Équipement, un emplacement |
-| La carte, tous les nombres arrivés | Objectifs |
+Les onze images de la fiche sont de vraies captures. Pour en remplacer une : la fenêtre entière, en anglais, rien derrière l’infobulle, et les autres addons éteints s’ils écrivent dedans. Donne-la à Claude, il la cadre, enlève les noms et la titre.

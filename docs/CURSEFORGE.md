@@ -26,34 +26,29 @@ Le résumé fait 147 caractères. Un autre projet Forever publié donne 150 comm
 
 ## Les images
 
-Treize images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l’onglet Images : une idée par image, lisible même en vignette. D’abord la première des dessins, puis les quatre captures du jeu, puis les autres dessins, dans l’ordre des tableaux. Parmi les dessins, les quatre premiers vendent l’infobulle, les quatre suivants la fenêtre. Chacune pèse moins de 500 Ko : au-delà de 2 Mo, CurseForge les refuse, d’après un autre projet Forever. Le titre et la légende se copient en anglais.
+Onze captures du jeu de 1920 × 1080 dans [docs/curseforge/shots](curseforge/shots), à mettre dans l’onglet Images dans cet ordre : une idée par image, lisible en vignette. Chacune pèse moins de 500 Ko : au-delà de 2 Mo, CurseForge refuse.
 
-| Fichier | Title | Description | En français |
-| --- | --- | --- | --- |
-| [1-hover.jpg](curseforge/1-hover.jpg) | Is it better? Just hover it. | One sentence, one bar, and by how much. That is the whole addon, if that is all you want. | C’est mieux ? Survole-le, c’est tout. Une phrase, une barre, et de combien. Tu peux t’arrêter là. |
-| [2-verdict.jpg](curseforge/2-verdict.jpg) | Better. Worse. Too close to call. | Green, red or amber: you know at a glance. The dark part of the bar is the margin of error. | Mieux, moins bien, trop proche. Vert, rouge ou ambre : tu sais d’un coup d’œil. La partie sombre de la barre est la marge d’erreur. |
-| [3-arrows.jpg](curseforge/3-arrows.jpg) | The green arrow finds it for you | In your bags, on the quest reward to take, on the item that is worth a roll. | La flèche verte le trouve pour toi. Dans tes sacs, sur la récompense à prendre, sur l’objet qui vaut un jet. |
-| [4-outfits.jpg](curseforge/4-outfits.jpg) | One item, all your outfits | Bad for your damage, best for your healing? One line for each outfit that you saved in the game. | Un objet, toutes tes tenues. Mauvais pour tes dégâts, le meilleur pour tes soins ? Une ligne pour chaque tenue enregistrée dans le jeu. |
-| [5-window.jpg](curseforge/5-window.jpg) | Want to go further? Type /dsim | Behind the tooltip, a complete gear and talent optimizer. Inside the game, nothing to copy. | Envie d’aller plus loin ? Tape /dsim. Derrière l’infobulle, un optimiseur complet de tenue et de talents, dans le jeu. |
-| [6-upgrades.jpg](curseforge/6-upgrades.jpg) | Every upgrade, from easy to hard | Your item is at zero. Higher brings more, further right is harder to get. | Chaque amélioration, du facile au dur. Ta pièce est à zéro. Plus haut rapporte plus, plus à droite est plus dur à obtenir. |
-| [7-map.jpg](curseforge/7-map.jpg) | Know where to go | Quests, dungeons, crafting, raids: the next stop that pays, based on the bosses you already killed. | Sache où aller. Quêtes, donjons, artisanat, raids : l’étape qui rapporte, selon les boss que tu as déjà tués. |
-| [8-talents.jpg](curseforge/8-talents.jpg) | Find your best talents | Tested on your own gear, in simulated fights: the points to remove, the points to add, the gain. | Trouve tes meilleurs talents. Testés sur ta tenue, dans des combats simulés : les points à retirer, ceux à mettre, le gain. |
-| [9-classes.jpg](curseforge/9-classes.jpg) | All nine classes, level 1 to 60 | DPS from level 10, in beta until 60. A tank reads how much longer he holds, a healer how much more he heals. | Les neuf classes, du niveau 1 au 60. Un DPS dès le niveau 10, en bêta jusqu’au 60. Un tank lit de combien il tient mieux, un soigneur de combien il soigne mieux. |
+| Fichier | Title | Description |
+| --- | --- | --- |
+| [1-hover.jpg](curseforge/shots/1-hover.jpg) | Hover an item. Know if it is better. | The answer is in the tooltip of the game. Hold Shift when you want to know why. |
+| [2-bags.jpg](curseforge/shots/2-bags.jpg) | Green arrows on what makes you better | In your bags and in your bank, without a single click. |
+| [3-auction.jpg](curseforge/shots/3-auction.jpg) | 884 weapons for sale. 4 are for you. | One box at the auction house: only what makes you better, the biggest gain first. |
+| [4-outfits.jpg](curseforge/shots/4-outfits.jpg) | One item, all your outfits | Save your outfits in the game: the tooltip answers for each one. |
+| [5-gear.jpg](curseforge/shots/5-gear.jpg) | Your bags, judged in seconds | The better item shows on the one it replaces. Nothing is equipped for you. |
+| [6-two-answers.jpg](curseforge/shots/6-two-answers.jpg) | One trinket, two answers | +19 DPS in a dungeon, -2.6 in a raid. DeltaSim plays the fight. |
+| [7-upgrades.jpg](curseforge/shots/7-upgrades.jpg) | Every upgrade, from easy to hard | Your sword is at zero. Higher brings more DPS, further right is harder to get. |
+| [8-map.jpg](curseforge/shots/8-map.jpg) | Know where to go next | Dungeons, crafting, rare mobs, raids: what each one brings to your character. |
+| [9-talents.jpg](curseforge/shots/9-talents.jpg) | What each talent is worth | In DPS, with your own gear. One click to try another build. |
+| [10-potions.jpg](curseforge/shots/10-potions.jpg) | Which elixir is worth its gold? | Potions, food, stones and buffs: the DPS that each one brings you. |
+| [11-damage.jpg](curseforge/shots/11-damage.jpg) | Where your damage comes from | And the stat that would help you most. |
 
-**Les captures du jeu** viennent de vraies parties, sans aucun nom de joueur. Une capture ajoutée ici doit suivre la même règle.
+**D’où elles viennent.** De vraies parties, le 30 et le 31 décembre 2026, avec la 0.48.3 et la 0.48.4 : un Voleur de niveau 60 et un Paladin de niveau 46. Le titre et le fond sont ajoutés, aucun nombre n’est changé. Aucun nom de joueur ni de guilde n’y reste, même par transparence derrière une infobulle : une capture ajoutée ici doit suivre la même règle. Les lignes des autres addons sont coupées. Quand un nom se voyait derrière une infobulle, la même partie vient d’une autre capture de la même infobulle.
 
-| Fichier | Title | Description | En français |
-| --- | --- | --- | --- |
-| [game-1.jpg](curseforge/game-1.jpg) | In the game: the answer under the item | Better, uncertain, worth waiting for. Hold Shift to see why. | Dans le jeu : la réponse sous l’objet. Mieux, incertain, à garder pour plus tard. Garde Maj appuyé pour savoir pourquoi. |
-| [game-2.jpg](curseforge/game-2.jpg) | In the game: every upgrade for one slot | A level 60 Rogue looks for a helm. The DPS of each, measured in fights. | Dans le jeu : chaque amélioration d’un emplacement. Un Voleur de niveau 60 cherche un casque. Le DPS de chacun, mesuré en combats. |
-| [game-3.jpg](curseforge/game-3.jpg) | In the game: where your damage comes from | A level 42 Paladin: each ability, and the stat that would help most. | Dans le jeu : d’où viennent tes dégâts. Un Paladin de niveau 42 : chaque technique, et la statistique qui aiderait le plus. |
-| [game-4.jpg](curseforge/game-4.jpg) | In the game: where to go next | Each place, how hard it is, and the slots it improves. | Dans le jeu : où aller ensuite. Chaque lieu, sa difficulté, et les emplacements qu’il améliore. |
+La description montre ces mêmes images. Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent une fois fusionnées sur `main`. 
 
-**La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche, à mettre en premier.
+**À effacer quand la nouvelle description est en ligne**, puisque l’ancienne les montre encore : [1-hover.jpg](curseforge/1-hover.jpg), [2-verdict.jpg](curseforge/2-verdict.jpg), [3-arrows.jpg](curseforge/3-arrows.jpg), [4-outfits.jpg](curseforge/4-outfits.jpg), [5-window.jpg](curseforge/5-window.jpg), [6-upgrades.jpg](curseforge/6-upgrades.jpg), [7-map.jpg](curseforge/7-map.jpg), [8-talents.jpg](curseforge/8-talents.jpg), [9-classes.jpg](curseforge/9-classes.jpg), [fr/4-outfits.jpg](curseforge/fr/4-outfits.jpg), [fr/5-window.jpg](curseforge/fr/5-window.jpg), [game-1.jpg](curseforge/game-1.jpg), [game-2.jpg](curseforge/game-2.jpg), [game-3.jpg](curseforge/game-3.jpg), [game-4.jpg](curseforge/game-4.jpg), [deltasim.gif](media/en/deltasim.gif).
 
-La description montre aussi l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, douze secondes, moins de 2 Mo, trois dessins de la galerie, les quatre captures du jeu, et deux en français dans [docs/curseforge/fr](curseforge/fr). Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`. Une image que la description en ligne montre ne s’efface donc pas du dépôt avant que la suivante soit collée.
-
-**Comment elles sont faites.** `python tools/promo/promo.py gallery animation` les refait toutes, `film` fait la vidéo. Les fenêtres, les phrases et les nombres viennent de l’addon : il joue vraiment chaque comparaison montrée. Le personnage est une démonstration. Les icônes sont peintes pour DeltaSim, les lettres remplacent celles du jeu, le sac, la quête et le jet de butin sont des cadres dessinés. Le son de la vidéo est fabriqué par `tools/promo/sound.py`. Rien ne vient de Blizzard. Chaque image le dit : CurseForge demande cette mention dès qu’une image peut tromper sur le contenu.
+**La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche. `python tools/promo/promo.py` refait la vidéo, l’animation et les anciens dessins : l’addon y joue vraiment chaque comparaison montrée.
 
 ## D’où viennent ces règles
 
