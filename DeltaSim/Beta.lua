@@ -643,7 +643,7 @@ local function tick()
   local job=running.job
   running,B.holding=nil,nil
   B.turns=B.turns+1
-  if job.step then told=told+1 else S.auto.renew(job.one.item);fresh=true;show() end
+  if job.step then told=told+1 else S.auto.renew(job.one.item);S.auction.heard(job.one.item);fresh=true;show() end
  end
 end
 wake=function()

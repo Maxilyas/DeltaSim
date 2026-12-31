@@ -1101,6 +1101,11 @@ function S.essentialModel(recovering)
  -- What the player looks at is measured first.
  G.watch(E.page==2 and E.place or nil,E.page==1 and E.slot or nil)
  local v=E.model()
+ -- Then the piece that he reads there, further than the others: one of the game with the goals, one of his own with the tooltips.
+ local o=v.chart and v.chart.selected
+ local own=o and o.entry and o.value.delta and o.value.n and not S.ep and not S.busy and not G.known(o.value) and o.item or nil
+ G.study(o and o.row and o.key or nil,v.chart and E.slot or nil)
+ S.auto.improve("slot",own,own and G.further(o.value))
  S.dockSlots=v.marks
  return v
 end

@@ -24,6 +24,7 @@ local function trial(a,b,n,fresh,kept)
   coroutine.yield()
  until false
 end
+O.trial=trial
 local function differs(base,b,s)
  return b.gear[s]~=base.gear[s] or b.suffix[s]~=base.suffix[s]
 end

@@ -515,6 +515,11 @@ local function card(ui,X,Y,h)
   end
   if shown<#list then F.text(ui,X+14,y+26+shown*25,LEFT-28,22,T("work.trialsMore",#list-shown),F.dim,12) end
  end
+ -- Several pieces of this place against each other, together with those of another one.
+ if R.aspect=="item" and S.combos.able() then
+  local text,size=F.snug(T("combo.door"),12,LEFT-134,10)
+  F.button(ui,X+10,at+2,LEFT-122,26,text,function() S.combos.open(slot) end,"dark",T("sets.view.combosTip"),size)
+ end
  -- Rarely wanted, and easy to hit by mistake: small, in the corner.
  if b.gear[slot] then
   F.button(ui,X+LEFT-106,at+2,96,26,T("slot.remove"),function()

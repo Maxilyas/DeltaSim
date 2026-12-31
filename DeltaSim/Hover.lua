@@ -315,16 +315,17 @@ local function main(p,v)
  end
  p:facing(won,lost,{})
 end
--- The techniques that carry the gap, each with its picture.
+-- The techniques that carry the gap, each with its picture. A picture alone says nothing of why it is there: the line begins with it. A name does.
 local function causes(p,v)
- local cells={}
+ local cells,named={},false
  for _,one in ipairs(V.sources(v) or {}) do
   local text=comma(string.format(math.abs(one.delta)<9.95 and "%+.1f" or "%+.0f",one.delta))
   local seen=one.icon and one.spell and not p.plain
+  named=named or not seen
   cells[#cells+1]=(one.icon and not p.plain and picture(one.icon,16) or "")..(seen and "" or ink(one.name,S.native.dim).." ")..ink(text,one.delta>0 and S.native.tone.up or S.native.tone.down)
   if seen and #cells>1 then cells[#cells-1],cells[#cells]=cells[#cells-1].."     "..cells[#cells] end
  end
- p:grid(cells)
+ if cells[1] and not named then p:pair(ink(T("tip.comes"),S.native.dim),cells[1]) else p:grid(cells) end
 end
 -- The differences come as lines of text from Insights.lua, in the two colors of the client: "+6 Agility   +0.21% crit".
 local function spread(line,won,lost,grey,fought,again)

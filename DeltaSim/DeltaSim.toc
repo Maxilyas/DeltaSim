@@ -113,6 +113,7 @@ Goals.lua
 Worth.lua
 Tips.lua
 Outfit.lua
+Combos.lua
 Ideal.lua
 Bench.lua
 Search.lua
@@ -141,6 +142,7 @@ Present.lua
 RoomPrep.lua
 RoomTarget.lua
 RoomSets.lua
+RoomCombos.lua
 History.lua
 Essential.lua
 Tour.lua
