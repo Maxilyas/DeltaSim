@@ -19,12 +19,12 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 
 DeltaSim suit WoWSims du 26 au 31 décembre (révision `e8b25690`). Ces règles viennent de combats lus par WoWSims dans les journaux du jeu.
 
-- **Mage Feu** : Enflammer brûle moins contre un boss de raid, 8,4 % au niveau 63. De même pour ce que recopient Déluge de lames, Attaques circulaires et Bane of Havoc, et pour la plaie de Lacerating Strikes ([la règle](docs/CLASSES.md#ce-qui-est-fait-dun-coup)).
+- **Mage Feu** : Enflammer brûle moins contre un boss de raid, 8,4 % au niveau 63. Son DPS baisse de 0,9 %, celui de Givrefeu de 1,2 %. De même pour ce que recopient Déluge de lames, Attaques circulaires et Bane of Havoc, et pour la plaie de Lacerating Strikes ([la règle](docs/CLASSES.md#ce-qui-est-fait-dun-coup)).
 - **Totem of the Maelstrom** compte bien moins : un Éclair instantané donne une charge une fois sur huit, pas une fois sur trois.
-- **Guerrier Fureur et Armes** : leurs nouvelles listes de techniques, jusqu’à 5 % de DPS. **Chaman Élémentaire** : un Éclair part pendant que Chaîne d’éclairs finit sa recharge.
+- **Guerrier Fureur et Armes** : leurs nouvelles listes de techniques. Avec leur nouvelle tenue de départ, le DPS de leur page monte de 2,9 % à deux armes et de 1,4 % pour Armes. **Chaman Élémentaire** : un Éclair part pendant que Chaîne d’éclairs finit sa recharge, +1,4 %.
 - **Paladin** : son Jugement réveille aussi les pièces qui attendent un sort offensif. **Voleur** : cinq pièces de Grimstitch changent quand il lance Éviscération, et la pierre de sa main droite relève le plafond de Marque de mort.
 - **Démoniste** : cinq pièces de Demonheart multiplient Connexion améliorée.
-- **Left Tusk of Umbrinoth** a un taux mesuré et compte contre les démons. Robes of Insight et Burst of Knowledge comptent pour qui lance des sorts ou soigne. Quatre autres pièces ont un taux corrigé.
+- **Left Tusk of Umbrinoth** a un taux mesuré et compte contre les démons. Robes of Insight et Burst of Knowledge comptent pour qui lance des sorts ou soigne. Galgann’s Firehammer, Farraki Kris et Prism of Duality ont un taux corrigé.
 - De nouvelles tenues de départ pour le Guerrier, le Chaman Amélioration, le Chat et le Paladin tank.
 
 ### 0.49.0 · 31 décembre 2026 · Toutes tes combinaisons, du meilleur au moins bon

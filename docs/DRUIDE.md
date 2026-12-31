@@ -114,16 +114,16 @@ En bref : l’écart moyen avec WoWSims est de 0,08 % à une cible et de 0,06 % 
 
 ### Ses écarts
 
-Un cas est un personnage complet, sa préparation et son combat. Chaque référence compte 4 000 combats, DeltaSim en joue 3 000 (2 000 pour les habitudes et les talents, 1 500 pour les pièces). Le hasard seul explique 0,1 % d’écart.
+Un cas est un personnage complet, sa préparation et son combat. Chaque référence compte 4 000 combats, DeltaSim en joue 3 000 (2 000 pour les habitudes et les talents, 300 pour les pièces). Le hasard seul explique 0,1 % d’écart.
 
 | | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
-| Une cible : tenues, durées, avec et sans raid, une pièce changée | 50 | 0,08 % | 0,25 % | 0,3 DPS |
-| Durée tirée à ± 5 s | 50 | 0,05 % | 0,16 % | 0,3 DPS |
+| Une cible : tenues, durées, avec et sans raid, une pièce changée | 50 | 0,07 % | 0,31 % | 0,3 DPS |
+| Durée tirée à ± 5 s | 50 | 0,06 % | 0,16 % | 0,4 DPS |
 | Une à huit cibles | 24 | 0,06 % | 0,15 % | — |
-| Habitudes, races, adversaire, préparation | 58 | 0,06 % | 0,31 % | 0,3 DPS |
-| Talents, un par un | 44 | 0,06 % | 0,16 % | 0,3 DPS |
-| Chaque pièce à effet, enchantement, pierre, ensemble, potion et bombe | 187 | 0,07 % | 0,17 % | 0,6 DPS |
+| Habitudes, races, adversaire, préparation | 58 | 0,06 % | 0,38 % | 0,3 DPS |
+| Talents, un par un | 44 | 0,05 % | 0,16 % | 0,2 DPS |
+| Chaque pièce à effet, enchantement, pierre, ensemble, potion et bombe | 187 | 0,06 % | 0,20 % | 0,4 DPS |
 
 Chaque changement qui vaut au moins 5 DPS a le bon signe. Façon par façon, dans [VALIDATION.md](../VALIDATION.md#druide-chat).
 
@@ -221,16 +221,16 @@ Au niveau 60, l’Ours tient le boss des pages de WoWSims, qui le frappe toutes 
 
 ### Ses écarts
 
-En moyenne et au pire, contre 5 000 combats de WoWSims par cas, 12 000 pour les pièces (`python tests/tank_check.py DRUID`) :
+En moyenne et au pire, contre 5 000 combats de WoWSims par cas, 12 000 pour les pièces (`python tests/tank_check.py DRUID`). DeltaSim joue 3 000 combats par cas, 1 500 d’une durée tirée, 1 000 pour un talent ou une habitude, 300 pour une pièce.
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
 | --- | ---: | ---: | ---: | ---: |
-| Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,11 %, 0,30 % | 0,10 %, 0,42 % | 0,09 %, 0,44 % |
-| Les mêmes, durée tirée | 26 | 0,14 %, 0,66 % | 0,12 %, 0,55 % | 0,11 %, 0,58 % |
+| Ses deux bâtis, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,09 %, 0,30 % | 0,07 %, 0,28 % | 0,07 %, 0,27 % |
+| Les mêmes, durée tirée | 26 | 0,11 %, 0,27 % | 0,15 %, 0,52 % | 0,15 %, 0,55 % |
 | Deux, trois et quatre cibles | 6 | 0,06 %, 0,09 % | 0,05 %, 0,11 % | 0,07 %, 0,09 % |
-| Personne d’autre ne fait saigner le boss : une à quatre cibles, 15 s, 45 s et 3 min, seul, puis 3 min en raid | 32 | 0,08 %, 0,22 % | 0,09 %, 0,26 % | 0,09 %, 0,27 % |
-| Un talent, une habitude ou un peuple à la fois | 60 | 0,18 %, 0,33 % | 0,06 %, 0,37 % | 0,05 %, 0,30 % |
-| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 164 | 0,09 %, 0,26 % | 0,14 %, 0,27 % | 0,10 %, 0,35 % |
+| Personne d’autre ne fait saigner le boss : une à quatre cibles, 15 s, 45 s et 3 min, seul, puis 3 min en raid | 32 | 0,11 %, 0,31 % | 0,20 %, 0,51 % | 0,19 %, 0,49 % |
+| Un talent, une habitude ou un peuple à la fois | 60 | 0,18 %, 0,36 % | 0,17 %, 0,52 % | 0,13 %, 0,44 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 164 | 0,15 %, 0,36 % | 0,17 %, 0,33 % | 0,05 %, 0,24 % |
 
 Le pire de la deuxième ligne, 0,66 %, est la chance de sa référence : rejouée deux fois sur 80 000 combats, elle est à 0,1 % d’ici.
 

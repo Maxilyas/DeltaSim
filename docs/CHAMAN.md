@@ -140,18 +140,18 @@ Il frappe d’une seule arme et lance ses sorts entre deux coups. Dans cette ver
 
 ### Ses écarts mesurés
 
-Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 pour les deux dernières ; DeltaSim en joue 3 000, 1 500 pour les pièces à effet. Le hasard seul explique 0,1 à 0,2 % d’écart, le double dans un combat de 45 secondes.
+Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 pour les deux dernières ; DeltaSim en joue 3 000, 1 000 pour les pièces à effet. Le hasard seul explique 0,1 à 0,2 % d’écart, le double dans un combat de 45 secondes.
 
 | | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
-| Une cible : seul, en raid, tout préparé, 45, 180 et 300 s, deux tenues, cinq peuples, une pièce changée | 28 | 0,12 % | 0,37 % | 0,5 DPS |
-| Durée tirée à ± 5 s | 28 | 0,14 % | 0,44 % | — |
-| Une à huit cibles, avec ou sans Chaîne d’éclairs | 24 | 0,09 % | 0,25 % | — |
-| Armes, bijoux, reliques, enchantements et ensembles, un par un | 44 | 0,08 % | 0,24 % | 0,6 DPS |
-| Habitudes, enchantement de l’arme, créatures, un par un | 35 | 0,06 % | 0,19 % | 0,5 DPS |
-| Talents, un par un | 31 | 0,05 % | 0,24 % | 0,4 DPS |
-| Chaque pièce qui a un effet, une par une | 182 | 0,11 % | 0,46 % | 1,0 DPS |
-| Des personnages tirés au hasard : pièces, talents, préparation, créature, nombre d’ennemis | 100 | 0,11 % | 0,46 % | — |
+| Une cible : seul, en raid, tout préparé, 45, 180 et 300 s, deux tenues, cinq peuples, une pièce changée | 28 | 0,13 % | 0,51 % | 0,4 DPS |
+| Durée tirée à ± 5 s | 28 | 0,13 % | 0,45 % | — |
+| Une à huit cibles, avec ou sans Chaîne d’éclairs | 24 | 0,13 % | 0,57 % | — |
+| Armes, bijoux, reliques, enchantements et ensembles, un par un | 44 | 0,10 % | 0,28 % | 1,1 DPS |
+| Habitudes, enchantement de l’arme, créatures, un par un | 35 | 0,10 % | 0,23 % | 1,2 DPS |
+| Talents, un par un | 31 | 0,11 % | 0,20 % | 0,9 DPS |
+| Chaque pièce qui a un effet, une par une | 183 | 0,09 % | 0,27 % | 1,7 DPS |
+| Des personnages tirés au hasard : pièces, talents, préparation, créature, nombre d’ennemis | 100 | 0,13 % | 0,69 % | — |
 
 Chaque changement qui vaut au moins 5 DPS a le bon signe. Le pire cas à une cible, sa meilleure tenue, seul, 45 secondes, vient du hasard : avec 40 000 combats de chaque côté, les six cas de 45 secondes restent à 0,13 % au plus.
 
@@ -294,13 +294,13 @@ Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_sh
 
 | | Cas | Écart moyen | Le plus grand |
 | --- | ---: | ---: | ---: |
-| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,11 % | 0,19 % |
+| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,08 % | 0,16 % |
 | Un groupe de cinq, de même | 7 | 0,06 % | 0,15 % |
-| Un talent, un autre peuple, une aide du raid, le livre | 43 | 0,07 % | 0,18 % |
-| Un bijou, un totem, un enchantement, une pièce | 34 | 0,09 % | 0,32 % |
-| Un ensemble | 10 | 0,04 % | 0,09 % |
+| Un talent, un autre peuple, une aide du raid, le livre | 43 | 0,07 % | 0,23 % |
+| Un bijou, un totem, un enchantement, une pièce | 34 | 0,09 % | 0,30 % |
+| Un ensemble | 10 | 0,06 % | 0,12 % |
 
-Ce qu’un changement rapporte, en pour cent du total : à 0,07 point près en moyenne sur 87 changements, 0,34 au pire. Aucun changement d’au moins 0,5 % n’a le mauvais signe.
+Ce qu’un changement rapporte, en pour cent du total : à 0,09 point près en moyenne sur 87 changements, 0,44 au pire. Aucun changement d’au moins 0,5 % n’a le mauvais signe.
 
 **Deux pièces suivent leur texte**, et non la référence, qui ne leur donne rien : Totem of Life (jusqu’à 80 points de plus à Vague de soins inférieurs) et les quatre pièces de l’Earthshatterer (Fontaine de mana rend un quart de plus). La comparaison les met de côté.
 

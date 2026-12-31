@@ -101,8 +101,9 @@ def answer(name,n=None):
     f=ROOT/'.ref/rogue'/('%s.%d.json'%(name,n))
     return json.loads(f.read_text(encoding='utf-8')) if f.exists() and (n>LOOK or name) else None
 def own(x,base):
-    """What a change adds by itself: the sources that the outfit does not have."""
-    return sum(v[0] for k,v in x['Actions'].items() if k not in base['Actions'])
+    """What a change adds by itself: the sources that the outfit does not have. A finisher on other combo points (11300/1) is no new one."""
+    known={k.split('/')[0] for k in base['Actions'] if '/' in k}
+    return sum(v[0] for k,v in x['Actions'].items() if k not in base['Actions'] and k.split('/')[0] not in known)
 def plain(x):
     """A weapon whose effect is a single spell of magic damage: the same few lines play it in every way to play."""
     return x.get('plain')

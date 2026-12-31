@@ -285,7 +285,7 @@ Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 392 effets, un par li
 
 ## Les pièces du Voleur, une par une
 
-Chaque pièce qui a un effet, chaque enchantement et chaque huile d’arme, chaque ensemble jusqu’à chacun de ses paliers : 796 changements, joués un par un dans WoWSims, à la place de ce que porte le profil. Trois façons de jouer, en raid pendant 180 secondes : Hémorragie et Marque de mort avec les talents et les épées d’un joueur, deux armes avec Débiter, et Estropier. `tests/rogue_wear_refs.json` garde les nombres, `python tests/rogue_check.py` les compare.
+Chaque pièce qui a un effet, chaque enchantement et chaque huile d’arme, chaque ensemble jusqu’à chacun de ses paliers : 799 changements, joués un par un dans WoWSims, à la place de ce que porte le profil. Trois façons de jouer, en raid pendant 180 secondes : Hémorragie et Marque de mort avec les talents et les épées d’un joueur, deux armes avec Débiter, et Estropier. `tests/rogue_wear_refs.json` garde les nombres, `python tests/rogue_check.py` les compare.
 
 Celles dont la règle surprend, avec Hémorragie, en DPS : le gain contre la pièce du profil, puis ce que l’effet fait lui-même. Jusqu’à la version 0.27.0, la plupart étaient fausses sans que la fenêtre prévienne.
 
@@ -311,7 +311,7 @@ Celles dont la règle surprend, avec Hémorragie, en DPS : le gain contre la pi�
 
 Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièces), Spider’s Kiss (2), Teachings of the Furbolgs (2), Wildheart Raiment (5) et Bonescythe Armor (4 et 8).
 
-**L’écart.** 300 combats par changement dans DeltaSim, 800 à 8 000 dans WoWSims. Le combat entier est à 0,30 % en moyenne, 0,94 % au pire, et aucun gain de plus de 5 DPS n’a le mauvais signe. L’effet de chaque pièce que WoWSims joue est à 0,09 DPS en moyenne, 0,75 au pire (Ironfoe en main droite, deux armes).
+**L’écart.** 1 500 combats par changement dans DeltaSim, 800 à 8 000 dans WoWSims. Le combat entier est à 0,22 % en moyenne, 0,88 % au pire, et aucun gain de plus de 5 DPS n’a le mauvais signe. L’effet de chaque pièce que WoWSims joue est à 0,06 DPS en moyenne, 0,69 au pire.
 
 **Ce que WoWSims ne joue pas, et que DeltaSim compte.** L’effet de douze armes trop faibles pour le niveau 60, dont Sliverblade, Darkwater Talwar et Iron Knuckles : leur fréquence et leurs dégâts viennent des données du jeu, au plus 5 DPS. Rien ne les confirme.
 
@@ -319,14 +319,14 @@ Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièc
 
 ## Les pièces du Chasseur et du Paladin
 
-Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 487 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même. 300 combats par pièce dans DeltaSim, 1 500 pour la mêlée, 2 000 dans WoWSims.
+Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 490 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même. 1 500 combats par pièce de Chasseur dans DeltaSim, 300 pour le Paladin, 2 000 dans WoWSims.
 
 | | Pièces | Combat entier, écart moyen | Au pire | Leur effet, écart moyen |
 | --- | ---: | ---: | ---: | ---: |
-| Paladin Vindicte | 199 | 0,30 % | 1,10 % | 0,18 DPS |
-| Chasseur en mêlée | 153 | 0,26 % | 0,83 % | 0,05 DPS |
-| Chasseur hybride | 48 | 0,19 % | 0,38 % | 0,20 DPS |
-| Chasseur Précision | 87 | 0,15 % | 1,27 % | 0,06 DPS |
+| Paladin Vindicte | 200 | 0,30 % | 1,10 % | 0,12 DPS |
+| Chasseur en mêlée | 154 | 0,26 % | 0,83 % | 0,03 DPS |
+| Chasseur hybride | 48 | 0,18 % | 0,39 % | 0,10 DPS |
+| Chasseur Précision | 88 | 0,35 % | 1,08 % | 0,01 DPS |
 
 Celles qui valent le détour, avec leur gain contre la pièce du profil. Jusqu’à la version 0.30.0, la fenêtre répondait « À vérifier ».
 
@@ -379,17 +379,17 @@ Au niveau 60, il se bat contre le même boss que le Guerrier Protection, qui le 
 
 Avant le niveau 60, il lit [sa survie](AVANT-60.md#les-trois-tanks), ou [ses dégâts](AVANT-60.md#les-dégâts-dun-tank) contre deux élites d’un donjon s’il choisit ce but.
 
-**Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`) :
+**Ses écarts contre WoWSims**, en moyenne et au pire (`tests/tank_check.py`). DeltaSim joue 3 000 combats par cas, 1 500 d’une durée tirée, 1 000 pour un talent ou une habitude, 300 pour une pièce.
 
 | | Cas | Ce qu’il encaisse | Menace | Dégâts |
 | --- | ---: | ---: | ---: | ---: |
-| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,17 %, 0,80 % | 0,15 %, 0,42 % | 0,14 %, 0,41 % |
-| Les mêmes, durée tirée | 26 | 0,20 %, 0,81 % | 0,09 %, 0,25 % | 0,08 %, 0,24 % |
-| Deux, trois et quatre cibles | 6 | 0,07 %, 0,15 % | 0,08 %, 0,22 % | 0,10 %, 0,20 % |
-| Un talent, une habitude ou un peuple à la fois | 74 | 0,13 %, 0,35 % | 0,14 %, 0,67 % | 0,12 %, 0,53 % |
-| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 212 | 0,20 %, 0,73 % | 0,11 %, 0,41 % | 0,10 %, 0,37 % |
+| Les deux bâtis de la page, seul, en raid, préparé, de 45 s à 5 min | 26 | 0,18 %, 0,85 % | 0,15 %, 0,86 % | 0,13 %, 0,67 % |
+| Les mêmes, durée tirée | 26 | 0,18 %, 0,81 % | 0,12 %, 0,77 % | 0,12 %, 0,65 % |
+| Deux, trois et quatre cibles | 6 | 0,07 %, 0,20 % | 0,08 %, 0,22 % | 0,09 %, 0,19 % |
+| Un talent, une habitude ou un peuple à la fois | 74 | 0,12 %, 0,42 % | 0,09 %, 0,35 % | 0,10 %, 0,36 % |
+| Une pièce, un enchantement ou les pièces d’un ensemble à la fois | 213 | 0,24 %, 0,77 % | 0,27 %, 0,59 % | 0,30 %, 0,67 % |
 
-Ce qu’un changement apporte s’écarte en moyenne de 0,15 point pour la tenue et de 0,10 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe. Le pire vient de ses combats de 45 secondes au bâti équilibré, où il encaisse 0,3 à 0,6 % de moins que dans WoWSims, sur 100 000 combats. De la cinquième à la quinzième seconde, la référence donne l’Inspiration de son soigneur un peu moins souvent que plus tard : c’est environ un quart de l’écart. Le reste n’est pas expliqué.
+Ce qu’un changement apporte s’écarte en moyenne de 0,21 point pour la tenue et de 0,13 point pour le reste. Aucun changement de plus de 0,75 % n’a le mauvais signe. Le pire vient de ses combats de 45 secondes au bâti équilibré, où il encaisse 0,3 à 0,6 % de moins que dans WoWSims, sur 100 000 combats. De la cinquième à la quinzième seconde, la référence donne l’Inspiration de son soigneur un peu moins souvent que plus tard : c’est environ un quart de l’écart. Le reste n’est pas expliqué.
 
 **Sa rotation** est la liste de la page de la référence (`default.apl`). Il engage avec le Sceau du croisé et le juge aussitôt, puis garde le Sceau de fureur. Le jugement part dès qu’il est prêt, hors du temps de recharge global. Ensuite, dans l’ordre : Consécration, Horion sacré s’il l’a, Bouclier sacré, Frappe sacrée, Exorcisme contre un mort-vivant ou un démon. Templar’s Bulwark part tout de suite.
 
@@ -492,11 +492,11 @@ Les mêmes personnages, avec la même liste écrite pour WoWSims (`tests/heal_pa
 
 | | Cas | Écart moyen | Le plus grand |
 | --- | ---: | ---: | ---: |
-| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,10 % | 0,16 % |
-| Un groupe de cinq, de même | 7 | 0,13 % | 0,24 % |
-| Un talent, un autre peuple, une aide du raid, le livre | 24 | 0,22 % | 0,49 % |
-| Un bijou, un libram, un enchantement, une pièce | 28 | 0,21 % | 0,36 % |
-| Un ensemble | 5 | 0,17 % | 0,30 % |
+| Une personne : 15 à 300 s, seul ou en raid, deux tenues | 7 | 0,08 % | 0,18 % |
+| Un groupe de cinq, de même | 7 | 0,20 % | 0,45 % |
+| Un talent, un autre peuple, une aide du raid, le livre | 24 | 0,26 % | 0,50 % |
+| Un bijou, un libram, un enchantement, une pièce | 28 | 0,25 % | 0,48 % |
+| Un ensemble | 5 | 0,19 % | 0,33 % |
 
 Ce qu’un changement rapporte, en pour cent du total : à 0,10 point près en moyenne sur 57 changements, 0,34 au pire. Aucun changement d’au moins 1 % n’a le mauvais signe. Deux, presque nuls, n’ont pas le même des deux côtés : Green Dragon Mail (+0,03 contre −0,10 %) et le retrait de Horion sacré avec ce qui en dépend (+0,15 contre −0,04 %).
 

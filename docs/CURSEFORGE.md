@@ -55,7 +55,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 ## Changelog · 0.49.1
 
 - Follows WoWSims Forever up to December 31. Its new rules come from real combat logs.
-- Fire Mage: Ignite burns 8.4% less on a raid boss. So do the hits copied by Blade Flurry, Sweeping Strikes and Bane of Havoc, and the wound of Lacerating Strikes.
+- Fire Mage: Ignite burns 8.4% less on a raid boss, about 1% of his DPS. So do the hits copied by Blade Flurry, Sweeping Strikes and Bane of Havoc, and the wound of Lacerating Strikes.
 - Totem of the Maelstrom is worth much less: an instant Lightning Bolt gives a charge one time in eight, not one in three.
 - Fury and Arms Warriors play the new WoWSims rotations. Elemental Shamans no longer wait for Chain Lightning.
 - Paladin: a Judgement can now trigger items that react to a harmful spell. Rogue: five pieces of Grimstitch, and Death Mark with a sharpening stone. Warlock: five pieces of Demonheart.
