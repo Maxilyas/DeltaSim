@@ -46,7 +46,7 @@ Dans le même onglet **Variables** :
 
 | Nom | Valeur | Effet |
 | --- | --- | --- |
-| `CF_RELEASE_TYPE` | `release` | Passe de bêta à stable. En bêta, l’application ne propose le fichier qu’aux joueurs qui acceptent les bêtas |
+| `CF_RELEASE_TYPE` | `beta` | Renvoie les prochaines versions en bêta. Sans ce réglage, le numéro décide : bêta avant la 1.0.0, stable depuis. En bêta, l’application ne propose le fichier qu’aux joueurs qui acceptent les bêtas |
 | `CF_MANUAL_RELEASE` | `true` | Une fois approuvé, le fichier attend sur CurseForge que tu le publies toi-même |
 
 **Ton clic sur GitHub avant l’envoi.** **Settings**, **Environments**, **curseforge** (ou **New environment** avec ce nom), coche **Required reviewers**, choisis-toi, **Save protection rules**. Le travail t’attendra : **Review deployments**, puis **Approve and deploy**. Les versions suivantes attendent ta réponse.

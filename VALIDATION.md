@@ -1,4 +1,4 @@
-# DeltaSim 0.49.1 • Comparaisons avec WoWSims Forever
+# DeltaSim 1.0.0 • Comparaisons avec WoWSims Forever
 
 DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/wowsims/forever/tree/e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb), le simulateur de la communauté, à la révision `e8b256906e33bcbfd9bc4af3ee9dc34d1b2371fb`. Ce rapport compare les deux moteurs sur les mêmes personnages et les mêmes combats. Il est écrit par `tools/package.py` à partir des fichiers de résultats de `tests/`. Tout est joué hors jeu, sous Lua 5.1 : aucune de ces valeurs n’est une mesure sur le client.
 
