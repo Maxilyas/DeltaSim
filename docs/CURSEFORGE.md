@@ -46,9 +46,7 @@ Onze captures du jeu de 1920 × 1080 dans [docs/curseforge/shots](curseforge/sho
 
 La description montre ces mêmes images. Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent une fois fusionnées sur `main`. 
 
-**À effacer quand la nouvelle description est en ligne**, puisque l’ancienne les montre encore : [1-hover.jpg](curseforge/1-hover.jpg), [2-verdict.jpg](curseforge/2-verdict.jpg), [3-arrows.jpg](curseforge/3-arrows.jpg), [4-outfits.jpg](curseforge/4-outfits.jpg), [5-window.jpg](curseforge/5-window.jpg), [6-upgrades.jpg](curseforge/6-upgrades.jpg), [7-map.jpg](curseforge/7-map.jpg), [8-talents.jpg](curseforge/8-talents.jpg), [9-classes.jpg](curseforge/9-classes.jpg), [fr/4-outfits.jpg](curseforge/fr/4-outfits.jpg), [fr/5-window.jpg](curseforge/fr/5-window.jpg), [game-1.jpg](curseforge/game-1.jpg), [game-2.jpg](curseforge/game-2.jpg), [game-3.jpg](curseforge/game-3.jpg), [game-4.jpg](curseforge/game-4.jpg), [deltasim.gif](media/en/deltasim.gif).
-
-**La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche. `python tools/promo/promo.py` refait la vidéo, l’animation et les anciens dessins : l’addon y joue vraiment chaque comparaison montrée.
+**La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche. `python tools/promo/promo.py film` la refait : l’addon y joue vraiment chaque comparaison montrée.
 
 ## D’où viennent ces règles
 
