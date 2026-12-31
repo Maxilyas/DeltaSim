@@ -14,6 +14,8 @@ python tests/window.py stream               # une partie d’une suite, par le n
 
 Chaque suite se lance aussi seule et accepte `--zip`. Sa première ligne dit ce qu’elle couvre et ses options. `tools/suites.py` tient la liste : un fichier Python de `tests/` qui n’y est pas doit s’y déclarer avec sa raison, sinon la commande s’arrête.
 
+`DELTASIM_CLOCK=8 python tests/auction.py` la joue comme sur une machine huit fois plus lente, `0.1` dix fois plus rapide. `auction`, `combos`, `goals`, `workshop`, `beta` et `essential` passent aux deux. Un essai qui échoue alors compte des images ou des secondes : lui faire attendre ce qui doit arriver (`mockUntil`, dans `tests/mock.lua`), ou découper pareil partout ce qu’il coupe au milieu (`mockTicks`).
+
 Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`, `warlock`, `priest`, `shaman`, `druid` et `enhancement` comparent en plus leurs nombres aux lignes de sorts quand elle est là.
 
 ## Ce que couvre chaque suite

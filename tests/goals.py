@@ -339,8 +339,7 @@ local list=token=="ROGUE" and DeltaSimPresets or DeltaSimClasses.active.builds
 if token=="ROGUE" then DeltaSimDB.talentString=list[1].code else DeltaSimDB.characters={["Mock-1"]={talentString=list[1].code}} end
 DeltaSimDB.tour=nil;mockEvent("PLAYER_ENTERING_WORLD");for i=1,300 do advance() end
 local S,E,G=DeltaSim,DeltaSim.essential,DeltaSim.goals
-SlashCmdList.DELTASIM("");E.navigate(2);for i=1,200 do advance() end
-assert(G.facts and #G.places>0 and not S.lastDrawError)
+SlashCmdList.DELTASIM("");E.navigate(2);mockUntil(function() return G.facts and #G.places>0 end,"no place at level 59");assert(not S.lastDrawError,S.lastDrawError)
 -- Asked for points before they exist: they are what level 60 brings, and the statistics of today go away all the same.
 if points then SlashCmdList.DELTASIM("ep");for i=1,200 do advance() end;assert(S.ep and G.facts and not S.lastDrawError) end
 if not watched then S.frame:Hide();S.frame.scripts.OnHide(S.frame) end
@@ -356,16 +355,18 @@ local kept=G.places;SlashCmdList.DELTASIM("");S.Draw();assert(G.places==kept and
 ''')
     print("One kind: damage and points switched back and forth, level 60 with the window open, no page lost OK")
 
-def interruptions():
-    """The engine has one random stream: whatever interrupts the search, its numbers stay the same."""
+def interruptions(step):
+    """The engine has one random stream: whatever interrupts the search, its numbers stay the same. step: how much of it an image holds, or a
+    fast machine would be done before the first interruption. Two of them stop it at other places."""
     vm=rogue()
     vm.execute("login();open();saved=serialize(DeltaSimDB)")
     plain=vm.eval("serialize({values=values(),best=G.recommended,seed=S.seed})")
     vm=rogue()
     vm.globals().expected=vm.execute("return "+plain)
     vm.globals().mockGoals=None # the search waits for the window here
+    vm.globals().step=step
     vm.execute('''
-login();DeltaSimDB.goalsAuto=nil;S.seed=expected.seed
+mockTicks(step);login();DeltaSimDB.goalsAuto=nil;S.seed=expected.seed
 -- An item in the bag to hover, and to compare by hand.
 mockBags[0]={mockItem(17068)};mockEvent("BAG_UPDATE_DELAYED")
 SlashCmdList.DELTASIM("");local frames=0
@@ -396,13 +397,14 @@ local now,checked=values(),0
 for key,slots in pairs(expected.values) do
  for slot,v in pairs(slots) do
   local w=now[key] and now[key][slot]
-  -- Failed a few times on a machine under load, never when asked to: the message says what to look at.
+  -- Failed a few times on a machine under load, when each image held what the machine had time for. Never when asked to: sixty other ways to cut it,
+  -- drawn by lot or regular, all gave the same numbers (31 December 2026). The message says what to look at.
   if w and w[1]==v[1] then assert(w[2]==v[2] and w[3]==v[3] and w[4]==v[4],key.." slot "..slot..": "..table.concat({tostring(v[1]),v[2],v[3],v[4],v[5]}," ").." without interruption, "..table.concat({tostring(w[1]),w[2],w[3],w[4],w[5]}," ").." with");checked=checked+1 end
  end
 end
 assert(checked>250 and G.recommended==expected.best,checked)
 ''')
-    print("Interruptions: combat, closing, another page, a comparison, a tooltip: same numbers as an uninterrupted search OK")
+    print("Interruptions, %s ms at each look at the clock: combat, closing, another page, a comparison, a tooltip: same numbers as an uninterrupted search OK"%step)
 
 def before_the_window():
     """Out of combat and with the window closed: the worn equipment, then the search. Nothing is left when it opens."""
@@ -424,7 +426,7 @@ while advance() do
   mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");local calls=engineCalls;for i=1,30 do advance() end
   assert(engineCalls==calls and not G.running and not S.worth.holding,"a fight during a fight");mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED")
  end
- assert(frames<60000)
+ assert(frames<400000,"never at rest")
 end
 local w=S.worth()
 assert(w and w.n==200 and not w.rough and w.dps>100 and w.margin>0 and w.fight=="Raid" and told>=2,serialize(w))
@@ -437,8 +439,8 @@ local calls=engineCalls;SlashCmdList.DELTASIM("");local n=0;while S.busy do adva
 assert(engineCalls==calls and n<5 and S.results.iterations==200 and math.abs(S.results.dps-w.dps)<1e-9,engineCalls-calls)
 E.navigate(2);S.Draw();for i=1,20 do advance() end;assert(engineCalls==calls and G.settled())
 -- Another fight and back: its number comes at once.
-S.context.apply("solo");mockDrain(60000);local solo=S.worth();assert(solo.fight=="Solo" and solo.dps~=w.dps)
-S.context.apply("raid");assert(S.worth().dps==w.dps);mockDrain(60000)
+S.context.apply("solo");mockDrain();local solo=S.worth();assert(solo.fight=="Solo" and solo.dps~=w.dps)
+S.context.apply("raid");assert(S.worth().dps==w.dps);mockDrain()
 S.frame:Hide();mockEvent("PLAYER_LOGOUT")
 ''')
     saved=vm.eval("serialize(DeltaSimDB)");dps=vm.eval("S.worth().dps")
@@ -446,7 +448,7 @@ S.frame:Hide();mockEvent("PLAYER_LOGOUT")
     vm=rogue(length=45,saved=saved);vm.globals().before=dps
     vm.execute('''
 engineCalls=0;login();assert(math.abs(S.worth().dps-before)<1e-6 and engineCalls==0,engineCalls)
-gearT[8]=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED");assert(S.worth()==nil);mockDrain(60000);assert(S.worth().n==200 and S.worth().dps~=before)
+gearT[8]=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED");assert(S.worth()==nil);mockDrain();assert(S.worth().n==200 and S.worth().dps~=before)
 ''')
     # Switched off, nothing runs ahead. In points and below level 60 there is no number at all.
     vm=rogue(goals=False,length=45);vm.execute("login();assert(engineCalls==0 and S.worth()==nil and not G.sign)")
@@ -801,6 +803,8 @@ local S,G=DeltaSim,DeltaSim.goals
 DeltaSimDB.lootAuto=true;DeltaSimDB.goalsAuto=true;S.seed=4242
 if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
 G.forget();S.guess.forget();S.essential.navigate(2);S.Draw()
+-- Two or three pieces for each image: a fast machine would take this second look in one.
+if cut then mockTicks(2) end
 local ways={function() S.essential.navigate(4);S.Draw() end,function() mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED") end,function() S.frame:Hide() end}
 local first,next,done
 for i=1,200000 do
@@ -851,5 +855,5 @@ return S.class.key..": "..read.." pieces read on their page, up to "..most.." fi
 PARTS=("studied","missed","stopped","kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
 if __name__=="__main__":
     import parallel
-    parallel.run("goals",[(name,args) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS for args in ([("DRUID.bear",),("PALADIN.retribution",),("PRIEST.holy",),("WARRIOR.tank",),("HUNTER",)] if name=="missed" else [("WARRIOR.tank",),("PRIEST.holy",)] if name=="stopped" else [()])])
+    parallel.run("goals",[(name,args) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS for args in ([("DRUID.bear",),("PALADIN.retribution",),("PRIEST.holy",),("WARRIOR.tank",),("HUNTER",)] if name=="missed" else [("WARRIOR.tank",),("PRIEST.holy",)] if name=="stopped" else [(.2,),(1,)] if name=="interruptions" else [()])])
     print("Goals by difficulty OK")
