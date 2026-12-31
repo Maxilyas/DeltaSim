@@ -4,7 +4,7 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.48 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.49 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)). Sa nouvelle présentation, l’infobulle d’abord et une vidéo, est en place depuis le 26 décembre 2026.
 3. **La version 1.60.2 du jeu**, sur le royaume de test. L’addon s’y charge déjà, et tout ce qu’il demande au client y existe (relu le 26 décembre 2026, client 1.60.2.71567). Le jour où elle sort, il reste à [l’annoncer à CurseForge](docs/PUBLIER.md#4-publier).
 4. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -14,6 +14,15 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.49.0 · 31 décembre 2026 · Toutes tes combinaisons, du meilleur au moins bon
+
+- **Atelier, Tenues, « Combinaisons ».** Tu coches des bijoux, des anneaux, des armes, à toi ou non, et DeltaSim joue chaque façon de les porter ensemble, puis les classe : jusqu’à 500 tenues, 1 000 ou 5 000 combats pour les premières. Demandé par des joueurs ([comment](docs/ATELIER.md#combinaisons)).
+- **Hôtel des ventes : la liste et l’infobulle disent le même nombre.** Une hache avait +5,4 dans l’une et +6,9 dans l’autre. Rien ne bouge sous la souris pendant que tu lis.
+- **Page d’un emplacement** : la pièce que tu regardes joue jusqu’à 600 combats. Un totem affichait +7,2 à 5,9 près pour un vrai gain de 3.
+- **Infobulle avec Maj** : la ligne d’images des techniques commence par « Vient surtout de ». Un joueur demandait ce que ces sorts faisaient là.
+- **Druide** : changer de rôle puis rouvrir ses potions dans l’Atelier affichait une page d’erreur. Trouvé par un essai qui clique au hasard.
+- La fiche CurseForge ne montre plus que de vraies captures du jeu.
 
 ### 0.48.4 · 31 décembre 2026 · Un soigneur est un soigneur, un donjon est un donjon
 

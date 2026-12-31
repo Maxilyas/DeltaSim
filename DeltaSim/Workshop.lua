@@ -228,7 +228,7 @@ function W.head(ui,x,y,w,value,title,without,text,rough)
 end
 -- "+12 DPS, à 2,1 près, sur 200 combats."
 function W.precise(v)
- return T("items.precise",whole(v.delta).." "..S.unit,S.around(v.margin or 0),v.n or 0)
+ return T("items.precise",whole(v.delta).." "..S.unit,S.around(v.margin or 0),S.whole(v.n or 0))
 end
 function W.picture(ui,q,x,y,size,color)
  if q.spell or q.enchant then

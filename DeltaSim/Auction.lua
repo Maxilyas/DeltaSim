@@ -86,11 +86,24 @@ local function level60(item,ref)
  reads[item.key]=nil
  return {face=(read.open or M.partialItem(item.id)) and "check" or "none"}
 end
+-- The pieces whose own fights count here: those whose tooltip he read, and below level 60 the gains on his screen. The list and the tooltip say the same
+-- number. The others keep their estimate: a house has thousands of them.
+local near,nears,CLOSE={},0,40
+-- What a tooltip answered already.
+local function read(item,r)
+ local v=V.of(item,r)
+ local best=v.rows[v.best or 1]
+ local face=best and not best.cause and V.answer(best) or "none"
+ if face=="up" then return {face="up",delta=best.delta or 0,text=best.delta and (S.deltaDisplay(best.delta,V.digits(best)):gsub("[.,]0( ?%%?)$","%1")) or nil} end
+ return {face=(best and not best.cause and (best.unread or best.open=="effect") or not S.ep and M.partialItem(item.id)) and "check" or "none"}
+end
 -- What sorts two gains that no number says, never shown (Essential.lua).
 local function gap(row) local up,down=S.path.balance(row.facts or {});return up-down end
 local function early(item)
  local rows,before={},F.total(base)
+ F.near=near[item.key] and item.key or nil
  for _,slot in ipairs(item.slots) do rows[#rows+1]=F.row(base,before,item,slot) end
+ F.near=nil
  local v=V.of(item,{facts={level=S.live.level,rows=rows}})
  local best=v.rows[v.best or 1]
  if not best then return {face="none"} end
@@ -105,11 +118,7 @@ end
 local function points(item)
  local r,jobs=L.plan(item)
  if jobs then S.ep.scoreLoot(r,jobs) end
- local v=V.of(item,r)
- local best=v.rows[v.best or 1]
- local face=best and not best.cause and V.answer(best) or "none"
- if face=="up" then return {face="up",delta=best.delta or 0,text=best.delta and (S.deltaDisplay(best.delta,V.digits(best)):gsub("[.,]0( ?%%?)$","%1")) or nil} end
- return {face=best and not best.cause and (best.unread or best.open=="effect") and "check" or "none"}
+ return read(item,r)
 end
 local function judge(id,suffix,ref)
  local item=L.parse("item:"..id.."::::::"..(suffix~=0 and suffix or "")..":")
@@ -122,6 +131,8 @@ local function judge(id,suffix,ref)
  if item.info.suffix and suffix==0 then return {face="check"} end
  if S.ep then return points(item) end
  if F.available() then return early(item) end
+ local r=S.auto.cached(item.key)
+ if r and r.best and not r.preview then return read(item,r) end
  return level60(item,ref)
 end
 function K.answer(id,suffix) return known(id.."/"..(suffix or 0)) end
@@ -164,7 +175,7 @@ local function ranked(kept)
  local place,value,gap={},{},{}
  for j,result in ipairs(kept) do
   local a=known(keyOf(result))
-  place[result],value[result],gap[result]=j,a.face=="up" and (a.delta or 0) or -1,a.gap or 0
+  place[result],value[result],gap[result]=j,a and (a.face=="up" and (a.delta or 0) or a.face=="check" and -1) or -2,a and a.gap or 0
  end
  local function price(r) local v=r.minPrice;return not secret(v) and type(v)=="number" and v or math.huge end
  local function before(a,b)
@@ -183,6 +194,19 @@ local function ranked(kept)
  for j=1,#kept do if out[j]~=kept[j] then K.waits=true;break end end
  return out
 end
+-- A line that turns out to be no gain leaves with his mouse, not under it.
+local function remain(kept)
+ if K.free or not over() or host.browseResults~=mine then return end
+ local there,more={},nil
+ for _,result in ipairs(kept) do there[result]=true end
+ for _,result in ipairs(mine) do if not there[result] then kept[#kept+1]=result;more=true end end
+ if more and not byGain() then
+  local at={}
+  for j,result in ipairs(whole) do at[result]=j end
+  table.sort(kept,function(a,b) return (at[a] or 0)<(at[b] or 0) end)
+ end
+ return more
+end
 -- What the table of the game holds: everything, or the pieces that make him better. The same lines as before are not given again: the game would lay
 -- them all out anew.
 local function sift()
@@ -195,7 +219,9 @@ local function sift()
    local a=known(key)
    if a and (a.face=="up" or a.face=="check" and DeltaSimDB.auctionRead) then kept[#kept+1]=result end
   end
+  local stays=remain(kept)
   if byGain() then kept=ranked(kept) else K.waits=nil end
+  K.waits=K.waits or stays
  else K.waits=nil end
  shown=#kept
  local now=host.browseResults
@@ -243,6 +269,7 @@ local function same()
  end
  K.again,K.through=nil,nil
  context,base,answers,old,tries,reads,asleep=now,L.baseline(),{},kept,{},{},{}
+ if not next(kept) then near,nears={},0 end
  return false
 end
 local job,drawn,asked=nil,0,0
@@ -256,10 +283,13 @@ local function run()
  K.blocked=ref and (base.needsTalents and not next(base.talents) and T("reason.talents") or ref.error) or nil
  if K.blocked then return end
  -- Nobody measures when this reading begins: whatever is still missing was asked for in vain.
- local late,idle=nil,S.auto.idle()
- local function one(result)
+ local late,idle,look=nil,S.auto.idle(),K.look
+ K.look=nil
+ local function one(result,seen)
   local key,id,suffix=keyOf(result)
   local had=key and answers[key]
+  -- In its place and on his screen: its own fights, where its estimate does not settle it (Beta.lua).
+  if seen and look and had and had.face=="up" and not near[key] and nears<CLOSE then near[key],nears,had.rough=true,nears+1,true end
   if not key or had and not had.rough then return end
   -- Below level 60, what waits for a statistic is read again when the last one is measured, not at each pass.
   if asleep[key] and (S.beta.awake or not K.through) then late=true;return end
@@ -282,12 +312,14 @@ local function run()
  if list.ScrollBox.ForEachFrame then
   local seen={}
   list.ScrollBox:ForEachFrame(function(line) seen[#seen+1]=line.rowData end)
-  for _,result in ipairs(seen) do one(result) end
+  for _,result in ipairs(seen) do one(result,true) end
  end
- if on() then for j=1,#whole do one(whole[j]) end end
- return late
+ if on() and not look then for j=1,#whole do one(whole[j]) end end
+ return late,look
 end
 local function rest() worker:SetScript("OnUpdate",nil);K.awake=nil end
+-- Below level 60 the lines on the screen are read once more, with their own fights. A scroll brings others.
+local function closer() if F.available() and not S.ep and not S.beta.answers() and not K.waits and not K.todo then K.look,K.todo=true,true end end
 local function tick()
  if not host or not host:IsVisible() then rest();return end
  if anew() then label() end
@@ -296,19 +328,23 @@ local function tick()
  if K.waits then
   local x,y=GetCursorPosition()
   if x~=K.x or y~=K.y then K.x,K.y,K.still=x,y,GetTime() end
-  if not over() or settled and GetTime()-K.still>=1 then K.free=true;sift();K.free=nil end
+  if not over() or settled and not K.hold and GetTime()-K.still>=1 then K.free=true;sift();K.free=nil end
  end
  if not K.todo then if not K.waits then rest() end;return end
  if combat() or not S.live or not S.sheet or S.stale or S.engaged() then return end
  local now=GetTime()
  if now<(K.pause or 0) then return end
  if not job then
-  if not same() then settled=false;K.news=true end
+  if not same() then
+   settled=false;K.news=true
+   -- Another outfit, another role: nothing of the list of before stays, even under his mouse.
+   if on() and not next(old) then K.free=true;sift();K.free=nil end
+  end
   job=coroutine.create(run)
  end
  -- The fights that it waits for have the rest of what the player allows (Auto.lua).
  K.deadline=clock()+(F.available() and 4 or 2)
- local ok,late=coroutine.resume(job)
+ local ok,late,look=coroutine.resume(job)
  if not ok then K.lastError=late;job=nil;settled=true;K.todo=nil;label();return end
  local done=coroutine.status(job)=="dead"
  if done then
@@ -321,6 +357,8 @@ local function tick()
    if now-asked>=(K.sent and 5 or 1) and (not free or free()) then asked,K.sent=now,true;pcall(C_AuctionHouse.RequestMoreBrowseResults) end
   end
   if settled then K.todo=nil else K.pause=now+.25 end
+  -- Once the list is in its order: the gains that he sees.
+  if settled and not look then closer() end
  end
  if done or now-drawn>=.3 then
   drawn=now
@@ -332,16 +370,29 @@ local function up() if not K.awake then K.awake=true;worker:SetScript("OnUpdate"
 -- Something new to sort.
 function K.wake()
  if not host then return end
- job,K.pause,K.todo=nil,nil,on() or signs() or nil;up()
+ job,K.pause,K.look,K.todo=nil,nil,nil,on() or signs() or nil;up()
+end
+-- The fights of one piece are over, or its tooltip has its answer (Beta.lua, Auto.lua): the list says the same. The order waits until his mouse leaves:
+-- he may be reading that very line.
+function K.heard(key)
+ if not host or not host:IsVisible() or not known(key) then return end
+ near[key]=true
+ if answers[key] then answers[key].rough=true end
+ K.hold=over() or nil
+ K.wake()
 end
 -- The list was drawn again, or it moved: other lines, whose numbers have to follow. Without the box, only the lines on the screen are read.
-local function moved() K.dirty=true;if not on() and signs() then K.todo=true end;up() end
+local function moved()
+ K.dirty=true
+ if not on() and signs() then K.todo=true elseif on() and settled then closer() end
+ up()
+end
 -- After the game filled its table: a new search, or the next part of the one on the screen.
 local function filled(self,added)
  -- Unticked since, the list of the game is `whole` itself: the game has added the part already.
  if not added then whole={};for j,result in ipairs(self.browseResults or {}) do whole[j]=result end
  elseif self.browseResults~=whole then for _,result in ipairs(added) do whole[#whole+1]=result end end
- mine,settled,K.sent,K.given,K.said=self.browseResults,false,nil,nil,nil
+ mine,settled,K.sent,K.given,K.said,K.hold=self.browseResults,false,nil,nil,nil,nil
  hold()
  -- A new list has no line of before to keep in its place.
  K.free=not added or nil

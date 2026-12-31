@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.48.4"
+A.build="0.49.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -569,6 +569,7 @@ function A.publish(item,r)
    extra[#extra+1]=k;extra[k]=true
   end
   cache[k]=r
+  S.auction.heard(k)
  end
  notify(k,r)
 end
@@ -614,7 +615,7 @@ function A.further(r)
 end
 -- One comparison that another window keeps on screen. It runs in the background, after a
 -- tooltip and before the bags, and the finished answer stays readable meanwhile.
--- owner is "roll" or "quest". A roll has a time limit: it goes first when both are open.
+-- owner is "roll", "quest" or "slot". A roll has a time limit: it goes first when both are open.
 function A.improve(owner,item,n)
  if not item then asked[owner]=nil;return end
  if not enabled() then return false end
@@ -628,7 +629,7 @@ function A.improve(owner,item,n)
  return true
 end
 local function wantedNow()
- for _,owner in ipairs({"roll","quest"}) do
+ for _,owner in ipairs({"roll","quest","slot"}) do
   local v=asked[owner]
   if v and (cache[v.item.key] or {n=0}).n>=v.n then asked[owner]=nil;v=nil end
   if v then return v,owner end

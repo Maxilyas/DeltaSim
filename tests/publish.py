@@ -128,8 +128,10 @@ def the_page():
     # The fields to copy.
     summary=re.search(r'\| Summary \| `(.*?)` \|',fields)[1];assert len(summary)<=150,len(summary)
     assert picture(root/'docs/media/deltasim.png')==(400,400)
-    rows=re.findall(r'\| \[(\d-[\w-]+)\.jpg\]\(curseforge/\1\.jpg\) \| (.*?) \| (.*?) \|',fields);import promo
-    assert [(a,b,c) for a,b,c in rows]==[q[:3] for q in promo.GALLERY] and all(picture(root/'docs/curseforge'/(a+'.jpg'))==(1920,1080) for a,_,_ in rows),rows
+    # The gallery holds the pictures of the text, in the same order, each with a title and a line that CurseForge can show.
+    rows=re.findall(r'\| \[([\w-]+)\.jpg\]\(curseforge/shots/\1\.jpg\) \| (.+?) \| (.+?) \|',fields);shots=root/'docs/curseforge/shots'
+    assert rows and [HOME+'docs/curseforge/shots/%s.jpg'%n for n,_,_ in rows]==[q['src'] for q in images] and sorted(p.stem for p in shots.iterdir())==sorted(n for n,_,_ in rows),(rows,[q['src'] for q in images])
+    assert all(picture(shots/(n+'.jpg'))==(1920,1080) and (shots/(n+'.jpg')).stat().st_size<500_000 for n,_,_ in rows)
     print('Page:',len(images),'pictures in the text,',len(rows),'in the gallery, summary of',len(summary),'letters, largest gap with WoWSims %.2f %% OK'%max(beside))
 
 def the_workflow():

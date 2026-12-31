@@ -23,7 +23,6 @@ body{width:1920px;height:1080px;overflow:hidden;color:#EFE8DA;font-family:Marcel
 .tip .row{display:flex;align-items:center;position:relative}
 .icon{position:absolute;left:0;top:0;transform-origin:50% 50%;background-repeat:no-repeat}
 .note{position:absolute;right:34px;bottom:24px;font-size:19px;color:#8f846f;opacity:.75;letter-spacing:.02em}
-.note.loud{font-size:23px;opacity:1;color:#B9AC93}
 .panel{position:absolute;left:0;top:0;transform-origin:50% 50%;background:linear-gradient(180deg,#221b14,#120e0a);border:3px solid #6E5F43;box-shadow:0 0 0 3px #0a0806,0 30px 80px rgba(0,0,0,.75),inset 0 0 60px rgba(0,0,0,.6)}
 .panel h3{margin:0;font-weight:400;text-align:center;color:#FFD21A;text-shadow:2px 2px 0 #000}
 .win{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 60px 160px rgba(0,0,0,.9)}
@@ -39,7 +38,6 @@ const TEXT={en:{
  keep:['Worse for damage?','Keep it: your healing outfit wants it.'],roles:'Damage, tank, healing: one line for each outfit.',
  beat:['No setup.','No pop-ups.','Just the answer.'],more:'Want to go further?',
  h:[['See every upgrade.','From easy to hard, slot by slot.'],['Know where to go.','Quests, dungeons, raids: the next stop that pays.'],['Try anything.','Items, enchants, potions. Nothing is equipped.'],['Find your best talents.','Tested on your own gear, in simulated fights.']],
- type:'Type /dsim and open the whole workshop.',nine:['All nine classes','From level 1 to level 60'],classes:['Warrior','Paladin','Hunter','Rogue','Priest','Shaman','Mage','Warlock','Druid'],proof:[['Level 10','your DPS, in beta until 60'],['&lt; 0.5 %','average gap with WoWSims at 60'],['3 roles','damage, tank and healer']],
  end:'Is it better? Now you know.',facts:['All nine classes','Level 1 to 60','English and French'],free:'Free on CurseForge',note:'Rendered from the addon, outside the game: demo character, stand-in icons'},
 fr:{
  drop:'Un objet bleu tombe.',ask:'C’est mieux ?',hover:'Survole-le, c’est tout.',better:'Mieux.',worse:'Moins bien.',close:'Trop proche.',amount:'Et de combien.',
@@ -48,7 +46,6 @@ fr:{
  keep:['Moins bien pour taper ?','Garde-la : ta tenue de soin la veut.'],roles:'Dégâts, tank, soins : une ligne pour chaque tenue.',
  beat:['Rien à régler.','Rien qui s’ouvre.','Juste la réponse.'],more:'Envie d’aller plus loin ?',
  h:[['Vois chaque amélioration.','Du facile au dur, emplacement par emplacement.'],['Sache où aller.','Quêtes, donjons, raids : l’étape qui rapporte.'],['Essaie tout.','Pièces, enchantements, potions. Rien n’est équipé.'],['Trouve tes meilleurs talents.','Testés sur ta propre tenue, dans des combats simulés.']],
- type:'Tape /dsim et ouvre tout l’atelier.',nine:['Les neuf classes','Du niveau 1 au niveau 60'],classes:['Guerrier','Paladin','Chasseur','Voleur','Prêtre','Chaman','Mage','Démoniste','Druide'],proof:[['Niveau 10','ton DPS, en bêta jusqu’au 60'],['&lt; 0,5 %','d’écart moyen avec WoWSims au 60'],['3 rôles','dégâts, tank et soigneur']],
  end:'C’est mieux ? Maintenant, tu sais.',facts:['Les neuf classes','Du niveau 1 au 60','Français et anglais'],free:'Gratuit sur CurseForge',note:'Dessiné à partir de l’addon, hors du jeu : personnage, noms et icônes de démonstration'}}[LANG];
 
 // ---- small tools
@@ -243,27 +240,9 @@ scene('end',4.6,root=>{
 // A GIF has 256 colors: they go to the icons and the bars, none to the light in the air.
 if(LITE){for(const e of [grain,document.getElementById('stone'),document.getElementById('vignette'),...Object.values(glows)])e.style.display='none';stage.style.background='#0f0c09';note.style.cssText='font-size:29px;opacity:1;right:28px;bottom:16px'}
 const TOTAL=clock,FILM=SCENES.length;
-// ---- the gallery: one idea for each picture
-const steady=(name,t)=>({name,scene:SCENES.find(s=>s.name===name),t});
-scene('p-hover',1,root=>{
- const tip=tooltip(root,HERO,4.5),w=313+96+tip.w,left=(1920-w)/2,ic=icon(root,'sword',7,313,BLUE),up=sign(root,'up',118),hand=pointer(root);ic.style.boxShadow+=',0 0 90px rgba(70,140,255,.75)';
- const a=title(root,TEXT.ask,158,'cream',960,72),b=title(root,TEXT.hover,158,'gold',960,238);tip.root.style.boxShadow='0 36px 120px rgba(0,0,0,.8),0 0 110px rgba(69,230,80,.4)';
- return t=>{light('blue',.7,(left+156)/19.2,66);light('green',.8,64,66);a.show(9,0);b.show(9,0);put(ic,{x:left,y:540});put(up,{x:left+236,y:500});put(hand,{x:left+196,y:744,s:1.15});put(tip.root,{x:left+409,y:697-tip.h/2})}});
-scene('p-window',1,root=>{
- const deep=el('div','fill',root);deep.style.perspective='2200px';deep.style.perspectiveOrigin='50% 60%';const W=1180,H=W*2061/3714;
- const wins=[['map',-560,-330,34,.93],['talents',560,-330,-34,.93],['trial',0,0,0,1.04]].map(([n,x,z,ry,s])=>{const e=el('div','win',deep);e.style.width=W+'px';el('img','',e).src=`${D.base}/${LANG}/${n}.png`;e.style.transform=`translate3d(${960+x}px,664px,${z}px) rotateY(${ry}deg) scale(${s}) translate(${-W/2}px,${-H/2}px)`;return e});
- const a=title(root,TEXT.more,132,'gold',960,54),b=title(root,TEXT.type,64,'cream',960,214);
- return t=>{light('gold',.7,50,40);a.show(9,0);b.show(9,0);wins.forEach(e=>e.style.visibility='visible')}});
-scene('p-classes',1,root=>{
- const a=title(root,TEXT.nine[0],148,'gold',960,66),b=title(root,TEXT.nine[1],70,'cream',960,238);
- const C=[['axe',2,'#C69B6D'],['mace',5,'#F48CBA'],['bow',4,'#AAD372'],['dagger',1,'#FFF468'],['star',3,'#F4F4F4'],['bolt',2,'#3C8CFF'],['staff',7,'#3FC7EB'],['eye',1,'#8788EE'],['slash',3,'#FF7C0A']],size=148,gap=48,w=9*size+8*gap;
- C.forEach(([k,v,c],i)=>{const x=(1920-w)/2+i*(size+gap),e=icon(root,k,v,size,c);put(e,{x,y:400});const n=el('div','abs',root,TEXT.classes[i]);n.style.cssText+=`;left:${x-24}px;top:566px;width:${size+48}px;text-align:center;font-size:36px;color:${c};text-shadow:2px 2px 0 #000`});
- const f=TEXT.proof.map(([big,small],i)=>{const e=el('div','abs',root);e.style.cssText+=`;left:${120+i*570}px;top:690px;width:540px;text-align:center`;el('div','gold',e,big).style.cssText='font-size:92px;line-height:1.25';el('div','',e,small).style.cssText='font-size:34px;line-height:1.3;color:#DDD2BC;white-space:nowrap';return e});
- return t=>{light('gold',.75,50,34);a.show(9,0);b.show(9,0)}});
-const POSTERS={'1-hover':steady('p-hover',.5),'2-verdict':steady('verdicts',3.6),'3-arrows':steady('marks',4.2),'4-outfits':steady('outfits',3.6),'5-window':steady('p-window',.5),'6-upgrades':steady('window',2.2),'7-map':steady('window',4.8),'8-talents':steady('window',10),'9-classes':steady('p-classes',.5)};
-window.film={total:TOTAL,posters:Object.keys(POSTERS),poster(n){const {scene,t}=POSTERS[n];note.className='note loud';film.seek(scene.at+t,scene)},scenes:SCENES.slice(0,FILM).map(s=>[s.name,s.at,s.len]),seek(t,only){
+window.film={total:TOTAL,scenes:SCENES.slice(0,FILM).map(s=>[s.name,s.at,s.len]),seek(t){
  for(const k in glows)glows[k].style.opacity=0;flash.style.opacity=0;veil.style.opacity=0;
- let now=SCENES[0];const last=SCENES[FILM-1];for(const s of SCENES){const on=only?s===only:s.at<TOTAL&&(t>=s.at&&t<s.at+s.len||s===last&&t>=s.at);s.root.style.visibility=on?'visible':'hidden';if(!on)for(const e of s.root.querySelectorAll('.win'))e.style.visibility='hidden';if(on)now=s}
+ let now=SCENES[0];const last=SCENES[FILM-1];for(const s of SCENES){const on=s.at<TOTAL&&(t>=s.at&&t<s.at+s.len||s===last&&t>=s.at);s.root.style.visibility=on?'visible':'hidden';if(!on)for(const e of s.root.querySelectorAll('.win'))e.style.visibility='hidden';if(on)now=s}
  now.draw(t-now.at);embers(t);document.getElementById('stone').style.backgroundPosition=`${-t*9}px ${-t*5}px`;grain.style.backgroundPosition=`${Math.floor(rand(Math.round(t*60))*512)}px ${Math.floor(rand(Math.round(t*60)+.5)*512)}px`;return now.name}};
 document.getElementById('stone').style.backgroundImage=`url(${D.base}/native_stone.png)`;
 </script></body></html>

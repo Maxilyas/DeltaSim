@@ -843,6 +843,22 @@ local function all(work,p)
   if row then return row,slot,n,fresh end
  end
 end
+-- The piece that he reads on the page of a slot: {key, slot}. Its number goes further than what the choice between pieces asks for, until its margin is
+-- a fifth of it: sixty fights said +7.2 give or take 5.9 for a totem worth 3.
+local STUDY=600
+function G.known(v) return not v.margin or (v.n or 0)>=STUDY or v.margin<=math.max(.5*S.grain,.2*math.abs(v.delta)) end
+function G.further(v) return v.n<G.firm and G.firm or v.n<200 and 200 or STUDY end
+local function studied(slot)
+ local pick=G.pick
+ if not pick or pick.slot~=slot then return end
+ for _,row in ipairs(G.rows) do
+  local v=row.key==pick.key and row.values[slot]
+  if v then
+   if v.margin and not (v.fresh and not v.old and G.known(v)) then return row,slot,(not v.fresh or v.old) and G.firm or G.further(v),true end
+   return
+  end
+ end
+end
 -- What to do next. The question of the player goes first, then the places on the map with the advice at their head.
 local function todo(work)
  local look=G.look
@@ -856,6 +872,8 @@ local function todo(work)
     local row,slot,n,fresh=contest(work,q.rows,look.slot)
     if row then return row,slot,n,fresh end
    end
+   local row,slot,n,fresh=studied(look.slot)
+   if row then return row,slot,n,fresh end
   end
  end
  local first=G.recommended and G.place(G.recommended)
@@ -1469,6 +1487,16 @@ function G.watch(place,slot)
  G.look=look
  if not G.error and not G.blocked then G.quiet=nil end
  settle()
+end
+-- The piece chosen on that page. Read after each drawing.
+function G.study(key,slot)
+ local pick=G.pick
+ if pick and pick.key==key and pick.slot==slot or not pick and not (key and slot) then return end
+ G.pick=key and slot and {key=key,slot=slot} or nil
+ if G.pick and studied(slot) then
+  if not G.error and not G.blocked then G.quiet=nil end
+  settle();G.wake()
+ end
 end
 function G.progressed() if #G.places>0 then settle() end end
 -- Numbers of one piece, explained: what changes on the sheet.

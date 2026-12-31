@@ -819,7 +819,36 @@ local ids={};for _,row in ipairs(G.rows) do ids[#ids+1]=row.key end;table.sort(i
     assert len(whole.split())>first+10
     print(name+": %d pieces, %d of them from the second look, the same when it is stopped three times OK"%(len(whole.split()),len(whole.split())-first))
 
-PARTS=("missed","stopped","kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
+def studied(name="SHAMAN.enhancement"):
+    """The piece that he reads on the page of a slot has fights until its number is worth reading. The others keep theirs, and its own pieces too."""
+    import shares
+    vm=shares.raider(*name.split("."))
+    print(vm.execute(r"""
+local E,G,S=DeltaSim.essential,DeltaSim.goals,DeltaSim
+DeltaSimDB.lootAuto,DeltaSimDB.goalsAuto=true,true
+if not S.frame or not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+local function rest() for i=1,60 do S.Draw();mockDrain(60000);if G.quiet and S.auto.idle() then return end end;error("never at rest "..tostring(G.error)) end
+local read,before,most=0,{},0
+for _,slot in ipairs({18,13,11,16}) do
+ E.enter(1,slot);S.Draw();rest()
+ local c=E.model().chart
+ for _,o in ipairs(c.options) do if o.row and o.value.delta then before[o.key]={o.value.delta,o.value.n} end end
+ for _,o in ipairs(c.options) do if o.row and o.value.margin and not G.known(o.value) and read<6 then
+  E.choice=o.key;S.Draw();rest()
+  local v=o.row.values[slot]
+  assert(v.fresh and G.known(v),o.name..": "..v.delta.." give or take "..v.margin.." after "..v.n)
+  assert(E.model().chart.selected.value.n==v.n and v.n<=600);read,most=read+1,math.max(most,v.n)
+  -- The others did not move.
+  for _,q in ipairs(E.model().chart.options) do local b=before[q.key];if b and q.key~=o.key and q.key~=E.choice and not q.row.values[slot].fresh then assert(q.value.delta==b[1] and q.value.n==b[2],q.name) end end
+  before[o.key]={v.delta,v.n}
+  -- Read once: the same page asks for nothing more.
+  S.Draw();assert(G.quiet and not G.holding)
+ end end
+end
+assert(read>0,"every number was known already")
+return S.class.key..": "..read.." pieces read on their page, up to "..most.." fights, the others as they were OK" """))
+
+PARTS=("studied","missed","stopped","kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
 if __name__=="__main__":
     import parallel
     parallel.run("goals",[(name,args) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS for args in ([("DRUID.bear",),("PALADIN.retribution",),("PRIEST.holy",),("WARRIOR.tank",),("HUNTER",)] if name=="missed" else [("WARRIOR.tank",),("PRIEST.holy",)] if name=="stopped" else [()])])

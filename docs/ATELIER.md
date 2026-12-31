@@ -26,7 +26,7 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 | Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. [Mes meilleurs talents](#mes-meilleurs-talents), spécialisations connues, races, code WoWSims |
 | Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur. **Sur l’ennemi** range les affaiblissements par famille : dans les deux qui baissent l’armure, un seul compte et un clic remplace l’autre. La page dit si c’est encore le raid habituel (`M.target`), et le remet sans toucher au reste. **Raid complet** et **Tout retirer** règlent l’ennemi aussi. [Comme en ce moment](#comme-en-ce-moment) lit ce que le joueur porte vraiment |
 | Adversaire | Six combats de départ et les lieux du moment, en images (`Emblems.lua`). Durée, niveau, armure, type ; derrière un bouton, nombre de cibles, renforts et pause. Chaque choix de la rotation montre ce qu’il change. [Régler ma façon de jouer](#régler-ma-façon-de-jouer) trouve la meilleure combinaison |
-| Tenues | Comparer des tenues entières en solo, en donjon et en raid, avec ce que rapporte chaque pièce. Lire [celle d’un autre joueur](#la-tenue-dun-autre-joueur). Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale), puis [les talents et les habitudes qui lui vont](#la-tenue-puis-les-talents-et-les-habitudes). Importer et exporter |
+| Tenues | Comparer des tenues entières en solo, en donjon et en raid, avec ce que rapporte chaque pièce. Lire [celle d’un autre joueur](#la-tenue-dun-autre-joueur). Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale), ou [comparer les pièces de son choix](#combinaisons), puis [les talents et les habitudes qui lui vont](#la-tenue-puis-les-talents-et-les-habitudes). Importer et exporter |
 
 Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP, pas d’adversaire avant le niveau 60.
 
@@ -164,6 +164,24 @@ Un seul tour suffit. Refaire la tenue avec les nouveaux talents a été mesuré 
 | Paladin, Vindicte | 449 | 683 | 711 | 711 |
 
 Le deuxième tour double le temps pour 0,3 % au plus. Il n’est donc pas proposé.
+
+## Combinaisons
+
+![Cinq bijoux cochés, toutes les paires classées](media/combinaisons.jpg)
+
+« La meilleure tenue » choisit ses pièces elle-même. Ici, c’est le joueur : il coche deux bijoux, trois anneaux, une arme, et l’addon joue chaque façon de les porter ensemble. Rien d’autre ne bouge sur le personnage. Demandé par des joueurs qui connaissaient une page semblable dans une autre version du jeu. `Combos.lua` compte et combat, `RoomCombos.lua` dessine.
+
+**Cocher.** Chaque emplacement montre ce que le joueur possède, banque comprise. La recherche ajoute n’importe quelle pièce du jeu. Ce qu’il porte est coché au départ. Les anneaux ont une seule liste pour deux doigts, les bijoux aussi. Les coches restent avec le personnage (`S.state.picks`). Le bouton « Comparer plusieurs » de la salle Pièces ouvre la page au bon emplacement.
+
+**Compter.** Deux anneaux ou deux bijoux ne font qu’une paire, dans l’ordre où il les porte. Une pièce unique n’est jamais mise deux fois ; une pièce qui ne l’est pas l’est seulement s’il en a deux. Une arme à deux mains vide l’autre main. L’enchantement de la pièce remplacée passe à la nouvelle, comme partout. Au-delà de 500 tenues, la page demande d’en décocher : le premier regard seul prendrait des minutes.
+
+**Jouer.** Tout jouer mille fois ferait attendre pour rien. Chaque tenue reçoit un premier regard, de 12 à 200 combats selon leur nombre. Celles qu’une autre bat nettement s’arrêtent là. Les autres recommencent sur de nouveaux combats : la meilleure d’une longue liste doit une part de son rang à la chance de ceux qui l’ont choisie. Elles passent à 200, puis à 1 000, puis à 5 000 si le joueur l’a demandé. Quinze paires de bijoux d’un Voleur prennent près d’une minute dans le jeu. Un combat l’arrête, et changer de page aussi.
+
+**Lire.** Chaque ligne donne l’écart avec la tenue portée et sa marge. Les tenues qu’aucun combat ne sépare de la première portent le même rang, et la page le dit : « les 2 premières se valent ». Une ligne essayée va sur le personnage d’essai, jamais sur le vrai.
+
+**Vérifié.** Quinze paires d’un Voleur, les anneaux d’un Paladin et les bijoux d’un Mage, chacune rejouée 3 000 fois avec d’autres tirages : la première est la bonne à chaque fois, et aucune ligne ne sort de sa marge. `tests/combos.py` rejoue les quinze paires.
+
+**Seulement au niveau 60.** Avant, les combats de la bêta ne sont pas assez précis pour départager des paires.
 
 ## Le lieu du combat
 

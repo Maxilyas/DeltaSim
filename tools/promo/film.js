@@ -1,6 +1,5 @@
 // Plays tools/promo/stage.html in Chromium, frame by frame, and writes the film.
 //     node tools/promo/film.js <folder> still  <en|fr> <second,second,…> [out.png]     one or more moments, on one sheet
-//     node tools/promo/film.js <folder> gallery <en|fr> <folder of the pictures>             the pictures of the gallery
 //     node tools/promo/film.js <folder> loop   <en|fr> <out.gif>            the first scenes, 836 wide, without dust, for a GIF
 //     node tools/promo/film.js <folder> film   <en|fr> <out.mp4> [frames a second]     1920 x 1080, four pages at once
 // The folder is the one that icons.js and shots.py filled.
@@ -24,9 +23,6 @@ if(require.main===module)(async()=>{
  if(what==='still'){
   const page=await open(browser,rest[2]||''),times=rest[0].split(',').map(Number),shots=[];console.log(JSON.stringify(await page.evaluate(()=>[film.total,film.scenes])));
   for(const [i,t] of times.entries()){await page.evaluate(t=>film.seek(t),t);await page.screenshot({path:path.join(dir,`still-${i}.png`)})}
- }else if(what==='gallery'){
-  const page=await open(browser),to=path.resolve(rest[0]);fs.mkdirSync(to,{recursive:true});
-  for(const n of await page.evaluate(()=>film.posters)){await page.evaluate(n=>film.poster(n),n);await page.screenshot({path:path.join(to,n+'.jpg'),type:'jpeg',quality:90})}
  }else if(what==='loop'){
   // Fifteen pictures a second, quiet ones: a GIF only keeps what moves.
   const fps=15,page=await open(browser,'&lite'),end=await page.evaluate(()=>film.scenes[2][1]),n=Math.round(end*fps),out=path.resolve(rest[0]);

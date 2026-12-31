@@ -5,7 +5,7 @@ local F,T,B,W,D,O,P,L,X=S.native,S.text,S.bench,S.workshop,S.describe,S.outfit,S
 local R={view="list",first=1,line=1,needs="sixty"}
 W.rooms.sets=R
 local parts={"gear","ench","suffix","talents","options"}
-local views={"list","best","trade"}
+local views={"list","best","combos","trade"}
 local function alike(a,b)
  for _,part in ipairs({"gear","ench","suffix","talents"}) do if not S.same(a[part] or {},b[part] or {}) then return false end end
  return true
@@ -521,16 +521,16 @@ local function trade(ui,X0,Y,w,h)
  for j=1,3 do F.text(ui,X0+4,Y+338+(j-1)*22,w-8,20,T("trade.how"..j),F.dim,12) end
 end
 function R.enter() R.view="list" end
-function R.leave() S.ideal.stop() end
+function R.leave() S.ideal.stop();S.combos.stop() end
 function R.draw(ui,X0,Y,w,h)
  local wide=170
  local n=0
  for _,key in ipairs(views) do
-  if key~="best" or not S.ep then
+  if key~="best" and key~="combos" or not S.ep then
    F.button(ui,X0+n*(wide+6),Y,wide,30,T("sets.view."..key),function() if R.view~=key then R.leave();R.view,R.first,R.line,R.report=key,1,1,nil end end,R.view==key and "red" or "dark",T("sets.view."..key.."Tip"),13);n=n+1
   end
  end
- local draw=R.view=="best" and best or R.view=="trade" and trade or compare
+ local draw=R.view=="best" and best or R.view=="combos" and S.combos.draw or R.view=="trade" and trade or compare
  -- Only when the list leaves: closed under its own drawing, it would start again at every frame.
  if draw~=compare and B.id and B.id:find("^sets|") then B.close() end
  draw(ui,X0,Y+38,w,h-38)

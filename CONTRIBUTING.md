@@ -81,4 +81,4 @@ Une version publiée ne change plus. Une correction prend un nouveau numéro.
 
 **Essayer l’archive dans son propre jeu.** `python tools/refresh.py release --local`, puis `python tools/install.py` montre ce qui changerait, et `python tools/install.py --apply` l’installe, jeu fermé (`--wait-for-exit` attend sa fermeture, sous Windows). `DELTASIM_ADDONS` donne le chemin du dossier `Interface/AddOns`. L’ancienne version est gardée à côté, et revient si l’installation échoue. L’installateur la compare d’abord à son archive, qu’il faut garder à la racine du dépôt : il refuse un dossier modifié à la main. Il ne touche jamais aux sauvegardes.
 
-**Les images.** `python tools/branding.py` redessine le logo, `python tools/promo/promo.py` l’animation et les images de la fiche, `python tools/promo/promo.py film` la vidéo. Il faut Node, Playwright et les polices de `tools/preview_fonts.sh`.
+**Les images.** `python tools/branding.py` redessine le logo, `python tools/promo/promo.py` l’animation du README, `python tools/promo/promo.py film` la vidéo. Les images de la fiche sont des captures du jeu. Il faut Node, Playwright et les polices de `tools/preview_fonts.sh`.

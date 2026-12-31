@@ -46,6 +46,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `leveling`, `reminders` | La carte de niveau, l’entrée d’un donjon, les compétences d’armes, la voie des talents, les pièces à porter |
 | `quests`, `rolls` | Les récompenses de quête et les jets de butin, dans leur fenêtre |
 | `healers` | Un soigneur avant le niveau 60, la bêta allumée ou éteinte : un échange de soins contre de la mana n’est net que s’il l’est en danger et sur tout un donjon, et les mots le disent. Le détail d’une autre tenue parle de son rôle |
+| `combos` | Les pièces que le joueur coche, et toutes leurs combinaisons : quinze paires contre 3 000 autres combats chacune, les anneaux uniques, une ou deux mains, trop de tenues, un combat, les autres rôles, chaque état de la page dans les deux langues | 2 min |
 | `outfits` | Les tenues du gestionnaire d’équipement : une ligne chacune, la même réponse qu’une fois portée, le rôle deviné sur cinq classes, les pièces à la banque ou perdues, la flèche bleue, la page des réglages |
 | `simple` | Ce que voit un joueur qui vient d’installer l’addon : l’infobulle de deux lignes avec son DPS, la flèche sur la récompense à prendre et sur un jet de butin, rien qui s’ouvre tout seul, « Accompagne-moi » |
 | `classes` | Les rôles sans combat, à cinq niveaux : aucun DPS, aucun mot d’une autre classe |

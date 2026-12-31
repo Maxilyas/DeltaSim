@@ -46,13 +46,19 @@ Onze captures du jeu de 1920 × 1080 dans [docs/curseforge/shots](curseforge/sho
 
 La description montre ces mêmes images. Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent une fois fusionnées sur `main`. 
 
-**À effacer quand la nouvelle description est en ligne**, puisque l’ancienne les montre encore : [1-hover.jpg](curseforge/1-hover.jpg), [2-verdict.jpg](curseforge/2-verdict.jpg), [3-arrows.jpg](curseforge/3-arrows.jpg), [4-outfits.jpg](curseforge/4-outfits.jpg), [5-window.jpg](curseforge/5-window.jpg), [6-upgrades.jpg](curseforge/6-upgrades.jpg), [7-map.jpg](curseforge/7-map.jpg), [8-talents.jpg](curseforge/8-talents.jpg), [9-classes.jpg](curseforge/9-classes.jpg), [fr/4-outfits.jpg](curseforge/fr/4-outfits.jpg), [fr/5-window.jpg](curseforge/fr/5-window.jpg), [game-1.jpg](curseforge/game-1.jpg), [game-2.jpg](curseforge/game-2.jpg), [game-3.jpg](curseforge/game-3.jpg), [game-4.jpg](curseforge/game-4.jpg), [deltasim.gif](media/en/deltasim.gif).
-
-**La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche. `python tools/promo/promo.py` refait la vidéo, l’animation et les anciens dessins : l’addon y joue vraiment chaque comparaison montrée.
+**La vidéo** dure 41 secondes, en anglais et en français. Elle n’est pas dans le dépôt : trop lourde. CurseForge montre une vidéo de YouTube parmi les images de la fiche. `python tools/promo/promo.py film` la refait : l’addon y joue vraiment chaque comparaison montrée.
 
 ## D’où viennent ces règles
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
+
+## Changelog · 0.49.0
+
+- New in the Workshop, Outfits: Combinations. Tick the trinkets, rings, weapons or any other items that you want to compare, yours or not, and DeltaSim plays every way to wear them together and ranks them. Up to 500 outfits, 1,000 or 5,000 fights for the best ones. Level 60.
+- Auction house: the number of the list is now the one of the tooltip, and no line moves while you read one.
+- Page of a slot: the item that you look at gets up to 600 fights, so its number is closer to the truth.
+- Tooltip with Shift: the line of ability icons now says what it is, "Mostly from".
+- Druid: changing your role, then opening your potions in the Workshop, could stop the page.
 
 ## Changelog · 0.48.4
 

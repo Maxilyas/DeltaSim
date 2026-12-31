@@ -40,7 +40,8 @@ Le lieu conseillé est le plus facile qui donne au moins trois quarts du meilleu
 2. La carte est dessinée une fois, à partir de ces estimations. Jusqu’à la recherche suivante, ses lieux gardent leur place : seuls leurs nombres changent.
 3. Les combats vont à ce que l’estimation laisse ouvert : les pièces assez proches de la première d’un lieu pour la dépasser. Les autres sont écartées sans combat. Une bague et un bijou sont essayés dans leurs deux emplacements.
 4. La première de chaque lieu reçoit son nombre : 24 combats si l’écart dépasse largement sa marge, sinon 60, puis 200. Ces combats sont nouveaux : une pièce choisie parce qu’elle a eu de la chance ne garde pas cette chance dans son nombre.
-5. Le lieu conseillé d’abord, avec toutes ses pièces, puis le reste de la carte. Les lieux absents de la carte viennent en dernier, sans faire attendre la page. Ouvrir un lieu ou un emplacement le fait passer devant.
+5. **La pièce qu’il regarde** sur la page d’un emplacement va plus loin que ce que le choix demande : 200 combats, puis 600, jusqu’à ce que sa marge soit un cinquième de l’écart (`G.study`). Un totem affichait +7,2 à 5,9 près après 60 combats, pour un vrai gain de 3. Une pièce de ses sacs reçoit les siens par les infobulles.
+6. Le lieu conseillé d’abord, avec toutes ses pièces, puis le reste de la carte. Les lieux absents de la carte viennent en dernier, sans faire attendre la page. Ouvrir un lieu ou un emplacement le fait passer devant.
 
 **Fenêtre fermée.** La même recherche travaille hors combat, après l’équipement porté et les sacs, à 2 ms par image. La fenêtre s’ouvre alors sur une carte finie. Le réglage « Chercher où trouver mieux » l’arrête.
 

@@ -89,7 +89,12 @@ function image()
 end
 -- Until the sorting is over. The number of images that it took.
 function images(n) for i=1,n or 40 do image();if not K.awake and not pending and not querying then return i end end return n end
-function sorted() local n=images(9000);assert(n<9000,"never at rest "..tostring(K.awake).." "..#host.browseResults.." "..tostring(K.box.word.text));return n end
+-- Then the fights that the gains on his screen asked for below level 60: a number can still change with them.
+function sorted()
+ local n=images(9000);assert(n<9000,"never at rest "..tostring(K.awake).." "..#host.browseResults.." "..tostring(K.box.word.text))
+ for i=1,9000 do if not S.beta.awake and not K.awake then break end;image();assert(i<9000,"fights without an end") end
+ return n
+end
 function good(id,suffix) return {itemKey={itemID=id,itemLevel=0,itemSuffix=suffix or 0},totalQuantity=1,minPrice=id} end
 function seen() local t={};for _,r in ipairs(host.browseResults) do t[#t+1]=r.itemKey.itemID end;return t end
 function words() local t={};for _,b in ipairs(lines) do if b.rowData and b.word and b.word.shown and b.sign.shown then t[b.rowData.itemKey.itemID]=b.word.text end end;return t end
@@ -208,7 +213,7 @@ def steady(name,level):
 local at=0;function GetCursorPosition() return at,0 end
 local all=goods(200);K.box:click();search(all)
 local before,moves,grew={},0,0
-local function falls() local ids=seen();for j=2,#ids do if K.answer(ids[j-1],0).delta<K.answer(ids[j],0).delta then return false end end return true end
+local function falls() local ids=seen();local function gain(id) return (K.answer(id,0) or {}).delta or -1 end;for j=2,#ids do if gain(ids[j-1])<gain(ids[j]) then return false end end return true end
 for i=1,9000 do
  if #seen()>1 then mouseOn=true end
  at=at+1;image()
@@ -275,6 +280,37 @@ for _,r in ipairs(all) do local id=r.itemKey.itemID;local face,row,item=told(id)
  if face and (S.facts.required(item) or 0)<=60 and S.live.gear[item.slots[1]]~=id then n=n+1;if face=="up" then up=up+1 end;assert((face=="up")==(is[id]==true),item.info.name.." "..face.." "..tostring(is[id])) end end
 assert(up>0);return ": in points, "..up.." gains of "..n..", those of the tooltips OK" """))
 
+def alike(name,level):
+    """He hovers what the list says: its number is the one of the tooltip, and no line moves under his mouse, even one that is no gain after all."""
+    vm=visitor(name,level)
+    print(vm.execute(r"""
+DeltaSimDB.lootAuto=true;S.auto.collect()
+local all=goods(150);K.box:click();search(all);sorted();local first,before=seen(),{};for _,id in ipairs(first) do before[id]=K.answer(id,0).text end
+assert(#first>=3,#first.." gains")
+local function flat(ids) return table.concat(ids," ") end
+mouseOn=true;local moved,n=0,0
+function GetCursorPosition() return 5,5 end
+for j=1,math.min(#first,LINES,8) do
+ local id=first[j];local item=L.parse(mockItem(id))
+ GameTooltip:hover(mockItem(id),"GetItemKey")
+ for i=1,9000 do image();if S.auto.idle() and not S.beta.awake and not K.todo then break end;assert(i<9000) end
+ -- He stays a few seconds more.
+ for i=1,200 do image() end
+ assert(flat(seen())==flat(first),"a line moved under his mouse")
+ local r=S.auto.cached(item.key);assert(r and not r.preview,item.info.name)
+ local v=V.of(item,r);local row=v.rows[v.best or 1];local a=K.answer(id,0)
+ if V.answer(row)=="up" then
+  local said=row.delta and V.short(row) or row.facts.fights and S.facts.gap(row.facts.fights) or ""
+  assert(a.face=="up" and (a.text or "")~="" and said:find((a.text:gsub("[.,]0$","")),1,true),item.info.name..": "..tostring(a.text).." in the list, "..said.." in the tooltip")
+  assert(mockSaid(GameTooltip:body()):find((a.text:gsub("[.,]0$","")),1,true),a.text.." is not in: "..GameTooltip:body())
+ else assert(a.face~="up",item.info.name.." is no gain, and the list says that it is") end
+ n=n+1;if a.text~=before[id] then moved=moved+1 end
+ GameTooltip:Hide()
+end
+-- He leaves: the biggest gain first, and what is no gain has gone.
+mouseOn=false;sorted();local now=seen();for j,id in ipairs(now) do local a=K.answer(id,0);assert(a.face=="up" and (j==1 or K.answer(now[j-1],0).delta>=a.delta),j) end
+return ("%s %d: %d lines hovered, %d of them with another number than their estimate, the list and the tooltip alike OK"):format(S.class.key,S.live.level,n,moved)"""))
+
 def crowd():
     """Thousands of lines below level 60, in five parts: begun again a few times, not at each statistic that is measured."""
     vm=visitor('PALADIN',40)
@@ -286,8 +322,8 @@ K.box:click();search(all);local took=sorted();local worn=0;for _,r in ipairs(all
 assert(reads<=6*worn and took<40*60,reads.." readings for "..worn.." places");assert(#seen()>10)
 return ("%d lines in %.0f seconds, %d readings for %d places OK"):format(#all,took/60,reads,worn)"""))
 
-PARTS=("sorted_","steady","rules","changed","apart","crowd")
+PARTS=("sorted_","steady","alike","rules","changed","apart","crowd")
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(steady=[('PALADIN',40),('PRIEST.holy',60)],sorted_=[('PALADIN',40),('MAGE',30),('HUNTER',40),('PRIEST.holy',40),('WARRIOR.tank',40),('ROGUE',60),('DRUID.bear',60),('PRIEST.holy',60),('WARRIOR.tank',60)],changed=[('PALADIN',40),('PRIEST.holy',60)],apart=[('PALADIN.retribution','points'),('WARRIOR.fury','points'),('PRIEST.holy','off'),('ROGUE','bare'),('PRIEST.holy','untold')])
+    each=dict(alike=[('PALADIN',40),('MAGE',30),('PRIEST.holy',60)],steady=[('PALADIN',40),('PRIEST.holy',60)],sorted_=[('PALADIN',40),('MAGE',30),('HUNTER',40),('PRIEST.holy',40),('WARRIOR.tank',40),('ROGUE',60),('DRUID.bear',60),('PRIEST.holy',60),('WARRIOR.tank',60)],changed=[('PALADIN',40),('PRIEST.holy',60)],apart=[('PALADIN.retribution','points'),('WARRIOR.fury','points'),('PRIEST.holy','off'),('ROGUE','bare'),('PRIEST.holy','untold')])
     parallel.run("auction",[(name,args) for name in names for args in each.get(name,[()])])
