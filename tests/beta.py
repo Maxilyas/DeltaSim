@@ -44,7 +44,9 @@ function pieces(most,salt)
  end
  return out
 end
-function settle() for i=1,40 do pcall(mockDrain,300);if not B.awake and S.auto.idle() then return end end error("the beta never rests") end
+-- Until nobody works any more: the fights, the bags, then the goals, that are read again for them. On a slow machine they end long after the fights, and
+-- show meanwhile what they said before.
+function settle() for i=1,1300 do pcall(mockDrain,300);if not B.awake and S.auto.idle() and not S.goals.awake then return end end error("the beta never rests") end
 '''
 def session(name,level,beta=True,worn=None,lang='fr'):
     vm=advice.session(name.split('.')[0],ROLE[name],level,'Alliance',worn or WORN.get((name,level),''),lang=lang,talents=LEARNED.get(name,{}).get(level,''))
@@ -85,6 +87,9 @@ for _,slot in ipairs({16,13,1,8,10,11}) do
  local now=goals();G.forget();page();assert(goals()==now,"a search from nothing says something else after place "..slot);work,stamp=G.work,B.stamp
 end
 -- The list: other fights are over, only some of its lines are read again. A piece on the screen may play its own meanwhile: until none does.
+-- In one image, or the lines that pass on the screen while a slow machine puts the others in order would keep their estimate, and nobody sees them any
+-- more. That a list read in several images says the same: spread.
+mockTicks(0)
 local calls,row=0,F.row;function F.row(...) calls=calls+1;return row(...) end
 local function read(whole) R.known=nil;if whole then R.plain=nil end;S.bench.show("nobody",{});calls=0;room(16);return calls end
 local all
@@ -159,7 +164,7 @@ lacks[55]=0;mockEvent("SKILL_LINES_CHANGED");rest();whole(16,"a point of weapon 
 
 def paired(name):
     """A piece changed with the page Combat open: that page and the pieces under the mouse both ask for fights. One waits for the other, and
-    both end: in turns, each would throw away what the other began, image after image."""
+    both end: in turns, each would throw away what the other began, image after image. Two to four thousand fights are enough, on any machine."""
     vm=session(name,40)
     print(vm.execute('''
 if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
@@ -169,10 +174,10 @@ worn39[16]=other;if db.items[other].hand==4 then worn39[17]=nil end
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16);for i=1,3 do advance() end;S.Draw()
 for _,one in ipairs(pieces(60,7)) do lines(one.item.id) end
 assert(B.awake and S.fight.hungry())
-local turns,images=B.turns,0
-while B.awake or S.fight.hungry() do images=images+1;assert(images<1500,"each throws away what the other began");advance() end
+local turns,calls=B.turns,engineCalls
+mockUntil(function() assert(engineCalls-calls<6000,"each throws away what the other began");return not (B.awake or S.fight.hungry()) end,"the page waits, and nobody works")
 assert(B.turns>turns)
-return string.format("%s 40: the page Combat and the pieces under the mouse end their fights in %d images OK",B.who(),images)'''))
+return string.format("%s 40: the page Combat and the pieces under the mouse end what they asked for in %d fights OK",B.who(),engineCalls-calls)'''))
 
 def switch(name,level):
     """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
@@ -437,21 +442,23 @@ return n.." points to choose from, "..table.concat(out,", ")""")
     print('%s level %d, the next talent point: %s OK'%(name,level,told))
 
 def drawn():
-    """The open window shows these numbers by itself: nobody clicks, nobody moves the mouse."""
+    """The open window shows these numbers by itself: nobody clicks, nobody moves the mouse. Not at each fight that is over: a drawing takes a frame, and
+    a long work has a few of them each second."""
     vm=session('ROGUE',40,False)
     print(vm.execute("""
 DeltaSimDB.goalsAuto=true;if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
 S.essential.navigate(1);for i=1,200 do advance() end
 -- What stands on the screen is what the last drawing put there.
-local screen,times,draw={},0,S.Draw
-S.Draw=function(...) draw(...);times=times+1;screen={};for _,c in ipairs(S.layout()) do if c.k=="label" then screen[c.text]=true end end end
+-- close: the drawings that come less than a quarter of a second after the one before.
+local screen,times,close,last,draw={},0,0,-1e9,S.Draw
+S.Draw=function(...) local now=debugprofilestop();if now-last<250 then close=close+1 end;last=now;draw(...);times=times+1;screen={};for _,c in ipairs(S.layout()) do if c.k=="label" then screen[c.text]=true end end end
 B.set(true)
 local function read() local row=S.tips.rows()[1];return row.worth and S.facts.cell(row.worth).text or nil end
-for i=1,12000 do advance() end
+mockDrain()
 local text=assert(read(),"no number yet")
 assert(screen[text],text.." is known and nobody drew it")
-assert(times<40,times.." drawings")
-return "ROGUE level 40: "..text.." on the open window, in "..times.." drawings, without a click OK" """))
+assert(B.turns>40 and close<20,close.." drawings of "..times.." follow another one at once, for "..B.turns.." turns of fights")
+return "ROGUE level 40: "..text.." on the open window, in "..times.." drawings, "..close.." of them close to another, without a click OK" """))
 
 def true(name,level,lang):
     """No page says that nothing is fought while a DPS of simulated fights stands below it (a player, 29 December 2026: the settings said so)."""

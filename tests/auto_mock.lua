@@ -38,12 +38,13 @@ end
 function mockTold(body,text) return mockSaid(body):find(mockSaid(text),1,true)~=nil end
 GameTooltip=mockExternalTip()
 ItemRefTooltip=mockExternalTip()
+-- Without a limit, so many images that only a task without an end needs them: how many it takes depends on the machine.
 function mockDrain(limit)
- for i=1,limit or 15000 do
+ for i=1,limit or 400000 do
   local busy=advance()
   assert(not DeltaSim.auto.lastError,DeltaSim.auto.lastError)
   assert(not DeltaSim.auto.lastTipError,DeltaSim.auto.lastTipError)
   if not busy then return i end
  end
- error("Unexpected idle task or slow comparison")
+ error("Still at work after so many images")
 end

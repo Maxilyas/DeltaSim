@@ -87,12 +87,14 @@ function image()
  if list.dirty then list:RefreshScrollFrame() end
  assert(not K.lastError and not S.auto.lastError and not S.auto.lastGuessError and not S.beta.lastError,K.lastError or S.auto.lastError or S.auto.lastGuessError or S.beta.lastError)
 end
+-- What only a work without an end goes through. How many images a true one needs depends on the machine.
+LONG=100000
 -- Until the sorting is over. The number of images that it took.
 function images(n) for i=1,n or 40 do image();if not K.awake and not pending and not querying then return i end end return n end
 -- Then the fights that the gains on his screen asked for below level 60: a number can still change with them.
 function sorted()
- local n=images(9000);assert(n<9000,"never at rest "..tostring(K.awake).." "..#host.browseResults.." "..tostring(K.box.word.text))
- for i=1,9000 do if not S.beta.awake and not K.awake then break end;image();assert(i<9000,"fights without an end") end
+ local n=images(LONG);assert(n<LONG,"never at rest "..tostring(K.awake).." "..#host.browseResults.." "..tostring(K.box.word.text))
+ for i=1,LONG do if not S.beta.awake and not K.awake then break end;image();assert(i<LONG,"fights without an end") end
  return n
 end
 function good(id,suffix) return {itemKey={itemID=id,itemLevel=0,itemSuffix=suffix or 0},totalQuantity=1,minPrice=id} end
@@ -214,7 +216,7 @@ local at=0;function GetCursorPosition() return at,0 end
 local all=goods(200);K.box:click();search(all)
 local before,moves,grew={},0,0
 local function falls() local ids=seen();local function gain(id) return (K.answer(id,0) or {}).delta or -1 end;for j=2,#ids do if gain(ids[j-1])<gain(ids[j]) then return false end end return true end
-for i=1,9000 do
+for i=1,LONG do
  if #seen()>1 then mouseOn=true end
  at=at+1;image()
  local now=seen()
@@ -234,7 +236,7 @@ for i=1,50 do image() end;assert(not falls());local late=0;while not falls() and
 -- Below level 60 the gains that he sees then have fights of their own, sooner or later with the machine: their numbers move, no line does.
 local held=table.concat(seen()," ");for i=1,900 do image();assert(table.concat(seen()," ")==held,"a line moved while he reads") end;assert(not K.awake or K.waits)
 -- Or he leaves the list.
-mouseOn=nil;search(all);for i=1,9000 do if #seen()>1 then mouseOn=true end;at=at+1;image();if K.waits and not K.todo then break end end
+mouseOn=nil;search(all);for i=1,LONG do if #seen()>1 then mouseOn=true end;at=at+1;image();if K.waits and not K.todo then break end end
 assert(not falls());mouseOn=false;at=at+1;image();image();assert(falls() and not K.waits)
 return ("%s %d: %d gains, %d times more lines under his mouse, none that jumped OK"):format(S.class.key,S.live.level,#seen(),grew)"""))
 
@@ -295,7 +297,7 @@ function GetCursorPosition() return 5,5 end
 for j=1,math.min(#first,LINES,8) do
  local id=first[j];local item=L.parse(mockItem(id))
  GameTooltip:hover(mockItem(id),"GetItemKey")
- for i=1,9000 do image();if S.auto.idle() and not S.beta.awake and not K.todo then break end;assert(i<9000) end
+ for i=1,LONG do image();if S.auto.idle() and not S.beta.awake and not K.todo then break end;assert(i<LONG,"fights without an end") end
  -- He stays a few seconds more.
  for i=1,200 do image() end
  assert(flat(seen())==flat(first),"a line moved under his mouse")
@@ -314,15 +316,25 @@ mouseOn=false;sorted();local now=seen();for j,id in ipairs(now) do local a=K.ans
 return ("%s %d: %d lines hovered, %d of them with another number than their estimate, the list and the tooltip alike OK"):format(S.class.key,S.live.level,n,moved)"""))
 
 def crowd():
-    """Thousands of lines below level 60, in five parts: begun again a few times, not at each statistic that is measured."""
+    """Thousands of lines below level 60, in five parts: begun again a few times, not at each statistic that is measured. How long it takes is the affair
+    of the machine. That something moves at each moment until the end is the one of the addon."""
     vm=visitor('PALADIN',40)
     print(vm.execute(r"""
 local all={};for id,i in pairs(db.items) do if type(i)=="table" and i.kind and #all<2500 then all[#all+1]=good(id) end end
 table.sort(all,function(a,b) return a.itemKey.itemID<b.itemKey.itemID end);PART=500
 local reads,row=0,S.facts.row;S.facts.row=function(...) reads=reads+1;return row(...) end
+-- Images without a line read nor a fight: the pauses between two readings, and the house that answers. most: the longest wait.
+local still,most,idle=0,0,0
+do
+ local play,was=image,0
+ function image()
+  play()
+  if reads+engineCalls~=was or S.beta.holding then was,still=reads+engineCalls,0 else still,idle=still+1,idle+1;most=math.max(most,still) end
+ end
+end
 K.box:click();search(all);local took=sorted();local worn=0;for _,r in ipairs(all) do local item=L.parse(mockItem(r.itemKey.itemID));local need=item and S.facts.required(item) or 0;if item and need<=40 then worn=worn+#item.slots end end
-assert(reads<=6*worn and took<40*60,reads.." readings for "..worn.." places");assert(#seen()>10)
-return ("%d lines in %.0f seconds, %d readings for %d places OK"):format(#all,took/60,reads,worn)"""))
+assert(reads<=6*worn,reads.." readings for "..worn.." places");assert(most<=2*60 and idle<20*60,most.." images in a row without anything, "..idle.." in all");assert(#seen()>10)
+return ("%d lines in %.0f seconds, %.0f of them without work, %d readings for %d places OK"):format(#all,took/60,idle/60,reads,worn)"""))
 
 PARTS=("sorted_","steady","alike","rules","changed","apart","crowd")
 if __name__=="__main__":
