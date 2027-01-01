@@ -21,6 +21,8 @@ Une seule fenêtre et cinq pages, dans la matière du jeu. Ce document dit ce qu
 
 La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements du jeu répondent alors à la place du mannequin. Sans cadre du personnage, sans place à l’écran ou en cas d’erreur, elle s’ouvre seule, avec son mannequin, et se déplace. Quand le personnage montre une autre page, réputation ou monnaies, elle s’ouvre seule aussi, et s’accroche dès que l’équipement revient.
 
+**Une fenêtre du jeu déjà ouverte n’est jamais chassée.** À l’hôtel des ventes, chez un marchand, à la banque ou devant une quête, DeltaSim n’ouvre pas la fenêtre du personnage : le jeu fermerait l’une des autres pour lui faire de la place, l’hôtel des ventes lui-même sur un écran étroit (`crowded`). Il s’ouvre seul, avec son mannequin, à droite de ce qui est ouvert quand l’écran le permet (`K.aside`). Sinon il en couvre le moins possible. Là où le joueur l’a déplacé, il reste.
+
 **Deux fenêtres de DeltaSim ne se mélangent jamais** : la dernière ouverte ou cliquée passe entière devant l’autre (`front`, `Widgets.lua`). Celle qui s’ouvre d’elle-même, une carte de niveau ou des récompenses, s’écarte quand le joueur ouvre une page depuis elle, et revient ensuite.
 
 `Dock.lua` ouvre la fenêtre du personnage par `ShowUIPanel`, jamais par `ToggleCharacter` : appelée par un addon, cette fonction laisse une marque que le jeu relit au moment de toucher la barre de vie, dont la valeur est cachée aux addons. Il s’arrêterait alors sur une erreur, à l’ouverture puis à chaque changement de vie.

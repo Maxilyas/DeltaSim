@@ -501,9 +501,14 @@ function S.open()
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
  -- Closed while the interface was hidden, it sent no OnHide.
- if not S.frame:IsShown() then S.dock.detach() end
+ if not S.frame:IsShown() then
+  S.dock.detach()
+  -- It had gone aside for a window of the game (Dock.lua): that one may be closed.
+  if S.frame.aside and not S.frame.moved then S.frame:ClearAllPoints();S.frame:SetPoint("CENTER") end
+  S.frame.aside=nil
+ end
  S.dock.attach()
- S.frame:Show();front(S.frame);S.Draw()
+ S.frame:Show();front(S.frame);S.Draw();S.dock.aside()
 end
 
 -- Separate movable windows keep the game's own loot and quest windows accessible.

@@ -86,6 +86,29 @@ local function crowded()
  end
  return false
 end
+-- Alone, our window opens in the middle of the screen, on the list of the auction house that the player reads (1 January 2027). It goes right,
+-- as far as it takes to clear what the game shows, or as the screen allows. Too many windows: the first one, where he works, stays clear.
+-- Where he dragged it, it stays.
+function K.aside()
+ local f=S.frame
+ if active or not f or f.moved or combat() or not GetUIPanel then return end
+ local x0,x1=screen()
+ local s=f:GetScale()
+ local wide=f:GetWidth()*s
+ local first,all
+ for _,place in ipairs({"left","doublewide","center","right"}) do
+  local g=GetUIPanel(place)
+  local _,r
+  if g and g:IsShown() then _,r=box(g) end
+  if r then first=first or r;all=math.max(all or r,r) end
+ end
+ if not first then return end
+ local middle=(x0+x1-wide)/2
+ local x=math.max(middle,all+NEAR)
+ if x+wide>x1 then x=math.max(middle,math.min(x1-wide,first+NEAR)) end
+ f.aside=true
+ f:ClearAllPoints();f:SetPoint("LEFT",UIParent,"LEFT",(x-x0+EDGE)/s,0)
+end
 -- Opening it to find no room would only flash. It opens at 16 from the edge, or where it was last.
 -- Before its first opening it has neither a place nor its real width.
 local function hopeful()
