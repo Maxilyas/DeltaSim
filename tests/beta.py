@@ -801,6 +801,11 @@ local o=mine.options
 assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noMulti and o.noSniper and o.noTrap and o.noVolley and not o.growl and not o.cooldowns)
 -- Few spells for the time: he stopped halfway. Three times as many: he never stopped.
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
+-- His hawks and his Arcane Shots wait for each other: who casts the second alone plays without the first, who casts neither could have either.
+local function hawks() local r=DeltaSimEngine.Run(mine,100,3);return (r.abilities["Summon Hawk"] or {dps=0}).dps end
+assert(mine.talents.summonHawk and o.noHawk and hawks()==0)
+B.played(mine,{[13551]=6,[14284]=6,[1293525]=6},1,{});assert(not o.noHawk and not o.noArcane and hawks()>0)
+B.played(mine,{[13551]=6},1,{});assert(not o.noHawk and o.noArcane and hawks()>0)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
 # A talent tree that the player fills and empties in front of his trainer, as the client gives it: the active set, its nodes, the free points.

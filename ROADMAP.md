@@ -14,6 +14,13 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
 
+### 1.0.1 · 1er janvier 2027 · Premier retour sur la 1.0
+
+Le journal d’un Chasseur de niveau 47, envoyé le jour de la sortie. Aucune erreur dans son jeu, et chacun de ses tirs à 1 à 6 % de ce que l’addon calcule.
+
+- **Son personnage nu** avait trop d’Agilité et d’Intelligence, d’un à trois points du niveau 44 au 49 : sa fiche, lue aux niveaux 46 et 47, corrige ces six niveaux, et d’un point le 41. Le DPS affiché baisse d’environ 0,5 % contre une créature, davantage contre un groupe, où sa mana compte.
+- **« Jamais lancé ici : Summon Hawk » n’est plus dit à qui lance Tir des arcanes.** Les deux partagent leur recharge et se valent : à son niveau, l’un ou l’autre passe devant selon la durée du combat, jamais de plus de 5 %. L’estimation de « Mes vrais combats » joue celui qu’il a lancé.
+
 ### 1.0.0 · 31 décembre 2026 · La première version stable
 
 DeltaSim quitte la bêta : l’application CurseForge le propose maintenant à tout le monde, plus seulement à qui accepte les bêtas. Avant le niveau 60, le DPS reste annoncé comme une bêta dans l’addon.

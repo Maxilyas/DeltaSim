@@ -289,8 +289,9 @@ local WEIGHS=.08
 local lasting={"^Seal of","Poison$","Weapon$","Totem$","Aura$","Shield$","^Windfury","^Thorns","^Firebolt","^Lash of Pain","^Execute$","^Hammer of Wrath$"}
 local function presses(name) for _,word in ipairs(lasting) do if name:find(word) then return false end end return true end
 -- Those that wait for each other: who casts one goes without the other, and what the estimate gets from it is not what he lost. A Shaman was told
--- "never used here: Flame Shock, 70 DPS" for a gain of nothing beside his Earth Shock (30 December 2026).
-local together=S.class and S.class.key=="SHAMAN" and {{8042,8050,8056}} or {}
+-- "never used here: Flame Shock, 70 DPS" for a gain of nothing beside his Earth Shock (30 December 2026), and a Hunter would have been told
+-- "Summon Hawk, 17 DPS" beside his Arcane Shot.
+local together=({SHAMAN={{8042,8050,8056}},HUNTER={{3044,1293241}}})[S.class and S.class.key] or {}
 local missed,spellName
 -- Several series as one, each with its share of the seconds.
 local function mixed(results,shares)
