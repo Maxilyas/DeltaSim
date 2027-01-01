@@ -37,6 +37,7 @@ Quand quelque chose combat pour le personnage, au niveau 60 ou dans la bêta, `K
 
 Des joueurs se le demandent pour former un groupe. Il ne sert donc que s’il est le même que celui des autres addons : `GearScore.lua` reprend la formule publique de GearScoreLite, de Mirrikat45, dont GearScore Forever et TacoTip disent partir.
 
+- **Ce n’est pas encore le même nombre que GearScore Forever.** Le 1er janvier 2027, un joueur a lu 696 ici et 729 là-bas. Ses pages disent partir de GearScoreLite, sans donner leurs nombres. Il manque le score de quelques pièces, lu dans ses infobulles : une épique, une rare, une arme, une pièce enchantée et la même sans enchantement.
 - **Une pièce** vaut (niveau d’objet − A) / B × place × 1,8618 × rareté, arrondi vers le bas, jamais sous zéro. Jusqu’au niveau d’objet 120, A et B valent 26 et 1,2 pour une épique, 0,75 et 1,8 pour une rare, 8 et 2 pour une inhabituelle. Une légendaire compte comme une épique × 1,3, le reste comme une inhabituelle × 0,005.
 - **Un Chasseur** multiplie ensuite ses deux mains par 0,3164 et son arme à distance par 5,3224. Le total est arrondi vers le bas à la fin.
 - **Une épique peut faire baisser le total.** Jusque vers le niveau d’objet 75, cette formule donne plus à une rare qu’à une épique du même niveau : 64 contre 57 pour un plastron de niveau 63. Elle a été écrite pour des pièces d’un autre niveau. Ce n’est pas une erreur de l’addon, et c’est une raison de plus de n’en faire aucune réponse.
