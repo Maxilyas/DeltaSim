@@ -34,7 +34,7 @@ La page rejouait chaque combat contre la cible réglée dans l’Atelier, d’or
 
 À conditions égales, ce Chaman est à 80 % de ce que ses propres techniques permettent.
 
-Deux phrases se taisent depuis. « Jamais lancé ici : Horion de flammes. L’estimation en tire 70 DPS » n’est plus dit à qui a lancé un autre horion : ils partagent leur recharge, et le gain mesuré à côté d’Horion de terre était nul ou négatif sous 75 secondes. Et le Totem de magma n’est plus « un familier ».
+Deux phrases se taisent depuis. « Jamais lancé ici : Horion de flammes. L’estimation en tire 70 DPS » n’est plus dit à qui a lancé un autre horion : ils partagent leur recharge, et le gain mesuré à côté d’Horion de terre était nul ou négatif sous 75 secondes. Ni « Jamais lancé ici : Summon Hawk » à un Chasseur qui lance Tir des arcanes : même recharge, et moins de 5 % entre les deux au niveau 46. Et le Totem de magma n’est plus « un familier ».
 
 **Le nombre d’adversaires vaut souvent 0 dans un donjon** : le client y cache l’identifiant de la créature. La page écrit alors « 1 cible ». Un coup qui touche tout un groupe dépasse donc son estimation.
 

@@ -226,6 +226,16 @@ def storm(vm,each=12):
     print('%d characters of any talents, levels 1 to 59: no error, the same fights twice'%fought)
 
 GIFTS=dict(hawk='summonHawk',sniper='sniperShot',kick='striderKick',trueshot='trueshotAura')
+def bare(vm):
+    """One Hunter read in the game at levels 42, 43, 46 and 47, his pieces taken off: Agility, Intellect, mana. Never a step back in between."""
+    at=lambda level:vm.globals().DeltaSimGrowth.bare("Human",level)
+    for level,agi,int_,mana in ((42,83,46,1180),(43,85,46,1210),(46,91,49,1300),(47,93,50,1330)):
+        t=at(level);assert (t.agi,t.int,t.mana,t.rap)==(agi,int_,mana,2*level-20),(level,t.agi,t.int,t.mana,t.rap)
+    for level in range(41,51):
+        a,b=at(level-1),at(level);a,b=[(t.agi,t.int,t.mana) for t in (a,b)]
+        assert b[0]>=a[0] and b[1]>=a[1] and b[2]>a[2] and b[0]-a[0]<=3,(level,a,b)
+    print('The bare Hunter: four sheets of the game, to the point, and a level never takes anything away')
+
 def ranks(vm):
     g=vm.globals();R=g.DeltaSimHunterRanks
     table={w:[tuple(q.values()) for q in v.values()] for w,v in R.items() if w not in ('percent','pet','creature','quiver')}
@@ -324,5 +334,5 @@ if __name__=='__main__':
     a=ap.parse_args()
     if a.jit:gaps(load(True),a.jit,True);sys.exit()
     vm=load()
-    ranks(vm);measured(vm);sides(vm);untouched(vm);storm(vm);gaps(vm,600,a.detail)
+    bare(vm);ranks(vm);measured(vm);sides(vm);untouched(vm);storm(vm);gaps(vm,600,a.detail)
     print('low_hunter OK')

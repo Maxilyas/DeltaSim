@@ -1,6 +1,6 @@
 -- The GearScore of what the player wears, at the bottom left of the character window of the game. Players ask each other for it to
 -- make a group: it is only worth something when it is the number of the other addons. So the formula is the public one of
--- GearScoreLite, by Mirrikat45, that they say they use, and the level, the rarity and the place of each piece come from the client,
+-- GearScoreLite, by Mirrikat45, that they say they use, but for an epic piece (LINES). The level, the rarity and the place of each piece come from the client,
 -- never from our catalogue. No answer of DeltaSim reads it. The client is only asked while its page is on screen.
 local S,M=DeltaSim,DeltaSimProfiles
 local T=S.text
@@ -8,8 +8,11 @@ local K={}
 S.gearscore=K
 -- A piece is worth (level - from) / per, times its place, SCALE and its rarity: whole, and never below zero. from and per of an
 -- uncommon, a rare and an epic piece, up to the level HIGH, then above it. The other rarities follow one of these lines, times a part.
+-- GearScoreLite gives an epic piece of these levels less than a rare one: (level - 26) / 1.2, made for other levels. GearScore Forever does not.
+-- Its line was found from what it shows in the game for twelve epic pieces of levels 40 to 84 and a legendary one (2 January 2027,
+-- docs/FENETRE.md): every line that gives these thirteen numbers gives the others to a point. An enchantment counts for nothing there.
 local SCALE,HIGH=1.8618,120
-local LINES={[2]={8,2,73,1},[3]={.75,1.8,81.375,.8125},[4]={26,1.2,91.45,.65}}
+local LINES={[2]={8,2,73,1},[3]={.75,1.8,81.375,.8125},[4]={.2,1.629,91.45,.65}}
 local LIKE={[0]={2,.005},[1]={2,.005},[5]={4,1.3}}
 local PLACES={}
 for weight,names in pairs({[1]="HEAD CHEST ROBE LEGS WEAPON WEAPONMAINHAND WEAPONOFFHAND SHIELD HOLDABLE",[2]="2HWEAPON",
@@ -54,14 +57,11 @@ function K.total()
  end
  if whole then return math.floor(sum),count>0 and levels/count or nil end
 end
--- The colours of GearScoreLite: 200 points from one to the next, the scale of level 60. Grey, white, then the rarities.
-local COLORS={{.55,.55,.55},{1,1,1},{.12,1,0},{.2,.55,1},{.69,.28,.97},{.94,.47,0},{1,.15,.1}}
+-- The colours of GearScoreLite on the scale of level 60: 200 points each. No shade in between: in GearScore Forever, 762 is a plain blue.
+local COLORS={{.55,.55,.55},{1,1,1},{.12,1,0},{.2,.55,1},{.69,.28,.97},{.94,.47,0}}
 function K.color(n)
- local at=math.min(#COLORS-1,math.max(0,n)/200)
- local low=math.min(#COLORS-2,math.floor(at))
- local a,b,out=COLORS[low+1],COLORS[low+2],{}
- for j=1,3 do out[j]=a[j]+(b[j]-a[j])*(at-low) end
- return out[1],out[2],out[3]
+ local c=COLORS[math.max(1,math.min(#COLORS,math.ceil(n/200)))]
+ return c[1],c[2],c[3]
 end
 
 -- Another addon that writes it on the same window, by the name of its folder: two numbers at one place would serve nobody. The plugins

@@ -52,6 +52,13 @@ La description montre ces mêmes images. Leurs adresses mènent au dépôt GitHu
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 1.0.1
+
+- Your GearScore is now the one of GearScore Forever: epic items counted too little (735 instead of 762 for one Rogue). Its color follows the same steps.
+- With the auction house, a merchant, the bank or a quest open, DeltaSim opens beside it when your screen has room, no longer on top of the list.
+- Hunter, levels 44 to 49: the bare character had up to three points of Agility too many. The sheet of a real Hunter corrects it, for about 0.5% of the DPS against one creature.
+- Hunter, My real fights: who casts Arcane Shot is no longer told that he never used Summon Hawk. They share a cooldown and are worth the same. The estimate plays the one that he cast.
+
 ## Changelog · 1.0.0
 
 - First stable release. Below level 60 the DPS is still marked as a beta in the addon.

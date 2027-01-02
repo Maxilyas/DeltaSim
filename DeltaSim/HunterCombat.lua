@@ -76,6 +76,8 @@ function D.played(p,casts,fights,pet)
  for key,words in pairs({noSting={"sting"},noArcane={"arcane"},noAimed={"aimed"},noClip={"clip"},noSniper={"sniper"},noTrap={"immolation","explosive"},noVolley={"volley"},noRapid={"rapid"},noMulti={"multi"}}) do
   o[key]=count(unpack(words))<.5*fights
  end
+ -- A hawk and an Arcane Shot wait for each other: who casts the second alone goes without the first. Who casts neither could have either.
+ o.noHawk=not o.noArcane and count("hawk")<.5*fights
  o.multi=not o.noMulti
  o.intimidation=(casts[19577] or 0)>=.5*fights
  o.cooldowns=not o.noRapid or (casts[19574] or 0)>=.5*fights
@@ -141,7 +143,7 @@ function D.fight(c,f,own,k)
   -- At level 60 his list has a low rank of the sting and of the aimed shot for the end of his mana.
   price.weakSting,price.weakAimed=low and huge or 80*magicCost,low and huge or 75*cost
   price.leastSting,price.leastAimed=min(price.sting,price.weakSting),min(price.aimed,price.weakAimed)
-  price.leastArcane=low and T.summonHawk and min(price.arcane,price.hawk) or price.arcane
+  price.leastArcane=low and T.summonHawk and not O.noHawk and min(price.arcane,price.hawk) or price.arcane
  end
  -- Savage Strikes: Raptor Strike, Mongoose Bite and its wound, Strider Kick and Wing Clip (spell 19159, class mask 66, 528384, 2097152).
  local edge,savage=.06*(T.predatorsEdge or 0),2*(T.savageStrikes or 0)
@@ -162,7 +164,7 @@ function D.fight(c,f,own,k)
  -- k.long: whether he plays what comes back in two minutes or more (ManaEngine.lua).
  local noRapid,noTrap,noVolley,noSting=O.noRapid or not K.rapid or not k.long,O.noTrap or not (K.immolation or K.explosive),O.noVolley or not K.volley,O.noSting or not K.sting
  local noArcane,noAimed,noMulti,noClip=O.noArcane or not K.arcane,O.noAimed or not K.aimed,O.noMulti or not K.multi,O.noClip or not K.clip
- local hasHawk,hasKick,hasSniper=T.summonHawk and K.hawk,T.striderKick and K.kick,T.sniperShot and not O.noSniper and K.sniper
+ local hasHawk,hasKick,hasSniper=T.summonHawk and not O.noHawk and K.hawk,T.striderKick and K.kick,T.sniperShot and not O.noSniper and K.sniper
  -- Multi-Shot on one target: a habit, or all that levels 18 and 19 have where Aimed Shot will be.
  local lonely=O.multi
  if low then lonely=not noMulti and (O.multi or not K.aimed) end

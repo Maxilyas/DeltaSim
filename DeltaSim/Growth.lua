@@ -32,8 +32,11 @@ local words={"str","agi","sta","int","spi","hp","mana"}
 -- The mana of a Hunter from level 13 to level 24, as real ones pay it: an Arcane Shot costs 11 % of it, a Multi-Shot 13.9 % (docs/AVANT-60.md).
 -- The straight line from level 1 to level 25 gives him 5 to 15 % too much there, and is right from there on, to a point in a hundred.
 local early=class.key=="HUNTER" and {[13]=264,[14]=300,[15]=318,[16]=346,[17]=374,[18]=391,[19]=427,[20]=454,[21]=473,[22]=518,[23]=542,[24]=566} or {}
--- What the sheet of the game says where the straight line is off by a point or more: characters read in the game, their pieces taken off.
-local seen=({PALADIN={[42]={agi=47},[43]={str=74,agi=48}},HUNTER={[42]={agi=83,int=46,mana=1180},[43]={agi=85,int=46,mana=1210}}})[class.key] or {}
+-- What the sheet of the game says where the straight line is off by a point or more: characters read in the game, their pieces taken off. One
+-- Hunter was read at levels 42, 43, 46 and 47: between two of them and up to level 50, a line through his own sheets. His mana grows by 30 a level.
+local seen=({PALADIN={[42]={agi=47},[43]={str=74,agi=48}},HUNTER={[41]={agi=82,int=46,mana=1143},[42]={agi=83,int=46,mana=1180},[43]={agi=85,int=46,mana=1210},
+ [44]={agi=87,int=47,mana=1240},[45]={agi=89,int=48,mana=1270},[46]={agi=91,int=49,mana=1300},[47]={agi=93,int=50,mana=1330},[48]={agi=96,int=52,mana=1360},
+ [49]={agi=99,int=53,mana=1390}}})[class.key] or {}
 local function around(level,k)
  local a,b=rows[1],rows[2]
  for i=2,#rows do a,b=rows[i-1],rows[i];if level<=b[1] then break end end

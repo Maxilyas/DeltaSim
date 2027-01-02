@@ -1183,7 +1183,32 @@ quest(true);player();assert(CharacterFrame:IsShown() and QuestFrame:IsShown());d
 S.frame:Hide();player();quest(false);quest(true);dsim();assert(not S.dock.active());quest(false);player();advance(.2)
 assert(S.dock.active());placed("joined")
 ''')
-    print("The windows of the game keep their place OK")
+    # Alone beside a window of the game, it leaves it clear when the screen has room, and covers as little of it as it can when it has not.
+    for size,room in (((1920,1080),True),((1024,768),False)):
+        vm=client(size)
+        run(vm,'''
+page(900,560)
+local function centre() local l,r=mockRect(S.frame);return math.abs((l+r)/2-screenW/2)<1 end
+quest(true);dsim();assert(not S.dock.active())
+local l,r,b,t=mockRect(S.frame);local _,edge=mockRect(QuestFrame)
+assert(l>=0 and r<=screenW and math.abs((b+t)/2-screenH/2)<1,l.." "..r)
+if ROOM then assert(apart(S.frame,QuestFrame),l.." "..edge) else assert(r>screenW-10 and l<edge,l.." "..r) end
+-- The quest closed, the next opening is in the middle again.
+S.frame:Hide();quest(false);DeltaSimDB.docked=false;dsim();assert(not S.dock.active() and centre(),"back in the middle")
+-- The player's own place is his.
+S.frame.scripts.OnDragStart(S.frame);S.frame.scripts.OnDragStop(S.frame);local kept=mockRect(S.frame)
+S.frame:Hide();quest(true);dsim();assert(math.abs(mockRect(S.frame)-kept)<1e-6,"he had moved it")
+clean()
+'''.replace("ROOM","true" if room else "false"))
+    # Two windows of the game: both stay clear, or the first one alone.
+    run(client((2400,1080)),'''
+page(700,560);DeltaSimDB.docked=false
+quest(true);player();assert(CharacterFrame:IsShown() and QuestFrame:IsShown());dsim()
+assert(apart(S.frame,QuestFrame) and apart(S.frame,CharacterFrame));S.frame:Hide()
+page(1500,560);dsim();local l,r=mockRect(S.frame);local first,second=mockRect(QuestFrame),mockRect(CharacterFrame)
+assert(r<=screenW and apart(S.frame,first<second and QuestFrame or CharacterFrame),l.." "..r)
+''')
+    print("The windows of the game keep their place, and ours opens beside them when there is room OK")
 
 def layers():
     """Two windows of the addon at one level of the screen mixed their pictures and their texts: a player's picture, 23 December

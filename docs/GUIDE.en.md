@@ -1,4 +1,4 @@
-# DeltaSim 1.0.0 • Player guide
+# DeltaSim 1.0.1 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 

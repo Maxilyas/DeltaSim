@@ -765,7 +765,31 @@ local best=S.beta.raiders(S.sheet,true);assert(#best==6 and best[1]>=50 and best
 ''')
         drawn(vm,"soins-60-%s"%token.lower())
     print("Healers: their healing cast by cast, what is left of their mana, their blows when alone, a book that never mixes the two, their mana beside it at level 60 OK")
-PARTS=("low","book","since","handled","helped","paused","dungeon","claimed","rival","off","full","way","healer")
+def beside():
+    """A Hunter who casts Arcane Shots is not told that he misses his hawks, which wait for the same seconds: the estimate has what he cast. Who
+    casts neither is told."""
+    vm=session("HUNTER",47);vm.globals().CODE="4421201525121251"
+    print(vm.execute(r'''
+S.state.talentString=CODE;reread();S.beta.set(true);mockDrain(60000)
+local names,opens={},{}
+for word,name in pairs({arcane="Tir des arcanes",hawk="Summon Hawk",aimed="Visée",sting="Morsure de serpent"}) do for _,row in ipairs(DeltaSimHunterRanks[word]) do names[row[1]],opens[row[1]]=name,row[2] end end
+C_Spell=C_Spell or {};local heard=C_Spell.GetSpellName;C_Spell.GetSpellName=function(id) return names[id] or heard and heard(id) end
+C_SpellBook=C_SpellBook or {};C_SpellBook.IsSpellKnown=function(id,bank) return bank~=1 and (opens[id] or 99)<=47 end
+local function fight(casts,spells)
+ battle{target={level=46,id=1190,name="Ogre"},seconds=30,casts=casts,swings={[2]=11},spells=dealt(spells)}
+ real();Rv.choose(1);S.Draw();press(T["real.compare"]);mockDrain(900000);S.Draw()
+ local r=S.state.reviews[1];assert(r.model and not S.lastDrawError,S.lastDrawError)
+ local of={};for _,v in ipairs(Rv.techniques(r)) do local name=names[v.id];if name then of[name]=(of[name] or 0)+(v.model or 0) end end
+ return r.advice or "",of
+end
+local said,of=fight({75,13553,14285,14285,14285,14285,20902},{[75]=1600,[13553]=400,[14285]=800,[20902]=250})
+assert(not said:find("Summon Hawk",1,true),said);assert(not of["Summon Hawk"] and of["Tir des arcanes"]>10,of["Tir des arcanes"])
+local shot=of["Tir des arcanes"]
+said,of=fight({75,13553,20902},{[75]=1600,[13553]=400,[20902]=250})
+assert(said:find("Summon Hawk",1,true) and of["Summon Hawk"]>10 and not of["Tir des arcanes"],said)
+return ("HUNTER level 47: %.0f DPS of Arcane Shots in the estimate of who casts them, %.0f of hawks for who casts neither, and he alone is told OK"):format(shot,of["Summon Hawk"])'''))
+
+PARTS=("beside","low","book","since","handled","helped","paused","dungeon","claimed","rival","off","full","way","healer")
 if __name__=="__main__":
     import parallel
     parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])
