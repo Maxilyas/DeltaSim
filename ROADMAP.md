@@ -16,9 +16,10 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 
 ### 1.0.1 · 1er janvier 2027 · Premiers retours sur la 1.0
 
-Le journal d’un Chasseur de niveau 47, sans aucune erreur et chacun de ses tirs à 1 à 6 % de ce que l’addon calcule, puis une capture à l’hôtel des ventes.
+Le journal d’un Chasseur de niveau 47, sans aucune erreur et chacun de ses tirs à 1 à 6 % de ce que l’addon calcule, une capture à l’hôtel des ventes, et un GearScore trop bas.
 
 - **DeltaSim ne se pose plus sur l’hôtel des ventes.** Quand une fenêtre du jeu est déjà ouverte, il s’ouvre seul pour ne pas la fermer, mais au milieu de l’écran, sur la liste. Il se met maintenant à sa droite quand il y a la place ([pourquoi il s’ouvre seul](docs/FENETRE.md#cinq-pages)).
+- **Le GearScore est celui de GearScore Forever.** Une pièce violette y comptait trop peu : 735 au lieu de 762 pour un Voleur. Les enchantements n’y sont pour rien. Sa couleur change aussi tous les 200 points, comme là-bas ([ce qui a été comparé](docs/FENETRE.md#le-gearscore-en-bas-à-gauche)).
 - **Le Chasseur nu** avait trop d’Agilité et d’Intelligence, d’un à trois points du niveau 44 au 49 : sa fiche, lue aux niveaux 46 et 47, corrige ces six niveaux, et d’un point le 41. Le DPS affiché baisse d’environ 0,5 % contre une créature, davantage contre un groupe, où sa mana compte.
 - **« Jamais lancé ici : Summon Hawk » n’est plus dit à qui lance Tir des arcanes.** Les deux partagent leur recharge et se valent : à son niveau, l’un ou l’autre passe devant selon la durée du combat, jamais de plus de 5 %. L’estimation de « Mes vrais combats » joue celui qu’il a lancé.
 

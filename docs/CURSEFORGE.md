@@ -54,6 +54,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 
 ## Changelog · 1.0.1
 
+- Your GearScore is now the one of GearScore Forever: epic items counted too little (735 instead of 762 for one Rogue). Its color follows the same steps.
 - With the auction house, a merchant, the bank or a quest open, DeltaSim opens beside it when your screen has room, no longer on top of the list.
 - Hunter, levels 44 to 49: the bare character had up to three points of Agility too many. The sheet of a real Hunter corrects it, for about 0.5% of the DPS against one creature.
 - Hunter, My real fights: who casts Arcane Shot is no longer told that he never used Summon Hawk. They share a cooldown and are worth the same. The estimate plays the one that he cast.

@@ -37,12 +37,12 @@ run=dock.run
 
 # level, rarity, place, and the number worked out by hand. (level - A) / B, times the place, times 1.8618, times the rarity, rounded down.
 CASES=(
- (66,4,'HEAD',62),          # 40/1.2 = 33.333, x 1.8618 = 62.06
- (71,4,'WEAPON',69),        # 45/1.2 = 37.5, x 1.8618 = 69.82
- (76,4,'2HWEAPON',155),     # 50/1.2 = 41.667, x 2 x 1.8618 = 155.15
- (76,4,'FINGER',43),        # 41.667 x 0.5625 x 1.8618 = 43.64
- (26,4,'CHEST',0),          # nothing left
- (20,4,'CHEST',0),          # below: never negative
+ (66,4,'HEAD',75),          # 65.8/1.629 = 40.393, x 1.8618 = 75.20
+ (71,4,'WEAPON',80),        # 70.8/1.629 = 43.462, x 1.8618 = 80.92
+ (76,4,'2HWEAPON',173),     # 75.8/1.629 = 46.532, x 2 x 1.8618 = 173.27
+ (76,4,'FINGER',48),        # 46.532 x 0.5625 x 1.8618 = 48.73
+ (26,4,'CHEST',29),         # 25.8/1.629 = 15.838, x 1.8618 = 29.49
+ (8,2,'CHEST',0),           # nothing left
  (63,3,'ROBE',64),          # 62.25/1.8 = 34.583, x 1.8618 = 64.39
  (63,3,'SHOULDER',48),      # x 0.75 = 48.29
  (63,3,'TRINKET',36),       # x 0.5625 = 36.22
@@ -52,9 +52,9 @@ CASES=(
  (7,2,'FEET',0),            # below
  (60,1,'HEAD',0),           # a common piece: 48.41 x 0.005 = 0.24
  (60,0,'2HWEAPON',0),       # a poor one: 96.81 x 0.005 = 0.48
- (80,5,'WEAPONMAINHAND',108),# legendary: 54/1.2 = 45, x 1.8618 = 83.78, x 1.3 = 108.92
- (90,5,'2HWEAPON',258),     # 64/1.2 = 53.333, x 2 x 1.8618 x 1.3 = 258.17
- (120,4,'SHIELD',145),      # the last one of the first line: 94/1.2 = 78.333, x 1.8618 = 145.84
+ (80,5,'WEAPONMAINHAND',118),# legendary: 79.8/1.629 = 48.987, x 1.8618 = 91.20, x 1.3 = 118.57
+ (90,5,'2HWEAPON',266),     # 89.8/1.629 = 55.126, x 2 x 1.8618 x 1.3 = 266.85
+ (120,4,'SHIELD',136),      # the last one of the first line: 119.8/1.629 = 73.542, x 1.8618 = 136.92
  (130,4,'HOLDABLE',110),    # above 120: 38.55/0.65 = 59.308, x 1.8618 = 110.42
  (130,3,'WEAPONOFFHAND',111),# 48.625/0.8125 = 59.846, x 1.8618 = 111.42
  (130,2,'WRIST',59),        # 57 x 0.5625 x 1.8618 = 59.69
@@ -62,7 +62,7 @@ CASES=(
 PLACES={1:'HEAD CHEST ROBE LEGS WEAPON WEAPONMAINHAND WEAPONOFFHAND SHIELD HOLDABLE',2:'2HWEAPON',Fraction(3,4):'SHOULDER HAND WAIST FEET',
  Fraction(9,16):'NECK CLOAK WRIST FINGER TRINKET',Fraction('0.3164'):'RANGED RANGEDRIGHT THROWN RELIC'}
 PLACES={name:weight for weight,names in PLACES.items() for name in names.split()}
-LINES={2:('8','2','73','1'),3:('0.75','1.8','81.375','0.8125'),4:('26','1.2','91.45','0.65')}
+LINES={2:('8','2','73','1'),3:('0.75','1.8','81.375','0.8125'),4:('0.2','1.629','91.45','0.65')}
 def exact(level,quality,place):
     """The same formula, in fractions: nothing here is rounded before the end."""
     line,part={0:(2,'0.005'),1:(2,'0.005'),5:(4,'1.3')}.get(quality,(quality,'1'))
@@ -82,29 +82,42 @@ def formula():
     for quality,place in ((6,'INVTYPE_HEAD'),(7,'INVTYPE_HEAD'),(4,''),(4,'INVTYPE_BAG')):assert piece(60,quality,place) is None
     print('Formula:',len(CASES),'numbers by hand,',n,'against exact fractions OK')
 
+# What GearScore Forever 1.6.6 showed in the game, 2 January 2027: level, rarity, place, its number. Enchanted or not, it is the same.
+SEEN=((40,4,'2HWEAPON',90),(44,4,'CHEST',50),(45,4,'WEAPON',51),(48,4,'2HWEAPON',109),(60,4,'2HWEAPON',136),(60,4,'FEET',51),(61,4,'CHEST',69),(61,4,'2HWEAPON',138),(65,4,'LEGS',74),
+ (70,4,'2HWEAPON',159),(70,4,'HOLDABLE',79),(84,4,'2HWEAPON',191),(80,5,'2HWEAPON',237),(63,3,'SHIELD',64),(62,3,'RELIC',20),(40,2,'2HWEAPON',59),(65,2,'2HWEAPON',106))
+# A whole outfit, slot by slot, and the 762 of its sheet.
+OUTFIT=((1,57,3,'HEAD',58),(2,63,3,'NECK',36),(3,65,3,'SHOULDER',49),(15,65,3,'CLOAK',37),(5,61,4,'CHEST',69),(9,65,3,'WRIST',37),(10,58,3,'HAND',44),(6,65,3,'WAIST',49),(7,60,3,'LEGS',61),
+ (8,60,4,'FEET',51),(11,63,3,'FINGER',36),(12,49,3,'FINGER',28),(13,63,3,'TRINKET',36),(14,58,3,'TRINKET',33),(16,63,3,'WEAPON',64),(17,54,3,'WEAPON',55),(18,61,3,'RANGED',19))
+def seen():
+    """The numbers of GearScore Forever itself, piece by piece, then the total of a character that wore seventeen of them."""
+    vm=client();piece=vm.eval('K.piece')
+    for level,quality,place,n in SEEN+tuple(q[1:] for q in OUTFIT):assert piece(level,quality,'INVTYPE_'+place)==n,(level,quality,place,n,piece(level,quality,'INVTYPE_'+place))
+    run(vm,'player();'+';'.join('wear(%d,%d,%d,%d,"%s")'%(slot,400+slot,level,quality,place) for slot,level,quality,place,_ in OUTFIT)+';shows(762,"the total of GearScore Forever")')
+    print('Seen in the game:',len(SEEN)+len(OUTFIT),'pieces and a total of 762, the same as GearScore Forever OK')
+
 def worn():
     """The outfit piece by piece: each change shows at once, an empty place counts for nothing, the shirt and the tabard neither."""
     vm=client()
     run(vm,'''
 player();shows(0,"nobody wears anything")
-wear(1,101,66,4,"HEAD");shows(62)
-wear(16,102,71,4,"WEAPON");shows(131);wear(17,103,63,3,"WEAPON");shows(195)
+wear(1,101,66,4,"HEAD");shows(75)
+wear(16,102,71,4,"WEAPON");shows(155);wear(17,103,63,3,"WEAPON");shows(219)
 -- Both hands leave for a two-handed weapon.
-worn[17]=nil;wear(16,104,76,4,"2HWEAPON");shows(217)
-wear(18,105,63,3,"THROWN");shows(237)
-wear(4,106,60,4,"BODY");wear(19,107,60,4,"TABARD");shows(237,"shirt and tabard")
-wear(1,nil);shows(175,"an empty place")
-wear(16,108,80,5,"WEAPONMAINHAND");shows(128,"legendary")
+worn[17]=nil;wear(16,104,76,4,"2HWEAPON");shows(248)
+wear(18,105,63,3,"THROWN");shows(268)
+wear(4,106,60,4,"BODY");wear(19,107,60,4,"TABARD");shows(268,"shirt and tabard")
+wear(1,nil);shows(193,"an empty place")
+wear(16,108,80,5,"WEAPONMAINHAND");shows(138,"legendary")
 -- Closed, then opened again: what changed in between is read.
-player();assert(not score());worn[2]=109;told_of[109]={63,3,"NECK"};player();shows(164)
+player();assert(not score());worn[2]=109;told_of[109]={63,3,"NECK"};player();shows(174)
 ''')
     vm=client('HUNTER')
     run(vm,'''
 -- Two rare weapons of 64 and a bow of 20, each rounded before its own factor: 64 x 0.3164 + 64 x 0.3164 + 20 x 5.3224 = 146.95.
 -- 191 with the main hand alone reduced, 149 if the pieces were not rounded first.
 player();wear(16,201,63,3,"WEAPON");shows(20);wear(17,202,63,3,"WEAPONOFFHAND");shows(40);wear(18,203,63,3,"RANGED");shows(146)
--- 155 x 0.3164 = 49.04, + 106.45.
-worn[17]=nil;wear(16,204,76,4,"2HWEAPON");shows(155);wear(1,205,66,4,"HEAD");shows(217)
+-- 173 x 0.3164 = 54.74, + 106.45.
+worn[17]=nil;wear(16,204,76,4,"2HWEAPON");shows(161);wear(1,205,66,4,"HEAD");shows(236)
 ''')
     print('Outfit: each change at once, two-handed, empty place, legendary, a Hunter with two weapons and a bow OK')
 
@@ -136,12 +149,12 @@ player();assert(plate() and not score(),"a part of the total")
 mockEvent("GET_ITEM_INFO_RECEIVED",999,true);assert(not score())
 -- Another item of the bags or of the auction house asks for nothing.
 local before=asked;for id=1,200 do mockEvent("GET_ITEM_INFO_RECEIVED",id,true) end;assert(asked==before)
-told_of[302]={63,3,"ROBE"};mockEvent("GET_ITEM_INFO_RECEIVED",302,true);shows(126)
+told_of[302]={63,3,"ROBE"};mockEvent("GET_ITEM_INFO_RECEIVED",302,true);shows(139)
 -- The old number does not stay while a new piece is unknown.
 worn[1]=303;mockEvent("PLAYER_EQUIPMENT_CHANGED",1,false);assert(not score(),"the number of the old outfit")
-told_of[303]={76,4,"HEAD"};mockEvent("GET_ITEM_INFO_RECEIVED",303,true);shows(141)
+told_of[303]={76,4,"HEAD"};mockEvent("GET_ITEM_INFO_RECEIVED",303,true);shows(150)
 -- A piece without its link is asked by its number.
-local link=GetInventoryItemLink;GetInventoryItemLink=function(u,s) if s~=1 then return link(u,s) end end;mockEvent("PLAYER_EQUIPMENT_CHANGED",1,false);shows(141);GetInventoryItemLink=link
+local link=GetInventoryItemLink;GetInventoryItemLink=function(u,s) if s~=1 then return link(u,s) end end;mockEvent("PLAYER_EQUIPMENT_CHANGED",1,false);shows(150);GetInventoryItemLink=link
 -- A rarity that the formula does not know: nothing rather than a guess.
 wear(1,304,60,7,"HEAD");assert(not score());wear(1,nil);shows(64)
 C_Item.GetItemInfo=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED",1,true);assert(not score())
@@ -153,13 +166,13 @@ def setting():
     vm=client()
     run(vm,'''
 wear(1,101,66,4,"HEAD")
-player();shows(62);dsim();S.essential.navigate(4);S.essential.settings=1;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+player();shows(75);dsim();S.essential.navigate(4);S.essential.settings=1;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
 function row() for _,r in ipairs(S.essentialModel().settings.rows) do if r.key=="gearscore" then return r end end end
 assert(row().on and row().title=="GearScore" and row().text:find("bas à gauche",1,true))
 row().run();assert(not score() and DeltaSimDB.gearScore==false and not row().on)
 -- Off, nothing brings it back: another piece, the window again.
 wear(1,102,76,4,"HEAD");assert(not score());S.frame:Hide();player();player();assert(CharacterFrame:IsShown() and not score())
-row().run();shows(77);assert(DeltaSimDB.gearScore==true)
+row().run();shows(86);assert(DeltaSimDB.gearScore==true)
 row().run()
 saved=DeltaSimDB.gearScore
 ''')
@@ -188,7 +201,7 @@ def fighting():
     run(vm,'''
 worn[16]=102;told_of[102]={71,4,"WEAPON"}
 mockCombat=true;player();assert(CharacterFrame:IsShown() and not plate(),"made in combat");player();mockCombat=false
-player();shows(69);mockCombat=true;wear(16,104,76,4,"2HWEAPON");shows(155);player();player();shows(155);mockCombat=false
+player();shows(80);mockCombat=true;wear(16,104,76,4,"2HWEAPON");shows(173);player();player();shows(173);mockCombat=false
 ''')
     print('Combat: nothing made, a change of weapon followed OK')
 
@@ -197,7 +210,7 @@ def hidden():
     for what in ('id','link','quality','level','place'):
         vm=client();vm.globals().what=what
         run(vm,'''
-wear(1,101,66,4,"HEAD");player();shows(62)
+wear(1,101,66,4,"HEAD");player();shows(75)
 -- Not even compared: a value of this kind stops the addon that touches it.
 local veil=setmetatable({},{__eq=function() error("read") end,__lt=function() error("read") end,__index=function() error("read") end})
 function issecretvalue(v) return rawequal(v,veil) end
@@ -207,7 +220,7 @@ elseif what=="link" then GetInventoryItemLink=function(u,s) if s==1 then return 
 else C_Item.GetItemInfo=function(x) local r={info(x)};r[({quality=3,level=4,place=9})[what]]=veil;return unpack(r,1,13) end end
 K.show();assert(not score());local late=what=="id" and veil or 101
 for _,f in ipairs(mockState[PaperDollItemsFrame].children) do if f.events and f.events.GET_ITEM_INFO_RECEIVED then f.scripts.OnEvent(f,"GET_ITEM_INFO_RECEIVED",late,true) end end
-assert(not score());GetInventoryItemID,GetInventoryItemLink,C_Item.GetItemInfo=id,link,info;K.show();shows(62)
+assert(not score());GetInventoryItemID,GetInventoryItemLink,C_Item.GetItemInfo=id,link,info;K.show();shows(75)
 ''')
     print('Hidden values: no number, no error, and it comes back OK')
 
@@ -247,7 +260,7 @@ def quiet():
     vm=client()
     run(vm,'''
 wear(1,101,66,4,"HEAD");assert(asked==0 and not plate(),"before the window ever opened")
-player();shows(62);local before=asked;for i=1,300 do advance(.02) end;assert(asked==before,"asked at each image")
+player();shows(75);local before=asked;for i=1,300 do advance(.02) end;assert(asked==before,"asked at each image")
 player();for i=1,20 do wear(1,101+i%2,66,4,"HEAD") end;for id=1,50 do mockEvent("GET_ITEM_INFO_RECEIVED",id,true) end
 assert(asked==before,"asked with the window closed")
 -- What a new number leaves in memory, and an opening that changes nothing.
@@ -272,11 +285,11 @@ local M=DeltaSimProfiles;dsim();S.frame:Hide()
 assert(M.pole(6256) and not M.pole(17075) and not M.pole(nil))
 wear(1,101,66,4,"HEAD")
 -- A pole and no weapon ever seen: the head alone, and the pages say what to do.
-S.state.hands=nil;worn[16]=6256;worn[17]=nil;S.read();if not CharacterFrame:IsShown() then player() end;K.show();shows(62);assert(not plate().tip:find("canne",1,true))
+S.state.hands=nil;worn[16]=6256;worn[17]=nil;S.read();if not CharacterFrame:IsShown() then player() end;K.show();shows(75);assert(not plate().tip:find("canne",1,true))
 S.state.hands=nil;S.live.fishing=true;assert(M.unarmed()==S.text("error.fishing"));S.live.fishing=nil
 -- Two blades, then the pole: the same number and the same outfit.
 worn[16]=17075;worn[17]=18832;told_of[17075]={70,4,"WEAPONMAINHAND"};told_of[18832]={66,4,"WEAPON"}
-S.read();mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);local n=score();assert(n==62+68+62,n)
+S.read();mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);local n=score();assert(n==75+79+75,n)
 local level=plate().level.text;assert(level=="iLvl 67,3",level)
 assert(S.live.gear[16]==17075 and S.live.gear[17]==18832 and not S.live.fishing)
 local inputs=S.auto.inputs()
@@ -288,14 +301,14 @@ local why=M.build(S.loot.baseline(),DeltaSimDB).error;assert(why~=S.text("error.
 -- The weapon comes back, then another one: the memory follows.
 worn[16]=17075;worn[17]=18832;S.read();assert(not S.live.fishing,"still fishing");mockEvent("PLAYER_EQUIPMENT_CHANGED",16,false);assert(not plate().tip:find("canne",1,true))
 worn[16]=18832;worn[17]=nil;S.read();worn[16]=6256;S.read();assert(S.live.gear[16]==18832 and not S.live.gear[17],tostring(S.live.gear[16]).." "..tostring(S.live.gear[17]))
--- The colours: grey, white, green, blue, purple, orange, red, and between two of them.
-for n,want in pairs({[0]="0.55 0.55 0.55",[200]="1.00 1.00 1.00",[400]="0.12 1.00 0.00",[600]="0.20 0.55 1.00",[800]="0.69 0.28 0.97",[1000]="0.94 0.47 0.00",[1200]="1.00 0.15 0.10",[5000]="1.00 0.15 0.10",[300]="0.56 1.00 0.50"}) do
+-- The colours: grey, white, green, blue, purple, orange, 200 points each. 762 is blue in the game.
+for n,want in pairs({[0]="0.55 0.55 0.55",[200]="0.55 0.55 0.55",[201]="1.00 1.00 1.00",[401]="0.12 1.00 0.00",[601]="0.20 0.55 1.00",[762]="0.20 0.55 1.00",[800]="0.20 0.55 1.00",[801]="0.69 0.28 0.97",[1001]="0.94 0.47 0.00",[5000]="0.94 0.47 0.00"}) do
  local got=("%.2f %.2f %.2f"):format(K.color(n));assert(got==want,n.." "..got)
 end
 ''')
     print('Fishing: the last weapons count in the place of the pole, the outfit and the answers stay, the colours OK')
 
-PARTS=('formula','worn','outfits','late','setting','beside','fighting','hidden','place','quiet','fishing')
+PARTS=('formula','seen','worn','outfits','late','setting','beside','fighting','hidden','place','quiet','fishing')
 if __name__=='__main__':
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
